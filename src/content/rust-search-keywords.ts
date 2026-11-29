@@ -956,5 +956,72 @@ export const rustKeywords: Readonly<Record<string, readonly string[]>> = {
     "locks",
     "orden de adquisición",
     "Mutex"
+  ],
+  "lenguajes/rust/async/definicion": [
+    "async",
+    "await",
+    "Future",
+    "futuro",
+    "ejecución diferida",
+    "poll",
+    "programación asíncrona"
+  ],
+  "lenguajes/rust/async/async-y-await": [
+    "async fn",
+    "await",
+    "ready",
+    "Future::Output",
+    "suspensión",
+    "E0728"
+  ],
+  "lenguajes/rust/async/async-move": [
+    "async move",
+    "captura asíncrona",
+    "ownership",
+    "String",
+    "Future",
+    "mover a un futuro"
+  ],
+  "lenguajes/rust/async/poll-y-waker": [
+    "Future::poll",
+    "Poll::Pending",
+    "Poll::Ready",
+    "Waker",
+    "Wake",
+    "poll_fn",
+    "Context"
+  ],
+  "lenguajes/rust/async/pin-y-unpin": [
+    "Pin",
+    "Unpin",
+    "Box::pin",
+    "pin!",
+    "dirección estable",
+    "Future::poll"
+  ],
+  "lenguajes/rust/async/ejecutores": [
+    "runtime",
+    "ejecutor",
+    "tarea",
+    "task",
+    "block_on",
+    "Condvar",
+    "Tokio",
+    "waker"
+  ],
+  "lenguajes/rust/async/concurrencia-cooperativa": [
+    "concurrencia cooperativa",
+    "alternar futuros",
+    "tareas concurrentes",
+    "bloquear el ejecutor",
+    "Pending",
+    "await"
+  ],
+  "lenguajes/rust/async/cancelacion": [
+    "cancelar futuro",
+    "drop",
+    "pending",
+    "liberar recurso",
+    "cancelación asíncrona"
   ]
 };

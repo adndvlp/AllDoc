@@ -36,6 +36,8 @@ La referencia inicial es **Rust estable, edición 2024**. La verificación de ca
 
 La ampliación de Concurrencia añade ocho fichas. Los ejemplos que crean hilos se ejecutan con Rust nativo. El panel ofrece los ejemplos comprobados con WASIp1. [Evidencia de Concurrencia](verification/rust-concurrencia.md)
 
+La ampliación de Async añade ocho fichas sobre futuros, `await`, ejecutores y cancelación. El ejecutor que espera un aviso de otro hilo se prueba en Rust nativo. [Evidencia de Async](verification/rust-async.md)
+
 ## 3. Contrato editorial y navegación
 
 - La fuente editorial será `specs/rust.md`. Sigue el formato de la [guía de apuntes](guia-apuntes-herramientas.md) con grupos, fichas y ejemplos. Cada grupo empieza con **Definición**. Los títulos visibles quedan sin numeración y las claves de ruta se mantienen estables.

@@ -16,10 +16,10 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   const rust = catalog.locator('[data-catalog-item="rust"]');
   await expect(rust.locator('details[open]')).toHaveCount(0);
   const topic = rust.getByLabel('Rust', {exact: true});
-  await expect(topic).toContainText('111 conceptos');
+  await expect(topic).toContainText('119 conceptos');
   await topic.press('Enter');
   await expect(rust.locator(':scope > details')).toHaveAttribute('open', '');
-  await expect(rust.locator('[data-rust-group]')).toHaveCount(24);
+  await expect(rust.locator('[data-rust-group]')).toHaveCount(25);
   await rust.getByLabel('Variables', {exact: true}).click();
   await rust.getByRole('link', {name: 'Ámbito de bloque', exact: true}).click();
   await expect(page).toHaveURL(scope);
@@ -135,4 +135,24 @@ test('rust: concurrencia distingue un canal ejecutable de un productor que requi
   await expect(native.locator('pre').filter({hasText: 'rustc --edition=2024'})).toBeVisible();
   await native.getByText('Ver salida esperada (stdout)', {exact: true}).click();
   await expect(native.getByRole('region')).toContainText('Cajas recibidas: 12');
+});
+
+test('rust: async se encuentra por su diagnóstico y distingue el futuro WASI del ejecutor nativo', async ({page}) => {
+  await go(page, '/');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('Rust E0728 await');
+  await search.locator(`a[href="${base}/async/async-y-await"]`).click();
+  await expect(page).toHaveURL(base + '/async/async-y-await');
+  const diagnostic = page.locator('[data-rust-example="Usar await fuera de un bloque async"]');
+  await expect(diagnostic.getByRole('button', {name: /^Probar este ejemplo:/})).toBeVisible();
+  await diagnostic.getByText('Ver diagnóstico de compilación esperado', {exact: true}).click();
+  await expect(diagnostic.getByRole('region')).toContainText('E0728');
+
+  await go(page, base + '/async/ejecutores');
+  const executor = page.locator('[data-rust-example="Despertar el ejecutor cuando otro hilo entrega el total"]');
+  await expect(executor.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+  await executor.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(executor.locator('pre').filter({hasText: 'rustc --edition=2024'})).toBeVisible();
+  await executor.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(executor.getByRole('region')).toContainText('Total recibido: 19');
 });

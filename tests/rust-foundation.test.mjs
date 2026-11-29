@@ -129,7 +129,7 @@ test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso 
   }
 });
 
-const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion' || group.key === 'concurrencia');
+const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion' || ['concurrencia', 'async'].includes(group.key));
 const publishedConcepts = published.flatMap(group => group.children);
 
 test('Rust publica sus fichas con identidad canónica en catálogo, sidebar y búsqueda', async () => {
@@ -173,6 +173,21 @@ test('Concurrencia ofrece WASI para los ejemplos compatibles y comandos locales 
   ]);
   assert.deepEqual(browser.filter(example => example.diagnosticCode).map(example => example.diagnosticCode), ['E0373', 'E0277']);
   assert.equal(searchEntries(entries, 'Rust E0277 Send')[0]?.id, 'lenguajes/rust/concurrencia/send-y-sync');
+});
+
+test('Async distingue los futuros verificados en WASI del ejecutor que despierta un hilo nativo', async () => {
+  const {groups} = parseRustSource(await readFile('specs/rust.md', 'utf8'));
+  const section = groups.find(group => group.key === 'async');
+  assert.ok(section, 'Falta publicar Async');
+  assert.deepEqual(section.children.map(({meta}) => meta.id.split('/').at(-1)), [
+    'definicion', 'async-y-await', 'async-move', 'poll-y-waker', 'pin-y-unpin', 'ejecutores', 'concurrencia-cooperativa', 'cancelacion',
+  ]);
+  const examples = section.children.flatMap(({body}) => body.examples);
+  assert.equal(examples.length, 9);
+  assert.deepEqual(examples.filter(example => example.external).map(example => example.id), ['rust/async/ejecutores/1']);
+  const invalid = examples.find(example => example.diagnosticCode === 'E0728');
+  assert.equal(invalid?.external, false);
+  assert.equal(searchEntries(entries, 'Rust E0728 await')[0]?.id, 'lenguajes/rust/async/async-y-await');
 });
 
 test('Rust publica diagnósticos con su corrección y verifica las dos variantes de Option y Result', async () => {

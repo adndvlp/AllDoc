@@ -88,7 +88,11 @@ const definitions: readonly Group[] = [
     ['arc-y-mutex', 'Arc y Mutex'], ['send-y-sync', 'Send y Sync'], ['atomicos', 'Operaciones atómicas'],
     ['interbloqueos', 'Interbloqueos'],
   ]],
-  ['async', 'Async', 'ampliacion', []],
+  ['async', 'Async', 'ampliacion', [
+    ['async-y-await', 'async fn y await'], ['async-move', 'Captura con async move'], ['poll-y-waker', 'Poll y Waker'],
+    ['pin-y-unpin', 'Pin y Unpin'], ['ejecutores', 'Ejecutores y tareas'],
+    ['concurrencia-cooperativa', 'Concurrencia cooperativa'], ['cancelacion', 'Cancelación de futuros'],
+  ]],
   ['macros', 'Macros', 'ampliacion', []],
   ['unsafe-y-ffi', 'Unsafe y FFI', 'ampliacion', []],
 ];

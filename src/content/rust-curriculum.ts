@@ -698,5 +698,51 @@ export const rustCurriculum = [
         "description": "Un interbloqueo ocurre si dos tareas quedan esperando recursos que se retienen entre sí. Para dos mutex, adquirirlos en el mismo orden elimina esa forma de espera circular."
       }
     ]
+  },
+  {
+    "key": "async",
+    "label": "Async",
+    "children": [
+      {
+        "id": "lenguajes/rust/async/definicion",
+        "label": "Definición",
+        "description": "Un futuro representa una operación que puede ceder el control mientras espera un resultado. Llamar a una función `async` construye su futuro. El cuerpo empieza cuando se consulta ese futuro con `poll`."
+      },
+      {
+        "id": "lenguajes/rust/async/async-y-await",
+        "label": "async fn y await",
+        "description": "Una `async fn` devuelve un futuro cuyo `Output` es el tipo escrito como retorno de la función. Dentro de código asíncrono, `.await` espera a que un futuro entregue ese valor y puede suspender el avance de la tarea."
+      },
+      {
+        "id": "lenguajes/rust/async/async-move",
+        "label": "Captura con async move",
+        "description": "Un bloque `async move` guarda por valor lo que captura. Un `String` capturado pasa a ser propiedad del futuro en el momento de crearlo."
+      },
+      {
+        "id": "lenguajes/rust/async/poll-y-waker",
+        "label": "Poll y Waker",
+        "description": "`Future::poll` devuelve `Poll::Ready(valor)` al terminar o `Poll::Pending` cuando la operación aún no puede entregar su resultado. El `Waker` que recibe en el `Context` permite pedir que la tarea se consulte otra vez."
+      },
+      {
+        "id": "lenguajes/rust/async/pin-y-unpin",
+        "label": "Pin y Unpin",
+        "description": "`Pin<P>` protege la ubicación del dato al que apunta `P` cuando ese dato necesita permanecer fijo. `Unpin` indica que el tipo puede moverse sin depender de esa protección."
+      },
+      {
+        "id": "lenguajes/rust/async/ejecutores",
+        "label": "Ejecutores y tareas",
+        "description": "Un ejecutor consulta los futuros de sus tareas. Cuando una tarea devuelve `Pending`, un aviso permite volver a consultarla cuando la operación pueda avanzar."
+      },
+      {
+        "id": "lenguajes/rust/async/concurrencia-cooperativa",
+        "label": "Concurrencia cooperativa",
+        "description": "Varias tareas asíncronas pueden alternar en un hilo cuando ceden el control. Un `.await` sobre un futuro pendiente permite esa alternancia. Una operación larga y bloqueante puede impedir que avance el resto de las tareas de ese hilo."
+      },
+      {
+        "id": "lenguajes/rust/async/cancelacion",
+        "label": "Cancelación de futuros",
+        "description": "Si eres dueño de un futuro que sigue pendiente, destruirlo descarta su estado y destruye los valores que conserva. Las acciones que ya ocurrieron siguen teniendo sus efectos."
+      }
+    ]
   }
 ];

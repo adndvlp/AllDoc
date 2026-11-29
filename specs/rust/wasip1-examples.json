@@ -105,5 +105,13 @@
   "rust/concurrencia/canales/1": "7b6a011cb34756956f463801c98b40c6da4cf8e4b1906e4441733b96c9174f6e",
   "rust/concurrencia/send-y-sync/1": "d309f807f012ce2ac6017fbf37651a206aee9f4552160ee48f4ceb3f0986ce49",
   "rust/concurrencia/send-y-sync/2": "acc53930e2bccfc85f246eca7f03eeeb5bc3763533629fe61821031f7cc36ef4",
-  "rust/concurrencia/atomicos/1": "417dea4849092b212ba376db31e91a96bf2ab3613ed9b6611c611f0fa1254b41"
+  "rust/concurrencia/atomicos/1": "417dea4849092b212ba376db31e91a96bf2ab3613ed9b6611c611f0fa1254b41",
+  "rust/async/definicion/1": "c76567567601f3a8e138a6662ce8f058a03b27a735b8843d47c6be2fb5883ab3",
+  "rust/async/async-y-await/1": "ed067f96efe8e23cab50f7a53955c493066cebad2ecab9a2b42793bb9d29cd58",
+  "rust/async/async-y-await/2": "af124a7d10cb46a1adb3b7871b1b0f168656a2497b96986085773bbc51eaf18d",
+  "rust/async/async-move/1": "5b8ffd26d6c0c9f41a23541226382d80af0b31b1d290abd91ab2a61eb4041656",
+  "rust/async/poll-y-waker/1": "c254f1094a2bbb8e48b5dbb929473fd5388e8631780eefce1efdf4cc028d4491",
+  "rust/async/pin-y-unpin/1": "ddb75fc95d0fa5974eee47b829dce52ae403e00d9d5eb06ca5b8e0f876c4d148",
+  "rust/async/concurrencia-cooperativa/1": "2b954a7b7533cab8682c068adc743131422dce57907a00bb94adf0f7d3595350",
+  "rust/async/cancelacion/1": "2a00a76b084786b034ba2bb06ea24bd33814fa1c0420b0f326e5d648d359e525"
 }

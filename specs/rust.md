@@ -3620,6 +3620,387 @@ Ambos hilos toman primero el saldo y después el registro. Si el segundo hilo es
 **Resultado esperado** "Saldo: 12; movimientos: 2\n"
 
 
+## Async
+
+**Clave** `async`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un futuro representa una operación que puede ceder el control mientras espera un resultado. Llamar a una función `async` construye su futuro. El cuerpo empieza cuando se consulta ese futuro con `poll`.
+**Búsqueda** async, await, Future, futuro, ejecución diferida, poll, programación asíncrona
+**Para recordar** Crear un futuro y hacerlo avanzar son dos acciones distintas.
+**Nota** Los ejemplos de consulta manual muestran el protocolo en un solo hilo. El ejemplo que despierta un ejecutor desde otro hilo requiere Rust nativo.
+
+#### Observar cuándo empieza el trabajo
+
+**Tipo de resultado** salida
+
+```rust
+use std::task::{Context, Poll, Waker};
+
+async fn revisar_lote() -> u32 {
+    println!("Revisando el lote");
+    6
+}
+
+fn main() {
+    let revision = revisar_lote();
+    println!("Futuro creado");
+
+    let mut revision = std::pin::pin!(revision);
+    let mut contexto = Context::from_waker(Waker::noop());
+    if let Poll::Ready(cajas) = revision.as_mut().poll(&mut contexto) {
+        println!("Cajas revisadas: {cajas}");
+    }
+}
+```
+
+El cuerpo imprime su mensaje después de crear el futuro. Este cálculo puede devolver `Ready` en la primera consulta porque no espera otro recurso.
+
+**Resultado esperado** "Futuro creado\nRevisando el lote\nCajas revisadas: 6\n"
+
+### async fn y await
+
+**Clave** `async-y-await`
+
+**Definición** Una `async fn` devuelve un futuro cuyo `Output` es el tipo escrito como retorno de la función. Dentro de código asíncrono, `.await` espera a que un futuro entregue ese valor y puede suspender el avance de la tarea.
+**Búsqueda** async fn, await, ready, Future::Output, suspensión, E0728
+**Para recordar** Usa `.await` en una función o bloque `async` para obtener el valor del futuro.
+**Nota** Si el futuro devuelve `Ready` de inmediato, la tarea puede continuar en la misma consulta.
+
+#### Encadenar dos cálculos con await
+
+**Tipo de resultado** salida
+
+```rust
+use std::{future::ready, task::{Context, Poll, Waker}};
+
+async fn total_lote() -> u32 {
+    let unidades = ready(5).await;
+    let cajas = ready(3).await;
+    unidades * cajas
+}
+
+fn main() {
+    let mut futuro = std::pin::pin!(total_lote());
+    let mut contexto = Context::from_waker(Waker::noop());
+    if let Poll::Ready(unidades) = futuro.as_mut().poll(&mut contexto) {
+        println!("Unidades: {unidades}");
+    }
+}
+```
+
+`ready` construye futuros que entregan su dato sin esperar. Se usa para observar el flujo de `.await` con una salida predecible.
+
+**Resultado esperado** "Unidades: 15\n"
+
+#### Usar await fuera de un bloque async
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0728`
+
+```rust
+use std::future::ready;
+
+fn main() {
+    let cajas = ready(4).await;
+    println!("Cajas: {cajas}");
+}
+```
+
+`main` es una función síncrona. Coloca la espera dentro de una `async fn` o un bloque `async`, y entrega el futuro a un ejecutor o consúltalo como en el ejemplo anterior.
+
+**Resultado esperado** El compilador emite `E0728` al encontrar `.await` en la función síncrona.
+
+### Captura con async move
+
+**Clave** `async-move`
+
+**Definición** Un bloque `async move` guarda por valor lo que captura. Un `String` capturado pasa a ser propiedad del futuro en el momento de crearlo.
+**Búsqueda** async move, captura asíncrona, ownership, String, Future, mover a un futuro
+**Para recordar** Usa `async move` cuando el futuro necesite conservar sus propios datos después de que termine el bloque que lo creó.
+**Nota** Si el valor capturado es una referencia, se mueve la referencia y su préstamo conserva el mismo lifetime.
+
+#### Conservar la etiqueta después de cerrar el bloque
+
+**Tipo de resultado** salida
+
+```rust
+use std::task::{Context, Poll, Waker};
+
+fn main() {
+    let preparar = {
+        let etiqueta = String::from("LOTE-42");
+        async move { etiqueta.to_lowercase() }
+    };
+
+    let mut preparar = std::pin::pin!(preparar);
+    let mut contexto = Context::from_waker(Waker::noop());
+    if let Poll::Ready(etiqueta) = preparar.as_mut().poll(&mut contexto) {
+        println!("Etiqueta: {etiqueta}");
+    }
+}
+```
+
+El futuro puede usar el `String` aunque el bloque donde se declaró ya terminó.
+
+**Resultado esperado** "Etiqueta: lote-42\n"
+
+### Poll y Waker
+
+**Clave** `poll-y-waker`
+
+**Definición** `Future::poll` devuelve `Poll::Ready(valor)` al terminar o `Poll::Pending` cuando la operación aún no puede entregar su resultado. El `Waker` que recibe en el `Context` permite pedir que la tarea se consulte otra vez.
+**Búsqueda** Future::poll, Poll::Pending, Poll::Ready, Waker, Wake, poll_fn, Context
+**Para recordar** Cuando el futuro pueda avanzar tras devolver `Pending`, avisa al ejecutor con el `Waker` de la consulta más reciente.
+
+#### Registrar un aviso entre dos consultas
+
+**Tipo de resultado** salida
+
+```rust
+use std::{
+    future::poll_fn,
+    pin::pin,
+    sync::{Arc, atomic::{AtomicUsize, Ordering}},
+    task::{Context, Poll, Wake, Waker},
+};
+
+#[derive(Default)]
+struct Avisos(AtomicUsize);
+
+impl Wake for Avisos {
+    fn wake(self: Arc<Self>) {
+        self.0.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+fn main() {
+    let avisos = Arc::new(Avisos::default());
+    let waker = Waker::from(Arc::clone(&avisos));
+    let mut contexto = Context::from_waker(&waker);
+    let mut primera = true;
+    let mut futuro = pin!(poll_fn(|cx| {
+        if std::mem::take(&mut primera) {
+            cx.waker().wake_by_ref();
+            Poll::Pending
+        } else {
+            Poll::Ready(9)
+        }
+    }));
+
+    assert!(futuro.as_mut().poll(&mut contexto).is_pending());
+    println!("Avisos: {}", avisos.0.load(Ordering::Relaxed));
+    if let Poll::Ready(total) = futuro.as_mut().poll(&mut contexto) {
+        println!("Total: {total}");
+    }
+}
+```
+
+La primera consulta solicita otra y devuelve `Pending`. El ejemplo cuenta el aviso y consulta manualmente una vez más. Un ejecutor agenda esa segunda consulta y deja de consultar después de `Ready`.
+
+**Resultado esperado** "Avisos: 1\nTotal: 9\n"
+
+### Pin y Unpin
+
+**Clave** `pin-y-unpin`
+
+**Definición** `Pin<P>` protege la ubicación del dato al que apunta `P` cuando ese dato necesita permanecer fijo. `Unpin` indica que el tipo puede moverse sin depender de esa protección.
+**Búsqueda** Pin, Unpin, Box::pin, pin!, dirección estable, Future::poll
+**Para recordar** Fija el futuro antes de llamar a `poll`. Mover su `Pin<Box<_>>` transfiere el dueño y conserva la ubicación del dato.
+**Nota** El estado de un futuro generado por `async` puede conservar referencias entre sus propias variables al suspenderse. Normalmente `.await` se encarga de fijarlo.
+
+#### Transferir el dueño de un futuro fijado
+
+**Tipo de resultado** salida
+
+```rust
+use std::task::{Context, Poll, Waker};
+
+fn main() {
+    let futuro = Box::pin(async { 12 });
+    let direccion = std::ptr::from_ref(futuro.as_ref().get_ref());
+
+    let mut nuevo_dueno = futuro;
+    assert_eq!(direccion, std::ptr::from_ref(nuevo_dueno.as_ref().get_ref()));
+
+    let mut contexto = Context::from_waker(Waker::noop());
+    if let Poll::Ready(total) = nuevo_dueno.as_mut().poll(&mut contexto) {
+        println!("Total fijado: {total}");
+    }
+}
+```
+
+La dirección del futuro queda igual al cambiar de dueño. La comprobación compara direcciones sin acceder a memoria mediante los punteros.
+
+**Resultado esperado** "Total fijado: 12\n"
+
+### Ejecutores y tareas
+
+**Clave** `ejecutores`
+
+**Definición** Un ejecutor consulta los futuros de sus tareas. Cuando una tarea devuelve `Pending`, un aviso permite volver a consultarla cuando la operación pueda avanzar.
+**Búsqueda** runtime, ejecutor, tarea, task, block_on, Condvar, Tokio, waker
+**Para recordar** La sintaxis `async` construye futuros. El ejecutor decide cuándo consultarlos.
+**Nota** Este ejecutor didáctico espera a un solo futuro con una variable de condición. El ejemplo usa un hilo del sistema. Un runtime como Tokio también administra varias tareas, temporizadores y operaciones de E/S.
+
+#### Despertar el ejecutor cuando otro hilo entrega el total
+
+**Tipo de resultado** salida
+
+```rust
+use std::{
+    future::{Future, poll_fn},
+    pin::pin,
+    sync::{Arc, Condvar, Mutex, mpsc},
+    task::{Context, Poll, Wake, Waker},
+    thread,
+};
+
+#[derive(Default)]
+struct Aviso {
+    pendiente: Mutex<bool>,
+    cambio: Condvar,
+}
+
+impl Wake for Aviso {
+    fn wake(self: Arc<Self>) {
+        *self.pendiente.lock().unwrap() = true;
+        self.cambio.notify_one();
+    }
+}
+
+fn ejecutar<F: Future>(futuro: F) -> F::Output {
+    let aviso = Arc::new(Aviso::default());
+    let waker = Waker::from(Arc::clone(&aviso));
+    let mut contexto = Context::from_waker(&waker);
+    let mut futuro = pin!(futuro);
+
+    loop {
+        match futuro.as_mut().poll(&mut contexto) {
+            Poll::Ready(valor) => return valor,
+            Poll::Pending => {
+                let pendiente = aviso.pendiente.lock().unwrap();
+                *aviso.cambio.wait_while(pendiente, |valor| !*valor).unwrap() = false;
+            }
+        }
+    }
+}
+
+fn main() {
+    let (envio, recepcion) = mpsc::channel();
+    let mut inicio = Some(envio);
+    let total = ejecutar(poll_fn(|cx| {
+        if let Some(envio) = inicio.take() {
+            let waker = cx.waker().clone();
+            thread::spawn(move || {
+                envio.send(4 + 9 + 6).unwrap();
+                waker.wake();
+            });
+        }
+        match recepcion.try_recv() {
+            Ok(total) => Poll::Ready(total),
+            Err(mpsc::TryRecvError::Empty) => Poll::Pending,
+            Err(mpsc::TryRecvError::Disconnected) => panic!("El productor se desconectó"),
+        }
+    }));
+
+    println!("Total recibido: {total}");
+}
+```
+
+El productor envía el dato antes de solicitar la siguiente consulta. El indicador compartido conserva el aviso si llega antes de que el ejecutor empiece a esperar. Cada consulta usa `try_recv` para ceder el control cuando aún no hay datos.
+
+**Resultado esperado** "Total recibido: 19\n"
+
+### Concurrencia cooperativa
+
+**Clave** `concurrencia-cooperativa`
+
+**Definición** Varias tareas asíncronas pueden alternar en un hilo cuando ceden el control. Un `.await` sobre un futuro pendiente permite esa alternancia. Una operación larga y bloqueante puede impedir que avance el resto de las tareas de ese hilo.
+**Búsqueda** concurrencia cooperativa, alternar futuros, tareas concurrentes, bloquear el ejecutor, Pending, await
+**Para recordar** Esperar un futuro que sigue pendiente deja avanzar otras tareas. Una espera bloqueante ocupa el hilo.
+
+#### Avanzar el cálculo listo mientras el primero cede
+
+**Tipo de resultado** salida
+
+```rust
+use std::{future::poll_fn, pin::pin, task::{Context, Poll, Waker}};
+
+fn main() {
+    let mut primera = true;
+    let mut lote_a = pin!(poll_fn(|cx| {
+        if std::mem::take(&mut primera) {
+            println!("A cede");
+            cx.waker().wake_by_ref();
+            Poll::Pending
+        } else {
+            Poll::Ready(7)
+        }
+    }));
+    let mut lote_b = pin!(async { 4 });
+    let mut contexto = Context::from_waker(Waker::noop());
+
+    assert!(lote_a.as_mut().poll(&mut contexto).is_pending());
+    if let Poll::Ready(total) = lote_b.as_mut().poll(&mut contexto) {
+        println!("B listo: {total}");
+    }
+    if let Poll::Ready(total) = lote_a.as_mut().poll(&mut contexto) {
+        println!("A listo: {total}");
+    }
+}
+```
+
+El programa fija a mano el orden de las tres consultas para mostrar la alternancia en un hilo. El futuro A avisa que puede avanzar y B completa su cálculo entre ambas consultas de A.
+
+**Resultado esperado** "A cede\nB listo: 4\nA listo: 7\n"
+
+### Cancelación de futuros
+
+**Clave** `cancelacion`
+
+**Definición** Si eres dueño de un futuro que sigue pendiente, destruirlo descarta su estado y destruye los valores que conserva. Las acciones que ya ocurrieron siguen teniendo sus efectos.
+**Búsqueda** cancelar futuro, drop, pending, liberar recurso, cancelación asíncrona
+**Para recordar** Conserva los recursos en valores que sepan liberarse con `Drop` y revisa qué sucede si el futuro se cancela en un `.await`.
+**Nota** La cancelación de una tarea que el ejecutor posee depende de la API de ese ejecutor.
+
+#### Devolver el turno al descartar un futuro pendiente
+
+**Tipo de resultado** salida
+
+```rust
+use std::{future::pending, task::{Context, Waker}};
+
+struct Turno;
+
+impl Drop for Turno {
+    fn drop(&mut self) {
+        println!("Turno devuelto");
+    }
+}
+
+fn main() {
+    let mut solicitud = Box::pin(async {
+        let _turno = Turno;
+        println!("Turno reservado");
+        pending::<()>().await;
+    });
+
+    let mut contexto = Context::from_waker(Waker::noop());
+    assert!(solicitud.as_mut().poll(&mut contexto).is_pending());
+    println!("Cancelando la solicitud");
+    drop(solicitud);
+}
+```
+
+La primera consulta reserva el turno y el futuro queda suspendido con ese valor en su estado. Al destruir la caja del futuro se ejecuta el destructor de `Turno`.
+
+**Resultado esperado** "Turno reservado\nCancelando la solicitud\nTurno devuelto\n"
+
+
 ## Fuentes
 
 - [Instalador rustup](https://rustup.rs/)
@@ -3661,3 +4042,9 @@ Ambos hilos toman primero el saldo y después el registro. Si el segundo hilo es
 - [Send y Sync](https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html)
 - [Órdenes de memoria atómicas](https://doc.rust-lang.org/std/sync/atomic/enum.Ordering.html)
 - [Disponibilidad de la biblioteca estándar en WASIp1](https://doc.rust-lang.org/rustc/platform-support/wasm32-wasip1.html)
+- [Futuros y sintaxis async](https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html)
+- [Protocolo de Future y poll](https://doc.rust-lang.org/std/future/trait.Future.html)
+- [Task Wake y Waker](https://doc.rust-lang.org/std/task/trait.Wake.html)
+- [Pin y direcciones estables](https://doc.rust-lang.org/std/pin/)
+- [Diagnóstico E0728](https://doc.rust-lang.org/error_codes/E0728.html)
+- [Tutorial async de Tokio](https://tokio.rs/tokio/tutorial/async)
