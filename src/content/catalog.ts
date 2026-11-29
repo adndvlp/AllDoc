@@ -19,9 +19,11 @@ import {httpxCurriculum} from './httpx-curriculum.ts';
 import {mysqlConnectorPythonCurriculum} from './mysql-connector-python-curriculum.ts';
 import {psycopgCurriculum} from './psycopg-curriculum.ts';
 import {dbtCurriculum} from './dbt-curriculum.ts';
+import {alteryxCurriculum} from './alteryx-curriculum.ts';
 import {powerQueryCurriculum} from './power-query-curriculum.ts';
 import {pysparkCurriculum} from './pyspark-curriculum.ts';
 import {airflowCurriculum} from './airflow-curriculum.ts';
+import {databricksCurriculum} from './databricks-curriculum.ts';
 import {snowflakeCurriculum} from './snowflake-curriculum.ts';
 import {powerbiCurriculum} from './powerbi-curriculum.ts';
 import {tableauCurriculum} from './tableau-curriculum.ts';
@@ -34,9 +36,11 @@ const courses = new Map([
   ['requests', requestsCurriculum], ['httpx', httpxCurriculum],
   ['mysql-connector-python', mysqlConnectorPythonCurriculum], ['psycopg', psycopgCurriculum],
   ['dbt', dbtCurriculum],
+  ['alteryx', alteryxCurriculum],
   ['power-query', powerQueryCurriculum],
   ['pyspark', pysparkCurriculum],
   ['airflow', airflowCurriculum],
+  ['databricks', databricksCurriculum],
   ['snowflake', snowflakeCurriculum],
   ['powerbi', powerbiCurriculum],
   ['tableau', tableauCurriculum],

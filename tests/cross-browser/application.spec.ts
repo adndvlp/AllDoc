@@ -9,7 +9,7 @@ const sql=profiles[0];
 test(caseTitle('APP-01'), async ({page}, info) => {
   await go(page);
   const catalog=page.locator('[data-catalog]');
-  await expect(catalog.locator('details')).toHaveCount(780);
+  await expect(catalog.locator('details')).toHaveCount(844);
   await expect(catalog.locator('details[open]')).toHaveCount(0);
   const sqlTopic=catalog.locator('[data-catalog-item="sql"] > details > summary');
   await activate(sqlTopic,info);

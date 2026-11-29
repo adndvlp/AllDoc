@@ -91,10 +91,12 @@
     "prepare:mysql-connector-python": "node scripts/prepare-mysql-connector-python-notes.mjs",
     "prepare:psycopg": "node scripts/prepare-psycopg-notes.mjs",
     "prepare:dbt": "node scripts/prepare-dbt-notes.mjs",
+    "prepare:alteryx": "node scripts/prepare-alteryx-notes.mjs",
     "prepare:power-query": "node scripts/prepare-power-query-notes.mjs",
     "prepare:pyspark": "node scripts/prepare-pyspark-notes.mjs",
     "prepare:airflow": "node scripts/prepare-airflow-notes.mjs",
     "prepare:snowflake": "node scripts/prepare-snowflake-notes.mjs",
+    "prepare:databricks": "node scripts/prepare-databricks-notes.mjs",
     "prepare:powerbi": "node scripts/prepare-powerbi-notes.mjs",
     "prepare:tableau": "node scripts/prepare-tableau-notes.mjs"
   },

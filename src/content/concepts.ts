@@ -18,9 +18,11 @@ import {httpxCurriculum} from './httpx-curriculum.ts';
 import {mysqlConnectorPythonCurriculum} from './mysql-connector-python-curriculum.ts';
 import {psycopgCurriculum} from './psycopg-curriculum.ts';
 import {dbtCurriculum} from './dbt-curriculum.ts';
+import {alteryxCurriculum} from './alteryx-curriculum.ts';
 import {powerQueryCurriculum} from './power-query-curriculum.ts';
 import {pysparkCurriculum} from './pyspark-curriculum.ts';
 import {airflowCurriculum} from './airflow-curriculum.ts';
+import {databricksCurriculum} from './databricks-curriculum.ts';
 import {snowflakeCurriculum} from './snowflake-curriculum.ts';
 import {powerbiCurriculum} from './powerbi-curriculum.ts';
 import {tableauCurriculum} from './tableau-curriculum.ts';
@@ -80,9 +82,11 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...courseMe
   ...courseMetadata('json', jsonCurriculum), ...courseMetadata('requests', requestsCurriculum), ...courseMetadata('httpx', httpxCurriculum),
   ...courseMetadata('mysql-connector-python', mysqlConnectorPythonCurriculum), ...courseMetadata('psycopg', psycopgCurriculum),
   ...courseMetadata('dbt', dbtCurriculum),
+  ...courseMetadata('alteryx', alteryxCurriculum),
   ...courseMetadata('power-query', powerQueryCurriculum),
   ...courseMetadata('pyspark', pysparkCurriculum),
   ...courseMetadata('airflow', airflowCurriculum),
+  ...courseMetadata('databricks', databricksCurriculum),
   ...courseMetadata('snowflake', snowflakeCurriculum),
   ...courseMetadata('powerbi', powerbiCurriculum),
   ...courseMetadata('tableau', tableauCurriculum),

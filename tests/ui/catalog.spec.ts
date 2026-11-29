@@ -19,7 +19,7 @@ test('portada: catálogo completo contraído, despliegues independientes y naveg
   await go(page);
   await expect(library(page)).toHaveAttribute('data-catalog', 'analisis-de-datos');
   await expect(page.locator('[data-personal-shortcuts]')).toHaveCount(0);
-  await expect(library(page).locator('details')).toHaveCount(780);
+  await expect(library(page).locator('details')).toHaveCount(844);
   await expect(library(page).locator('details[open]')).toHaveCount(0);
   expect(await library(page).locator(':scope > ul > li > details > summary').evaluateAll((summaries) => summaries.map((summary) => summary.getAttribute('aria-label')))).toEqual([
     'Hojas de cálculo', 'Power Query', 'SQL', 'Tablas y archivos', 'Cálculo científico', 'Visualización',
@@ -32,10 +32,6 @@ test('portada: catálogo completo contraído, despliegues independientes y naveg
     'SQLAlchemy', 'sqlite3', 'mysql-connector-python', 'psycopg', 'requests', 'httpx', 'json', 'R', 'Power BI', 'Tableau',
     'dbt', 'Alteryx', 'Apache Spark (PySpark)', 'Apache Airflow', 'Databricks', 'Snowflake',
   ]);
-  for (const label of ['alteryx', 'databricks']) {
-    await expect(item(page, label).getByText('Sin apuntes todavía', {exact: true})).toHaveCount(1);
-    await expect(item(page, label).locator('a')).toHaveCount(0);
-  }
   await sqlTopic(page).focus();
   await page.keyboard.press('Enter');
   await expect(item(page, 'sql')).toHaveAttribute('open', '');
@@ -105,7 +101,7 @@ test('cambiar área conserva URL, búsqueda y accesos globales; contrae el catá
 
 test('páginas de área: mismo catálogo, sidebar independiente y áreas vacías sin contenido ficticio', async ({page}) => {
   await go(page, '/apuntes/analisis-de-datos');
-  await expect(library(page).locator('details')).toHaveCount(780);
+  await expect(library(page).locator('details')).toHaveCount(844);
   await expect(library(page).locator('details[open]')).toHaveCount(0);
   await sqlTopic(page).click();
   await expect(item(page, 'sql').getByRole('link')).toHaveCount(0);

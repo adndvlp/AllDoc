@@ -16,9 +16,11 @@ import {httpxKeywords} from './httpx-search-keywords.ts';
 import {mysqlConnectorPythonKeywords} from './mysql-connector-python-search-keywords.ts';
 import {psycopgKeywords} from './psycopg-search-keywords.ts';
 import {dbtKeywords} from './dbt-search-keywords.ts';
+import {alteryxKeywords} from './alteryx-search-keywords.ts';
 import {powerQueryKeywords} from './power-query-search-keywords.ts';
 import {pysparkKeywords} from './pyspark-search-keywords.ts';
 import {airflowKeywords} from './airflow-search-keywords.ts';
+import {databricksKeywords} from './databricks-search-keywords.ts';
 import {snowflakeKeywords} from './snowflake-search-keywords.ts';
 import {powerbiKeywords} from './powerbi-search-keywords.ts';
 import {tableauKeywords} from './tableau-search-keywords.ts';
@@ -51,8 +53,9 @@ export const searchKeywords = Object.fromEntries(concepts.map(concept => [concep
   ?? scipyKeywords[concept.id] ?? matplotlibKeywords[concept.id] ?? seabornKeywords[concept.id]
   ?? sqlalchemyKeywords[concept.id] ?? sqlite3Keywords[concept.id]
     ?? mysqlConnectorPythonKeywords[concept.id] ?? psycopgKeywords[concept.id] ?? jsonKeywords[concept.id]
-    ?? requestsKeywords[concept.id] ?? httpxKeywords[concept.id] ?? dbtKeywords[concept.id] ?? powerQueryKeywords[concept.id]
-    ?? pysparkKeywords[concept.id] ?? airflowKeywords[concept.id] ?? snowflakeKeywords[concept.id] ?? powerbiKeywords[concept.id]
+    ?? requestsKeywords[concept.id] ?? httpxKeywords[concept.id] ?? dbtKeywords[concept.id] ?? alteryxKeywords[concept.id] ?? powerQueryKeywords[concept.id]
+    ?? pysparkKeywords[concept.id] ?? airflowKeywords[concept.id] ?? databricksKeywords[concept.id]
+    ?? snowflakeKeywords[concept.id] ?? powerbiKeywords[concept.id]
     ?? tableauKeywords[concept.id]
     ?? [concept.title, concept.label, concept.description,
     ...(sqlAliases[concept.id.replace('analisis-de-datos/sql/', '')] ?? [])],

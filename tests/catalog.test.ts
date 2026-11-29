@@ -12,8 +12,6 @@ import {createSidebars} from '../src/lib/catalog-sidebar.ts';
 import {parseConceptFrontMatter} from '../src/lib/concept-front-matter.ts';
 import {searchEntries} from '../src/lib/search.ts';
 
-const pendingTools = ['Alteryx', 'Databricks'];
-
 test('el catálogo incluye Lenguajes y conserva las herramientas en su grupo y orden', () => {
   assert.deepEqual(catalog.map((area) => area.id), ['analisis-de-datos', 'desarrollo-web', 'ia', 'lenguajes']);
   assert.deepEqual(getTopics('analisis-de-datos').map((topic) => topic.label), [
@@ -34,13 +32,9 @@ test('el catálogo incluye Lenguajes y conserva las herramientas en su grupo y o
   ]);
   assert.deepEqual(catalog[0].items.filter((item) => item.kind === 'topic').map((item) => item.label),
     ['Power Query', 'SQL', 'R', 'Power BI', 'Tableau', 'Apache Spark (PySpark)', 'Apache Airflow']);
-  for (const topic of getTopics('analisis-de-datos').filter(topic => pendingTools.includes(topic.label))) {
-    assert.deepEqual(topic.concepts, []);
-    assert.equal(topic.sections, undefined);
-  }
-  assert.deepEqual(areas.map((area) => [area.status, area.available]), [['Excel, Google Sheets, Power Query, SQL, Pandas, openpyxl, NumPy, SciPy, Matplotlib, Seaborn, SQLAlchemy, sqlite3, mysql-connector-python, psycopg, requests, httpx, json, R, Power BI, Tableau, dbt, Apache Spark (PySpark), Apache Airflow, Snowflake · 4485 conceptos', true], ['Por explorar', false], ['Por explorar', false], ['SQL, R · 366 conceptos', true]]);
-  assert.deepEqual(catalog.map((area) => countConcepts(area.items)), [4485, 0, 0, 366]);
-  assert.equal(countConcepts(catalog[0].items.filter((item) => item.kind === 'group')), 3100);
+  assert.deepEqual(areas.map((area) => [area.status, area.available]), [['Excel, Google Sheets, Power Query, SQL, Pandas, openpyxl, NumPy, SciPy, Matplotlib, Seaborn, SQLAlchemy, sqlite3, mysql-connector-python, psycopg, requests, httpx, json, R, Power BI, Tableau, dbt, Alteryx, Apache Spark (PySpark), Apache Airflow, Databricks, Snowflake · 4951 conceptos', true], ['Por explorar', false], ['Por explorar', false], ['SQL, R · 366 conceptos', true]]);
+  assert.deepEqual(catalog.map((area) => countConcepts(area.items)), [4951, 0, 0, 366]);
+  assert.equal(countConcepts(catalog[0].items.filter((item) => item.kind === 'group')), 3566);
 });
 
 test('el sidebar deriva del catálogo, conserva categorías contraídas y solo enlaza conceptos', () => {
@@ -71,12 +65,9 @@ test('el sidebar deriva del catálogo, conserva categorías contraídas y solo e
   assert.deepEqual(pandas.items.flatMap(group => typeof group === 'object' && group.type === 'category' && Array.isArray(group.items)
     ? group.items.flatMap(leaf => typeof leaf === 'object' && leaf.type === 'doc' ? [leaf.id] : []) : []),
   getConceptsForTopic('analisis-de-datos', 'pandas').map(concept => concept.id));
-  const categories = items.flatMap(item => [item, ...(Array.isArray(item.items) ? item.items : [])]);
-  for (const label of pendingTools) {
-    const category = categories.find(item => typeof item === 'object' && item.type === 'category' && item.label === label);
-    assert.ok(category && typeof category === 'object' && category.type === 'category', label);
-    assert.deepEqual(category.items, [{type: 'html', value: '<span class="sidebar-empty-note">Sin apuntes todavía</span>', defaultStyle: false}]);
-  }
+  const empty = buildCatalog(otherAreas, []);
+  assert.deepEqual(countConcepts(empty[1].items), 0);
+  assert.deepEqual(createSidebars(empty).web[0].items, [{type: 'html', value: '<span class="sidebar-empty-note">Sin apuntes todavía</span>', defaultStyle: false}]);
 });
 
 test('metadata, páginas MDX, palabras clave y cuerpos tienen los mismos conceptos e IDs únicos', async () => {
@@ -108,8 +99,8 @@ test('el índice real conserva rutas y búsquedas y no contiene secciones vacía
   assert.equal(entries[0].id, 'analisis-de-datos/excel/libro-hojas-y-celdas/definicion');
   const topicLabels: Record<string, string> = {excel: 'Excel', 'google-sheets': 'Google Sheets', 'power-query': 'Power Query', sql: 'SQL', pandas: 'Pandas', openpyxl: 'openpyxl', numpy: 'NumPy',
     scipy: 'SciPy', matplotlib: 'Matplotlib', seaborn: 'Seaborn', sqlalchemy: 'SQLAlchemy', sqlite3: 'sqlite3',
-    'mysql-connector-python': 'mysql-connector-python', psycopg: 'psycopg', requests: 'requests', httpx: 'httpx', json: 'json', r: 'R', dbt: 'dbt',
-    pyspark: 'Apache Spark (PySpark)', airflow: 'Apache Airflow', snowflake: 'Snowflake', powerbi: 'Power BI', tableau: 'Tableau'};
+    'mysql-connector-python': 'mysql-connector-python', psycopg: 'psycopg', requests: 'requests', httpx: 'httpx', json: 'json', r: 'R', dbt: 'dbt', alteryx: 'Alteryx',
+    pyspark: 'Apache Spark (PySpark)', airflow: 'Apache Airflow', databricks: 'Databricks', snowflake: 'Snowflake', powerbi: 'Power BI', tableau: 'Tableau'};
   for (const entry of entries) {
     const metadata = getConcept(entry.id)!;
     assert.equal(entry.href, metadata.slug);
