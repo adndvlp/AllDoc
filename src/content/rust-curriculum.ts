@@ -652,5 +652,51 @@ export const rustCurriculum = [
         "description": "El proyecto recibe filas sencillas en formato `codigo,unidades`. Cada fila se convierte en un `Articulo` o informa un error. El binario cuenta los rechazos y conserva el orden de entrada al mostrar la reposición."
       }
     ]
+  },
+  {
+    "key": "concurrencia",
+    "label": "Concurrencia",
+    "children": [
+      {
+        "id": "lenguajes/rust/concurrencia/definicion",
+        "label": "Definición",
+        "description": "La concurrencia permite que varias tareas avancen durante el mismo intervalo. Hay paralelismo cuando ejecutan instrucciones al mismo tiempo. Los hilos permiten repartir trabajo y sincronizar sus resultados."
+      },
+      {
+        "id": "lenguajes/rust/concurrencia/hilos-y-join",
+        "label": "Hilos y join",
+        "description": "`thread::spawn` inicia un hilo del sistema. El `JoinHandle` permite esperar a que termine y recuperar el valor retornado. Si el hilo entra en pánico, `join` devuelve `Err`."
+      },
+      {
+        "id": "lenguajes/rust/concurrencia/hilos-con-alcance",
+        "label": "Hilos con alcance",
+        "description": "`thread::scope` permite que un hilo tome prestados datos del bloque que lo creó. El alcance espera a sus hilos antes de regresar."
+      },
+      {
+        "id": "lenguajes/rust/concurrencia/canales",
+        "label": "Canales mpsc",
+        "description": "`mpsc::channel` devuelve un emisor y un receptor. `send` entrega el valor al canal y `recv` espera hasta recibir un valor o detectar que todos los emisores se cerraron y la cola quedó vacía."
+      },
+      {
+        "id": "lenguajes/rust/concurrencia/arc-y-mutex",
+        "label": "Arc y Mutex",
+        "description": "`Arc<T>` permite que varios dueños mantengan vivo un mismo valor. `Mutex<T>` protege el acceso mientras un hilo posee el guard devuelto por `lock`."
+      },
+      {
+        "id": "lenguajes/rust/concurrencia/send-y-sync",
+        "label": "Send y Sync",
+        "description": "Un tipo es `Send` si es seguro transferir valores de ese tipo entre hilos. `T` es `Sync` si es seguro transferir `&T` entre hilos. El compilador deriva estas propiedades a partir de los componentes de muchos tipos."
+      },
+      {
+        "id": "lenguajes/rust/concurrencia/atomicos",
+        "label": "Operaciones atómicas",
+        "description": "Una operación atómica actúa sobre un valor indivisiblemente respecto de otras operaciones atómicas sobre ese mismo valor. `AtomicUsize::fetch_add` hace la suma y devuelve el valor anterior."
+      },
+      {
+        "id": "lenguajes/rust/concurrencia/interbloqueos",
+        "label": "Interbloqueos",
+        "description": "Un interbloqueo ocurre si dos tareas quedan esperando recursos que se retienen entre sí. Para dos mutex, adquirirlos en el mismo orden elimina esa forma de espera circular."
+      }
+    ]
   }
 ];

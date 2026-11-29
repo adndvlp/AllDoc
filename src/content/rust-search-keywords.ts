@@ -888,5 +888,73 @@ export const rustKeywords: Readonly<Record<string, readonly string[]>> = {
     "reposición",
     "Cargo",
     "proyecto de ejemplo"
+  ],
+  "lenguajes/rust/concurrencia/definicion": [
+    "concurrencia",
+    "paralelismo",
+    "hilos",
+    "threads",
+    "dividir trabajo",
+    "sincronización"
+  ],
+  "lenguajes/rust/concurrencia/hilos-y-join": [
+    "thread::spawn",
+    "JoinHandle",
+    "join",
+    "move",
+    "'static",
+    "E0373"
+  ],
+  "lenguajes/rust/concurrencia/hilos-con-alcance": [
+    "scope",
+    "scoped threads",
+    "prestar datos",
+    "split_at_mut",
+    "mutabilidad concurrente"
+  ],
+  "lenguajes/rust/concurrencia/canales": [
+    "mpsc",
+    "channel",
+    "send",
+    "recv",
+    "sender",
+    "receiver",
+    "productor consumidor",
+    "mensajes"
+  ],
+  "lenguajes/rust/concurrencia/arc-y-mutex": [
+    "Arc",
+    "Mutex",
+    "Arc::clone",
+    "lock",
+    "MutexGuard",
+    "memoria compartida",
+    "sección crítica"
+  ],
+  "lenguajes/rust/concurrencia/send-y-sync": [
+    "Send",
+    "Sync",
+    "Rc",
+    "Arc",
+    "E0277",
+    "auto trait",
+    "thread safe",
+    "transferir referencias"
+  ],
+  "lenguajes/rust/concurrencia/atomicos": [
+    "AtomicUsize",
+    "fetch_add",
+    "load",
+    "Ordering",
+    "Relaxed",
+    "contador atómico"
+  ],
+  "lenguajes/rust/concurrencia/interbloqueos": [
+    "deadlock",
+    "interbloqueo",
+    "espera circular",
+    "locks",
+    "orden de adquisición",
+    "Mutex"
   ]
 };

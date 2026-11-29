@@ -16,10 +16,10 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   const rust = catalog.locator('[data-catalog-item="rust"]');
   await expect(rust.locator('details[open]')).toHaveCount(0);
   const topic = rust.getByLabel('Rust', {exact: true});
-  await expect(topic).toContainText('103 conceptos');
+  await expect(topic).toContainText('111 conceptos');
   await topic.press('Enter');
   await expect(rust.locator(':scope > details')).toHaveAttribute('open', '');
-  await expect(rust.locator('[data-rust-group]')).toHaveCount(23);
+  await expect(rust.locator('[data-rust-group]')).toHaveCount(24);
   await rust.getByLabel('Variables', {exact: true}).click();
   await rust.getByRole('link', {name: 'Ámbito de bloque', exact: true}).click();
   await expect(page).toHaveURL(scope);
@@ -118,4 +118,21 @@ test('rust: enlace directo a Cargo conserva los archivos y comandos sin desborda
   await article.getByText('Ver salida esperada (stdout)', {exact: true}).click();
   await expect(article.getByRole('region')).toContainText('Proyecto de inventario');
   expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+});
+
+test('rust: concurrencia distingue un canal ejecutable de un productor que requiere un hilo nativo', async ({page}) => {
+  await go(page, '/apuntes/lenguajes');
+  const rust = page.locator('[data-catalog="lenguajes"] [data-catalog-item="rust"]');
+  await rust.getByLabel('Rust', {exact: true}).click();
+  await rust.getByLabel('Concurrencia', {exact: true}).click();
+  await rust.getByRole('link', {name: 'Canales mpsc', exact: true}).click();
+  await expect(page).toHaveURL(base + '/concurrencia/canales');
+  const local = page.locator('[data-rust-example="Entregar un código por el canal"]');
+  await expect(local.getByRole('button', {name: /^Probar este ejemplo:/})).toBeVisible();
+  const native = page.locator('[data-rust-example="Recibir las cajas de un productor"]');
+  await expect(native.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+  await native.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(native.locator('pre').filter({hasText: 'rustc --edition=2024'})).toBeVisible();
+  await native.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(native.getByRole('region')).toContainText('Cajas recibidas: 12');
 });

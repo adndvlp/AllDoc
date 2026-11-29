@@ -34,6 +34,8 @@ La referencia inicial es **Rust estable, edición 2024**. La verificación de ca
 
 `cargo new` aparece al principio para poder empezar. La organización de crates y dependencias se profundiza cuando el lector ya necesita varios archivos. `println!` se presenta como una macro disponible desde el primer programa. La sintaxis para definir macros pertenece a su propio grupo avanzado.
 
+La ampliación de Concurrencia añade ocho fichas. Los ejemplos que crean hilos se ejecutan con Rust nativo. El panel ofrece los ejemplos comprobados con WASIp1. [Evidencia de Concurrencia](verification/rust-concurrencia.md)
+
 ## 3. Contrato editorial y navegación
 
 - La fuente editorial será `specs/rust.md`. Sigue el formato de la [guía de apuntes](guia-apuntes-herramientas.md) con grupos, fichas y ejemplos. Cada grupo empieza con **Definición**. Los títulos visibles quedan sin numeración y las claves de ruta se mantienen estables.

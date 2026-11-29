@@ -100,5 +100,10 @@
   "rust/iteradores/iter-e-into-iter/1": "4ea5efb499b3f48ab0e8390f3f5bc8bb9a900e0bc961c0b30a14007fdd3c4681",
   "rust/iteradores/adaptadores/1": "d46c1b5b4baa7ef13a9da8aac82c4ff998acfe80b2eea2cc1036771a8a8b1b5e",
   "rust/iteradores/consumidores/1": "590da20ee88e8059da2e81f5d3bf13f587ffa687470710f8398b0f84f1e066a8",
-  "rust/ejemplo-integrador/definicion/1": "11687bc5b14eda823a4f5ffc9dbbe332c5a72cb0646a29efcb410148c440f43f"
+  "rust/ejemplo-integrador/definicion/1": "11687bc5b14eda823a4f5ffc9dbbe332c5a72cb0646a29efcb410148c440f43f",
+  "rust/concurrencia/hilos-y-join/2": "927bb7096edd219afb61fbcb40c0743382bb90ac5993330b37985948d1034f48",
+  "rust/concurrencia/canales/1": "7b6a011cb34756956f463801c98b40c6da4cf8e4b1906e4441733b96c9174f6e",
+  "rust/concurrencia/send-y-sync/1": "d309f807f012ce2ac6017fbf37651a206aee9f4552160ee48f4ceb3f0986ce49",
+  "rust/concurrencia/send-y-sync/2": "acc53930e2bccfc85f246eca7f03eeeb5bc3763533629fe61821031f7cc36ef4",
+  "rust/concurrencia/atomicos/1": "417dea4849092b212ba376db31e91a96bf2ab3613ed9b6611c611f0fa1254b41"
 }

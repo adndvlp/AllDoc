@@ -129,10 +129,10 @@ test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso 
   }
 });
 
-const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion');
+const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion' || group.key === 'concurrencia');
 const publishedConcepts = published.flatMap(group => group.children);
 
-test('Rust publica el núcleo completo con identidad canónica en catálogo, sidebar y búsqueda', async () => {
+test('Rust publica sus fichas con identidad canónica en catálogo, sidebar y búsqueda', async () => {
   const rust = getTopics('lenguajes').find(topic => topic.id === 'rust');
   assert.ok(rust, 'Rust aparece en Lenguajes');
   assert.ok(!getTopics('analisis-de-datos').some(topic => topic.id === 'rust'));
@@ -152,6 +152,27 @@ test('Rust publica el núcleo completo con identidad canónica en catálogo, sid
     assert.ok(doc.includes(JSON.stringify(id)), id);
     assert.equal(resolvePracticeContext(path)?.profile.id, 'rust-wasip1', path);
   }
+});
+
+test('Concurrencia ofrece WASI para los ejemplos compatibles y comandos locales para los que crean hilos', async () => {
+  const {groups} = parseRustSource(await readFile('specs/rust.md', 'utf8'));
+  const section = groups.find(group => group.key === 'concurrencia');
+  assert.ok(section, 'Falta publicar Concurrencia');
+  assert.deepEqual(section.children.map(({meta}) => meta.id.split('/').at(-1)), [
+    'definicion', 'hilos-y-join', 'hilos-con-alcance', 'canales', 'arc-y-mutex', 'send-y-sync', 'atomicos', 'interbloqueos',
+  ]);
+  const examples = section.children.flatMap(({body}) => body.examples);
+  const threads = examples.filter(({id}) => [
+    '/definicion/1', '/hilos-y-join/1', '/hilos-con-alcance/1', '/canales/2', '/arc-y-mutex/1', '/atomicos/2', '/interbloqueos/1',
+  ].some(suffix => id.endsWith(suffix)));
+  assert.equal(threads.length, 7);
+  assert.ok(threads.every(example => example.external));
+  const browser = examples.filter(example => !example.external);
+  assert.deepEqual(browser.map(({id}) => id.replace('rust/concurrencia/', '')), [
+    'hilos-y-join/2', 'canales/1', 'send-y-sync/1', 'send-y-sync/2', 'atomicos/1',
+  ]);
+  assert.deepEqual(browser.filter(example => example.diagnosticCode).map(example => example.diagnosticCode), ['E0373', 'E0277']);
+  assert.equal(searchEntries(entries, 'Rust E0277 Send')[0]?.id, 'lenguajes/rust/concurrencia/send-y-sync');
 });
 
 test('Rust publica diagnósticos con su corrección y verifica las dos variantes de Option y Result', async () => {

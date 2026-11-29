@@ -3270,6 +3270,356 @@ Pasan cuatro pruebas. Dos verifican la lectura de filas, una recorre la API de r
 
 **Resultado esperado** "Artículos válidos: 3\nFilas rechazadas: 2\nReposición: L-12, M-4\n"
 
+## Concurrencia
+
+**Clave** `concurrencia`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** La concurrencia permite que varias tareas avancen durante el mismo intervalo. Hay paralelismo cuando ejecutan instrucciones al mismo tiempo. Los hilos permiten repartir trabajo y sincronizar sus resultados.
+**Búsqueda** concurrencia, paralelismo, hilos, threads, dividir trabajo, sincronización
+**Para recordar** Reparte el trabajo independiente y reúne los resultados en un punto explícito.
+**Nota** Los ejemplos que crean hilos requieren Rust nativo. El destino `wasm32-wasip1` del editor admite los ejemplos de este grupo que solo usan un hilo o muestran un diagnóstico del compilador.
+
+#### Reunir los subtotales de dos lotes
+
+**Tipo de resultado** salida
+
+```rust
+use std::thread;
+
+fn main() {
+    let salidas = [5, 8, 13, 16];
+    let (manana, tarde) = salidas.split_at(2);
+
+    let total = thread::scope(|s| {
+        let primera = s.spawn(|| manana.iter().sum::<i32>());
+        let segunda = s.spawn(|| tarde.iter().sum::<i32>());
+        primera.join().unwrap() + segunda.join().unwrap()
+    });
+    println!("Unidades despachadas: {total}");
+}
+```
+
+**Resultado esperado** "Unidades despachadas: 42\n"
+
+### Hilos y join
+
+**Clave** `hilos-y-join`
+
+**Definición** `thread::spawn` inicia un hilo del sistema. El `JoinHandle` permite esperar a que termine y recuperar el valor retornado. Si el hilo entra en pánico, `join` devuelve `Err`.
+**Búsqueda** thread::spawn, JoinHandle, join, move, 'static, E0373
+**Para recordar** Usa `move` cuando el hilo deba quedarse con un valor. Llama a `join` donde necesites su resultado.
+
+#### Transferir una etiqueta y devolver su tamaño
+
+**Tipo de resultado** salida
+
+```rust
+use std::thread;
+
+fn main() {
+    let etiqueta = String::from("LOTE-17");
+    let lector = thread::spawn(move || etiqueta.len());
+    let bytes = lector.join().expect("El lector terminó con un error");
+    println!("Bytes de la etiqueta: {bytes}");
+}
+```
+
+`etiqueta` pasa al hilo. El hilo principal recibe un `usize` y puede imprimirlo en un orden definido.
+
+**Resultado esperado** "Bytes de la etiqueta: 7\n"
+
+#### Intentar prestar un String local a spawn
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0373`
+
+```rust
+use std::thread;
+
+fn main() {
+    let etiqueta = String::from("LOTE-17");
+    let lector = thread::spawn(|| etiqueta.len());
+    println!("{}", lector.join().unwrap());
+}
+```
+
+La clausura intenta guardar una referencia local. `spawn` exige que el tipo de la clausura cumpla `'static`, incluso si el código llama a `join` en la línea siguiente. La variante anterior transfiere el `String` con `move`.
+
+**Resultado esperado** El compilador emite `E0373` para la captura por referencia.
+
+### Hilos con alcance
+
+**Clave** `hilos-con-alcance`
+
+**Definición** `thread::scope` permite que un hilo tome prestados datos del bloque que lo creó. El alcance espera a sus hilos antes de regresar.
+**Búsqueda** scope, scoped threads, prestar datos, split_at_mut, mutabilidad concurrente
+**Para recordar** Divide los datos en porciones disjuntas si dos hilos necesitan modificarlos al mismo tiempo.
+
+#### Ajustar dos zonas sin duplicar los datos
+
+**Tipo de resultado** salida
+
+```rust
+use std::thread;
+
+fn main() {
+    let mut cantidades = [2_i32, 3, 5, 7];
+    let (norte, sur) = cantidades.split_at_mut(2);
+
+    thread::scope(|s| {
+        s.spawn(|| {
+            for cantidad in norte {
+                *cantidad += 1;
+            }
+        });
+        s.spawn(|| {
+            for cantidad in sur {
+                *cantidad *= 2;
+            }
+        });
+    });
+
+    println!("{cantidades:?}");
+}
+```
+
+Cada hilo modifica un tramo distinto. Al regresar de `scope`, se puede leer el arreglo completo.
+
+**Resultado esperado** "[3, 4, 10, 14]\n"
+
+### Canales mpsc
+
+**Clave** `canales`
+
+**Definición** `mpsc::channel` devuelve un emisor y un receptor. `send` entrega el valor al canal y `recv` espera hasta recibir un valor o detectar que todos los emisores se cerraron y la cola quedó vacía.
+**Búsqueda** mpsc, channel, send, recv, sender, receiver, productor consumidor, mensajes
+**Para recordar** Usa un canal para entregar resultados. Para leer el receptor hasta el final, cierra todos los emisores.
+
+#### Entregar un código por el canal
+
+**Tipo de resultado** salida
+
+```rust
+use std::sync::mpsc;
+
+fn main() {
+    let (envio, recepcion) = mpsc::channel();
+    let codigo = String::from("CAJA-04");
+    envio.send(codigo).unwrap();
+    let recibido = recepcion.recv().unwrap();
+    println!("Código recibido: {recibido}");
+}
+```
+
+El envío mueve el `String` al canal. Aquí el mensaje se encola y se recibe desde el mismo hilo, así que la práctica en navegador puede mostrar ese traspaso.
+
+**Resultado esperado** "Código recibido: CAJA-04\n"
+
+#### Recibir las cajas de un productor
+
+**Tipo de resultado** salida
+
+```rust
+use std::{sync::mpsc, thread};
+
+fn main() {
+    let (envio, recepcion) = mpsc::channel();
+    let productor = thread::spawn(move || {
+        for cajas in [4, 3, 5] {
+            envio.send(cajas).unwrap();
+        }
+    });
+    let total: i32 = recepcion.iter().sum();
+    productor.join().unwrap();
+    println!("Cajas recibidas: {total}");
+}
+```
+
+El productor cierra el único emisor al terminar. El iterador sale después de consumir los mensajes restantes. Este ejemplo requiere un hilo nativo.
+
+**Resultado esperado** "Cajas recibidas: 12\n"
+
+### Arc y Mutex
+
+**Clave** `arc-y-mutex`
+
+**Definición** `Arc<T>` permite que varios dueños mantengan vivo un mismo valor. `Mutex<T>` protege el acceso mientras un hilo posee el guard devuelto por `lock`.
+**Búsqueda** Arc, Mutex, Arc::clone, lock, MutexGuard, memoria compartida, sección crítica
+**Para recordar** Clona el `Arc` para compartir el valor y limita el tiempo que cada hilo mantiene el guard.
+**Nota** El ejemplo usa `unwrap` para señalar un fallo del hilo o un mutex envenenado. Si el programa puede recuperarse, decide cómo manejar cada error.
+
+#### Consolidar ajustes en un total compartido
+
+**Tipo de resultado** salida
+
+```rust
+use std::{sync::{Arc, Mutex}, thread};
+
+fn main() {
+    let unidades = Arc::new(Mutex::new(10_i32));
+    let hilos = [4, -2, 3].map(|ajuste| {
+        let unidades = Arc::clone(&unidades);
+        thread::spawn(move || {
+            *unidades.lock().unwrap() += ajuste;
+        })
+    });
+
+    for hilo in hilos {
+        hilo.join().unwrap();
+    }
+    println!("Total final: {}", *unidades.lock().unwrap());
+}
+```
+
+Los ajustes pueden llegar en cualquier orden. El mutex protege cada suma y los `join` garantizan que todas terminaron antes de leer el total.
+
+**Resultado esperado** "Total final: 15\n"
+
+### Send y Sync
+
+**Clave** `send-y-sync`
+
+**Definición** Un tipo es `Send` si es seguro transferir valores de ese tipo entre hilos. `T` es `Sync` si es seguro transferir `&T` entre hilos. El compilador deriva estas propiedades a partir de los componentes de muchos tipos.
+**Búsqueda** Send, Sync, Rc, Arc, E0277, auto trait, thread safe, transferir referencias
+**Para recordar** Usa un bound `Send` para transferir el dueño de un valor y un bound `Sync` para compartir una referencia.
+
+#### Detectar un Rc que intenta cruzar a otro hilo
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0277`
+
+```rust
+use std::{rc::Rc, thread};
+
+fn main() {
+    let etiquetas = Rc::new(vec!["AZ-1", "BT-2"]);
+    let lector = thread::spawn(move || etiquetas.len());
+    println!("{}", lector.join().unwrap());
+}
+```
+
+`Rc` actualiza un contador de referencias sin sincronización. La clausura lo captura completo y falla el bound `Send` de `spawn`. El compilador detecta el problema antes de crear un hilo.
+
+**Resultado esperado** El compilador emite `E0277` porque `Rc` no implementa `Send`.
+
+#### Comprobar los bounds de datos que pueden compartirse
+
+**Tipo de resultado** salida
+
+```rust
+use std::sync::{Arc, Mutex};
+
+fn requiere_send<T: Send>() {}
+fn requiere_sync<T: Sync>() {}
+
+fn main() {
+    requiere_send::<Arc<Vec<String>>>();
+    requiere_sync::<Arc<Vec<String>>>();
+    requiere_sync::<Mutex<Vec<String>>>();
+    println!("Los bounds se cumplen");
+}
+```
+
+Las funciones comprueban los bounds al compilar. `Arc<T>` requiere que `T` sea `Send + Sync` para transferir o compartir el `Arc`. Un `Mutex<T>` puede ser `Sync` con un `T: Send` porque el acceso se concede a un guard por vez.
+
+**Resultado esperado** "Los bounds se cumplen\n"
+
+### Operaciones atómicas
+
+**Clave** `atomicos`
+
+**Definición** Una operación atómica actúa sobre un valor indivisiblemente respecto de otras operaciones atómicas sobre ese mismo valor. `AtomicUsize::fetch_add` hace la suma y devuelve el valor anterior.
+**Búsqueda** AtomicUsize, fetch_add, load, Ordering, Relaxed, contador atómico
+**Para recordar** `Relaxed` sirve para un contador independiente. Para coordinar el acceso a otros datos, define qué necesita sincronizarse.
+
+#### Leer el valor que había antes del incremento
+
+**Tipo de resultado** salida
+
+```rust
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+fn main() {
+    let revisadas = AtomicUsize::new(4);
+    let antes = revisadas.fetch_add(3, Ordering::Relaxed);
+    let ahora = revisadas.load(Ordering::Relaxed);
+    println!("Antes: {antes}; ahora: {ahora}");
+}
+```
+
+Se puede probar la semántica de `fetch_add` desde un solo hilo.
+
+**Resultado esperado** "Antes: 4; ahora: 7\n"
+
+#### Contar revisiones terminadas por dos hilos
+
+**Tipo de resultado** salida
+
+```rust
+use std::{sync::atomic::{AtomicUsize, Ordering}, thread};
+
+fn main() {
+    let revisadas = AtomicUsize::new(0);
+
+    thread::scope(|s| {
+        s.spawn(|| {
+            revisadas.fetch_add(4, Ordering::Relaxed);
+        });
+        s.spawn(|| {
+            revisadas.fetch_add(6, Ordering::Relaxed);
+        });
+    });
+
+    println!("Revisiones: {}", revisadas.load(Ordering::Relaxed));
+}
+```
+
+El contador es independiente del resto de los datos. `scope` espera a que terminen los dos incrementos antes de que el hilo principal lea el total.
+
+**Resultado esperado** "Revisiones: 10\n"
+
+### Interbloqueos
+
+**Clave** `interbloqueos`
+
+**Definición** Un interbloqueo ocurre si dos tareas quedan esperando recursos que se retienen entre sí. Para dos mutex, adquirirlos en el mismo orden elimina esa forma de espera circular.
+**Búsqueda** deadlock, interbloqueo, espera circular, locks, orden de adquisición, Mutex
+**Para recordar** Si una operación requiere varios locks, usa el mismo orden en cada ruta de acceso.
+
+#### Actualizar el saldo y el registro en un orden fijo
+
+**Tipo de resultado** salida
+
+```rust
+use std::{sync::Mutex, thread};
+
+fn registrar(saldo: &Mutex<i32>, movimientos: &Mutex<i32>, ajuste: i32) {
+    let mut saldo = saldo.lock().unwrap();
+    let mut movimientos = movimientos.lock().unwrap();
+    *saldo += ajuste;
+    *movimientos += 1;
+}
+
+fn main() {
+    let saldo = Mutex::new(10);
+    let movimientos = Mutex::new(0);
+    thread::scope(|s| {
+        s.spawn(|| registrar(&saldo, &movimientos, 3));
+        s.spawn(|| registrar(&saldo, &movimientos, -1));
+    });
+    println!("Saldo: {}; movimientos: {}", *saldo.lock().unwrap(), *movimientos.lock().unwrap());
+}
+```
+
+Ambos hilos toman primero el saldo y después el registro. Si el segundo hilo espera el saldo, sigue sin retener el registro que necesita el primero.
+
+**Resultado esperado** "Saldo: 12; movimientos: 2\n"
+
+
 ## Fuentes
 
 - [Instalador rustup](https://rustup.rs/)
@@ -3304,3 +3654,10 @@ Pasan cuatro pruebas. Dos verifican la lectura de filas, una recorre la API de r
 - [Organización de pruebas](https://doc.rust-lang.org/book/ch11-03-test-organization.html)
 - [cargo test](https://doc.rust-lang.org/cargo/commands/cargo-test.html)
 - [Pruebas de documentación](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html)
+- [Hilos y join](https://doc.rust-lang.org/book/ch16-01-threads.html)
+- [Hilos con alcance](https://doc.rust-lang.org/std/thread/fn.scope.html)
+- [Canales mpsc](https://doc.rust-lang.org/std/sync/mpsc/)
+- [Estado compartido](https://doc.rust-lang.org/book/ch16-03-shared-state.html)
+- [Send y Sync](https://doc.rust-lang.org/book/ch16-04-extensible-concurrency-sync-and-send.html)
+- [Órdenes de memoria atómicas](https://doc.rust-lang.org/std/sync/atomic/enum.Ordering.html)
+- [Disponibilidad de la biblioteca estándar en WASIp1](https://doc.rust-lang.org/rustc/platform-support/wasm32-wasip1.html)

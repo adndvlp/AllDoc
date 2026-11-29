@@ -83,7 +83,11 @@ const definitions: readonly Group[] = [
     ['documentacion', 'Pruebas de documentación'],
   ]],
   ['ejemplo-integrador', 'Ejemplo integrador', 4, [['inventario', 'Utilidad de inventario']]],
-  ['concurrencia', 'Concurrencia', 'ampliacion', []],
+  ['concurrencia', 'Concurrencia', 'ampliacion', [
+    ['hilos-y-join', 'Hilos y join'], ['hilos-con-alcance', 'Hilos con alcance'], ['canales', 'Canales mpsc'],
+    ['arc-y-mutex', 'Arc y Mutex'], ['send-y-sync', 'Send y Sync'], ['atomicos', 'Operaciones atómicas'],
+    ['interbloqueos', 'Interbloqueos'],
+  ]],
   ['async', 'Async', 'ampliacion', []],
   ['macros', 'Macros', 'ampliacion', []],
   ['unsafe-y-ffi', 'Unsafe y FFI', 'ampliacion', []],
