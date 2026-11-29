@@ -2,14 +2,15 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import JSZip from 'jszip';
 
 export const fence = String.fromCharCode(96).repeat(3);
+const routeSegment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function field(text, label) {
   return text.match(new RegExp(`^\\*\\*${label}\\*\\* (.+)$`, 'm'))?.[1].trim();
 }
 
 function keyFor(text, context) {
-  const key = field(text, 'Clave')?.slice(1, -1);
-  if (!key || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) throw new Error(`Clave inválida en ${context}`);
+  const key = field(text, 'Clave')?.match(/^`([^`]+)`$/)?.[1];
+  if (!key || !routeSegment.test(key)) throw new Error(`Clave inválida en ${context}`);
   return key;
 }
 
@@ -64,26 +65,48 @@ export async function createCourseArchive(folder, files, directories = []) {
 
 const pythonBootstrap = data => data.match(new RegExp(`${fence}python\n([\\s\\S]+?)\n${fence}`))?.[1];
 
-export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\s*/, parseBootstrap = pythonBootstrap) {
-  const prefix = 'analisis-de-datos/' + tool;
-  const sections = markdown.replaceAll('\r\n', '\n').split(/(?=^## )/m).slice(1);
-  const data = sections.shift();
+function splitHeadings(markdown, marker) {
+  const sections = [];
+  let start = 0;
+  let offset = 0;
+  let openFence;
+  for (const line of markdown.split('\n')) {
+    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (delimiter) {
+      const [, token, suffix] = delimiter;
+      if (!openFence) openFence = token;
+      else if (token[0] === openFence[0] && token.length >= openFence.length && !suffix.trim()) openFence = undefined;
+    } else if (!openFence && line.startsWith(marker) && offset) {
+      sections.push(markdown.slice(start, offset));
+      start = offset;
+    }
+    offset += line.length + 1;
+  }
+  return [...sections, markdown.slice(start)];
+}
+
+export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\s*/, parseBootstrap = pythonBootstrap,
+  {areaId = 'analisis-de-datos', dataRequired = true} = {}) {
+  if (!routeSegment.test(areaId) || !routeSegment.test(tool)) throw new Error('Área o herramienta inválidas para la ruta');
+  const prefix = areaId + '/' + tool;
+  const sections = splitHeadings(markdown.replaceAll('\r\n', '\n'), '## ').slice(1);
+  const data = sections[0]?.startsWith('## Datos compartidos\n') ? sections.shift() : undefined;
   const sources = sections.pop();
-  if (!data?.startsWith('## Datos compartidos\n') || !sources?.startsWith('## Fuentes\n')) {
+  if ((dataRequired && !data) || !sources?.startsWith('## Fuentes\n')) {
     throw new Error('Faltan los datos compartidos o las fuentes de ' + tool);
   }
-  const bootstrap = parseBootstrap(data);
-  if (!bootstrap) throw new Error('No se pudieron preparar los datos de ' + tool);
+  const bootstrap = data ? parseBootstrap(data) : undefined;
+  if (data && !bootstrap) throw new Error('No se pudieron preparar los datos de ' + tool);
   const groupKeys = new Set();
   const groups = sections.map(section => {
-    const [header, ...parts] = section.split(/(?=^### )/m);
+    const [header, ...parts] = splitHeadings(section, '### ');
     const label = header.split('\n')[0].slice(3);
     const key = keyFor(header, label);
     if (groupKeys.has(key)) throw new Error(`Grupo repetido: ${key}`);
     groupKeys.add(key);
     const noteKeys = new Set();
     const children = parts.map(part => {
-      const [summary, ...examples] = part.split(/(?=^#### )/m);
+      const [summary, ...examples] = splitHeadings(part, '#### ');
       const leaf = keyFor(summary, key);
       const id = `${prefix}/${key}/${leaf}`;
       const label = summary.split('\n')[0].slice(4);

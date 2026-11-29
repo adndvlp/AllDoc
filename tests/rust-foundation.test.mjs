@@ -1,0 +1,202 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile, readdir} from 'node:fs/promises';
+import {test} from 'node:test';
+import {fence, parseCourse} from '../scripts/lib/course-notes.mjs';
+import {parseRustSource} from '../scripts/lib/rust-notes.mjs';
+import {rustCurriculum} from '../src/content/rust/curriculum.ts';
+import {getTopics} from '../src/content/catalog.ts';
+import {entries} from '../src/content/search-index.ts';
+import {resolvePracticeContext} from '../src/practice/context.ts';
+
+const minimal = `# Rust
+
+## Hola Mundo
+
+**Clave** ` + '`hola-mundo`' + `
+
+### Definición
+
+**Clave** ` + '`definicion`' + `
+
+**Definición** Un programa ejecutable comienza en main.
+**Búsqueda** primer programa
+**Para recordar** En main comienza la ejecución.
+
+#### Mostrar un mensaje
+
+**Resultado esperado** Aparece el saludo.
+
+## Fuentes
+
+- The Rust Programming Language.
+`;
+
+const options = {areaId: 'lenguajes', dataRequired: false};
+const parseMinimal = (markdown, settings = options, parseData) =>
+  parseCourse(markdown, 'rust', (example, id) => ({id}), undefined, parseData, settings);
+
+test('el parser compartido admite Lenguajes sin una semilla obligatoria', () => {
+  const {groups, bootstrap} = parseMinimal(minimal);
+  assert.equal(bootstrap, undefined);
+  assert.equal(groups[0].children[0].meta.id, 'lenguajes/rust/hola-mundo/definicion');
+
+  const withData = minimal.replace('## Hola Mundo', '## Datos compartidos\n\nDatos del ejemplo.\n\n## Hola Mundo');
+  const parsed = parseMinimal(withData, options, section => section.split('\n')[2]);
+  assert.equal(parsed.bootstrap, 'Datos del ejemplo.');
+  assert.equal(parsed.groups[0].key, 'hola-mundo');
+});
+
+test('las claves se declaran entre backticks y no se recortan caracteres arbitrarios', () => {
+  const malformed = minimal.replace('`hola-mundo`', 'xhola-mundox');
+  assert.throws(() => parseMinimal(malformed), /Clave inválida/);
+});
+
+test('el área se usa como un segmento de ruta y el comportamiento por defecto conserva los datos obligatorios', () => {
+  assert.throws(() => parseMinimal(minimal, {areaId: '../lenguajes', dataRequired: false}), /[Rr]uta|[Áá]rea/);
+  assert.throws(() => parseCourse(minimal, 'rust', () => ({})), /datos compartidos/);
+});
+
+const expectedGroups = [
+  'hola-mundo', 'salida-y-formato', 'comentarios', 'variables', 'tipos', 'expresiones-y-operadores', 'control-de-flujo',
+  'funciones', 'ownership', 'referencias-y-prestamos', 'slices-y-texto', 'structs-y-metodos', 'enums-y-patrones',
+  'colecciones', 'errores-y-conversiones', 'modulos-crates-y-cargo', 'genericos', 'traits', 'lifetimes', 'closures',
+  'iteradores', 'pruebas', 'ejemplo-integrador', 'concurrencia', 'async', 'macros', 'unsafe-y-ffi',
+];
+const conceptPlans = rustCurriculum.flatMap(group => group.children);
+const expectedLine = '**Resultado esperado** Aparece el saludo.';
+const block = (language, body) => [fence + language, body, fence].join('\n');
+const file = (path, language, body) => ['**Archivo** `' + path + '`', block(language, body)].join('\n\n');
+const display = 'fn main() { println!("¡Listo!"); }';
+const result = (kind, code = block('rust', display), details = expectedLine) =>
+  ['**Tipo de resultado** ' + kind, code, details].join('\n\n');
+const course = content => minimal.replace(expectedLine, () => content);
+const parseExample = content => parseRustSource(course(content)).groups[0].children[0].body.examples[0];
+
+test('el árbol de Rust fija el orden de los grupos, una Definición inicial y rutas únicas', () => {
+  assert.deepEqual(rustCurriculum.map(group => group.key), expectedGroups);
+  assert.deepEqual(rustCurriculum.filter(group => group.delivery === 2).map(group => group.key), expectedGroups.slice(0, 8));
+  assert.deepEqual(rustCurriculum.filter(group => group.delivery === 3).map(group => group.key), expectedGroups.slice(8, 15));
+  assert.deepEqual(rustCurriculum.filter(group => group.delivery === 4).map(group => group.key), expectedGroups.slice(15, 23));
+  assert.deepEqual(rustCurriculum.filter(group => group.delivery === 'ampliacion').map(group => group.key), expectedGroups.slice(23));
+  assert.equal(new Set(conceptPlans.map(concept => concept.id)).size, conceptPlans.length);
+  assert.equal(new Set(conceptPlans.map(concept => concept.path)).size, conceptPlans.length);
+  for (const group of rustCurriculum) {
+    assert.equal(group.collapsed, true);
+    assert.equal(group.children[0].label, 'Definición');
+    assert.equal(group.children[0].key, 'definicion');
+    for (const concept of group.children) {
+      assert.equal(concept.id, 'lenguajes/rust/' + group.key + '/' + concept.key);
+      assert.equal(concept.path, '/apuntes/' + concept.id);
+      assert.match(concept.key, /^[a-z]+(?:-[a-z0-9]+)*$/);
+      assert.doesNotMatch(concept.label, /^\d+[.-]/);
+    }
+  }
+});
+
+test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso sin tmp', async () => {
+  const inventory = JSON.parse(await readFile('specs/rust/source-inventory.json', 'utf8'));
+  assert.equal(inventory.schemaVersion, 1);
+  assert.equal(inventory.inputRoot, 'tmp/Rust');
+  assert.equal(inventory.sources.length, 18);
+  assert.equal(new Set(inventory.sources.map(source => source.path)).size, 18);
+  assert.equal(inventory.reference.content.trim(), 'https://aprenderust.dev/');
+  assert.deepEqual(inventory.sources.filter(source => source.empty).map(source => source.path.split('/').at(-1)), ['4.- underflow.md']);
+  const ids = new Set(conceptPlans.map(concept => concept.id));
+  for (const source of inventory.sources) {
+    assert.equal(source.empty, !source.content.trim());
+    assert.ok(['conservar', 'separar', 'completar', 'corregir'].includes(source.decision));
+    assert.ok(source.reason.trim(), source.path);
+    assert.ok(source.targets.length > 0, source.path);
+    assert.ok(source.targets.every(id => ids.has(id)), source.path);
+  }
+  const snapshots = [inventory.reference, ...inventory.sources];
+  for (const source of snapshots) {
+    assert.equal(createHash('sha256').update(source.content).digest('hex'), source.sha256, source.path);
+    assert.equal(Buffer.byteLength(source.content), source.bytes, source.path);
+  }
+  const originals = await readdir(inventory.inputRoot, {recursive: true}).catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (originals) {
+    const markdown = originals.filter(path => path.endsWith('.md')).map(path => inventory.inputRoot + '/' + path);
+    const byPath = new Map(markdown.map(path => [path.normalize('NFC'), path]));
+    assert.deepEqual([...byPath.keys()].sort(), snapshots.map(source => source.path).sort());
+    for (const source of snapshots) assert.equal(await readFile(byPath.get(source.path), 'utf8'), source.content, source.path);
+  }
+});
+
+test('el plan editorial de Rust aún queda fuera del catálogo, buscador y práctica activos', () => {
+  assert.equal(getTopics('lenguajes').some(topic => topic.id === 'rust'), false);
+  assert.equal(entries.some(entry => entry.id.startsWith('lenguajes/rust/')), false);
+  assert.equal(resolvePracticeContext(conceptPlans[0].path), null);
+});
+
+test('Rust distingue salida, diagnóstico, fallo en ejecución, prueba y procedimiento', () => {
+  const parsed = parseRustSource(course(result('salida')));
+  assert.equal(parsed.edition, '2024');
+  const note = parsed.groups[0].children[0];
+  assert.equal(note.meta.id, 'lenguajes/rust/hola-mundo/definicion');
+  assert.deepEqual(note.body.examples[0].files, [{path: 'main.rs', language: 'rust', code: display}]);
+  const cases = [
+    result('salida'),
+    result('error-compilacion', block('rust', 'fn main() { println!("{secreto}"); }'),
+      '**Código de error** `E0425`\n\n**Resultado esperado** El identificador está fuera de alcance.'),
+    result('error-ejecucion', block('rust', 'fn main() { panic!("fallo de ejemplo"); }')),
+    result('prueba', block('rust', '#[test]\nfn suma() { assert_eq!(2 + 2, 4); }')),
+    result('procedimiento', block('bash', 'cargo new hola')),
+  ];
+  assert.deepEqual(cases.map(example => parseExample(example).resultKind),
+    ['salida', 'error-compilacion', 'error-ejecucion', 'prueba', 'procedimiento']);
+  assert.equal(parseExample(cases[1]).diagnosticCode, 'E0425');
+  assert.equal(parseExample(cases[4]).commands, 'cargo new hola');
+  assert.ok(cases.every(example => parseExample(example).external));
+});
+
+test('Rust conserva los archivos de un proyecto y los comandos para reproducirlo', () => {
+  const contents = [
+    file('Cargo.toml', 'toml', '[package]\nname = "hola"\nedition = "2024"'),
+    file('src/main.rs', 'rust', display),
+    block('bash', 'cargo run'),
+  ].join('\n\n');
+  const example = parseExample(result('salida', contents));
+  assert.deepEqual(example.files.map(file => file.path), ['Cargo.toml', 'src/main.rs']);
+  assert.equal(example.commands, 'cargo run');
+  assert.equal(example.textOutput, 'Aparece el saludo.');
+
+  assert.throws(() => parseExample(result('salida', contents.replace('src/main.rs', '../main.rs'))), /Archivo inválido/);
+  assert.throws(() => parseExample(result('salida', contents.replace('Cargo.toml', 'src/main.rs'))), /Archivo repetido/);
+  assert.throws(() => parseExample(result('salida', contents.replace(block('bash', 'cargo run'), ''))), /comando/);
+});
+
+test('Rust rechaza resultados ausentes, ambiguos o incompatibles con el ejemplo', () => {
+  assert.throws(() => parseExample(result('supuesto')), /Tipo de resultado/);
+  assert.throws(() => parseExample(result('salida').replace('**Tipo de resultado** salida', '')), /Tipo de resultado/);
+  assert.throws(() => parseExample(result('salida').replace(expectedLine, '')), /Resultado esperado/);
+  assert.throws(() => parseExample(result('salida') + '\n' + expectedLine), /Resultado esperado/);
+  assert.throws(() => parseExample(result('salida', block('bash', 'cargo new hola'))), /Rust/);
+  assert.throws(() => parseExample(result('salida') + '\n**Código de error** `E0425`'), /Código de error/);
+  assert.throws(() => parseExample(result('error-compilacion') + '\n**Código de error** `no-es-rust`'), /Código de error/);
+  assert.throws(() => parseExample(result('salida', '')), /código|bloque/);
+  assert.throws(() => parseExample(result('salida', block('rust', '  '))), /código|bloque/);
+});
+
+test('Rust valida el árbol editorial y detecta omisiones y claves repetidas de fichas', () => {
+  const hello = course(result('salida'));
+  const group = hello.slice(hello.indexOf('## Hola Mundo'), hello.indexOf('## Fuentes'));
+  const variable = group.replace('Hola Mundo', 'Variables').replace('`hola-mundo`', '`variables`');
+  assert.throws(() => parseRustSource('# Rust\n\n' + variable + group + '## Fuentes\n\n- Referencia.\n'), /Orden/);
+  assert.throws(() => parseRustSource(hello.replace('`hola-mundo`', '`otro-grupo`')), /fuera del árbol/);
+  assert.throws(() => parseRustSource(hello.replace('`definicion`', '`otro-concepto`')), /fuera del árbol/);
+  assert.throws(() => parseRustSource(hello.replace('**Búsqueda** primer programa', '')), /Ficha duplicada o incompleta/);
+  assert.throws(() => parseRustSource(hello.replace('### Definición', '### Otra ficha')), /Definición inicial/);
+  assert.throws(() => parseRustSource(hello.replace('## Fuentes', group + '## Fuentes')), /Grupo repetido/);
+  const note = group.slice(group.indexOf('### Definición'));
+  assert.throws(() => parseRustSource(hello.replace('## Fuentes', note + '## Fuentes')), /Ficha duplicada/);
+});
+
+test('los encabezados en un bloque de código Rust se conservan como código', () => {
+  const code = 'fn main() {\n    println!("{}", r#"\n## Encabezado\n### Ficha\n#### Ejemplo\n"#);\n}';
+  assert.equal(parseExample(result('salida', block('rust', code))).code, code);
+});

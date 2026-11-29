@@ -77,7 +77,7 @@ La evidencia registra el destino, la versión del compilador, los navegadores y 
 
 | Punto | Entrega | Evidencia mínima |
 | --- | --- | --- |
-| 1 | Inventario y contrato editorial. Mapear los 18 archivos, fijar el árbol, las claves iniciales y la distinción entre clases de ejemplo. | Pruebas rojas y verdes para fichas incompletas, claves duplicadas, orden, rutas y resultados de ejemplo. |
+| 1 | Inventario y contrato editorial. Mapear los 18 archivos, fijar el árbol, las claves iniciales y la distinción entre clases de ejemplo. | Completado. Las 18 fuentes tienen destino, el árbol fija 27 grupos y 107 fichas previstas, y 11 pruebas validan el contrato. [Evidencia y formato](verification/rust-point-1.md) |
 | 2 | Publicar la base de `tmp/Rust` revisada, más expresiones, control de flujo y funciones. | Compilación y salidas de los programas, prueba de diagnóstico para ámbito, catálogo, búsqueda, enlaces directos y lectura en celular y escritorio. |
 | 3 | Completar ownership, préstamos, texto, tipos propios, colecciones y errores. | Casos positivos, diagnósticos de move y borrowing, y resultados de `Option` y `Result` comprobados por ejemplo. |
 | 4 | Completar módulos y Cargo, genéricos, traits, lifetimes, closures, iteradores y pruebas. | Ejemplos Cargo reproducibles, pruebas del proyecto integrador, revisión editorial y pruebas de navegación del temario completo. |

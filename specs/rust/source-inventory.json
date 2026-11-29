@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "inputRoot": "tmp/Rust",
+  "reference": {
+    "path": "tmp/Rust/fuente principal.md",
+    "content": "https://aprenderust.dev/",
+    "bytes": 24,
+    "sha256": "3979baee21a6455ffc3318185760a1f938758abf177abb95558d11517304d78f"
+  },
+  "sources": [
+    {
+      "path": "tmp/Rust/1.- Hola Mundo/1.- base.md",
+      "content": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n\nrustc --version\ncargo --version\n\ncargo new hola\ncd hola\ncargo run\n\nhola/\n├── Cargo.toml\n└── src/\n    └── main.rs\n\n\nhola/src/main.rs\nfn main() {\n    println!(\"¡Hola, mundo!\");\n}\n\n\n",
+      "bytes": 262,
+      "sha256": "2d9ee2cab8fa51966ab0f507d43c0c9350b42f885348d746d6bdd09f9c58a3cb",
+      "empty": false,
+      "decision": "separar",
+      "reason": "Separar instalación, herramientas, primer programa y proyecto Cargo.",
+      "targets": [
+        "lenguajes/rust/hola-mundo/definicion",
+        "lenguajes/rust/hola-mundo/instalacion",
+        "lenguajes/rust/hola-mundo/rustc-y-cargo",
+        "lenguajes/rust/hola-mundo/primer-programa",
+        "lenguajes/rust/hola-mundo/proyecto-cargo"
+      ]
+    },
+    {
+      "path": "tmp/Rust/2.- Print/1.- base.md",
+      "content": "fn main() {\n    let nombre = \"Ferris\";\n    let patas = 8;\n\n    println!(\"Me llamo {nombre} y tengo {patas} patas\");\n    println!(\"{} + {} = {}\", 2, 3, 2 + 3);\n}",
+      "bytes": 160,
+      "sha256": "89766523fc2512b3f9486f130818c64c6887ed4cd6c5774a720ec612214e39fd",
+      "empty": false,
+      "decision": "separar",
+      "reason": "Explicar la macro introductoria y llevar el formato de argumentos a su propia ficha.",
+      "targets": [
+        "lenguajes/rust/salida-y-formato/definicion",
+        "lenguajes/rust/salida-y-formato/println",
+        "lenguajes/rust/salida-y-formato/interpolacion"
+      ]
+    },
+    {
+      "path": "tmp/Rust/3.- Comentarios/1.- base.md",
+      "content": "fn main() {\n    // Comentario de una línea\n    println!(\"Hola\"); // También al final de una línea\n\n    /* Comentario\n       de varias líneas */\n}",
+      "bytes": 149,
+      "sha256": "a65bc30ef407a0ae7c9a2887610ed44c3307f51fb1d8215a20dbb185604166c9",
+      "empty": false,
+      "decision": "conservar",
+      "reason": "Conservar el contraste entre comentarios de línea y de bloque.",
+      "targets": [
+        "lenguajes/rust/comentarios/definicion",
+        "lenguajes/rust/comentarios/linea-y-bloque"
+      ]
+    },
+    {
+      "path": "tmp/Rust/4.- Variables/1.- let.md",
+      "content": "fn main() {\n    let nombre = \"Ferris\";\n    let edad = 7;\n\n    println!(\"{nombre} tiene {edad} años\");\n}\n\n\nfn main() {\n    let edad: i32 = 7;\n    println!(\"Edad: {edad}\");\n}",
+      "bytes": 173,
+      "sha256": "e8106a7654e80d9c2acb9d9422393bcc86031efa75f53fb9602d1da9087a7a17",
+      "empty": false,
+      "decision": "separar",
+      "reason": "Separar la declaración de variables de la explicación de anotaciones e inferencia.",
+      "targets": [
+        "lenguajes/rust/variables/definicion",
+        "lenguajes/rust/variables/let",
+        "lenguajes/rust/tipos/inferencia"
+      ]
+    },
+    {
+      "path": "tmp/Rust/4.- Variables/2.- mut.md",
+      "content": "fn main() {\n    let mut puntos = 10;\n    println!(\"Puntos: {puntos}\");\n\n    puntos = 20;\n    println!(\"Puntos: {puntos}\");\n\n    puntos += 5;\n    println!(\"Puntos: {puntos}\");\n}",
+      "bytes": 176,
+      "sha256": "721363f4dbe3e5969f9a60984808eb9b345bc8fc23cb9e1a6af135ba7d859618",
+      "empty": false,
+      "decision": "conservar",
+      "reason": "Mantener la reasignación y actualización explícita de una variable mutable.",
+      "targets": [
+        "lenguajes/rust/variables/mut"
+      ]
+    },
+    {
+      "path": "tmp/Rust/4.- Variables/3.- const.md",
+      "content": "const SEGUNDOS_POR_HORA: u32 = 60 * 60;\nconst MAX_VIDAS: u32 = 3;\n\nfn main() {\n    println!(\"Una hora tiene {SEGUNDOS_POR_HORA} segundos\");\n    println!(\"Empiezas con {MAX_VIDAS} vidas\");\n}\n",
+      "bytes": 190,
+      "sha256": "6665a458fc3a916c5ee6d5287db76dd985ace886bdfd980c8695c5124db96f7d",
+      "empty": false,
+      "decision": "completar",
+      "reason": "Explicar el tipo explícito y el alcance de una constante.",
+      "targets": [
+        "lenguajes/rust/variables/const"
+      ]
+    },
+    {
+      "path": "tmp/Rust/4.- Variables/4- shadowing.md",
+      "content": "fn main() {\n    let x = 5;\n    let x = x + 1;\n    let x = x * 2;\n\n    println!(\"x vale {x}\");\n}\n",
+      "bytes": 96,
+      "sha256": "774f87325d20cc11feddcd49ad0d1cddb8b79fcfde7b8ff37d79e3d4fc609333",
+      "empty": false,
+      "decision": "completar",
+      "reason": "Añadir una comparación con la reasignación de un binding mutable.",
+      "targets": [
+        "lenguajes/rust/variables/shadowing"
+      ]
+    },
+    {
+      "path": "tmp/Rust/4.- Variables/Ámbito de bloque.md",
+      "content": "fn main() {\n    let x = 5;\n\n    {\n        let x = x * 10;\n        let y = 1;\n        println!(\"Dentro: x = {x}, y = {y}\");\n    }\n\n    println!(\"Fuera: x = {x}\");\n}\n\n\nfn main() {\n    {\n        let secreto = 42;\n        println!(\"Dentro: {secreto}\");\n    }\n    println!(\"Fuera: {secreto}\");\n}",
+      "bytes": 290,
+      "sha256": "1541a75044d35e23bf08bfb01f08e2714b064ea1f4ae5ed89a7f9894639c7e46",
+      "empty": false,
+      "decision": "corregir",
+      "reason": "Distinguir el ejemplo que compila del acceso a secreto fuera del bloque y su diagnóstico intencional.",
+      "targets": [
+        "lenguajes/rust/variables/ambito-de-bloque"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/1.- primitivos/1.- Inferencia.md",
+      "content": "\nfn main() {\n    let entero = 42;          // i32\n    let decimal = 3.14;       // f64\n    let activo = true;        // bool\n    let puntos: u64 = 1_500;  // anotación explícita\n\n    println!(\"{entero} {decimal} {activo} {puntos}\");\n}",
+      "bytes": 236,
+      "sha256": "3ecb97a4d93f00b3fda8a4f17b394aac75f5f113ccdc3e7352bf4e6082c594e8",
+      "empty": false,
+      "decision": "completar",
+      "reason": "Explicar inferencia por contexto y el papel de la anotación.",
+      "targets": [
+        "lenguajes/rust/tipos/definicion",
+        "lenguajes/rust/tipos/inferencia"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/1.- primitivos/2.- enteros.md",
+      "content": "\n| Tamaño                | Con signo | Sin signo |\n| --------------------- | --------- | --------- |\n| 8 bits                | `i8`      | `u8`      |\n| 16 bits               | `i16`     | `u16`     |\n| 32 bits               | `i32`     | `u32`     |\n| 64 bits               | `i64`     | `u64`     |\n| 128 bits              | `i128`    | `u128`    |\n| Según la arquitectura | `isize`   | `usize`   |\n\nfn main() {\n    println!(\"i8:  {} a {}\", i8::MIN, i8::MAX);\n    println!(\"u8:  {} a {}\", u8::MIN, u8::MAX);\n    println!(\"i32: {} a {}\", i32::MIN, i32::MAX);\n    println!(\"u64: {} a {}\", u64::MIN, u64::MAX);\n}\n\n",
+      "bytes": 615,
+      "sha256": "c0006c888a758a9a2b20be322996d44befff5c190b402a6c3a64929119db9eae",
+      "empty": false,
+      "decision": "conservar",
+      "reason": "Usar los rangos y distinguir tamaños fijos de isize y usize.",
+      "targets": [
+        "lenguajes/rust/tipos/enteros"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/1.- primitivos/3.- overflow.md",
+      "content": "fn main() {\n    let mut volumen: u8 = 250;\n    volumen += 10;\n    println!(\"Volumen: {volumen}\");\n}\n",
+      "bytes": 100,
+      "sha256": "8b0e50bcaf35ad512c31f2721be7f665e5e691d0430f2760f166ef36700a7ee1",
+      "empty": false,
+      "decision": "corregir",
+      "reason": "Acreditar el resultado según el perfil y explicar operaciones comprobadas o explícitas.",
+      "targets": [
+        "lenguajes/rust/tipos/limites-de-enteros"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/1.- primitivos/4.- underflow.md",
+      "content": "",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "empty": true,
+      "decision": "completar",
+      "reason": "Redactar el caso vacío junto al límite inferior de los enteros.",
+      "targets": [
+        "lenguajes/rust/tipos/limites-de-enteros"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/1.- primitivos/5.- decimales.md",
+      "content": "fn main() {\n    let precio = 19.99;   // f64\n    let ancho: f32 = 2.5;\n    println!(\"{} {}\", precio * 2.0, ancho);\n\n    println!(\"{}\", 7 / 2);     // 3: la división entre enteros descarta los decimales\n    println!(\"{}\", 7.0 / 2.0); // 3.5\n    println!(\"{}\", 7 % 2);     // 1: el resto de la división\n}",
+      "bytes": 304,
+      "sha256": "396bbbf63a9863b165e657dab4d78bedf4ce9ad0c810fc9409bcd52a20bf8cc2",
+      "empty": false,
+      "decision": "separar",
+      "reason": "Distinguir los tipos de punto flotante de la división entera y el resto.",
+      "targets": [
+        "lenguajes/rust/tipos/flotantes",
+        "lenguajes/rust/expresiones-y-operadores/aritmetica"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/1.- primitivos/6.- booleanos.md",
+      "content": "fn main() {\n    let edad = 20;\n    let es_mayor = edad >= 18;\n    let tiene_entrada = false;\n\n    println!(\"¿Puede entrar? {}\", es_mayor && tiene_entrada);\n    println!(\"¿Es menor? {}\", !es_mayor);\n}",
+      "bytes": 201,
+      "sha256": "aa1216ee266e855d888ebbd063f3b8349eab776faaafd8c76da186dd298c13b6",
+      "empty": false,
+      "decision": "separar",
+      "reason": "Presentar bool antes de las combinaciones con operadores lógicos.",
+      "targets": [
+        "lenguajes/rust/tipos/booleanos",
+        "lenguajes/rust/expresiones-y-operadores/comparacion-y-logica"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/1.- primitivos/7.- caracteres.md",
+      "content": "fn main() {\n    let letra = 'ñ';\n    let omega = 'Ω';\n    let cangrejo = '🦀';\n\n    println!(\"{letra} {omega} {cangrejo}\");\n}",
+      "bytes": 129,
+      "sha256": "0d102b880d4c1c0dd5c929f22fdda5380a7ef25450e5ac93f752203542e7bea4",
+      "empty": false,
+      "decision": "completar",
+      "reason": "Precisar que char representa un valor escalar Unicode.",
+      "targets": [
+        "lenguajes/rust/tipos/char"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/2.- Tuplas.md",
+      "content": "fn main() {\n    let jugador: (&str, u32, f64) = (\"Ferris\", 3, 98.5);\n\n    // Acceso por posición, empezando en 0\n    println!(\"Nombre: {}\", jugador.0);\n    println!(\"Nivel: {}\", jugador.1);\n\n    // Desestructuración: una variable para cada elemento\n    let (nombre, nivel, puntos) = jugador;\n    println!(\"{nombre} está en el nivel {nivel} con {puntos} puntos\");\n}",
+      "bytes": 367,
+      "sha256": "588b13a893788fcb4bef67edc18c6591be3fedeab5d131a312275b2090f585b6",
+      "empty": false,
+      "decision": "completar",
+      "reason": "Conservar la desestructuración e introducir la unidad.",
+      "targets": [
+        "lenguajes/rust/tipos/tuplas"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/3.- Arrays.md",
+      "content": "fn main() {\n    let dias: [&str; 3] = [\"lunes\", \"martes\", \"miércoles\"];\n    let ceros = [0; 5]; // cinco ceros\n\n    println!(\"El primero es {}\", dias[0]);\n    println!(\"Hay {} días\", dias.len());\n    println!(\"{:?}\", ceros);\n}",
+      "bytes": 228,
+      "sha256": "09aef3bceafa65e1c6a702b14828d12da9290866af294f36ec051805ae95cfe3",
+      "empty": false,
+      "decision": "completar",
+      "reason": "Aclarar la longitud fija, el tipo de elemento y el acceso por índice.",
+      "targets": [
+        "lenguajes/rust/tipos/arrays"
+      ]
+    },
+    {
+      "path": "tmp/Rust/5.- tipos de datos/4.- Conversiones con as.md",
+      "content": "fn main() {\n    let total = 7;\n    let partes = 2;\n    let media = total as f64 / partes as f64;\n    println!(\"Media: {media}\"); // 3.5\n\n    println!(\"{}\", 3.99 as i32); // 3: se descartan los decimales\n    println!(\"{}\", 'A' as u32);  // 65: el código Unicode de la letra\n\n    let grande: i32 = 300;\n    println!(\"{}\", grande as u8); // 44: ¡no cabe en un u8!\n}\n\n`as` no avisa si pierdes información. Úsalo cuando sepas que el valor cabe en el tipo de destino.",
+      "bytes": 465,
+      "sha256": "7f84b821a55801d0e30fc250b46e808e7fdce0b3a465ff68f4167661ceee2696",
+      "empty": false,
+      "decision": "corregir",
+      "reason": "Explicar los ejemplos de truncamiento y enlazar TryFrom después de Result.",
+      "targets": [
+        "lenguajes/rust/tipos/conversion-con-as",
+        "lenguajes/rust/errores-y-conversiones/try-from"
+      ]
+    }
+  ]
+}
