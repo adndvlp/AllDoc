@@ -16,10 +16,10 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   const rust = catalog.locator('[data-catalog-item="rust"]');
   await expect(rust.locator('details[open]')).toHaveCount(0);
   const topic = rust.getByLabel('Rust', {exact: true});
-  await expect(topic).toContainText('45 conceptos');
+  await expect(topic).toContainText('75 conceptos');
   await topic.press('Enter');
   await expect(rust.locator(':scope > details')).toHaveAttribute('open', '');
-  await expect(rust.locator('[data-rust-group]')).toHaveCount(8);
+  await expect(rust.locator('[data-rust-group]')).toHaveCount(15);
   await rust.getByLabel('Variables', {exact: true}).click();
   await rust.getByRole('link', {name: 'Ámbito de bloque', exact: true}).click();
   await expect(page).toHaveURL(scope);
@@ -39,6 +39,39 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   await expect(found).toContainText('Ámbito de bloque');
   await found.click();
   await expect(page).toHaveURL(scope);
+});
+
+test('rust: encuentra un préstamo en conflicto y distingue diagnóstico, corrección y resultados de tipos', async ({page}) => {
+  const path = `${base}/referencias-y-prestamos/conflictos`;
+  await go(page, '/');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('Rust E0499');
+  const found = search.locator(`a[href="${path}"]`);
+  await expect(found).toContainText('Conflictos de préstamos');
+  await found.click();
+  await expect(page).toHaveURL(path);
+
+  const article = page.locator('[data-rust-concept]');
+  const conflict = article.locator('[data-rust-example="Pedir dos préstamos mutables a la vez"]');
+  await conflict.getByText('Ver diagnóstico de compilación esperado', {exact: true}).click();
+  await expect(conflict.getByRole('region')).toContainText('E0499');
+  const correction = article.locator('[data-rust-example="Terminar cada préstamo antes del siguiente"]');
+  await correction.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(correction.locator('pre').filter({hasText: 'rustc --edition=2024'})).toBeVisible();
+  await correction.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(correction.getByRole('region').locator('pre')).toHaveText('9\n');
+
+  for (const [route, heading, output] of [
+    ['enums-y-patrones/option', 'Option', /Some\(3\)[\s\S]+None/],
+    ['errores-y-conversiones/result', 'Result', /Ok\(2\)[\s\S]+Err/],
+  ] as const) {
+    await go(page, `${base}/${route}`);
+    await expect(page.getByRole('heading', {name: heading, exact: true})).toBeVisible();
+    await article.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+    await expect(article.getByRole('region').locator('pre')).toHaveText(output);
+    expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)))
+      .toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+  }
 });
 
 test('rust: enlace directo a Cargo conserva los archivos y comandos sin desbordar el lector', async ({page}) => {

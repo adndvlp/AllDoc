@@ -1126,6 +1126,1012 @@ fn main() {
 
 **Resultado esperado** "Cuatro: 20, cinco: 0\n"
 
+## Ownership
+
+**Clave** `ownership`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Ownership es el conjunto de reglas que determina quién posee un valor y cuándo se destruye. Un valor puede cambiar de dueño al asignarlo, pasarlo a una función o devolverlo.
+**Búsqueda** Rust, ownership, propiedad, dueño, poseer, transferir, memoria
+**Para recordar** Una función puede recibir un valor por propiedad y devolverlo si el llamador lo necesita después.
+
+#### Transferir la propiedad de una etiqueta a una función y recuperarla
+
+**Tipo de resultado** salida
+
+```rust
+fn marcar(mut etiqueta: String) -> String {
+    etiqueta.push_str("-revisada");
+    etiqueta
+}
+
+fn main() {
+    let etiqueta = String::from("caja-4");
+    let revisada = marcar(etiqueta);
+    println!("{revisada}");
+}
+```
+
+**Resultado esperado** "caja-4-revisada\n"
+
+### Move
+
+**Clave** `move`
+
+**Definición** Al asignar o pasar por valor un `String` se transfiere su propiedad. Una vez movido, el binding anterior queda inutilizable hasta que se inicialice de nuevo.
+**Búsqueda** Rust, move, mover, valor movido, transferir propiedad, use after move, E0382
+**Para recordar** Usa el nuevo dueño tras un move. Si solo necesitas leer el valor en otra función, pasa una referencia.
+
+#### Leer la etiqueta que ya pasó a otro binding
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0382`
+
+```rust
+fn main() {
+    let etiqueta = String::from("lote-82");
+    let guardada = etiqueta;
+    println!("{guardada}");
+    println!("{etiqueta}");
+}
+```
+
+**Resultado esperado** E0382. El compilador señala el uso de `etiqueta` después del move a `guardada`.
+
+#### Usar la etiqueta desde su nuevo dueño
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let etiqueta = String::from("lote-82");
+    let guardada = etiqueta;
+    println!("Archivada: {guardada}");
+}
+```
+
+**Resultado esperado** "Archivada: lote-82\n"
+
+### Copy y Clone
+
+**Clave** `copy-y-clone`
+
+**Definición** Un tipo que implementa `Copy`, como `u32`, se copia al asignarlo por valor. `clone()` solicita una duplicación explícita y su costo depende del tipo.
+**Búsqueda** Rust, Copy, Clone, copiar, clonar, duplicar, String
+**Para recordar** Clonar un `String` crea otro texto con su propia memoria. Consulta el comportamiento de `clone()` para otros tipos.
+
+#### Copiar una cantidad y clonar un nombre editable
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let original = 12_u32;
+    let mut cantidad = original;
+    cantidad += 3;
+
+    let nombre = String::from("caja");
+    let mut copia = nombre.clone();
+    copia.push_str("-reserva");
+
+    println!("{original} | {cantidad}");
+    println!("{nombre} | {copia}");
+}
+```
+
+**Resultado esperado** "12 | 15\ncaja | caja-reserva\n"
+
+### Ámbito y destrucción
+
+**Clave** `ambito-y-destruccion`
+
+**Definición** Al salir de su ámbito, un binding que todavía posee un valor lo destruye. Si antes lo movió, la destrucción corresponde al nuevo dueño.
+**Búsqueda** Rust, drop, destruir, destructor, fin de ámbito, RAII, liberar recursos
+**Para recordar** `drop(valor)` consume un valor y permite adelantar su destrucción.
+
+#### Observar cuándo se cierra un registro temporal
+
+**Tipo de resultado** salida
+
+```rust
+struct Registro(&'static str);
+
+impl Drop for Registro {
+    fn drop(&mut self) {
+        println!("Cierre: {}", self.0);
+    }
+}
+
+fn main() {
+    {
+        let _registro = Registro("conteo");
+        println!("Conteo en curso");
+    }
+    println!("Conteo terminado");
+}
+```
+
+`Drop` permite observar la destrucción. `_registro` sigue siendo un binding y conserva el valor hasta que termina su ámbito.
+
+**Resultado esperado** "Conteo en curso\nCierre: conteo\nConteo terminado\n"
+
+## Referencias y préstamos
+
+**Clave** `referencias-y-prestamos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una referencia permite usar un valor que sigue perteneciendo a otro binding. `&T` presta acceso compartido y `&mut T` presta acceso exclusivo que puede modificarlo.
+**Búsqueda** Rust, borrowing, préstamos, referencias, ampersand, &, &mut, compartir
+**Para recordar** Decide si la función necesita leer, modificar o tomar la propiedad y elige el parámetro correspondiente.
+
+#### Consultar una cantidad sin consumir el registro
+
+**Tipo de resultado** salida
+
+```rust
+struct Pedido {
+    cajas: u32,
+}
+
+fn cajas(pedido: &Pedido) -> u32 {
+    pedido.cajas
+}
+
+fn main() {
+    let pedido = Pedido { cajas: 3 };
+    println!("Consulta: {}", cajas(&pedido));
+    println!("Registro: {}", pedido.cajas);
+}
+```
+
+**Resultado esperado** "Consulta: 3\nRegistro: 3\n"
+
+### Referencias compartidas
+
+**Clave** `referencias-compartidas`
+
+**Definición** Varias referencias `&T` pueden leer el mismo valor al mismo tiempo. Cada referencia debe apuntar a un valor que siga siendo válido durante su uso.
+**Búsqueda** Rust, &T, referencia compartida, préstamo inmutable, lectura, borrow
+**Para recordar** Usa un préstamo compartido cuando el llamador deba conservar la propiedad y la función solo lea el dato.
+
+#### Consultar dos veces el mismo código
+
+**Tipo de resultado** salida
+
+```rust
+fn empieza_por_lote(codigo: &str) -> bool {
+    codigo.starts_with("L-")
+}
+
+fn main() {
+    let codigo = String::from("L-52");
+    let almacen = &codigo;
+    let inventario = &codigo;
+    println!("Lote válido: {}", empieza_por_lote(almacen));
+    println!("Código: {inventario}");
+}
+```
+
+**Resultado esperado** "Lote válido: true\nCódigo: L-52\n"
+
+### Referencias mutables
+
+**Clave** `referencias-mutables`
+
+**Definición** Una referencia `&mut T` permite modificar un valor prestado. Mientras el préstamo exclusivo esté activo, otras referencias al mismo valor entran en conflicto.
+**Búsqueda** Rust, &mut, referencia mutable, préstamo exclusivo, modificar, desreferenciar
+**Para recordar** Crea la referencia con `&mut valor` y usa `*referencia` cuando necesites asignar directamente al valor referido.
+
+#### Reponer unidades mediante un préstamo mutable
+
+**Tipo de resultado** salida
+
+```rust
+fn reponer(stock: &mut u32, unidades: u32) {
+    *stock += unidades;
+}
+
+fn main() {
+    let mut stock = 4;
+    reponer(&mut stock, 6);
+    println!("Stock: {stock}");
+}
+```
+
+**Resultado esperado** "Stock: 10\n"
+
+### Conflictos de préstamos
+
+**Clave** `conflictos`
+
+**Definición** Dos préstamos que se superponen sobre el mismo valor entran en conflicto si uno necesita acceso exclusivo. En estos ejemplos el préstamo dura hasta el último uso de la referencia.
+**Búsqueda** Rust, borrow checker, conflicto, dos referencias mutables, préstamo simultáneo, E0499, E0502
+**Para recordar** Separa los usos para que el primer préstamo termine antes de crear el siguiente.
+
+#### Pedir dos préstamos mutables a la vez
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0499`
+
+```rust
+fn main() {
+    let mut stock = 4;
+    let primero = &mut stock;
+    let segundo = &mut stock;
+    *primero += 2;
+    *segundo += 3;
+}
+```
+
+**Resultado esperado** E0499. El segundo préstamo se crea antes del último uso de `primero`.
+
+#### Terminar cada préstamo antes del siguiente
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let mut stock = 4;
+    let primero = &mut stock;
+    *primero += 2;
+
+    let segundo = &mut stock;
+    *segundo += 3;
+    println!("{stock}");
+}
+```
+
+El último uso de `primero` ocurre antes de crear `segundo`, aunque los dos bindings estén en el mismo bloque.
+
+**Resultado esperado** "9\n"
+
+#### Intentar escribir mientras sigue pendiente una lectura
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0502`
+
+```rust
+fn main() {
+    let mut stock = 4;
+    let lectura = &stock;
+    let ajuste = &mut stock;
+    *ajuste += 2;
+    println!("{lectura}");
+}
+```
+
+**Resultado esperado** E0502. El acceso mutable se solicita antes del último uso de `lectura`.
+
+#### Completar la lectura antes de ajustar el valor
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let mut stock = 4;
+    let lectura = &stock;
+    println!("Antes: {lectura}");
+
+    let ajuste = &mut stock;
+    *ajuste += 2;
+    println!("Después: {stock}");
+}
+```
+
+**Resultado esperado** "Antes: 4\nDespués: 6\n"
+
+## Slices y texto
+
+**Clave** `slices-y-texto`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un slice presta una secuencia contigua de datos. `&[T]` sirve para una secuencia de elementos y `&str` sirve para texto UTF-8.
+**Búsqueda** Rust, slice, vista, segmento, subcadena, colección, &str
+**Para recordar** Pasa un slice cuando la función solo necesite recorrer los datos o una parte de ellos.
+
+#### Leer dos mediciones de una secuencia
+
+**Tipo de resultado** salida
+
+```rust
+fn total(valores: &[u32]) -> u32 {
+    let mut suma = 0;
+    for &valor in valores {
+        suma += valor;
+    }
+    suma
+}
+
+fn main() {
+    let mediciones = [4, 8, 11, 6];
+    println!("{}", total(&mediciones[1..3]));
+}
+```
+
+**Resultado esperado** "19\n"
+
+### Slices de colecciones
+
+**Clave** `slices`
+
+**Definición** `&datos[inicio..fin]` presta un tramo de un array o vector. `&mut [T]` deja modificar los elementos del tramo.
+**Búsqueda** Rust, &[T], &mut [T], slice, rebanada, rango, préstamo parcial
+**Para recordar** El rango `inicio..fin` excluye `fin`. Usa `get` para consultar un tramo que podría quedar fuera de límites.
+
+#### Ajustar solo las dos cantidades centrales
+
+**Tipo de resultado** salida
+
+```rust
+fn descontar(valores: &mut [u32]) {
+    for valor in valores {
+        *valor -= 1;
+    }
+}
+
+fn main() {
+    let mut cajas = [8, 5, 7, 9];
+    descontar(&mut cajas[1..3]);
+    println!("{cajas:?}");
+}
+```
+
+El slice mutable toma prestados los índices uno y dos. El array sigue perteneciendo a `cajas`.
+
+**Resultado esperado** "[8, 4, 6, 9]\n"
+
+### String y &str
+
+**Clave** `string-y-str`
+
+**Definición** `String` posee texto UTF-8 y puede cambiar de tamaño. `&str` presta texto de un literal, un `String` u otra porción válida de texto.
+**Búsqueda** Rust, String, &str, cadena, texto prestado, string slice, push_str
+**Para recordar** Usa `&str` en parámetros de lectura para aceptar tanto literales como texto de un `String`.
+
+#### Formatear un literal y una etiqueta construida
+
+**Tipo de resultado** salida
+
+```rust
+fn mostrar(etiqueta: &str) {
+    println!("Etiqueta: {etiqueta}");
+}
+
+fn main() {
+    let mut temporal = String::from("serie");
+    temporal.push_str("-18");
+    mostrar("manual");
+    mostrar(&temporal);
+}
+```
+
+**Resultado esperado** "Etiqueta: manual\nEtiqueta: serie-18\n"
+
+### UTF-8 y límites de los slices
+
+**Clave** `utf-8`
+
+**Definición** Los rangos de `str` usan posiciones en bytes. Un rango válido queda dentro del texto y empieza y termina entre valores escalares Unicode.
+**Búsqueda** Rust, UTF-8, bytes, caracteres, char_indices, límite de caracteres, is_char_boundary, get
+**Para recordar** Usa `get` cuando el rango pueda ser inválido. Para recorrer valores escalares usa `chars` y para saber sus posiciones en bytes usa `char_indices`.
+**Nota** Un carácter visible puede estar compuesto por varios valores escalares. `chars().count()` cuenta valores escalares.
+
+#### Comprobar un borde válido y otro que parte una ñ
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let texto = "ñandú";
+    println!("{} bytes, {} valores escalares", texto.len(), texto.chars().count());
+    println!("Primer byte: {:?}", texto.get(..1));
+    println!("Primeros dos bytes: {:?}", texto.get(..2));
+}
+```
+
+**Resultado esperado** "7 bytes, 5 valores escalares\nPrimer byte: None\nPrimeros dos bytes: Some(\"ñ\")\n"
+
+#### Cortar directamente en medio del primer carácter
+
+**Tipo de resultado** error-ejecucion
+
+```rust
+fn main() {
+    let texto = String::from("ñandú");
+    println!("{}", &texto[..1]);
+}
+```
+
+El programa compila y falla al evaluar el rango. Usa `texto.get(..1)` para obtener `None` y decidir cómo continuar.
+
+**Resultado esperado** "byte index 1 is not a char boundary"
+
+
+## Structs y métodos
+
+**Clave** `structs-y-metodos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un `struct` reúne datos bajo un tipo propio. Un bloque `impl` añade operaciones a ese tipo.
+**Búsqueda** Rust, struct, estructura, registro, tipo propio, métodos, impl
+**Para recordar** Usa campos con nombres que expliquen qué representa cada dato.
+
+#### Representar una ubicación de almacén
+
+**Tipo de resultado** salida
+
+```rust
+struct Ubicacion {
+    pasillo: u8,
+    espacio: u8,
+}
+
+fn main() {
+    let destino = Ubicacion { pasillo: 2, espacio: 6 };
+    println!("Pasillo {}, espacio {}", destino.pasillo, destino.espacio);
+}
+```
+
+**Resultado esperado** "Pasillo 2, espacio 6\n"
+
+### struct y sus campos
+
+**Clave** `struct`
+
+**Definición** Un `struct` de campos nombrados especifica el nombre y tipo de cada dato. Al construirlo, puedes abreviar `campo: campo` como `campo` cuando el binding se llama igual.
+**Búsqueda** Rust, struct, campos, field, literal, inicializar, abreviación, destructurar
+**Para recordar** Accede a un campo con `instancia.campo`. Para asignarle otro valor, declara mutable el binding que posee la instancia.
+
+#### Inicializar un registro y actualizar una cantidad
+
+**Tipo de resultado** salida
+
+```rust
+struct Etiqueta {
+    codigo: String,
+    piezas: u16,
+}
+
+fn main() {
+    let codigo = String::from("A-19");
+    let mut etiqueta = Etiqueta { codigo, piezas: 4 };
+    etiqueta.piezas += 2;
+    println!("{}: {}", etiqueta.codigo, etiqueta.piezas);
+}
+```
+
+**Resultado esperado** "A-19: 6\n"
+
+### impl y receptores
+
+**Clave** `impl`
+
+**Definición** Los métodos se definen dentro de `impl` con un receptor. `&self` presta, `&mut self` permite modificar y `self` recibe la instancia por valor.
+**Búsqueda** Rust, impl, método, receptor, receiver, self, &self, &mut self
+**Para recordar** Elige el receptor según lo que haga la operación. Usa `self` por valor cuando deba consumir la instancia.
+
+#### Consultar, actualizar y consumir un conteo
+
+**Tipo de resultado** salida
+
+```rust
+struct Conteo {
+    etiqueta: String,
+    piezas: u16,
+}
+
+impl Conteo {
+    fn piezas(&self) -> u16 {
+        self.piezas
+    }
+
+    fn agregar(&mut self, nuevas: u16) {
+        self.piezas += nuevas;
+    }
+
+    fn cerrar(self) -> String {
+        self.etiqueta
+    }
+}
+
+fn main() {
+    let mut conteo = Conteo { etiqueta: String::from("pendientes"), piezas: 4 };
+    println!("Antes: {}", conteo.piezas());
+    conteo.agregar(3);
+    println!("Después: {}", conteo.piezas());
+    println!("Cierre: {}", conteo.cerrar());
+}
+```
+
+**Resultado esperado** "Antes: 4\nDespués: 7\nCierre: pendientes\n"
+
+### Funciones asociadas
+
+**Clave** `funciones-asociadas`
+
+**Definición** Una función asociada declarada dentro de `impl` puede prescindir del receptor. Se invoca con `Tipo::funcion(...)`.
+**Búsqueda** Rust, función asociada, constructor, new, Self, Tipo::
+**Para recordar** `Self` se refiere al tipo del `impl`. `new` es un nombre habitual para una función que construye ese tipo.
+
+#### Abrir un conteo con cero piezas
+
+**Tipo de resultado** salida
+
+```rust
+struct Conteo {
+    zona: String,
+    piezas: u16,
+}
+
+impl Conteo {
+    fn new(zona: &str) -> Self {
+        Self { zona: String::from(zona), piezas: 0 }
+    }
+}
+
+fn main() {
+    let conteo = Conteo::new("norte");
+    println!("Zona {}: {}", conteo.zona, conteo.piezas);
+}
+```
+
+**Resultado esperado** "Zona norte: 0\n"
+
+## Enums y patrones
+
+**Clave** `enums-y-patrones`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un `enum` representa un valor que está en una de varias variantes. Un patrón permite distinguir la variante y extraer los datos que contiene.
+**Búsqueda** Rust, enum, enumeración, variante, patrón, pattern matching, estados
+**Para recordar** Usa un enum para estados que se excluyen entre sí y `match` para decidir qué hacer en cada estado.
+
+#### Seleccionar una acción según el destino
+
+**Tipo de resultado** salida
+
+```rust
+enum Destino {
+    Retiro,
+    Reparto,
+}
+
+fn accion(destino: Destino) -> &'static str {
+    match destino {
+        Destino::Retiro => "Colocar en mostrador",
+        Destino::Reparto => "Asignar ruta",
+    }
+}
+
+fn main() {
+    println!("{}", accion(Destino::Retiro));
+    println!("{}", accion(Destino::Reparto));
+}
+```
+
+**Resultado esperado** "Colocar en mostrador\nAsignar ruta\n"
+
+### enum y sus variantes
+
+**Clave** `enum`
+
+**Definición** Una variante puede prescindir de campos, guardar valores por posición o declarar campos nombrados. Cada valor contiene los datos de la variante con la que se construyó.
+**Búsqueda** Rust, enum, variantes, datos asociados, variante tupla, variante struct
+**Para recordar** Usa campos nombrados cuando su papel no se entienda por la posición.
+
+#### Representar movimientos con datos propios
+
+**Tipo de resultado** salida
+
+```rust
+enum Movimiento {
+    Pendiente,
+    Entrada(u16),
+    Salida { cantidad: u16, destino: String },
+}
+
+fn mostrar(movimiento: Movimiento) {
+    match movimiento {
+        Movimiento::Pendiente => println!("Pendiente"),
+        Movimiento::Entrada(cantidad) => println!("Entrada: {cantidad}"),
+        Movimiento::Salida { cantidad, destino } => println!("Salida: {cantidad} hacia {destino}"),
+    }
+}
+
+fn main() {
+    mostrar(Movimiento::Pendiente);
+    mostrar(Movimiento::Entrada(8));
+    mostrar(Movimiento::Salida { cantidad: 3, destino: String::from("sur") });
+}
+```
+
+**Resultado esperado** "Pendiente\nEntrada: 8\nSalida: 3 hacia sur\n"
+
+### match exhaustivo
+
+**Clave** `match`
+
+**Definición** `match` evalúa un valor y elige el primer brazo cuyo patrón coincide y cuya guarda, si se declara, se cumple. Los brazos deben cubrir todas las posibilidades.
+**Búsqueda** Rust, match, exhaustivo, patrón, brazo, comodín, non-exhaustive patterns, E0004
+**Para recordar** Nombra cada variante si necesita un tratamiento propio. Usa `_` para un caso común que cubra lo restante.
+
+#### Omitir el estado de espera
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0004`
+
+```rust
+enum Estado {
+    Listo,
+    EnEspera,
+}
+
+fn main() {
+    let estado = Estado::EnEspera;
+    let mensaje = match estado {
+        Estado::Listo => "Despachar",
+    };
+    println!("{mensaje}");
+}
+```
+
+**Resultado esperado** E0004. Falta un patrón que cubra `Estado::EnEspera`.
+
+#### Dar una salida a ambos estados
+
+**Tipo de resultado** salida
+
+```rust
+enum Estado {
+    Listo,
+    EnEspera,
+}
+
+fn accion(estado: Estado) -> &'static str {
+    match estado {
+        Estado::Listo => "Despachar",
+        Estado::EnEspera => "Revisar después",
+    }
+}
+
+fn main() {
+    println!("{}", accion(Estado::Listo));
+    println!("{}", accion(Estado::EnEspera));
+}
+```
+
+**Resultado esperado** "Despachar\nRevisar después\n"
+
+### if let
+
+**Clave** `if-let`
+
+**Definición** `if let patrón = valor` ejecuta el bloque cuando coincide el patrón y permite usar los datos que captura. `else` cubre cualquier otro caso.
+**Búsqueda** Rust, if let, coincidencia, extraer, Some, desestructurar condicional
+**Para recordar** Usa `if let` cuando te interesa un patrón. Usa `match` si tienes varios casos con comportamientos distintos.
+
+#### Anunciar el muelle solo cuando fue asignado
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    for reserva in [Some("muelle 2"), None] {
+        if let Some(muelle) = reserva {
+            println!("Destino: {muelle}");
+        } else {
+            println!("Destino por asignar");
+        }
+    }
+}
+```
+
+**Resultado esperado** "Destino: muelle 2\nDestino por asignar\n"
+
+### Option
+
+**Clave** `option`
+
+**Definición** `Option<T>` representa un valor que puede estar presente. `Some(valor)` contiene el dato y `None` indica su ausencia.
+**Búsqueda** Rust, Option, Some, None, opcional, ausencia, get, unwrap_or
+**Para recordar** Da un valor predeterminado solo si tiene sentido para el problema. Usa `match` cuando la ausencia requiera otra acción.
+
+#### Consultar una posición presente y otra ausente
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let bultos = [3_u16, 9];
+    let primero = bultos.get(0).copied();
+    let faltante = bultos.get(4).copied();
+    println!("{primero:?}");
+    println!("{faltante:?}");
+    println!("Para el informe: {}", faltante.unwrap_or(0));
+}
+```
+
+`get` devuelve un préstamo dentro de `Some` cuando hay un elemento. `copied` extrae la cantidad por valor y conserva `None` cuando falta.
+
+**Resultado esperado** "Some(3)\nNone\nPara el informe: 0\n"
+
+## Colecciones
+
+**Clave** `colecciones`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una colección reúne varios valores. `Vec<T>` conserva una secuencia con posiciones y puede crecer. `HashMap<K, V>` organiza sus valores por clave.
+**Búsqueda** Rust, colecciones, collections, Vec, HashMap, secuencia, clave
+**Para recordar** Elige un vector cuando importen el orden y la posición. Elige un mapa cuando la búsqueda use una clave.
+
+#### Registrar el orden de las solicitudes recibidas
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let solicitudes = vec!["norte", "centro", "sur"];
+    for zona in &solicitudes {
+        println!("{zona}");
+    }
+}
+```
+
+**Resultado esperado** "norte\ncentro\nsur\n"
+
+### Vec
+
+**Clave** `vec`
+
+**Definición** `Vec<T>` guarda una secuencia contigua y de longitud variable con elementos del mismo tipo. `push` añade un elemento y `pop` devuelve el último mediante `Option`.
+**Búsqueda** Rust, Vec, vector, vec!, push, pop, get, len, secuencia, índice
+**Para recordar** Usa `get(indice)` para tratar un índice inexistente como `None`.
+
+#### Agregar un pedido y retirar el último
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let mut pedidos = vec![101, 103];
+    pedidos.push(108);
+    println!("Retirado: {:?}", pedidos.pop());
+    println!("Pendientes: {pedidos:?}");
+    println!("Índice 4: {:?}", pedidos.get(4));
+}
+```
+
+**Resultado esperado** "Retirado: Some(108)\nPendientes: [101, 103]\nÍndice 4: None\n"
+
+### HashMap
+
+**Clave** `hashmap`
+
+**Definición** `HashMap<K, V>` busca valores mediante claves. `get` devuelve un valor prestado si la clave existe y `entry` permite actualizar o inicializar una posición por clave.
+**Búsqueda** Rust, HashMap, mapa, diccionario, clave, insert, get, entry, or_insert, frecuencia
+**Para recordar** Si necesitas una salida ordenada, ordena primero las claves o elige una colección con orden.
+
+#### Acumular solicitudes por zona y consultar una clave ausente
+
+**Tipo de resultado** salida
+
+```rust
+use std::collections::HashMap;
+
+fn main() {
+    let mut por_zona = HashMap::new();
+    for zona in ["norte", "sur", "norte"] {
+        *por_zona.entry(zona).or_insert(0) += 1;
+    }
+
+    println!("Norte: {:?}", por_zona.get("norte"));
+    println!("Centro: {:?}", por_zona.get("centro"));
+}
+```
+
+**Resultado esperado** "Norte: Some(2)\nCentro: None\n"
+
+
+## Errores y conversiones
+
+**Clave** `errores-y-conversiones`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** `Result<T, E>` permite devolver un valor o informar un error al llamador. Un `panic!` interrumpe el flujo cuando el programa detecta una condición que considera irrecuperable.
+**Búsqueda** Rust, errores, recuperación, Result, panic, Ok, Err, conversión
+**Para recordar** Devuelve un error cuando el llamador pueda elegir cómo responder.
+
+#### Intentar descontar más unidades de las disponibles
+
+**Tipo de resultado** salida
+
+```rust
+fn descontar(stock: u16, pedido: u16) -> Result<u16, &'static str> {
+    stock.checked_sub(pedido).ok_or("stock insuficiente")
+}
+
+fn main() {
+    match descontar(4, 7) {
+        Ok(resto) => println!("Quedan {resto}"),
+        Err(motivo) => println!("Pedido rechazado: {motivo}"),
+    }
+}
+```
+
+`checked_sub` devuelve `None` si la resta quedaría por debajo de cero. `ok_or` lo convierte en un `Err` con un motivo.
+
+**Resultado esperado** "Pedido rechazado: stock insuficiente\n"
+
+### panic!
+
+**Clave** `panic`
+
+**Definición** `panic!` interrumpe la ejecución normal y emite un diagnóstico. Un panic sin capturar en el hilo principal hace que el programa termine con un estado de error.
+**Búsqueda** Rust, panic, pánico, fallo en ejecución, irrecuperable, invariantes
+**Para recordar** Indica en el mensaje qué condición falló. Si una entrada se puede corregir, devuelve un `Result`.
+
+#### Detener el cálculo con una capacidad inválida
+
+**Tipo de resultado** error-ejecucion
+
+```rust
+fn dividir_en_cajas(piezas: u32, capacidad: u32) -> u32 {
+    if capacidad == 0 {
+        panic!("la capacidad de una caja debe ser positiva");
+    }
+    piezas / capacidad
+}
+
+fn main() {
+    println!("{}", dividir_en_cajas(12, 0));
+}
+```
+
+El ejemplo provoca el panic de forma intencional para mostrar su mensaje. El diagnóstico también incluye la ubicación.
+
+**Resultado esperado** "la capacidad de una caja debe ser positiva"
+
+### Result
+
+**Clave** `result`
+
+**Definición** `Result<T, E>` expresa una operación que puede producir `Ok(valor)` o `Err(error)`. `T` es el tipo del valor y `E` es el tipo del error.
+**Búsqueda** Rust, Result, Ok, Err, error recuperable, éxito, match
+**Para recordar** Modela con `Err` el motivo que el llamador necesita para decidir qué hacer.
+
+#### Calcular cajas completas con una capacidad válida y otra inválida
+
+**Tipo de resultado** salida
+
+```rust
+fn cajas_completas(piezas: u32, capacidad: u32) -> Result<u32, &'static str> {
+    if capacidad == 0 {
+        return Err("capacidad cero");
+    }
+    Ok(piezas / capacidad)
+}
+
+fn main() {
+    println!("{:?}", cajas_completas(12, 5));
+    println!("{:?}", cajas_completas(12, 0));
+}
+```
+
+Un `match` sobre el resultado permite actuar de forma distinta ante `Ok` y `Err`, como en la definición de este grupo.
+
+**Resultado esperado** "Ok(2)\nErr(\"capacidad cero\")\n"
+
+### Propagación con ?
+
+**Clave** `propagacion`
+
+**Definición** Al aplicar `?` a un `Result`, `Ok(valor)` entrega el valor y `Err(error)` retorna el fallo de inmediato. El tipo de retorno de la función debe poder recibirlo.
+**Búsqueda** Rust, ?, propagación, early return, propagar error, operador interrogación, ParseIntError
+**Para recordar** Usa `?` para llevar el fallo al llamador cuando será ese código el que decida cómo manejarlo.
+
+#### Pasar un error de lectura a quien calcula el total
+
+**Tipo de resultado** salida
+
+```rust
+use std::num::ParseIntError;
+
+fn total(unidades: &str, precio: &str) -> Result<u32, ParseIntError> {
+    let unidades: u16 = unidades.parse()?;
+    let precio: u16 = precio.parse()?;
+    Ok(u32::from(unidades) * u32::from(precio))
+}
+
+fn main() {
+    for unidades in ["8", "ocho"] {
+        match total(unidades, "3") {
+            Ok(importe) => println!("Importe: {importe}"),
+            Err(_) => println!("Revisa la cantidad: {unidades}"),
+        }
+    }
+}
+```
+
+Si falla la lectura de `unidades`, la función retorna antes de intentar leer `precio`.
+
+**Resultado esperado** "Importe: 24\nRevisa la cantidad: ocho\n"
+
+### parse
+
+**Clave** `parse`
+
+**Definición** `str::parse` interpreta texto como el tipo solicitado y devuelve un `Result`. En enteros, un texto inválido o un número fuera de rango producen un error.
+**Búsqueda** Rust, parse, convertir texto, parsear, FromStr, trim, ParseIntError, turbofish
+**Para recordar** Indica el destino con una anotación o con `parse::<Tipo>()`. Usa `trim()` si quieres permitir espacios al principio o al final.
+
+#### Leer una cantidad válida y rechazar dos valores inválidos
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    for entrada in [" 24 ", "24x", "70000"] {
+        let texto = entrada.trim();
+        match texto.parse::<u16>() {
+            Ok(cantidad) => println!("Cantidad: {cantidad}"),
+            Err(_) => println!("No se puede leer como u16: {texto}"),
+        }
+    }
+}
+```
+
+`24x` contiene una letra y `70000` supera el máximo de `u16`, que es `65535`.
+
+**Resultado esperado** "Cantidad: 24\nNo se puede leer como u16: 24x\nNo se puede leer como u16: 70000\n"
+
+### Conversiones con TryFrom
+
+**Clave** `try-from`
+
+**Definición** `TryFrom` comprueba una conversión que puede fallar. Al convertir un entero, devuelve `Err` cuando el valor queda fuera del rango del destino.
+**Búsqueda** Rust, TryFrom, try_from, TryInto, conversión comprobada, rango, cast, u8
+**Para recordar** Elige `try_from` si necesitas detectar que un valor no cabe antes de guardarlo en un tipo más pequeño.
+
+#### Aceptar solo cantidades representables como u8
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    for unidades in [120_i32, -1, 512] {
+        match u8::try_from(unidades) {
+            Ok(cantidad) => println!("Guardado: {cantidad}"),
+            Err(_) => println!("{unidades}: fuera del rango de u8"),
+        }
+    }
+}
+```
+
+`u8` representa enteros de cero a 255. Una cantidad fuera de esos límites conserva su valor original para informar el error.
+
+**Resultado esperado** "Guardado: 120\n-1: fuera del rango de u8\n512: fuera del rango de u8\n"
+
 ## Fuentes
 
 - [Instalador rustup](https://rustup.rs/)
@@ -1137,3 +2143,15 @@ fn main() {
 - [Operadores, conversiones y overflow](https://doc.rust-lang.org/reference/expressions/operator-expr.html)
 - [Métodos de los enteros u8](https://doc.rust-lang.org/std/primitive.u8.html)
 
+- [Ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html)
+- [Referencias y préstamos](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html)
+- [Slices](https://doc.rust-lang.org/book/ch04-03-slices.html)
+- [Texto UTF-8 y métodos de str](https://doc.rust-lang.org/std/primitive.str.html)
+- [Structs](https://doc.rust-lang.org/book/ch05-01-defining-structs.html)
+- [Métodos](https://doc.rust-lang.org/book/ch05-03-method-syntax.html)
+- [Enums y patrones](https://doc.rust-lang.org/book/ch06-02-match.html)
+- [if let](https://doc.rust-lang.org/book/ch06-03-if-let.html)
+- [Vectores](https://doc.rust-lang.org/book/ch08-01-vectors.html)
+- [HashMap](https://doc.rust-lang.org/book/ch08-03-hash-maps.html)
+- [Errores recuperables con Result](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html)
+- [Conversiones con TryFrom](https://doc.rust-lang.org/std/convert/trait.TryFrom.html)

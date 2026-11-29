@@ -373,5 +373,284 @@ export const rustKeywords: Readonly<Record<string, readonly string[]>> = {
     "devolver",
     "expresión final",
     "punto y coma"
+  ],
+  "lenguajes/rust/ownership/definicion": [
+    "Rust",
+    "ownership",
+    "propiedad",
+    "dueño",
+    "poseer",
+    "transferir",
+    "memoria"
+  ],
+  "lenguajes/rust/ownership/move": [
+    "Rust",
+    "move",
+    "mover",
+    "valor movido",
+    "transferir propiedad",
+    "use after move",
+    "E0382"
+  ],
+  "lenguajes/rust/ownership/copy-y-clone": [
+    "Rust",
+    "Copy",
+    "Clone",
+    "copiar",
+    "clonar",
+    "duplicar",
+    "String"
+  ],
+  "lenguajes/rust/ownership/ambito-y-destruccion": [
+    "Rust",
+    "drop",
+    "destruir",
+    "destructor",
+    "fin de ámbito",
+    "RAII",
+    "liberar recursos"
+  ],
+  "lenguajes/rust/referencias-y-prestamos/definicion": [
+    "Rust",
+    "borrowing",
+    "préstamos",
+    "referencias",
+    "ampersand",
+    "&",
+    "&mut",
+    "compartir"
+  ],
+  "lenguajes/rust/referencias-y-prestamos/referencias-compartidas": [
+    "Rust",
+    "&T",
+    "referencia compartida",
+    "préstamo inmutable",
+    "lectura",
+    "borrow"
+  ],
+  "lenguajes/rust/referencias-y-prestamos/referencias-mutables": [
+    "Rust",
+    "&mut",
+    "referencia mutable",
+    "préstamo exclusivo",
+    "modificar",
+    "desreferenciar"
+  ],
+  "lenguajes/rust/referencias-y-prestamos/conflictos": [
+    "Rust",
+    "borrow checker",
+    "conflicto",
+    "dos referencias mutables",
+    "préstamo simultáneo",
+    "E0499",
+    "E0502"
+  ],
+  "lenguajes/rust/slices-y-texto/definicion": [
+    "Rust",
+    "slice",
+    "vista",
+    "segmento",
+    "subcadena",
+    "colección",
+    "&str"
+  ],
+  "lenguajes/rust/slices-y-texto/slices": [
+    "Rust",
+    "&[T]",
+    "&mut [T]",
+    "slice",
+    "rebanada",
+    "rango",
+    "préstamo parcial"
+  ],
+  "lenguajes/rust/slices-y-texto/string-y-str": [
+    "Rust",
+    "String",
+    "&str",
+    "cadena",
+    "texto prestado",
+    "string slice",
+    "push_str"
+  ],
+  "lenguajes/rust/slices-y-texto/utf-8": [
+    "Rust",
+    "UTF-8",
+    "bytes",
+    "caracteres",
+    "char_indices",
+    "límite de caracteres",
+    "is_char_boundary",
+    "get"
+  ],
+  "lenguajes/rust/structs-y-metodos/definicion": [
+    "Rust",
+    "struct",
+    "estructura",
+    "registro",
+    "tipo propio",
+    "métodos",
+    "impl"
+  ],
+  "lenguajes/rust/structs-y-metodos/struct": [
+    "Rust",
+    "struct",
+    "campos",
+    "field",
+    "literal",
+    "inicializar",
+    "abreviación",
+    "destructurar"
+  ],
+  "lenguajes/rust/structs-y-metodos/impl": [
+    "Rust",
+    "impl",
+    "método",
+    "receptor",
+    "receiver",
+    "self",
+    "&self",
+    "&mut self"
+  ],
+  "lenguajes/rust/structs-y-metodos/funciones-asociadas": [
+    "Rust",
+    "función asociada",
+    "constructor",
+    "new",
+    "Self",
+    "Tipo::"
+  ],
+  "lenguajes/rust/enums-y-patrones/definicion": [
+    "Rust",
+    "enum",
+    "enumeración",
+    "variante",
+    "patrón",
+    "pattern matching",
+    "estados"
+  ],
+  "lenguajes/rust/enums-y-patrones/enum": [
+    "Rust",
+    "enum",
+    "variantes",
+    "datos asociados",
+    "variante tupla",
+    "variante struct"
+  ],
+  "lenguajes/rust/enums-y-patrones/match": [
+    "Rust",
+    "match",
+    "exhaustivo",
+    "patrón",
+    "brazo",
+    "comodín",
+    "non-exhaustive patterns",
+    "E0004"
+  ],
+  "lenguajes/rust/enums-y-patrones/if-let": [
+    "Rust",
+    "if let",
+    "coincidencia",
+    "extraer",
+    "Some",
+    "desestructurar condicional"
+  ],
+  "lenguajes/rust/enums-y-patrones/option": [
+    "Rust",
+    "Option",
+    "Some",
+    "None",
+    "opcional",
+    "ausencia",
+    "get",
+    "unwrap_or"
+  ],
+  "lenguajes/rust/colecciones/definicion": [
+    "Rust",
+    "colecciones",
+    "collections",
+    "Vec",
+    "HashMap",
+    "secuencia",
+    "clave"
+  ],
+  "lenguajes/rust/colecciones/vec": [
+    "Rust",
+    "Vec",
+    "vector",
+    "vec!",
+    "push",
+    "pop",
+    "get",
+    "len",
+    "secuencia",
+    "índice"
+  ],
+  "lenguajes/rust/colecciones/hashmap": [
+    "Rust",
+    "HashMap",
+    "mapa",
+    "diccionario",
+    "clave",
+    "insert",
+    "get",
+    "entry",
+    "or_insert",
+    "frecuencia"
+  ],
+  "lenguajes/rust/errores-y-conversiones/definicion": [
+    "Rust",
+    "errores",
+    "recuperación",
+    "Result",
+    "panic",
+    "Ok",
+    "Err",
+    "conversión"
+  ],
+  "lenguajes/rust/errores-y-conversiones/panic": [
+    "Rust",
+    "panic",
+    "pánico",
+    "fallo en ejecución",
+    "irrecuperable",
+    "invariantes"
+  ],
+  "lenguajes/rust/errores-y-conversiones/result": [
+    "Rust",
+    "Result",
+    "Ok",
+    "Err",
+    "error recuperable",
+    "éxito",
+    "match"
+  ],
+  "lenguajes/rust/errores-y-conversiones/propagacion": [
+    "Rust",
+    "?",
+    "propagación",
+    "early return",
+    "propagar error",
+    "operador interrogación",
+    "ParseIntError"
+  ],
+  "lenguajes/rust/errores-y-conversiones/parse": [
+    "Rust",
+    "parse",
+    "convertir texto",
+    "parsear",
+    "FromStr",
+    "trim",
+    "ParseIntError",
+    "turbofish"
+  ],
+  "lenguajes/rust/errores-y-conversiones/try-from": [
+    "Rust",
+    "TryFrom",
+    "try_from",
+    "TryInto",
+    "conversión comprobada",
+    "rango",
+    "cast",
+    "u8"
   ]
 };

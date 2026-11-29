@@ -129,10 +129,10 @@ test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso 
   }
 });
 
-const published = rustCurriculum.filter(group => group.delivery === 2);
+const published = rustCurriculum.filter(group => group.delivery === 2 || group.delivery === 3);
 const publishedConcepts = published.flatMap(group => group.children);
 
-test('Rust publica las fichas del primer bloque con identidad canónica en catálogo, sidebar y búsqueda', async () => {
+test('Rust publica fundamentos y el segundo bloque con identidad canónica en catálogo, sidebar y búsqueda', async () => {
   const rust = getTopics('lenguajes').find(topic => topic.id === 'rust');
   assert.ok(rust, 'Rust aparece en Lenguajes');
   assert.ok(!getTopics('analisis-de-datos').some(topic => topic.id === 'rust'));
@@ -151,6 +151,32 @@ test('Rust publica las fichas del primer bloque con identidad canónica en catá
     const doc = await readFile('docs/' + id + '.mdx', 'utf8');
     assert.ok(doc.includes(JSON.stringify(id)), id);
     assert.equal(resolvePracticeContext(path), null, path);
+  }
+});
+
+test('Rust publica diagnósticos con su corrección y verifica las dos variantes de Option y Result', async () => {
+  const {groups} = parseRustSource(await readFile('specs/rust.md', 'utf8'));
+  const notes = new Map(groups.flatMap(group => group.children.map(({meta, body}) => [meta.id, body.examples])));
+  for (const [path, codes] of [
+    ['ownership/move', ['E0382']],
+    ['referencias-y-prestamos/conflictos', ['E0499', 'E0502']],
+  ]) {
+    const examples = notes.get('lenguajes/rust/' + path);
+    assert.ok(examples, path);
+    assert.deepEqual(examples.filter(example => example.resultKind === 'error-compilacion')
+      .map(example => example.diagnosticCode), codes);
+    assert.ok(examples.some(example => example.resultKind === 'salida' && example.expected), path);
+    for (const code of codes) {
+      assert.equal(searchEntries(entries, 'Rust ' + code)[0]?.id, 'lenguajes/rust/' + path);
+    }
+  }
+  for (const [path, variants] of [
+    ['enums-y-patrones/option', ['Some', 'None']],
+    ['errores-y-conversiones/result', ['Ok', 'Err']],
+  ]) {
+    const expected = notes.get('lenguajes/rust/' + path)?.map(example => example.expected).join('\n');
+    assert.ok(expected, path);
+    for (const variant of variants) assert.match(expected, new RegExp('\\b' + variant + '\\b'));
   }
 });
 
