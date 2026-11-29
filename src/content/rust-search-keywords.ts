@@ -1091,5 +1091,75 @@ export const rustKeywords: Readonly<Record<string, readonly string[]>> = {
     "mismatched types",
     "tipo esperado",
     "rustc"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/definicion": [
+    "unsafe",
+    "puntero crudo",
+    "bloque unsafe",
+    "invariantes de seguridad",
+    "memoria",
+    "FFI"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/punteros-crudos": [
+    "raw pointer",
+    "*const",
+    "*mut",
+    "from_mut",
+    "desreferenciar",
+    "escritura",
+    "aliasing"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/funciones-unsafe": [
+    "unsafe fn",
+    "E0133",
+    "unsafe_op_in_unsafe_fn",
+    "contrato",
+    "Safety",
+    "caller"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/envolturas-seguras": [
+    "envoltura segura",
+    "safe wrapper",
+    "get_unchecked",
+    "precondición",
+    "comprobar índice",
+    "Option"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/abi-y-extern": [
+    "ABI",
+    "extern C",
+    "unsafe extern",
+    "convención de llamada",
+    "símbolo externo",
+    "función FFI"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/repr-c": [
+    "repr(C)",
+    "layout",
+    "offset_of",
+    "alineación",
+    "padding",
+    "estructura C",
+    "FFI"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/cstr-y-cstring": [
+    "CStr",
+    "CString",
+    "nul",
+    "as_ptr",
+    "c_char",
+    "cadena C",
+    "lifetime",
+    "FFI"
+  ],
+  "lenguajes/rust/unsafe-y-ffi/proyecto-con-c": [
+    "FFI con C",
+    "enlazar C",
+    "build.rs",
+    "Cargo",
+    "cc",
+    "ar",
+    "biblioteca estática",
+    "unsafe extern"
   ]
 };

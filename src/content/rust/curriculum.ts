@@ -98,7 +98,11 @@ const definitions: readonly Group[] = [
     ['higiene', 'Higiene de macros'], ['visibilidad-y-crate', 'Visibilidad y $crate'], ['procedimentales', 'Macros procedimentales'],
     ['expansion-y-diagnosticos', 'Expansión y diagnósticos'],
   ]],
-  ['unsafe-y-ffi', 'Unsafe y FFI', 'ampliacion', []],
+  ['unsafe-y-ffi', 'Unsafe y FFI', 'ampliacion', [
+    ['punteros-crudos', 'Punteros crudos'], ['funciones-unsafe', 'Funciones unsafe'], ['envolturas-seguras', 'Envolturas seguras'],
+    ['abi-y-extern', 'ABI y extern C'], ['repr-c', 'Disposición de datos con repr(C)'],
+    ['cstr-y-cstring', 'CStr y CString'], ['proyecto-con-c', 'Proyecto FFI con C'],
+  ]],
 ];
 
 const definition = ['definicion', 'Definición'] as const;

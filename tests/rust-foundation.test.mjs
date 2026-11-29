@@ -129,18 +129,17 @@ test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso 
   }
 });
 
-const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion' || ['concurrencia', 'async', 'macros'].includes(group.key));
-const publishedConcepts = published.flatMap(group => group.children);
+const publishedConcepts = rustCurriculum.flatMap(group => group.children);
 
 test('Rust publica sus fichas con identidad canónica en catálogo, sidebar y búsqueda', async () => {
   const rust = getTopics('lenguajes').find(topic => topic.id === 'rust');
   assert.ok(rust, 'Rust aparece en Lenguajes');
   assert.ok(!getTopics('analisis-de-datos').some(topic => topic.id === 'rust'));
   assert.deepEqual(rust.sections.map(({id, label, collapsed, concepts}) => ({id, label, collapsed, ids: concepts.map(concept => concept.id)})),
-    published.map(({key, label, collapsed, children}) => ({id: key, label, collapsed, ids: children.map(concept => concept.id)})));
+    rustCurriculum.map(({key, label, collapsed, children}) => ({id: key, label, collapsed, ids: children.map(concept => concept.id)})));
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Rust');
   assert.equal(sidebar.collapsed, true);
-  assert.deepEqual(sidebar.items.map(item => item.label), published.map(group => group.label));
+  assert.deepEqual(sidebar.items.map(item => item.label), rustCurriculum.map(group => group.label));
   const indexed = entries.filter(entry => entry.id.startsWith('lenguajes/rust/'));
   assert.deepEqual(indexed.map(({id, href, context}) => ({id, href, context})),
     publishedConcepts.map(({id, path}) => ({id, href: path, context: 'Lenguajes / Rust'})));
@@ -205,6 +204,25 @@ test('Macros separa las expansiones verificadas en WASI del proyecto procedural 
   assert.equal(local[0].commands, 'cargo run --quiet --offline');
   assert.deepEqual(examples.filter(example => example.diagnosticCode).map(example => example.diagnosticCode), ['E0425', 'E0308']);
   assert.equal(searchEntries(entries, 'Rust E0308 expansión macro')[0]?.id, 'lenguajes/rust/macros/expansion-y-diagnosticos');
+});
+
+test('Unsafe y FFI verifica los invariantes en WASI y conserva el proyecto nativo con su fuente C', async () => {
+  const {groups} = parseRustSource(await readFile('specs/rust.md', 'utf8'));
+  const section = groups.find(group => group.key === 'unsafe-y-ffi');
+  assert.ok(section, 'Falta publicar Unsafe y FFI');
+  assert.deepEqual(section.children.map(({meta}) => meta.id.split('/').at(-1)), [
+    'definicion', 'punteros-crudos', 'funciones-unsafe', 'envolturas-seguras', 'abi-y-extern', 'repr-c', 'cstr-y-cstring', 'proyecto-con-c',
+  ]);
+  const examples = section.children.flatMap(({body}) => body.examples);
+  assert.equal(examples.length, 9);
+  const local = examples.filter(example => example.external);
+  assert.deepEqual(local.map(example => example.id), ['rust/unsafe-y-ffi/proyecto-con-c/1']);
+  assert.deepEqual(local[0].files.map(({path, language}) => [path, language]), [
+    ['Cargo.toml', 'toml'], ['build.rs', 'rust'], ['c/inventario.c', 'c'], ['src/main.rs', 'rust'],
+  ]);
+  assert.equal(local[0].commands, 'cargo run --quiet --offline');
+  assert.equal(examples.find(example => example.diagnosticCode === 'E0133')?.external, false);
+  assert.equal(searchEntries(entries, 'Rust E0133 unsafe')[0]?.id, 'lenguajes/rust/unsafe-y-ffi/funciones-unsafe');
 });
 
 test('Rust publica diagnósticos con su corrección y verifica las dos variantes de Option y Result', async () => {

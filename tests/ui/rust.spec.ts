@@ -16,10 +16,10 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   const rust = catalog.locator('[data-catalog-item="rust"]');
   await expect(rust.locator('details[open]')).toHaveCount(0);
   const topic = rust.getByLabel('Rust', {exact: true});
-  await expect(topic).toContainText('127 conceptos');
+  await expect(topic).toContainText('135 conceptos');
   await topic.press('Enter');
   await expect(rust.locator(':scope > details')).toHaveAttribute('open', '');
-  await expect(rust.locator('[data-rust-group]')).toHaveCount(26);
+  await expect(rust.locator('[data-rust-group]')).toHaveCount(27);
   await rust.getByLabel('Variables', {exact: true}).click();
   await rust.getByRole('link', {name: 'Ámbito de bloque', exact: true}).click();
   await expect(page).toHaveURL(scope);
@@ -176,4 +176,27 @@ test('rust: macros ofrece diagnóstico en WASI y el proyecto procedural para Car
   await expect(cargo.locator('pre').filter({hasText: 'cargo run --quiet --offline'})).toBeVisible();
   await cargo.getByText('Ver salida esperada (stdout)', {exact: true}).click();
   await expect(cargo.getByRole('region')).toContainText('Lote | Código: 23 | Etiquetado: true');
+});
+
+test('rust: unsafe ofrece un diagnóstico en WASI y conserva el proyecto FFI con C', async ({page}) => {
+  await go(page, '/');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('Rust E0133 unsafe');
+  await search.locator(`a[href="${base}/unsafe-y-ffi/funciones-unsafe"]`).click();
+  await expect(page).toHaveURL(base + '/unsafe-y-ffi/funciones-unsafe');
+  const diagnostic = page.locator('[data-rust-example="Llamar a una función unsafe desde código seguro"]');
+  await expect(diagnostic.getByRole('button', {name: /^Probar este ejemplo:/})).toBeVisible();
+  await diagnostic.getByText('Ver diagnóstico de compilación esperado', {exact: true}).click();
+  await expect(diagnostic.getByRole('region')).toContainText('E0133');
+
+  await go(page, base + '/unsafe-y-ffi/proyecto-con-c');
+  const project = page.locator('[data-rust-example="Contar las unidades de un lote desde C"]');
+  for (const file of ['Cargo.toml', 'build.rs', 'c/inventario.c', 'src/main.rs']) {
+    await expect(project.locator('.theme-code-block').getByText(file, {exact: true})).toBeVisible();
+  }
+  await expect(project.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+  await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(project.locator('pre').filter({hasText: 'cargo run --quiet --offline'})).toBeVisible();
+  await project.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(project.getByRole('region')).toContainText('Unidades de CAJA-04: 24');
 });

@@ -4359,6 +4359,355 @@ La expansión produce un `&str`. Para conservar el identificador de lote complet
 **Resultado esperado** El compilador emite `E0308` porque el lugar de la invocación espera `u32` y la expansión produce `&str`.
 
 
+## Unsafe y FFI
+
+**Clave** `unsafe-y-ffi`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un bloque `unsafe` permite realizar operaciones cuyo contrato debe comprobar quien escribe el código. Antes de acceder a una dirección de memoria, verifica que el dato exista, esté inicializado y tenga la alineación requerida.
+**Búsqueda** unsafe, puntero crudo, bloque unsafe, invariantes de seguridad, memoria, FFI
+**Para recordar** Escribe junto al bloque qué garantiza que esa operación concreta es válida.
+
+#### Leer un dato que sigue vivo y alineado
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let unidades = 12_u32;
+    let direccion = std::ptr::from_ref(&unidades);
+
+    // SAFETY: el puntero proviene de la referencia al u32 inicializado,
+    // que sigue vivo y alineado en el momento de leerlo.
+    let total = unsafe { *direccion };
+    println!("Unidades leídas: {total}");
+}
+```
+
+La lectura copia el `u32`. El compilador sigue comprobando los préstamos y los tipos dentro del bloque.
+
+**Resultado esperado** "Unidades leídas: 12\n"
+
+### Punteros crudos
+
+**Clave** `punteros-crudos`
+
+**Definición** `*const T` y `*mut T` son tipos de puntero crudo. Crear un puntero a partir de una referencia es seguro. Para escribir a través de él, necesitas una dirección válida y alineada donde se permita la escritura.
+**Búsqueda** raw pointer, *const, *mut, from_mut, desreferenciar, escritura, aliasing
+**Para recordar** Conserva vivo el valor y controla los demás accesos durante la operación con el puntero.
+
+#### Actualizar un valor a través de un puntero mutable
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let mut unidades = 8_u32;
+    let direccion = std::ptr::from_mut(&mut unidades);
+
+    // SAFETY: el puntero se obtuvo del acceso exclusivo a unidades.
+    // El valor sigue vivo y se accede a él solo por este puntero durante la escritura.
+    unsafe { *direccion = 11 };
+    println!("Unidades ajustadas: {unidades}");
+}
+```
+
+Después de la escritura, el programa deja de usar el puntero y vuelve a leer la variable directamente.
+
+**Resultado esperado** "Unidades ajustadas: 11\n"
+
+### Funciones unsafe
+
+**Clave** `funciones-unsafe`
+
+**Definición** Una `unsafe fn` comunica precondiciones a quien la llama. En edición 2024, escribe un bloque `unsafe` explícito alrededor de cada operación del cuerpo que lo requiera.
+**Búsqueda** unsafe fn, E0133, unsafe_op_in_unsafe_fn, contrato, Safety, caller
+**Para recordar** Usa `# Safety` para documentar el contrato de la función y `// SAFETY:` para explicar por qué una llamada concreta lo cumple.
+**Nota** En Rust 2024, el lint `unsafe_op_in_unsafe_fn` avisa de una operación insegura sin un bloque explícito en el cuerpo.
+
+#### Documentar y cumplir el contrato del puntero
+
+**Tipo de resultado** salida
+
+```rust
+/// # Safety
+/// El puntero debe permitir leer un u32 inicializado y correctamente alineado.
+unsafe fn leer_unidades(puntero: *const u32) -> u32 {
+    // SAFETY: el llamador se compromete a cumplir el contrato de lectura.
+    unsafe { *puntero }
+}
+
+fn main() {
+    let unidades = 18_u32;
+    let puntero = std::ptr::from_ref(&unidades);
+    // SAFETY: unidades sigue vivo, inicializado y accesible mediante el puntero.
+    let total = unsafe { leer_unidades(puntero) };
+    println!("Unidades: {total}");
+}
+```
+
+El contrato se documenta en la función y se justifica en el punto donde se invoca.
+
+**Resultado esperado** "Unidades: 18\n"
+
+#### Llamar a una función unsafe desde código seguro
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0133`
+
+```rust
+/// # Safety
+/// El puntero debe ser válido para leer un u32 inicializado y alineado.
+unsafe fn leer_unidades(puntero: *const u32) -> u32 {
+    // SAFETY: la función exige el contrato de lectura al llamador.
+    unsafe { *puntero }
+}
+
+fn main() {
+    let unidades = 18_u32;
+    let puntero = std::ptr::from_ref(&unidades);
+    println!("{}", leer_unidades(puntero));
+}
+```
+
+La llamada requiere un bloque `unsafe`, aunque este puntero provenga de un valor local válido. La variante anterior muestra dónde justificar y reconocer el contrato.
+
+**Resultado esperado** El compilador emite `E0133` por llamar a una función `unsafe` fuera de un contexto `unsafe`.
+
+### Envolturas seguras
+
+**Clave** `envolturas-seguras`
+
+**Definición** Una función segura puede encapsular una operación `unsafe` si comprueba su contrato con cualquier entrada admitida por la firma y maneja los casos que quedan fuera.
+**Búsqueda** envoltura segura, safe wrapper, get_unchecked, precondición, comprobar índice, Option
+**Para recordar** Comprueba las precondiciones antes del bloque y devuelve un resultado que represente tanto el éxito como los datos inválidos.
+
+#### Comprobar un índice antes de usar get_unchecked
+
+**Tipo de resultado** salida
+
+```rust
+fn cantidad_por_posicion(cantidades: &[u32], posicion: usize) -> Option<u32> {
+    if posicion >= cantidades.len() {
+        return None;
+    }
+
+    // SAFETY: la rama anterior deja únicamente posiciones menores que len.
+    Some(unsafe { *cantidades.get_unchecked(posicion) })
+}
+
+fn main() {
+    let cantidades = [6, 12, 18];
+    println!("Primera: {:?}", cantidad_por_posicion(&cantidades, 0));
+    println!("Fuera del lote: {:?}", cantidad_por_posicion(&cantidades, 3));
+}
+```
+
+La posición que coincide con la longitud sale por `None` antes de que se intente acceder al dato.
+
+**Resultado esperado** "Primera: Some(6)\nFuera del lote: None\n"
+
+### ABI y extern C
+
+**Clave** `abi-y-extern`
+
+**Definición** La ABI especifica cómo intercambian valores dos componentes compilados. `extern "C"` indica una convención de llamada compatible con C para el destino de compilación. En Rust 2024, las declaraciones de símbolos externos se agrupan en `unsafe extern "C" { ... }`.
+**Búsqueda** ABI, extern C, unsafe extern, convención de llamada, símbolo externo, función FFI
+**Para recordar** Haz coincidir la convención de llamada, los tipos de los argumentos y el tipo de retorno de ambos lados.
+
+#### Usar un puntero de función con ABI C
+
+**Tipo de resultado** salida
+
+```rust
+extern "C" fn contar(cajas: u32, unidades_por_caja: u32) -> u64 {
+    u64::from(cajas) * u64::from(unidades_por_caja)
+}
+
+fn main() {
+    let contar_lote: extern "C" fn(u32, u32) -> u64 = contar;
+    let total = contar_lote(3, 7);
+    println!("Total del lote: {total}");
+}
+```
+
+El puntero de función expresa la ABI como parte de su tipo. En este caso el cuerpo de la función está escrito en Rust. El proyecto de FFI del grupo declara y enlaza una función implementada en C.
+
+**Resultado esperado** "Total del lote: 21\n"
+
+### Disposición de datos con repr(C)
+
+**Clave** `repr-c`
+
+**Definición** `#[repr(C)]` aplica las reglas de C para el orden, la alineación y el relleno de una estructura en el destino de compilación. Los tipos de sus campos también deben tener una representación que coincida con la declaración de C.
+**Búsqueda** repr(C), layout, offset_of, alineación, padding, estructura C, FFI
+**Para recordar** Describe la misma estructura en ambos lenguajes. Consulta los desplazamientos si la alineación afecta a cómo interpretas los datos.
+
+#### Comprobar el orden de dos campos con offset_of
+
+**Tipo de resultado** salida
+
+```rust
+#[repr(C)]
+struct Lectura {
+    codigo: u8,
+    unidades: u32,
+}
+
+fn main() {
+    let codigo = std::mem::offset_of!(Lectura, codigo);
+    let unidades = std::mem::offset_of!(Lectura, unidades);
+    println!("Código al inicio: {}", codigo == 0);
+    println!("Unidades después del código: {}", unidades > codigo);
+}
+```
+
+`repr(C)` conserva el orden declarado. La alineación del destino determina cuánto espacio puede haber entre los dos campos.
+
+**Resultado esperado** "Código al inicio: true\nUnidades después del código: true\n"
+
+### CStr y CString
+
+**Clave** `cstr-y-cstring`
+
+**Definición** `CString` posee una cadena terminada en cero, sin ceros interiores. `&CStr` permite prestarla. Un puntero obtenido mediante `as_ptr` se mantiene válido mientras el dueño viva y el código respete el plazo de uso.
+**Búsqueda** CStr, CString, nul, as_ptr, c_char, cadena C, lifetime, FFI
+**Para recordar** Conserva el dueño de la cadena durante la llamada y comprueba si el código C guarda el puntero para usarlo después.
+
+#### Preparar una etiqueta terminada en cero
+
+**Tipo de resultado** salida
+
+```rust
+use std::ffi::CString;
+
+fn main() {
+    let codigo = CString::new("CAJA-04").unwrap();
+    let prestado = codigo.as_c_str();
+    println!("Bytes del código: {}", prestado.to_bytes().len());
+    println!("Con terminador: {}", prestado.to_bytes_with_nul().len());
+
+    let error = CString::new(b"A\0B".to_vec()).unwrap_err();
+    println!("Cero interior en: {}", error.nul_position());
+}
+```
+
+La etiqueta admite un byte cero al final. Si la entrada trae un cero interior, el constructor devuelve su posición en el error.
+
+**Resultado esperado** "Bytes del código: 7\nCon terminador: 8\nCero interior en: 1\n"
+
+### Proyecto FFI con C
+
+**Clave** `proyecto-con-c`
+
+**Definición** Para llamar a código C, Rust declara el símbolo con su ABI y enlaza una biblioteca que lo implementa. Una función segura puede limitar las condiciones que cruza la llamada mediante sus tipos y comprobaciones.
+**Búsqueda** FFI con C, enlazar C, build.rs, Cargo, cc, ar, biblioteca estática, unsafe extern
+**Para recordar** Verifica los tipos, el layout y el tiempo de vida de los datos que compartes con la biblioteca externa.
+**Nota** Este proyecto requiere Cargo y los comandos `cc` y `ar`, disponibles en entornos como macOS y Linux con sus herramientas de compilación. Cargo ejecuta `build.rs` para compilar y archivar el archivo C en el directorio de salida.
+
+#### Contar las unidades de un lote desde C
+
+**Tipo de resultado** salida
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "inventario-ffi"
+version = "0.1.0"
+edition = "2024"
+```
+
+**Archivo** `build.rs`
+
+```rust
+use std::{env, path::PathBuf, process::Command};
+
+fn main() {
+    let salida = PathBuf::from(env::var_os("OUT_DIR").expect("Falta OUT_DIR"));
+    let objeto = salida.join("inventario.o");
+    let biblioteca = salida.join("libinventario.a");
+
+    let compilado = Command::new("cc")
+        .args(["-std=c11", "-c", "c/inventario.c", "-o"])
+        .arg(&objeto)
+        .status()
+        .expect("Se requiere cc");
+    assert!(compilado.success(), "Falló la compilación de C");
+
+    let archivado = Command::new("ar")
+        .arg("crs")
+        .arg(&biblioteca)
+        .arg(&objeto)
+        .status()
+        .expect("Se requiere ar");
+    assert!(archivado.success(), "Falló el archivo de la biblioteca");
+
+    println!("cargo::rerun-if-changed=c/inventario.c");
+    println!("cargo::rustc-link-search=native={}", salida.display());
+    println!("cargo::rustc-link-lib=static=inventario");
+}
+```
+
+**Archivo** `c/inventario.c`
+
+```c
+#include <stdint.h>
+
+typedef struct {
+    uint32_t cajas;
+    uint32_t unidades_por_caja;
+} Lote;
+
+uint64_t contar_lote(const char *codigo, Lote lote) {
+    if (codigo[0] == '\0') {
+        return 0;
+    }
+    return (uint64_t) lote.cajas * lote.unidades_por_caja;
+}
+```
+
+**Archivo** `src/main.rs`
+
+```rust
+use std::ffi::{CStr, CString, c_char};
+
+#[repr(C)]
+struct Lote {
+    cajas: u32,
+    unidades_por_caja: u32,
+}
+
+unsafe extern "C" {
+    fn contar_lote(codigo: *const c_char, lote: Lote) -> u64;
+}
+
+fn contar_unidades(codigo: &CStr, cajas: u32, unidades_por_caja: u32) -> u64 {
+    let lote = Lote { cajas, unidades_por_caja };
+    // SAFETY: Lote y los tipos enteros coinciden con la firma C.
+    // codigo vive toda la llamada y C solo lee su primer byte sin guardar el puntero.
+    unsafe { contar_lote(codigo.as_ptr(), lote) }
+}
+
+fn main() {
+    let codigo = CString::new("CAJA-04").unwrap();
+    let unidades = contar_unidades(codigo.as_c_str(), 4, 6);
+    println!("Unidades de {}: {unidades}", codigo.to_str().unwrap());
+}
+```
+
+```bash
+cargo run --quiet --offline
+```
+
+La función C recibe el código del lote y su estructura. La envoltura garantiza que el código siga disponible para la lectura y devuelve el total de unidades.
+
+**Resultado esperado** "Unidades de CAJA-04: 24\n"
+
+
 ## Fuentes
 
 - [Instalador rustup](https://rustup.rs/)
@@ -4410,3 +4759,9 @@ La expansión produce un `&str`. Para conservar el identificador de lote complet
 - [Macros procedimentales](https://doc.rust-lang.org/reference/procedural-macros.html)
 - [Fragmentos de macros en edición 2024](https://doc.rust-lang.org/edition-guide/rust-2024/macro-fragment-specifiers.html)
 - [Diagnóstico E0308](https://doc.rust-lang.org/error_codes/E0308.html)
+- [Unsafe Rust](https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html)
+- [Operaciones unsafe en Rust 2024](https://doc.rust-lang.org/edition-guide/rust-2024/unsafe-op-in-unsafe-fn.html)
+- [Bloques extern y ABI](https://doc.rust-lang.org/reference/items/external-blocks.html)
+- [Disposición de tipos y repr(C)](https://doc.rust-lang.org/reference/type-layout.html#the-c-representation)
+- [CString](https://doc.rust-lang.org/std/ffi/struct.CString.html)
+- [Scripts de compilación de Cargo](https://doc.rust-lang.org/cargo/reference/build-scripts.html)

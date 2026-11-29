@@ -121,5 +121,13 @@
   "rust/macros/higiene/1": "0759cf0462badd35986a014986d65bfb73ed1e961dcdeaa71e6ab8063a2686fc",
   "rust/macros/higiene/2": "16ae703836e2ec6dafd962199f346513b14a23aae5fa02eab7bdff441f0e31bb",
   "rust/macros/visibilidad-y-crate/1": "91a4967b3d3820fab3e888ad007dd7fe3fe5da9d327e54aefe34951ac80cfe81",
-  "rust/macros/expansion-y-diagnosticos/1": "3628c69ad6cb04f2686b42a46db26b1e6e719ad434f5b6e51747407aaff31cc6"
+  "rust/macros/expansion-y-diagnosticos/1": "3628c69ad6cb04f2686b42a46db26b1e6e719ad434f5b6e51747407aaff31cc6",
+  "rust/unsafe-y-ffi/definicion/1": "4435554bb041616e69c491c1a0ee04da5c0a648db405c8e27e0a6d09a2040409",
+  "rust/unsafe-y-ffi/punteros-crudos/1": "89fd1a24521b6876c96c6d2cb310edeb6f82a84d7646d28277e89dfe68d44acd",
+  "rust/unsafe-y-ffi/funciones-unsafe/1": "3f66f36a09cce51140bb4146dfdae975a44c7e55970d6ec125fa9544fc6ff869",
+  "rust/unsafe-y-ffi/funciones-unsafe/2": "f591efd19ef65aa0c55e105eaa59e7a88ae37d120e0d7526523bbe410142de77",
+  "rust/unsafe-y-ffi/envolturas-seguras/1": "424f0750893802cbb6b2f6910f4dd86b43b7ac6e66331ebbe3943097f2276d8b",
+  "rust/unsafe-y-ffi/abi-y-extern/1": "a5c5fef039aaeee2edc4e2b81a003102d89df24d4c8fe645789d70323db04ec2",
+  "rust/unsafe-y-ffi/repr-c/1": "2f8f86df76a04575f388acf88cbf2c08ef3837913303feb93fff11ac1e642109",
+  "rust/unsafe-y-ffi/cstr-y-cstring/1": "351ae8e653414fef0c4e6cc1e41a12e9bfcc6cb27adcfec880fb5f43c0f4df90"
 }

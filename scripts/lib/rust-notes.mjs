@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import verifiedExamples from '../../specs/rust/wasip1-examples.json' with {type: 'json'};
 
 const sourceBlock = new RegExp('^(?:\\*\\*Archivo\\*\\* `([^`\\n]+)`\\n+)?'
-  + fence + '(rust|bash|toml|text)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+  + fence + '(rust|bash|toml|text|c)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const resultFields = /^\*\*(Tipo de resultado|Resultado esperado|Código de error|Canal|Pruebas esperadas)\*\*(?:[ \t]+([^\n]*))?$/gm;
 const resultKinds = new Set(['salida', 'error-compilacion', 'error-ejecucion', 'prueba', 'procedimiento']);
 const relativeFile = /^[a-zA-Z0-9][\w.-]*(?:\/[a-zA-Z0-9][\w.-]*)*$/;

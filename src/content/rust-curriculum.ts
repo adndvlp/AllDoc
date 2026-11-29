@@ -790,5 +790,51 @@ export const rustCurriculum = [
         "description": "El código expandido pasa por las comprobaciones de Rust. Si una invocación coincide con el patrón y su expansión tiene un tipo incompatible, el diagnóstico señala el problema de tipos."
       }
     ]
+  },
+  {
+    "key": "unsafe-y-ffi",
+    "label": "Unsafe y FFI",
+    "children": [
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/definicion",
+        "label": "Definición",
+        "description": "Un bloque `unsafe` permite realizar operaciones cuyo contrato debe comprobar quien escribe el código. Antes de acceder a una dirección de memoria, verifica que el dato exista, esté inicializado y tenga la alineación requerida."
+      },
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/punteros-crudos",
+        "label": "Punteros crudos",
+        "description": "`*const T` y `*mut T` son tipos de puntero crudo. Crear un puntero a partir de una referencia es seguro. Para escribir a través de él, necesitas una dirección válida y alineada donde se permita la escritura."
+      },
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/funciones-unsafe",
+        "label": "Funciones unsafe",
+        "description": "Una `unsafe fn` comunica precondiciones a quien la llama. En edición 2024, escribe un bloque `unsafe` explícito alrededor de cada operación del cuerpo que lo requiera."
+      },
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/envolturas-seguras",
+        "label": "Envolturas seguras",
+        "description": "Una función segura puede encapsular una operación `unsafe` si comprueba su contrato con cualquier entrada admitida por la firma y maneja los casos que quedan fuera."
+      },
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/abi-y-extern",
+        "label": "ABI y extern C",
+        "description": "La ABI especifica cómo intercambian valores dos componentes compilados. `extern \"C\"` indica una convención de llamada compatible con C para el destino de compilación. En Rust 2024, las declaraciones de símbolos externos se agrupan en `unsafe extern \"C\" { ... }`."
+      },
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/repr-c",
+        "label": "Disposición de datos con repr(C)",
+        "description": "`#[repr(C)]` aplica las reglas de C para el orden, la alineación y el relleno de una estructura en el destino de compilación. Los tipos de sus campos también deben tener una representación que coincida con la declaración de C."
+      },
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/cstr-y-cstring",
+        "label": "CStr y CString",
+        "description": "`CString` posee una cadena terminada en cero, sin ceros interiores. `&CStr` permite prestarla. Un puntero obtenido mediante `as_ptr` se mantiene válido mientras el dueño viva y el código respete el plazo de uso."
+      },
+      {
+        "id": "lenguajes/rust/unsafe-y-ffi/proyecto-con-c",
+        "label": "Proyecto FFI con C",
+        "description": "Para llamar a código C, Rust declara el símbolo con su ABI y enlaza una biblioteca que lo implementa. Una función segura puede limitar las condiciones que cruza la llamada mediante sus tipos y comprobaciones."
+      }
+    ]
   }
 ];
