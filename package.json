@@ -28,6 +28,7 @@
     "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
     "test": "node --experimental-strip-types --test tests/*.test.ts tests/*.test.mjs",
     "test:rust": "node --test tests/rust-examples.native.mjs",
+    "probe:rust:browser": "node --experimental-strip-types scripts/probe-rust-browser.mjs",
     "test:practice-data": "node --experimental-strip-types scripts/verify-practice-data.mjs",
     "test:ui": "playwright test",
     "test:ui:rust": "DOCUSAURUS_NO_PERSISTENT_CACHE=1 PLAYWRIGHT_DOCS_ONLY=1 playwright test tests/ui/rust.spec.ts tests/ui/sql-navigation.spec.ts --max-failures=0 --grep 'rust:|entrada de Lenguajes:|árbol SQL:|ruta directa compartida:|documento compartido:|árbol accesible:'",
