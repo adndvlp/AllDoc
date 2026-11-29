@@ -2,6 +2,32 @@
 
 Usa el contexto que ya tienes sobre la herramienta, mi formación y los temas que quiero cubrir. Entrega uno o varios grupos de apuntes de esa herramienta en **un solo archivo Markdown**. La finalidad es encontrar un concepto, recordarlo con pocas líneas y ver cómo se usa en un ejemplo concreto.
 
+## Criterios para los próximos lenguajes
+
+Usa SQL y Rust como referencia para **Lenguajes → Lenguaje → Grupo → Ficha**. Ordena los grupos por dependencias, empieza cada grupo con **Definición** y coloca las variantes junto al concepto que explican. Usa claves estables, títulos sin numeración, ejemplos propios y resultados comprobables. Reutiliza datos cuando aporten contexto, como en SQL. Los programas que solo necesitan valores de entrada pueden incluirlos en el propio ejemplo, como propone Rust. [SDD de SQL](sql-sdd.md) · [SDD de Rust](rust-sdd.md)
+
+### Entorno de ejecución
+
+| Condición del ejemplo | Entrega en AllDoc |
+| --- | --- |
+| El navegador puede ejecutar el código editable, incluida su compilación o interpretación cuando corresponda, con los archivos estáticos del hosting actual. | Integra «Probar este ejemplo» en el panel contextual. Carga el entorno bajo demanda, muestra el motor o versión efectiva y presenta la salida o el diagnóstico real después de una ejecución explícita. |
+| El ejemplo necesita un servidor para compilar, ejecutar o atender un servicio indispensable, sea propio o de terceros. | Publica la ficha con código copiable, requisitos y pasos para ejecutarlo en el entorno del lector. Incluye archivos de muestra cuando hagan falta. |
+| La ejecución en el navegador está pendiente de comprobación. | Publica la ficha con las instrucciones para practicar localmente. Evalúa el entorno de ejecución en paralelo y habilita la práctica integrada cuando las pruebas la acrediten. |
+
+Aplica la decisión **por ejemplo y variante**. SQL documenta seis dialectos y declara SQLite como motor del editor. En Rust, los programas de un archivo y los proyectos Cargo pueden tener requisitos distintos. Usa **Entorno** para la versión y dependencias comunes y **Nota** para las excepciones. Al integrar el panel, verifica con TDD una edición que cambie la salida, un error real y que el código del usuario se procese íntegramente en el navegador. Sirve el compilador, intérprete y dependencias como archivos estáticos. [Práctica de SQL](sql-sdd.md#5-selector-de-dialecto-y-uso-con-un-rdbms-propio) · [Comprobación de Rust](rust-sdd.md#5-comprobación-del-compilador-en-navegador)
+
+### Alternativas y límites en el navegador
+
+Al preparar el SDD de un lenguaje, registra las alternativas de navegador que encuentres y su estado en AllDoc. Para cada una, indica el motor o compilador, qué partes del temario cubre y qué operaciones, dependencias o plataformas quedan fuera. Cuando afecten la elección, anota también el tamaño de descarga, la memoria y los requisitos del hosting. Si la búsqueda queda sin candidatos, registra ese resultado y da los pasos para practicar en el entorno del lector.
+
+| Lenguaje y alternativa | Estado en AllDoc | Alcance y limitaciones |
+| --- | --- | --- |
+| SQL con SQLite WASM | Motor integrado | Ejecuta el dialecto SQLite. Las variantes de otros motores se practican en su propio entorno o mediante un equivalente en SQLite cuando la ficha lo indique. [Práctica de SQL](sql-sdd.md#5-selector-de-dialecto-y-uso-con-un-rdbms-propio) |
+| SQL con PGlite | Candidato | Ejecuta PostgreSQL en el navegador con una conexión exclusiva por instancia. Los ejercicios con varias sesiones independientes se practican en un PostgreSQL instalado. Comprueba las extensiones que use cada ejemplo. [Documentación de PGlite](https://pglite.dev/docs/) |
+| SQL con DuckDB-Wasm | Candidato | Sirve para practicar consultas analíticas, por ejemplo sobre Parquet, con el dialecto de DuckDB. Usa un hilo por defecto y la memoria disponible depende del navegador. [DuckDB-Wasm](https://duckdb.org/docs/2.0/clients/wasm/overview) · [Límites de ejecución](https://duckdb.org/docs/stable/clients/wasm/troubleshoot) |
+| Rust con `rustc` en WebAssembly y salida WASI | Candidato | Puede compilar código editado en demos como Weblings o Rubrc. La salida estándar depende de la implementación de WASI. En `wasm32-wasip1`, crear procesos o hilos falla. El acceso a archivos depende de lo que exponga el entorno. Rubrc además requiere COOP/COEP y declara fuera de alcance las dependencias externas y macros procedurales. [Weblings](https://github.com/AngelOnFira/weblings) · [Rubrc](https://github.com/oligamiq/rubrc#features) · [WASIp1 en Rust](https://doc.rust-lang.org/rustc/platform-support/wasm32-wasip1.html) |
+| Rust con WebAssembly precompilado | Demostración fija | Permite ejecutar el programa compilado de antemano. Para que una edición del código cambie lo que se ejecuta hace falta un compilador en el navegador. En `wasm32-unknown-unknown`, `println!` de la biblioteca estándar carece de salida y `std::fs` devuelve errores. [Destino WebAssembly de Rust](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) |
+
 ## Cómo está organizado SQL en la app
 
 ```text
@@ -112,7 +138,7 @@ Entrega `<herramienta>.md` con las fichas completas del alcance acordado. El ord
 
 **Alcance** <conceptos que cubre esta entrega>
 
-**Entorno** <lenguaje, aplicación o versión, cuando afecte a los ejemplos>
+**Entorno** <lenguaje, aplicación o versión. Incluye las alternativas de navegador y sus límites si existen>
 
 ## Datos compartidos
 

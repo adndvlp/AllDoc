@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
 import {rBasePackages, rPackages, rRepositoryVersion, webRVersion} from '../src/practice/adapters/r/environment.ts';
-import {maxAssetBytes, rCache, rContrib, rLockPath, rPackageFile, rRepoPath, sha256} from './lib/r-assets.mjs';
+import {maxAssetBytes, rBundled, rCache, rContrib, rLockPath, rPackageFile, rRepoPath, sha256} from './lib/r-assets.mjs';
 
 const repository = `https://repo.r-wasm.org/${rContrib}/`;
 const update = process.argv.includes('--update');
@@ -30,23 +30,26 @@ async function get(name, source) {
   const url = new URL(source ?? name, repository);
   if (url.protocol !== 'https:') throw new Error(`Origen incompatible para ${name}`);
   const response = await fetch(url, {signal: AbortSignal.timeout(60_000)});
-  if (!response.ok) throw new Error(`HTTP ${response.status} al descargar ${url.pathname}`);
+  if (!response.ok) throw new Error(`HTTP ${response.status} al descargar ${name} desde ${url.hostname}${url.pathname}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   if (!bytes.length || bytes.length > maxAssetBytes) throw new Error(`Tamaño incompatible en ${name}`);
   return bytes;
 }
 
 async function cached(item) {
+  if (!filename.test(item.name) || !version.test(item.version)) throw new Error('Nombre o versión inválidos en el lock de R');
   const file = rPackageFile(item.name, item.version);
-  if (item.source && !/^[a-f\d]{64}$/.test(item.sha256 ?? '')) throw new Error(`Falta fijar el SHA-256 de ${file}`);
+  if ((item.source || item.bundled) && !/^[a-f\d]{64}$/.test(item.sha256 ?? '')) throw new Error(`Falta fijar el SHA-256 de ${file}`);
   const target = `${rCache}/${file}`;
   let bytes = await readFile(target).catch(error => {if (error.code !== 'ENOENT') throw error;});
-  const valid = buffer => buffer?.[0] === 31 && buffer?.[1] === 139
+  const valid = buffer => buffer?.[0] === 31 && buffer?.[1] === 139 && buffer.length <= maxAssetBytes
     && (!item.sha256 || sha256(buffer) === item.sha256)
     && (!item.md5 || createHash('md5').update(buffer).digest('hex') === item.md5);
   if (!valid(bytes)) {
-    bytes = await get(file, item.source);
-    if (!valid(bytes)) throw new Error(`El archivo ${file} no coincide con el repositorio`);
+    bytes = item.bundled
+      ? await readFile(new URL('../' + rBundled + '/' + file, import.meta.url))
+      : await get(file, item.source);
+    if (!valid(bytes)) throw new Error(`El archivo ${file} no coincide con el lock de R`);
     const temporary = `${target}.${process.pid}.tmp`;
     await writeFile(temporary, bytes);
     await rename(temporary, target);
@@ -61,7 +64,7 @@ try {
     console.log('Resolviendo paquetes de R ' + rRepositoryVersion + '…');
     const index = records((await get('PACKAGES')).toString('utf8'));
     if (previous?.webr === webRVersion && previous.r === rRepositoryVersion) {
-      for (const item of previous.packages) if (item.source) index.set(item.name, item);
+      for (const item of previous.packages) if (item.source || item.bundled) index.set(item.name, item);
     }
     const dependencies = new Map();
     const base = new Set(rBasePackages);

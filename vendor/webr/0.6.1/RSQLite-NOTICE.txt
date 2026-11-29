@@ -1,0 +1,16 @@
+RSQLite 3.53.3 para WebR 0.6.1
+
+Se conserva el binario de R-universe para R 4.6 y wasm32-unknown-emscripten,
+generado el 28 de octubre de 2026 e incorporado sin modificaciones.
+SHA-256 de RSQLite_3.53.3.tgz:
+afd3ff56b754e4b0f672baafa895e4248b3321a4b57c65ce9a96db3c99d20a02
+
+Binario de origen:
+https://cran.r-universe.dev/bin/emscripten/contrib/4.6/RSQLite_3.53.3.tgz?sha256=afd3ff56b754e4b0f672baafa895e4248b3321a4b57c65ce9a96db3c99d20a02
+
+Código fuente de la misma versión:
+https://cran.r-project.org/src/contrib/RSQLite_3.53.3.tar.gz
+https://github.com/cran/RSQLite/tree/846a49ec677c9ef396fcce23c7c48e8001ceeafd
+
+RSQLite se distribuye bajo LGPL 2.1 o posterior. Véase LGPL-2.1.txt.
+El archivo DESCRIPTION del binario conserva los créditos de sus autores.

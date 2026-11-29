@@ -7,6 +7,7 @@ import {rRepositoryVersion, webRVersion, rPackages} from '../../src/practice/ada
 export const maxAssetBytes = 25 * 1024 ** 2;
 export const rLockPath = 'specs/r-packages.lock.json';
 export const rCache = `.r-packages/${webRVersion}`;
+export const rBundled = 'vendor/webr/' + webRVersion;
 export const rContrib = `bin/emscripten/contrib/${rRepositoryVersion}`;
 export const rPackageFile = (name, version) => `${name}_${version}.tgz`;
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -37,6 +38,11 @@ export async function publishRAssets(root, lock, emit) {
   files.push(...vfs.filter(item => item.isFile()).map(item => 'vfs/' + join(item.parentPath.slice(join(dist, 'vfs').length), item.name).replace(/^\//, '')));
   for (const file of files.sort()) await publish(`${prefix}/${file}`, await readFile(join(dist, file)));
   await publish(`${prefix}/LICENSE.md`, await readFile(join(dist, '..', 'LICENSE.md')));
+  if (lock.packages.some(item => item.bundled)) {
+    for (const file of ['RSQLite-NOTICE.txt', 'LGPL-2.1.txt']) {
+      await publish(prefix + '/' + file, await readFile(join(root, rBundled, file)));
+    }
+  }
   const repo = `${rRepoPath(lock)}/${rContrib}`;
   for (const item of lock.packages) {
     const file = rPackageFile(item.name, item.version);

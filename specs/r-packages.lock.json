@@ -507,6 +507,7 @@
       ],
       "record": "Package: RSQLite\nVersion: 3.53.3\nDepends: R (>= 3.1.0)\nImports: bit64, blob (>= 1.2.0), DBI (>= 1.2.0), memoise, methods,\n        pkgconfig, rlang\nBuilt: R 4.6.0; emscripten; 2026-10-28 08:08:01 UTC; unix\nFile: RSQLite_3.53.3.tgz",
       "source": "https://r2.ropensci.org/afd3ff56b754e4b0f672baafa895e4248b3321a4b57c65ce9a96db3c99d20a02",
+      "bundled": true,
       "sha256": "afd3ff56b754e4b0f672baafa895e4248b3321a4b57c65ce9a96db3c99d20a02"
     },
     {
