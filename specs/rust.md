@@ -4001,6 +4001,364 @@ La primera consulta reserva el turno y el futuro queda suspendido con ese valor 
 **Resultado esperado** "Turno reservado\nCancelando la solicitud\nTurno devuelto\n"
 
 
+## Macros
+
+**Clave** `macros`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una macro transforma tokens de Rust durante la compilación. Su expansión puede convertirse en una expresión, una sentencia, un tipo, un patrón o una declaración.
+**Búsqueda** macros, macro_rules, expansión, tokens, stringify, metaprogramación
+**Para recordar** Lee la invocación de la macro y después identifica el código que genera.
+
+#### Mostrar como texto el nombre de un dato
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let lote = 12;
+    println!("Nombre: {}; valor: {lote}", stringify!(lote));
+}
+```
+
+`stringify!` devuelve como texto los tokens que recibe. Aquí produce el nombre `lote`. La interpolación de `println!` lee el valor de la variable por separado.
+
+**Resultado esperado** "Nombre: lote; valor: 12\n"
+
+### Declarar macro_rules!
+
+**Clave** `macro-rules`
+
+**Definición** `macro_rules!` define una macro mediante uno o más brazos. Cada brazo vincula un patrón de entrada con el código que se expande cuando coincide.
+**Búsqueda** macro_rules, matcher, transcriber, metavariable, definir macro, invocar macro
+**Para recordar** Captura un fragmento como `$nombre:expr` en el patrón y reutilízalo como `$nombre` en la expansión.
+
+#### Construir un rótulo a partir de dos expresiones
+
+**Tipo de resultado** salida
+
+```rust
+macro_rules! rotulo {
+    ($codigo:expr, $cantidad:expr) => {
+        format!("{} · {} cajas", $codigo, $cantidad)
+    };
+}
+
+fn main() {
+    let cajas = 4;
+    let linea = rotulo!("Norte", cajas + 2);
+    println!("{linea}");
+}
+```
+
+La macro captura una expresión por lado de la coma. La expansión devuelve el `String` creado por `format!`.
+
+**Resultado esperado** "Norte · 6 cajas\n"
+
+### Fragmentos y brazos
+
+**Clave** `fragmentos`
+
+**Definición** El especificador de un fragmento indica qué sintaxis puede capturar. `ident` acepta un identificador, `ty` un tipo y `expr` una expresión. `macro_rules!` expande el primer brazo que coincide.
+**Búsqueda** fragmentos, literal, expr, expr_2021, ident, tt, primer brazo, edición 2024
+**Para recordar** Coloca los brazos específicos antes que un brazo que acepta una entrada más general.
+**Nota** En macros definidas en edición 2024, `expr` también admite expresiones `const { ... }` y `_` al nivel superior del fragmento. `expr_2021` conserva la coincidencia de la edición anterior.
+
+#### Distinguir un literal de una expresión compuesta
+
+**Tipo de resultado** salida
+
+```rust
+macro_rules! clase {
+    ($dato:literal) => {
+        "literal"
+    };
+    ($dato:expr) => {
+        "expresión"
+    };
+}
+
+fn main() {
+    println!("Primera entrada: {}", clase!(7));
+    println!("Segunda entrada: {}", clase!(4 + 3));
+}
+```
+
+El literal `7` coincide con el primer brazo. La secuencia completa `4 + 3` coincide con el brazo de expresiones. La clasificación depende de la sintaxis de entrada.
+
+**Resultado esperado** "Primera entrada: literal\nSegunda entrada: expresión\n"
+
+### Repetición y comas
+
+**Clave** `repeticion`
+
+**Definición** En un patrón, `$( ... )` agrupa un fragmento que puede repetirse. `*` acepta cero o más coincidencias, `+` exige al menos una y `?` permite una coincidencia opcional.
+**Búsqueda** repetición, macro variádica, separador, coma final, $(, lista de expresiones
+**Para recordar** Vuelve a expandir la captura dentro de una repetición. Si quieres aceptar una coma final, descríbela como un fragmento opcional.
+
+#### Aceptar varias cantidades y una coma final
+
+**Tipo de resultado** salida
+
+```rust
+macro_rules! cantidades {
+    ($($cantidad:expr),+ $(,)?) => {
+        [$($cantidad),+]
+    };
+}
+
+fn main() {
+    let cajas = cantidades!(4, 3, 2,);
+    let total: u32 = cajas.into_iter().sum();
+    println!("Total de cajas: {total}");
+}
+```
+
+El patrón captura una o más expresiones separadas por comas. El último grupo permite una coma al final. La expansión reúne las expresiones en un arreglo.
+
+**Resultado esperado** "Total de cajas: 9\n"
+
+### Higiene de macros
+
+**Clave** `higiene`
+
+**Definición** `macro_rules!` usa higiene de sitio mixto. Las referencias a variables locales y etiquetas escritas en la definición se resuelven en ese contexto. Los fragmentos que captura conservan el contexto de la invocación.
+**Búsqueda** higiene, alcance de macros, ámbito, macro local, metavariable, E0425, sitio de definición
+**Para recordar** Devuelve valores de la expansión o captura un identificador del llamador cuando quieras que la macro pueda usarlo.
+
+#### Separar una variable temporal de la variable del llamador
+
+**Tipo de resultado** salida
+
+```rust
+macro_rules! calcular {
+    ($cantidad:expr, $precio:expr) => {{
+        let subtotal = $cantidad * $precio;
+        subtotal
+    }};
+}
+
+fn main() {
+    let subtotal = 4;
+    let calculado = calcular!(subtotal, 3);
+    println!("Exterior: {subtotal}; cálculo: {calculado}");
+}
+```
+
+La expresión capturada `subtotal` lee la variable exterior. El bloque de la expansión devuelve su propia variable temporal.
+
+**Resultado esperado** "Exterior: 4; cálculo: 12\n"
+
+#### Intentar leer una variable introducida por la macro
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0425`
+
+```rust
+macro_rules! reservar {
+    () => {
+        let cajas = 5;
+    };
+}
+
+fn main() {
+    reservar!();
+    println!("{cajas}");
+}
+```
+
+El identificador introducido tiene el contexto de la macro. Para obtener esas cinco cajas en `main`, haz que la expansión devuelva el valor y asígnalo a una variable en la invocación.
+
+**Resultado esperado** El compilador emite `E0425` al buscar `cajas` en el contexto de la invocación.
+
+### Visibilidad y $crate
+
+**Clave** `visibilidad-y-crate`
+
+**Definición** `#[macro_export]` hace que una macro declarativa esté disponible desde la raíz de su crate. Dentro de una expansión, `$crate` señala el crate que definió la macro.
+**Búsqueda** macro_export, $crate, visibilidad de macros, exportar macro, helper, ruta de módulo
+**Para recordar** Usa `$crate::ruta::funcion` para referirte a un auxiliar del crate que define la macro.
+**Nota** Los auxiliares conservan sus reglas de visibilidad. Si otros crates invocan la macro, sus rutas también deben ser accesibles desde esos crates.
+
+#### Llamar al auxiliar del crate desde otro módulo
+
+**Tipo de resultado** salida
+
+```rust
+mod registro {
+    pub fn preparar(codigo: &str) -> String {
+        format!("Lote {codigo}")
+    }
+
+    #[macro_export]
+    macro_rules! rotulo {
+        ($codigo:expr) => {
+            $crate::registro::preparar($codigo)
+        };
+    }
+}
+
+mod despacho {
+    pub fn linea() -> String {
+        crate::rotulo!("B-7")
+    }
+}
+
+fn main() {
+    println!("{}", despacho::linea());
+}
+```
+
+`despacho` usa la macro exportada desde la raíz. La expansión resuelve `preparar` en el módulo `registro` del crate que la definió.
+
+**Resultado esperado** "Lote B-7\n"
+
+### Macros procedimentales
+
+**Clave** `procedimentales`
+
+**Definición** Una macro procedimental ejecuta una función durante la compilación. Recibe tokens de Rust y devuelve tokens. Puede invocarse como `nombre!()`, mediante `#[derive(...)]` o con un atributo aplicado a un elemento.
+**Búsqueda** proc_macro, proc_macro_derive, proc_macro_attribute, TokenStream, macros procedimentales, derive, Cargo
+**Para recordar** Define las macros procedimentales en un crate de tipo `proc-macro` e impórtalas en el crate que las usa.
+**Nota** Este proyecto usa dos crates locales. El ejemplo de `derive` acepta estructuras unitarias como `struct Lote;`. El proyecto se compila con Cargo en el entorno propio.
+
+#### Generar un código, un método y una constante
+
+**Tipo de resultado** salida
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "demostracion-macros"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+etiquetas-macro = { path = "etiquetas" }
+```
+
+**Archivo** `etiquetas/Cargo.toml`
+
+```toml
+[package]
+name = "etiquetas-macro"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+proc-macro = true
+```
+
+**Archivo** `etiquetas/src/lib.rs`
+
+```rust
+use proc_macro::{TokenStream, TokenTree};
+
+fn error(mensaje: &str) -> TokenStream {
+    format!("compile_error! {{ {mensaje:?} }}").parse().unwrap()
+}
+
+#[proc_macro]
+pub fn codigo(entrada: TokenStream) -> TokenStream {
+    if !entrada.is_empty() {
+        return error("codigo! espera una entrada vacía");
+    }
+    "23_u8".parse().unwrap()
+}
+
+#[proc_macro_derive(Registro)]
+pub fn registro(entrada: TokenStream) -> TokenStream {
+    let partes: Vec<_> = entrada.into_iter().collect();
+    let [TokenTree::Ident(palabra), TokenTree::Ident(nombre), TokenTree::Punct(fin)] = partes.as_slice() else {
+        return error("Registro se usa con una estructura unitaria");
+    };
+    if palabra.to_string() != "struct" || fin.as_char() != ';' {
+        return error("Registro se usa con una estructura unitaria");
+    }
+
+    format!(
+        "impl {nombre} {{ fn nombre() -> &'static str {{ stringify!({nombre}) }} }}"
+    ).parse().unwrap()
+}
+
+#[proc_macro_attribute]
+pub fn etiquetar(argumentos: TokenStream, mut elemento: TokenStream) -> TokenStream {
+    if !argumentos.is_empty() {
+        return error("etiquetar se usa sin argumentos");
+    }
+
+    let constante: TokenStream = "const ETIQUETA_ACTIVA: bool = true;".parse().unwrap();
+    elemento.extend(constante);
+    elemento
+}
+```
+
+**Archivo** `src/main.rs`
+
+```rust
+use etiquetas_macro::{Registro, codigo, etiquetar};
+
+#[derive(Registro)]
+struct Lote;
+
+#[etiquetar]
+fn etiquetado() -> bool {
+    ETIQUETA_ACTIVA
+}
+
+fn main() {
+    println!(
+        "{} | Código: {} | Etiquetado: {}",
+        Lote::nombre(),
+        codigo!(),
+        etiquetado(),
+    );
+}
+```
+
+```bash
+cargo run --quiet --offline
+```
+
+`codigo!()` genera un literal. `#[derive(Registro)]` añade un método a `Lote`. `#[etiquetar]` conserva la función y añade la constante que esta devuelve.
+
+**Resultado esperado** "Lote | Código: 23 | Etiquetado: true\n"
+
+### Expansión y diagnósticos
+
+**Clave** `expansion-y-diagnosticos`
+
+**Definición** El código expandido pasa por las comprobaciones de Rust. Si una invocación coincide con el patrón y su expansión tiene un tipo incompatible, el diagnóstico señala el problema de tipos.
+**Búsqueda** expansión de macros, diagnóstico, E0308, mismatched types, tipo esperado, rustc
+**Para recordar** Revisa qué código produce el brazo que coincidió y qué tipo espera el sitio donde se invoca la macro.
+
+#### Detectar el tipo que deja la expansión
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0308`
+
+```rust
+macro_rules! codigo_lote {
+    () => {
+        "A-42"
+    };
+}
+
+fn main() {
+    let codigo: u32 = codigo_lote!();
+    println!("{codigo}");
+}
+```
+
+La expansión produce un `&str`. Para conservar el identificador de lote completo, cambia la anotación a `&str`. Para obtener un número, la macro tendría que producir un valor numérico.
+
+**Resultado esperado** El compilador emite `E0308` porque el lugar de la invocación espera `u32` y la expansión produce `&str`.
+
+
 ## Fuentes
 
 - [Instalador rustup](https://rustup.rs/)
@@ -4048,3 +4406,7 @@ La primera consulta reserva el turno y el futuro queda suspendido con ese valor 
 - [Pin y direcciones estables](https://doc.rust-lang.org/std/pin/)
 - [Diagnóstico E0728](https://doc.rust-lang.org/error_codes/E0728.html)
 - [Tutorial async de Tokio](https://tokio.rs/tokio/tutorial/async)
+- [Macros declarativas y reglas de higiene](https://doc.rust-lang.org/reference/macros-by-example.html)
+- [Macros procedimentales](https://doc.rust-lang.org/reference/procedural-macros.html)
+- [Fragmentos de macros en edición 2024](https://doc.rust-lang.org/edition-guide/rust-2024/macro-fragment-specifiers.html)
+- [Diagnóstico E0308](https://doc.rust-lang.org/error_codes/E0308.html)

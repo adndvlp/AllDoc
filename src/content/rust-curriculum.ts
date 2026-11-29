@@ -744,5 +744,51 @@ export const rustCurriculum = [
         "description": "Si eres dueño de un futuro que sigue pendiente, destruirlo descarta su estado y destruye los valores que conserva. Las acciones que ya ocurrieron siguen teniendo sus efectos."
       }
     ]
+  },
+  {
+    "key": "macros",
+    "label": "Macros",
+    "children": [
+      {
+        "id": "lenguajes/rust/macros/definicion",
+        "label": "Definición",
+        "description": "Una macro transforma tokens de Rust durante la compilación. Su expansión puede convertirse en una expresión, una sentencia, un tipo, un patrón o una declaración."
+      },
+      {
+        "id": "lenguajes/rust/macros/macro-rules",
+        "label": "Declarar macro_rules!",
+        "description": "`macro_rules!` define una macro mediante uno o más brazos. Cada brazo vincula un patrón de entrada con el código que se expande cuando coincide."
+      },
+      {
+        "id": "lenguajes/rust/macros/fragmentos",
+        "label": "Fragmentos y brazos",
+        "description": "El especificador de un fragmento indica qué sintaxis puede capturar. `ident` acepta un identificador, `ty` un tipo y `expr` una expresión. `macro_rules!` expande el primer brazo que coincide."
+      },
+      {
+        "id": "lenguajes/rust/macros/repeticion",
+        "label": "Repetición y comas",
+        "description": "En un patrón, `$( ... )` agrupa un fragmento que puede repetirse. `*` acepta cero o más coincidencias, `+` exige al menos una y `?` permite una coincidencia opcional."
+      },
+      {
+        "id": "lenguajes/rust/macros/higiene",
+        "label": "Higiene de macros",
+        "description": "`macro_rules!` usa higiene de sitio mixto. Las referencias a variables locales y etiquetas escritas en la definición se resuelven en ese contexto. Los fragmentos que captura conservan el contexto de la invocación."
+      },
+      {
+        "id": "lenguajes/rust/macros/visibilidad-y-crate",
+        "label": "Visibilidad y $crate",
+        "description": "`#[macro_export]` hace que una macro declarativa esté disponible desde la raíz de su crate. Dentro de una expansión, `$crate` señala el crate que definió la macro."
+      },
+      {
+        "id": "lenguajes/rust/macros/procedimentales",
+        "label": "Macros procedimentales",
+        "description": "Una macro procedimental ejecuta una función durante la compilación. Recibe tokens de Rust y devuelve tokens. Puede invocarse como `nombre!()`, mediante `#[derive(...)]` o con un atributo aplicado a un elemento."
+      },
+      {
+        "id": "lenguajes/rust/macros/expansion-y-diagnosticos",
+        "label": "Expansión y diagnósticos",
+        "description": "El código expandido pasa por las comprobaciones de Rust. Si una invocación coincide con el patrón y su expansión tiene un tipo incompatible, el diagnóstico señala el problema de tipos."
+      }
+    ]
   }
 ];

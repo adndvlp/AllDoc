@@ -93,7 +93,11 @@ const definitions: readonly Group[] = [
     ['pin-y-unpin', 'Pin y Unpin'], ['ejecutores', 'Ejecutores y tareas'],
     ['concurrencia-cooperativa', 'Concurrencia cooperativa'], ['cancelacion', 'Cancelación de futuros'],
   ]],
-  ['macros', 'Macros', 'ampliacion', []],
+  ['macros', 'Macros', 'ampliacion', [
+    ['macro-rules', 'Declarar macro_rules!'], ['fragmentos', 'Fragmentos y brazos'], ['repeticion', 'Repetición y comas'],
+    ['higiene', 'Higiene de macros'], ['visibilidad-y-crate', 'Visibilidad y $crate'], ['procedimentales', 'Macros procedimentales'],
+    ['expansion-y-diagnosticos', 'Expansión y diagnósticos'],
+  ]],
   ['unsafe-y-ffi', 'Unsafe y FFI', 'ampliacion', []],
 ];
 

@@ -1023,5 +1023,73 @@ export const rustKeywords: Readonly<Record<string, readonly string[]>> = {
     "pending",
     "liberar recurso",
     "cancelación asíncrona"
+  ],
+  "lenguajes/rust/macros/definicion": [
+    "macros",
+    "macro_rules",
+    "expansión",
+    "tokens",
+    "stringify",
+    "metaprogramación"
+  ],
+  "lenguajes/rust/macros/macro-rules": [
+    "macro_rules",
+    "matcher",
+    "transcriber",
+    "metavariable",
+    "definir macro",
+    "invocar macro"
+  ],
+  "lenguajes/rust/macros/fragmentos": [
+    "fragmentos",
+    "literal",
+    "expr",
+    "expr_2021",
+    "ident",
+    "tt",
+    "primer brazo",
+    "edición 2024"
+  ],
+  "lenguajes/rust/macros/repeticion": [
+    "repetición",
+    "macro variádica",
+    "separador",
+    "coma final",
+    "$(",
+    "lista de expresiones"
+  ],
+  "lenguajes/rust/macros/higiene": [
+    "higiene",
+    "alcance de macros",
+    "ámbito",
+    "macro local",
+    "metavariable",
+    "E0425",
+    "sitio de definición"
+  ],
+  "lenguajes/rust/macros/visibilidad-y-crate": [
+    "macro_export",
+    "$crate",
+    "visibilidad de macros",
+    "exportar macro",
+    "helper",
+    "ruta de módulo"
+  ],
+  "lenguajes/rust/macros/procedimentales": [
+    "proc_macro",
+    "proc_macro_derive",
+    "proc_macro_attribute",
+    "TokenStream",
+    "macros procedimentales",
+    "derive",
+    "Cargo"
+  ],
+  "lenguajes/rust/macros/expansion-y-diagnosticos": [
+    "expansión de macros",
+    "diagnóstico",
+    "E0308",
+    "mismatched types",
+    "tipo esperado",
+    "rustc"
   ]
 };

@@ -16,10 +16,10 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   const rust = catalog.locator('[data-catalog-item="rust"]');
   await expect(rust.locator('details[open]')).toHaveCount(0);
   const topic = rust.getByLabel('Rust', {exact: true});
-  await expect(topic).toContainText('119 conceptos');
+  await expect(topic).toContainText('127 conceptos');
   await topic.press('Enter');
   await expect(rust.locator(':scope > details')).toHaveAttribute('open', '');
-  await expect(rust.locator('[data-rust-group]')).toHaveCount(25);
+  await expect(rust.locator('[data-rust-group]')).toHaveCount(26);
   await rust.getByLabel('Variables', {exact: true}).click();
   await rust.getByRole('link', {name: 'Ámbito de bloque', exact: true}).click();
   await expect(page).toHaveURL(scope);
@@ -155,4 +155,25 @@ test('rust: async se encuentra por su diagnóstico y distingue el futuro WASI de
   await expect(executor.locator('pre').filter({hasText: 'rustc --edition=2024'})).toBeVisible();
   await executor.getByText('Ver salida esperada (stdout)', {exact: true}).click();
   await expect(executor.getByRole('region')).toContainText('Total recibido: 19');
+});
+
+test('rust: macros ofrece diagnóstico en WASI y el proyecto procedural para Cargo', async ({page}) => {
+  await go(page, '/');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('Rust E0308 expansión macro');
+  await search.locator(`a[href="${base}/macros/expansion-y-diagnosticos"]`).click();
+  await expect(page).toHaveURL(base + '/macros/expansion-y-diagnosticos');
+  const diagnostic = page.locator('[data-rust-example="Detectar el tipo que deja la expansión"]');
+  await expect(diagnostic.getByRole('button', {name: /^Probar este ejemplo:/})).toBeVisible();
+  await diagnostic.getByText('Ver diagnóstico de compilación esperado', {exact: true}).click();
+  await expect(diagnostic.getByRole('region')).toContainText('E0308');
+
+  await go(page, base + '/macros/procedimentales');
+  const cargo = page.locator('[data-rust-example="Generar un código, un método y una constante"]');
+  await expect(cargo.getByText('etiquetas/src/lib.rs', {exact: true})).toBeVisible();
+  await expect(cargo.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+  await cargo.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(cargo.locator('pre').filter({hasText: 'cargo run --quiet --offline'})).toBeVisible();
+  await cargo.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(cargo.getByRole('region')).toContainText('Lote | Código: 23 | Etiquetado: true');
 });

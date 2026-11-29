@@ -38,6 +38,8 @@ La ampliación de Concurrencia añade ocho fichas. Los ejemplos que crean hilos 
 
 La ampliación de Async añade ocho fichas sobre futuros, `await`, ejecutores y cancelación. El ejecutor que espera un aviso de otro hilo se prueba en Rust nativo. [Evidencia de Async](verification/rust-async.md)
 
+La ampliación de Macros añade ocho fichas con expansiones declarativas, higiene, diagnósticos y un proyecto Cargo para las tres formas procedimentales. [Evidencia de Macros](verification/rust-macros.md)
+
 ## 3. Contrato editorial y navegación
 
 - La fuente editorial será `specs/rust.md`. Sigue el formato de la [guía de apuntes](guia-apuntes-herramientas.md) con grupos, fichas y ejemplos. Cada grupo empieza con **Definición**. Los títulos visibles quedan sin numeración y las claves de ruta se mantienen estables.

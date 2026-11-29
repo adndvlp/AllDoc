@@ -113,5 +113,13 @@
   "rust/async/poll-y-waker/1": "c254f1094a2bbb8e48b5dbb929473fd5388e8631780eefce1efdf4cc028d4491",
   "rust/async/pin-y-unpin/1": "ddb75fc95d0fa5974eee47b829dce52ae403e00d9d5eb06ca5b8e0f876c4d148",
   "rust/async/concurrencia-cooperativa/1": "2b954a7b7533cab8682c068adc743131422dce57907a00bb94adf0f7d3595350",
-  "rust/async/cancelacion/1": "2a00a76b084786b034ba2bb06ea24bd33814fa1c0420b0f326e5d648d359e525"
+  "rust/async/cancelacion/1": "2a00a76b084786b034ba2bb06ea24bd33814fa1c0420b0f326e5d648d359e525",
+  "rust/macros/definicion/1": "33ccf999f4a355a33aae0ac450996016b743cf841eaf9a356f54e9e74360217d",
+  "rust/macros/macro-rules/1": "221e7df82020dd643ed2948cb425ea5f22b9199ab315ae9493a02b913fc1bd8d",
+  "rust/macros/fragmentos/1": "d682f5ff24f60b2a6136e11358e7b47b445e3eb23e4b01645791b812f9063ef7",
+  "rust/macros/repeticion/1": "87222d838b4c9847560090a4c475855dc956d2d865ba84714833e847e2b94afb",
+  "rust/macros/higiene/1": "0759cf0462badd35986a014986d65bfb73ed1e961dcdeaa71e6ab8063a2686fc",
+  "rust/macros/higiene/2": "16ae703836e2ec6dafd962199f346513b14a23aae5fa02eab7bdff441f0e31bb",
+  "rust/macros/visibilidad-y-crate/1": "91a4967b3d3820fab3e888ad007dd7fe3fe5da9d327e54aefe34951ac80cfe81",
+  "rust/macros/expansion-y-diagnosticos/1": "3628c69ad6cb04f2686b42a46db26b1e6e719ad434f5b6e51747407aaff31cc6"
 }

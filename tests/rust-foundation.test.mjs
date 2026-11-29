@@ -129,7 +129,7 @@ test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso 
   }
 });
 
-const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion' || ['concurrencia', 'async'].includes(group.key));
+const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion' || ['concurrencia', 'async', 'macros'].includes(group.key));
 const publishedConcepts = published.flatMap(group => group.children);
 
 test('Rust publica sus fichas con identidad canónica en catálogo, sidebar y búsqueda', async () => {
@@ -188,6 +188,23 @@ test('Async distingue los futuros verificados en WASI del ejecutor que despierta
   const invalid = examples.find(example => example.diagnosticCode === 'E0728');
   assert.equal(invalid?.external, false);
   assert.equal(searchEntries(entries, 'Rust E0728 await')[0]?.id, 'lenguajes/rust/async/async-y-await');
+});
+
+test('Macros separa las expansiones verificadas en WASI del proyecto procedural de Cargo', async () => {
+  const {groups} = parseRustSource(await readFile('specs/rust.md', 'utf8'));
+  const section = groups.find(group => group.key === 'macros');
+  assert.ok(section, 'Falta publicar Macros');
+  assert.deepEqual(section.children.map(({meta}) => meta.id.split('/').at(-1)), [
+    'definicion', 'macro-rules', 'fragmentos', 'repeticion', 'higiene', 'visibilidad-y-crate', 'procedimentales', 'expansion-y-diagnosticos',
+  ]);
+  const examples = section.children.flatMap(({body}) => body.examples);
+  assert.equal(examples.length, 9);
+  const local = examples.filter(example => example.external);
+  assert.deepEqual(local.map(example => example.id), ['rust/macros/procedimentales/1']);
+  assert.deepEqual(local[0].files.map(file => file.path), ['Cargo.toml', 'etiquetas/Cargo.toml', 'etiquetas/src/lib.rs', 'src/main.rs']);
+  assert.equal(local[0].commands, 'cargo run --quiet --offline');
+  assert.deepEqual(examples.filter(example => example.diagnosticCode).map(example => example.diagnosticCode), ['E0425', 'E0308']);
+  assert.equal(searchEntries(entries, 'Rust E0308 expansión macro')[0]?.id, 'lenguajes/rust/macros/expansion-y-diagnosticos');
 });
 
 test('Rust publica diagnósticos con su corrección y verifica las dos variantes de Option y Result', async () => {
