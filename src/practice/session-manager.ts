@@ -3,6 +3,7 @@ import {copyWorkspace, MAX_CODE_BYTES, type DraftState, type DraftStore} from '.
 import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
+import {rustSourceBytes} from './adapters/rust/environment.ts';
 
 export type SessionSnapshot = Readonly<{
   context: PracticeEditorContext | null; openRequested: boolean; visible: boolean;
@@ -264,6 +265,13 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       await prepare();
       if (!live(generation) || !resource?.ready || !state.draft || activeRun || !state.openRequested) return;
       const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
+      if (file.languageId === 'rust') {
+        selection = undefined;
+        if (encoder.encode(file.content).byteLength > rustSourceBytes) {
+          publish({notice: 'Rust admite hasta 64 KiB en main.rs.'});
+          return;
+        }
+      }
       if (selection && (!Number.isSafeInteger(selection.from) || !Number.isSafeInteger(selection.to)
         || selection.from < 0 || selection.to <= selection.from || selection.to > file.content.length)) throw new Error('Selección inválida');
       completionAbort?.abort(); const target = resource;

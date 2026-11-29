@@ -25,6 +25,8 @@ window.addEventListener('message', (event) => {
           ? new Worker(new URL('../adapters/excel/worker.ts', import.meta.url), {name: 'alldoc-excel'})
           : runtimeId === 'webr'
             ? new Worker(new URL('../adapters/r/worker.ts', import.meta.url), {name: 'alldoc-r'})
+            : runtimeId === 'rust-wasip1'
+              ? new Worker(new URL('../adapters/rust/worker.ts', import.meta.url), {name: 'alldoc-rust'})
             : new Worker(new URL('../adapters/sqlite/worker.ts', import.meta.url), {name: 'alldoc-sqlite'});
       worker.onmessage = ({data: reply}) => {
         if (!isBridgeReply(reply, session) || !pending.has(reply.id)) return;

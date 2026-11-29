@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -50,7 +50,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "La primera vuelta usa `&String`. Después `collect()` recibe los `String` movidos desde el vector original.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -77,7 +77,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "Primero se copian las cantidades prestadas. `filter` conserva 6 y 5. `map` multiplica ambas por 12 al recorrer la cadena.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -104,7 +104,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   }

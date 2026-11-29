@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },

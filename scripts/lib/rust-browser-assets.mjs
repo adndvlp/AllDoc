@@ -6,14 +6,15 @@ import {basename, dirname, join} from 'node:path';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createZstdDecompress} from 'node:zlib';
+import {webLingsEngine} from './rust-browser-output.mjs';
 
 export const evidenceDirectory = fileURLToPath(new URL('../../tmp/rust-browser-probe/', import.meta.url));
 export const revision = 'd0cd7a9f3af7d8249b3948ac0e19d2afc0d01633';
 export const release = 'artifacts-test-7';
 const pagesLimit = 25 * 1024 ** 2;
 const archives = [
-  {name: 'rustc-wasm.tar.zst', member: 'rustc.wasm', magic: '\x00asm', sha256: 'a96f6d53afff3c95d6387def27f6ddb53a02575679dc6c981d60797c32dcd022'},
-  {name: 'wasip1-sysroot.tar.zst', member: 'sysroot-wasip1.bundle', magic: 'RIWB1\n', sha256: '4eedff7b0cd4330bfe226734b67751a97fac5572ac55392e93f9d3e4886a277d'},
+  {name: 'rustc-wasm.tar.zst', member: 'rustc.wasm', magic: '\x00asm', sha256: 'a96f6d53afff3c95d6387def27f6ddb53a02575679dc6c981d60797c32dcd022', contentHash: '41412081eefc3e08ec5664ed0748902a7e575e1f267898dcc64d412702df7e83'},
+  {name: 'wasip1-sysroot.tar.zst', member: 'sysroot-wasip1.bundle', magic: 'RIWB1\n', sha256: '4eedff7b0cd4330bfe226734b67751a97fac5572ac55392e93f9d3e4886a277d', contentHash: '6dba13d6077cb7936ed6661cd1087bc9e92dc1d8b35903ecf22881c97ac3980b'},
 ];
 const workerFiles = {
   'worker.js': '0a3e85ea7e52db6baed2a1f26d62ad4fdead07a9',
@@ -28,6 +29,7 @@ const workerFiles = {
 };
 
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const gitHash = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 
 export function findArchiveMember(listing, filename) {
   const matches = listing.split('\n').filter(path => basename(path) === filename);
@@ -92,6 +94,7 @@ export async function prepareRustBrowserAssets(directory = evidenceDirectory) {
     const member = findArchiveMember(listing.toString(), archive.member);
     const bytes = await runTar(path, ['-xOf', '-', member]);
     if (!bytes.subarray(0, archive.magic.length).equals(Buffer.from(archive.magic))) throw new Error('Formato incorrecto: ' + member);
+    if (sha256(bytes) !== archive.contentHash) throw new Error('Rust: checksum incorrecto en ' + member);
     assets.push({...await splitAsset(distribution, archive.member, bytes), archive: archive.name,
       archiveBytes: compressed.length, archiveSha256: archive.sha256});
   }
@@ -99,8 +102,7 @@ export async function prepareRustBrowserAssets(directory = evidenceDirectory) {
   for (const [name, gitBlob] of Object.entries(workerFiles)) {
     const url = `https://raw.githubusercontent.com/AngelOnFira/weblings/${revision}/app/public/${name}`;
     const path = 'weblings/' + name;
-    const bytes = await cachedDownload(url, join(distribution, path), content =>
-      createHash('sha1').update(`blob ${content.length}\0`).update(content).digest('hex') === gitBlob);
+    const bytes = await cachedDownload(url, join(distribution, path), content => gitHash(content) === gitBlob);
     worker.push({path, bytes: bytes.length, sha256: sha256(bytes)});
   }
   const manifest = {revision, release, target: 'wasm32-wasip1', edition: '2024', pagesLimit, assets, worker};
@@ -109,6 +111,41 @@ export async function prepareRustBrowserAssets(directory = evidenceDirectory) {
   await rename(output + '.tmp', output);
   console.log('Manifiesto preparado en ' + output);
   return manifest;
+}
+
+export async function publishRustAssets(write, directory = evidenceDirectory) {
+  const dist = join(directory, 'dist');
+  const manifest = JSON.parse(await readFile(join(dist, 'manifest.json'), 'utf8').catch(error => {
+    if (error.code === 'ENOENT') throw new Error('Falta preparar Rust. Ejecuta npm run prepare:rust:runtime');
+    throw error;
+  }));
+  if (manifest.release !== release || manifest.revision !== revision || manifest.edition !== '2024'
+    || manifest.target !== 'wasm32-wasip1' || manifest.assets?.length !== archives.length) throw new Error('Manifiesto de Rust incompatible');
+  const emit = (name, bytes) => write('rust/' + release + '/' + name, bytes);
+  for (const [index, archive] of archives.entries()) {
+    const asset = manifest.assets[index];
+    if (asset.name !== archive.member || asset.sha256 !== archive.contentHash || !Array.isArray(asset.parts)) throw new Error('Asset de Rust incompatible');
+    const hash = createHash('sha256');
+    let total = 0;
+    for (const [index, part] of asset.parts.entries()) {
+      if (part.path !== asset.name + '.part-' + index || part.bytes > 16 * 1024 ** 2) throw new Error('Parte de Rust incompatible');
+      const bytes = await readFile(join(dist, part.path));
+      if (bytes.length !== part.bytes || sha256(bytes) !== part.sha256) throw new Error('Parte de Rust alterada: ' + part.path);
+      hash.update(bytes); total += bytes.length;
+      await emit(part.path, bytes);
+    }
+    if (total !== asset.bytes || hash.digest('hex') !== archive.contentHash) throw new Error('Checksum de Rust incorrecto: ' + asset.name);
+  }
+  for (const [name, blob] of Object.entries(workerFiles)) {
+    const path = 'weblings/' + name;
+    const bytes = await readFile(join(dist, path));
+    if (gitHash(bytes) !== blob) throw new Error('Código de Weblings alterado: ' + path);
+    if (name === 'worker.js') await emit('weblings/engine.js', webLingsEngine(bytes.toString('utf8')));
+    else await emit(path, bytes);
+  }
+  await emit('manifest.json', JSON.stringify({release, target: manifest.target, edition: manifest.edition, assets: manifest.assets}) + '\n');
+  await emit('output.mjs', await readFile(new URL('./rust-browser-output.mjs', import.meta.url)));
+  await emit('licenses.txt', await readFile(new URL('../../specs/rust/browser-licenses.txt', import.meta.url)));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

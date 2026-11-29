@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -48,7 +48,7 @@ export const notes = [
         "diagnosticCode": "E0382",
         "hint": "",
         "resultLabel": "Ver diagnóstico de compilación esperado",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/ownership/move/2",
@@ -69,7 +69,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -96,7 +96,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -123,7 +123,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "`Drop` permite observar la destrucción. `_registro` sigue siendo un binding y conserva el valor hasta que termina su ámbito.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   }

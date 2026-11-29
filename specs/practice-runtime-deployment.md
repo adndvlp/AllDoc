@@ -1,14 +1,15 @@
 # Runtime estático de práctica
 
-SQL se ejecuta en SQLite WASM y pandas en Pyodide, dentro de Workers de otro origen. No hay API
-de ejecución ni base de datos en Node. El servidor local entrega únicamente
-los archivos declarados en el manifiesto de compilación.
+SQLite, Pyodide, WebR, IronCalc y el compilador de Rust se ejecutan en Workers de otro origen. El servidor local entrega los archivos estáticos declarados en el manifiesto de compilación.
 
 ## Desarrollo y pruebas
 
 - Después de `npm install` o `npm ci`, ejecutar `npm run prepare:python` una vez
   para preparar el caché local de wheels. Reutiliza las versiones y SHA-256
   versionados; si los archivos ya están presentes no necesita red.
+- Ejecutar `npm run prepare:r` y `npm run prepare:rust:runtime` para preparar
+  los archivos y paquetes de los otros motores. La preparación de Rust guarda
+  los binarios fijados de Weblings en `tmp/rust-browser-probe/`.
 - `npm start`: app en `http://127.0.0.1:3000`, runtime en `http://localhost:3001`.
 - `npm run build` y `npm run serve`: app compilada y el mismo runtime local.
 - Playwright inicia automáticamente app en `127.0.0.1:4173` y runtime en
@@ -33,15 +34,15 @@ en la terminal o en CI; no se carga ese archivo automáticamente.
    sin cuentas, cookies ni recursos privados; evitar un dominio compartido al
    que las cookies de AllDoc puedan llegar con `Domain`.
 2. Exportar `SITE_URL`, `PRACTICE_APP_ORIGIN` y `PRACTICE_ORIGIN` con esos valores.
-3. Ejecutar `npm ci`, `npm run prepare:python`, `npm run build` para la app y
-   `npm run build:runtime` para el runtime. El build verifica el caché y no
-   descarga paquetes ni resuelve versiones nuevas.
+3. Ejecutar `npm ci` y los tres comandos de preparación indicados arriba. Ejecutar
+   `npm run build` para la app y `npm run build:runtime` para el runtime.
+   El build verifica los archivos preparados localmente.
 4. Publicar `build/` en el origen de la app y `.runtime-build/` en el del runtime.
 5. Aplicar las cabeceras de `.runtime-build/_headers` a **todos** los archivos
    del runtime, incluidos los Workers. El archivo usa el formato de hosts
    estáticos compatibles; en otros hosts hay que configurar sus equivalentes.
 6. Entregar `.wasm` como `application/wasm`, `.js`/`.mjs` como `text/javascript`,
-   wheels/ZIP como `application/zip`;
+   wheels/ZIP como `application/zip` y las partes de los binarios Rust como archivos binarios.
    `frame.html` sin caché y assets con hash como inmutables. No activar CORS con
    credenciales ni añadir COOP/COEP globalmente a AllDoc para este adaptador.
 7. Verificar en ese despliegue consultas y aislamiento antes de considerarlo
@@ -89,6 +90,11 @@ estático local permite solo GET/HEAD sobre archivos del manifiesto.
   el propio origen estático. No se descargan al leer apuntes ni al abrir SQL.
   Los paquetes se cargan explícitamente y se verifica la sugerencia de
   `pd.DataFrame` antes de anunciar el entorno listo.
+- Rust compila `main.rs` completo en edición 2024 a `wasm32-wasip1`. El compilador
+  y la biblioteca se descargan al abrir práctica. Suman 151.8 MiB sin comprimir,
+  divididos en partes de hasta 16 MiB. La ejecución devuelve `stdout`, `stderr`
+  y diagnósticos. Los avisos se publican como `/rust/artifacts-test-7/licenses.txt`.
+  [Evidencia del compilador](verification/rust-point-5.md)
 
 La comprobación actual de orígenes rechaza el mismo hostname y exige HTTPS
 fuera de loopback. No utiliza una heurística de sufijos para certificar sitios

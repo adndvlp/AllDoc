@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "`checked_sub` devuelve `None` si la resta quedaría por debajo de cero. `ok_or` lo convierte en un `Err` con un motivo.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -50,7 +50,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "El ejemplo provoca el panic de forma intencional para mostrar su mensaje. El diagnóstico también incluye la ubicación.",
         "resultLabel": "Ver error de ejecución esperado",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -77,7 +77,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "Un `match` sobre el resultado permite actuar de forma distinta ante `Ok` y `Err`, como en la definición de este grupo.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -104,7 +104,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "Si falla la lectura de `unidades`, la función retorna antes de intentar leer `precio`.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -131,7 +131,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "`24x` contiene una letra y `70000` supera el máximo de `u16`, que es `65535`.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -158,7 +158,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "`u8` representa enteros de cero a 255. Una cantidad fuera de esos límites conserva su valor original para informar el error.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   }

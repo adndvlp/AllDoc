@@ -53,3 +53,12 @@ export function boundWeblingsWorker(source) {
   }
   return source;
 }
+
+export function webLingsEngine(source) {
+  const bounded = boundWeblingsWorker(source);
+  const end = bounded.indexOf('// ---- check:');
+  const from = bounded.indexOf('const ANSI_RE');
+  const to = bounded.indexOf('async function checkJob');
+  if (end < 0 || from < end || to < from) throw new Error('Cambió la estructura del Worker de Weblings');
+  return bounded.slice(0, end) + bounded.slice(from, to) + '\nexport {initEngine, runJob};\n';
+}

@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -50,7 +50,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -77,7 +77,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -102,7 +102,7 @@ export const notes = [
         "diagnosticCode": "E0499",
         "hint": "",
         "resultLabel": "Ver diagnóstico de compilación esperado",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/referencias-y-prestamos/conflictos/2",
@@ -123,7 +123,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "El último uso de `primero` ocurre antes de crear `segundo`, aunque los dos bindings estén en el mismo bloque.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/referencias-y-prestamos/conflictos/3",
@@ -142,7 +142,7 @@ export const notes = [
         "diagnosticCode": "E0502",
         "hint": "",
         "resultLabel": "Ver diagnóstico de compilación esperado",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/referencias-y-prestamos/conflictos/4",
@@ -163,7 +163,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   }

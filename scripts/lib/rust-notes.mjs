@@ -1,5 +1,7 @@
 import {rustAreaId, rustCurriculum, rustEdition, rustToolId} from '../../src/content/rust/curriculum.ts';
 import {fence, parseCourse} from './course-notes.mjs';
+import {createHash} from 'node:crypto';
+import verifiedExamples from '../../specs/rust/wasip1-examples.json' with {type: 'json'};
 
 const sourceBlock = new RegExp('^(?:\\*\\*Archivo\\*\\* `([^`\\n]+)`\\n+)?'
   + fence + '(rust|bash|toml|text)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
@@ -9,6 +11,15 @@ const relativeFile = /^[a-zA-Z0-9][\w.-]*(?:\/[a-zA-Z0-9][\w.-]*)*$/;
 const groupLabels = new Map(rustCurriculum.map(group => [group.key, group.label]));
 const concepts = new Map(rustCurriculum.flatMap(group => group.children)
   .map(({id, label}, order) => [id, {label, order}]));
+
+export function rustWasiFingerprint({resultKind, code, expected, channel, diagnosticCode}) {
+  return createHash('sha256').update(JSON.stringify([resultKind, code, expected, channel, diagnosticCode])).digest('hex');
+}
+
+export function rustWasiCandidate(example) {
+  return example.files.length === 1 && example.files[0].path === 'main.rs' && !example.commands
+    && (example.resultKind === 'error-compilacion' ? Boolean(example.diagnosticCode) : example.expected !== undefined);
+}
 
 function parseRustExample(part, id) {
   const [heading, ...lines] = part.trimEnd().split('\n');
@@ -78,7 +89,7 @@ function parseRustExample(part, id) {
   }
   const primary = entry ?? blocks[0];
 
-  return {
+  const example = {
     id, title, language: primary.language, code: primary.code, files,
     ...(commands && {commands}), resultKind, textOutput: expected ?? reference,
     ...(expected !== undefined && {expected, channel, verbatimOutput: true}),
@@ -89,8 +100,9 @@ function parseRustExample(part, id) {
       : resultKind === 'error-ejecucion' ? 'Ver error de ejecución esperado'
       : resultKind === 'prueba' ? 'Ver pruebas esperadas'
       : expected === undefined ? 'Ver resultado esperado' : `Ver salida esperada (${channel})`,
-    external: true,
   };
+  return {...example, external: !rustWasiCandidate(example)
+    || verifiedExamples[example.id] !== rustWasiFingerprint(example)};
 }
 
 export function parseRustSource(markdown) {

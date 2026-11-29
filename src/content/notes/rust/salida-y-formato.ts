@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -50,7 +50,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -77,7 +77,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -104,7 +104,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -131,7 +131,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -158,7 +158,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stderr)",
-        "external": true
+        "external": false
       }
     ]
   }

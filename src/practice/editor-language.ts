@@ -24,5 +24,13 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     const language = StreamLanguage.define(r);
     return [language, ...(semantic ? [language.data.of({autocomplete: semantic})] : [])];
   }
+  if (languageId === 'rust') {
+    const [{rust}, {rustSuggestions}] = await Promise.all([
+      import(/* webpackChunkName: "practice-rust-language" */ '@codemirror/legacy-modes/mode/rust'),
+      import(/* webpackChunkName: "practice-rust-language" */ './adapters/rust/completion.ts'),
+    ]);
+    const language = StreamLanguage.define(rust);
+    return [language, language.data.of({autocomplete: rustSuggestions})];
+  }
   return [];
 }

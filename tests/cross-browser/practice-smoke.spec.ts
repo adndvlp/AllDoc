@@ -57,3 +57,28 @@ for (const sheet of spreadsheets) {
     await expect(result).toHaveText(sheet.after);
   });
 }
+
+test(caseTitle('RUST-01'), async ({page, context}) => {
+  test.setTimeout(120_000);
+  await page.goto('/apuntes/lenguajes/rust/hola-mundo/definicion');
+  const panel = page.getByRole('dialog', {name: 'Práctica Rust', exact: true});
+  const run = panel.getByRole('button', {name: 'Ejecutar', exact: true});
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Probar este ejemplo: Mostrar el estado de un programa', exact: true}).click();
+  await expect(run).toBeEnabled({timeout: 90_000});
+  const editor = panel.getByRole('textbox', {name: 'Código Rust', exact: true});
+  await expect(practiceResults(page)).toHaveCount(0);
+  await context.setOffline(true);
+  try {
+    await editor.fill('fn total() -> i32 { vec![3, 4].iter().sum() }\nfn main() { println!("total: {}", total()); }');
+    await run.click();
+    const output = practiceResults(page);
+    await expect(output.getByRole('group', {name: 'stdout'})).toContainText('total: 7');
+    await editor.fill('fn main() { let dato = String::from("x"); let _movido = dato; println!("{dato}"); }');
+    await run.click();
+    await expect(output.getByRole('alert')).toContainText('main.rs:1:');
+    await expect(output.getByRole('alert')).toContainText('E0382');
+  } finally {
+    await context.setOffline(false);
+  }
+});

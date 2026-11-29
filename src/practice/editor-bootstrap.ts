@@ -30,6 +30,17 @@ const courseExamples = new Map([
 
 /** Solo se importa al abrir práctica. No crea ni simula un motor. */
 export async function editorBootstrap(context: PracticeEditorContext) {
+  if (context.profile.languageId === 'rust') {
+    const [{rustEnvironment, rustFile, rustSchema}, {notes}] = await Promise.all([
+      import('./adapters/rust/environment.ts'), import('../content/notes/rust/hola-mundo.ts'),
+    ]);
+    const example = notes.flatMap<{id: string; code: string}>(note => note.examples).find(item => item.id === context.profile.defaultExampleId);
+    if (!example) throw new Error('Ejemplo inicial de Rust no disponible');
+    const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
+      dataset: context.profile.defaultDataset, files: [{path: rustFile, languageId: 'rust', content: example.code}],
+      activeFile: rustFile, revision: 0, environmentVersion: rustEnvironment.version};
+    return {workspace, environment: rustEnvironment, schema: rustSchema};
+  }
   if (context.profile.runtimeId === 'webr') {
     const [{rCommerceSchema}, {rEnvironment}, {notes}] = await Promise.all([
       import('./adapters/r/dataset.ts'), import('./adapters/r/environment.ts'), import('../content/notes/r/entorno-y-paquetes.ts'),

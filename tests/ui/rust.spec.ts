@@ -30,7 +30,8 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   const correction = page.locator('[data-rust-example="Devolver el valor del bloque"]');
   await correction.getByText('Ver salida esperada (stdout)', {exact: true}).click();
   await expect(correction.getByRole('region')).toContainText('38');
-  await expect(page.getByRole('button', {name: /^Practicar Rust$|^Probar este ejemplo:/})).toHaveCount(0);
+  await expect(page.getByRole('button', {name: 'Practicar Rust', exact: true})).toBeVisible();
+  await expect(diagnostic.getByRole('button', {name: /^Probar este ejemplo:/})).toBeVisible();
 
   await go(page, '/');
   const search = page.locator('[data-search-surface="inline"]');
@@ -53,6 +54,7 @@ test('rust: encuentra el inventario y muestra sus archivos, comandos y salida en
   await expectSelectedHeaderArea(page, 'Lenguajes');
 
   const article = page.locator('[data-rust-concept]');
+  await expect(article.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
   const blocks = article.locator('.theme-code-block');
   for (const file of ['Cargo.toml', 'src/lib.rs', 'src/main.rs', 'tests/inventario.rs']) {
     await expect(blocks.getByText(file, {exact: true})).toBeVisible();

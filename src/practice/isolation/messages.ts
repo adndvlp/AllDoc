@@ -1,6 +1,7 @@
 import type {CompletionRequest, RunRequest, RuntimeContext, RuntimeSchema} from '../contracts.ts';
 import {counter, datasetReference, identifier, record, text} from '../guards.ts';
 import {isRuntimeEvent} from '../protocol.ts';
+import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
 export const BRIDGE_VERSION = 1;
 export type Command = 'init' | 'run' | 'inspect' | 'reset' | 'cancel' | 'dispose' | 'complete';
 export type BridgeRequest = {version: 1; session: string; id: number; command: Command; payload?: unknown};
@@ -11,11 +12,13 @@ export function isRunRequest(v: unknown): v is RunRequest {
   if (!record(v) || !identifier(v.runId) || !identifier(v.workspaceId) || !counter(v.generation) || !counter(v.revision)
     || !Array.isArray(v.files) || !v.files.length || v.files.length > 64 || !path(v.entryFile)) return false;
   const files = Array.from(v.files);
-  if (!files.every((f) => record(f) && path(f.path) && ['sql', 'python', 'excel', 'r'].includes(f.languageId as string) && text(f.content))
+  if (!files.every((f) => record(f) && path(f.path) && ['sql', 'python', 'excel', 'r', 'rust'].includes(f.languageId as string) && text(f.content))
     || new Set(files.map((f) => f.path)).size !== files.length
     || new Set(files.map((f) => f.languageId)).size !== 1
     || files.reduce((size, f) => size + new TextEncoder().encode(f.content).length, 0) > 1_048_576) return false;
   const file = files.find((f) => f.path === v.entryFile);
+  if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
+    && new TextEncoder().encode(file.content).length <= rustSourceBytes;
   return !!file && (v.selection === undefined || (record(v.selection) && counter(v.selection.from) && counter(v.selection.to)
     && v.selection.from <= v.selection.to && v.selection.to <= file.content.length));
 }
@@ -36,7 +39,8 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
   return p.availability === 'enabled' && ((p.runtimeId === 'sqlite-wasm' && p.languageId === 'sql')
     || (p.runtimeId === 'pyodide' && p.languageId === 'python')
     || (p.runtimeId === 'ironcalc' && p.languageId === 'excel')
-    || (p.runtimeId === 'webr' && p.languageId === 'r')) && p.executionLocation === 'browser'
+    || (p.runtimeId === 'webr' && p.languageId === 'r')
+    || (p.runtimeId === 'rust-wasip1' && p.languageId === 'rust' && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length)) && p.executionLocation === 'browser'
     && identifier(p.id) && identifier(p.label) && identifier(p.toolKey) && identifier(p.completionId) && identifier(p.defaultExampleId)
     && datasetReference(p.defaultDataset) && record(p.capabilities) && p.capabilities.network === 'none'
     && ['multipleFiles', 'tables', 'figures', 'preview'].every((k) => typeof (p.capabilities as Record<string, unknown>)[k] === 'boolean')

@@ -21,9 +21,9 @@ test('CLI de compatibilidad: descubre la matriz sin iniciar motores ni incluir l
 test('CLI de escritorio: smoke, motor y filtro reducen los casos antes de construir', () => {
   const smoke = run(['--list', '--smoke']);
   assert.equal(smoke.status, 0, smoke.stderr);
-  assert.match(smoke.stdout, /Total: 10 tests/);
+  assert.match(smoke.stdout, /Total: 12 tests/);
   for (const browser of ['firefox', 'webkit']) {
-    for (const id of ['SQL-01', 'PY-01', 'R-01', 'EXCEL-01', 'SHEETS-01']) {
+    for (const id of ['SQL-01', 'PY-01', 'R-01', 'EXCEL-01', 'SHEETS-01', 'RUST-01']) {
       assert.match(smoke.stdout, new RegExp(`\\[${browser}-escritorio\\].*\\[${id}\\]`));
     }
   }

@@ -47,7 +47,7 @@ async function verify(options, filters, browserEnv) {
   await mkdir(output, {recursive: true});
   const report = {schemaVersion: 1, point: options.visual ? 4 : 3, status: 'partial', startedAt, source, options,
     scope: options.visual ? 'Referencias visuales por proyecto Firefox/WebKit. La generación requiere revisión; no acredita la aceptación global.'
-      : options.smoke ? 'Comprobación de despliegue de SQL, pandas, R, Excel y Google Sheets.'
+      : options.smoke ? 'Comprobación de despliegue de SQL, pandas, R, Excel, Google Sheets y Rust.'
       : options.desktop ? 'Comprobación histórica de práctica de escritorio.'
       : 'Matriz funcional Firefox/WebKit. Las referencias visuales y aceptación consolidada corresponden a los puntos 4 y 5.',
     projects: effectiveBrowserProjects(options.projects, config.use, config.use.baseURL),

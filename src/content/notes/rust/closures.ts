@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -50,7 +50,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "El préstamo mutable de `total` deja de usarse tras la última llamada a `registrar`.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -75,7 +75,7 @@ export const notes = [
         "diagnosticCode": "E0373",
         "hint": "",
         "resultLabel": "Ver diagnóstico de compilación esperado",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/closures/move/2",
@@ -96,7 +96,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   }

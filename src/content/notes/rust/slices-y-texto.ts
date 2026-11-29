@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -50,7 +50,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "El slice mutable toma prestados los índices uno y dos. El array sigue perteneciendo a `cajas`.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -77,7 +77,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -105,7 +105,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/slices-y-texto/utf-8/2",
@@ -126,7 +126,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "El programa compila y falla al evaluar el rango. Usa `texto.get(..1)` para obtener `None` y decidir cómo continuar.",
         "resultLabel": "Ver error de ejecución esperado",
-        "external": true
+        "external": false
       }
     ]
   }

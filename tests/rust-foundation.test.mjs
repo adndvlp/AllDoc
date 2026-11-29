@@ -150,7 +150,7 @@ test('Rust publica el núcleo completo con identidad canónica en catálogo, sid
   for (const {id, path} of publishedConcepts) {
     const doc = await readFile('docs/' + id + '.mdx', 'utf8');
     assert.ok(doc.includes(JSON.stringify(id)), id);
-    assert.equal(resolvePracticeContext(path), null, path);
+    assert.equal(resolvePracticeContext(path)?.profile.id, 'rust-wasip1', path);
   }
 });
 

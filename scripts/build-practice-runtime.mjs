@@ -7,6 +7,7 @@ import {validateRuntimeLocation, runtimeCSP} from '../src/practice/isolation/pol
 import {pythonPackages} from '../src/practice/adapters/python/packages.ts';
 import {compatiblePythonPin} from './lib/python-assets.ts';
 import {publishRAssets, readRLock, rRepoPath} from './lib/r-assets.mjs';
+import {publishRustAssets} from './lib/rust-browser-assets.mjs';
 const require = createRequire(import.meta.url);
 const webpack = require('webpack');
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -58,14 +59,16 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   const notices = await Promise.all(['LICENSE-MIT', 'THIRD-PARTY-NOTICES.md'].map(name => readFile(resolve(ironCalc, name), 'utf8')));
   const license = 'ironcalc-licenses.txt';
   await writeFile(resolve(output, license), notices.join('\n\n'));
-  const rAssets = [];
-  await publishRAssets(root, rLock, async (name, bytes) => {
+  const runtimeAssets = [];
+  const publish = async (name, bytes) => {
     const path = resolve(output, name);
     await mkdir(dirname(path), {recursive: true});
     await writeFile(path, bytes);
-    rAssets.push(name);
-  });
-  const files = ['frame.html', ...assets, license, ...rAssets];
+    runtimeAssets.push(name);
+  };
+  await publishRAssets(root, rLock, publish);
+  await publishRustAssets(publish);
+  const files = ['frame.html', ...assets, license, ...runtimeAssets];
   const integrity = Object.fromEntries(await Promise.all(files.map(async (name) => [name, createHash('sha256').update(await readFile(resolve(output, name))).digest('hex')])));
   const manifest = {...location, csp: runtimeCSP(location), files, integrity};
   await writeFile(resolve(output, 'runtime-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

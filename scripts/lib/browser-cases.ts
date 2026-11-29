@@ -37,6 +37,7 @@ export const browserSmokeCases: readonly BrowserCase[] = [
     ['R-01', 'R: ejecuta un filtro de pedidos y muestra el resultado'],
     ['EXCEL-01', 'Excel: recalcula una suma al editar una celda de origen'],
     ['SHEETS-01', 'Google Sheets: recalcula ARRAYFORMULA al editar una celda de origen'],
+    ['RUST-01', 'Rust: compila código editado sin red y devuelve el diagnóstico de rustc'],
   ].map(([id, label]): BrowserCase => ({id, label, file: practiceSmokeSpec, scope: 'all', requirements: [], smoke: true})),
 ];
 export const caseTitle = (id: string) => {

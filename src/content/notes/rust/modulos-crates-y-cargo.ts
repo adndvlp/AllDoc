@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -86,7 +86,7 @@ export const notes = [
         "diagnosticCode": "E0603",
         "hint": "",
         "resultLabel": "Ver diagnóstico de compilación esperado",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/modulos-crates-y-cargo/visibilidad/2",
@@ -107,7 +107,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },

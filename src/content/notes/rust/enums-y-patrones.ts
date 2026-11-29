@@ -23,7 +23,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -50,7 +50,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -75,7 +75,7 @@ export const notes = [
         "diagnosticCode": "E0004",
         "hint": "",
         "resultLabel": "Ver diagnóstico de compilación esperado",
-        "external": true
+        "external": false
       },
       {
         "id": "rust/enums-y-patrones/match/2",
@@ -96,7 +96,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -123,7 +123,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   },
@@ -150,7 +150,7 @@ export const notes = [
         "verbatimOutput": true,
         "hint": "`get` devuelve un préstamo dentro de `Some` cuando hay un elemento. `copied` extrae la cantidad por valor y conserva `None` cuando falta.",
         "resultLabel": "Ver salida esperada (stdout)",
-        "external": true
+        "external": false
       }
     ]
   }

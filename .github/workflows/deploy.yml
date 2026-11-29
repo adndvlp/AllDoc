@@ -42,17 +42,19 @@ jobs:
           npm ci
           npm run prepare:python
           npm run prepare:r
+          npm run prepare:rust:runtime
 
       - name: Pruebas de código y tipos
         run: |
           npm test
           npm run typecheck
           npm run typecheck:tests
+          npm run test:rust:wasi
 
       - name: Instalar Firefox y WebKit
         run: npx playwright install --with-deps firefox webkit
 
-      - name: Probar SQL, pandas, R, Excel y Google Sheets en navegador
+      - name: Probar SQL, pandas, R, Excel, Google Sheets y Rust en navegador
         run: npm run test:browser:smoke
 
       - name: Compilar AllDoc y el entorno de práctica

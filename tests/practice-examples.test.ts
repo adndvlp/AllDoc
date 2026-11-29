@@ -28,8 +28,9 @@ import {databricksCurriculum} from '../src/content/databricks-curriculum.ts';
 import {snowflakeCurriculum} from '../src/content/snowflake-curriculum.ts';
 import {powerbiCurriculum} from '../src/content/powerbi-curriculum.ts';
 import {tableauCurriculum} from '../src/content/tableau-curriculum.ts';
+import {rustCurriculum} from '../src/content/rust-curriculum.ts';
 
-test('ejemplos: IDs únicos para SQL y los temarios Python con los ejemplos anteriores y predeterminados', async () => {
+test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de cada perfil', async () => {
   const courses = [['pandas', pandasCurriculum], ['json', jsonCurriculum], ['numpy', numpyCurriculum],
     ['sqlite3', sqlite3Curriculum], ['openpyxl', openpyxlCurriculum], ['scipy', scipyCurriculum],
     ['sqlalchemy', sqlalchemyCurriculum], ['matplotlib', matplotlibCurriculum], ['seaborn', seabornCurriculum],
@@ -38,13 +39,13 @@ test('ejemplos: IDs únicos para SQL y los temarios Python con los ejemplos ante
     ['mysql-connector-python', mysqlConnectorPythonCurriculum], ['psycopg', psycopgCurriculum], ['dbt', dbtCurriculum], ['alteryx', alteryxCurriculum],
     ['power-query', powerQueryCurriculum], ['pyspark', pysparkCurriculum], ['airflow', airflowCurriculum],
     ['databricks', databricksCurriculum], ['snowflake', snowflakeCurriculum],
-    ['powerbi', powerbiCurriculum], ['tableau', tableauCurriculum]] as const;
+    ['powerbi', powerbiCurriculum], ['tableau', tableauCurriculum], ['rust', rustCurriculum]] as const;
   const groups = await Promise.all(courses.flatMap(([tool, groups]) => groups.map(async ({key}) =>
     (await import(`../src/content/notes/${tool}/${key}.ts`)).notes as {examples: {id: string}[]}[])));
   const examples = [...sqlConcepts.flatMap(note => note.examples), ...pandasDataframe.examples,
     ...groups.flatMap(notes => notes.flatMap(note => note.examples))];
   const ids = examples.map(example => example.id);
-  assert.equal(ids.length, 4991); assert.equal(new Set(ids).size, 4991);
+  assert.equal(ids.length, 5105); assert.equal(new Set(ids).size, 5105);
   const legacy = [
     'sql/select/todas-las-columnas', 'sql/select/columnas-concretas',
     'sql/where/condicion', 'sql/order-by/precio-ascendente',
