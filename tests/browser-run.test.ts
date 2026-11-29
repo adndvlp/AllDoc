@@ -47,9 +47,16 @@ test('informe de escritorio: fallo, interrupción y reintento no quedan como apr
 });
 
 test('informe de escritorio: smoke y filtros no acreditan la cobertura completa', () => {
-  const smoke = result(['SQL-01', 'PY-01']);
-  assert.equal(assessBrowserRun(smoke, {...options, smoke: true}).status, 'passed');
+  const smokeOptions = parseBrowserRunArgs(['--smoke']);
+  const smoke = result(['SQL-01', 'PY-01', 'R-01', 'EXCEL-01', 'SHEETS-01']);
+  for (const spec of smoke.suites[0].specs.slice(2)) spec.file = 'practice-smoke.spec.ts';
+  assert.equal(assessBrowserRun(smoke, smokeOptions).status, 'passed');
   assert.equal(assessBrowserRun(smoke, options).status, 'incomplete');
+  smoke.suites[0].specs.pop();
+  smoke.stats.expected -= 2;
+  const incomplete = assessBrowserRun(smoke, smokeOptions);
+  assert.equal(incomplete.status, 'incomplete');
+  assert.ok(incomplete.reasons.includes('Falta webkit-escritorio/SHEETS-01'));
   assert.equal(assessBrowserRun(result(['SQL-03']), {...options, grep: 'sugerencias'}).status, 'subset-passed');
   assert.equal(assessBrowserRun({errors: [], stats: {}, suites: []}, {...options, grep: 'ninguna'}).status, 'incomplete');
 });

@@ -1,16 +1,19 @@
 import {defineConfig} from '@playwright/test';
 import {browserProjects} from './scripts/lib/browser-foundation.ts';
+import {practiceSmokeSpec} from './scripts/lib/browser-cases.ts';
 import path from 'node:path';
 
 const reportDirectory = process.env.BROWSER_REPORT_DIR;
 const visual = process.env.BROWSER_VISUAL_MODE === '1';
+const smoke = process.env.BROWSER_SMOKE_MODE === '1';
+export const functionalTestIgnore = ['**/visual.spec.ts', '**/' + practiceSmokeSpec];
 
 // Los comandos dedicados hacen el preflight antes del build. No se importa la
 // configuración Chromium ni se ejecuta su globalSetup o su webServer.
 export default defineConfig({
   testDir: './tests/cross-browser',
   testMatch: '**/*.spec.ts',
-  testIgnore: visual ? /(?:application|practice-[^/]+)\.spec\.ts$/ : '**/visual.spec.ts',
+  testIgnore: visual ? /(?:application|practice-[^/]+)\.spec\.ts$/ : smoke ? '**/visual.spec.ts' : functionalTestIgnore,
   updateSnapshots: 'none',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

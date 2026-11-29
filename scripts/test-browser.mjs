@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {firefox, webkit} from '@playwright/test';
 import config from '../playwright.cross-browser.config.ts';
+import {browserSmokeCases} from './lib/browser-cases.ts';
 import {parseBrowserRunArgs, assessBrowserRun, effectiveBrowserProjects, beforeBrowserWork} from './lib/browser-run.ts';
 import {assessVisualRun, checkVisualManifest, checkVisualStates, makeVisualManifest, referenceRoot} from './lib/browser-visual.ts';
 import {preflightBrowsers} from './lib/browser-foundation.ts';
@@ -23,26 +24,32 @@ try {options = parseBrowserRunArgs(process.argv.slice(2));}
 catch (error) {console.error(error.message); process.exitCode = 1;}
 if (options) {
   if (options.visual) {process.env.BROWSER_VISUAL_MODE = '1'; cli.push('visual.spec.ts');}
-  if (options.desktop || options.smoke) cli.push('practice-desktop.spec.ts');
+  if (options.smoke) cli.push(...new Set(browserSmokeCases.map(entry => entry.file)));
+  else if (options.desktop) cli.push('practice-desktop.spec.ts');
+  const browserEnv = {BROWSER_SMOKE_MODE: options.smoke ? '1' : '0'};
   const filters = options.projects.map(name => '--project=' + name);
   const grep = options.smoke ? (options.grep ? '(?=.*@smoke)(?=.*(?:' + options.grep + '))' : '@smoke') : options.grep;
   if (grep) filters.push('--grep=' + grep);
   // Incluso una referencia ausente debe fallar durante la comparación.
   if (options.visual) filters.push('--update-snapshots=' + (options.updateSnapshots ? 'all' : 'none'));
   if (options.list) {
-    const child = spawn(process.execPath, [...cli, ...filters, '--list', '--reporter=list'], {cwd: root, stdio: 'inherit'});
+    const child = spawn(process.execPath, [...cli, ...filters, '--list', '--reporter=list'],
+      {cwd: root, stdio: 'inherit', env: {...process.env, ...browserEnv}});
     process.exitCode = await new Promise(resolve => {child.once('error', () => resolve(1)); child.once('close', code => resolve(code ?? 1));});
     console.log('Solo descubrimiento: no se iniciaron motores, build ni servidores; ningún caso ejecutado.');
-  } else try {await verify(options, filters);}
+  } else try {await verify(options, filters, browserEnv);}
   catch (error) {console.error('Preparación: ' + error.message.split('\n')[0]); process.exitCode = 1;}
 }
 
-async function verify(options, filters) {
+async function verify(options, filters, browserEnv) {
   const startedAt = new Date().toISOString(), source = await sourceFingerprint(root);
   const output = path.join(root, 'benchmarks/browser-verifications', startedAt.replace(/[:.]/g, '-') + '-' + source.sha256.slice(0, 10));
   await mkdir(output, {recursive: true});
   const report = {schemaVersion: 1, point: options.visual ? 4 : 3, status: 'partial', startedAt, source, options,
-    scope: options.visual ? 'Referencias visuales por proyecto Firefox/WebKit. La generación requiere revisión; no acredita la aceptación global.' : options.desktop ? 'Comprobación histórica de práctica de escritorio.' : 'Matriz funcional Firefox/WebKit. Las referencias visuales y aceptación consolidada corresponden a los puntos 4 y 5.',
+    scope: options.visual ? 'Referencias visuales por proyecto Firefox/WebKit. La generación requiere revisión; no acredita la aceptación global.'
+      : options.smoke ? 'Comprobación de despliegue de SQL, pandas, R, Excel y Google Sheets.'
+      : options.desktop ? 'Comprobación histórica de práctica de escritorio.'
+      : 'Matriz funcional Firefox/WebKit. Las referencias visuales y aceptación consolidada corresponden a los puntos 4 y 5.',
     projects: effectiveBrowserProjects(options.projects, config.use, config.use.baseURL),
     environment: {node: process.version, platform: platform(), release: release(), arch: arch(), cpu: cpus()[0]?.model},
     packages: {}, tooling: [], snapshots: [], checks: {}, failure: null};
@@ -113,7 +120,8 @@ async function verify(options, filters) {
       // Reporter propio identifica caso y fase cada 15 s; sus artefactos quedan
       // directamente en este informe y no dependen del siguiente test-results/.
       stage = '03-casos'; console.log(stage);
-      report.exitCode = await command(stage, [...cli, ...filters], {PLAYWRIGHT_BASE_URL: appOrigin, BROWSER_REPORT_DIR: output}, true);
+      report.exitCode = await command(stage, [...cli, ...filters],
+        {...browserEnv, PLAYWRIGHT_BASE_URL: appOrigin, BROWSER_REPORT_DIR: output}, true);
       const raw = JSON.parse(await readFile(path.join(output, 'results.json'), 'utf8'));
       report.assessment = options.visual ? assessVisualRun(raw, options) : assessBrowserRun(raw, options);
       if (report.exitCode || report.assessment.status === 'incomplete') throw new Error(report.assessment.reasons[0] ?? 'Playwright terminó con código ' + report.exitCode);

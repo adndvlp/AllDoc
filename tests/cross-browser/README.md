@@ -10,7 +10,10 @@ npm run test:browser:smoke
 npm run test:browser
 ```
 
-El primer comando ejecuta cuatro casos: filtro SQL y pandas en Firefox y WebKit.
+El primer comando ejecuta diez casos en Firefox y WebKit de escritorio. Comprueba
+un filtro real en SQL, pandas y R, una suma en Excel y el recálculo de
+`ARRAYFORMULA` en la práctica de Google Sheets. El flujo `[deploy]` exige que
+pasen los diez antes de publicar.
 El segundo descubre 168 casos aplicables: 24 por proyecto estrecho/tableta y 36
 por proyecto de escritorio. Incluye navegación, búsqueda, foco y diálogos,
 preferencias, borradores, acciones explícitas, sesiones vivas, resultados,

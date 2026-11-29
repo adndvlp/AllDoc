@@ -30,8 +30,17 @@ for (const [id, file, label, requirements, scope] of [
 ] as const) cases.push({id, file, label, requirements: [...requirements], scope});
 
 export const browserCases: readonly BrowserCase[] = cases;
+export const practiceSmokeSpec = 'practice-smoke.spec.ts';
+export const browserSmokeCases: readonly BrowserCase[] = [
+  ...browserCases.filter(entry => entry.smoke),
+  ...[
+    ['R-01', 'R: ejecuta un filtro de pedidos y muestra el resultado'],
+    ['EXCEL-01', 'Excel: recalcula una suma al editar una celda de origen'],
+    ['SHEETS-01', 'Google Sheets: recalcula ARRAYFORMULA al editar una celda de origen'],
+  ].map(([id, label]): BrowserCase => ({id, label, file: practiceSmokeSpec, scope: 'all', requirements: [], smoke: true})),
+];
 export const caseTitle = (id: string) => {
-  const entry = browserCases.find(c => c.id === id);
+  const entry = browserCases.find(c => c.id === id) ?? browserSmokeCases.find(c => c.id === id);
   if (!entry) throw new Error('Caso desconocido: ' + id);
   return `[${id}] ${entry.smoke ? '@smoke ' : ''}${entry.scope === 'desktop' ? '@desktop ' : ''}${entry.label}`;
 };

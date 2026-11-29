@@ -1,9 +1,8 @@
 import {selectBrowserProjects} from './browser-foundation.ts';
-import {browserCases, appliesToProject} from './browser-cases.ts';
+import {browserCases, browserSmokeCases, appliesToProject} from './browser-cases.ts';
 
 export type BrowserRunOptions = {projects: string[]; smoke: boolean; grep?: string; list: boolean; buildOnly: boolean; desktop?: boolean; visual?: boolean; updateSnapshots?: boolean};
 export const desktopCaseIds = ['SQL-01', 'PY-01', 'SQL-02', 'PY-02', 'SQL-03', 'PY-03', 'SQL-04', 'PY-04', 'SQL-05', 'PY-05'] as const;
-export const smokeCaseIds = ['SQL-01', 'PY-01'] as const;
 
 export function effectiveBrowserProjects(names: readonly string[], common: Record<string, unknown>, origin: string) {
   return selectBrowserProjects(names).map(project => ({...project, use: {...common, ...project.use, baseURL: origin}}));
@@ -47,7 +46,8 @@ const list = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
 /** Evalúa los resultados originales; los contadores por sí solos no acreditan cobertura. */
 export function assessBrowserRun(input: unknown, options: BrowserRunOptions): {status: string; reasons: string[]; cases: Case[]; coverage: Coverage[]} {
   const raw = record(input), stats = record(raw.stats), cases: Case[] = [], reasons: string[] = [], failures: string[] = [];
-  const catalog = browserCases.filter(c => options.smoke ? c.smoke : options.desktop ? desktopCaseIds.includes(c.id as typeof desktopCaseIds[number]) : true);
+  const catalog = options.smoke ? browserSmokeCases : options.desktop
+    ? browserCases.filter(c => desktopCaseIds.includes(c.id as typeof desktopCaseIds[number])) : browserCases;
   const required = (project: string) => catalog.filter(c => appliesToProject(c, project)).map(c => c.id);
   const seen = new Set<string>();
   const visit = (value: unknown) => {

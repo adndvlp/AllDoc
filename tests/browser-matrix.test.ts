@@ -11,7 +11,7 @@ function full() {
   const suites = [...new Set(browserCases.map(c => c.file))].map(file => ({file, specs: browserCases.filter(c => c.file === file).map(c => ({title: caseTitle(c.id), file, tests: projects.filter(p => appliesToProject(c, p)).map(projectName => ({projectName, expectedStatus: 'passed', status: 'expected', results: [{status: 'passed', retry: 0}]}))}))}));
   return {errors: [], stats: {expected: suites.flatMap(s => s.specs).reduce((n, s) => n + s.tests.length, 0), unexpected: 0, skipped: 0, flaky: 0}, suites};
 }
-test('matriz: valores por defecto cubren seis proyectos; smoke conserva cuatro casos y se puede seleccionar estrecho', () => {
+test('matriz: valores por defecto cubren seis proyectos; smoke usa escritorio y admite selección estrecha', () => {
   assert.deepEqual(parseBrowserRunArgs([]).projects, projects);
   assert.deepEqual(parseBrowserRunArgs(['--smoke']).projects, ['firefox-escritorio', 'webkit-escritorio']);
   assert.deepEqual(parseBrowserRunArgs(['--project=webkit-estrecho']).projects, ['webkit-estrecho']);

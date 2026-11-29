@@ -20,7 +20,17 @@ test('CLI de compatibilidad: descubre la matriz sin iniciar motores ni incluir l
 
 test('CLI de escritorio: smoke, motor y filtro reducen los casos antes de construir', () => {
   const smoke = run(['--list', '--smoke']);
-  assert.equal(smoke.status, 0, smoke.stderr); assert.match(smoke.stdout, /Total: 4 tests/);
+  assert.equal(smoke.status, 0, smoke.stderr);
+  assert.match(smoke.stdout, /Total: 10 tests/);
+  for (const browser of ['firefox', 'webkit']) {
+    for (const id of ['SQL-01', 'PY-01', 'R-01', 'EXCEL-01', 'SHEETS-01']) {
+      assert.match(smoke.stdout, new RegExp(`\\[${browser}-escritorio\\].*\\[${id}\\]`));
+    }
+  }
+  const sheets = run(['--list', '--smoke', '--project=webkit-escritorio', '--grep=SHEETS-01']);
+  assert.equal(sheets.status, 0, sheets.stderr);
+  assert.match(sheets.stdout, /Total: 1 test/);
+  assert.match(sheets.stdout, /\[webkit-escritorio\].*SHEETS-01/);
   const filtered = run(['--list', '--project=webkit-escritorio', '--grep=SQL-03']);
   assert.equal(filtered.status, 0, filtered.stderr); assert.match(filtered.stdout, /Total: 1 test/);
   assert.match(filtered.stdout, /\[webkit-escritorio\].*SQL-03/); assert.doesNotMatch(filtered.stdout, /\[firefox-escritorio\]/);
