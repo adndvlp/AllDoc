@@ -25,7 +25,8 @@ Al preparar el SDD de un lenguaje, registra las alternativas de navegador que en
 | SQL con SQLite WASM | Motor integrado | Ejecuta el dialecto SQLite. Las variantes de otros motores se practican en su propio entorno o mediante un equivalente en SQLite cuando la ficha lo indique. [Práctica de SQL](sql-sdd.md#5-selector-de-dialecto-y-uso-con-un-rdbms-propio) |
 | SQL con PGlite | Candidato | Ejecuta PostgreSQL en el navegador con una conexión exclusiva por instancia. Los ejercicios con varias sesiones independientes se practican en un PostgreSQL instalado. Comprueba las extensiones que use cada ejemplo. [Documentación de PGlite](https://pglite.dev/docs/) |
 | SQL con DuckDB-Wasm | Candidato | Sirve para practicar consultas analíticas, por ejemplo sobre Parquet, con el dialecto de DuckDB. Usa un hilo por defecto y la memoria disponible depende del navegador. [DuckDB-Wasm](https://duckdb.org/docs/2.0/clients/wasm/overview) · [Límites de ejecución](https://duckdb.org/docs/stable/clients/wasm/troubleshoot) |
-| Rust con `rustc` en WebAssembly y salida WASI | Candidato | Puede compilar código editado en demos como Weblings o Rubrc. La salida estándar depende de la implementación de WASI. En `wasm32-wasip1`, crear procesos o hilos falla. El acceso a archivos depende de lo que exponga el entorno. Rubrc además requiere COOP/COEP y declara fuera de alcance las dependencias externas y macros procedurales. [Weblings](https://github.com/AngelOnFira/weblings) · [Rubrc](https://github.com/oligamiq/rubrc#features) · [WASIp1 en Rust](https://doc.rust-lang.org/rustc/platform-support/wasm32-wasip1.html) |
+| Rust con Weblings y salida WASI | Motor integrado | Compila y ejecuta `main.rs` en el navegador con el `rustc` fijado en AllDoc. El panel muestra salida y diagnósticos. Los ejemplos verificados aparecen en la matriz WASI. Los proyectos Cargo, hilos del sistema y bibliotecas externas de las fichas tienen comandos para el entorno propio. El compilador y su biblioteca suman 151.8 MiB sin comprimir y se descargan al abrir práctica. [Integración de Rust](verification/rust-point-6.md) · [Matriz WASI](rust/wasip1-examples.json) |
+| Rust con Rubrc | Candidato evaluado | Requiere COOP/COEP y su alcance actual excluye dependencias externas y macros procedimentales. [Comparación de compiladores](verification/rust-point-5.md) · [Rubrc](https://github.com/oligamiq/rubrc#features) |
 | Rust con WebAssembly precompilado | Demostración fija | Permite ejecutar el programa compilado de antemano. Para que una edición del código cambie lo que se ejecuta hace falta un compilador en el navegador. En `wasm32-unknown-unknown`, `println!` de la biblioteca estándar carece de salida y `std::fs` devuelve errores. [Destino WebAssembly de Rust](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) |
 
 ## Cómo está organizado SQL en la app
@@ -113,6 +114,14 @@ Separa los nombres con comas. El resultado muestra `nombre` y `precio` en ese or
 **Para recordar**
 
 `SELECT` elige las columnas. `FROM` indica la tabla.
+
+## Cómo está organizado Rust en la app
+
+Rust publica 135 fichas en 27 grupos bajo **Lenguajes → Rust**. La estructura distingue fundamentos, conceptos que dependen de ellos y un proyecto integrador. El currículo fija las claves y el orden. El Markdown contiene las definiciones, variantes y resultados. [Árbol de Rust](../src/content/rust/curriculum.ts) · [Markdown de Rust](rust.md)
+
+- Para un ejemplo de un archivo, incluye el código completo y deja asociados el objetivo y el resultado. Rust usa `main.rs` en edición 2024. [Ficha de primer programa](../docs/lenguajes/rust/hola-mundo/primer-programa.mdx)
+- Distingue **Tipo de resultado** y **Resultado esperado**. Rust declara salidas, errores de compilación, errores de ejecución, pruebas y procedimientos. Un error de compilación incluye su **Código de error** cuando el compilador lo proporciona. [Ficha de funciones unsafe](../docs/lenguajes/rust/unsafe-y-ffi/funciones-unsafe.mdx)
+- Para un proyecto, marca cada bloque con **Archivo** y su ruta relativa. Incluye los comandos y requisitos junto al ejemplo. Un solo grupo puede combinar ejemplos verificados en el navegador y proyectos que el lector ejecuta en su entorno. [Proyecto FFI con C](../docs/lenguajes/rust/unsafe-y-ffi/proyecto-con-c.mdx) · [Evidencia del último grupo](verification/rust-unsafe-y-ffi.md)
 
 ## Cómo redactar el contenido de la nueva herramienta
 
