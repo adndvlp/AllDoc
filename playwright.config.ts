@@ -1,6 +1,9 @@
 import {defineConfig} from '@playwright/test';
 
 const mobile = {isMobile: true, hasTouch: true, deviceScaleFactor: 1};
+const serve = process.env.PLAYWRIGHT_DOCS_ONLY === '1'
+  ? 'npm exec docusaurus serve -- --dir .ui-build --host 127.0.0.1 --port 4173 --no-open'
+  : 'npm run serve:ui';
 
 export default defineConfig({
   testDir: './tests/ui',
@@ -41,9 +44,9 @@ export default defineConfig({
     {name: 'escritorio', use: {viewport: {width: 1920, height: 1080}}},
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: 'npm run build:ui && npm run serve:ui',
+    command: process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? serve : `npm run build:ui && ${serve}`,
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 600_000,
   },
 });

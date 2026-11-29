@@ -1,0 +1,56 @@
+import {expect, test, type Page} from '@playwright/test';
+import {expectSelectedHeaderArea} from './header-helpers';
+
+const base = '/apuntes/lenguajes/rust';
+const scope = `${base}/variables/ambito-de-bloque`;
+
+async function go(page: Page, pathname: string) {
+  await page.goto(pathname);
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+}
+
+test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección reproducible', async ({page}) => {
+  await go(page, '/apuntes/lenguajes');
+  await expectSelectedHeaderArea(page, 'Lenguajes');
+  const catalog = page.locator('[data-catalog="lenguajes"]');
+  const rust = catalog.locator('[data-catalog-item="rust"]');
+  await expect(rust.locator('details[open]')).toHaveCount(0);
+  const topic = rust.getByLabel('Rust', {exact: true});
+  await expect(topic).toContainText('45 conceptos');
+  await topic.press('Enter');
+  await expect(rust.locator(':scope > details')).toHaveAttribute('open', '');
+  await expect(rust.locator('[data-rust-group]')).toHaveCount(8);
+  await rust.getByLabel('Variables', {exact: true}).click();
+  await rust.getByRole('link', {name: 'Ámbito de bloque', exact: true}).click();
+  await expect(page).toHaveURL(scope);
+  await expect(page.getByRole('heading', {name: 'Ámbito de bloque', exact: true})).toBeVisible();
+  const diagnostic = page.locator('[data-rust-example="Referir un nombre después de que terminó su ámbito"]');
+  await diagnostic.getByText('Ver diagnóstico de compilación esperado', {exact: true}).click();
+  await expect(diagnostic.getByRole('region')).toContainText('E0425');
+  const correction = page.locator('[data-rust-example="Devolver el valor del bloque"]');
+  await correction.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(correction.getByRole('region')).toContainText('38');
+  await expect(page.getByRole('button', {name: /^Practicar Rust$|^Probar este ejemplo:/})).toHaveCount(0);
+
+  await go(page, '/');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('Rust E0425');
+  const found = search.locator(`a[href="${scope}"]`);
+  await expect(found).toContainText('Ámbito de bloque');
+  await found.click();
+  await expect(page).toHaveURL(scope);
+});
+
+test('rust: enlace directo a Cargo conserva los archivos y comandos sin desbordar el lector', async ({page}) => {
+  await go(page, `${base}/hola-mundo/proyecto-cargo`);
+  await expectSelectedHeaderArea(page, 'Lenguajes');
+  await expect(page.getByRole('heading', {name: 'Crear un proyecto con Cargo', exact: true})).toBeVisible();
+  const article = page.locator('[data-rust-concept]');
+  await expect(article.locator('pre').filter({hasText: 'edition = "2024"'})).toBeVisible();
+  await expect(article.locator('pre').filter({hasText: 'fn main()'})).toBeVisible();
+  await article.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(article.locator('pre').filter({hasText: 'cargo run --quiet --offline'})).toBeVisible();
+  await article.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('Proyecto de inventario');
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth))).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+});

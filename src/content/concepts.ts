@@ -26,6 +26,7 @@ import {databricksCurriculum} from './databricks-curriculum.ts';
 import {snowflakeCurriculum} from './snowflake-curriculum.ts';
 import {powerbiCurriculum} from './powerbi-curriculum.ts';
 import {tableauCurriculum} from './tableau-curriculum.ts';
+import {rustCurriculum} from './rust-curriculum.ts';
 
 export const docsBasePath = '/apuntes';
 
@@ -64,32 +65,38 @@ const pandasMetadata = pandasCurriculum.flatMap((group, index) => {
   ...concept, areaId: 'analisis-de-datos', topicId: 'pandas', order: index + 1,
 }));
 
-function courseMetadata<TopicId extends string>(topicId: TopicId, curriculum: typeof jsonCurriculum) {
+function courseMetadata<TopicId extends string, CourseArea extends AreaId>(
+  topicId: TopicId, curriculum: typeof jsonCurriculum, areaId: CourseArea,
+) {
   return curriculum.flatMap(group => group.children.map(concept => ({
     ...concept, title: concept.label === 'Definición' ? group.label : concept.label,
   }))).map((concept, index) => defineConcept({
-    ...concept, areaId: 'analisis-de-datos' as const, topicId, order: index + 1,
+    ...concept, areaId, topicId, order: index + 1,
   }));
 }
 
-export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...courseMetadata('excel', excelCurriculum),
-  ...courseMetadata('google-sheets', googleSheetsCurriculum),
-  ...courseMetadata('r', rCurriculum),
-  ...courseMetadata('openpyxl', openpyxlCurriculum),
-  ...courseMetadata('numpy', numpyCurriculum), ...courseMetadata('scipy', scipyCurriculum),
-  ...courseMetadata('matplotlib', matplotlibCurriculum), ...courseMetadata('seaborn', seabornCurriculum),
-  ...courseMetadata('sqlalchemy', sqlalchemyCurriculum), ...courseMetadata('sqlite3', sqlite3Curriculum),
-  ...courseMetadata('json', jsonCurriculum), ...courseMetadata('requests', requestsCurriculum), ...courseMetadata('httpx', httpxCurriculum),
-  ...courseMetadata('mysql-connector-python', mysqlConnectorPythonCurriculum), ...courseMetadata('psycopg', psycopgCurriculum),
-  ...courseMetadata('dbt', dbtCurriculum),
-  ...courseMetadata('alteryx', alteryxCurriculum),
-  ...courseMetadata('power-query', powerQueryCurriculum),
-  ...courseMetadata('pyspark', pysparkCurriculum),
-  ...courseMetadata('airflow', airflowCurriculum),
-  ...courseMetadata('databricks', databricksCurriculum),
-  ...courseMetadata('snowflake', snowflakeCurriculum),
-  ...courseMetadata('powerbi', powerbiCurriculum),
-  ...courseMetadata('tableau', tableauCurriculum),
+const dataCourse = <TopicId extends string>(topicId: TopicId, curriculum: typeof jsonCurriculum) =>
+  courseMetadata(topicId, curriculum, 'analisis-de-datos');
+
+export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCourse('excel', excelCurriculum),
+  ...dataCourse('google-sheets', googleSheetsCurriculum),
+  ...dataCourse('r', rCurriculum),
+  ...dataCourse('openpyxl', openpyxlCurriculum),
+  ...dataCourse('numpy', numpyCurriculum), ...dataCourse('scipy', scipyCurriculum),
+  ...dataCourse('matplotlib', matplotlibCurriculum), ...dataCourse('seaborn', seabornCurriculum),
+  ...dataCourse('sqlalchemy', sqlalchemyCurriculum), ...dataCourse('sqlite3', sqlite3Curriculum),
+  ...dataCourse('json', jsonCurriculum), ...dataCourse('requests', requestsCurriculum), ...dataCourse('httpx', httpxCurriculum),
+  ...dataCourse('mysql-connector-python', mysqlConnectorPythonCurriculum), ...dataCourse('psycopg', psycopgCurriculum),
+  ...dataCourse('dbt', dbtCurriculum),
+  ...dataCourse('alteryx', alteryxCurriculum),
+  ...dataCourse('power-query', powerQueryCurriculum),
+  ...dataCourse('pyspark', pysparkCurriculum),
+  ...dataCourse('airflow', airflowCurriculum),
+  ...dataCourse('databricks', databricksCurriculum),
+  ...dataCourse('snowflake', snowflakeCurriculum),
+  ...dataCourse('powerbi', powerbiCurriculum),
+  ...dataCourse('tableau', tableauCurriculum),
+  ...courseMetadata('rust', rustCurriculum, 'lenguajes'),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];

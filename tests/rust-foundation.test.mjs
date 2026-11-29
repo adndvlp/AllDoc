@@ -5,9 +5,11 @@ import {test} from 'node:test';
 import {fence, parseCourse} from '../scripts/lib/course-notes.mjs';
 import {parseRustSource} from '../scripts/lib/rust-notes.mjs';
 import {rustCurriculum} from '../src/content/rust/curriculum.ts';
-import {getTopics} from '../src/content/catalog.ts';
+import {catalog, getTopics} from '../src/content/catalog.ts';
 import {entries} from '../src/content/search-index.ts';
 import {resolvePracticeContext} from '../src/practice/context.ts';
+import {createSidebars} from '../src/lib/catalog-sidebar.ts';
+import {searchEntries} from '../src/lib/search.ts';
 
 const minimal = `# Rust
 
@@ -127,10 +129,29 @@ test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso 
   }
 });
 
-test('el plan editorial de Rust aún queda fuera del catálogo, buscador y práctica activos', () => {
-  assert.equal(getTopics('lenguajes').some(topic => topic.id === 'rust'), false);
-  assert.equal(entries.some(entry => entry.id.startsWith('lenguajes/rust/')), false);
-  assert.equal(resolvePracticeContext(conceptPlans[0].path), null);
+const published = rustCurriculum.filter(group => group.delivery === 2);
+const publishedConcepts = published.flatMap(group => group.children);
+
+test('Rust publica las fichas del primer bloque con identidad canónica en catálogo, sidebar y búsqueda', async () => {
+  const rust = getTopics('lenguajes').find(topic => topic.id === 'rust');
+  assert.ok(rust, 'Rust aparece en Lenguajes');
+  assert.ok(!getTopics('analisis-de-datos').some(topic => topic.id === 'rust'));
+  assert.deepEqual(rust.sections.map(({id, label, collapsed, concepts}) => ({id, label, collapsed, ids: concepts.map(concept => concept.id)})),
+    published.map(({key, label, collapsed, children}) => ({id: key, label, collapsed, ids: children.map(concept => concept.id)})));
+  const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Rust');
+  assert.equal(sidebar.collapsed, true);
+  assert.deepEqual(sidebar.items.map(item => item.label), published.map(group => group.label));
+  const indexed = entries.filter(entry => entry.id.startsWith('lenguajes/rust/'));
+  assert.deepEqual(indexed.map(({id, href, context}) => ({id, href, context})),
+    publishedConcepts.map(({id, path}) => ({id, href: path, context: 'Lenguajes / Rust'})));
+  const scope = indexed.find(entry => entry.id.endsWith('/ambito-de-bloque'));
+  assert.ok(scope.keywords.includes('E0425'));
+  assert.equal(searchEntries(entries, 'Rust E0425')[0]?.id, scope.id);
+  for (const {id, path} of publishedConcepts) {
+    const doc = await readFile('docs/' + id + '.mdx', 'utf8');
+    assert.ok(doc.includes(JSON.stringify(id)), id);
+    assert.equal(resolvePracticeContext(path), null, path);
+  }
 });
 
 test('Rust distingue salida, diagnóstico, fallo en ejecución, prueba y procedimiento', () => {
@@ -152,6 +173,18 @@ test('Rust distingue salida, diagnóstico, fallo en ejecución, prueba y procedi
   assert.equal(parseExample(cases[1]).diagnosticCode, 'E0425');
   assert.equal(parseExample(cases[4]).commands, 'cargo new hola');
   assert.ok(cases.every(example => parseExample(example).external));
+});
+
+test('Rust diferencia los canales de salida y conserva los saltos de línea del resultado comprobable', () => {
+  const output = parseExample(result('salida', block('rust', display), '**Resultado esperado** "¡Listo!\\n"'));
+  assert.equal(output.expected, '¡Listo!\n');
+  assert.equal(output.textOutput, output.expected);
+  assert.equal(output.channel, 'stdout');
+  const stderr = parseExample(result('salida', block('rust', display), '**Canal** stderr\n**Resultado esperado** "Aviso\\n"'));
+  assert.equal(stderr.channel, 'stderr');
+  assert.match(stderr.resultLabel, /stderr/);
+  assert.throws(() => parseExample(result('salida', block('rust', display), '**Canal** otro\n**Resultado esperado** "Aviso"')), /Canal/);
+  assert.throws(() => parseExample(result('salida', block('rust', display), '**Resultado esperado** "sin cerrar')), /Resultado esperado/);
 });
 
 test('Rust conserva los archivos de un proyecto y los comandos para reproducirlo', () => {

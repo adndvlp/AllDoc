@@ -7,12 +7,12 @@ import styles from '../SqlNotes/styles.module.css';
 type TabularOutput = {
   columns: readonly string[]; rows: readonly (readonly string[])[]; rowLabels?: readonly string[];
 };
-type Example = {id: string; title: string; code: string; instructions?: string; practiceCode?: string; steps?: readonly string[];
+type Example = {id: string; title: string; code: string; instructions?: string; practiceCode?: string; steps?: readonly string[]; verbatimOutput?: boolean;
   hint: string; language?: string; external?: boolean} & (
   | {output: TabularOutput; textOutput?: never; resultLabel?: never}
   | {output?: never; textOutput: string; resultLabel: string}
 );
-export type NoteContent = {title: string; description: string; examples: readonly Example[]; remember: string; note?: string};
+export type NoteContent<T extends Example = Example> = {title: string; description: string; examples: readonly T[]; remember: string; note?: string};
 
 // Solo la acción depende de la sesión. Los cambios del editor no vuelven a
 // renderizar el contenido editorial, sus tablas ni el resaltado de código.
@@ -26,9 +26,9 @@ function TryExample({example, language}: {example: Example; language: string}) {
 }
 
 /** La presentación compacta es común; cada herramienta aporta lenguaje y contenido. */
-export function ConceptNote({concept, conceptId, kind, language, htmlClassName = 'concept-note-page', controls, afterContent, renderAction, showResults=true, resultLabel='Ver resultado', formatText}: {
-  concept: NoteContent; conceptId: string; kind: string; language: string; htmlClassName?: string;
-  controls?:ReactNode;afterContent?:ReactNode;renderAction?:(example:Example)=>ReactNode;showResults?:boolean;resultLabel?:string;
+export function ConceptNote<T extends Example>({concept, conceptId, kind, language, htmlClassName = 'concept-note-page', controls, afterContent, renderAction, renderCode, showResults=true, resultLabel='Ver resultado', formatText}: {
+  concept: NoteContent<T>; conceptId: string; kind: string; language: string; htmlClassName?: string;
+  controls?:ReactNode;afterContent?:ReactNode;renderAction?:(example:T)=>ReactNode;renderCode?:(example:T)=>ReactNode;showResults?:boolean;resultLabel?:string;
   formatText?: (text: string) => ReactNode;
 }) {
   const resultId = useId();
@@ -45,7 +45,7 @@ export function ConceptNote({concept, conceptId, kind, language, htmlClassName =
               {renderAction?renderAction(example):<TryExample example={example} language={example.language ?? language} />}
             </div>
             {example.instructions && <p className={styles.hint}>{format(example.instructions)}</p>}
-            {example.code&&<CodeBlock language={example.language ?? language}>{example.code}</CodeBlock>}
+            {renderCode ? renderCode(example) : example.code && <CodeBlock language={example.language ?? language}>{example.code}</CodeBlock>}
             {example.steps && <ol className={styles.exampleSteps}>
               {example.steps.map((step, position) => <li key={position}>{format(step)}</li>)}
             </ol>}
@@ -67,7 +67,7 @@ export function ConceptNote({concept, conceptId, kind, language, htmlClassName =
                   ))}</tbody>
                 </table> : <>
                   <span id={`${resultId}-${index}`} className="sr-only">Resultado de {concept.title}: {example.title}</span>
-                  {formatText ? <p className={styles.hint}>{format(example.textOutput)}</p>
+                  {formatText && !example.verbatimOutput ? <p className={styles.hint}>{format(example.textOutput)}</p>
                     : <pre className={styles.textResult}>{example.textOutput}</pre>}
                 </>}
               </div>

@@ -27,6 +27,7 @@ import {databricksCurriculum} from './databricks-curriculum.ts';
 import {snowflakeCurriculum} from './snowflake-curriculum.ts';
 import {powerbiCurriculum} from './powerbi-curriculum.ts';
 import {tableauCurriculum} from './tableau-curriculum.ts';
+import {rustCurriculum} from './rust-curriculum.ts';
 
 const courses = new Map([
   ['excel', excelCurriculum], ['google-sheets', googleSheetsCurriculum], ['r', rCurriculum],
@@ -44,6 +45,7 @@ const courses = new Map([
   ['snowflake', snowflakeCurriculum],
   ['powerbi', powerbiCurriculum],
   ['tableau', tableauCurriculum],
+  ['rust', rustCurriculum],
 ]);
 
 type TopicDefinition = {kind: 'topic'; id: string; label: string; sharedFrom?:AreaId};
@@ -104,7 +106,7 @@ const definitions: readonly AreaDefinition[] = [
   {
     id:'lenguajes',sidebarId:'lenguajes',number:'04',title:'Lenguajes',
     description:'Conceptos y sintaxis para recordar y practicar.',icon:'book',
-    items:[{...topic('sql','SQL'),sharedFrom:'analisis-de-datos'}, {...topic('r','R'),sharedFrom:'analisis-de-datos'}],
+    items:[{...topic('sql','SQL'),sharedFrom:'analisis-de-datos'}, {...topic('r','R'),sharedFrom:'analisis-de-datos'}, topic('rust', 'Rust')],
   },
 ];
 
@@ -132,7 +134,7 @@ export function buildCatalog(areas: readonly AreaDefinition[], entries: readonly
         if(!sections){const byId=new Map(members.map(c=>[c.id,c]));sections=getPublishedSqlCurriculum().map(g=>({id:g.key,label:g.label,collapsed:true as const,concepts:g.children.flatMap(c=>byId.has(c.id)?[byId.get(c.id)!]:[])})).filter(g=>g.concepts.length);sectionsByTopic.set(key,sections);}
       }
       const course = courses.get(definition.id);
-      if (sourceArea === 'analisis-de-datos' && course) {
+      if (course) {
         sections = course.map(group => ({
           id: group.key, label: group.label, collapsed: true as const,
           concepts: members.filter(concept => concept.id.startsWith(`${sourceArea}/${definition.id}/${group.key}/`)

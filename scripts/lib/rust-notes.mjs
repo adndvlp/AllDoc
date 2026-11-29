@@ -3,7 +3,7 @@ import {fence, parseCourse} from './course-notes.mjs';
 
 const sourceBlock = new RegExp('^(?:\\*\\*Archivo\\*\\* `([^`\\n]+)`\\n+)?'
   + fence + '(rust|bash|toml|text)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
-const resultFields = /^\*\*(Tipo de resultado|Resultado esperado|Código de error)\*\*(?:[ \t]+([^\n]*))?$/gm;
+const resultFields = /^\*\*(Tipo de resultado|Resultado esperado|Código de error|Canal)\*\*(?:[ \t]+([^\n]*))?$/gm;
 const resultKinds = new Set(['salida', 'error-compilacion', 'error-ejecucion', 'prueba', 'procedimiento']);
 const relativeFile = /^[a-zA-Z0-9][\w.-]*(?:\/[a-zA-Z0-9][\w.-]*)*$/;
 const groupLabels = new Map(rustCurriculum.map(group => [group.key, group.label]));
@@ -28,9 +28,22 @@ function parseRustExample(part, id) {
     fields.set(key, (value ?? '').trim());
   }
   const resultKind = fields.get('Tipo de resultado');
-  const textOutput = fields.get('Resultado esperado');
+  const reference = fields.get('Resultado esperado');
   if (!resultKinds.has(resultKind)) throw new Error('Tipo de resultado inválido en ' + id);
-  if (!textOutput) throw new Error('Falta el Resultado esperado en ' + id);
+  if (!reference) throw new Error('Falta el Resultado esperado en ' + id);
+  const channel = fields.get('Canal') ?? (resultKind === 'error-ejecucion' ? 'stderr' : 'stdout');
+  if (fields.has('Canal') && (resultKind !== 'salida' || !['stdout', 'stderr'].includes(channel))) {
+    throw new Error('Canal inválido en ' + id);
+  }
+  let expected;
+  if (['salida', 'error-ejecucion'].includes(resultKind) && reference.startsWith('"')) {
+    try {
+      expected = JSON.parse(reference);
+    } catch {
+      throw new Error('Resultado esperado debe ser una cadena JSON válida en ' + id);
+    }
+    if (typeof expected !== 'string') throw new Error('Resultado esperado inválido en ' + id);
+  }
   const diagnosticCode = /^`(E\d{4})`$/.exec(fields.get('Código de error') ?? '')?.[1];
   if (fields.has('Código de error') && (!diagnosticCode || resultKind !== 'error-compilacion')) {
     throw new Error('Código de error inválido en ' + id);
@@ -57,10 +70,14 @@ function parseRustExample(part, id) {
 
   return {
     id, title, language: primary.language, code: primary.code, files,
-    ...(commands && {commands}), resultKind, textOutput,
+    ...(commands && {commands}), resultKind, textOutput: expected ?? reference,
+    ...(expected !== undefined && {expected, channel, verbatimOutput: true}),
     ...(diagnosticCode && {diagnosticCode}),
     hint: prose.replace(resultFields, '').trim(),
-    resultLabel: 'Ver resultado esperado', external: true,
+    resultLabel: resultKind === 'error-compilacion' ? 'Ver diagnóstico de compilación esperado'
+      : resultKind === 'error-ejecucion' ? 'Ver error de ejecución esperado'
+      : expected === undefined ? 'Ver resultado esperado' : `Ver salida esperada (${channel})`,
+    external: true,
   };
 }
 
