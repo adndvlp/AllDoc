@@ -3,7 +3,7 @@ import {fence, parseCourse} from './course-notes.mjs';
 
 const sourceBlock = new RegExp('^(?:\\*\\*Archivo\\*\\* `([^`\\n]+)`\\n+)?'
   + fence + '(rust|bash|toml|text)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
-const resultFields = /^\*\*(Tipo de resultado|Resultado esperado|Código de error|Canal)\*\*(?:[ \t]+([^\n]*))?$/gm;
+const resultFields = /^\*\*(Tipo de resultado|Resultado esperado|Código de error|Canal|Pruebas esperadas)\*\*(?:[ \t]+([^\n]*))?$/gm;
 const resultKinds = new Set(['salida', 'error-compilacion', 'error-ejecucion', 'prueba', 'procedimiento']);
 const relativeFile = /^[a-zA-Z0-9][\w.-]*(?:\/[a-zA-Z0-9][\w.-]*)*$/;
 const groupLabels = new Map(rustCurriculum.map(group => [group.key, group.label]));
@@ -66,6 +66,16 @@ function parseRustExample(part, id) {
     paths.add(target);
     return {path: target, language, code};
   });
+  const hasManifest = paths.has('Cargo.toml');
+  const testsWithCargo = hasManifest && /^cargo test(?: |$)/m.test(commands ?? '');
+  const declaredTests = fields.get('Pruebas esperadas');
+  const testCount = Number(declaredTests);
+  if (resultKind === 'prueba' || testsWithCargo || declaredTests !== undefined) {
+    const validKind = resultKind === 'prueba' ? !hasManifest || testsWithCargo : resultKind === 'salida' && testsWithCargo;
+    if (!validKind || !/^[1-9][0-9]*$/.test(declaredTests ?? '') || !Number.isSafeInteger(testCount)) {
+      throw new Error('Pruebas esperadas requiere un recuento positivo y un ejemplo de pruebas en ' + id);
+    }
+  }
   const primary = entry ?? blocks[0];
 
   return {
@@ -73,9 +83,11 @@ function parseRustExample(part, id) {
     ...(commands && {commands}), resultKind, textOutput: expected ?? reference,
     ...(expected !== undefined && {expected, channel, verbatimOutput: true}),
     ...(diagnosticCode && {diagnosticCode}),
+    ...(declaredTests !== undefined && {testCount}),
     hint: prose.replace(resultFields, '').trim(),
     resultLabel: resultKind === 'error-compilacion' ? 'Ver diagnóstico de compilación esperado'
       : resultKind === 'error-ejecucion' ? 'Ver error de ejecución esperado'
+      : resultKind === 'prueba' ? 'Ver pruebas esperadas'
       : expected === undefined ? 'Ver resultado esperado' : `Ver salida esperada (${channel})`,
     external: true,
   };

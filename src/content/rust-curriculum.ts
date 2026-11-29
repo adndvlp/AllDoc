@@ -464,5 +464,193 @@ export const rustCurriculum = [
         "description": "`TryFrom` comprueba una conversión que puede fallar. Al convertir un entero, devuelve `Err` cuando el valor queda fuera del rango del destino."
       }
     ]
+  },
+  {
+    "key": "modulos-crates-y-cargo",
+    "label": "Módulos, crates y Cargo",
+    "children": [
+      {
+        "id": "lenguajes/rust/modulos-crates-y-cargo/definicion",
+        "label": "Definición",
+        "description": "Un módulo organiza elementos dentro de un crate. Un crate es una unidad de compilación y un paquete de Cargo reúne uno o más crates bajo un manifiesto."
+      },
+      {
+        "id": "lenguajes/rust/modulos-crates-y-cargo/mod-y-use",
+        "label": "mod y use",
+        "description": "`mod` declara un módulo. Si la declaración externa es `mod almacen;` en `src/main.rs`, Rust puede encontrar su contenido en `src/almacen.rs`. `use` introduce un nombre de una ruta en el ámbito actual."
+      },
+      {
+        "id": "lenguajes/rust/modulos-crates-y-cargo/visibilidad",
+        "label": "Visibilidad",
+        "description": "La visibilidad controla desde dónde se puede acceder a un elemento. `pub(crate)` lo expone dentro del crate y `pub` permite exponerlo a otros crates cuando su ruta también es pública."
+      },
+      {
+        "id": "lenguajes/rust/modulos-crates-y-cargo/paquetes-y-crates",
+        "label": "Paquetes y crates",
+        "description": "Cargo llama paquete al proyecto descrito por `Cargo.toml`. Un paquete puede tener un crate de biblioteca y varios crates binarios. Cada binario tiene su propio `main`."
+      },
+      {
+        "id": "lenguajes/rust/modulos-crates-y-cargo/binario-y-biblioteca",
+        "label": "Binarios y bibliotecas",
+        "description": "Cargo usa `src/main.rs` como raíz del binario principal y `src/lib.rs` como raíz de la biblioteca cuando esos archivos existen. El binario del paquete puede importar la API pública de su biblioteca."
+      },
+      {
+        "id": "lenguajes/rust/modulos-crates-y-cargo/dependencias",
+        "label": "Dependencias y Cargo.lock",
+        "description": "`Cargo.toml` declara los requisitos de dependencias. Cargo resuelve el conjunto y registra la resolución en `Cargo.lock`. `--locked` exige conservar esa resolución durante la ejecución."
+      }
+    ]
+  },
+  {
+    "key": "genericos",
+    "label": "Genéricos",
+    "children": [
+      {
+        "id": "lenguajes/rust/genericos/definicion",
+        "label": "Definición",
+        "description": "Un parámetro genérico representa un tipo que se determina al usar una función o construir un valor. La implementación puede reutilizarse con distintos tipos."
+      },
+      {
+        "id": "lenguajes/rust/genericos/parametros-de-tipo",
+        "label": "Parámetros de tipo",
+        "description": "Los parámetros de tipo se escriben entre ángulos tras el nombre de la función. El compilador suele inferirlos. La sintaxis `::<...>` permite indicarlos en la llamada."
+      },
+      {
+        "id": "lenguajes/rust/genericos/tipos-genericos",
+        "label": "Tipos y métodos genéricos",
+        "description": "Un `struct` genérico puede almacenar distintos tipos. En `impl<T> Medicion<T>`, el primer `T` declara el parámetro y el segundo lo aplica al tipo que recibe los métodos."
+      }
+    ]
+  },
+  {
+    "key": "traits",
+    "label": "Traits",
+    "children": [
+      {
+        "id": "lenguajes/rust/traits/definicion",
+        "label": "Definición",
+        "description": "Un trait describe un comportamiento compartido. Una función puede aceptar cualquier tipo que implemente ese comportamiento."
+      },
+      {
+        "id": "lenguajes/rust/traits/definir-e-implementar",
+        "label": "Definir e implementar traits",
+        "description": "`trait` declara los métodos requeridos y puede proporcionar métodos predeterminados. `impl Trait for Tipo` implementa el comportamiento para un tipo."
+      },
+      {
+        "id": "lenguajes/rust/traits/bounds",
+        "label": "Trait bounds",
+        "description": "Un bound restringe los tipos que acepta un genérico. Puedes combinar requisitos con `+` y escribirlos en una cláusula `where`."
+      }
+    ]
+  },
+  {
+    "key": "lifetimes",
+    "label": "Lifetimes",
+    "children": [
+      {
+        "id": "lenguajes/rust/lifetimes/definicion",
+        "label": "Definición",
+        "description": "Un lifetime describe el intervalo en el que una referencia debe ser válida. El compilador comprueba que el valor prestado siga disponible durante sus usos."
+      },
+      {
+        "id": "lenguajes/rust/lifetimes/anotaciones",
+        "label": "Anotaciones de lifetime",
+        "description": "Una anotación como `&'a str` declara una relación de validez. Si ambos parámetros y la salida usan `'a`, la salida prestada solo puede usarse mientras los dos préstamos de entrada lo permitan."
+      },
+      {
+        "id": "lenguajes/rust/lifetimes/elision",
+        "label": "Elisión",
+        "description": "Algunas firmas pueden omitir lifetimes gracias a reglas de elisión. Si la función tiene un solo lifetime de entrada, se usa para la salida prestada. En un método con receptor por referencia, la salida elidida toma el lifetime del receptor."
+      }
+    ]
+  },
+  {
+    "key": "closures",
+    "label": "Closures",
+    "children": [
+      {
+        "id": "lenguajes/rust/closures/definicion",
+        "label": "Definición",
+        "description": "Una closure es una función anónima que puede capturar valores de su entorno. Se escribe con parámetros entre barras y puede guardarse en un binding."
+      },
+      {
+        "id": "lenguajes/rust/closures/captura",
+        "label": "Captura del entorno",
+        "description": "Rust infiere si una closure necesita prestar datos de forma compartida, prestarlos de forma mutable o capturarlos por valor. La decisión depende de lo que hace el cuerpo."
+      },
+      {
+        "id": "lenguajes/rust/closures/move",
+        "label": "Captura con move",
+        "description": "`move` captura las variables del entorno por valor. Una closure devuelta puede conservar sus propios datos después de que termine la función que la creó."
+      }
+    ]
+  },
+  {
+    "key": "iteradores",
+    "label": "Iteradores",
+    "children": [
+      {
+        "id": "lenguajes/rust/iteradores/definicion",
+        "label": "Definición",
+        "description": "Un iterador produce un elemento por cada llamada a `next()`. `Some(elemento)` entrega el siguiente valor y `None` indica que en esa llamada no hay otro."
+      },
+      {
+        "id": "lenguajes/rust/iteradores/iter-e-into-iter",
+        "label": "iter e into_iter",
+        "description": "En un `Vec<T>`, `iter()` produce referencias compartidas y conserva el vector. `into_iter()` sobre el vector por valor lo consume y entrega sus elementos como valores propios."
+      },
+      {
+        "id": "lenguajes/rust/iteradores/adaptadores",
+        "label": "Adaptadores",
+        "description": "Adaptadores como `filter` y `map` devuelven iteradores que seleccionan o transforman elementos. El procesamiento ocurre a medida que se solicitan elementos."
+      },
+      {
+        "id": "lenguajes/rust/iteradores/consumidores",
+        "label": "Consumidores",
+        "description": "Un consumidor usa los elementos que produce un iterador. `find` se detiene en la primera coincidencia y `sum` recorre los elementos restantes para producir un total."
+      }
+    ]
+  },
+  {
+    "key": "pruebas",
+    "label": "Pruebas",
+    "children": [
+      {
+        "id": "lenguajes/rust/pruebas/definicion",
+        "label": "Definición",
+        "description": "Una prueba ejecuta código con una entrada conocida y comprueba el comportamiento. `#[test]` registra una función como prueba. El ejecutable de pruebas informa cuántas pasaron."
+      },
+      {
+        "id": "lenguajes/rust/pruebas/unitarias",
+        "label": "Pruebas unitarias",
+        "description": "Una prueba unitaria comprueba una tarea concreta. Un módulo hijo marcado con `#[cfg(test)]` se compila para las pruebas y puede acceder a funciones privadas del módulo padre."
+      },
+      {
+        "id": "lenguajes/rust/pruebas/integracion",
+        "label": "Pruebas de integración",
+        "description": "Cargo compila cada archivo raíz en `tests/` como un crate de prueba separado. La prueba importa la API pública de la biblioteca como lo haría otro usuario del paquete."
+      },
+      {
+        "id": "lenguajes/rust/pruebas/documentacion",
+        "label": "Pruebas de documentación",
+        "description": "Un bloque Rust dentro de un comentario de documentación puede compilarse y ejecutarse como prueba. Cargo usa `rustdoc` para comprobar estos ejemplos."
+      }
+    ]
+  },
+  {
+    "key": "ejemplo-integrador",
+    "label": "Ejemplo integrador",
+    "children": [
+      {
+        "id": "lenguajes/rust/ejemplo-integrador/definicion",
+        "label": "Definición",
+        "description": "La utilidad de inventario lee registros, separa entradas válidas e inválidas y muestra los artículos que requieren reposición. La biblioteca concentra el análisis de las filas y la selección de artículos."
+      },
+      {
+        "id": "lenguajes/rust/ejemplo-integrador/inventario",
+        "label": "Utilidad de inventario",
+        "description": "El proyecto recibe filas sencillas en formato `codigo,unidades`. Cada fila se convierte en un `Articulo` o informa un error. El binario cuenta los rechazos y conserva el orden de entrada al mostrar la reposición."
+      }
+    ]
   }
 ];

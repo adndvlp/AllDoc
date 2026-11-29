@@ -652,5 +652,241 @@ export const rustKeywords: Readonly<Record<string, readonly string[]>> = {
     "rango",
     "cast",
     "u8"
+  ],
+  "lenguajes/rust/modulos-crates-y-cargo/definicion": [
+    "Rust",
+    "módulos",
+    "crates",
+    "Cargo",
+    "paquete",
+    "estructura de proyecto"
+  ],
+  "lenguajes/rust/modulos-crates-y-cargo/mod-y-use": [
+    "Rust",
+    "mod",
+    "use",
+    "importar",
+    "módulo en archivo",
+    "crate::",
+    "as"
+  ],
+  "lenguajes/rust/modulos-crates-y-cargo/visibilidad": [
+    "Rust",
+    "visibilidad",
+    "privado",
+    "pub",
+    "pub(crate)",
+    "privacidad",
+    "E0603"
+  ],
+  "lenguajes/rust/modulos-crates-y-cargo/paquetes-y-crates": [
+    "Rust",
+    "paquete",
+    "crate",
+    "Cargo.toml",
+    "src/bin",
+    "default-run",
+    "binario"
+  ],
+  "lenguajes/rust/modulos-crates-y-cargo/binario-y-biblioteca": [
+    "Rust",
+    "biblioteca",
+    "binario",
+    "src/lib.rs",
+    "src/main.rs",
+    "API pública"
+  ],
+  "lenguajes/rust/modulos-crates-y-cargo/dependencias": [
+    "Rust",
+    "Cargo",
+    "dependencias",
+    "Cargo.toml",
+    "Cargo.lock",
+    "path",
+    "--locked",
+    "--offline"
+  ],
+  "lenguajes/rust/genericos/definicion": [
+    "Rust",
+    "genéricos",
+    "generics",
+    "parámetro de tipo",
+    "T",
+    "reutilizar"
+  ],
+  "lenguajes/rust/genericos/parametros-de-tipo": [
+    "Rust",
+    "parámetros de tipo",
+    "T",
+    "U",
+    "turbofish",
+    "inferencia",
+    "tipos genéricos"
+  ],
+  "lenguajes/rust/genericos/tipos-genericos": [
+    "Rust",
+    "struct genérico",
+    "impl<T>",
+    "métodos genéricos",
+    "especializar"
+  ],
+  "lenguajes/rust/traits/definicion": [
+    "Rust",
+    "traits",
+    "comportamiento compartido",
+    "interfaz",
+    "Display",
+    "impl Trait"
+  ],
+  "lenguajes/rust/traits/definir-e-implementar": [
+    "Rust",
+    "trait",
+    "impl Trait for",
+    "métodos requeridos",
+    "implementación predeterminada"
+  ],
+  "lenguajes/rust/traits/bounds": [
+    "Rust",
+    "trait bounds",
+    "restricciones",
+    "where",
+    "Ord",
+    "Display",
+    "genéricos"
+  ],
+  "lenguajes/rust/lifetimes/definicion": [
+    "Rust",
+    "lifetimes",
+    "tiempo de vida",
+    "referencias",
+    "borrow checker",
+    "E0597"
+  ],
+  "lenguajes/rust/lifetimes/anotaciones": [
+    "Rust",
+    "lifetime",
+    "anotación",
+    "parámetro de tiempo de vida",
+    "referencia devuelta",
+    "'a"
+  ],
+  "lenguajes/rust/lifetimes/elision": [
+    "Rust",
+    "lifetime",
+    "elisión",
+    "lifetime elision",
+    "&self",
+    "firma"
+  ],
+  "lenguajes/rust/closures/definicion": [
+    "Rust",
+    "closures",
+    "cierre",
+    "función anónima",
+    "barras",
+    "lambda"
+  ],
+  "lenguajes/rust/closures/captura": [
+    "Rust",
+    "closure",
+    "captura",
+    "préstamo mutable",
+    "entorno",
+    "FnMut"
+  ],
+  "lenguajes/rust/closures/move": [
+    "Rust",
+    "move closure",
+    "captura por valor",
+    "devolver closure",
+    "Fn",
+    "E0373"
+  ],
+  "lenguajes/rust/iteradores/definicion": [
+    "Rust",
+    "iterador",
+    "Iterator",
+    "next",
+    "secuencia",
+    "Some",
+    "None"
+  ],
+  "lenguajes/rust/iteradores/iter-e-into-iter": [
+    "Rust",
+    "iter",
+    "iter_mut",
+    "into_iter",
+    "propiedad",
+    "consumir Vec",
+    "préstamo"
+  ],
+  "lenguajes/rust/iteradores/adaptadores": [
+    "Rust",
+    "adaptadores",
+    "map",
+    "filter",
+    "copied",
+    "transformación",
+    "evaluación perezosa"
+  ],
+  "lenguajes/rust/iteradores/consumidores": [
+    "Rust",
+    "consumidores",
+    "collect",
+    "sum",
+    "find",
+    "fold",
+    "resultado de iterador"
+  ],
+  "lenguajes/rust/pruebas/definicion": [
+    "Rust",
+    "pruebas",
+    "test",
+    "#[test]",
+    "assert",
+    "rustc --test",
+    "Cargo"
+  ],
+  "lenguajes/rust/pruebas/unitarias": [
+    "Rust",
+    "prueba unitaria",
+    "unit test",
+    "cfg(test)",
+    "assert",
+    "assert_eq"
+  ],
+  "lenguajes/rust/pruebas/integracion": [
+    "Rust",
+    "integración",
+    "integration test",
+    "tests/",
+    "Cargo test",
+    "API pública"
+  ],
+  "lenguajes/rust/pruebas/documentacion": [
+    "Rust",
+    "doctest",
+    "rustdoc",
+    "pruebas de documentación",
+    "doc comment",
+    "cargo test --doc"
+  ],
+  "lenguajes/rust/ejemplo-integrador/definicion": [
+    "Rust",
+    "ejemplo integrador",
+    "proyecto",
+    "inventario",
+    "stock",
+    "reposición",
+    "diseño"
+  ],
+  "lenguajes/rust/ejemplo-integrador/inventario": [
+    "Rust",
+    "utilidad de inventario",
+    "ejemplo integrador",
+    "inventario",
+    "reposición",
+    "Cargo",
+    "proyecto de ejemplo"
   ]
 };

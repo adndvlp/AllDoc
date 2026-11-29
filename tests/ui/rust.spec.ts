@@ -16,10 +16,10 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   const rust = catalog.locator('[data-catalog-item="rust"]');
   await expect(rust.locator('details[open]')).toHaveCount(0);
   const topic = rust.getByLabel('Rust', {exact: true});
-  await expect(topic).toContainText('75 conceptos');
+  await expect(topic).toContainText('103 conceptos');
   await topic.press('Enter');
   await expect(rust.locator(':scope > details')).toHaveAttribute('open', '');
-  await expect(rust.locator('[data-rust-group]')).toHaveCount(15);
+  await expect(rust.locator('[data-rust-group]')).toHaveCount(23);
   await rust.getByLabel('Variables', {exact: true}).click();
   await rust.getByRole('link', {name: 'Ámbito de bloque', exact: true}).click();
   await expect(page).toHaveURL(scope);
@@ -39,6 +39,36 @@ test('rust: catálogo de Lenguajes, búsqueda del diagnóstico y corrección rep
   await expect(found).toContainText('Ámbito de bloque');
   await found.click();
   await expect(page).toHaveURL(scope);
+});
+
+test('rust: encuentra el inventario y muestra sus archivos, comandos y salida en el lector', async ({page}) => {
+  const path = `${base}/ejemplo-integrador/inventario`;
+  await go(page, '/');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('Rust utilidad de inventario');
+  const found = search.locator(`a[href="${path}"]`);
+  await expect(found).toContainText('Utilidad de inventario');
+  await found.click();
+  await expect(page).toHaveURL(path);
+  await expectSelectedHeaderArea(page, 'Lenguajes');
+
+  const article = page.locator('[data-rust-concept]');
+  const blocks = article.locator('.theme-code-block');
+  for (const file of ['Cargo.toml', 'src/lib.rs', 'src/main.rs', 'tests/inventario.rs']) {
+    await expect(blocks.getByText(file, {exact: true})).toBeVisible();
+  }
+  await article.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(article.locator('pre').filter({hasText: 'cargo test --quiet --offline'})).toContainText('cargo run --quiet --offline');
+  await article.getByText('Ver salida esperada (stdout)', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('Reposición: L-12, M-4');
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)))
+    .toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+
+  await go(page, `${base}/pruebas/unitarias`);
+  await article.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(article.locator('pre').filter({hasText: 'rustc --test --edition=2024'})).toBeVisible();
+  await article.getByText('Ver pruebas esperadas', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('2 pruebas');
 });
 
 test('rust: encuentra un préstamo en conflicto y distingue diagnóstico, corrección y resultados de tipos', async ({page}) => {

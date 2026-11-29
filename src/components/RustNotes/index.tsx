@@ -13,7 +13,7 @@ type RustExample = Extract<NoteContent['examples'][number], {textOutput: string}
 type RustNote = CourseNote & {examples: readonly RustExample[]};
 
 function RustExampleCode({example}: {example: RustExample}) {
-  const compile = `rustc --edition=${rustEdition} main.rs -o ejemplo`;
+  const compile = `rustc ${example.resultKind === 'prueba' ? '--test ' : ''}--edition=${rustEdition} main.rs -o ejemplo`;
   const commands = example.commands ?? (example.resultKind === 'error-compilacion' ? compile : `${compile}\n./ejemplo`);
   const simple = !example.commands;
   return <>

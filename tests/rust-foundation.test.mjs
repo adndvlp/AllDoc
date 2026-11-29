@@ -129,10 +129,10 @@ test('las 18 fuentes de Rust conservan su snapshot, decisión y destino incluso 
   }
 });
 
-const published = rustCurriculum.filter(group => group.delivery === 2 || group.delivery === 3);
+const published = rustCurriculum.filter(group => group.delivery !== 'ampliacion');
 const publishedConcepts = published.flatMap(group => group.children);
 
-test('Rust publica fundamentos y el segundo bloque con identidad canónica en catálogo, sidebar y búsqueda', async () => {
+test('Rust publica el núcleo completo con identidad canónica en catálogo, sidebar y búsqueda', async () => {
   const rust = getTopics('lenguajes').find(topic => topic.id === 'rust');
   assert.ok(rust, 'Rust aparece en Lenguajes');
   assert.ok(!getTopics('analisis-de-datos').some(topic => topic.id === 'rust'));
@@ -191,7 +191,7 @@ test('Rust distingue salida, diagnóstico, fallo en ejecución, prueba y procedi
     result('error-compilacion', block('rust', 'fn main() { println!("{secreto}"); }'),
       '**Código de error** `E0425`\n\n**Resultado esperado** El identificador está fuera de alcance.'),
     result('error-ejecucion', block('rust', 'fn main() { panic!("fallo de ejemplo"); }')),
-    result('prueba', block('rust', '#[test]\nfn suma() { assert_eq!(2 + 2, 4); }')),
+    result('prueba', block('rust', '#[test]\nfn suma() { assert_eq!(2 + 2, 4); }'), '**Pruebas esperadas** 1\n' + expectedLine),
     result('procedimiento', block('bash', 'cargo new hola')),
   ];
   assert.deepEqual(cases.map(example => parseExample(example).resultKind),
@@ -199,6 +199,44 @@ test('Rust distingue salida, diagnóstico, fallo en ejecución, prueba y procedi
   assert.equal(parseExample(cases[1]).diagnosticCode, 'E0425');
   assert.equal(parseExample(cases[4]).commands, 'cargo new hola');
   assert.ok(cases.every(example => parseExample(example).external));
+});
+
+test('Rust valida el recuento de pruebas y permite verificar un proyecto antes de ejecutar su binario', () => {
+  const unit = block('rust', '#[test]\nfn suma() { assert_eq!(2 + 2, 4); }');
+  const trials = count => `**Pruebas esperadas** ${count}\n` + expectedLine;
+  const parsed = parseExample(result('prueba', unit, trials(1)));
+  assert.equal(parsed.testCount, 1);
+  assert.equal(parsed.resultLabel, 'Ver pruebas esperadas');
+  assert.throws(() => parseExample(result('prueba', unit)), /Pruebas esperadas/);
+  for (const count of [0, -1, 1.5, 'dos', '1e2']) {
+    assert.throws(() => parseExample(result('prueba', unit, trials(count))), /Pruebas esperadas/);
+  }
+  assert.throws(() => parseExample(result('salida', unit, trials(1))), /Pruebas esperadas/);
+  const contents = [
+    file('Cargo.toml', 'toml', '[package]\nname = "hola"\nversion = "0.1.0"\nedition = "2024"'),
+    file('src/main.rs', 'rust', display + '\n' + '#[test]\nfn suma() { assert_eq!(2 + 2, 4); }'),
+    block('bash', 'cargo test --quiet --offline\ncargo run --quiet --offline'),
+  ].join('\n\n');
+  assert.equal(parseExample(result('salida', contents, trials(1))).testCount, 1);
+  assert.throws(() => parseExample(result('salida', contents, trials(1)).replace('cargo test --quiet --offline\n', '')), /Pruebas esperadas/);
+});
+
+test('el inventario final incluye el binario, la biblioteca y pruebas que se reproducen con Cargo', async () => {
+  const {groups} = parseRustSource(await readFile('specs/rust.md', 'utf8'));
+  const find = key => groups.flatMap(group => group.children).find(({meta}) => meta.id.endsWith('/' + key))?.body.examples[0];
+  for (const key of ['unitarias', 'integracion', 'documentacion']) {
+    const example = find('pruebas/' + key);
+    assert.equal(example?.resultKind, 'prueba', key);
+    assert.ok(example.testCount > 0, key);
+  }
+  const project = find('ejemplo-integrador/inventario');
+  assert.ok(project);
+  assert.deepEqual(project.files.map(file => file.path), ['Cargo.toml', 'src/lib.rs', 'src/main.rs', 'tests/inventario.rs']);
+  assert.equal(project.commands, 'cargo test --quiet --offline\ncargo run --quiet --offline');
+  assert.equal(project.testCount, 4);
+  assert.match(project.expected, /Reposición: L-12, M-4/);
+  const match = searchEntries(entries, 'Rust utilidad de inventario')[0];
+  assert.equal(match?.id, 'lenguajes/rust/ejemplo-integrador/inventario');
 });
 
 test('Rust diferencia los canales de salida y conserva los saltos de línea del resultado comprobable', () => {

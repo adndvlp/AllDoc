@@ -2132,6 +2132,1144 @@ fn main() {
 
 **Resultado esperado** "Guardado: 120\n-1: fuera del rango de u8\n512: fuera del rango de u8\n"
 
+## Módulos, crates y Cargo
+
+**Clave** `modulos-crates-y-cargo`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un módulo organiza elementos dentro de un crate. Un crate es una unidad de compilación y un paquete de Cargo reúne uno o más crates bajo un manifiesto.
+**Búsqueda** Rust, módulos, crates, Cargo, paquete, estructura de proyecto
+**Para recordar** Usa módulos para organizar código relacionado y `Cargo.toml` para describir cómo Cargo construye el paquete.
+
+#### Mantener el cálculo dentro del módulo de pedidos
+
+**Tipo de resultado** salida
+
+```rust
+mod pedidos {
+    pub fn pendientes(recibidos: u32, despachados: u32) -> u32 {
+        recibidos - despachados
+    }
+}
+
+fn main() {
+    println!("Pendientes: {}", pedidos::pendientes(19, 12));
+}
+```
+
+**Resultado esperado** "Pendientes: 7\n"
+
+### mod y use
+
+**Clave** `mod-y-use`
+
+**Definición** `mod` declara un módulo. Si la declaración externa es `mod almacen;` en `src/main.rs`, Rust puede encontrar su contenido en `src/almacen.rs`. `use` introduce un nombre de una ruta en el ámbito actual.
+**Búsqueda** Rust, mod, use, importar, módulo en archivo, crate::, as
+**Para recordar** Declara el módulo con `mod` y acorta la ruta con `use` donde utilices el nombre.
+
+#### Importar una función desde un módulo en otro archivo
+
+**Tipo de resultado** salida
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "consulta-almacen"
+version = "0.1.0"
+edition = "2024"
+```
+
+**Archivo** `src/main.rs`
+
+```rust
+mod almacen;
+
+use crate::almacen::unidades_disponibles as stock;
+
+fn main() {
+    println!("Disponibles: {}", stock(17, 5));
+}
+```
+
+**Archivo** `src/almacen.rs`
+
+```rust
+pub(crate) fn unidades_disponibles(total: u32, reservadas: u32) -> u32 {
+    total - reservadas
+}
+```
+
+```bash
+cargo run --quiet --offline
+```
+
+`as stock` da un nombre local a la función. `crate::` inicia la ruta en la raíz del crate.
+
+**Resultado esperado** "Disponibles: 12\n"
+
+### Visibilidad
+
+**Clave** `visibilidad`
+
+**Definición** La visibilidad controla desde dónde se puede acceder a un elemento. `pub(crate)` lo expone dentro del crate y `pub` permite exponerlo a otros crates cuando su ruta también es pública.
+**Búsqueda** Rust, visibilidad, privado, pub, pub(crate), privacidad, E0603
+**Para recordar** Expón las operaciones que otros módulos necesitan y mantén internos sus detalles.
+
+#### Acceder desde fuera a una constante interna
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0603`
+
+```rust
+mod catalogo {
+    const LIMITE: usize = 8;
+}
+
+fn main() {
+    println!("{}", catalogo::LIMITE);
+}
+```
+
+**Resultado esperado** E0603. La constante `LIMITE` es privada para el módulo que intenta leerla.
+
+#### Exponer una consulta sin abrir el detalle interno
+
+**Tipo de resultado** salida
+
+```rust
+mod catalogo {
+    const LIMITE: usize = 8;
+
+    pub(crate) fn limite() -> usize {
+        LIMITE
+    }
+}
+
+fn main() {
+    println!("Límite: {}", catalogo::limite());
+}
+```
+
+**Resultado esperado** "Límite: 8\n"
+
+### Paquetes y crates
+
+**Clave** `paquetes-y-crates`
+
+**Definición** Cargo llama paquete al proyecto descrito por `Cargo.toml`. Un paquete puede tener un crate de biblioteca y varios crates binarios. Cada binario tiene su propio `main`.
+**Búsqueda** Rust, paquete, crate, Cargo.toml, src/bin, default-run, binario
+**Para recordar** Cargo descubre los binarios en `src/bin`. Si hay varios, elige uno con `--bin` o establece `default-run`.
+
+#### Elegir el binario predeterminado de un paquete con dos comandos
+
+**Tipo de resultado** salida
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "herramientas-bodega"
+version = "0.1.0"
+edition = "2024"
+default-run = "resumen"
+```
+
+**Archivo** `src/bin/resumen.rs`
+
+```rust
+fn main() {
+    println!("Resumen de bodega");
+}
+```
+
+**Archivo** `src/bin/estado.rs`
+
+```rust
+fn main() {
+    println!("Bodega activa");
+}
+```
+
+```bash
+cargo run --quiet --offline
+```
+
+`default-run` indica qué binario recibe la llamada sin `--bin`.
+
+**Resultado esperado** "Resumen de bodega\n"
+
+### Binarios y bibliotecas
+
+**Clave** `binario-y-biblioteca`
+
+**Definición** Cargo usa `src/main.rs` como raíz del binario principal y `src/lib.rs` como raíz de la biblioteca cuando esos archivos existen. El binario del paquete puede importar la API pública de su biblioteca.
+**Búsqueda** Rust, biblioteca, binario, src/lib.rs, src/main.rs, API pública
+**Para recordar** Pon el cálculo reutilizable en la biblioteca y usa el binario para leer entradas o mostrar resultados.
+
+#### Llamar desde el binario a un cálculo de la biblioteca
+
+**Tipo de resultado** salida
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "despachos"
+version = "0.1.0"
+edition = "2024"
+```
+
+**Archivo** `src/lib.rs`
+
+```rust
+pub fn total_cajas(por_zona: &[u32]) -> u32 {
+    por_zona.iter().sum()
+}
+```
+
+**Archivo** `src/main.rs`
+
+```rust
+use despachos::total_cajas;
+
+fn main() {
+    println!("Cajas: {}", total_cajas(&[4, 6, 3]));
+}
+```
+
+```bash
+cargo run --quiet --offline
+```
+
+**Resultado esperado** "Cajas: 13\n"
+
+### Dependencias y Cargo.lock
+
+**Clave** `dependencias`
+
+**Definición** `Cargo.toml` declara los requisitos de dependencias. Cargo resuelve el conjunto y registra la resolución en `Cargo.lock`. `--locked` exige conservar esa resolución durante la ejecución.
+**Búsqueda** Rust, Cargo, dependencias, Cargo.toml, Cargo.lock, path, --locked, --offline
+**Para recordar** Mantén el lockfile de la aplicación bajo control de versiones. Cargo lo genera y lo actualiza al cambiar la resolución.
+**Nota** La dependencia de este ejemplo vive en `medidas/`. El lockfile registra su nombre y versión. Conserva también los archivos de esa carpeta para repetir el cálculo.
+
+#### Construir con una dependencia local y su lockfile
+
+**Tipo de resultado** salida
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "cajas-app"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+medidas = { path = "medidas", version = "0.2" }
+```
+
+**Archivo** `Cargo.lock`
+
+```toml
+# This file is automatically @generated by Cargo.
+# It is not intended for manual editing.
+version = 4
+
+[[package]]
+name = "cajas-app"
+version = "0.1.0"
+dependencies = [
+ "medidas",
+]
+
+[[package]]
+name = "medidas"
+version = "0.2.0"
+```
+
+**Archivo** `src/main.rs`
+
+```rust
+fn main() {
+    println!("Capacidad: {}", medidas::capacidad(6, 12));
+}
+```
+
+**Archivo** `medidas/Cargo.toml`
+
+```toml
+[package]
+name = "medidas"
+version = "0.2.0"
+edition = "2024"
+```
+
+**Archivo** `medidas/src/lib.rs`
+
+```rust
+pub fn capacidad(cajas: u16, unidades_por_caja: u16) -> u32 {
+    u32::from(cajas) * u32::from(unidades_por_caja)
+}
+```
+
+```bash
+cargo run --quiet --offline --locked
+```
+
+El ejemplo incluye un lockfile generado por Cargo. El comando usa los archivos locales de `medidas/`.
+
+**Resultado esperado** "Capacidad: 72\n"
+
+## Genéricos
+
+**Clave** `genericos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un parámetro genérico representa un tipo que se determina al usar una función o construir un valor. La implementación puede reutilizarse con distintos tipos.
+**Búsqueda** Rust, genéricos, generics, parámetro de tipo, T, reutilizar
+**Para recordar** Usa un genérico cuando la operación siga siendo la misma aunque cambie el tipo de los datos.
+
+#### Consultar el primer dato de dos colecciones de distinto tipo
+
+**Tipo de resultado** salida
+
+```rust
+fn primero<T>(datos: &[T]) -> Option<&T> {
+    datos.first()
+}
+
+fn main() {
+    println!("{:?}", primero(&[9_u16, 12]));
+    println!("{:?}", primero(&["norte", "sur"]));
+}
+```
+
+**Resultado esperado** "Some(9)\nSome(\"norte\")\n"
+
+### Parámetros de tipo
+
+**Clave** `parametros-de-tipo`
+
+**Definición** Los parámetros de tipo se escriben entre ángulos tras el nombre de la función. El compilador suele inferirlos. La sintaxis `::<...>` permite indicarlos en la llamada.
+**Búsqueda** Rust, parámetros de tipo, T, U, turbofish, inferencia, tipos genéricos
+**Para recordar** Usa el mismo parámetro para las posiciones que deben compartir tipo. Usa parámetros distintos si pueden variar por separado.
+
+#### Combinar una clave y un dato con tipos independientes
+
+**Tipo de resultado** salida
+
+```rust
+fn ficha<K, V>(clave: K, valor: V) -> (K, V) {
+    (clave, valor)
+}
+
+fn main() {
+    let cantidad = ficha("piezas", 12_u16);
+    let activo = ficha::<u16, bool>(8, true);
+    println!("{cantidad:?}");
+    println!("{activo:?}");
+}
+```
+
+**Resultado esperado** "(\"piezas\", 12)\n(8, true)\n"
+
+### Tipos y métodos genéricos
+
+**Clave** `tipos-genericos`
+
+**Definición** Un `struct` genérico puede almacenar distintos tipos. En `impl<T> Medicion<T>`, el primer `T` declara el parámetro y el segundo lo aplica al tipo que recibe los métodos.
+**Búsqueda** Rust, struct genérico, impl<T>, métodos genéricos, especializar
+**Para recordar** Define en el bloque genérico los métodos comunes. Puedes añadir otros en un `impl` de un tipo concreto.
+
+#### Leer cualquier medición y calcular la mitad cuando es decimal
+
+**Tipo de resultado** salida
+
+```rust
+struct Medicion<T> {
+    valor: T,
+}
+
+impl<T> Medicion<T> {
+    fn valor(&self) -> &T {
+        &self.valor
+    }
+}
+
+impl Medicion<f64> {
+    fn mitad(&self) -> f64 {
+        self.valor / 2.0
+    }
+}
+
+fn main() {
+    let zona = Medicion { valor: "norte" };
+    let peso = Medicion { valor: 7.0_f64 };
+    println!("Zona: {}", zona.valor());
+    println!("Mitad: {}", peso.mitad());
+}
+```
+
+**Resultado esperado** "Zona: norte\nMitad: 3.5\n"
+
+## Traits
+
+**Clave** `traits`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un trait describe un comportamiento compartido. Una función puede aceptar cualquier tipo que implemente ese comportamiento.
+**Búsqueda** Rust, traits, comportamiento compartido, interfaz, Display, impl Trait
+**Para recordar** Pide el comportamiento concreto que necesita la función. `Display` permite formatear con `{}`.
+
+#### Formatear un nombre y un número con la misma función
+
+**Tipo de resultado** salida
+
+```rust
+use std::fmt::Display;
+
+fn rotulo(dato: impl Display) -> String {
+    format!("[{dato}]")
+}
+
+fn main() {
+    println!("{}", rotulo("entrada"));
+    println!("{}", rotulo(12));
+}
+```
+
+**Resultado esperado** "[entrada]\n[12]\n"
+
+### Definir e implementar traits
+
+**Clave** `definir-e-implementar`
+
+**Definición** `trait` declara los métodos requeridos y puede proporcionar métodos predeterminados. `impl Trait for Tipo` implementa el comportamiento para un tipo.
+**Búsqueda** Rust, trait, impl Trait for, métodos requeridos, implementación predeterminada
+**Para recordar** Un método predeterminado puede llamar a otro método que implemente cada tipo.
+
+#### Compartir el formato de resumen entre pedidos y lotes
+
+**Tipo de resultado** salida
+
+```rust
+trait Resumen {
+    fn codigo(&self) -> &str;
+
+    fn linea(&self) -> String {
+        format!("Registro {}", self.codigo())
+    }
+}
+
+struct Pedido(String);
+struct Lote(String);
+
+impl Resumen for Pedido {
+    fn codigo(&self) -> &str {
+        &self.0
+    }
+}
+
+impl Resumen for Lote {
+    fn codigo(&self) -> &str {
+        &self.0
+    }
+}
+
+fn main() {
+    println!("{}", Pedido(String::from("P-6")).linea());
+    println!("{}", Lote(String::from("L-12")).linea());
+}
+```
+
+**Resultado esperado** "Registro P-6\nRegistro L-12\n"
+
+### Trait bounds
+
+**Clave** `bounds`
+
+**Definición** Un bound restringe los tipos que acepta un genérico. Puedes combinar requisitos con `+` y escribirlos en una cláusula `where`.
+**Búsqueda** Rust, trait bounds, restricciones, where, Ord, Display, genéricos
+**Para recordar** Usa bounds que correspondan a las operaciones del cuerpo. `Ord` permite comparar con un orden total.
+
+#### Comparar dos valores y mostrar el menor
+
+**Tipo de resultado** salida
+
+```rust
+use std::fmt::Display;
+
+fn mostrar_menor<T>(a: T, b: T)
+where
+    T: Ord + Display,
+{
+    println!("Menor: {}", a.min(b));
+}
+
+fn main() {
+    mostrar_menor(14, 6);
+    mostrar_menor("sur", "norte");
+}
+```
+
+**Resultado esperado** "Menor: 6\nMenor: norte\n"
+
+
+## Lifetimes
+
+**Clave** `lifetimes`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un lifetime describe el intervalo en el que una referencia debe ser válida. El compilador comprueba que el valor prestado siga disponible durante sus usos.
+**Búsqueda** Rust, lifetimes, tiempo de vida, referencias, borrow checker, E0597
+**Para recordar** Conserva al dueño mientras vayas a usar una referencia a su valor.
+
+#### Leer una referencia cuando el dueño ya salió del bloque
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0597`
+
+```rust
+fn main() {
+    let referencia;
+    {
+        let codigo = String::from("L-12");
+        referencia = codigo.as_str();
+    }
+    println!("{referencia}");
+}
+```
+
+**Resultado esperado** E0597. `codigo` se destruye al salir del bloque y la referencia se usa después.
+
+#### Mantener al dueño en el ámbito exterior
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let codigo = String::from("L-12");
+    let referencia = {
+        codigo.as_str()
+    };
+    println!("Lote: {referencia}");
+}
+```
+
+**Resultado esperado** "Lote: L-12\n"
+
+### Anotaciones de lifetime
+
+**Clave** `anotaciones`
+
+**Definición** Una anotación como `&'a str` declara una relación de validez. Si ambos parámetros y la salida usan `'a`, la salida prestada solo puede usarse mientras los dos préstamos de entrada lo permitan.
+**Búsqueda** Rust, lifetime, anotación, parámetro de tiempo de vida, referencia devuelta, 'a
+**Para recordar** Anota el alcance común que necesita la referencia devuelta. La anotación expresa una relación que el compilador comprueba.
+
+#### Devolver uno de dos nombres prestados
+
+**Tipo de resultado** salida
+
+```rust
+fn elegir<'a>(actual: &'a str, anterior: &'a str, confirmado: bool) -> &'a str {
+    if confirmado { actual } else { anterior }
+}
+
+fn main() {
+    let actual = String::from("pasillo norte");
+    let anterior = String::from("pasillo central");
+    println!("{}", elegir(&actual, &anterior, false));
+    println!("{}", elegir(&actual, &anterior, true));
+}
+```
+
+**Resultado esperado** "pasillo central\npasillo norte\n"
+
+### Elisión
+
+**Clave** `elision`
+
+**Definición** Algunas firmas pueden omitir lifetimes gracias a reglas de elisión. Si la función tiene un solo lifetime de entrada, se usa para la salida prestada. En un método con receptor por referencia, la salida elidida toma el lifetime del receptor.
+**Búsqueda** Rust, lifetime, elisión, lifetime elision, &self, firma
+**Para recordar** Anota los lifetimes cuando la firma no permita aplicar una regla de elisión para la referencia que devuelve.
+
+#### Obtener un slice de un argumento y otro de un campo
+
+**Tipo de resultado** salida
+
+```rust
+fn limpiar(texto: &str) -> &str {
+    texto.trim()
+}
+
+struct Zona(String);
+
+impl Zona {
+    fn nombre(&self) -> &str {
+        &self.0
+    }
+}
+
+fn main() {
+    let zona = Zona(String::from(" norte "));
+    println!("Zona: {}", limpiar(zona.nombre()));
+}
+```
+
+**Resultado esperado** "Zona: norte\n"
+
+## Closures
+
+**Clave** `closures`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una closure es una función anónima que puede capturar valores de su entorno. Se escribe con parámetros entre barras y puede guardarse en un binding.
+**Búsqueda** Rust, closures, cierre, función anónima, barras, lambda
+**Para recordar** El compilador suele inferir los tipos de los parámetros a partir de cómo llamas a la closure.
+
+#### Calcular cuántas unidades contienen varias cajas
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let por_caja = 12;
+    let unidades = |cajas| cajas * por_caja;
+    println!("{}", unidades(3));
+    println!("{}", unidades(5));
+}
+```
+
+**Resultado esperado** "36\n60\n"
+
+### Captura del entorno
+
+**Clave** `captura`
+
+**Definición** Rust infiere si una closure necesita prestar datos de forma compartida, prestarlos de forma mutable o capturarlos por valor. La decisión depende de lo que hace el cuerpo.
+**Búsqueda** Rust, closure, captura, préstamo mutable, entorno, FnMut
+**Para recordar** Si una closure modifica un valor capturado, puede necesitar un binding mutable para llamarla.
+
+#### Acumular cantidades desde una closure que modifica su entorno
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let mut total = 0;
+    let mut registrar = |cantidad| {
+        total += cantidad;
+        total
+    };
+    println!("Primera: {}", registrar(5));
+    println!("Segunda: {}", registrar(3));
+    println!("Total: {total}");
+}
+```
+
+El préstamo mutable de `total` deja de usarse tras la última llamada a `registrar`.
+
+**Resultado esperado** "Primera: 5\nSegunda: 8\nTotal: 8\n"
+
+### Captura con move
+
+**Clave** `move`
+
+**Definición** `move` captura las variables del entorno por valor. Una closure devuelta puede conservar sus propios datos después de que termine la función que la creó.
+**Búsqueda** Rust, move closure, captura por valor, devolver closure, Fn, E0373
+**Para recordar** Una closure con `move` puede llamarse varias veces si su cuerpo conserva los valores capturados.
+
+#### Devolver una closure que intenta prestar un dato local
+
+**Tipo de resultado** error-compilacion
+**Código de error** `E0373`
+
+```rust
+fn formateador(prefijo: String) -> impl Fn(u16) -> String {
+    |numero| format!("{prefijo}-{numero}")
+}
+
+fn main() {
+    let etiqueta = formateador(String::from("P"));
+    println!("{}", etiqueta(7));
+}
+```
+
+**Resultado esperado** E0373. La closure intenta conservar un préstamo de `prefijo` después de que termine la función.
+
+#### Entregar el prefijo a la closure devuelta
+
+**Tipo de resultado** salida
+
+```rust
+fn formateador(prefijo: String) -> impl Fn(u16) -> String {
+    move |numero| format!("{prefijo}-{numero}")
+}
+
+fn main() {
+    let etiqueta = formateador(String::from("P"));
+    println!("{}", etiqueta(7));
+    println!("{}", etiqueta(11));
+}
+```
+
+**Resultado esperado** "P-7\nP-11\n"
+
+## Iteradores
+
+**Clave** `iteradores`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un iterador produce un elemento por cada llamada a `next()`. `Some(elemento)` entrega el siguiente valor y `None` indica que en esa llamada no hay otro.
+**Búsqueda** Rust, iterador, Iterator, next, secuencia, Some, None
+**Para recordar** Llama a `next` para ver cada paso. Usa `for` para recorrer la secuencia hasta que el iterador devuelva `None`.
+
+#### Avanzar de un pasillo al siguiente
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let pasillos = ["norte", "sur"];
+    let mut pasos = pasillos.iter();
+    println!("{:?}", pasos.next());
+    println!("{:?}", pasos.next());
+    println!("{:?}", pasos.next());
+}
+```
+
+**Resultado esperado** "Some(\"norte\")\nSome(\"sur\")\nNone\n"
+
+### iter e into_iter
+
+**Clave** `iter-e-into-iter`
+
+**Definición** En un `Vec<T>`, `iter()` produce referencias compartidas y conserva el vector. `into_iter()` sobre el vector por valor lo consume y entrega sus elementos como valores propios.
+**Búsqueda** Rust, iter, iter_mut, into_iter, propiedad, consumir Vec, préstamo
+**Para recordar** Usa `iter()` para leer y `iter_mut()` para modificar los elementos prestados. Consume el vector cuando necesites mover sus elementos.
+
+#### Consultar un vector y luego mover sus etiquetas a otro
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let etiquetas = vec![String::from("L-12"), String::from("M-4")];
+    for etiqueta in etiquetas.iter() {
+        println!("Vista: {etiqueta}");
+    }
+
+    let archivo: Vec<String> = etiquetas.into_iter().collect();
+    println!("Archivadas: {}", archivo.join(", "));
+}
+```
+
+La primera vuelta usa `&String`. Después `collect()` recibe los `String` movidos desde el vector original.
+
+**Resultado esperado** "Vista: L-12\nVista: M-4\nArchivadas: L-12, M-4\n"
+
+### Adaptadores
+
+**Clave** `adaptadores`
+
+**Definición** Adaptadores como `filter` y `map` devuelven iteradores que seleccionan o transforman elementos. El procesamiento ocurre a medida que se solicitan elementos.
+**Búsqueda** Rust, adaptadores, map, filter, copied, transformación, evaluación perezosa
+**Para recordar** Encadena los pasos de transformación y elige un consumidor para obtener el resultado.
+
+#### Conservar las cantidades suficientes y convertirlas en piezas
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let cajas = [6, 2, 5, 1];
+    let piezas: Vec<_> = cajas.iter()
+        .copied()
+        .filter(|&cantidad| cantidad >= 5)
+        .map(|cantidad| cantidad * 12)
+        .collect();
+    println!("{piezas:?}");
+}
+```
+
+Primero se copian las cantidades prestadas. `filter` conserva 6 y 5. `map` multiplica ambas por 12 al recorrer la cadena.
+
+**Resultado esperado** "[72, 60]\n"
+
+### Consumidores
+
+**Clave** `consumidores`
+
+**Definición** Un consumidor usa los elementos que produce un iterador. `find` se detiene en la primera coincidencia y `sum` recorre los elementos restantes para producir un total.
+**Búsqueda** Rust, consumidores, collect, sum, find, fold, resultado de iterador
+**Para recordar** `find` puede dejar elementos pendientes. `collect` y `sum` toman el iterador por valor.
+
+#### Encontrar el primer mínimo y sumar lo que queda
+
+**Tipo de resultado** salida
+
+```rust
+fn main() {
+    let mut cantidades = [8_u16, 2, 3, 9].into_iter();
+    let primero = cantidades.find(|&cantidad| cantidad < 4);
+    let resto: u16 = cantidades.sum();
+    println!("Primera cantidad baja: {primero:?}");
+    println!("Total restante: {resto}");
+}
+```
+
+**Resultado esperado** "Primera cantidad baja: Some(2)\nTotal restante: 12\n"
+
+
+## Pruebas
+
+**Clave** `pruebas`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una prueba ejecuta código con una entrada conocida y comprueba el comportamiento. `#[test]` registra una función como prueba. El ejecutable de pruebas informa cuántas pasaron.
+**Búsqueda** Rust, pruebas, test, #[test], assert, rustc --test, Cargo
+**Para recordar** Cada prueba debe decir qué comportamiento comprueba. Prepara una entrada pequeña y verifica el resultado esperado.
+
+#### Comprobar una cantidad calculada
+
+**Tipo de resultado** prueba
+**Pruebas esperadas** 1
+
+```rust
+fn piezas(cajas: u16, por_caja: u16) -> u32 {
+    u32::from(cajas) * u32::from(por_caja)
+}
+
+#[test]
+fn tres_cajas_de_doce_tienen_36_piezas() {
+    assert_eq!(piezas(3, 12), 36);
+}
+```
+
+**Resultado esperado** Pasa 1 prueba. Tres cajas de 12 producen 36 piezas.
+
+### Pruebas unitarias
+
+**Clave** `unitarias`
+
+**Definición** Una prueba unitaria comprueba una tarea concreta. Un módulo hijo marcado con `#[cfg(test)]` se compila para las pruebas y puede acceder a funciones privadas del módulo padre.
+**Búsqueda** Rust, prueba unitaria, unit test, cfg(test), assert, assert_eq
+**Para recordar** Comprueba el caso común y el valor que marca el límite de la regla.
+
+#### Probar la regla de reposición por debajo y justo en el mínimo
+
+**Tipo de resultado** prueba
+**Pruebas esperadas** 2
+
+```rust
+fn requiere_reposicion(stock: u16, minimo: u16) -> bool {
+    stock < minimo
+}
+
+#[cfg(test)]
+mod tests {
+    use super::requiere_reposicion;
+
+    #[test]
+    fn repone_si_faltan_unidades() {
+        assert!(requiere_reposicion(3, 5));
+    }
+
+    #[test]
+    fn conserva_el_stock_que_ya_llega_al_minimo() {
+        assert!(!requiere_reposicion(5, 5));
+    }
+}
+```
+
+**Resultado esperado** Pasan 2 pruebas. Un stock de 3 requiere reposición y uno de 5 ya alcanza el mínimo.
+
+### Pruebas de integración
+
+**Clave** `integracion`
+
+**Definición** Cargo compila cada archivo raíz en `tests/` como un crate de prueba separado. La prueba importa la API pública de la biblioteca como lo haría otro usuario del paquete.
+**Búsqueda** Rust, integración, integration test, tests/, Cargo test, API pública
+**Para recordar** Coloca en `tests/` los recorridos de API que deban seguir funcionando desde fuera de la biblioteca.
+
+#### Verificar la API pública con un pedido válido y otro mayor al stock
+
+**Tipo de resultado** prueba
+**Pruebas esperadas** 2
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "registro-stock"
+version = "0.1.0"
+edition = "2024"
+```
+
+**Archivo** `src/lib.rs`
+
+```rust
+pub fn restante(stock: u16, pedido: u16) -> Option<u16> {
+    stock.checked_sub(pedido)
+}
+```
+
+**Archivo** `tests/pedidos.rs`
+
+```rust
+use registro_stock::restante;
+
+#[test]
+fn confirma_un_pedido_con_stock() {
+    assert_eq!(restante(9, 4), Some(5));
+}
+
+#[test]
+fn rechaza_un_pedido_que_supera_el_stock() {
+    assert_eq!(restante(4, 9), None);
+}
+```
+
+```bash
+cargo test --quiet --offline
+```
+
+**Resultado esperado** Pasan 2 pruebas de integración. La API devuelve Some(5) para el pedido válido y None para el pedido que supera el stock.
+
+### Pruebas de documentación
+
+**Clave** `documentacion`
+
+**Definición** Un bloque Rust dentro de un comentario de documentación puede compilarse y ejecutarse como prueba. Cargo usa `rustdoc` para comprobar estos ejemplos.
+**Búsqueda** Rust, doctest, rustdoc, pruebas de documentación, doc comment, cargo test --doc
+**Para recordar** Usa una llamada breve que enseñe la API y una aserción que compruebe lo que prometes al lector.
+
+#### Verificar el ejemplo incluido en la documentación de la función
+
+**Tipo de resultado** prueba
+**Pruebas esperadas** 1
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "lotes-doc"
+version = "0.1.0"
+edition = "2024"
+```
+
+**Archivo** `src/lib.rs`
+
+```rust
+/// Devuelve el código con la marca del almacén.
+///
+/// ```rust
+/// use lotes_doc::marcar;
+/// assert_eq!(marcar("12"), "L-12");
+/// ```
+pub fn marcar(codigo: &str) -> String {
+    format!("L-{codigo}")
+}
+```
+
+```bash
+cargo test --quiet --offline --doc
+```
+
+**Resultado esperado** Pasa 1 prueba de documentación. El fragmento de la API devuelve L-12.
+
+## Ejemplo integrador
+
+**Clave** `ejemplo-integrador`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** La utilidad de inventario lee registros, separa entradas válidas e inválidas y muestra los artículos que requieren reposición. La biblioteca concentra el análisis de las filas y la selección de artículos.
+**Búsqueda** Rust, ejemplo integrador, proyecto, inventario, stock, reposición, diseño
+**Para recordar** Separa las transformaciones que puedes comprobar con pruebas del código que presenta los resultados.
+
+#### Modelar qué artículos quedan por debajo del mínimo
+
+**Tipo de resultado** salida
+
+```rust
+struct Articulo {
+    codigo: &'static str,
+    unidades: u16,
+}
+
+fn main() {
+    let inventario = [
+        Articulo { codigo: "L-12", unidades: 2 },
+        Articulo { codigo: "Q-8", unidades: 7 },
+    ];
+
+    let pendientes: Vec<_> = inventario.iter()
+        .filter(|articulo| articulo.unidades < 5)
+        .map(|articulo| articulo.codigo)
+        .collect();
+    println!("Pendientes: {}", pendientes.join(", "));
+}
+```
+
+**Resultado esperado** "Pendientes: L-12\n"
+
+### Utilidad de inventario
+
+**Clave** `inventario`
+
+**Definición** El proyecto recibe filas sencillas en formato `codigo,unidades`. Cada fila se convierte en un `Articulo` o informa un error. El binario cuenta los rechazos y conserva el orden de entrada al mostrar la reposición.
+**Búsqueda** Rust, utilidad de inventario, ejemplo integrador, inventario, reposición, Cargo, proyecto de ejemplo
+**Para recordar** Crea los cuatro archivos con las rutas indicadas. Corre las pruebas desde la carpeta del manifiesto y después ejecuta el binario.
+**Nota** La entrada es un arreglo incluido en `src/main.rs`. Cambia sus filas para comprobar otras cantidades, códigos sin nombre o números inválidos.
+
+#### Probar y ejecutar la utilidad de inventario completa
+
+**Tipo de resultado** salida
+**Pruebas esperadas** 4
+
+**Archivo** `Cargo.toml`
+
+```toml
+[package]
+name = "inventario-rust"
+version = "0.1.0"
+edition = "2024"
+```
+
+**Archivo** `src/lib.rs`
+
+```rust
+#[derive(Debug, PartialEq, Eq)]
+pub struct Articulo {
+    pub codigo: String,
+    pub unidades: u16,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ErrorArticulo {
+    Formato,
+    CodigoVacio,
+    Unidades,
+}
+
+impl Articulo {
+    /// Lee una fila con el formato código,unidades.
+    ///
+    /// ```rust
+    /// use inventario_rust::Articulo;
+    /// let fila = Articulo::desde_linea("Q-8,7").expect("fila válida");
+    /// assert_eq!(fila.unidades, 7);
+    /// ```
+    pub fn desde_linea(linea: &str) -> Result<Self, ErrorArticulo> {
+        let (codigo, unidades) = linea.split_once(',').ok_or(ErrorArticulo::Formato)?;
+        let codigo = codigo.trim();
+        if codigo.is_empty() {
+            return Err(ErrorArticulo::CodigoVacio);
+        }
+        let unidades = unidades.trim().parse().map_err(|_| ErrorArticulo::Unidades)?;
+        Ok(Self { codigo: codigo.to_owned(), unidades })
+    }
+}
+
+pub fn para_reposicion(articulos: &[Articulo], minimo: u16) -> Vec<&str> {
+    articulos.iter()
+        .filter(|articulo| articulo.unidades < minimo)
+        .map(|articulo| articulo.codigo.as_str())
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Articulo, ErrorArticulo};
+
+    #[test]
+    fn recorta_los_campos_de_una_fila_valida() {
+        let articulo = Articulo::desde_linea(" L-12 , 2 ").unwrap();
+        assert_eq!(articulo.codigo, "L-12");
+        assert_eq!(articulo.unidades, 2);
+    }
+
+    #[test]
+    fn identifica_el_campo_que_impide_leer_la_fila() {
+        assert_eq!(Articulo::desde_linea("L-12"), Err(ErrorArticulo::Formato));
+        assert_eq!(Articulo::desde_linea(",2"), Err(ErrorArticulo::CodigoVacio));
+        assert_eq!(Articulo::desde_linea("L-12,65536"), Err(ErrorArticulo::Unidades));
+    }
+}
+```
+
+**Archivo** `src/main.rs`
+
+```rust
+use inventario_rust::{Articulo, para_reposicion};
+
+fn main() {
+    let filas = ["L-12,2", "Q-8,7", "M-4,3", "incompleta", "P-1,x"];
+    let mut articulos = Vec::new();
+    let mut rechazadas = 0;
+
+    for fila in filas {
+        match Articulo::desde_linea(fila) {
+            Ok(articulo) => articulos.push(articulo),
+            Err(_) => rechazadas += 1,
+        }
+    }
+
+    let reposicion = para_reposicion(&articulos, 5);
+    println!("Artículos válidos: {}", articulos.len());
+    println!("Filas rechazadas: {rechazadas}");
+    println!("Reposición: {}", reposicion.join(", "));
+}
+```
+
+**Archivo** `tests/inventario.rs`
+
+```rust
+use inventario_rust::{Articulo, para_reposicion};
+
+#[test]
+fn devuelve_solo_los_codigos_bajo_el_minimo_en_orden() {
+    let articulos = ["L-12,2", "Q-8,5", "M-4,3"]
+        .map(|fila| Articulo::desde_linea(fila).unwrap());
+
+    assert_eq!(para_reposicion(&articulos, 5), ["L-12", "M-4"]);
+}
+```
+
+```bash
+cargo test --quiet --offline
+cargo run --quiet --offline
+```
+
+Pasan cuatro pruebas. Dos verifican la lectura de filas, una recorre la API de reposición y otra comprueba el ejemplo de documentación. Después, la salida del binario muestra el recuento y los códigos que quedan por debajo de cinco unidades.
+
+**Resultado esperado** "Artículos válidos: 3\nFilas rechazadas: 2\nReposición: L-12, M-4\n"
+
 ## Fuentes
 
 - [Instalador rustup](https://rustup.rs/)
@@ -2155,3 +3293,14 @@ fn main() {
 - [HashMap](https://doc.rust-lang.org/book/ch08-03-hash-maps.html)
 - [Errores recuperables con Result](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html)
 - [Conversiones con TryFrom](https://doc.rust-lang.org/std/convert/trait.TryFrom.html)
+- [Paquetes y crates](https://doc.rust-lang.org/book/ch07-01-packages-and-crates.html)
+- [Módulos e importaciones](https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html)
+- [Cargo.toml y Cargo.lock](https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html)
+- [Tipos genéricos](https://doc.rust-lang.org/book/ch10-01-syntax.html)
+- [Traits](https://doc.rust-lang.org/book/ch10-02-traits.html)
+- [Lifetimes](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)
+- [Closures](https://doc.rust-lang.org/book/ch13-01-closures.html)
+- [Iteradores](https://doc.rust-lang.org/book/ch13-02-iterators.html)
+- [Organización de pruebas](https://doc.rust-lang.org/book/ch11-03-test-organization.html)
+- [cargo test](https://doc.rust-lang.org/cargo/commands/cargo-test.html)
+- [Pruebas de documentación](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html)
