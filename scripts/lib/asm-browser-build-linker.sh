@@ -26,10 +26,17 @@ CC=musl-gcc CFLAGS='-Os -ffunction-sections -fdata-sections' LDFLAGS='-static -W
   --disable-gold --disable-sim --disable-gprof --disable-gprofng --disable-binutils \
   --disable-libctf --without-zstd
 make -j "$(nproc)" MAKEINFO=true all-ld
+
+# Libtool requiere -all-static para enlazar también la libc estática.
+rm -f -- ld/ld-new
+make -C ld MAKEINFO=true V=1 ld-new LDFLAGS='-all-static -Wl,--gc-sections'
 strip --strip-unneeded -o "$build_work/ld.elf" ld/ld-new
-readelf -hW "$build_work/ld.elf" | grep -F 'Advanced Micro Devices X86-64'
-if readelf -lW "$build_work/ld.elf" | grep -q 'INTERP'; then
+LC_ALL=C readelf -hW "$build_work/ld.elf" | grep -F 'Advanced Micro Devices X86-64'
+program_headers="$(LC_ALL=C readelf -lW "$build_work/ld.elf")"
+dynamic_section="$(LC_ALL=C readelf -dW "$build_work/ld.elf")"
+if [[ "$program_headers" == *INTERP* || "$dynamic_section" == *'(NEEDED)'* ]]; then
   echo 'GNU ld debe quedar enlazado estáticamente' >&2
+  printf '%s\n%s\n' "$program_headers" "$dynamic_section" >&2
   exit 1
 fi
 "$build_work/ld.elf" --version

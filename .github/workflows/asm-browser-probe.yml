@@ -37,14 +37,25 @@ jobs:
       - run: node --test tests/asm-browser-probe.test.mjs
       - name: Compilar GNU ld estático desde la versión fijada
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends musl-tools bison flex
-          bash scripts/lib/asm-browser-build-linker.sh
+          mkdir -p tmp/asm-browser-probe
+          log=tmp/asm-browser-probe/build-linker.log
+          echo 'Compilando GNU ld con musl-gcc…'
+          if { sudo apt-get update &&
+               sudo apt-get install -y --no-install-recommends musl-tools bison flex &&
+               bash scripts/lib/asm-browser-build-linker.sh; } >"$log" 2>&1; then
+            echo 'GNU ld estático verificado.'
+          else
+            tail -n 60 "$log" >&2
+            exit 1
+          fi
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run probe:asm:browser
-      - name: Guardar mediciones
+      - name: Guardar diagnóstico y mediciones
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
           name: asm-browser-report
-          path: tmp/asm-browser-probe/report.json
+          if-no-files-found: ignore
+          path: |
+            tmp/asm-browser-probe/build-linker.log
+            tmp/asm-browser-probe/report.json
