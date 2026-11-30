@@ -753,5 +753,214 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "buscar último bit",
     "zf",
     "operando cero"
+  ],
+  "lenguajes/asm/control/definicion": [
+    "control de flujo asm",
+    "flujo secuencial",
+    "salto condicional",
+    "rama",
+    "condición",
+    "bucle"
+  ],
+  "lenguajes/asm/control/cmp": [
+    "cmp",
+    "comparar asm",
+    "comparación intel",
+    "flags",
+    "zf",
+    "cf",
+    "diferencia"
+  ],
+  "lenguajes/asm/control/test": [
+    "test",
+    "and sin guardar",
+    "comprobar bit",
+    "máscara",
+    "comprobar cero",
+    "zf"
+  ],
+  "lenguajes/asm/control/jmp": [
+    "jmp",
+    "salto incondicional",
+    "goto",
+    "salto directo",
+    "salto indirecto"
+  ],
+  "lenguajes/asm/control/jcc-igualdad": [
+    "je",
+    "jz",
+    "jne",
+    "jnz",
+    "igualdad asm",
+    "desigualdad asm",
+    "jcc igualdad",
+    "zero flag"
+  ],
+  "lenguajes/asm/control/jcc-signo": [
+    "jl",
+    "jle",
+    "jg",
+    "jge",
+    "jcc con signo",
+    "salto orden firmado",
+    "signed comparison",
+    "extremos"
+  ],
+  "lenguajes/asm/control/jcc-sin-signo": [
+    "jb",
+    "jbe",
+    "ja",
+    "jae",
+    "jcc sin signo",
+    "above below",
+    "unsigned comparison",
+    "carry"
+  ],
+  "lenguajes/asm/control/jcc-flags": [
+    "jo",
+    "jno",
+    "jc",
+    "jnc",
+    "js",
+    "jns",
+    "jp",
+    "jnp",
+    "jcc flags",
+    "desbordamiento",
+    "paridad"
+  ],
+  "lenguajes/asm/control/setcc": [
+    "setcc",
+    "setl",
+    "sete",
+    "setz",
+    "booleano asm",
+    "materializar condición",
+    "movzx"
+  ],
+  "lenguajes/asm/control/cmovcc": [
+    "cmov",
+    "cmovcc",
+    "cmovl",
+    "movimiento condicional",
+    "máximo asm",
+    "selección"
+  ],
+  "lenguajes/asm/control/loop": [
+    "loop",
+    "jrcxz",
+    "jecxz",
+    "contador rcx",
+    "ecx cero",
+    "bucle acotado asm"
+  ],
+  "lenguajes/asm/control/if-else": [
+    "if else asm",
+    "si sino",
+    "rama condicional",
+    "jle",
+    "dos ramas"
+  ],
+  "lenguajes/asm/control/while": [
+    "while",
+    "do while",
+    "do-while",
+    "condición previa",
+    "condición posterior",
+    "bucles acotados"
+  ],
+  "lenguajes/asm/control/for": [
+    "for asm",
+    "iteración",
+    "índice",
+    "sumar índices",
+    "contador",
+    "límite exclusivo"
+  ],
+  "lenguajes/asm/control/switch": [
+    "switch asm",
+    "tabla de saltos asm",
+    "jump table",
+    "salto indirecto",
+    "caso por defecto",
+    "índice fuera de rango"
+  ],
+  "lenguajes/asm/pila/definicion": [
+    "pila asm",
+    "stack",
+    "lifo",
+    "rsp",
+    "push",
+    "pop",
+    "subrutina",
+    "temporales"
+  ],
+  "lenguajes/asm/pila/push": [
+    "push",
+    "apilar",
+    "guardar en pila",
+    "rsp",
+    "qword",
+    "cima",
+    "decremento"
+  ],
+  "lenguajes/asm/pila/pop": [
+    "pop",
+    "desapilar",
+    "recuperar de pila",
+    "rsp",
+    "cima",
+    "qword"
+  ],
+  "lenguajes/asm/pila/call": [
+    "call",
+    "llamada asm",
+    "llamar subrutina",
+    "llamada anidada",
+    "dirección de retorno",
+    "rsp",
+    "sysv"
+  ],
+  "lenguajes/asm/pila/ret": [
+    "ret",
+    "return asm",
+    "retornar subrutina",
+    "dirección de retorno",
+    "cadena call ret",
+    "rip"
+  ],
+  "lenguajes/asm/pila/stack-frame": [
+    "stack frame asm",
+    "marco de pila",
+    "variables locales",
+    "rbp menos 4",
+    "prólogo",
+    "epílogo",
+    "stack frame"
+  ],
+  "lenguajes/asm/pila/enter-leave": [
+    "enter",
+    "leave",
+    "marco de pila",
+    "enter 16 0",
+    "prólogo",
+    "epílogo",
+    "rbp rsp"
+  ],
+  "lenguajes/asm/pila/guardar-registros": [
+    "guardar registros",
+    "preservar rbx",
+    "callee saved",
+    "caller saved",
+    "convención de llamada",
+    "sysv amd64"
+  ],
+  "lenguajes/asm/pila/recursion": [
+    "recursión asm",
+    "factorial asm",
+    "factorial",
+    "caso base",
+    "llamada recursiva",
+    "preservar pila"
   ]
 };

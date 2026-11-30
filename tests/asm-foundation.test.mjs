@@ -27,6 +27,10 @@ const arithmeticAndBitGroups = [
   ['aritmetica', ['definicion', 'add', 'adc', 'sub', 'sbb', 'inc-dec', 'neg', 'mul', 'imul', 'div', 'idiv', 'extension-acumulador', 'extension-dividendo', 'multiprecision']],
   ['bits', ['definicion', 'and', 'or', 'xor', 'not', 'shl-sal', 'shr', 'sar', 'rol-ror', 'rcl-rcr', 'mascaras', 'bt', 'bsf-bsr']],
 ];
+const controlAndStackGroups = [
+  ['control', ['definicion', 'cmp', 'test', 'jmp', 'jcc-igualdad', 'jcc-signo', 'jcc-sin-signo', 'jcc-flags', 'setcc', 'cmovcc', 'loop', 'if-else', 'while', 'for', 'switch']],
+  ['pila', ['definicion', 'push', 'pop', 'call', 'ret', 'stack-frame', 'enter-leave', 'guardar-registros', 'recursion']],
+];
 
 function findExample(relative) {
   const example = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples))
@@ -174,6 +178,43 @@ test('la fuente ASM distingue resultados aritméticos, flags y los dos motivos d
   assert.match(findExample('bits/sar/desplazar-negativo').textOutput, /-5.*-3/);
   assert.match(findExample('bits/rcl-rcr/girar-con-acarreo').code, /clc[\s\S]+rcl al, 1[\s\S]+rcr al, 1/);
   assert.match(findExample('bits/mascaras/limpiar-activar-alternar').code, /and al,[\s\S]+or al,[\s\S]+xor al,/);
+});
+
+test('ASM publica 24 fichas de control de flujo y pila con rutas en orden', async () => {
+  await assertPublishedGroups(controlAndStackGroups, 8);
+  for (const [query, relative] of [
+    ['jcc con signo', 'control/jcc-signo'], ['tabla de saltos asm', 'control/switch'],
+    ['stack frame asm', 'pila/stack-frame'], ['factorial asm', 'pila/recursion'],
+  ]) {
+    assert.ok(searchEntries(entries, query).slice(0, 5).some(entry => entry.id === asmId + '/' + relative), query);
+  }
+});
+
+test('control y pila comprueban ramas, límites, retorno y preservación de estado', () => {
+  const equal = findExample('control/jcc-igualdad/comparar-igual-y-distinto');
+  assert.match(equal.code, /cmp eax, 42\n    jne [\s\S]*cmp eax, 41\n    je /);
+  const limits = findExample('control/jcc-signo/mismos-bits-dos-ordenes');
+  assert.match(limits.code, /mov eax, 0x80000000\n    mov edx, 0x7fffffff[\s\S]*cmp eax, edx\n    jl [\s\S]*\bja /);
+  assert.match(limits.textOutput, /menor con signo.*mayor sin signo/i);
+  const loop = findExample('control/loop/contar-sin-rebasar-cero');
+  assert.match(loop.code, /jrcxz [\s\S]*mov ecx, 3[\s\S]*loop [\s\S]*jecxz /);
+  assert.match(findExample('control/while/limite-cero').textOutput, /cero.*una vez/i);
+  assert.match(findExample('control/for/sumar-indices').textOutput, /\b6\b/);
+  for (const key of ['caso-en-rango', 'indice-negativo']) {
+    const branch = findExample('control/switch/' + key);
+    assert.match(branch.code, /cmp edi, 2\n    ja por_defecto[\s\S]*movsxd rax, dword \[rbx \+ rdi\*4\][\s\S]*jmp rax/);
+  }
+  const nested = findExample('pila/call/llamadas-anidadas');
+  assert.match(nested.code, /call exterior[\s\S]*sub rsp, 8\n    call interior\n    add rsp, 8[\s\S]*ret/);
+  assert.match(nested.commands, /\$rsp - \$r12/);
+  const returned = findExample('pila/ret/volver-al-sitio-de-llamada');
+  assert.match(returned.code, /mov r10, \[rsp\][\s\S]*ret/);
+  assert.match(returned.commands, /\$r10 - \$rip/);
+  const preserved = findExample('pila/guardar-registros/conservar-rbx');
+  assert.match(preserved.code, /push rbx[\s\S]*pop rbx\n    ret/);
+  const factorial = findExample('pila/recursion/factorial-acotado');
+  assert.match(factorial.code, /xor edi, edi\n    call factorial[\s\S]*mov edi, 5\n    call factorial[\s\S]*cmp edi, 1\n    jbe \.base[\s\S]*dec edi\n    call factorial[\s\S]*\.base:\n    mov eax, 1\n    ret/);
+  assert.match(factorial.textOutput, /0! = 1.*5! = 120/);
 });
 
 test('el primer programa de ASM incluye una receta ELF64 reproducible y las herramientas declaradas', () => {

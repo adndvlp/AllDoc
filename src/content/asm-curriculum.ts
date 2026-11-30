@@ -447,5 +447,137 @@ export const asmCurriculum = [
         "description": "`BSF` busca el índice del bit en uno menos significativo. `BSR` busca el del más significativo."
       }
     ]
+  },
+  {
+    "key": "control",
+    "label": "Comparaciones y control de flujo",
+    "children": [
+      {
+        "id": "lenguajes/asm/control/definicion",
+        "label": "Definición",
+        "description": "El flujo de ejecución puede avanzar a la instrucción siguiente, saltar a una etiqueta o repetir un bloque según una condición."
+      },
+      {
+        "id": "lenguajes/asm/control/cmp",
+        "label": "CMP",
+        "description": "`CMP destino, fuente` calcula los flags como si restara la fuente al destino. Ambos operandos conservan sus valores."
+      },
+      {
+        "id": "lenguajes/asm/control/test",
+        "label": "TEST",
+        "description": "`TEST` fija los flags según el AND de sus operandos y conserva sus valores originales."
+      },
+      {
+        "id": "lenguajes/asm/control/jmp",
+        "label": "JMP",
+        "description": "`JMP` transfiere incondicionalmente el flujo al destino indicado. En código de usuario es habitual saltar a una etiqueta del mismo segmento."
+      },
+      {
+        "id": "lenguajes/asm/control/jcc-igualdad",
+        "label": "Jcc de igualdad",
+        "description": "`JE` y `JZ` saltan cuando `ZF=1`. `JNE` y `JNZ` saltan cuando `ZF=0`."
+      },
+      {
+        "id": "lenguajes/asm/control/jcc-signo",
+        "label": "Jcc con signo",
+        "description": "Para orden con signo tras `CMP`, `JL` comprueba `SF≠OF` y `JGE` comprueba `SF=OF`. `JLE` y `JG` también tienen en cuenta `ZF`."
+      },
+      {
+        "id": "lenguajes/asm/control/jcc-sin-signo",
+        "label": "Jcc sin signo",
+        "description": "Para orden sin signo tras `CMP`, `JB` usa `CF=1` y `JAE` usa `CF=0`. `JBE` usa `CF=1` o `ZF=1`, y `JA` exige que ambos sean cero."
+      },
+      {
+        "id": "lenguajes/asm/control/jcc-flags",
+        "label": "Jcc de flags",
+        "description": "Los saltos `JO`, `JC`, `JS` y `JP` consultan directamente `OF`, `CF`, `SF` y `PF`, respectivamente."
+      },
+      {
+        "id": "lenguajes/asm/control/setcc",
+        "label": "SETcc",
+        "description": "`SETcc` escribe un byte con 1 si se cumple su condición y con 0 en caso contrario. Admite un registro de ocho bits o un byte de memoria."
+      },
+      {
+        "id": "lenguajes/asm/control/cmovcc",
+        "label": "CMOVcc",
+        "description": "`CMOVcc` lee un operando fuente y lo copia al registro destino si se cumple su condición. La fuente puede ser un registro o memoria."
+      },
+      {
+        "id": "lenguajes/asm/control/loop",
+        "label": "LOOP y JRCXZ/JECXZ",
+        "description": "En modo de 64 bits, `LOOP` decrementa `RCX` con el tamaño de dirección predeterminado y salta si el contador sigue distinto de cero."
+      },
+      {
+        "id": "lenguajes/asm/control/if-else",
+        "label": "if / else",
+        "description": "Un `if / else` usa un salto condicional para elegir entre dos bloques y un punto común donde ambos caminos se reúnen."
+      },
+      {
+        "id": "lenguajes/asm/control/while",
+        "label": "while y do-while",
+        "description": "`while` comprueba la condición antes del cuerpo. `do-while` ejecuta el cuerpo y después comprueba si debe repetirlo."
+      },
+      {
+        "id": "lenguajes/asm/control/for",
+        "label": "for",
+        "description": "Un bucle `for` combina inicialización, comprobación, cuerpo y actualización de un contador."
+      },
+      {
+        "id": "lenguajes/asm/control/switch",
+        "label": "switch y tablas de saltos",
+        "description": "Una tabla de saltos asocia índices válidos con destinos. El programa comprueba el índice, lee la entrada y salta a la dirección resultante."
+      }
+    ]
+  },
+  {
+    "key": "pila",
+    "label": "Pila y subrutinas",
+    "children": [
+      {
+        "id": "lenguajes/asm/pila/definicion",
+        "label": "Definición",
+        "description": "La pila guarda datos temporales y direcciones de retorno en orden LIFO. En modo de 64 bits, `RSP` señala la cima."
+      },
+      {
+        "id": "lenguajes/asm/pila/push",
+        "label": "PUSH",
+        "description": "`PUSH` reduce el puntero de pila y guarda el valor en la nueva cima. Con un registro de 64 bits usa ocho bytes."
+      },
+      {
+        "id": "lenguajes/asm/pila/pop",
+        "label": "POP",
+        "description": "`POP` a un registro general como `RAX` lee el dato de la cima, lo copia al destino y avanza el puntero de pila según el ancho."
+      },
+      {
+        "id": "lenguajes/asm/pila/call",
+        "label": "CALL",
+        "description": "Una llamada cercana con `CALL` guarda en la pila la dirección de la instrucción siguiente y transfiere el control a la subrutina."
+      },
+      {
+        "id": "lenguajes/asm/pila/ret",
+        "label": "RET",
+        "description": "El retorno cercano con `RET` retira de la pila la dirección guardada por `CALL` y reanuda la ejecución en esa dirección."
+      },
+      {
+        "id": "lenguajes/asm/pila/stack-frame",
+        "label": "Frame y variables locales",
+        "description": "Un marco de pila puede usar `RBP` como referencia estable mientras `RSP` cambia. Las variables locales reservadas por la función se alcanzan por desplazamientos."
+      },
+      {
+        "id": "lenguajes/asm/pila/enter-leave",
+        "label": "ENTER y LEAVE",
+        "description": "Con nivel de anidación cero, `ENTER` guarda `RBP`, fija la base del marco y reserva espacio local. `LEAVE` restaura la cima a partir de `RBP` y recupera el `RBP` guardado."
+      },
+      {
+        "id": "lenguajes/asm/pila/guardar-registros",
+        "label": "Guardado de registros",
+        "description": "Un contrato de llamada define qué registros conserva la función. Si una rutina modifica un registro que debe preservar, guarda su valor y lo restaura antes de volver."
+      },
+      {
+        "id": "lenguajes/asm/pila/recursion",
+        "label": "Recursión",
+        "description": "Una subrutina recursiva resuelve un caso directamente y se llama a sí misma con un problema más pequeño en los demás casos."
+      }
+    ]
   }
 ];

@@ -3258,6 +3258,1271 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 **Tipo de resultado** `salida`
 **Resultado esperado** `EBX = 3`, `ECX = 5` y, tras buscar en cero, `ZF=1`. El ejemplo omite EDX en esa última comprobación.
 
+## Comparaciones y control de flujo
+
+**Clave** `control`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El flujo de ejecución puede avanzar a la instrucción siguiente, saltar a una etiqueta o repetir un bloque según una condición.
+**Búsqueda** control de flujo asm, flujo secuencial, salto condicional, rama, condición, bucle
+**Para recordar** Una comparación fija los flags y un salto condicional elige la siguiente ruta.
+
+#### Elegir una ruta después de comparar
+
+**Clave** `saltar-segun-comparacion`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ver a qué asignación llega la CPU cuando los valores son iguales.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 9
+    cmp eax, 9
+    je .coincide
+    mov ebx, 7
+    jmp observar
+.coincide:
+    mov ebx, 42
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 42`. El salto tomado omite la asignación que deja `EBX = 7`.
+
+### CMP
+
+**Clave** `cmp`
+**Definición** `CMP destino, fuente` calcula los flags como si restara la fuente al destino. Ambos operandos conservan sus valores.
+**Búsqueda** cmp, comparar asm, comparación intel, flags, zf, cf, diferencia
+**Para recordar** El orden de los operandos importa. Después de `cmp eax, ebx`, las condiciones comparan `EAX` frente a `EBX`.
+**Nota** `CMP` define los mismos flags de estado que `SUB`. Verifica `ZF` para igualdad, `CF` para orden sin signo y `SF` junto con `OF` para orden con signo.
+
+#### Comprobar igualdad y conservar el registro
+
+**Clave** `igualdad-sin-escribir`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar 42 consigo mismo e inspeccionar `EAX`, `ZF` y `CF`.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 42
+    cmp eax, 42
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/x ($eflags & 0x41)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 42`, `ZF=1` y `CF=0`. La máscara `0x41` queda en `0x40`.
+
+### TEST
+
+**Clave** `test`
+**Definición** `TEST` fija los flags según el AND de sus operandos y conserva sus valores originales.
+**Búsqueda** test, and sin guardar, comprobar bit, máscara, comprobar cero, zf
+**Para recordar** `test eax, eax` activa `ZF` si `EAX` es cero. Una máscara permite consultar solo ciertos bits.
+**Nota** `TEST` define `SF`, `ZF` y `PF`, limpia `CF` y `OF` y deja `AF` indefinido.
+
+#### Consultar un bit apagado
+
+**Clave** `probar-mascara-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Seleccionar el bit 1 de `0x84` y observar el resultado en `ZF`.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x84
+    test eax, 0x02
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x40)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 0x84`. El AND con `0x02` da cero y deja `ZF=1`.
+
+### JMP
+
+**Clave** `jmp`
+**Definición** `JMP` transfiere incondicionalmente el flujo al destino indicado. En código de usuario es habitual saltar a una etiqueta del mismo segmento.
+**Búsqueda** jmp, salto incondicional, goto, salto directo, salto indirecto
+**Para recordar** Con una etiqueta, el ensamblador codifica el desplazamiento al destino. `jmp rax` usa la dirección que contiene `RAX`.
+**Nota** `JMP` conserva los flags. El ejemplo usa un salto directo cercano.
+
+#### Saltar por encima de una instrucción
+
+**Clave** `omitir-asignacion`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Asignar 7 y saltar a la observación antes de que otra instrucción cambie `EAX`.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 7
+    jmp observar
+    mov eax, 99
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 7`.
+
+### Jcc de igualdad
+
+**Clave** `jcc-igualdad`
+**Definición** `JE` y `JZ` saltan cuando `ZF=1`. `JNE` y `JNZ` saltan cuando `ZF=0`.
+**Búsqueda** je, jz, jne, jnz, igualdad asm, desigualdad asm, jcc igualdad, zero flag
+**Para recordar** Usa los nombres de igualdad después de `CMP` y los nombres de cero cuando la condición se refiere a un resultado.
+
+#### Distinguir valores iguales y distintos
+
+**Clave** `comparar-igual-y-distinto`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Usar `JNE` con dos valores iguales y `JE` con dos valores distintos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 42
+    xor ebx, ebx
+    xor ecx, ecx
+    cmp eax, 42
+    jne .siguiente
+    mov ebx, 1
+.siguiente:
+    cmp eax, 41
+    je observar
+    mov ecx, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x $rcx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 1` y `ECX = 1`. Se recorrió la rama de igualdad en la primera comparación y la de desigualdad en la segunda.
+
+### Jcc con signo
+
+**Clave** `jcc-signo`
+**Definición** Para orden con signo tras `CMP`, `JL` comprueba `SF≠OF` y `JGE` comprueba `SF=OF`. `JLE` y `JG` también tienen en cuenta `ZF`.
+**Búsqueda** jl, jle, jg, jge, jcc con signo, salto orden firmado, signed comparison, extremos
+**Para recordar** `JG` exige `ZF=0` y `SF=OF`. `JLE` salta con `ZF=1` o `SF≠OF`.
+**Nota** En este ejemplo las dos ramas reutilizan los flags del mismo `CMP`. `MOV` y los saltos los conservan.
+
+#### Leer los mismos bits con y sin signo
+
+**Clave** `mismos-bits-dos-ordenes`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar `0x80000000` y `0x7fffffff` y registrar qué interpretaciones toman los saltos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x80000000
+    mov edx, 0x7fffffff
+    xor ebx, ebx
+    xor ecx, ecx
+    cmp eax, edx
+    jl .menor_con_signo
+    jmp .orden_sin_signo
+.menor_con_signo:
+    mov ebx, 1
+.orden_sin_signo:
+    ja .mayor_sin_signo
+    jmp observar
+.mayor_sin_signo:
+    mov ecx, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x $rcx' \
+    -ex 'p/x ($eflags & 0x8c1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El primer valor es menor con signo y mayor sin signo. `EBX = 1` y `ECX = 1`. El `CMP` deja `SF=0` y `OF=1`.
+
+### Jcc sin signo
+
+**Clave** `jcc-sin-signo`
+**Definición** Para orden sin signo tras `CMP`, `JB` usa `CF=1` y `JAE` usa `CF=0`. `JBE` usa `CF=1` o `ZF=1`, y `JA` exige que ambos sean cero.
+**Búsqueda** jb, jbe, ja, jae, jcc sin signo, above below, unsigned comparison, carry
+**Para recordar** Los nombres above y below corresponden al orden sin signo. `JB` y `JC` comparten condición.
+
+#### Comparar cero con el mayor dword sin signo
+
+**Clave** `cero-contra-maximo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Saltar si cero está por debajo de `0xffffffff` en la interpretación sin signo.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    xor eax, eax
+    xor ebx, ebx
+    mov edx, 0xffffffff
+    cmp eax, edx
+    jb .por_debajo
+    jmp observar
+.por_debajo:
+    mov ebx, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 1` y `CF=1`. Cero es menor que 4294967295.
+
+### Jcc de flags
+
+**Clave** `jcc-flags`
+**Definición** Los saltos `JO`, `JC`, `JS` y `JP` consultan directamente `OF`, `CF`, `SF` y `PF`, respectivamente.
+**Búsqueda** jo, jno, jc, jnc, js, jns, jp, jnp, jcc flags, desbordamiento, paridad
+**Para recordar** Coloca el salto después de la instrucción que define el flag que quieres comprobar.
+**Nota** Las formas con `N` consultan el estado opuesto. Por ejemplo, `JNO` salta si `OF=0`.
+
+#### Saltar al desbordar un byte con signo
+
+**Clave** `detectar-of-con-jo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Consultar `OF` después de sumar a `0x7f`.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x7f
+    xor ebx, ebx
+    add al, 1
+    jo .fuera_de_rango
+    jmp observar
+.fuera_de_rango:
+    mov ebx, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x $rbx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0x80` y `EBX = 1`. `JO` tomó la rama de desbordamiento.
+
+### SETcc
+
+**Clave** `setcc`
+**Definición** `SETcc` escribe un byte con 1 si se cumple su condición y con 0 en caso contrario. Admite un registro de ocho bits o un byte de memoria.
+**Búsqueda** setcc, setl, sete, setz, booleano asm, materializar condición, movzx
+**Para recordar** Con `setl bl` cambias `BL`. Usa `MOVZX` para obtener un booleano de ancho completo.
+**Nota** `SETcc` conserva los flags de la comparación.
+
+#### Guardar una comparación como booleano
+
+**Clave** `convertir-menor-en-uno`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Escribir el resultado con signo en `BL` y copiarlo como entero a `EDX`.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, -1
+    mov ecx, 1
+    mov ebx, 0x11223300
+    cmp eax, ecx
+    setl bl
+    movzx edx, bl
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x $rdx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 0x11223301` y `EDX = 1`. Se conserva la parte de `EBX` situada fuera de `BL`.
+
+### CMOVcc
+
+**Clave** `cmovcc`
+**Definición** `CMOVcc` lee un operando fuente y lo copia al registro destino si se cumple su condición. La fuente puede ser un registro o memoria.
+**Búsqueda** cmov, cmovcc, cmovl, movimiento condicional, máximo asm, selección
+**Para recordar** `CMOVcc` conserva los flags. La fuente de memoria debe ser válida aun cuando la condición resulte falsa.
+
+#### Elegir el mayor entero con signo
+
+**Clave** `seleccionar-maximo-con-signo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Mover `EBX` a `EAX` si el primer valor es menor.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, -5
+    mov ebx, 4
+    cmp eax, ebx
+    cmovl eax, ebx
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 4`. El `CMP` detecta que -5 es menor que 4 y `CMOVL` copia el segundo valor.
+
+### LOOP y JRCXZ/JECXZ
+
+**Clave** `loop`
+**Definición** En modo de 64 bits, `LOOP` decrementa `RCX` con el tamaño de dirección predeterminado y salta si el contador sigue distinto de cero.
+**Búsqueda** loop, jrcxz, jecxz, contador rcx, ecx cero, bucle acotado asm
+**Para recordar** Comprueba con `JRCXZ` si el contador ya es cero antes de entrar a un bucle con `LOOP`.
+**Nota** `JRCXZ` comprueba `RCX` y `JECXZ` comprueba `ECX`. Estas comprobaciones y `LOOP` conservan los flags.
+
+#### Contar con un límite y distinguir RCX de ECX
+
+**Clave** `contar-sin-rebasar-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Detectar un contador cero, sumar 3, 2 y 1, y probar un valor cuyo ECX es cero.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    xor eax, eax
+    xor ecx, ecx
+    jrcxz .carga
+    mov eax, 99
+.carga:
+    mov ecx, 3
+.repite:
+    add eax, ecx
+    loop .repite
+    xor edx, edx
+    mov rcx, 0x100000000
+    jecxz .ecx_es_cero
+    jmp observar
+.ecx_es_cero:
+    mov edx, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x $rdx' \
+    -ex 'p/x $rcx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 6`, `EDX = 1` y `RCX = 0x100000000`. `JECXZ` toma la rama porque `ECX` es cero.
+
+### if / else
+
+**Clave** `if-else`
+**Definición** Un `if / else` usa un salto condicional para elegir entre dos bloques y un punto común donde ambos caminos se reúnen.
+**Búsqueda** if else asm, si sino, rama condicional, jle, dos ramas
+**Para recordar** La primera rama necesita un salto al final para que la ejecución omita la segunda.
+
+#### Ejecutar la rama si el valor supera 5
+
+**Clave** `rama-si`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Elegir un valor según la comparación con 5 y continuar en el mismo punto.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 7
+    cmp eax, 5
+    jle .sino
+    mov ebx, 1
+    jmp observar
+.sino:
+    mov ebx, 0
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 1`. Se tomó la rama que representa la condición verdadera.
+
+#### Ejecutar la rama alternativa al llegar al límite
+
+**Clave** `rama-sino`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Elegir un valor según la comparación con 5 y continuar en el mismo punto.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 5
+    cmp eax, 5
+    jle .sino
+    mov ebx, 1
+    jmp observar
+.sino:
+    mov ebx, 0
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 0`. La comparación con 5 elige la rama alternativa cuando hay igualdad.
+
+### while y do-while
+
+**Clave** `while`
+**Definición** `while` comprueba la condición antes del cuerpo. `do-while` ejecuta el cuerpo y después comprueba si debe repetirlo.
+**Búsqueda** while, do while, do-while, condición previa, condición posterior, bucles acotados
+**Para recordar** Actualiza en cada iteración el valor de cuya comparación depende la salida.
+
+#### Probar ambos bucles con un límite inicial de cero
+
+**Clave** `limite-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar una prueba previa y otra posterior con el mismo límite.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov ecx, 0
+    xor eax, eax
+    xor ebx, ebx
+.antes:
+    cmp eax, ecx
+    jae .despues
+    inc eax
+    jmp .antes
+.despues:
+    inc ebx
+    cmp ebx, ecx
+    jb .despues
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El `while` se ejecutó cero veces (`EAX = 0`). El `do-while` se ejecutó una vez (`EBX = 1`).
+
+#### Probar ambos bucles con límite tres
+
+**Clave** `limite-tres`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar una prueba previa y otra posterior con el mismo límite.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov ecx, 3
+    xor eax, eax
+    xor ebx, ebx
+.antes:
+    cmp eax, ecx
+    jae .despues
+    inc eax
+    jmp .antes
+.despues:
+    inc ebx
+    cmp ebx, ecx
+    jb .despues
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Ambos cuerpos se ejecutaron tres veces. `EAX = 3` y `EBX = 3`.
+
+### for
+
+**Clave** `for`
+**Definición** Un bucle `for` combina inicialización, comprobación, cuerpo y actualización de un contador.
+**Búsqueda** for asm, iteración, índice, sumar índices, contador, límite exclusivo
+**Para recordar** Con el intervalo `[0, límite)`, termina cuando el índice es mayor o igual que el límite.
+
+#### Sumar los índices del cero al tres
+
+**Clave** `sumar-indices`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Acumular los índices de un recorrido que termina antes de cuatro.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    xor eax, eax
+    xor ecx, ecx
+    mov edx, 4
+.bucle:
+    cmp ecx, edx
+    jae observar
+    add eax, ecx
+    inc ecx
+    jmp .bucle
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d $ecx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 6` y el contador `ECX = 4` al salir.
+
+### switch y tablas de saltos
+
+**Clave** `switch`
+**Definición** Una tabla de saltos asocia índices válidos con destinos. El programa comprueba el índice, lee la entrada y salta a la dirección resultante.
+**Búsqueda** switch asm, tabla de saltos asm, jump table, salto indirecto, caso por defecto, índice fuera de rango
+**Para recordar** Valida el índice antes del acceso. La comparación sin signo `ja` también envía los índices negativos al caso por defecto.
+**Nota** La tabla utiliza desplazamientos de 32 bits con signo respecto de un símbolo base. `MOVSXD` restaura el desplazamiento de 64 bits antes de sumar la base.
+
+#### Elegir el caso con índice 1
+
+**Clave** `caso-en-rango`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar el índice antes de leer la tabla y calcular el destino a partir de su desplazamiento.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov edi, 1
+    cmp edi, 2
+    ja por_defecto
+    lea rbx, [rel tabla]
+    movsxd rax, dword [rbx + rdi*4]
+    add rax, rbx
+    jmp rax
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+caso0:
+    mov eax, 10
+    jmp observar
+caso1:
+    mov eax, 20
+    jmp observar
+caso2:
+    mov eax, 30
+    jmp observar
+por_defecto:
+    mov eax, 99
+    jmp observar
+align 4
+tabla:
+    dd caso0 - tabla, caso1 - tabla, caso2 - tabla
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 20`. La comprobación valida el índice y la segunda entrada conduce a `caso1`.
+
+#### Redirigir un índice negativo al caso por defecto
+
+**Clave** `indice-negativo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar el índice antes de leer la tabla y calcular el destino a partir de su desplazamiento.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov edi, -1
+    cmp edi, 2
+    ja por_defecto
+    lea rbx, [rel tabla]
+    movsxd rax, dword [rbx + rdi*4]
+    add rax, rbx
+    jmp rax
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+caso0:
+    mov eax, 10
+    jmp observar
+caso1:
+    mov eax, 20
+    jmp observar
+caso2:
+    mov eax, 30
+    jmp observar
+por_defecto:
+    mov eax, 99
+    jmp observar
+align 4
+tabla:
+    dd caso0 - tabla, caso1 - tabla, caso2 - tabla
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 99`. La comparación sin signo toma `por_defecto` antes de leer la tabla.
+
+## Pila y subrutinas
+
+**Clave** `pila`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La pila guarda datos temporales y direcciones de retorno en orden LIFO. En modo de 64 bits, `RSP` señala la cima.
+**Búsqueda** pila asm, stack, lifo, rsp, push, pop, subrutina, temporales
+**Para recordar** El último valor agregado es el primero que se retira. Libera el espacio que reservaste antes de regresar.
+
+#### Recuperar dos valores en orden inverso
+
+**Clave** `recuperar-orden-lifo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Apilar 7 y 11, retirarlos e inspeccionar si se recuperó la cima inicial.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    push 7
+    push 11
+    pop rbx
+    pop rax
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rbx' \
+    -ex 'p/d $rax' \
+    -ex 'p/d ($rsp - $r12)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `RBX = 11`, `RAX = 7` y `RSP - R12 = 0`.
+
+### PUSH
+
+**Clave** `push`
+**Definición** `PUSH` reduce el puntero de pila y guarda el valor en la nueva cima. Con un registro de 64 bits usa ocho bytes.
+**Búsqueda** push, apilar, guardar en pila, rsp, qword, cima, decremento
+**Para recordar** La pila crece hacia direcciones menores. `push rax` hace que `[rsp]` contenga los ocho bytes del registro.
+**Nota** Para un inmediato pequeño como `7`, el valor se extiende con signo al ancho del dato apilado. `PUSH` conserva los flags.
+
+#### Observar la cima tras apilar RAX
+
+**Clave** `medir-y-leer-cima`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar el puntero inicial con la cima después de apilar 42.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    mov eax, 42
+    push rax
+observar:
+    add rsp, 8
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d ($r12 - $rsp)' \
+    -ex 'x/gx $rsp' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `R12 - RSP = 8`. El qword de la cima es `0x000000000000002a`.
+
+### POP
+
+**Clave** `pop`
+**Definición** `POP` a un registro general como `RAX` lee el dato de la cima, lo copia al destino y avanza el puntero de pila según el ancho.
+**Búsqueda** pop, desapilar, recuperar de pila, rsp, cima, qword
+**Para recordar** `pop rax` consume ocho bytes de la pila en modo de 64 bits.
+**Nota** `POP` conserva los flags. Un valor previamente apilado es válido para recuperar con el mismo ancho.
+
+#### Recuperar un qword y comprobar RSP
+
+**Clave** `retirar-qword`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Retirar el valor que acaba de apilarse y comparar con el puntero inicial.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    push 7
+    pop rax
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' \
+    -ex 'p/d ($rsp - $r12)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `RAX = 7` y `RSP - R12 = 0`.
+
+### CALL
+
+**Clave** `call`
+**Definición** Una llamada cercana con `CALL` guarda en la pila la dirección de la instrucción siguiente y transfiere el control a la subrutina.
+**Búsqueda** call, llamada asm, llamar subrutina, llamada anidada, dirección de retorno, rsp, sysv
+**Para recordar** En la ABI System V AMD64, la pila debe estar alineada a 16 bytes justo antes de una llamada ordinaria.
+**Nota** Al entrar a la subrutina, `CALL` ya reservó ocho bytes para el retorno. La función exterior vuelve a alinear la pila antes de llamar a la interior. `CALL` conserva los flags.
+
+#### Encadenar dos llamadas y mantener la pila alineada
+
+**Clave** `llamadas-anidadas`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Llamar a una rutina que delega en otra, sumar uno y regresar al punto de observación.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    call exterior
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+exterior:
+    sub rsp, 8
+    call interior
+    add rsp, 8
+    add eax, 1
+    ret
+interior:
+    mov r11, rsp
+    and r11d, 15
+    mov eax, 41
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d ($rsp - $r12)' \
+    -ex 'p/d $r11' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 42` y `RSP - R12 = 0` al volver. `R11 = 8` guarda el residuo de `RSP` módulo 16 al entrar a la función interior.
+
+### RET
+
+**Clave** `ret`
+**Definición** El retorno cercano con `RET` retira de la pila la dirección guardada por `CALL` y reanuda la ejecución en esa dirección.
+**Búsqueda** ret, return asm, retornar subrutina, dirección de retorno, cadena call ret, rip
+**Para recordar** Antes de `RET`, restaura `RSP` a la posición donde quedó guardada su dirección de retorno.
+**Nota** El ejemplo usa `RET` sin inmediato. Conserva los flags y devuelve el valor de la subrutina en `EAX` según el contrato del ejemplo.
+
+#### Comparar la dirección guardada con el destino del retorno
+
+**Clave** `volver-al-sitio-de-llamada`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Copiar la dirección de retorno a un registro y compararla con `RIP` al regresar.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    call valor
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+valor:
+    mov r10, [rsp]
+    mov eax, 42
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($rsp - $r12)' \
+    -ex 'p/x ($r10 - $rip)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 42`, `RSP - R12 = 0` y `R10 - RIP = 0`. La instrucción pendiente es la que sigue al `CALL`.
+
+### Frame y variables locales
+
+**Clave** `stack-frame`
+**Definición** Un marco de pila puede usar `RBP` como referencia estable mientras `RSP` cambia. Las variables locales reservadas por la función se alcanzan por desplazamientos.
+**Búsqueda** stack frame asm, marco de pila, variables locales, rbp menos 4, prólogo, epílogo, stack frame
+**Para recordar** Reserva primero los bytes que vas a usar. Recupera `RBP` y `RSP` al terminar.
+**Nota** El ejemplo crea el marco explícitamente con `push rbp`, `mov rbp, rsp` y una reserva de 16 bytes. Dos dwords se mantienen dentro de ese espacio.
+
+#### Sumar dos variables locales en un marco explícito
+
+**Clave** `sumar-dwords-locales`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar dos dwords dentro del marco y verificar los punteros al volver al llamador.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    mov r13, rbp
+    call suma_local
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+suma_local:
+    push rbp
+    mov rbp, rsp
+    sub rsp, 16
+    mov dword [rbp - 4], 7
+    mov dword [rbp - 8], 35
+    mov eax, [rbp - 4]
+    add eax, [rbp - 8]
+    mov rsp, rbp
+    pop rbp
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d ($rsp - $r12)' \
+    -ex 'p/d ($rbp - $r13)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 42`. Tanto `RSP - R12` como `RBP - R13` quedan en cero.
+
+### ENTER y LEAVE
+
+**Clave** `enter-leave`
+**Definición** Con nivel de anidación cero, `ENTER` guarda `RBP`, fija la base del marco y reserva espacio local. `LEAVE` restaura la cima a partir de `RBP` y recupera el `RBP` guardado.
+**Búsqueda** enter, leave, marco de pila, enter 16 0, prólogo, epílogo, rbp rsp
+**Para recordar** `LEAVE` deshace el marco. `RET` usa después la dirección que guardó el llamador.
+**Nota** El ejemplo usa `enter 16, 0`. Ambas instrucciones conservan los flags.
+
+#### Reservar espacio con ENTER y recuperarlo con LEAVE
+
+**Clave** `marco-con-enter`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar un dword local y comprobar el valor y los punteros después de `LEAVE` y `RET`.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    mov r13, rbp
+    call valor_local
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+valor_local:
+    enter 16, 0
+    mov dword [rbp - 4], 42
+    mov eax, [rbp - 4]
+    leave
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d ($rsp - $r12)' \
+    -ex 'p/d ($rbp - $r13)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 42`, `RSP - R12 = 0` y `RBP - R13 = 0`.
+
+### Guardado de registros
+
+**Clave** `guardar-registros`
+**Definición** Un contrato de llamada define qué registros conserva la función. Si una rutina modifica un registro que debe preservar, guarda su valor y lo restaura antes de volver.
+**Búsqueda** guardar registros, preservar rbx, callee saved, caller saved, convención de llamada, sysv amd64
+**Para recordar** En System V AMD64, el llamador puede contar con `RBX`, `RBP` y `R12` a `R15` conservados. Además recupera el valor de `RSP`.
+**Nota** En este ejemplo `RBX` sirve de temporal dentro de la función y `EAX` lleva el resultado.
+
+#### Usar RBX y devolverlo con su valor anterior
+
+**Clave** `conservar-rbx`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar `RBX` en la pila y comprobar que el llamador ve su valor original junto al resultado.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    mov ebx, 7
+    call calcular
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+calcular:
+    push rbx
+    mov ebx, 42
+    mov eax, ebx
+    pop rbx
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d $ebx' \
+    -ex 'p/d ($rsp - $r12)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 42`, `RBX = 7` y `RSP - R12 = 0`.
+
+### Recursión
+
+**Clave** `recursion`
+**Definición** Una subrutina recursiva resuelve un caso directamente y se llama a sí misma con un problema más pequeño en los demás casos.
+**Búsqueda** recursión asm, factorial asm, factorial, caso base, llamada recursiva, preservar pila
+**Para recordar** Define un caso base alcanzable. Conserva los datos de cada nivel hasta que vuelva su llamada hija.
+**Nota** El argumento es un entero sin signo en `EDI`. El programa prueba 0 y 5, cuyos factoriales caben en el resultado de 32 bits. Guardar `RBX` también alinea `RSP` antes de la llamada recursiva.
+
+#### Calcular factorial con caso base y retorno equilibrado
+
+**Clave** `factorial-acotado`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Invocar el caso base y una cadena breve de llamadas, y observar ambos resultados, `RBX` y la pila.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    mov ebx, 77
+    xor edi, edi
+    call factorial
+    mov r13d, eax
+    mov edi, 5
+    call factorial
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+factorial:
+    cmp edi, 1
+    jbe .base
+    push rbx
+    mov ebx, edi
+    dec edi
+    call factorial
+    imul eax, ebx
+    pop rbx
+    ret
+.base:
+    mov eax, 1
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $r13' \
+    -ex 'p/d $eax' \
+    -ex 'p/d $ebx' \
+    -ex 'p/d ($rsp - $r12)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `0! = 1` en `R13` y `5! = 120` en `EAX`. `RBX = 77` y `RSP - R12 = 0` después de ambas llamadas.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -3272,3 +4537,4 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 - [GNU GDB, consulta de registros](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Registers.html).
 - [Linux man-pages, mapeos y permisos del proceso](https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html).
 - [Linux man-pages, señales de procesos](https://man7.org/linux/man-pages/man7/signal.7.html).
+- [ABI System V AMD64, pila y convención de llamadas](https://gitlab.com/x86-psABIs/x86-64-ABI).

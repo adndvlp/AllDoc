@@ -7,6 +7,8 @@ const leaPath = '/apuntes/lenguajes/asm/transferencia/lea';
 const subregistersPath = '/apuntes/lenguajes/asm/registros/subregistros';
 const idivPath = '/apuntes/lenguajes/asm/aritmetica/idiv';
 const carryRotatePath = '/apuntes/lenguajes/asm/bits/rcl-rcr';
+const signedJumpPath = '/apuntes/lenguajes/asm/control/jcc-signo';
+const recursionPath = '/apuntes/lenguajes/asm/pila/recursion';
 
 test('asm: catálogo, búsqueda MOV y receta local con estado de salida', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
@@ -50,6 +52,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
   await expect(topic.locator('[data-asm-group] > details > summary')).toHaveText([
     /Fundamentos/, /Herramientas/, /Sintaxis/, /Registros y flags/, /Datos y memoria/, /Transferencia y direccionamiento/,
     /Aritmética entera/, /Operaciones de bits/,
+    /Comparaciones y control de flujo/, /Pila y subrutinas/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -129,4 +132,29 @@ test('asm: IDIV distingue cociente, resto y excepciones, y el buscador encuentra
   await article.getByText('Ver salida esperada', {exact: true}).click();
   await expect(article.getByRole('region')).toContainText('AL = 0x00');
   await expect(article.getByRole('region')).toContainText('AL = 0x80');
+});
+
+test('asm: saltos con y sin signo y factorial con caso base y retorno equilibrado', async ({page}) => {
+  await page.goto(signedJumpPath);
+  await expect(page.getByRole('heading', {name: 'Jcc con signo', exact: true})).toBeVisible();
+  const article = page.locator('[data-asm-concept]');
+  const assembly = article.locator('.language-nasm pre');
+  await expect(assembly).toContainText('jl .menor_con_signo');
+  await expect(assembly).toContainText('ja .mayor_sin_signo');
+  await article.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('menor con signo y mayor sin signo');
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('factorial asm');
+  await search.locator(`a[href="${recursionPath}"]`).click();
+  await expect(page).toHaveURL(recursionPath);
+  await expect(assembly).toContainText('jbe .base');
+  await article.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(article.locator('pre').filter({hasText: 'gdb -q'})).toContainText('p/d ($rsp - $r12)');
+  await article.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('0! = 1');
+  await expect(article.getByRole('region')).toContainText('5! = 120');
+  await expect(article.getByRole('region')).toContainText('RSP - R12 = 0');
 });
