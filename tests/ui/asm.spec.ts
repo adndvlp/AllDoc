@@ -9,6 +9,8 @@ const idivPath = '/apuntes/lenguajes/asm/aritmetica/idiv';
 const carryRotatePath = '/apuntes/lenguajes/asm/bits/rcl-rcr';
 const signedJumpPath = '/apuntes/lenguajes/asm/control/jcc-signo';
 const recursionPath = '/apuntes/lenguajes/asm/pila/recursion';
+const matrixPath = '/apuntes/lenguajes/asm/estructuras/matrices';
+const overlapPath = '/apuntes/lenguajes/asm/cadenas/solapamiento';
 
 test('asm: catálogo, búsqueda MOV y receta local con estado de salida', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
@@ -53,6 +55,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
     /Fundamentos/, /Herramientas/, /Sintaxis/, /Registros y flags/, /Datos y memoria/, /Transferencia y direccionamiento/,
     /Aritmética entera/, /Operaciones de bits/,
     /Comparaciones y control de flujo/, /Pila y subrutinas/,
+    /Arreglos y estructuras/, /Cadenas y bloques de memoria/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -157,4 +160,26 @@ test('asm: saltos con y sin signo y factorial con caso base y retorno equilibrad
   await expect(article.getByRole('region')).toContainText('0! = 1');
   await expect(article.getByRole('region')).toContainText('5! = 120');
   await expect(article.getByRole('region')).toContainText('RSP - R12 = 0');
+});
+
+test('asm: matrices y copia con solapamiento muestran desplazamientos, bytes y dirección', async ({page}) => {
+  await page.goto(matrixPath);
+  await expect(page.getByRole('heading', {name: 'Matrices', exact: true})).toBeVisible();
+  const article = page.locator('[data-asm-concept]');
+  await article.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('20 bytes');
+  await expect(article.getByRole('region')).toContainText('[1][2] = 6');
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('copia con solapamiento');
+  await search.locator(`a[href="${overlapPath}"]`).click();
+  await expect(page).toHaveURL(overlapPath);
+  const backwards = article.locator('[data-asm-example="Copiar hacia un destino posterior"]');
+  await expect(backwards.locator('.language-nasm pre')).toContainText('std');
+  await expect(backwards.locator('.language-nasm pre')).toContainText('cld');
+  await backwards.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(backwards.getByRole('region')).toContainText('41 41 42 43 44');
+  await expect(backwards.getByRole('region')).toContainText('DF = 0');
 });

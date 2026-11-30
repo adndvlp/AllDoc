@@ -4523,6 +4523,1381 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 **Tipo de resultado** `salida`
 **Resultado esperado** `0! = 1` en `R13` y `5! = 120` en `EAX`. `RBX = 77` y `RSP - R12 = 0` después de ambas llamadas.
 
+## Arreglos y estructuras
+
+**Clave** `estructuras`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un arreglo guarda elementos de tamaño uniforme. Una estructura agrupa campos con su propio tamaño y desplazamiento.
+**Búsqueda** arreglos asm, estructuras asm, layout, campos, registros de datos, disposición de memoria
+**Para recordar** Conoce la base, el tamaño de los elementos o campos y la longitud antes de formar una dirección.
+**Nota** Aquí cada campo ocupa un dword de 4 bytes. El desplazamiento del segundo campo es 4 bytes desde la base del registro.
+
+#### Leer dos campos de un registro
+
+**Clave** `leer-dos-campos`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Inspeccionar un identificador y una cantidad desde la misma dirección base.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    registro dd 7, 42
+
+section .text
+_start:
+    lea rsi, [rel registro]
+    mov eax, [rsi]
+    mov edx, [rsi + 4]
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d $edx' \
+    -ex 'x/8bx $rsi' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Identificador `7`, cantidad `42`. Bytes `07 00 00 00 2a 00 00 00`.
+
+### Punteros
+
+**Clave** `punteros`
+**Definición** Un puntero guarda la dirección de un dato. La instrucción que lo usa determina cuántos bytes se leen o escriben.
+**Búsqueda** puntero asm, punteros asm, desreferenciar, dirección base, memoria indirecta
+**Para recordar** Usa `LEA` para obtener una dirección y los corchetes de `MOV` para leer en ella.
+**Nota** El registro `RSI` conserva la dirección del dword. Leerlo hacia `EAX` carga 4 bytes.
+
+#### Calcular una dirección y leer el dato
+
+**Clave** `pasar-direccion`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Medir la distancia entre dos dwords y leer el segundo por su dirección.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    datos dd 7, 42
+
+section .text
+_start:
+    lea rsi, [rel datos]
+    lea rdi, [rsi + 4]
+    mov eax, [rdi]
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d ($rdi - $rsi)' \
+    -ex 'p/d $eax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El puntero avanza `4 bytes` y `EAX = 42`.
+
+### Arreglos
+
+**Clave** `arreglos`
+**Definición** En un arreglo contiguo de elementos de tamaño fijo, el elemento i comienza en base + i × tamaño.
+**Búsqueda** arreglo asm, vector asm, array nasm, índice, dd, tamaño de elemento
+**Para recordar** Un índice de elementos y un desplazamiento en bytes tienen unidades distintas.
+**Nota** Cada `dd` reserva 4 bytes. El contador `cantidad` se calcula al ensamblar. Con seis elementos, los índices válidos van de 0 a 5.
+
+#### Leer el elemento de índice dos
+
+**Clave** `indice-escalado`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Consultar un dword mediante índice escalado y verificar la cantidad de elementos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    valores dd -7, 0, 12, -3, 12, 5
+    cantidad equ ($ - valores) / 4
+
+section .text
+_start:
+    lea rsi, [rel valores]
+    mov ecx, 2
+    mov eax, [rsi + rcx*4]
+    mov edx, cantidad
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d $edx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `valores[2] = 12` y hay `6` elementos.
+
+### Recorrido y reducción
+
+**Clave** `recorrido`
+**Definición** Una reducción recorre un vector y acumula resultados como suma, mínimo y máximo.
+**Búsqueda** reducción asm, recorrido de vector, suma de arreglo, mínimo máximo, vector vacío, movsxd
+**Para recordar** Comprueba si hay elementos antes de leer el primero. Extiende cada dword con signo antes de sumarlo en 64 bits.
+**Nota** La suma del vacío es 0. `EBX` indica si existen extremos. Con `EBX = 0`, los registros de mínimo y máximo quedan fuera del resultado.
+
+#### Reducir un vector de seis enteros
+
+**Clave** `vector-base`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Acumular con signo y obtener extremos aunque haya valores repetidos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    valores dd -7, 0, 12, -3, 12, 5
+    cantidad equ ($ - valores) / 4
+
+section .text
+_start:
+    lea rsi, [rel valores]
+    mov ecx, cantidad
+    xor eax, eax
+    xor ebx, ebx
+    test ecx, ecx
+    jz observar
+    mov ebx, 1
+    mov r8d, [rsi]
+    mov r9d, r8d
+.siguiente:
+    movsxd rdx, dword [rsi]
+    add rax, rdx
+    cmp edx, r8d
+    cmovl r8d, edx
+    cmp edx, r9d
+    cmovg r9d, edx
+    add rsi, 4
+    dec ecx
+    jnz .siguiente
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' \
+    -ex 'p/d $r8d' \
+    -ex 'p/d $r9d' \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con `EBX = 1` el vector tiene suma 19, mínimo -7 y máximo 12.
+
+#### Reducir un vector vacío
+
+**Clave** `vector-vacio`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Pasar longitud cero y verificar que la rama vacía evita la lectura del puntero.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    xor esi, esi
+    xor ecx, ecx
+    xor eax, eax
+    xor ebx, ebx
+    test ecx, ecx
+    jz observar
+    mov ebx, 1
+    mov r8d, [rsi]
+    mov r9d, r8d
+.siguiente:
+    movsxd rdx, dword [rsi]
+    add rax, rdx
+    cmp edx, r8d
+    cmovl r8d, edx
+    cmp edx, r9d
+    cmovg r9d, edx
+    add rsi, 4
+    dec ecx
+    jnz .siguiente
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con `EBX = 0` hay suma 0 y mínimo y máximo ausentes.
+
+#### Reducir los extremos de un dword
+
+**Clave** `vector-extremos`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Verificar la suma y las comparaciones con los límites del entero de 32 bits.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    valores dd -2147483648, 2147483647, 2147483647
+    cantidad equ ($ - valores) / 4
+
+section .text
+_start:
+    lea rsi, [rel valores]
+    mov ecx, cantidad
+    xor eax, eax
+    xor ebx, ebx
+    test ecx, ecx
+    jz observar
+    mov ebx, 1
+    mov r8d, [rsi]
+    mov r9d, r8d
+.siguiente:
+    movsxd rdx, dword [rsi]
+    add rax, rdx
+    cmp edx, r8d
+    cmovl r8d, edx
+    cmp edx, r9d
+    cmovg r9d, edx
+    add rsi, 4
+    dec ecx
+    jnz .siguiente
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' \
+    -ex 'p/d $r8d' \
+    -ex 'p/d $r9d' \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con `EBX = 1` hay suma 2147483646, mínimo -2147483648 y máximo 2147483647.
+
+#### Sumar por encima del máximo de 32 bits
+
+**Clave** `suma-de-64-bits`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Observar una suma positiva que excede un entero con signo de 32 bits.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    valores dd 2147483647, 1
+    cantidad equ ($ - valores) / 4
+
+section .text
+_start:
+    lea rsi, [rel valores]
+    mov ecx, cantidad
+    xor eax, eax
+    xor ebx, ebx
+    test ecx, ecx
+    jz observar
+    mov ebx, 1
+    mov r8d, [rsi]
+    mov r9d, r8d
+.siguiente:
+    movsxd rdx, dword [rsi]
+    add rax, rdx
+    cmp edx, r8d
+    cmovl r8d, edx
+    cmp edx, r9d
+    cmovg r9d, edx
+    add rsi, 4
+    dec ecx
+    jnz .siguiente
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' \
+    -ex 'p/d $r8d' \
+    -ex 'p/d $r9d' \
+    -ex 'p/d $ebx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con `EBX = 1` hay suma 2147483648, mínimo 1 y máximo 2147483647.
+
+### Matrices
+
+**Clave** `matrices`
+**Definición** Una matriz contigua en orden por filas guarda todos los elementos de una fila antes de los de la siguiente.
+**Búsqueda** matriz asm, matrices asm, fila columna, row major, arreglo bidimensional
+**Para recordar** En orden por filas, el desplazamiento es `(fila × columnas + columna) × tamaño`.
+**Nota** La matriz tiene 2 filas y 3 columnas de dwords. El ejemplo fija ambos índices dentro de rango. Si son variables, valida cada uno antes de calcular el desplazamiento.
+
+#### Leer fila uno, columna dos
+
+**Clave** `fila-uno-columna-dos`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Calcular el desplazamiento desde el inicio y leer el último elemento de la matriz.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    matriz dd 1, 2, 3, 4, 5, 6
+
+section .text
+_start:
+    lea rsi, [rel matriz]
+    mov eax, 1
+    imul eax, 3
+    add eax, 2
+    shl eax, 2
+    mov edx, [rsi + rax]
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' \
+    -ex 'p/d $edx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El desplazamiento es `20 bytes` y `matriz[1][2] = 6`.
+
+### STRUC y ENDSTRUC
+
+**Clave** `struc`
+**Definición** `STRUC` y `ENDSTRUC` definen los desplazamientos y el tamaño de un tipo en NASM. `ISTRUC`, `AT` e `IEND` permiten inicializar una instancia.
+**Búsqueda** struc asm, endstruc, istruc, estructura nasm, campo, tamaño de estructura
+**Para recordar** Define el tipo una vez y referencia sus campos por símbolo. Reserva o inicializa memoria para cada instancia.
+**Nota** En este diseño la cantidad ocupa 4 bytes y el código ocupa 1. El bloque `STRUC` genera constantes. La instancia se materializa en `.rodata`.
+
+#### Definir e inicializar un registro
+
+**Clave** `instanciar-registro`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Leer los offsets simbólicos y los valores materializados por ISTRUC.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+struc registro
+    .cantidad: resd 1
+    .codigo: resb 1
+endstruc
+
+section .rodata
+    pieza:
+        istruc registro
+            at registro.cantidad, dd 42
+            at registro.codigo, db 7
+        iend
+
+section .text
+_start:
+    lea rsi, [rel pieza]
+    mov eax, [rsi + registro.cantidad]
+    movzx edx, byte [rsi + registro.codigo]
+    mov r8d, registro.cantidad
+    mov r9d, registro.codigo
+    mov r10d, registro_size
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $r8d' \
+    -ex 'p/d $r9d' \
+    -ex 'p/d $r10d' \
+    -ex 'p/d $eax' \
+    -ex 'p/d $edx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Offsets `0 y 4`, tamaño `5 bytes`, cantidad `42` y código `7`.
+
+### Padding y offsets
+
+**Clave** `padding`
+**Definición** El padding es el espacio reservado entre campos o al final de una estructura para satisfacer el diseño de memoria.
+**Búsqueda** padding asm, relleno, offsets, alineación de campos, stride, tamaño de registro
+**Para recordar** El paso entre registros incluye los bytes de relleno, aunque ningún campo los use.
+**Nota** El ejemplo alinea la base a 4 bytes y reserva 3 bytes tras cada etiqueta. Para compartir una estructura con C, comprueba sus offsets, alineación y tamaño con el ABI y las herramientas del compilador.
+
+#### Leer el segundo registro con relleno
+
+**Clave** `dos-registros-con-relleno`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar offsets y paso de un registro con una etiqueta de un byte y una cantidad de cuatro.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+struc registro
+    .etiqueta: resb 1
+    .relleno: resb 3
+    .cantidad: resd 1
+endstruc
+
+section .rodata
+    align 4
+    piezas:
+        istruc registro
+            at registro.etiqueta, db 7
+            at registro.relleno, db 0, 0, 0
+            at registro.cantidad, dd 42
+        iend
+        istruc registro
+            at registro.etiqueta, db 8
+            at registro.relleno, db 0, 0, 0
+            at registro.cantidad, dd 99
+        iend
+
+section .text
+_start:
+    lea rsi, [rel piezas]
+    lea rdi, [rsi + registro_size]
+    movzx eax, byte [rdi + registro.etiqueta]
+    mov edx, [rdi + registro.cantidad]
+    mov r8d, registro.etiqueta
+    mov r9d, registro.cantidad
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $r8d' \
+    -ex 'p/d $r9d' \
+    -ex 'p/d ($rdi - $rsi)' \
+    -ex 'p/d $eax' \
+    -ex 'p/d $edx' \
+    -ex 'x/8bx $rdi' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El desplazamiento de la etiqueta, el de la cantidad y el paso son `0, 4 y 8` bytes. El segundo registro tiene etiqueta `8`, cantidad `99` y bytes `08 00 00 00 63 00 00 00`.
+
+### Búsqueda y ordenación
+
+**Clave** `busqueda-ordenacion`
+**Definición** La búsqueda lineal comprueba elementos uno a uno. La ordenación por inserción coloca cada elemento en su posición dentro del prefijo ya ordenado.
+**Búsqueda** búsqueda lineal asm, ordenar vector, ordenación por inserción, buscar duplicados, enteros con signo
+**Para recordar** Comprueba el límite antes de leer. Para ordenar enteros con signo, usa condiciones de comparación con signo.
+**Nota** La búsqueda devuelve el primer índice que coincide o `−1` si no encuentra el valor. La ordenación modifica el vector y conserva los duplicados.
+
+#### Buscar la primera coincidencia
+
+**Clave** `buscar-primera-coincidencia`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Buscar el primer 12 y comprobar que 99 no aparece.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    valores dd -7, 0, 12, -3, 12, 5
+    cantidad equ ($ - valores) / 4
+
+section .text
+_start:
+    lea rsi, [rel valores]
+    mov ecx, cantidad
+    mov edx, 12
+    call buscar
+    mov r8d, eax
+    mov edx, 99
+    call buscar
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+buscar:
+    xor eax, eax
+.siguiente:
+    cmp eax, ecx
+    jae .ausente
+    cmp dword [rsi + rax*4], edx
+    je .fin
+    inc eax
+    jmp .siguiente
+.ausente:
+    mov eax, -1
+.fin:
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $r8d' \
+    -ex 'p/d $eax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** La primera coincidencia de `12` está en el índice `2`. Para `99`, el índice es `-1`.
+
+#### Ordenar los enteros por inserción
+
+**Clave** `ordenar-vector`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ordenar el vector base, manteniendo los dos valores 12.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .data
+    valores dd -7, 0, 12, -3, 12, 5
+    cantidad equ ($ - valores) / 4
+
+section .text
+_start:
+    lea rsi, [rel valores]
+    mov ecx, 1
+.siguiente:
+    cmp ecx, cantidad
+    jae observar
+    mov eax, [rsi + rcx*4]
+    mov edx, ecx
+.desplazar:
+    test edx, edx
+    jz .insertar
+    mov r8d, [rsi + rdx*4 - 4]
+    cmp r8d, eax
+    jle .insertar
+    mov [rsi + rdx*4], r8d
+    dec edx
+    jmp .desplazar
+.insertar:
+    mov [rsi + rdx*4], eax
+    inc ecx
+    jmp .siguiente
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'x/6dw $rsi' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** En memoria quedan `-7, -3, 0, 5, 12, 12`.
+
+### Límites y acceso inválido
+
+**Clave** `limites`
+**Definición** Una dirección calculada puede caer fuera del arreglo aunque esté en una página accesible. El programa debe validar los índices.
+**Búsqueda** límites de arreglo asm, acceso inválido, bounds check, índice negativo, fuera de rango
+**Para recordar** Compara el índice con la cantidad antes de leer. Un índice negativo de 32 bits queda fuera de rango al compararlo sin signo.
+**Nota** El índice llega en `EDI`. `JAE` rechaza tanto el índice 6 como el patrón de bits de −1. En la rama de error, `EDX = 0` marca la lectura rechazada y `EAX` se pone a cero.
+
+#### Aceptar el último índice y rechazar dos índices inválidos
+
+**Clave** `validar-antes-de-leer`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Probar los índices 5, 6 y −1 y medir qué lecturas fueron válidas.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    valores dd -7, 0, 12, -3, 12, 5
+
+section .text
+_start:
+    lea rsi, [rel valores]
+    mov edi, 5
+    call leer
+    mov r8d, eax
+    mov r9d, edx
+    mov edi, 6
+    call leer
+    mov r10d, edx
+    mov edi, -1
+    call leer
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+leer:
+    cmp edi, 6
+    jae .fuera
+    mov eax, [rsi + rdi*4]
+    mov edx, 1
+    ret
+.fuera:
+    xor eax, eax
+    xor edx, edx
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $r8d' \
+    -ex 'p/d $r9d' \
+    -ex 'p/d $r10d' \
+    -ex 'p/d $edx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El índice `5` devuelve el valor `5` y el indicador `1`. Los índices `6` y `-1` devuelven el indicador `0`.
+
+## Cadenas y bloques de memoria
+
+**Clave** `cadenas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un bloque de memoria tiene una dirección inicial y un tamaño. Una cadena puede añadir una convención de codificación o de terminación.
+**Búsqueda** cadena asm, string asm, bloque de bytes, byte nulo, terminador, db
+**Para recordar** El procesador mueve y compara elementos de ancho fijo. El programa decide cómo interpretar los bytes.
+**Nota** Esta cadena usa ASCII y termina en cero. Un bloque binario de longitud conocida puede contener bytes cero en cualquier posición.
+
+#### Inspeccionar texto y terminador
+
+**Clave** `inspeccionar-cadena`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Leer en memoria los seis bytes de AllDoc y el cero final.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    texto db 'AllDoc', 0
+    tamanio equ $ - texto
+
+section .text
+_start:
+    lea rsi, [rel texto]
+    mov edx, tamanio
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $edx' \
+    -ex 'x/7bx $rsi' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Los `7` bytes en memoria son `41 6c 6c 44 6f 63 00`.
+
+### Longitud y terminación
+
+**Clave** `longitud`
+**Definición** La longitud de una cadena terminada en cero cuenta los bytes anteriores al primer cero. El tamaño del bloque permite limitar la lectura.
+**Búsqueda** longitud de cadena asm, strlen, byte nulo, terminación, UTF-8, código Unicode
+**Para recordar** Fija un límite antes de buscar el terminador. En UTF-8, el número de bytes y el de puntos de código pueden diferir.
+**Nota** Cuando `EAX` llega a la capacidad, el bucle se detiene sin leer otro byte. Ese caso indica que el bloque no contenía el terminador esperado.
+
+#### Contar los bytes de AllDoc
+
+**Clave** `contar-bytes-ascii`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Contar bytes hasta el cero, dentro del tamaño declarado.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    texto db 'AllDoc', 0
+    capacidad equ $ - texto
+
+section .text
+_start:
+    lea rsi, [rel texto]
+    xor eax, eax
+.siguiente:
+    cmp eax, capacidad
+    jae observar
+    cmp byte [rsi + rax], 0
+    je observar
+    inc eax
+    jmp .siguiente
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'x/7bx $rsi' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `6 bytes` útiles y un byte cero adicional.
+
+#### Contar los bytes de é en UTF-8
+
+**Clave** `contar-bytes-utf8`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Contar bytes hasta el cero, dentro del tamaño declarado.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    texto db 0xc3, 0xa9, 0
+    capacidad equ $ - texto
+
+section .text
+_start:
+    lea rsi, [rel texto]
+    xor eax, eax
+.siguiente:
+    cmp eax, capacidad
+    jae observar
+    cmp byte [rsi + rax], 0
+    je observar
+    inc eax
+    jmp .siguiente
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'x/3bx $rsi' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `2 bytes` útiles para `1 punto de código` (`é`). El tercer byte es cero.
+
+### DF, CLD y STD
+
+**Clave** `df`
+**Definición** El bit `DF` de `RFLAGS` gobierna la dirección de las instrucciones de cadena. `CLD` lo limpia y `STD` lo activa.
+**Búsqueda** direction flag, df asm, cld, std, rflags, dirección ascendente, dirección descendente
+**Para recordar** Con `DF = 0` los punteros avanzan. Con `DF = 1` retroceden, en ambos casos por el ancho del elemento.
+**Nota** La convención System V AMD64 exige `DF = 0` al entrar y salir de una función. Guarda los flags de interés antes de restaurar la dirección ascendente.
+
+#### Leer hacia atrás y restaurar DF
+
+**Clave** `retroceder-y-restaurar`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Cargar el último byte y comprobar el puntero y el bit de dirección antes y después de CLD.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    bytes db 'AB'
+
+section .text
+_start:
+    lea r9, [rel bytes]
+    lea rsi, [r9 + 1]
+    std
+    lodsb
+    pushfq
+    pop r8
+    cld
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $al' \
+    -ex 'p/d ($rsi - $r9)' \
+    -ex 'p/x ($r8 & 0x400)' \
+    -ex 'p/x ($eflags & 0x400)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0x42`, el puntero vuelve a la base y `DF` pasa de `1` a `0`.
+
+### MOVS
+
+**Clave** `movs`
+**Definición** `MOVS` copia un elemento de `[RSI]` a `[RDI]` en los ejemplos x86-64 y ajusta ambos punteros según `DF`.
+**Búsqueda** movs, movsb, movsw, movsd, movsq, copiar memoria, rsi rdi
+**Para recordar** Selecciona el ancho con el sufijo. `MOVSB` mueve un byte y `MOVSQ` mueve ocho.
+**Nota** `REP MOVSB` mueve `RCX` bytes. Prepara el origen, el destino y la cuenta antes de la instrucción.
+
+#### Copiar tres bytes a un bloque aparte
+
+**Clave** `copiar-tres-bytes`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Inspeccionar el destino y el desplazamiento de los dos punteros.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    origen db 'ASM'
+
+section .bss
+    destino resb 3
+
+section .text
+_start:
+    lea r8, [rel origen]
+    lea r9, [rel destino]
+    mov rsi, r8
+    mov rdi, r9
+    mov ecx, 3
+    cld
+    rep movsb
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'x/3bx $r9' \
+    -ex 'p/d ($rsi - $r8)' \
+    -ex 'p/d ($rdi - $r9)' \
+    -ex 'p/d $rcx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Bytes en destino `41 53 4d`. Ambos punteros avanzan `3` bytes y `RCX = 0`.
+
+### LODS
+
+**Clave** `lods`
+**Definición** `LODS` carga el elemento de `[RSI]` en el acumulador del ancho indicado y ajusta `RSI` según `DF`.
+**Búsqueda** lods, lodsb, lodsw, lodsd, lodsq, cargar byte, acumulador al, rsi
+**Para recordar** Con `LODSB`, el byte llega a `AL` y `RSI` cambia una posición.
+**Nota** Si necesitas procesar cada elemento, coloca `LODS` en un bucle. Con `REP LODS`, cada carga reemplaza el valor anterior del acumulador.
+
+#### Leer dos bytes sucesivos
+
+**Clave** `cargar-dos-bytes`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Conservar el primer byte antes de que la segunda carga reemplace AL.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    texto db 'AB'
+
+section .text
+_start:
+    lea r8, [rel texto]
+    mov rsi, r8
+    cld
+    lodsb
+    mov bl, al
+    lodsb
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $bl' \
+    -ex 'p/x $al' \
+    -ex 'p/d ($rsi - $r8)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `BL = 0x41`, `AL = 0x42` y `RSI` queda `2` bytes después de la base.
+
+### STOS
+
+**Clave** `stos`
+**Definición** `STOS` escribe el acumulador del ancho indicado en `[RDI]` y ajusta `RDI` según `DF`.
+**Búsqueda** stos, stosb, stosw, stosd, stosq, rellenar memoria, al, rdi
+**Para recordar** Con `REP STOSB`, `AL` se escribe una vez por cada byte de la cuenta.
+**Nota** El espacio reservado en el destino debe cubrir todas las escrituras. Con `DF = 0`, `RDI` acaba justo después del bloque.
+
+#### Rellenar tres bytes con Z
+
+**Clave** `rellenar-tres-bytes`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Verificar el relleno y la posición final del puntero.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .bss
+    destino resb 3
+
+section .text
+_start:
+    lea r8, [rel destino]
+    mov rdi, r8
+    mov al, 'Z'
+    mov ecx, 3
+    cld
+    rep stosb
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'x/3bx $r8' \
+    -ex 'p/d ($rdi - $r8)' \
+    -ex 'p/d $rcx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Bytes `5a 5a 5a`, puntero a `3` bytes de la base y `RCX = 0`.
+
+### CMPS
+
+**Clave** `cmps`
+**Definición** `CMPS` compara los elementos de `[RSI]` y `[RDI]`, actualiza los flags y ajusta ambos punteros.
+**Búsqueda** cmps, cmpsb, comparar bloques, repe cmpsb, zf, primera diferencia
+**Para recordar** `REPE CMPSB` termina al encontrar una diferencia o agotar la cuenta.
+**Nota** Los punteros ya avanzaron después de comparar el par que difiere. Cuando la cuenta inicial es cero no hay comparación y los flags se conservan.
+
+#### Detectar el primer byte distinto
+
+**Clave** `diferencia-en-segundo-byte`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar tres bytes y medir la posición de la diferencia y la cuenta restante.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    izquierda db 'ABC'
+    derecha db 'AXC'
+
+section .text
+_start:
+    lea r8, [rel izquierda]
+    lea r9, [rel derecha]
+    mov rsi, r8
+    mov rdi, r9
+    mov ecx, 3
+    cld
+    repe cmpsb
+    setz al
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $al' \
+    -ex 'p/d $rcx' \
+    -ex 'p/d ($rsi - $r8 - 1)' \
+    -ex 'p/d ($rdi - $r9 - 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Diferencia en el índice `1`, `ZF = 0` y queda `1` byte sin comparar.
+
+### SCAS
+
+**Clave** `scas`
+**Definición** `SCAS` compara el acumulador con el elemento de `[RDI]`, actualiza los flags y ajusta `RDI`.
+**Búsqueda** scas, scasb, repne scasb, buscar byte, zf, al rdi
+**Para recordar** `REPNE SCASB` avanza hasta una coincidencia o hasta agotar la cuenta.
+**Nota** Con `DF = 0` y una cuenta inicial mayor que cero, `ZF = 1` indica coincidencia. Su dirección es `RDI - 1` al buscar bytes. Puede haber coincidencia en el último byte aunque `RCX` quede en cero.
+
+#### Encontrar B en cuatro bytes
+
+**Clave** `buscar-un-byte`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Leer la marca de igualdad, la cuenta restante y el índice donde se encontró B.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    texto db 'ABCD'
+
+section .text
+_start:
+    lea r8, [rel texto]
+    mov rdi, r8
+    mov al, 'B'
+    mov ecx, 4
+    cld
+    repne scasb
+    setz dl
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $dl' \
+    -ex 'p/d $rcx' \
+    -ex 'p/d ($rdi - $r8 - 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `ZF = 1`, quedan `2` bytes sin buscar y `B` está en el índice `1`.
+
+### REP, REPE y REPNE
+
+**Clave** `rep`
+**Definición** `REP` repite según la cuenta. En `CMPS` y `SCAS`, `REPE` continúa mientras hay igualdad y `REPNE` mientras hay diferencia.
+**Búsqueda** rep, repe, repne, repz, repnz, prefijo de repetición, rcx, contador cero
+**Para recordar** En estos ejemplos x86-64 la cuenta es `RCX`. Con cero iteraciones se conservan los punteros y los flags.
+**Nota** `REP` acompaña a instrucciones como `MOVS` y `STOS`. `REPE` y `REPNE`, también llamadas `REPZ` y `REPNZ`, consultan `ZF` después de cada comparación. Comprueba la cuenta inicial antes de usar `ZF` como resultado de una búsqueda.
+
+#### Rellenar con una cuenta de cero
+
+**Clave** `conservar-bloque-con-cuenta-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar que REP STOSB con RCX en cero deja el byte y el puntero en su estado inicial.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .data
+    destino db 'A'
+
+section .text
+_start:
+    lea r8, [rel destino]
+    mov rdi, r8
+    mov al, 'Z'
+    xor ecx, ecx
+    cld
+    rep stosb
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'x/1bx $r8' \
+    -ex 'p/d ($rdi - $r8)' \
+    -ex 'p/d $rcx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El destino conserva `0x41`, `RDI` sigue en la base y `RCX = 0`.
+
+### Copia y solapamiento
+
+**Clave** `solapamiento`
+**Definición** Dos rangos se solapan cuando comparten posiciones de memoria. Una copia correcta conserva los bytes originales del origen para todos los elementos.
+**Búsqueda** copia con solapamiento, memmove, solapamiento asm, copia hacia atrás, rep movsb, copiar bloque
+**Para recordar** Copia hacia atrás cuando el destino empieza dentro del origen y en una dirección mayor. Restaura `DF = 0` al salir.
+**Nota** La receta usa rangos conocidos dentro del mismo arreglo. Con longitud cero termina antes de formar el puntero al último byte. Los tres casos se pueden editar manteniendo origen y destino dentro de los cinco bytes reservados.
+
+#### Copiar hacia un destino posterior
+
+**Clave** `destino-posterior`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Copiar dentro de un arreglo de cinco bytes y observar el destino sin perder la dirección ascendente al terminar.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .data
+    bloque db 'ABCDE'
+
+section .text
+_start:
+    lea r8, [rel bloque]
+    lea rsi, [r8 + 0]
+    lea rdi, [r8 + 1]
+    mov ecx, 4
+    cld
+    test rcx, rcx
+    jz observar
+    cmp rdi, rsi
+    jbe .adelante
+    lea rax, [rsi + rcx]
+    cmp rdi, rax
+    jae .adelante
+    lea rsi, [rsi + rcx - 1]
+    lea rdi, [rdi + rcx - 1]
+    std
+    rep movsb
+    cld
+    jmp observar
+.adelante:
+    rep movsb
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'x/5bx $r8' \
+    -ex 'p/d $rcx' \
+    -ex 'p/x ($eflags & 0x400)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AABCD`, bytes `41 41 42 43 44`. `RCX = 0` y `DF = 0`.
+
+#### Copiar hacia un destino anterior
+
+**Clave** `destino-anterior`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Copiar dentro de un arreglo de cinco bytes y observar el destino sin perder la dirección ascendente al terminar.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .data
+    bloque db 'ABCDE'
+
+section .text
+_start:
+    lea r8, [rel bloque]
+    lea rsi, [r8 + 1]
+    lea rdi, [r8 + 0]
+    mov ecx, 4
+    cld
+    test rcx, rcx
+    jz observar
+    cmp rdi, rsi
+    jbe .adelante
+    lea rax, [rsi + rcx]
+    cmp rdi, rax
+    jae .adelante
+    lea rsi, [rsi + rcx - 1]
+    lea rdi, [rdi + rcx - 1]
+    std
+    rep movsb
+    cld
+    jmp observar
+.adelante:
+    rep movsb
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'x/5bx $r8' \
+    -ex 'p/d $rcx' \
+    -ex 'p/x ($eflags & 0x400)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `BCDEE`, bytes `42 43 44 45 45`. `RCX = 0` y `DF = 0`.
+
+#### Conservar el bloque con longitud cero
+
+**Clave** `copia-vacia`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Copiar dentro de un arreglo de cinco bytes y observar el destino sin perder la dirección ascendente al terminar.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .data
+    bloque db 'ABCDE'
+
+section .text
+_start:
+    lea r8, [rel bloque]
+    lea rsi, [r8 + 0]
+    lea rdi, [r8 + 1]
+    mov ecx, 0
+    cld
+    test rcx, rcx
+    jz observar
+    cmp rdi, rsi
+    jbe .adelante
+    lea rax, [rsi + rcx]
+    cmp rdi, rax
+    jae .adelante
+    lea rsi, [rsi + rcx - 1]
+    lea rdi, [rdi + rcx - 1]
+    std
+    rep movsb
+    cld
+    jmp observar
+.adelante:
+    rep movsb
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'x/5bx $r8' \
+    -ex 'p/d $rcx' \
+    -ex 'p/x ($eflags & 0x400)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `ABCDE`, bytes `41 42 43 44 45`. `RCX = 0` y `DF = 0`.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -4538,3 +5913,5 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 - [Linux man-pages, mapeos y permisos del proceso](https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html).
 - [Linux man-pages, señales de procesos](https://man7.org/linux/man-pages/man7/signal.7.html).
 - [ABI System V AMD64, pila y convención de llamadas](https://gitlab.com/x86-psABIs/x86-64-ABI).
+- [NASM, tipos de estructura, instancias y alineación](https://www.nasm.us/doc/nasm06.html#section-6.14).
+- [Linux man-pages, semántica de memmove con rangos solapados](https://man7.org/linux/man-pages/man3/memmove.3.html).

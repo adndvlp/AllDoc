@@ -31,6 +31,10 @@ const controlAndStackGroups = [
   ['control', ['definicion', 'cmp', 'test', 'jmp', 'jcc-igualdad', 'jcc-signo', 'jcc-sin-signo', 'jcc-flags', 'setcc', 'cmovcc', 'loop', 'if-else', 'while', 'for', 'switch']],
   ['pila', ['definicion', 'push', 'pop', 'call', 'ret', 'stack-frame', 'enter-leave', 'guardar-registros', 'recursion']],
 ];
+const structureAndStringGroups = [
+  ['estructuras', ['definicion', 'punteros', 'arreglos', 'recorrido', 'matrices', 'struc', 'padding', 'busqueda-ordenacion', 'limites']],
+  ['cadenas', ['definicion', 'longitud', 'df', 'movs', 'lods', 'stos', 'cmps', 'scas', 'rep', 'solapamiento']],
+];
 
 function findExample(relative) {
   const example = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples))
@@ -215,6 +219,38 @@ test('control y pila comprueban ramas, límites, retorno y preservación de esta
   const factorial = findExample('pila/recursion/factorial-acotado');
   assert.match(factorial.code, /xor edi, edi\n    call factorial[\s\S]*mov edi, 5\n    call factorial[\s\S]*cmp edi, 1\n    jbe \.base[\s\S]*dec edi\n    call factorial[\s\S]*\.base:\n    mov eax, 1\n    ret/);
   assert.match(factorial.textOutput, /0! = 1.*5! = 120/);
+});
+
+test('ASM publica las 19 fichas de arreglos, estructuras y cadenas con búsqueda y rutas propias', async () => {
+  await assertPublishedGroups(structureAndStringGroups, 10);
+  for (const [query, relative] of [
+    ['matriz asm', 'estructuras/matrices'], ['struc asm', 'estructuras/struc'],
+    ['direction flag', 'cadenas/df'], ['copia con solapamiento', 'cadenas/solapamiento'],
+  ]) {
+    assert.ok(searchEntries(entries, query).slice(0, 5).some(entry => entry.id === asmId + '/' + relative), query);
+  }
+});
+
+test('arreglos y cadenas documentan límites, desplazamientos y dirección con ejemplos reproducibles', () => {
+  for (const [key, sum] of [['vector-base', /suma 19.*mínimo -7.*máximo 12/], ['vector-vacio', /suma 0.*mínimo y máximo ausentes/],
+    ['vector-extremos', /suma 2147483646.*mínimo -2147483648.*máximo 2147483647/], ['suma-de-64-bits', /suma 2147483648/]]) {
+    const example = findExample('estructuras/recorrido/' + key);
+    assert.match(example.code, /test ecx, ecx\n    jz observar[\s\S]+mov r8d, \[rsi\][\s\S]+movsxd rdx, dword \[rsi\]/);
+    assert.match(example.textOutput, sum);
+  }
+  const matrix = findExample('estructuras/matrices/fila-uno-columna-dos');
+  assert.match(matrix.textOutput, /20 bytes.*\[1\]\[2\] = 6/);
+  assert.match(matrix.code, /imul eax, 3[\s\S]+mov edx, \[rsi \+ rax\]/);
+  assert.match(findExample('estructuras/padding/dos-registros-con-relleno').textOutput, /0, 4 y 8/);
+  assert.match(findExample('estructuras/limites/validar-antes-de-leer').code, /cmp edi, 6\n    jae \.fuera\n    mov eax, \[rsi \+ rdi\*4\]/);
+  assert.match(findExample('cadenas/longitud/contar-bytes-utf8').textOutput, /2 bytes.*1 punto de código/);
+  for (const [key, bytes] of [['destino-posterior', /41 41 42 43 44/], ['destino-anterior', /42 43 44 45 45/],
+    ['copia-vacia', /41 42 43 44 45/]]) {
+    const example = findExample('cadenas/solapamiento/' + key);
+    assert.match(example.code, /test rcx, rcx\n    jz observar[\s\S]+std\n    rep movsb\n    cld/);
+    assert.match(example.textOutput, bytes);
+    assert.match(example.textOutput, /DF = 0/);
+  }
 });
 
 test('el primer programa de ASM incluye una receta ELF64 reproducible y las herramientas declaradas', () => {

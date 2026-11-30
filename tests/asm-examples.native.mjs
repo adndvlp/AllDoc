@@ -43,17 +43,18 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
     const root = await mkdtemp(join(tmpdir(), 'alldoc-asm-'));
     t.after(() => rm(root, {recursive: true, force: true}));
 
-    async function prepare(exampleId) {
+    async function prepare(exampleId, variant) {
       const example = examples.get('asm/' + exampleId);
       assert.ok(example, exampleId);
-      const cwd = join(root, example.id.split('/').at(-1));
+      const cwd = join(root, variant?.key ?? example.id.split('/').at(-1));
+      const code = variant ? example.code.replace('dd -7, 0, 12, -3, 12, 5', 'dd ' + variant.values) : example.code;
       await mkdir(cwd);
-      await writeFile(join(cwd, example.filename), example.code + '\n');
+      await writeFile(join(cwd, example.filename), code + '\n');
       return {cwd, filename: example.filename};
     }
 
-    async function linkForInspection(exampleId) {
-      const {cwd, filename} = await prepare(exampleId);
+    async function linkForInspection(exampleId, variant) {
+      const {cwd, filename} = await prepare(exampleId, variant);
       checked('nasm', ['-f', 'elf64', '-g', '-F', 'dwarf', filename, '-o', 'main.o'], cwd);
       checked('ld', ['-m', 'elf_x86_64', '-o', 'main', 'main.o'], cwd);
       return cwd;
@@ -191,6 +192,93 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
         expressions: ['p/x $rax', 'p/x $rbx', 'p/x ($rsp - $r12)'], expected: [42n, 7n, 0n]},
       {id: 'pila/recursion/factorial-acotado', title: 'factorial cubre el caso base y conserva RBX y RSP tras recurrir',
         expressions: ['p/x $r13', 'p/x $rax', 'p/x $rbx', 'p/x ($rsp - $r12)'], expected: [1n, 120n, 77n, 0n]},
+      {id: 'estructuras/definicion/leer-dos-campos', title: 'lee dos campos desde la misma base',
+        expressions: ['p/x $eax', 'p/x $edx'],
+        expected: [7n, 42n]},
+      {id: 'estructuras/punteros/pasar-direccion', title: 'mide cuatro bytes entre punteros a dwords',
+        expressions: ['p/x ($rdi - $rsi)', 'p/x $eax'],
+        expected: [4n, 42n]},
+      {id: 'estructuras/arreglos/indice-escalado', title: 'lee un índice escalado y la cantidad de elementos',
+        expressions: ['p/x $eax', 'p/x $edx'],
+        expected: [12n, 6n]},
+      {id: 'estructuras/recorrido/vector-base', title: 'reduce el vector base con signo',
+        expressions: ['p/x $rax', 'p/x $r8d', 'p/x $r9d', 'p/x $ebx'],
+        expected: [19n, 0xfffffff9n, 12n, 1n]},
+      {id: 'estructuras/recorrido/vector-vacio', title: 'el vector vacío evita leer su puntero nulo',
+        expressions: ['p/x $rax', 'p/x $rbx', 'p/x $rsi'],
+        expected: [0n, 0n, 0n]},
+      {id: 'estructuras/recorrido/vector-extremos', title: 'conserva los extremos del dword con signo',
+        expressions: ['p/x $rax', 'p/x $r8d', 'p/x $r9d', 'p/x $ebx'],
+        expected: [2147483646n, 0x80000000n, 0x7fffffffn, 1n]},
+      {id: 'estructuras/recorrido/suma-de-64-bits', title: 'suma por encima del máximo de 32 bits',
+        expressions: ['p/x $rax', 'p/x $r8d', 'p/x $r9d', 'p/x $ebx'],
+        expected: [2147483648n, 1n, 0x7fffffffn, 1n]},
+      {id: 'estructuras/matrices/fila-uno-columna-dos', title: 'lee la celda 6 a 20 bytes de la base',
+        expressions: ['p/x $rax', 'p/x $edx'],
+        expected: [20n, 6n]},
+      {id: 'estructuras/struc/instanciar-registro', title: 'STRUC e ISTRUC producen offsets, tamaño y valores',
+        expressions: ['p/x $r8d', 'p/x $r9d', 'p/x $r10d', 'p/x $eax', 'p/x $edx'],
+        expected: [0n, 4n, 5n, 42n, 7n]},
+      {id: 'estructuras/padding/dos-registros-con-relleno', title: 'el padding cuenta en el paso entre registros',
+        expressions: ['p/x $r8d', 'p/x $r9d', 'p/x ($rdi - $rsi)', 'p/x $eax', 'p/x $edx', 'x/8bx $rdi'],
+        expected: [0n, 4n, 8n, 8n, 0x63n],
+        bytes: /0x08\s+0x00\s+0x00\s+0x00\s+0x63\s+0x00\s+0x00\s+0x00\b/i},
+      {id: 'estructuras/busqueda-ordenacion/buscar-primera-coincidencia', title: 'busca la primera coincidencia y detecta ausencia',
+        expressions: ['p/x $r8d', 'p/x $eax'],
+        expected: [2n, 0xffffffffn]},
+      {id: 'estructuras/busqueda-ordenacion/ordenar-vector', title: 'inserción ordena el vector y conserva duplicados',
+        expressions: ['p/x *(unsigned int *)($rsi + 0)', 'p/x *(unsigned int *)($rsi + 4)', 'p/x *(unsigned int *)($rsi + 8)', 'p/x *(unsigned int *)($rsi + 12)', 'p/x *(unsigned int *)($rsi + 16)', 'p/x *(unsigned int *)($rsi + 20)'],
+        expected: [0xfffffff9n, 0xfffffffdn, 0n, 5n, 12n, 12n]},
+      {id: 'estructuras/limites/validar-antes-de-leer', title: 'rechaza uno después del último índice y los negativos',
+        expressions: ['p/x $r8d', 'p/x $r9d', 'p/x $r10d', 'p/x $edx'],
+        expected: [5n, 1n, 0n, 0n]},
+      {id: 'cadenas/definicion/inspeccionar-cadena', title: 'AllDoc ocupa seis bytes más el terminador',
+        expressions: ['p/x $edx', 'x/7bx $rsi'],
+        expected: [7n],
+        bytes: /0x41\s+0x6c\s+0x6c\s+0x44\s+0x6f\s+0x63\s+0x00\b/i},
+      {id: 'cadenas/longitud/contar-bytes-ascii', title: 'el bucle cuenta seis bytes ASCII',
+        expressions: ['p/x $eax'],
+        expected: [6n]},
+      {id: 'cadenas/longitud/contar-bytes-utf8', title: 'el bucle cuenta los dos bytes de é en UTF-8',
+        expressions: ['p/x $eax', 'x/3bx $rsi'],
+        expected: [2n],
+        bytes: /0xc3\s+0xa9\s+0x00\b/i},
+      {id: 'cadenas/df/retroceder-y-restaurar', title: 'STD y CLD cambian DF y LODS retrocede',
+        expressions: ['p/x $al', 'p/x ($rsi - $r9)', 'p/x ($r8 & 0x400)', 'p/x ($eflags & 0x400)'],
+        expected: [0x42n, 0n, 0x400n, 0n]},
+      {id: 'cadenas/movs/copiar-tres-bytes', title: 'MOVS copia los bytes y avanza los dos punteros',
+        expressions: ['p/x ($rsi - $r8)', 'p/x ($rdi - $r9)', 'p/x $rcx', 'x/3bx $r9'],
+        expected: [3n, 3n, 0n],
+        bytes: /0x41\s+0x53\s+0x4d\b/i},
+      {id: 'cadenas/lods/cargar-dos-bytes', title: 'LODS lee dos bytes sucesivos',
+        expressions: ['p/x $bl', 'p/x $al', 'p/x ($rsi - $r8)'],
+        expected: [0x41n, 0x42n, 2n]},
+      {id: 'cadenas/stos/rellenar-tres-bytes', title: 'STOS escribe los tres bytes y agota la cuenta',
+        expressions: ['p/x ($rdi - $r8)', 'p/x $rcx', 'x/3bx $r8'],
+        expected: [3n, 0n],
+        bytes: /0x5a\s+0x5a\s+0x5a\b/i},
+      {id: 'cadenas/cmps/diferencia-en-segundo-byte', title: 'REPE CMPSB se detiene en el primer byte distinto',
+        expressions: ['p/x $al', 'p/x $rcx', 'p/x ($rsi - $r8 - 1)', 'p/x ($rdi - $r9 - 1)'],
+        expected: [0n, 1n, 1n, 1n]},
+      {id: 'cadenas/scas/buscar-un-byte', title: 'REPNE SCASB se detiene en el byte buscado',
+        expressions: ['p/x $dl', 'p/x $rcx', 'p/x ($rdi - $r8 - 1)'],
+        expected: [1n, 2n, 1n]},
+      {id: 'cadenas/rep/conservar-bloque-con-cuenta-cero', title: 'REP con cero conserva memoria y puntero',
+        expressions: ['p/x ($rdi - $r8)', 'p/x $rcx', 'x/1bx $r8'],
+        expected: [0n, 0n],
+        bytes: /0x41\b/i},
+      {id: 'cadenas/solapamiento/destino-posterior', title: 'copia hacia atrás con solapamiento y deja DF limpio',
+        expressions: ['p/x $rcx', 'p/x ($eflags & 0x400)', 'x/5bx $r8'],
+        expected: [0n, 0n],
+        bytes: /0x41\s+0x41\s+0x42\s+0x43\s+0x44\b/i},
+      {id: 'cadenas/solapamiento/destino-anterior', title: 'copia hacia adelante con solapamiento y deja DF limpio',
+        expressions: ['p/x $rcx', 'p/x ($eflags & 0x400)', 'x/5bx $r8'],
+        expected: [0n, 0n],
+        bytes: /0x42\s+0x43\s+0x44\s+0x45\s+0x45\b/i},
+      {id: 'cadenas/solapamiento/copia-vacia', title: 'conserva los bytes al copiar un rango vacío y deja DF limpio',
+        expressions: ['p/x $rcx', 'p/x ($eflags & 0x400)', 'x/5bx $r8'],
+        expected: [0n, 0n],
+        bytes: /0x41\s+0x42\s+0x43\s+0x44\s+0x45\b/i},
     ];
     for (const {id, title, expressions, expected, bytes} of registerCases) {
       await t.test(title, async () => {
@@ -198,6 +286,17 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
         const output = inspect(cwd, expressions);
         assert.deepEqual(printedRegisters(output), expected, output);
         if (bytes) assert.match(output, bytes);
+      });
+    }
+
+    for (const variant of [
+      {key: 'un-elemento', values: '-3', expected: [0xfffffffffffffffdn, 0xfffffffdn, 0xfffffffdn, 1n]},
+      {key: 'elementos-iguales', values: '4, 4, 4', expected: [12n, 4n, 4n, 1n]},
+    ]) {
+      await t.test('la reducción calcula los extremos para ' + variant.key, async () => {
+        const cwd = await linkForInspection('estructuras/recorrido/vector-base', variant);
+        const output = inspect(cwd, ['p/x $rax', 'p/x $r8d', 'p/x $r9d', 'p/x $ebx']);
+        assert.deepEqual(printedRegisters(output), variant.expected, output);
       });
     }
 

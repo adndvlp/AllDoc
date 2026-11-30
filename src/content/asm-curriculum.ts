@@ -579,5 +579,112 @@ export const asmCurriculum = [
         "description": "Una subrutina recursiva resuelve un caso directamente y se llama a sí misma con un problema más pequeño en los demás casos."
       }
     ]
+  },
+  {
+    "key": "estructuras",
+    "label": "Arreglos y estructuras",
+    "children": [
+      {
+        "id": "lenguajes/asm/estructuras/definicion",
+        "label": "Definición",
+        "description": "Un arreglo guarda elementos de tamaño uniforme. Una estructura agrupa campos con su propio tamaño y desplazamiento."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/punteros",
+        "label": "Punteros",
+        "description": "Un puntero guarda la dirección de un dato. La instrucción que lo usa determina cuántos bytes se leen o escriben."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/arreglos",
+        "label": "Arreglos",
+        "description": "En un arreglo contiguo de elementos de tamaño fijo, el elemento i comienza en base + i × tamaño."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/recorrido",
+        "label": "Recorrido y reducción",
+        "description": "Una reducción recorre un vector y acumula resultados como suma, mínimo y máximo."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/matrices",
+        "label": "Matrices",
+        "description": "Una matriz contigua en orden por filas guarda todos los elementos de una fila antes de los de la siguiente."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/struc",
+        "label": "STRUC y ENDSTRUC",
+        "description": "`STRUC` y `ENDSTRUC` definen los desplazamientos y el tamaño de un tipo en NASM. `ISTRUC`, `AT` e `IEND` permiten inicializar una instancia."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/padding",
+        "label": "Padding y offsets",
+        "description": "El padding es el espacio reservado entre campos o al final de una estructura para satisfacer el diseño de memoria."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/busqueda-ordenacion",
+        "label": "Búsqueda y ordenación",
+        "description": "La búsqueda lineal comprueba elementos uno a uno. La ordenación por inserción coloca cada elemento en su posición dentro del prefijo ya ordenado."
+      },
+      {
+        "id": "lenguajes/asm/estructuras/limites",
+        "label": "Límites y acceso inválido",
+        "description": "Una dirección calculada puede caer fuera del arreglo aunque esté en una página accesible. El programa debe validar los índices."
+      }
+    ]
+  },
+  {
+    "key": "cadenas",
+    "label": "Cadenas y bloques de memoria",
+    "children": [
+      {
+        "id": "lenguajes/asm/cadenas/definicion",
+        "label": "Definición",
+        "description": "Un bloque de memoria tiene una dirección inicial y un tamaño. Una cadena puede añadir una convención de codificación o de terminación."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/longitud",
+        "label": "Longitud y terminación",
+        "description": "La longitud de una cadena terminada en cero cuenta los bytes anteriores al primer cero. El tamaño del bloque permite limitar la lectura."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/df",
+        "label": "DF, CLD y STD",
+        "description": "El bit `DF` de `RFLAGS` gobierna la dirección de las instrucciones de cadena. `CLD` lo limpia y `STD` lo activa."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/movs",
+        "label": "MOVS",
+        "description": "`MOVS` copia un elemento de `[RSI]` a `[RDI]` en los ejemplos x86-64 y ajusta ambos punteros según `DF`."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/lods",
+        "label": "LODS",
+        "description": "`LODS` carga el elemento de `[RSI]` en el acumulador del ancho indicado y ajusta `RSI` según `DF`."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/stos",
+        "label": "STOS",
+        "description": "`STOS` escribe el acumulador del ancho indicado en `[RDI]` y ajusta `RDI` según `DF`."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/cmps",
+        "label": "CMPS",
+        "description": "`CMPS` compara los elementos de `[RSI]` y `[RDI]`, actualiza los flags y ajusta ambos punteros."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/scas",
+        "label": "SCAS",
+        "description": "`SCAS` compara el acumulador con el elemento de `[RDI]`, actualiza los flags y ajusta `RDI`."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/rep",
+        "label": "REP, REPE y REPNE",
+        "description": "`REP` repite según la cuenta. En `CMPS` y `SCAS`, `REPE` continúa mientras hay igualdad y `REPNE` mientras hay diferencia."
+      },
+      {
+        "id": "lenguajes/asm/cadenas/solapamiento",
+        "label": "Copia y solapamiento",
+        "description": "Dos rangos se solapan cuando comparten posiciones de memoria. Una copia correcta conserva los bytes originales del origen para todos los elementos."
+      }
+    ]
   }
 ];

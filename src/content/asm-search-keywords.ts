@@ -962,5 +962,161 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "caso base",
     "llamada recursiva",
     "preservar pila"
+  ],
+  "lenguajes/asm/estructuras/definicion": [
+    "arreglos asm",
+    "estructuras asm",
+    "layout",
+    "campos",
+    "registros de datos",
+    "disposición de memoria"
+  ],
+  "lenguajes/asm/estructuras/punteros": [
+    "puntero asm",
+    "punteros asm",
+    "desreferenciar",
+    "dirección base",
+    "memoria indirecta"
+  ],
+  "lenguajes/asm/estructuras/arreglos": [
+    "arreglo asm",
+    "vector asm",
+    "array nasm",
+    "índice",
+    "dd",
+    "tamaño de elemento"
+  ],
+  "lenguajes/asm/estructuras/recorrido": [
+    "reducción asm",
+    "recorrido de vector",
+    "suma de arreglo",
+    "mínimo máximo",
+    "vector vacío",
+    "movsxd"
+  ],
+  "lenguajes/asm/estructuras/matrices": [
+    "matriz asm",
+    "matrices asm",
+    "fila columna",
+    "row major",
+    "arreglo bidimensional"
+  ],
+  "lenguajes/asm/estructuras/struc": [
+    "struc asm",
+    "endstruc",
+    "istruc",
+    "estructura nasm",
+    "campo",
+    "tamaño de estructura"
+  ],
+  "lenguajes/asm/estructuras/padding": [
+    "padding asm",
+    "relleno",
+    "offsets",
+    "alineación de campos",
+    "stride",
+    "tamaño de registro"
+  ],
+  "lenguajes/asm/estructuras/busqueda-ordenacion": [
+    "búsqueda lineal asm",
+    "ordenar vector",
+    "ordenación por inserción",
+    "buscar duplicados",
+    "enteros con signo"
+  ],
+  "lenguajes/asm/estructuras/limites": [
+    "límites de arreglo asm",
+    "acceso inválido",
+    "bounds check",
+    "índice negativo",
+    "fuera de rango"
+  ],
+  "lenguajes/asm/cadenas/definicion": [
+    "cadena asm",
+    "string asm",
+    "bloque de bytes",
+    "byte nulo",
+    "terminador",
+    "db"
+  ],
+  "lenguajes/asm/cadenas/longitud": [
+    "longitud de cadena asm",
+    "strlen",
+    "byte nulo",
+    "terminación",
+    "UTF-8",
+    "código Unicode"
+  ],
+  "lenguajes/asm/cadenas/df": [
+    "direction flag",
+    "df asm",
+    "cld",
+    "std",
+    "rflags",
+    "dirección ascendente",
+    "dirección descendente"
+  ],
+  "lenguajes/asm/cadenas/movs": [
+    "movs",
+    "movsb",
+    "movsw",
+    "movsd",
+    "movsq",
+    "copiar memoria",
+    "rsi rdi"
+  ],
+  "lenguajes/asm/cadenas/lods": [
+    "lods",
+    "lodsb",
+    "lodsw",
+    "lodsd",
+    "lodsq",
+    "cargar byte",
+    "acumulador al",
+    "rsi"
+  ],
+  "lenguajes/asm/cadenas/stos": [
+    "stos",
+    "stosb",
+    "stosw",
+    "stosd",
+    "stosq",
+    "rellenar memoria",
+    "al",
+    "rdi"
+  ],
+  "lenguajes/asm/cadenas/cmps": [
+    "cmps",
+    "cmpsb",
+    "comparar bloques",
+    "repe cmpsb",
+    "zf",
+    "primera diferencia"
+  ],
+  "lenguajes/asm/cadenas/scas": [
+    "scas",
+    "scasb",
+    "repne scasb",
+    "buscar byte",
+    "zf",
+    "al rdi"
+  ],
+  "lenguajes/asm/cadenas/rep": [
+    "rep",
+    "repe",
+    "repne",
+    "repz",
+    "repnz",
+    "prefijo de repetición",
+    "rcx",
+    "contador cero"
+  ],
+  "lenguajes/asm/cadenas/solapamiento": [
+    "copia con solapamiento",
+    "memmove",
+    "solapamiento asm",
+    "copia hacia atrás",
+    "rep movsb",
+    "copiar bloque"
   ]
 };
