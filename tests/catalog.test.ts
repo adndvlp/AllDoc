@@ -32,8 +32,8 @@ test('el catálogo incluye Lenguajes y conserva las herramientas en su grupo y o
   ]);
   assert.deepEqual(catalog[0].items.filter((item) => item.kind === 'topic').map((item) => item.label),
     ['Power Query', 'SQL', 'R', 'Power BI', 'Tableau', 'Apache Spark (PySpark)', 'Apache Airflow']);
-  assert.deepEqual(areas.map((area) => [area.status, area.available]), [['Excel, Google Sheets, Power Query, SQL, Pandas, openpyxl, NumPy, SciPy, Matplotlib, Seaborn, SQLAlchemy, sqlite3, mysql-connector-python, psycopg, requests, httpx, json, R, Power BI, Tableau, dbt, Alteryx, Apache Spark (PySpark), Apache Airflow, Databricks, Snowflake · 4951 conceptos', true], ['Por explorar', false], ['Por explorar', false], ['SQL, R, Rust, ASM x86/x64 · 503 conceptos', true]]);
-  assert.deepEqual(catalog.map((area) => countConcepts(area.items)), [4951, 0, 0, 503]);
+  assert.deepEqual(areas.map((area) => [area.status, area.available]), [['Excel, Google Sheets, Power Query, SQL, Pandas, openpyxl, NumPy, SciPy, Matplotlib, Seaborn, SQLAlchemy, sqlite3, mysql-connector-python, psycopg, requests, httpx, json, R, Power BI, Tableau, dbt, Alteryx, Apache Spark (PySpark), Apache Airflow, Databricks, Snowflake · 4951 conceptos', true], ['Por explorar', false], ['Por explorar', false], ['SQL, R, Rust, ASM x86/x64 · 526 conceptos', true]]);
+  assert.deepEqual(catalog.map((area) => countConcepts(area.items)), [4951, 0, 0, 526]);
   assert.equal(countConcepts(catalog[0].items.filter((item) => item.kind === 'group')), 3566);
 });
 
