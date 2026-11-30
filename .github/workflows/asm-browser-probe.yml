@@ -1,0 +1,44 @@
+name: Medir ASM en navegador
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/asm-browser-probe.yml'
+      - 'scripts/probe-asm-browser.mjs'
+      - 'scripts/lib/asm-browser-*.mjs'
+      - 'scripts/lib/asm-notes.mjs'
+      - 'scripts/lib/course-notes.mjs'
+      - 'scripts/lib/runtime-http.mjs'
+      - 'src/practice/isolation/policy.ts'
+      - 'tests/asm-browser-probe.test.mjs'
+      - 'specs/asm.md'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/asm-browser-probe.test.mjs
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run probe:asm:browser
+      - name: Guardar mediciones
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: asm-browser-report
+          path: tmp/asm-browser-probe/report.json
