@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createHash} from 'node:crypto';
-import {verifyAsset} from '../scripts/lib/asm-browser-assets.mjs';
+import {pinnedLinker, verifyAsset, verifyBuiltLinker} from '../scripts/lib/asm-browser-assets.mjs';
 import {captureOutput, nasmDiagnostic, readCpuState} from '../scripts/lib/asm-browser-engine.mjs';
+import {capLinearMemory, createScratchBudget} from '../scripts/lib/asm-browser-limits.mjs';
 
 test('el inventario comprueba los bytes fijados antes de cargar un artefacto', () => {
   const binary = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]);
@@ -30,4 +31,36 @@ test('el diagnóstico conserva la línea publicada por NASM y el estado lee regi
   data.setUint32(128, 0x800, true);
   data.setBigUint64(136, 0x1122334455667788n, true);
   assert.deepEqual(readCpuState(heap, 0), {rax: '0x1122334455667788', of: 1, cf: 0});
+});
+
+test('la memoria Wasm tiene un máximo impuesto por el motor antes de instanciar', () => {
+  const original = Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0,
+    5, 3, 1, 0, 1,
+    7, 5, 1, 1, 109, 2, 0);
+  const {exports: {m}} = new WebAssembly.Instance(new WebAssembly.Module(capLinearMemory(original, 2)));
+  assert.equal(m.grow(1), 1);
+  assert.throws(() => m.grow(1), RangeError);
+  assert.equal(m.buffer.byteLength, 2 * 65536);
+});
+
+test('la cuota de archivos acumula reservas y conserva la capacidad cargada al renombrar o truncar', () => {
+  const quota = createScratchBudget(8);
+  const first = {}, second = {};
+  assert.equal(quota.reserve(first, 5), true);
+  assert.equal(quota.reserve(second, 4), false);
+  assert.equal(quota.reserve(first, 1), true);
+  assert.equal(quota.reserve(second, 3), true);
+  assert.equal(quota.reserve(first, 6), false);
+  assert.equal(quota.used(), 8);
+});
+
+test('un enlazador generado acredita tanto la fuente fijada como los bytes del ejecutable', () => {
+  const elf = Buffer.alloc(64);
+  Buffer.from([0x7f, 69, 76, 70, 2, 1]).copy(elf);
+  elf.writeUInt16LE(62, 18);
+  const binarySha256 = createHash('sha256').update(elf).digest('hex');
+  const build = {...pinnedLinker, binarySha256, compiler: 'GCC de prueba', musl: '1.2.4-2'};
+  assert.equal(verifyBuiltLinker(build, elf).sha256, binarySha256);
+  assert.throws(() => verifyBuiltLinker({...build, sourceSha512: 'otra fuente'}, elf), /fuente/);
+  assert.throws(() => verifyBuiltLinker({...build, binarySha256: 'otros bytes'}, elf), /integridad/);
 });

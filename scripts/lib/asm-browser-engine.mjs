@@ -1,3 +1,5 @@
+import {capLinearMemory, restrictScratch, wasmPageBytes} from './asm-browser-limits.mjs';
+
 export const limits = {
   sourceBytes: 64 * 1024,
   outputBytes: 64 * 1024,
@@ -57,7 +59,7 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
   const started = performance.now();
   const emulator = await createBlink({
     noInitialRun: true,
-    wasmBinary: wasm,
+    wasmBinary: capLinearMemory(wasm, limits.linearMemoryBytes / wasmPageBytes),
     locateFile: name => name,
     print: message => {if (notices.size < 16) notices.add(message.slice(0, 240));},
     printErr: message => {if (notices.size < 16) notices.add(message.slice(0, 240));},
@@ -71,6 +73,7 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
   const fs = emulator.FS;
   fs.writeFile('/nasm', assembler, {mode: 0o555});
   if (linker) fs.writeFile('/ld', linker, {mode: 0o555});
+  const scratch = restrictScratch(fs, limits.scratchBytes, linker ? ['/nasm', '/ld'] : ['/nasm']);
   const initMs = performance.now() - started;
   let peakLinearBytes = emulator.HEAPU8.byteLength;
 
@@ -170,6 +173,15 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
   return {
     initMs,
     peakLinearBytes: () => peakLinearBytes,
+    deniesMemoryGrowth() {
+      try {emulator.wasmExports.memory.grow(limits.linearMemoryBytes / wasmPageBytes);}
+      catch (error) {
+        if (error instanceof RangeError) return true;
+        throw error;
+      }
+      return false;
+    },
+    scratch,
     notices: () => [...notices],
     assemble,
     execute,

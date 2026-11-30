@@ -89,6 +89,8 @@ async function runNode(report, hello) {
     return {...result, assemblyMs: image.result.ms, elfHash: createHash('sha256').update(image.bytes).digest('hex')};
   };
   report.initMs = engine.initMs;
+  report.deniesMemoryGrowth = engine.deniesMemoryGrowth();
+  assert.equal(report.deniesMemoryGrowth, true);
   report.version = (await engine.versions()).nasm.stdout.trim();
   const assembled = await engine.assemble(hello);
   assert.deepEqual(assembled.result.event, {kind: 'exit', code: 0});
@@ -114,6 +116,12 @@ async function runNode(report, hello) {
   expectFault(unmapped, 11);
   const limitResults = {flood: await run(fixture.flood), busy: await run(fixture.busy), isolation: await run(fixture.isolation)};
   expectLimits(limitResults);
+  const scratchBefore = engine.scratch();
+  const quota = await run(fixture.scratchQuota);
+  report.scratch = {before: scratchBefore, after: engine.scratch(), case: excerpt(quota)};
+  expectOutput(quota, '');
+  assert.ok(report.scratch.after.bytes <= limits.scratchBytes);
+  assert.ok(report.scratch.after.rejected > scratchBefore.rejected);
   expectOutput(await run(hello), 'Hola, ASM\n');
   report.cases = {before, after, diagnostic, mov, flags, divide, unmapped,
     limits: Object.fromEntries(Object.entries(limitResults).map(([key, result]) => [key, excerpt(result)]))};
@@ -161,6 +169,7 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, samp
     assert.equal(environment.secureContext, true);
     assert.equal(environment.fits, true);
     const cold = await frame.evaluate(() => globalThis.asmProbe.prepare());
+    assert.equal(cold.result.deniesMemoryGrowth, true);
     const first = await execute(frame, hello);
     expectOutput(first.result, 'Hola, ASM\n');
     assert.equal(first.result.phase, 'execution');
@@ -172,11 +181,14 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, samp
     assert.notEqual(first.result.elfHash, edited.result.elfHash);
     const versions = await frame.evaluate(() => globalThis.asmProbe.versions());
     assert.match(versions.result.nasm.stdout, /NASM version 3\.00/);
-    assert.match(versions.result.ld.stdout, /GNU ld.*2\.43\.50/i);
+    const ld = inventory.find(file => file.name === 'ld.elf');
+    const ldVersion = ld.build?.version ?? '2.43.50';
+    assert.ok(versions.result.ld.stdout.includes(ldVersion), versions.result.ld.stdout);
     const coldMs = cold.prepareMs + first.elapsedMs;
     const warmMs = edited.elapsedMs;
     const row = {viewport, environment, coldMs, warmMs, downloadMs: cold.downloadMs, initMs: cold.result.initMs,
       peakLinearBytes: Math.max(first.peakLinearBytes, edited.peakLinearBytes),
+      deniesMemoryGrowth: cold.result.deniesMemoryGrowth,
       assetTransferBytes: requests.filter(item => item.origin === runtimeOrigin)
         .reduce((bytes, item) => bytes + (inventory.find(file => '/' + file.name === new URL(item.url).pathname)?.bytes ?? 0), 0),
       first: first.result, edited: edited.result,
@@ -191,6 +203,7 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, samp
       const third = await execute(frame, hello.replace('Hola, ASM', 'Sin red, ASM'));
       expectOutput(third.result, 'Sin red, ASM\n');
       const recreated = await frame.evaluate(() => globalThis.asmProbe.createWorker());
+      assert.equal(recreated.result.deniesMemoryGrowth, true);
       const recovered = await execute(frame, hello.replace('Hola, ASM', 'Worker nuevo'));
       expectOutput(recovered.result, 'Worker nuevo\n');
       assert.equal(requests.length - start, 0, 'Solicitudes durante la edición y la recreación offline');
@@ -210,12 +223,20 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, samp
       const busy = await execute(frame, fixture.busy);
       const isolation = await execute(frame, fixture.isolation);
       expectLimits({flood: flood.result, busy: busy.result, isolation: isolation.result});
+      const quota = await execute(frame, fixture.scratchQuota);
+      expectOutput(quota.result, '');
+      assert.ok(quota.scratch.bytes <= limits.scratchBytes);
+      assert.ok(quota.scratch.rejected > 0);
       const final = await execute(frame, hello);
       expectOutput(final.result, 'Hola, ASM\n');
+      assert.equal(final.scratch.rejected, 0);
       assert.equal(requests.length - start, 0);
       row.cases = {mov: mov.result, flags: flags.result, divide: divide.result, unmapped: unmapped.result,
-        flood: excerpt(flood.result), busy: busy.result, isolation: isolation.result};
-      row.peakLinearBytes = Math.max(row.peakLinearBytes, final.peakLinearBytes);
+        flood: excerpt(flood.result), busy: busy.result, isolation: isolation.result,
+        scratchQuota: {...excerpt(quota.result), exhausted: quota.scratch, recovered: final.scratch}};
+      row.peakLinearBytes = Math.max(row.peakLinearBytes, mov.peakLinearBytes, flags.peakLinearBytes,
+        divide.peakLinearBytes, unmapped.peakLinearBytes, flood.peakLinearBytes, busy.peakLinearBytes,
+        isolation.peakLinearBytes, quota.peakLinearBytes, final.peakLinearBytes);
       row.notices = final.notices;
     }
     if (sample === 2) {
@@ -237,7 +258,7 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, samp
 async function runBrowsers(report, hello) {
   await mkdir(dist, {recursive: true});
   await cp(assets, dist, {recursive: true});
-  const modules = ['engine', 'frame', 'worker'];
+  const modules = ['engine', 'frame', 'limits', 'worker'];
   await Promise.all(modules.map(name => copyFile(new URL(`./lib/asm-browser-${name}.mjs`, import.meta.url), join(dist, name + '.mjs'))));
   await writeFile(join(dist, 'frame.html'), frameHtml);
 
@@ -288,6 +309,9 @@ async function runBrowsers(report, hello) {
     report.withinTarget = complete && report.runs.every(row => row.withinTarget)
       && report.inventory.files.reduce((bytes, file) => bytes + file.gzipBytes, 0) <= target.gzipBytes;
     report.status = complete ? 'browser-measured' : 'partial';
+    if (report.withinTarget && report.inventory.files.some(file => file.name === 'ld.elf' && file.build)) {
+      report.decision = 'go para la integración mínima de Hello64';
+    }
     if (!complete) process.exitCode = 1;
   } finally {
     app.close();
@@ -298,7 +322,7 @@ async function runBrowsers(report, hello) {
 const report = {status: 'blocked', mode: nodeOnly ? 'nasm-direct-elf' : 'nasm-gnu-ld-browser',
   host: {platform: platform(), arch: arch(), release: release(), ramBytes: totalmem(), node: process.version},
   network: nodeOnly ? 'Wasm en Node con artefactos en memoria' : 'HTTP loopback sin limitación, HTTP binario sin compresión',
-  target, limits, decision: 'no-go para distribuir mientras falten origen exacto de GNU ld y límites duros del FS y memoria'};
+  target, limits, decision: 'no-go mientras falte comprobar la matriz de navegador con GNU ld compilado desde la fuente fijada'};
 await mkdir(probeDirectory, {recursive: true});
 try {
   report.inventory = await prepareAssets(assets, {includeLinker: !nodeOnly});

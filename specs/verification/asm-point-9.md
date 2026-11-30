@@ -1,6 +1,6 @@
 # ASM x86/x64 · Punto 9. Prueba del motor en navegador
 
-Blink y NASM ejecutaron código x86-64 editado en WebAssembly dentro de Node en macOS arm64. La matriz con GNU ld en Chromium, Firefox y WebKit se ejecuta mediante [Medir ASM en navegador](../../.github/workflows/asm-browser-probe.yml). La distribución del motor queda pendiente de esa matriz, de identificar la fuente correspondiente a GNU ld y de verificar límites duros para la memoria y el sistema de archivos temporal. [SDD](../asm-sdd.md#prueba-técnica-acotada-punto-9)
+Blink y NASM ejecutaron código x86-64 editado en WebAssembly dentro de Node en macOS arm64. La distribución del motor y el punto 10 quedan pendientes de la matriz de Chromium, Firefox y WebKit con GNU ld compilado desde la fuente fijada. La corrida comprueba también los límites de memoria lineal Wasm y archivos temporales que ya se probaron en Node. [Medir ASM en navegador](../../.github/workflows/asm-browser-probe.yml) · [SDD](../asm-sdd.md#prueba-técnica-acotada-punto-9)
 
 ## Artefactos y procedencia
 
@@ -11,9 +11,11 @@ Se fijaron el [playground](https://github.com/robalb/x86-64-playground/tree/9aab
 | Glue Emscripten | 202420 | 51812 | 43139 | `be4cd274277d033a9ae78bfa5c826c9ee17c7a5266d44405e5143954b4fc7757` |
 | Blink Wasm | 245502 | 93698 | 79286 | `c0bcd6f2da8f2bb79dd2a6e632eb370975a34dfb6eddd1aa83a64dd4cc2ee0d7` |
 | NASM ELF64 | 808912 | 264247 | 222345 | `6316a4dd20104f7cf0684574f75d2df358de767b6e4e802f03211f8078112962` |
-| GNU ld ELF64 | Pendiente | Pendiente | Pendiente | Blob Git fijado en `6f60a5ac9e33bce23811d1d1074ac8f765fd90d1`. |
+| GNU ld ELF64 de referencia | Pendiente | Pendiente | Pendiente | Blob Git fijado en `6f60a5ac9e33bce23811d1d1074ac8f765fd90d1`. |
 
 El playground y Blink declaran ISC. NASM declara BSD de dos cláusulas. GNU Binutils distribuye `ld` bajo GPL. La [receta de Blink](https://github.com/robalb/x86-64-playground/blob/9aabe1b9e39cd7369c752d984ef4e9bed1896df3/docs/setup.md) documenta Emscripten 3.1.64. La [receta de NASM](https://github.com/robalb/x86-64-playground/blob/9aabe1b9e39cd7369c752d984ef4e9bed1896df3/compile_musl_nasm.sh) fija `97baa411775b48963826d437ce51f796263f7246` y enlaza con musl. El binario devolvió `NASM version 3.00 compiled on Nov 5 2026`. La [receta de Binutils](https://github.com/robalb/x86-64-playground/blob/9aabe1b9e39cd7369c752d984ef4e9bed1896df3/compile_musl_binutils.sh) clona la rama de desarrollo sin fijar un commit y no registra la versión de musl. Se puede probar el blob fijado. Redistribuirlo requiere resolver la trazabilidad de la fuente correspondiente. [Licencia de NASM](https://www.nasm.us/doc/nasm01.html) · [GNU Binutils](https://www.gnu.org/software/binutils/)
+
+La ruta de CI compila GNU ld 2.43.1 en Linux x86-64 con `musl-gcc`. Comprueba el SHA-512 del archivo fuente oficial antes de compilar y registra el SHA-256 del ELF estático y las versiones efectivas de GCC y musl. El informe puede acreditar la integración mínima de Hello64 cuando la matriz y sus presupuestos pasan con este enlazador. La compilación del nuevo artefacto y su medición corresponden al runner Ubuntu. [Receta de compilación](../../scripts/lib/asm-browser-build-linker.sh) · [Archivos de lanzamiento](https://sourceware.org/pub/binutils/releases/) · [SHA-512 utilizado por Buildroot](https://lists.busybox.net/pipermail/buildroot/2026-February/797155.html)
 
 ## Resultados observados
 
@@ -29,11 +31,13 @@ El playground y Blink declaran ISC. NASM declara BSD de dos cláusulas. GNU Binu
 | Aislamiento parcial | El invitado recibió errores al abrir `/etc/hostname` e intentar crear un socket. El Wasm fijado carece de imports de red. |
 | Medición local | La inicialización con los bytes ya en memoria tomó 4,8 ms. El máximo observado de memoria lineal fue 29491200 bytes. Esta cifra cubre la memoria lineal y deja fuera el heap de JavaScript. |
 
+En la revisión de límites, el módulo Blink declaró un máximo de 128 MiB de memoria lineal antes de instanciarse. Un intento de crecer por encima de ese valor arrojó `RangeError`. La reserva de archivos MEMFS verifica la cuota acumulada de 8 MiB antes de ampliar el almacenamiento. En una instancia de prueba se escribió a un desplazamiento de 5 MiB en un archivo y la escritura a 4 MiB en otro devolvió `ENOSPC`. La cuota registró 7106570 bytes y un rechazo. El saludo volvió a ejecutarse tras este caso. El Worker de la matriz crea una instancia nueva por ejecución para restablecer la cuota y el sistema virtual, conservando los bytes de los artefactos para las ejecuciones offline.
+
 El intento de navegador se detuvo al resolver el dominio de descarga de `ld.elf` con `ENOTFOUND`. La comprobación independiente de Chromium se detuvo por el permiso de MachPort y el puerto local devuelve `EPERM` en la sandbox. Las mediciones de Node quedan registradas como parciales.
 
 ## Corrida automática y criterio de avance
 
-El flujo [Medir ASM en navegador](../../.github/workflows/asm-browser-probe.yml) se inicia al subir a `main` cambios de la prueba o sus dependencias. Descarga los objetos fijados, instala los tres navegadores y guarda el artefacto `asm-browser-report` con los resultados y bloqueos. En un entorno con red y Playwright instalado también se puede reproducir con `npm run probe:asm:browser`.
+El flujo [Medir ASM en navegador](../../.github/workflows/asm-browser-probe.yml) se inicia al subir a `main` cambios de la prueba o sus dependencias. Compila GNU ld estático, descarga los otros artefactos fijados, instala los tres navegadores y guarda `asm-browser-report` con los resultados y bloqueos. En Linux x86-64 se puede reproducir preparando el enlazador con la receta de compilación y ejecutando `npm run probe:asm:browser` con Playwright y red disponibles.
 
 La corrida edita el saludo canónico, llama a NASM, enlaza el objeto con GNU ld y ejecuta su ELF dentro de Blink. Comprueba los hashes de cada revisión, el error de NASM, las señales de CPU, el límite de salida y el bucle. Carga el Worker desde bytes ya obtenidos y repite una edición con la red bloqueada después de recrearlo. El frame se sirve desde otro hostname con una CSP que habilita Wasm y módulos Blob del experimento. Las APIs de red del Worker se deshabilitan antes de inicializarlo.
 
@@ -44,3 +48,4 @@ El informe recoge tres arranques fríos y calientes por motor y una comprobació
 - Rojo. La ejecución se detuvo al importar los módulos de inventario y motor que aún faltaban.
 - Verde. Se verifican los bytes fijados, el reparto del límite de salida entre stdout y stderr, la ubicación del error de NASM y la lectura del estado de 64 bits.
 - Pasaron las 548 pruebas de código, ambos chequeos de tipos y la comprobación local de la configuración del flujo de GitHub Actions.
+- En la revisión posterior, las pruebas nuevas de memoria, cuota y procedencia fallaron primero al faltar sus implementaciones. Las 551 pruebas de código y ambos chequeos de tipos pasaron tras añadirlas. Pasó también la prueba con Blink de crecimiento de memoria, archivos y recuperación en Node, y `bash -n` validó la receta del enlazador.

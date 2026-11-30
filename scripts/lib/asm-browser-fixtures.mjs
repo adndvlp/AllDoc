@@ -48,6 +48,47 @@ export const isolation = program(`    mov eax, 2
     syscall
 file: db '/etc/hostname', 0`);
 
+export const scratchQuota = program(`    lea rdi, [rel first]
+    mov r12d, 5 * 1024 * 1024
+    call reserve_file
+    cmp rax, 1
+    jne .failed
+    lea rdi, [rel second]
+    mov r12d, 4 * 1024 * 1024
+    call reserve_file
+    cmp rax, -28
+    jne .failed
+    xor edi, edi
+    jmp .exit
+.failed:
+    mov edi, 1
+.exit:
+    mov eax, 60
+    syscall
+reserve_file:
+    mov eax, 2
+    mov esi, 577
+    mov edx, 384
+    syscall
+    test rax, rax
+    js .done
+    mov rdi, rax
+    mov eax, 8
+    mov esi, r12d
+    xor edx, edx
+    syscall
+    test rax, rax
+    js .done
+    mov eax, 1
+    lea rsi, [rel byte_value]
+    mov edx, 1
+    syscall
+.done:
+    ret
+first: db '/scratch-a', 0
+second: db '/scratch-b', 0
+byte_value: db 65`);
+
 // Variante de comprobación local. NASM escribe un ELF de una sola sección cargable
 // con -f bin. La matriz en navegador siempre usa objetos ELF64 y GNU ld.
 export function directElf(source) {

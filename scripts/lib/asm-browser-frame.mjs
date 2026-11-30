@@ -53,13 +53,14 @@ async function createWorker() {
 async function prepare() {
   if (prepared) throw new Error('La sesión ya está preparada');
   const start = performance.now();
-  const [wasm, nasm, ld, blink, engine, script] = await Promise.all([
+  const [wasm, nasm, ld, blink, engine, limits, script] = await Promise.all([
     asset('blinkenlib.wasm', 'arrayBuffer'), asset('nasm.elf', 'arrayBuffer'), asset('ld.elf', 'arrayBuffer'),
-    asset('blinkenlib.mjs', 'text'), asset('engine.mjs', 'text'), asset('worker.mjs', 'text'),
+    asset('blinkenlib.mjs', 'text'), asset('engine.mjs', 'text'), asset('limits.mjs', 'text'), asset('worker.mjs', 'text'),
   ]);
   const downloadMs = performance.now() - start;
+  const engineURL = moduleURL(engine.replace("'./asm-browser-limits.mjs'", JSON.stringify(moduleURL(limits))));
   const url = moduleURL(script.replace("'probe:blink'", JSON.stringify(moduleURL(blink)))
-    .replace("'probe:engine'", JSON.stringify(moduleURL(engine))));
+    .replace("'probe:engine'", JSON.stringify(engineURL)));
   prepared = {url, wasm, nasm, ld};
   const ready = await createWorker();
   button.disabled = false;

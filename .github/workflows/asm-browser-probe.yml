@@ -7,6 +7,7 @@ on:
       - '.github/workflows/asm-browser-probe.yml'
       - 'scripts/probe-asm-browser.mjs'
       - 'scripts/lib/asm-browser-*.mjs'
+      - 'scripts/lib/asm-browser-build-linker.sh'
       - 'scripts/lib/asm-notes.mjs'
       - 'scripts/lib/course-notes.mjs'
       - 'scripts/lib/runtime-http.mjs'
@@ -23,7 +24,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -34,6 +35,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --test tests/asm-browser-probe.test.mjs
+      - name: Compilar GNU ld estático desde la versión fijada
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools bison flex
+          bash scripts/lib/asm-browser-build-linker.sh
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run probe:asm:browser
       - name: Guardar mediciones
