@@ -35,6 +35,9 @@ const structureAndStringGroups = [
   ['estructuras', ['definicion', 'punteros', 'arreglos', 'recorrido', 'matrices', 'struc', 'padding', 'busqueda-ordenacion', 'limites']],
   ['cadenas', ['definicion', 'longitud', 'df', 'movs', 'lods', 'stos', 'cmps', 'scas', 'rep', 'solapamiento']],
 ];
+const linuxIoGroup = [
+  ['entrada-salida', ['definicion', 'syscall', 'write', 'read', 'exit', 'int-80', 'errores', 'entero-texto', 'texto-entero', 'archivos', 'consola']],
+];
 
 function findExample(relative) {
   const example = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples))
@@ -251,6 +254,49 @@ test('arreglos y cadenas documentan límites, desplazamientos y dirección con e
     assert.match(example.textOutput, bytes);
     assert.match(example.textOutput, /DF = 0/);
   }
+});
+
+test('ASM publica Entrada/salida Linux con rutas y alias para las dos ABI', async () => {
+  await assertPublishedGroups(linuxIoGroup, 12);
+  for (const [query, key] of [
+    ['syscall linux x64', 'syscall'], ['int 0x80 elf32', 'int-80'], ['read eof asm', 'read'],
+    ['itoa asm', 'entero-texto'], ['atoi asm', 'texto-entero'], ['openat asm', 'archivos'],
+  ]) {
+    assert.ok(searchEntries(entries, query).slice(0, 5).some(entry => entry.id === asmId + '/entrada-salida/' + key), query);
+  }
+});
+
+test('entrada/salida separa ELF64 de ELF32 y comprueba cantidades, EOF, errores y decimales', () => {
+  const hello64 = findExample('entrada-salida/syscall/hola-elf64');
+  const hello32 = findExample('entrada-salida/int-80/hola-elf32');
+  assert.equal(hello64.profile, 'nasm-linux-x64');
+  assert.match(hello64.code, /^bits 64[\s\S]*mov eax, 1[\s\S]*mov edi, 1[\s\S]*lea rsi, \[rel mensaje\][\s\S]*syscall/);
+  assert.match(hello64.commands, /nasm -f elf64[\s\S]*ld -m elf_x86_64/);
+  assert.equal(hello32.profile, 'nasm-linux-i386');
+  assert.match(hello32.code, /^bits 32[\s\S]*mov eax, 4[\s\S]*mov ebx, 1[\s\S]*mov ecx, mensaje[\s\S]*int 0x80/);
+  assert.doesNotMatch(hello32.code, /\bsyscall\b/);
+  assert.match(hello32.commands, /nasm -f elf32[\s\S]*ld -m elf_i386[\s\S]*readelf -h/);
+  assert.equal(hello64.textOutput, hello32.textOutput);
+
+  const write = findExample('entrada-salida/write/limitar-longitud');
+  assert.match(write.code, /mov edx, 4\n    syscall\n    cmp rax, 4/);
+  assert.match(write.textOutput, /ABCD.*4 bytes/);
+  const read = findExample('entrada-salida/read/leer-datos-y-eof');
+  assert.match(read.code, /test rax, rax\n    js \.error\n    jz \.eof\n    mov edx, eax/);
+  assert.match(read.commands, /printf 'ABC' \| \.\/main[\s\S]*\.\/main < \/dev\/null/);
+  const exit = findExample('entrada-salida/exit/estado-de-42');
+  assert.equal(exit.resultKind, 'estado');
+  assert.match(exit.textOutput, /estado de salida 42/i);
+  assert.match(findExample('entrada-salida/errores/descriptor-invalido').textOutput, /-9.*EBADF/);
+  assert.match(findExample('entrada-salida/errores/escribir-todo').code,
+    /cmp rax, -4\n    je \.escribir[\s\S]*jle \.error[\s\S]*add rsi, rax\n    sub rdx, rax\n    jnz \.escribir/);
+  assert.match(findExample('entrada-salida/entero-texto/formatear-entero-con-signo').textOutput, /-9223372036854775808/);
+  const parse = findExample('entrada-salida/texto-entero/parsear-con-limites');
+  assert.match(parse.code, /cmp rax, r9[\s\S]*ja \.desborde[\s\S]*imul rax, rax, 10/);
+  assert.match(parse.textOutput, /-9223372036854775808.*9223372036854775807.*inválid.*desbordamiento/i);
+  const file = findExample('entrada-salida/archivos/abrir-leer-cerrar');
+  assert.match(file.code, /mov eax, 257[\s\S]*mov ebx, eax[\s\S]*mov eax, 3\n    mov edi, ebx\n    syscall/);
+  assert.match(findExample('entrada-salida/consola/mostrar-color-y-restaurar').commands, /od -An -tx1 -v/);
 });
 
 test('el primer programa de ASM incluye una receta ELF64 reproducible y las herramientas declaradas', () => {

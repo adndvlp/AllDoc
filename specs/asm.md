@@ -5898,6 +5898,739 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 **Tipo de resultado** `salida`
 **Resultado esperado** `ABCDE`, bytes `41 42 43 44 45`. `RCX = 0` y `DF = 0`.
 
+## Entrada/salida Linux
+
+**Clave** `entrada-salida`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La entrada y salida de Linux se hace sobre descriptores, números que identifican recursos abiertos del proceso.
+**Búsqueda** entrada salida linux asm, descriptores estándar, stdin, stdout, stderr, unix
+**Para recordar** Los descriptores iniciales suelen ser 0 para entrada, 1 para salida y 2 para diagnósticos. La redirección de la terminal cambia a qué recurso apunta cada uno.
+**Nota** La escritura usa una dirección y una cantidad de bytes. Este programa escribe cinco letras y un salto de línea en el descriptor 2.
+
+#### Enviar un aviso a stderr
+
+**Clave** `escribir-en-stderr`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Separar un diagnóstico de la salida normal.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .rodata
+    aviso db 'Aviso', 10
+    longitud equ $ - aviso
+
+section .text
+_start:
+    mov eax, 1
+    mov edi, 2
+    lea rsi, [rel aviso]
+    mov edx, longitud
+    syscall
+    cmp rax, longitud
+    jne .error
+    xor edi, edi
+    jmp .salir
+.error:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `stderr` contiene `Aviso\n`. `stdout` queda vacío y el estado de salida es `0`.
+
+### SYSCALL y ABI Linux
+
+**Clave** `syscall`
+**Definición** En Linux x86-64, `SYSCALL` entra al kernel con el número de servicio en `EAX` y los argumentos en registros fijos.
+**Búsqueda** syscall linux x64, llamada al sistema asm, abi de syscalls, linux amd64, r10, hola elf64
+**Para recordar** Los seis argumentos usan `RDI`, `RSI`, `RDX`, `R10`, `R8` y `R9`. El retorno va en `RAX`. Reserva `RCX` y `R11` como registros que la instrucción sobrescribe.
+**Nota** Esta ABI es la de las peticiones al kernel en ELF64. La llamada `write` usa el número 1 y la llamada `exit` usa el 60. Pasa cada dirección completa de 64 bits en su registro.
+
+#### Imprimir Hola, ASM con SYSCALL en ELF64
+
+**Clave** `hola-elf64`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Escribir el saludo y observar el resultado de la convención x86-64.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .rodata
+    mensaje db 'Hola, ASM', 10
+    longitud equ $ - mensaje
+
+section .text
+_start:
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rel mensaje]
+    mov edx, longitud
+    syscall
+    cmp rax, longitud
+    jne .error
+    xor edi, edi
+    jmp .salir
+.error:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** La salida estándar contiene `Hola, ASM\n` y el estado de salida es `0`.
+
+### write
+
+**Clave** `write`
+**Definición** `write` solicita transferir una cantidad de bytes desde un búfer hacia un descriptor abierto.
+**Búsqueda** write syscall asm, longitud write, escribir stdout, bytes escritos, escritura parcial
+**Para recordar** La longitud está en `RDX`. `write` lee esa cantidad desde `RSI` y `RAX` indica cuántos bytes transfirió.
+**Nota** Este programa pide cuatro bytes de un bloque de siete. Si la llamada completa menos de cuatro, el programa sale con estado 1. La ficha «Retornos y errores» muestra cómo terminar una escritura parcial.
+
+#### Escribir cuatro bytes de un bloque
+
+**Clave** `limitar-longitud`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ver que la longitud de la petición decide cuántos bytes salen.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .rodata
+    datos db 'ABCDxyz'
+
+section .text
+_start:
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rel datos]
+    mov edx, 4
+    syscall
+    cmp rax, 4
+    jne .error
+    xor edi, edi
+    jmp .salir
+.error:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Se escribe `ABCD`, exactamente `4 bytes`, con estado de salida `0`.
+
+### read
+
+**Clave** `read`
+**Definición** `read` intenta llenar un búfer con hasta la cantidad pedida. Devuelve los bytes que leyó, cero al llegar al final en los casos de este ejemplo o un error negativo en la ABI cruda.
+**Búsqueda** read eof asm, syscall leer, entrada estándar, stdin, fin de archivo, lectura parcial
+**Para recordar** Usa la cantidad devuelta para procesar el búfer. Con un pedido positivo sobre este archivo o pipe, cero indica EOF. Una lectura con longitud cero no sirve para detectar EOF.
+**Nota** El programa pide ocho bytes. Con `ABC` procesa solo los tres bytes que llegaron. Una lectura cruda no añade un terminador nulo ni quita el salto de línea.
+
+#### Leer datos y detectar EOF
+
+**Clave** `leer-datos-y-eof`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Distinguir una lectura de tres bytes, el fin de archivo y un retorno negativo.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .rodata
+    mensaje_eof db 'EOF', 10
+    longitud_eof equ $ - mensaje_eof
+
+section .bss
+    buffer resb 8
+
+section .text
+_start:
+    xor eax, eax
+    xor edi, edi
+    lea rsi, [rel buffer]
+    mov edx, 8
+    syscall
+    test rax, rax
+    js .error
+    jz .eof
+    mov edx, eax
+    jmp .mostrar
+.eof:
+    lea rsi, [rel mensaje_eof]
+    mov edx, longitud_eof
+.mostrar:
+    mov eax, 1
+    mov edi, 1
+    syscall
+    cmp rax, rdx
+    jne .error
+    xor edi, edi
+    jmp .salir
+.error:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  (
+    printf 'ABC' | ./main &&
+    printf '\n' &&
+    ./main < /dev/null
+  )
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con `ABC` como entrada, la salida del programa es `ABC` y se escriben `3` bytes. Con `/dev/null` imprime `EOF\n`. Ambos casos terminan con estado `0`.
+
+### exit
+
+**Clave** `exit`
+**Definición** La llamada cruda `exit` termina el hilo que la invoca. En este ejecutable de un solo hilo eso termina el proceso.
+**Búsqueda** exit syscall asm, código de salida, estado de proceso, status shell, syscall 60, exit_group
+**Para recordar** Pon el número 60 en `EAX` y el estado en `EDI`. El proceso padre recibe los ocho bits bajos del estado de una terminación normal.
+**Nota** Con varios hilos, `exit_group` es la llamada de Linux que termina todo el proceso. Aquí la terminal puede leer el estado inmediatamente con `$?`.
+
+#### Devolver el estado 42 a la terminal
+
+**Clave** `estado-de-42`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Leer el estado de salida tras una llamada que termina el proceso.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .text
+_start:
+    mov eax, 60
+    mov edi, 42
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  (./main; printf '%s\n' "$?")
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El programa no imprime texto. La terminal muestra el estado de salida 42.
+
+### int 0x80 en IA-32
+
+**Clave** `int-80`
+**Definición** El perfil Linux i386 usa `INT 0x80` para estas llamadas con sus números y registros de 32 bits propios de ELF32.
+**Búsqueda** int 0x80 elf32, ia-32 linux asm, syscall i386, hola elf32, ld elf_i386, nasm 32 bits
+**Para recordar** El número va en `EAX` y los seis argumentos usan `EBX`, `ECX`, `EDX`, `ESI`, `EDI` y `EBP`. El retorno va en `EAX`.
+**Nota** Usa un Linux i386 o un kernel Linux x86-64 con ejecución IA-32 habilitada. Comprueba `ELF32` e `Intel 80386` con `readelf`. Un fallo de formato al iniciar impide probar el programa en ese entorno.
+
+#### Imprimir Hola, ASM con INT 0x80 en ELF32
+
+**Clave** `hola-elf32`
+**Perfil** `nasm-linux-i386`
+**Objetivo** Repetir el saludo con las llamadas i386 y verificar la clase del ejecutable.
+**Archivo** `main.asm`
+
+```nasm
+bits 32
+global _start
+
+section .rodata
+    mensaje db 'Hola, ASM', 10
+    longitud equ $ - mensaje
+
+section .text
+_start:
+    mov eax, 4
+    mov ebx, 1
+    mov ecx, mensaje
+    mov edx, longitud
+    int 0x80
+    cmp eax, longitud
+    jne .error
+    xor ebx, ebx
+    jmp .salir
+.error:
+    mov ebx, 1
+.salir:
+    mov eax, 1
+    int 0x80
+```
+
+```bash
+nasm -f elf32 main.asm -o main.o &&
+  ld -m elf_i386 -o main main.o &&
+  readelf -h ./main && ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** La salida estándar contiene `Hola, ASM\n` y el estado de salida es `0`.
+
+### Retornos y errores
+
+**Clave** `errores`
+**Definición** Las llamadas crudas de este perfil devuelven los errores de Linux como `-errno` en `RAX`. El significado de un retorno válido depende de la llamada.
+**Búsqueda** retorno syscall negativo, errores asm linux, errno crudo, EBADF, EINTR, write all, escritura parcial
+**Para recordar** Comprueba el retorno antes de usarlo como longitud o descriptor. Tras una escritura parcial, avanza por los bytes escritos y pide solo los que faltan.
+**Nota** En `write`, `-EINTR` permite repetir la petición porque se interrumpió sin transferir datos. Si la llamada entrega un número positivo, ese avance ya cuenta. El ejemplo considera fallo una escritura sin progreso con bytes pendientes y devuelve otros errores al llamador como estado 1.
+
+#### Observar EBADF con un descriptor inválido
+
+**Clave** `descriptor-invalido`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Llamar a write con el descriptor −1 e inspeccionar el retorno antes de terminar.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    dato db 'A'
+
+section .text
+_start:
+    mov eax, 1
+    mov edi, -1
+    lea rsi, [rel dato]
+    mov edx, 1
+    syscall
+observar:
+    test rax, rax
+    sets dil
+    movzx edi, dil
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `RAX = -9` representa `EBADF`. El programa sale con estado `1` sin escribir el byte.
+
+#### Completar una escritura parcial
+
+**Clave** `escribir-todo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Mantener el cursor y la cuenta pendientes y reintentar EINTR sin perder avance.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .rodata
+    datos db 'AllDoc', 10
+    longitud equ $ - datos
+
+section .text
+_start:
+    lea rsi, [rel datos]
+    mov edx, longitud
+    mov edi, 1
+    test rdx, rdx
+    jz .completo
+.escribir:
+    mov eax, 1
+    syscall
+    cmp rax, -4
+    je .escribir
+    test rax, rax
+    jle .error
+    add rsi, rax
+    sub rdx, rax
+    jnz .escribir
+.completo:
+    xor edi, edi
+    jmp .salir
+.error:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Al completar la transferencia se escribe `AllDoc\n` una sola vez y el estado de salida es `0`.
+
+### Conversión decimal a texto
+
+**Clave** `entero-texto`
+**Definición** Para representar un entero en base diez, se obtiene cada cifra del resto de dividir su magnitud por diez.
+**Búsqueda** itoa asm, entero a texto, formato decimal asm, imprimir número, división por diez, int64 min
+**Para recordar** Forma el texto desde el final del búfer. Convierte el resto a su byte ASCII sumando el código de `0`.
+**Nota** El búfer admite el signo, 19 cifras y el salto de línea. El mínimo con signo tiene magnitud 2⁶³. Tras `NEG`, sus bits se pueden dividir sin signo con `DIV`. El bucle procesa también el cero.
+
+#### Imprimir el mínimo de 64 bits, cero y 42
+
+**Clave** `formatear-entero-con-signo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Construir tres líneas decimales con los bytes que consume write.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .bss
+    buffer resb 21
+    fin_buffer:
+
+section .text
+_start:
+    mov rax, 0x8000000000000000
+    call imprimir_entero
+    xor eax, eax
+    call imprimir_entero
+    mov eax, 42
+    call imprimir_entero
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+imprimir_entero:
+    lea rsi, [rel fin_buffer]
+    dec rsi
+    mov byte [rsi], 10
+    mov r9d, 10
+    test rax, rax
+    sets r8b
+    jns .digito
+    neg rax
+.digito:
+    xor edx, edx
+    div r9
+    add dl, '0'
+    dec rsi
+    mov [rsi], dl
+    test rax, rax
+    jnz .digito
+    test r8b, r8b
+    jz .mostrar
+    dec rsi
+    mov byte [rsi], '-'
+.mostrar:
+    lea rdx, [rel fin_buffer]
+    sub rdx, rsi
+    mov eax, 1
+    mov edi, 1
+    syscall
+    cmp rax, rdx
+    jne .error
+    ret
+.error:
+    mov eax, 60
+    mov edi, 1
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Se imprimen tres líneas con `-9223372036854775808`, `0` y `42`, con estado de salida `0`.
+
+### Texto a entero
+
+**Clave** `texto-entero`
+**Definición** Para convertir texto decimal, se valida cada byte y se acumula `magnitud × 10 + cifra` dentro del rango del entero.
+**Búsqueda** atoi asm, texto a entero asm, parsear decimal, conversión ASCII, signo decimal, overflow int64
+**Para recordar** Antes de multiplicar, compara la magnitud con el cociente límite entre diez. Si coinciden, comprueba también la cifra final.
+**Nota** La entrada consta de bytes ASCII y una longitud explícita. Acepta un signo inicial opcional y exige al menos una cifra. Devuelve `EDX = 0` en éxito, `1` para formato inválido y `2` para desbordamiento. Solo usa `RAX` como valor cuando `EDX = 0`.
+
+#### Convertir decimales y distinguir errores
+
+**Clave** `parsear-con-limites`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Verificar los dos extremos de 64 bits, un desbordamiento, una letra y un signo sin cifras.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .rodata
+    minimo db '-9223372036854775808'
+    longitud_minimo equ $ - minimo
+    maximo db '+9223372036854775807'
+    longitud_maximo equ $ - maximo
+    grande db '9223372036854775808'
+    longitud_grande equ $ - grande
+    invalido db '12x'
+    longitud_invalido equ $ - invalido
+    signo db '-'
+
+section .text
+_start:
+    lea rsi, [rel minimo]
+    mov ecx, longitud_minimo
+    call parsear
+    mov r12, rax
+    mov ebx, edx
+
+    lea rsi, [rel maximo]
+    mov ecx, longitud_maximo
+    call parsear
+    mov r13, rax
+    or ebx, edx
+
+    lea rsi, [rel grande]
+    mov ecx, longitud_grande
+    call parsear
+    mov r14d, edx
+
+    lea rsi, [rel invalido]
+    mov ecx, longitud_invalido
+    call parsear
+    mov r15d, edx
+
+    lea rsi, [rel signo]
+    mov ecx, 1
+    call parsear
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+parsear:
+    xor eax, eax
+    xor edx, edx
+    xor r8d, r8d
+    test rcx, rcx
+    jz .invalido
+    cmp byte [rsi], '+'
+    je .saltar_signo
+    cmp byte [rsi], '-'
+    jne .preparar
+    mov r8d, 1
+.saltar_signo:
+    inc rsi
+    dec rcx
+    jz .invalido
+.preparar:
+    mov r9, 922337203685477580
+    lea r10d, [r8 + 7]
+.siguiente:
+    movzx r11d, byte [rsi]
+    sub r11d, '0'
+    cmp r11d, 9
+    ja .invalido
+    cmp rax, r9
+    ja .desborde
+    jb .acumular
+    cmp r11d, r10d
+    ja .desborde
+.acumular:
+    imul rax, rax, 10
+    add rax, r11
+    inc rsi
+    dec rcx
+    jnz .siguiente
+    test r8d, r8d
+    jz .fin
+    neg rax
+.fin:
+    ret
+.invalido:
+    mov edx, 1
+    ret
+.desborde:
+    mov edx, 2
+    ret
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d (long long)$r12' -ex 'p/d (long long)$r13' -ex 'p/d $ebx' \
+    -ex 'p/d $r14d' -ex 'p/d $r15d' -ex 'p/d $edx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `-9223372036854775808` y `9223372036854775807` se convierten con estado `0`. `12x` y `-` son formatos inválidos (`1`). `9223372036854775808` produce desbordamiento (`2`).
+
+### Archivos y descriptores
+
+**Clave** `archivos`
+**Definición** `openat` obtiene un descriptor, `read` usa ese descriptor y `close` lo libera.
+**Búsqueda** openat asm, close linux, descriptor archivo, AT_FDCWD, leer archivo asm, o_rdonly
+**Para recordar** Guarda el descriptor que devuelve la apertura. Comprueba cada retorno antes de tratarlo como descriptor o cantidad.
+**Nota** `AT_FDCWD` resuelve `entrada.txt` desde el directorio actual y `O_RDONLY` lo abre para lectura. El programa lee hasta 16 bytes, cierra el descriptor aunque falle la lectura y escribe solo la cantidad recibida.
+
+#### Abrir un archivo local, leerlo y cerrarlo
+
+**Clave** `abrir-leer-cerrar`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Preparar un archivo de prueba aislado y manejar los retornos de apertura, lectura y cierre.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .rodata
+    ruta db 'entrada.txt', 0
+
+section .bss
+    buffer resb 16
+
+section .text
+_start:
+    mov eax, 257
+    mov edi, -100
+    lea rsi, [rel ruta]
+    xor edx, edx
+    xor r10d, r10d
+    syscall
+    test rax, rax
+    js .error
+    mov ebx, eax
+
+    xor eax, eax
+    mov edi, ebx
+    lea rsi, [rel buffer]
+    mov edx, 16
+    syscall
+    mov r12, rax
+
+    mov eax, 3
+    mov edi, ebx
+    syscall
+    test rax, rax
+    js .error
+    test r12, r12
+    js .error
+    jz .listo
+
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rel buffer]
+    mov rdx, r12
+    syscall
+    cmp rax, rdx
+    jne .error
+.listo:
+    xor edi, edi
+    jmp .salir
+.error:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  programa="$PWD/main" &&
+  dir=$(mktemp -d) &&
+  (cd "$dir" && printf 'archivo\n' > entrada.txt && "$programa")
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con el archivo de prueba se imprime `archivo\n` y la salida es `0`. Sin el archivo en el directorio actual, la apertura falla y el estado es `1`.
+
+### Consola y secuencias ANSI
+
+**Clave** `consola`
+**Definición** Las secuencias de control se escriben como bytes. Una terminal compatible interpreta sus efectos visuales.
+**Búsqueda** consola asm, secuencias ansi, terminal color, escape esc, sgr, color verde, salida redirigida
+**Para recordar** Envía `ESC [ 32 m` para seleccionar verde y `ESC [ 0 m` para restablecer los atributos. El byte de escape es `0x1b`.
+**Nota** Cuando se redirige la salida, el destino recibe los bytes originales. Inspecciónalos con `od` para verificar la secuencia con independencia de cómo pinte la terminal.
+
+#### Escribir OK en verde y restablecer atributos
+
+**Clave** `mostrar-color-y-restaurar`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Emitir una secuencia de color completa y ver el orden exacto de sus bytes.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .rodata
+    datos db 27, '[32mOK', 27, '[0m', 10
+    longitud equ $ - datos
+
+section .text
+_start:
+    mov eax, 1
+    mov edi, 1
+    lea rsi, [rel datos]
+    mov edx, longitud
+    syscall
+    cmp rax, longitud
+    setne dil
+    movzx edi, dil
+    mov eax, 60
+    syscall
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main &&
+  ./main | od -An -tx1 -v
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** En una terminal compatible aparece `OK` en verde y el color se restablece. Los bytes son `1b 5b 33 32 6d 4f 4b 1b 5b 30 6d 0a`.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -5915,3 +6648,6 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 - [ABI System V AMD64, pila y convención de llamadas](https://gitlab.com/x86-psABIs/x86-64-ABI).
 - [NASM, tipos de estructura, instancias y alineación](https://www.nasm.us/doc/nasm06.html#section-6.14).
 - [Linux man-pages, semántica de memmove con rangos solapados](https://man7.org/linux/man-pages/man3/memmove.3.html).
+- [Linux, tabla de llamadas i386](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_32.tbl) y [soporte IA-32 en kernels x86-64](https://www.kernel.org/doc/html/v6.17/admin-guide/kernel-parameters.html).
+- [Linux man-pages, read](https://man7.org/linux/man-pages/man2/read.2.html), [write](https://man7.org/linux/man-pages/man2/write.2.html), [openat](https://man7.org/linux/man-pages/man2/openat.2.html), [close](https://man7.org/linux/man-pages/man2/close.2.html) y [terminación y estado](https://man7.org/linux/man-pages/man2/_exit.2.html).
+- [XTerm, control de atributos SGR](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html).

@@ -686,5 +686,66 @@ export const asmCurriculum = [
         "description": "Dos rangos se solapan cuando comparten posiciones de memoria. Una copia correcta conserva los bytes originales del origen para todos los elementos."
       }
     ]
+  },
+  {
+    "key": "entrada-salida",
+    "label": "Entrada/salida Linux",
+    "children": [
+      {
+        "id": "lenguajes/asm/entrada-salida/definicion",
+        "label": "Definición",
+        "description": "La entrada y salida de Linux se hace sobre descriptores, números que identifican recursos abiertos del proceso."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/syscall",
+        "label": "SYSCALL y ABI Linux",
+        "description": "En Linux x86-64, `SYSCALL` entra al kernel con el número de servicio en `EAX` y los argumentos en registros fijos."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/write",
+        "label": "write",
+        "description": "`write` solicita transferir una cantidad de bytes desde un búfer hacia un descriptor abierto."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/read",
+        "label": "read",
+        "description": "`read` intenta llenar un búfer con hasta la cantidad pedida. Devuelve los bytes que leyó, cero al llegar al final en los casos de este ejemplo o un error negativo en la ABI cruda."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/exit",
+        "label": "exit",
+        "description": "La llamada cruda `exit` termina el hilo que la invoca. En este ejecutable de un solo hilo eso termina el proceso."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/int-80",
+        "label": "int 0x80 en IA-32",
+        "description": "El perfil Linux i386 usa `INT 0x80` para estas llamadas con sus números y registros de 32 bits propios de ELF32."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/errores",
+        "label": "Retornos y errores",
+        "description": "Las llamadas crudas de este perfil devuelven los errores de Linux como `-errno` en `RAX`. El significado de un retorno válido depende de la llamada."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/entero-texto",
+        "label": "Conversión decimal a texto",
+        "description": "Para representar un entero en base diez, se obtiene cada cifra del resto de dividir su magnitud por diez."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/texto-entero",
+        "label": "Texto a entero",
+        "description": "Para convertir texto decimal, se valida cada byte y se acumula `magnitud × 10 + cifra` dentro del rango del entero."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/archivos",
+        "label": "Archivos y descriptores",
+        "description": "`openat` obtiene un descriptor, `read` usa ese descriptor y `close` lo libera."
+      },
+      {
+        "id": "lenguajes/asm/entrada-salida/consola",
+        "label": "Consola y secuencias ANSI",
+        "description": "Las secuencias de control se escriben como bytes. Una terminal compatible interpreta sus efectos visuales."
+      }
+    ]
   }
 ];

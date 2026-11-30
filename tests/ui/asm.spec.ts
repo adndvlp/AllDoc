@@ -11,6 +11,7 @@ const signedJumpPath = '/apuntes/lenguajes/asm/control/jcc-signo';
 const recursionPath = '/apuntes/lenguajes/asm/pila/recursion';
 const matrixPath = '/apuntes/lenguajes/asm/estructuras/matrices';
 const overlapPath = '/apuntes/lenguajes/asm/cadenas/solapamiento';
+const linuxIoPath = '/apuntes/lenguajes/asm/entrada-salida';
 
 test('asm: catálogo, búsqueda MOV y receta local con estado de salida', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
@@ -56,6 +57,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
     /Aritmética entera/, /Operaciones de bits/,
     /Comparaciones y control de flujo/, /Pila y subrutinas/,
     /Arreglos y estructuras/, /Cadenas y bloques de memoria/,
+    /Entrada\/salida Linux/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -182,4 +184,28 @@ test('asm: matrices y copia con solapamiento muestran desplazamientos, bytes y d
   await backwards.getByText('Ver salida esperada', {exact: true}).click();
   await expect(backwards.getByRole('region')).toContainText('41 41 42 43 44');
   await expect(backwards.getByRole('region')).toContainText('DF = 0');
+});
+
+test('asm: entrada/salida separa la receta ELF32 y muestra el caso de EOF', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('int 0x80 elf32');
+  const intPath = linuxIoPath + '/int-80';
+  await search.locator(`a[href="${intPath}"]`).click();
+  await expect(page).toHaveURL(intPath);
+
+  const article = page.locator('[data-asm-concept]');
+  await expect(article.locator('.language-nasm pre')).toContainText('bits 32');
+  await expect(article.locator('.language-nasm pre')).toContainText('int 0x80');
+  await article.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(article.getByText('Linux i386 (ELF32)', {exact: false})).toBeVisible();
+  await expect(article.locator('pre').filter({hasText: 'nasm -f elf32'})).toContainText('ld -m elf_i386');
+  await article.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('Hola, ASM');
+
+  await page.goto(linuxIoPath + '/read');
+  await article.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('ABC');
+  await expect(article.getByRole('region')).toContainText('EOF');
 });

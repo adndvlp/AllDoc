@@ -12,8 +12,8 @@ const examples = new Map(parseAsmSource(source).groups
   .map(example => [example.id, example]));
 const supportedHost = process.platform === 'linux' && process.arch === 'x64';
 
-function run(command, args, cwd) {
-  const result = spawnSync(command, args, {cwd, encoding: 'utf8', timeout: 10_000,
+function run(command, args, cwd, input) {
+  const result = spawnSync(command, args, {cwd, input, encoding: 'utf8', timeout: 10_000,
     env: {...process.env, LC_ALL: 'C'}});
   if (result.error) throw result.error;
   assert.equal(result.signal, null, command);
@@ -40,6 +40,7 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
     t.diagnostic(checked('nasm', ['-v']).trim());
     t.diagnostic(checked('ld', ['--version']).split('\n')[0]);
     t.diagnostic(checked('gdb', ['--version']).split('\n')[0]);
+    t.diagnostic(checked('uname', ['-srm']).trim());
     const root = await mkdtemp(join(tmpdir(), 'alldoc-asm-'));
     t.after(() => rm(root, {recursive: true, force: true}));
 
@@ -50,13 +51,14 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
       const code = variant ? example.code.replace('dd -7, 0, 12, -3, 12, 5', 'dd ' + variant.values) : example.code;
       await mkdir(cwd);
       await writeFile(join(cwd, example.filename), code + '\n');
-      return {cwd, filename: example.filename};
+      return {cwd, filename: example.filename, profile: example.profile};
     }
 
-    async function linkForInspection(exampleId, variant) {
-      const {cwd, filename} = await prepare(exampleId, variant);
-      checked('nasm', ['-f', 'elf64', '-g', '-F', 'dwarf', filename, '-o', 'main.o'], cwd);
-      checked('ld', ['-m', 'elf_x86_64', '-o', 'main', 'main.o'], cwd);
+    async function linkExample(exampleId, variant) {
+      const {cwd, filename, profile} = await prepare(exampleId, variant);
+      const [format, emulation] = profile === 'nasm-linux-i386' ? ['elf32', 'elf_i386'] : ['elf64', 'elf_x86_64'];
+      checked('nasm', ['-f', format, '-g', '-F', 'dwarf', filename, '-o', 'main.o'], cwd);
+      checked('ld', ['-m', emulation, '-o', 'main', 'main.o'], cwd);
       return cwd;
     }
 
@@ -66,6 +68,69 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
       checked('ld', ['-m', 'elf_x86_64', '-o', 'main', 'main.o'], cwd);
       const {stdout, stderr, status} = run('./main', [], cwd);
       assert.deepEqual({stdout, stderr, status}, {stdout: 'Hola, ASM\n', stderr: '', status: 0});
+    });
+
+    const ioCases = [
+      {id: 'definicion/escribir-en-stderr', title: 'stderr recibe el aviso sin escribir en stdout', stderr: 'Aviso\n'},
+      {id: 'syscall/hola-elf64', title: 'ELF64 imprime con la ABI x86-64', stdout: 'Hola, ASM\n'},
+      {id: 'write/limitar-longitud', title: 'write transfiere exactamente cuatro bytes', stdout: 'ABCD'},
+      {id: 'exit/estado-de-42', title: 'exit comunica el estado 42', status: 42},
+      {id: 'errores/escribir-todo', title: 'el bucle de escritura transmite el bloque completo', stdout: 'AllDoc\n'},
+      {id: 'entero-texto/formatear-entero-con-signo', title: 'formato decimal para el mínimo de 64 bits, cero y 42',
+        stdout: '-9223372036854775808\n0\n42\n'},
+      {id: 'consola/mostrar-color-y-restaurar', title: 'la consola emite los bytes ESC, los atributos SGR y el salto',
+        stdout: '\x1b[32mOK\x1b[0m\n'},
+    ];
+    for (const {id, title, stdout = '', stderr = '', status = 0} of ioCases) {
+      await t.test(title, async () => {
+        const cwd = await linkExample('entrada-salida/' + id);
+        const result = run('./main', [], cwd);
+        assert.deepEqual({stdout: result.stdout, stderr: result.stderr, status: result.status}, {stdout, stderr, status});
+      });
+    }
+
+    await t.test('read distingue lectura corta, bytes cero y EOF', async () => {
+      const cwd = await linkExample('entrada-salida/read/leer-datos-y-eof');
+      for (const [input, expected] of [['ABC', 'ABC'], ['A\0Z', 'A\0Z'], ['', 'EOF\n']]) {
+        const {stdout, stderr, status} = run('./main', [], cwd, input);
+        assert.deepEqual({stdout, stderr, status}, {stdout: expected, stderr: '', status: 0});
+      }
+    });
+
+    await t.test('write crudo devuelve -EBADF y el proceso termina con estado 1', async () => {
+      const cwd = await linkExample('entrada-salida/errores/descriptor-invalido');
+      const output = inspect(cwd, ['p/x $rax']);
+      assert.deepEqual(printedRegisters(output), [0xfffffffffffffff7n], output);
+      const {stdout, stderr, status} = run('./main', [], cwd);
+      assert.deepEqual({stdout, stderr, status}, {stdout: '', stderr: '', status: 1});
+    });
+
+    await t.test('openat y read distinguen un archivo ausente, uno vacío y uno con datos', async () => {
+      const cwd = await linkExample('entrada-salida/archivos/abrir-leer-cerrar');
+      assert.equal(run('./main', [], cwd).status, 1);
+      for (const content of ['', 'archivo\n']) {
+        await writeFile(join(cwd, 'entrada.txt'), content);
+        const {stdout, stderr, status} = run('./main', [], cwd);
+        assert.deepEqual({stdout, stderr, status}, {stdout: content, stderr: '', status: 0});
+      }
+    });
+
+    await t.test('el saludo ELF32 usa IA-32 y devuelve los mismos bytes', async tai32 => {
+      const cwd = await linkExample('entrada-salida/int-80/hola-elf32');
+      const header = checked('readelf', ['-h', './main'], cwd);
+      assert.match(header, /^\s*Class:\s*ELF32$/m);
+      assert.match(header, /^\s*Machine:\s*Intel 80386$/m);
+      const result = spawnSync('./main', [], {cwd, encoding: 'utf8', timeout: 10_000,
+        env: {...process.env, LC_ALL: 'C'}});
+      const formatError = result.error?.code === 'ENOEXEC' || result.error?.errno === -8
+        || (result.status === 126 && /exec format error/i.test(result.stderr));
+      if (formatError) {
+        tai32.skip('El kernel rechazó el ELF32 válido al iniciar. Se requiere Linux con soporte IA-32.');
+        return;
+      }
+      if (result.error) throw result.error;
+      const {stdout, stderr, status, signal} = result;
+      assert.deepEqual({stdout, stderr, status, signal}, {stdout: 'Hola, ASM\n', stderr: '', status: 0, signal: null});
     });
 
     await t.test('el dword del apunte se emite en orden little-endian', async () => {
@@ -279,10 +344,13 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
         expressions: ['p/x $rcx', 'p/x ($eflags & 0x400)', 'x/5bx $r8'],
         expected: [0n, 0n],
         bytes: /0x41\s+0x42\s+0x43\s+0x44\s+0x45\b/i},
+      {id: 'entrada-salida/texto-entero/parsear-con-limites', title: 'la conversión distingue extremos, sintaxis y desbordamiento',
+        expressions: ['p/x $r12', 'p/x $r13', 'p/x $ebx', 'p/x $r14d', 'p/x $r15d', 'p/x $edx'],
+        expected: [0x8000000000000000n, 0x7fffffffffffffffn, 0n, 2n, 1n, 1n]},
     ];
     for (const {id, title, expressions, expected, bytes} of registerCases) {
       await t.test(title, async () => {
-        const cwd = await linkForInspection(id);
+        const cwd = await linkExample(id);
         const output = inspect(cwd, expressions);
         assert.deepEqual(printedRegisters(output), expected, output);
         if (bytes) assert.match(output, bytes);
@@ -294,14 +362,14 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
       {key: 'elementos-iguales', values: '4, 4, 4', expected: [12n, 4n, 4n, 1n]},
     ]) {
       await t.test('la reducción calcula los extremos para ' + variant.key, async () => {
-        const cwd = await linkForInspection('estructuras/recorrido/vector-base', variant);
+        const cwd = await linkExample('estructuras/recorrido/vector-base', variant);
         const output = inspect(cwd, ['p/x $rax', 'p/x $r8d', 'p/x $r9d', 'p/x $ebx']);
         assert.deepEqual(printedRegisters(output), variant.expected, output);
       });
     }
 
     await t.test('la referencia a RIP genera una relocación y carga el dword enlazado', async () => {
-      const cwd = await linkForInspection('transferencia/rip-relativo/relocacion-rip');
+      const cwd = await linkExample('transferencia/rip-relativo/relocacion-rip');
       assert.match(checked('objdump', ['-d', '-M', 'intel', 'main.o'], cwd), /\[rip[+-]/i);
       assert.match(checked('readelf', ['-r', 'main.o'], cwd), /R_X86_64_PC32[^\n]*\.rodata/);
       const output = inspect(cwd, ['p/x $rbx']);
@@ -317,7 +385,7 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
 
     for (const key of ['divisor-cero', 'cociente-fuera-de-rango']) {
       await t.test(`IDIV se detiene por SIGFPE en ${key}`, async () => {
-        const cwd = await linkForInspection('aritmetica/idiv/' + key);
+        const cwd = await linkExample('aritmetica/idiv/' + key);
         const fault = run('gdb', ['-q', '-nx', '-batch', '-ex', 'set disable-randomization off',
           '-ex', 'handle SIGFPE stop print nopass', '-ex', 'run', '-ex', 'x/i $pc', './main'], cwd);
         assert.match(fault.stdout, /received signal SIGFPE/);

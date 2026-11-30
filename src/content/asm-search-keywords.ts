@@ -1118,5 +1118,94 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "copia hacia atrás",
     "rep movsb",
     "copiar bloque"
+  ],
+  "lenguajes/asm/entrada-salida/definicion": [
+    "entrada salida linux asm",
+    "descriptores estándar",
+    "stdin",
+    "stdout",
+    "stderr",
+    "unix"
+  ],
+  "lenguajes/asm/entrada-salida/syscall": [
+    "syscall linux x64",
+    "llamada al sistema asm",
+    "abi de syscalls",
+    "linux amd64",
+    "r10",
+    "hola elf64"
+  ],
+  "lenguajes/asm/entrada-salida/write": [
+    "write syscall asm",
+    "longitud write",
+    "escribir stdout",
+    "bytes escritos",
+    "escritura parcial"
+  ],
+  "lenguajes/asm/entrada-salida/read": [
+    "read eof asm",
+    "syscall leer",
+    "entrada estándar",
+    "stdin",
+    "fin de archivo",
+    "lectura parcial"
+  ],
+  "lenguajes/asm/entrada-salida/exit": [
+    "exit syscall asm",
+    "código de salida",
+    "estado de proceso",
+    "status shell",
+    "syscall 60",
+    "exit_group"
+  ],
+  "lenguajes/asm/entrada-salida/int-80": [
+    "int 0x80 elf32",
+    "ia-32 linux asm",
+    "syscall i386",
+    "hola elf32",
+    "ld elf_i386",
+    "nasm 32 bits"
+  ],
+  "lenguajes/asm/entrada-salida/errores": [
+    "retorno syscall negativo",
+    "errores asm linux",
+    "errno crudo",
+    "EBADF",
+    "EINTR",
+    "write all",
+    "escritura parcial"
+  ],
+  "lenguajes/asm/entrada-salida/entero-texto": [
+    "itoa asm",
+    "entero a texto",
+    "formato decimal asm",
+    "imprimir número",
+    "división por diez",
+    "int64 min"
+  ],
+  "lenguajes/asm/entrada-salida/texto-entero": [
+    "atoi asm",
+    "texto a entero asm",
+    "parsear decimal",
+    "conversión ASCII",
+    "signo decimal",
+    "overflow int64"
+  ],
+  "lenguajes/asm/entrada-salida/archivos": [
+    "openat asm",
+    "close linux",
+    "descriptor archivo",
+    "AT_FDCWD",
+    "leer archivo asm",
+    "o_rdonly"
+  ],
+  "lenguajes/asm/entrada-salida/consola": [
+    "consola asm",
+    "secuencias ansi",
+    "terminal color",
+    "escape esc",
+    "sgr",
+    "color verde",
+    "salida redirigida"
   ]
 };
