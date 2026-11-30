@@ -518,5 +518,240 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "qword",
     "operand size",
     "inmediato a memoria"
+  ],
+  "lenguajes/asm/aritmetica/definicion": [
+    "aritmética entera",
+    "ancho fijo",
+    "módulo",
+    "bits de resultado",
+    "cf",
+    "of",
+    "desbordamiento asm"
+  ],
+  "lenguajes/asm/aritmetica/add": [
+    "add",
+    "suma asm",
+    "sumar",
+    "cf",
+    "of",
+    "carry",
+    "overflow",
+    "0x7f",
+    "0xff"
+  ],
+  "lenguajes/asm/aritmetica/adc": [
+    "adc",
+    "add with carry",
+    "sumar con acarreo",
+    "propagar cf",
+    "suma de partes"
+  ],
+  "lenguajes/asm/aritmetica/sub": [
+    "sub",
+    "resta asm",
+    "restar",
+    "préstamo",
+    "borrow",
+    "carry",
+    "signed"
+  ],
+  "lenguajes/asm/aritmetica/sbb": [
+    "sbb",
+    "subtract with borrow",
+    "resta con préstamo",
+    "borrow",
+    "multiprecisión"
+  ],
+  "lenguajes/asm/aritmetica/inc-dec": [
+    "inc",
+    "dec",
+    "incrementar",
+    "decrementar",
+    "cf conservado",
+    "contador",
+    "overflow"
+  ],
+  "lenguajes/asm/aritmetica/neg": [
+    "neg",
+    "negar entero",
+    "complemento a dos",
+    "mínimo con signo",
+    "cf",
+    "of",
+    "0x80"
+  ],
+  "lenguajes/asm/aritmetica/mul": [
+    "mul",
+    "multiplicar sin signo",
+    "unsigned",
+    "edx:eax",
+    "rdx:rax",
+    "producto ancho doble"
+  ],
+  "lenguajes/asm/aritmetica/imul": [
+    "imul",
+    "multiplicar con signo",
+    "signed",
+    "tres operandos",
+    "truncar producto",
+    "cf",
+    "of"
+  ],
+  "lenguajes/asm/aritmetica/div": [
+    "div",
+    "división sin signo",
+    "unsigned",
+    "cociente",
+    "resto",
+    "edx:eax",
+    "divide error",
+    "#de"
+  ],
+  "lenguajes/asm/aritmetica/idiv": [
+    "idiv",
+    "división con signo",
+    "signed",
+    "cociente",
+    "resto",
+    "cdq",
+    "divisor cero",
+    "#de",
+    "sigfpe",
+    "división negativa"
+  ],
+  "lenguajes/asm/aritmetica/extension-acumulador": [
+    "cbw",
+    "cwde",
+    "cdqe",
+    "extensión del acumulador",
+    "extender signo",
+    "al ax eax rax"
+  ],
+  "lenguajes/asm/aritmetica/extension-dividendo": [
+    "cwd",
+    "cdq",
+    "cqo",
+    "dividir",
+    "dividir con signo",
+    "extender dividendo",
+    "edx:eax",
+    "rdx:rax"
+  ],
+  "lenguajes/asm/aritmetica/multiprecision": [
+    "multiprecisión asm",
+    "aritmética grande",
+    "128 bits",
+    "adc",
+    "sbb",
+    "carry chain",
+    "suma por partes"
+  ],
+  "lenguajes/asm/bits/definicion": [
+    "operaciones de bits",
+    "bitwise",
+    "máscara",
+    "flags",
+    "desplazamiento",
+    "rotación",
+    "operaciones lógicas"
+  ],
+  "lenguajes/asm/bits/and": [
+    "and",
+    "y lógico",
+    "bitwise and",
+    "máscara",
+    "limpiar bits",
+    "intersección"
+  ],
+  "lenguajes/asm/bits/or": [
+    "or",
+    "o lógico",
+    "bitwise or",
+    "activar bits",
+    "máscara",
+    "unión"
+  ],
+  "lenguajes/asm/bits/xor": [
+    "xor",
+    "o exclusivo",
+    "bitwise xor",
+    "alternar bits",
+    "limpiar eax",
+    "zero idiom"
+  ],
+  "lenguajes/asm/bits/not": [
+    "not",
+    "complemento a uno",
+    "invertir bits",
+    "bitwise not",
+    "flags conservados"
+  ],
+  "lenguajes/asm/bits/shl-sal": [
+    "shl",
+    "sal",
+    "shift left",
+    "desplazamiento izquierda",
+    "mover bits",
+    "acarreo"
+  ],
+  "lenguajes/asm/bits/shr": [
+    "shr",
+    "shift right",
+    "desplazamiento lógico derecha",
+    "unsigned",
+    "división por dos"
+  ],
+  "lenguajes/asm/bits/sar": [
+    "sar",
+    "arithmetic shift right",
+    "desplazamiento aritmético",
+    "signo",
+    "negativo",
+    "floor"
+  ],
+  "lenguajes/asm/bits/rol-ror": [
+    "rol",
+    "ror",
+    "rotate",
+    "rotación",
+    "girar",
+    "bits circulares",
+    "cf"
+  ],
+  "lenguajes/asm/bits/rcl-rcr": [
+    "rcl",
+    "rcr",
+    "rotate through carry",
+    "rotación con acarreo",
+    "cf",
+    "nueve bits"
+  ],
+  "lenguajes/asm/bits/mascaras": [
+    "máscara de bits",
+    "bitmask",
+    "seleccionar bit",
+    "limpiar bit",
+    "activar bit",
+    "alternar bit"
+  ],
+  "lenguajes/asm/bits/bt": [
+    "bt",
+    "bts",
+    "btr",
+    "btc",
+    "bit test",
+    "bit set",
+    "bit reset",
+    "bit complement",
+    "cf"
+  ],
+  "lenguajes/asm/bits/bsf-bsr": [
+    "bsf",
+    "bsr",
+    "bit scan",
+    "buscar primer bit",
+    "buscar último bit",
+    "zf",
+    "operando cero"
   ]
 };

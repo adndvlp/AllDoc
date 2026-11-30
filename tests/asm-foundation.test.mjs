@@ -23,6 +23,17 @@ const registerAndMemoryGroups = [
   ['memoria', ['definicion', 'secciones-memoria', 'datos-inicializados', 'reserva', 'constantes', 'times', 'alineacion', 'permisos', 'texto']],
   ['transferencia', ['definicion', 'mov', 'movzx', 'movsx-movsxd', 'lea', 'xchg', 'inmediato-registro', 'indirecto', 'base-indice', 'rip-relativo', 'tamano-operando']],
 ];
+const arithmeticAndBitGroups = [
+  ['aritmetica', ['definicion', 'add', 'adc', 'sub', 'sbb', 'inc-dec', 'neg', 'mul', 'imul', 'div', 'idiv', 'extension-acumulador', 'extension-dividendo', 'multiprecision']],
+  ['bits', ['definicion', 'and', 'or', 'xor', 'not', 'shl-sal', 'shr', 'sar', 'rol-ror', 'rcl-rcr', 'mascaras', 'bt', 'bsf-bsr']],
+];
+
+function findExample(relative) {
+  const example = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples))
+    .find(item => item.id === 'asm/' + relative);
+  assert.ok(example, relative);
+  return example;
+}
 
 test('ASM x86 publica Definición y MOV en el catálogo, el sidebar y el índice real', async () => {
   const asm = getTopics('lenguajes').find(topic => topic.id === 'asm');
@@ -113,31 +124,56 @@ test('ASM publica registros, memoria y transferencia con Definición primero y s
 });
 
 test('el bloque ASM contrasta registros completos, direcciones, bytes y diagnósticos de operandos', () => {
-  const examples = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples));
-  const find = relative => {
-    const example = examples.find(item => item.id === 'asm/' + relative);
-    assert.ok(example, relative);
-    return example;
-  };
-  const widths = find('registros/subregistros/escribir-subregistros');
+  const widths = findExample('registros/subregistros/escribir-subregistros');
   assert.match(widths.code, /mov ax,[\s\S]+mov al,[\s\S]+mov ah,[\s\S]+mov eax, 42/);
   assert.match(widths.commands, /gdb[\s\S]+p\/x \$rax/);
   assert.match(widths.textOutput, /112233445566bbcc.*11223344556699aa.*000000000000002a/i);
-  const zero = find('transferencia/movzx/byte-sin-signo');
+  const zero = findExample('transferencia/movzx/byte-sin-signo');
   assert.match(zero.textOutput, /0x0000000000000080/i);
-  const signed = find('transferencia/movsx-movsxd/byte-y-dword-con-signo');
+  const signed = findExample('transferencia/movsx-movsxd/byte-y-dword-con-signo');
   assert.match(signed.textOutput, /0xffffffffffffff80.*0xffffffff80000000.*0x00000000ffffff80/i);
-  const lea = find('transferencia/lea/direccion-y-lectura');
+  const lea = findExample('transferencia/lea/direccion-y-lectura');
   assert.match(lea.code, /lea rax, \[rbx \+ 4\][\s\S]+mov ecx, \[rax\]/);
   assert.match(lea.commands, /\$rax - \$rbx/);
   assert.match(lea.textOutput, /07 00 00 00 2a 00 00 00/);
-  const rip = find('transferencia/rip-relativo/relocacion-rip');
+  const rip = findExample('transferencia/rip-relativo/relocacion-rip');
   assert.match(rip.code, /\[rel dato\]/);
   assert.match(rip.commands, /objdump[\s\S]+readelf -r/);
-  const invalid = find('transferencia/mov/dos-operandos-en-memoria');
+  const invalid = findExample('transferencia/mov/dos-operandos-en-memoria');
   assert.match(invalid.code, /mov dword \[rax\], \[rbx\]/);
   assert.equal(invalid.resultKind, 'error-ensamblado');
-  assert.match(find('transferencia/mov/copia-con-registro').code, /mov ecx, \[rbx\][\s\S]+mov \[rax\], ecx/);
+  assert.match(findExample('transferencia/mov/copia-con-registro').code, /mov ecx, \[rbx\][\s\S]+mov \[rax\], ecx/);
+});
+
+test('ASM publica las 27 fichas de aritmética y bits en el catálogo y el buscador', async () => {
+  await assertPublishedGroups(arithmeticAndBitGroups, 6);
+  for (const [query, relative] of [
+    ['idiv', 'aritmetica/idiv'], ['multiprecisión asm', 'aritmetica/multiprecision'],
+    ['rcl', 'bits/rcl-rcr'], ['máscara de bits', 'bits/mascaras'],
+  ]) {
+    assert.ok(searchEntries(entries, query).slice(0, 5).some(entry => entry.id === asmId + '/' + relative), query);
+  }
+});
+
+test('la fuente ASM distingue resultados aritméticos, flags y los dos motivos de #DE', () => {
+  const add = findExample('aritmetica/add/sumar-en-ocho-bits');
+  assert.match(add.code, /mov eax, 0x7f[\s\S]+add al, 1[\s\S]+mov eax, 0xff[\s\S]+add al, 1/);
+  assert.match(add.commands, /\$r8 & 0x801[\s\S]+\$r9 & 0x801/);
+  assert.match(add.textOutput, /CF=0, OF=1.*CF=1, OF=0/);
+  const signed = findExample('aritmetica/idiv/dividir-menos-diecisiete');
+  assert.match(signed.code, /mov eax, -17\n    cdq\n    mov ecx, 5\n    idiv ecx/);
+  assert.match(signed.textOutput, /cociente -3.*resto -2/i);
+  for (const [key, setup] of [['divisor-cero', /xor ecx, ecx/], ['cociente-fuera-de-rango', /mov eax, 0x80000000[\s\S]+mov ecx, -1/]]) {
+    const fault = findExample('aritmetica/idiv/' + key);
+    assert.equal(fault.resultKind, 'error-ejecucion');
+    assert.match(fault.code, setup);
+    assert.match(fault.commands, /gdb[\s\S]+SIGFPE[\s\S]+x\/i \$pc/);
+    assert.match(fault.textOutput, /#DE.*SIGFPE/);
+  }
+  assert.match(findExample('aritmetica/multiprecision/suma-de-128-bits').code, /add rax, rbx\n    adc rdx, rcx/);
+  assert.match(findExample('bits/sar/desplazar-negativo').textOutput, /-5.*-3/);
+  assert.match(findExample('bits/rcl-rcr/girar-con-acarreo').code, /clc[\s\S]+rcl al, 1[\s\S]+rcr al, 1/);
+  assert.match(findExample('bits/mascaras/limpiar-activar-alternar').code, /and al,[\s\S]+or al,[\s\S]+xor al,/);
 });
 
 test('el primer programa de ASM incluye una receta ELF64 reproducible y las herramientas declaradas', () => {

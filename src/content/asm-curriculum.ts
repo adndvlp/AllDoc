@@ -300,5 +300,152 @@ export const asmCurriculum = [
         "description": "El tamaño de un acceso puede inferirse de un registro como `AL` o `EAX`. Cuando una escritura a memoria tiene como fuente solo un inmediato, especifica un ancho aceptado por la instrucción."
       }
     ]
+  },
+  {
+    "key": "aritmetica",
+    "label": "Aritmética entera",
+    "children": [
+      {
+        "id": "lenguajes/asm/aritmetica/definicion",
+        "label": "Definición",
+        "description": "La aritmética entera opera con un ancho fijo. Un resultado grande queda reducido a los bits que caben en el destino, y los flags permiten interpretar algunos desbordamientos."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/add",
+        "label": "ADD",
+        "description": "`ADD destino, fuente` suma ambos operandos y escribe la suma en el destino con el ancho de la instrucción."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/adc",
+        "label": "ADC",
+        "description": "`ADC destino, fuente` suma el destino, la fuente y el `CF` de entrada antes de guardar el resultado."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/sub",
+        "label": "SUB",
+        "description": "`SUB destino, fuente` resta la fuente al destino y almacena el resultado en el destino."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/sbb",
+        "label": "SBB",
+        "description": "`SBB destino, fuente` resta al destino la fuente y el `CF` de entrada."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/inc-dec",
+        "label": "INC y DEC",
+        "description": "`INC` incrementa un registro o una ubicación de memoria en uno. `DEC` la decrementa en uno."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/neg",
+        "label": "NEG",
+        "description": "`NEG` resta el operando de cero y guarda en el mismo sitio el opuesto en complemento a dos."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/mul",
+        "label": "MUL",
+        "description": "`MUL` multiplica sin signo un operando explícito por el acumulador implícito y entrega un producto de ancho doble."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/imul",
+        "label": "IMUL",
+        "description": "`IMUL` multiplica con signo. La forma de un operando conserva un producto de ancho doble. Las formas de dos y tres operandos escriben la parte baja en el destino."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/div",
+        "label": "DIV",
+        "description": "`DIV` divide sin signo un dividendo implícito de ancho doble por un divisor de registro o memoria."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/idiv",
+        "label": "IDIV",
+        "description": "`IDIV` divide con signo un dividendo de ancho doble. El cociente se trunca hacia cero y el resto tiene el signo del dividendo cuando es distinto de cero."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/extension-acumulador",
+        "label": "CBW, CWDE y CDQE",
+        "description": "`CBW` extiende el signo de `AL` a `AX`. `CWDE` lo extiende de `AX` a `EAX` y `CDQE`, de `EAX` a `RAX`."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/extension-dividendo",
+        "label": "CWD, CDQ y CQO",
+        "description": "`CWD`, `CDQ` y `CQO` copian el signo del acumulador a la mitad alta de `DX:AX`, `EDX:EAX` o `RDX:RAX`, según el ancho."
+      },
+      {
+        "id": "lenguajes/asm/aritmetica/multiprecision",
+        "label": "Aritmética multiprecisión",
+        "description": "Un entero de más de 64 bits puede repartirse en palabras de 64 bits. Suma o resta desde la parte menos significativa y propaga el acarreo o préstamo a la siguiente."
+      }
+    ]
+  },
+  {
+    "key": "bits",
+    "label": "Operaciones de bits",
+    "children": [
+      {
+        "id": "lenguajes/asm/bits/definicion",
+        "label": "Definición",
+        "description": "Las operaciones de bits tratan un valor como un conjunto de posiciones binarias. Permiten elegir, combinar, invertir o mover bits dentro de un ancho."
+      },
+      {
+        "id": "lenguajes/asm/bits/and",
+        "label": "AND",
+        "description": "`AND` produce un 1 en cada posición donde ambos operandos tienen un 1."
+      },
+      {
+        "id": "lenguajes/asm/bits/or",
+        "label": "OR",
+        "description": "`OR` produce un 1 en cada posición donde al menos uno de los operandos tiene un 1."
+      },
+      {
+        "id": "lenguajes/asm/bits/xor",
+        "label": "XOR",
+        "description": "`XOR` produce un 1 en las posiciones donde los dos operandos difieren."
+      },
+      {
+        "id": "lenguajes/asm/bits/not",
+        "label": "NOT",
+        "description": "`NOT` invierte todos los bits del operando y guarda el resultado en el mismo lugar."
+      },
+      {
+        "id": "lenguajes/asm/bits/shl-sal",
+        "label": "SHL y SAL",
+        "description": "`SHL` y `SAL` desplazan bits a la izquierda y rellenan por la derecha con ceros. Ambos nombres designan la misma operación."
+      },
+      {
+        "id": "lenguajes/asm/bits/shr",
+        "label": "SHR",
+        "description": "`SHR` desplaza bits a la derecha y rellena con ceros por la izquierda. Sirve para desplazar una cantidad sin signo."
+      },
+      {
+        "id": "lenguajes/asm/bits/sar",
+        "label": "SAR",
+        "description": "`SAR` desplaza bits a la derecha replicando el bit de signo por la izquierda."
+      },
+      {
+        "id": "lenguajes/asm/bits/rol-ror",
+        "label": "ROL y ROR",
+        "description": "`ROL` gira a la izquierda y `ROR` gira a la derecha. Los bits que salen por un extremo vuelven por el otro."
+      },
+      {
+        "id": "lenguajes/asm/bits/rcl-rcr",
+        "label": "RCL y RCR",
+        "description": "`RCL` y `RCR` giran el operando a través del acarreo. `CF` actúa como una posición adicional del conjunto."
+      },
+      {
+        "id": "lenguajes/asm/bits/mascaras",
+        "label": "Máscaras",
+        "description": "Una máscara selecciona posiciones concretas sobre las que actúa una operación de bits."
+      },
+      {
+        "id": "lenguajes/asm/bits/bt",
+        "label": "BT, BTS, BTR y BTC",
+        "description": "`BT` copia el bit seleccionado a `CF`. `BTS`, `BTR` y `BTC` también copian su valor anterior y luego lo activan, limpian o alternan, respectivamente."
+      },
+      {
+        "id": "lenguajes/asm/bits/bsf-bsr",
+        "label": "BSF y BSR",
+        "description": "`BSF` busca el índice del bit en uno menos significativo. `BSR` busca el del más significativo."
+      }
+    ]
   }
 ];

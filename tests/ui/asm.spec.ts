@@ -5,6 +5,8 @@ const movPath = '/apuntes/lenguajes/asm/transferencia/mov';
 const helloPath = '/apuntes/lenguajes/asm/herramientas/primer-programa';
 const leaPath = '/apuntes/lenguajes/asm/transferencia/lea';
 const subregistersPath = '/apuntes/lenguajes/asm/registros/subregistros';
+const idivPath = '/apuntes/lenguajes/asm/aritmetica/idiv';
+const carryRotatePath = '/apuntes/lenguajes/asm/bits/rcl-rcr';
 
 test('asm: catálogo, búsqueda MOV y receta local con estado de salida', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
@@ -47,6 +49,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
   await topic.getByLabel('ASM x86/x64', {exact: true}).click();
   await expect(topic.locator('[data-asm-group] > details > summary')).toHaveText([
     /Fundamentos/, /Herramientas/, /Sintaxis/, /Registros y flags/, /Datos y memoria/, /Transferencia y direccionamiento/,
+    /Aritmética entera/, /Operaciones de bits/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -99,4 +102,31 @@ test('asm: LEA distingue dirección y lectura, MOV muestra el diagnóstico y se 
   await expect(page).toHaveURL(subregistersPath);
   await article.getByText('Ver salida esperada', {exact: true}).click();
   await expect(article.getByRole('region')).toContainText('RAX = 0x000000000000002a');
+});
+
+test('asm: IDIV distingue cociente, resto y excepciones, y el buscador encuentra RCL', async ({page}) => {
+  await page.goto(idivPath);
+  await expect(page.getByRole('heading', {name: 'IDIV', exact: true})).toBeVisible();
+  const article = page.locator('[data-asm-concept]');
+  const signed = article.locator('[data-asm-example="Dividir -17 entre 5"]');
+  await expect(signed.locator('.language-nasm pre')).toContainText('cdq');
+  await signed.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(signed.getByRole('region')).toContainText('Cociente -3 y resto -2');
+
+  for (const title of ['Observar la excepción de divisor cero', 'Observar la excepción de cociente fuera de rango']) {
+    const fault = article.locator(`[data-asm-example="${title}"]`);
+    await fault.getByText('Ver error de ejecución esperado', {exact: true}).click();
+    await expect(fault.getByRole('region')).toContainText('SIGFPE');
+  }
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('rotación con acarreo');
+  await search.locator(`a[href="${carryRotatePath}"]`).click();
+  await expect(page).toHaveURL(carryRotatePath);
+  await expect(article.locator('.language-nasm pre')).toContainText('rcl al, 1');
+  await article.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('AL = 0x00');
+  await expect(article.getByRole('region')).toContainText('AL = 0x80');
 });

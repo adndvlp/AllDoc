@@ -95,6 +95,51 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
       {id: 'transferencia/mov/copia-con-registro', title: 'la copia mediante ECX conserva el valor y los cuatro bytes',
         expressions: ['p/x $ecx', 'x/4bx $rax'], expected: [0x12345678n],
         bytes: /0x78\s+0x56\s+0x34\s+0x12/i},
+      {id: 'aritmetica/add/sumar-en-ocho-bits', title: 'ADD distingue CF y OF en ambos extremos de un byte',
+        expressions: ['p/x $rbx', 'p/x ($r8 & 0x801)', 'p/x $rcx', 'p/x ($r9 & 0x801)'],
+        expected: [0x80n, 0x800n, 0n, 1n]},
+      {id: 'aritmetica/adc/sumar-acarreo-anterior', title: 'ADC suma el acarreo anterior y calcula uno nuevo',
+        expressions: ['p/x $rax', 'p/x $rbx', 'p/x ($eflags & 1)'], expected: [0n, 11n, 0n]},
+      {id: 'aritmetica/sbb/resta-de-dos-dwords', title: 'SBB propaga el préstamo a la parte alta',
+        expressions: ['p/x $rdx', 'p/x $rax', 'p/x ($eflags & 1)'], expected: [1n, 0xffffffffn, 0n]},
+      {id: 'aritmetica/inc-dec/cruzar-limite-del-byte', title: 'INC y DEC conservan CF y señalan desbordamiento con OF',
+        expressions: ['p/x $rbx', 'p/x ($r8 & 0x801)', 'p/x $rax', 'p/x ($r9 & 0x801)'],
+        expected: [0x80n, 0x801n, 0x7fn, 0x801n]},
+      {id: 'aritmetica/neg/negar-minimo-y-cero', title: 'NEG distingue el mínimo con signo del cero',
+        expressions: ['p/x $rbx', 'p/x ($r8 & 0x801)', 'p/x $rax', 'p/x ($eflags & 0x801)'],
+        expected: [0x80n, 0x801n, 0n, 0n]},
+      {id: 'aritmetica/mul/producto-sin-signo-en-dos-partes', title: 'MUL devuelve las dos mitades del producto sin signo',
+        expressions: ['p/x $rdx', 'p/x $rax', 'p/x ($eflags & 0x801)'], expected: [1n, 0xfffffffen, 0x801n]},
+      {id: 'aritmetica/imul/producto-truncado-a-dword', title: 'IMUL marca el producto con signo truncado',
+        expressions: ['p/x $rax', 'p/x ($eflags & 0x801)'], expected: [0x80000000n, 0x801n]},
+      {id: 'aritmetica/div/dividir-diecisiete', title: 'DIV devuelve cociente y resto sin signo',
+        expressions: ['p/x $rax', 'p/x $rdx'], expected: [3n, 2n]},
+      {id: 'aritmetica/idiv/dividir-menos-diecisiete', title: 'CDQ e IDIV dan cociente -3 y resto -2',
+        expressions: ['p/x $rax', 'p/x $rdx'], expected: [0xfffffffdn, 0xfffffffen]},
+      {id: 'aritmetica/extension-acumulador/ampliar-al-a-rax', title: 'CBW, CWDE y CDQE extienden -128 en el acumulador',
+        expressions: ['p/x $rbx', 'p/x $rcx', 'p/x $rax'],
+        expected: [0xff80n, 0xffffff80n, 0xffffffffffffff80n]},
+      {id: 'aritmetica/extension-dividendo/replicar-signo-del-dividendo', title: 'CWD, CDQ y CQO replican el signo del ancho elegido',
+        expressions: ['p/x $rbx', 'p/x $rcx', 'p/x $rdx'], expected: [0xffffn, 0n, 0xffffffffffffffffn]},
+      {id: 'aritmetica/multiprecision/suma-de-128-bits', title: 'ADD y ADC propagan el acarreo de 64 a 128 bits',
+        expressions: ['p/x $rdx', 'p/x $rax', 'p/x ($eflags & 1)'], expected: [4n, 0n, 0n]},
+      {id: 'bits/shl-sal/desplazar-81-a-la-izquierda', title: 'SHL y SAL dejan el mismo byte y flags definidos',
+        expressions: ['p/x $rax', 'p/x $rbx', 'p/x ($eflags & 0x801)'], expected: [2n, 2n, 0x801n]},
+      {id: 'bits/shr/desplazar-81-a-la-derecha', title: 'SHR rellena con ceros y devuelve el bit expulsado',
+        expressions: ['p/x $rax', 'p/x ($eflags & 0x801)'], expected: [0x40n, 0x801n]},
+      {id: 'bits/sar/desplazar-negativo', title: 'SAR conserva el signo y redondea -5 hacia -3',
+        expressions: ['p/x $rax', 'p/x ($eflags & 0x801)'], expected: [0xfdn, 1n]},
+      {id: 'bits/rol-ror/girar-en-ocho-bits', title: 'ROL y ROR giran el byte y publican CF',
+        expressions: ['p/x $rbx', 'p/x ($r8 & 1)', 'p/x $rax', 'p/x ($eflags & 1)'], expected: [3n, 1n, 0x81n, 1n]},
+      {id: 'bits/rcl-rcr/girar-con-acarreo', title: 'RCL y RCR incluyen CF como noveno bit',
+        expressions: ['p/x $rbx', 'p/x ($r8 & 1)', 'p/x $rax', 'p/x ($eflags & 1)'], expected: [0n, 1n, 0x80n, 0n]},
+      {id: 'bits/mascaras/limpiar-activar-alternar', title: 'las máscaras limpian, activan y alternan bits',
+        expressions: ['p/x $rbx', 'p/x $rcx', 'p/x $rax'], expected: [2n, 3n, 1n]},
+      {id: 'bits/bt/leer-bit-anterior', title: 'BT, BTS, BTR y BTC dejan en CF el bit anterior',
+        expressions: ['p/x ($r8 & 1)', 'p/x ($r9 & 1)', 'p/x ($r10 & 1)', 'p/x ($r11 & 1)', 'p/x $rax'],
+        expected: [1n, 0n, 1n, 1n, 1n]},
+      {id: 'bits/bsf-bsr/buscar-primero-ultimo-y-cero', title: 'BSF y BSR encuentran los extremos y ZF marca una fuente cero',
+        expressions: ['p/x $rbx', 'p/x $rcx', 'p/x ($eflags & 0x40)'], expected: [3n, 5n, 0x40n]},
     ];
     for (const {id, title, expressions, expected, bytes} of registerCases) {
       await t.test(title, async () => {
@@ -119,4 +164,14 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
       assert.ok(result.status > 0);
       assert.match(result.stderr, /main\.asm:3:.*invalid.*operands?/i);
     });
+
+    for (const key of ['divisor-cero', 'cociente-fuera-de-rango']) {
+      await t.test(`IDIV se detiene por SIGFPE en ${key}`, async () => {
+        const cwd = await linkForInspection('aritmetica/idiv/' + key);
+        const fault = run('gdb', ['-q', '-nx', '-batch', '-ex', 'set disable-randomization off',
+          '-ex', 'handle SIGFPE stop print nopass', '-ex', 'run', '-ex', 'x/i $pc', './main'], cwd);
+        assert.match(fault.stdout, /received signal SIGFPE/);
+        assert.match(fault.stdout, /=>[^\n]*\bidiv/);
+      });
+    }
   });

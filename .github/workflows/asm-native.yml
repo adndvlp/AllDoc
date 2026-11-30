@@ -1,0 +1,32 @@
+name: Verificar ASM nativo
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  asm-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+
+      - name: Instalar NASM, GNU Binutils y GDB
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nasm binutils gdb
+
+      - name: Instalar dependencias de AllDoc
+        run: npm ci
+
+      - name: Ejecutar los ejemplos nativos de ASM
+        run: npm run test:asm

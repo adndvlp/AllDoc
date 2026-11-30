@@ -2011,6 +2011,1253 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 **Tipo de resultado** `salida`
 **Resultado esperado** Los bytes en el destino son `07 aa`. El segundo byte conserva `0xaa`.
 
+## Aritmética entera
+
+**Clave** `aritmetica`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La aritmética entera opera con un ancho fijo. Un resultado grande queda reducido a los bits que caben en el destino, y los flags permiten interpretar algunos desbordamientos.
+**Búsqueda** aritmética entera, ancho fijo, módulo, bits de resultado, cf, of, desbordamiento asm
+**Para recordar** El ancho fija el patrón de salida. La interpretación con o sin signo determina qué flag interesa.
+
+#### Sumar en un byte
+
+**Clave** `limite-del-byte`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Sumar 250 y 10 en ocho bits y comprobar qué cabe en el destino.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 250
+    add al, 10
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0x04` y `CF=1`. El resultado sin signo completo es 260 y el byte conserva `260 mod 256`.
+
+### ADD
+
+**Clave** `add`
+**Definición** `ADD destino, fuente` suma ambos operandos y escribe la suma en el destino con el ancho de la instrucción.
+**Búsqueda** add, suma asm, sumar, cf, of, carry, overflow, 0x7f, 0xff
+**Para recordar** `CF` indica acarreo sin signo y `OF` desbordamiento con signo. Pueden tomar valores distintos.
+**Nota** `ADD` define `CF`, `OF`, `SF`, `ZF`, `AF` y `PF`. La fuente admite un inmediato o un registro, y una de las posiciones puede ser memoria en las formas que lo permiten.
+
+#### Comparar el acarreo y el desbordamiento en ocho bits
+
+**Clave** `sumar-en-ocho-bits`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar el byte y los flags de dos sumas antes de inspeccionarlos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x7f
+    add al, 1
+    mov ebx, eax
+    pushfq
+    pop r8
+    mov eax, 0xff
+    add al, 1
+    mov ecx, eax
+    pushfq
+    pop r9
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x ($r8 & 0x801)' \
+    -ex 'p/x $rcx' \
+    -ex 'p/x ($r9 & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `0x7f + 1` da `0x80` con `CF=0, OF=1` y máscara `0x800`. `0xff + 1` da `0x00` con `CF=1, OF=0` y máscara `0x1`.
+
+### ADC
+
+**Clave** `adc`
+**Definición** `ADC destino, fuente` suma el destino, la fuente y el `CF` de entrada antes de guardar el resultado.
+**Búsqueda** adc, add with carry, sumar con acarreo, propagar cf, suma de partes
+**Para recordar** Coloca `ADC` después de la suma de la parte baja. Las instrucciones intermedias deben conservar `CF`.
+**Nota** `MOV` conserva el acarreo entre ambas instrucciones. Al terminar, `ADC` actualiza los mismos flags de estado que `ADD`.
+
+#### Usar el acarreo de una suma previa
+
+**Clave** `sumar-acarreo-anterior`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Hacer que una suma de 32 bits acarree y añadir ese 1 a 10.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0xffffffff
+    add eax, 1
+    mov ebx, 10
+    adc ebx, 0
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/d $ebx' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 0`, `EBX = 11` y el nuevo `CF=0`.
+
+### SUB
+
+**Clave** `sub`
+**Definición** `SUB destino, fuente` resta la fuente al destino y almacena el resultado en el destino.
+**Búsqueda** sub, resta asm, restar, préstamo, borrow, carry, signed
+**Para recordar** En `SUB`, `CF=1` señala que el minuendo sin signo era menor que el sustraendo.
+**Nota** `SUB` define `CF`, `OF`, `SF`, `ZF`, `AF` y `PF`. Una resta con signo fuera de rango se señala con `OF`.
+
+#### Restar 5 a 2 en ocho bits
+
+**Clave** `resta-con-prestamo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Observar el byte obtenido y los flags de acarreo y desbordamiento.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 2
+    sub al, 5
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0xfd`, cuyo valor con signo es -3. La máscara `0x801` deja `0x1`, con `CF=1` y `OF=0`.
+
+### SBB
+
+**Clave** `sbb`
+**Definición** `SBB destino, fuente` resta al destino la fuente y el `CF` de entrada.
+**Búsqueda** sbb, subtract with borrow, resta con préstamo, borrow, multiprecisión
+**Para recordar** En una resta por partes, usa `SUB` en la parte baja y `SBB` en la siguiente parte.
+**Nota** `SBB` actualiza los mismos flags que `SUB`. El `CF` resultante es el préstamo de salida.
+
+#### Propagar un préstamo a la parte alta
+
+**Clave** `resta-de-dos-dwords`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Restar 1 a `0x0000000200000000` con dos registros de 32 bits.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0
+    mov edx, 2
+    sub eax, 1
+    sbb edx, 0
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rdx' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EDX = 0x1` y `EAX = 0xffffffff`, con `CF=0` al finalizar.
+
+### INC y DEC
+
+**Clave** `inc-dec`
+**Definición** `INC` incrementa un registro o una ubicación de memoria en uno. `DEC` la decrementa en uno.
+**Búsqueda** inc, dec, incrementar, decrementar, cf conservado, contador, overflow
+**Para recordar** `INC` y `DEC` conservan `CF`. Para actualizar el acarreo usa `ADD` o `SUB` con 1.
+**Nota** Aunque conservan `CF`, estas instrucciones definen `OF`, `SF`, `ZF`, `AF` y `PF`.
+
+#### Cruzar los extremos con signo y conservar CF
+
+**Clave** `cruzar-limite-del-byte`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Incrementar `0x7f` y decrementar el resultado después de fijar el acarreo inicial.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x7f
+    stc
+    inc al
+    mov ebx, eax
+    pushfq
+    pop r8
+    dec al
+    pushfq
+    pop r9
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x ($r8 & 0x801)' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($r9 & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Tras `INC`, el byte es `0x80`. Tras `DEC`, vuelve a `0x7f`. Ambos resultados dejan `CF=1` y `OF=1` (máscara `0x801`).
+
+### NEG
+
+**Clave** `neg`
+**Definición** `NEG` resta el operando de cero y guarda en el mismo sitio el opuesto en complemento a dos.
+**Búsqueda** neg, negar entero, complemento a dos, mínimo con signo, cf, of, 0x80
+**Para recordar** Para un operando distinto de cero, `NEG` deja `CF=1`. Negar el mínimo con signo conserva su patrón y activa `OF`.
+**Nota** `NEG` define `OF`, `SF`, `ZF`, `AF` y `PF` además de `CF`. Aquí se observan solo `CF` y `OF`.
+
+#### Negar el mínimo con signo y el cero
+
+**Clave** `negar-minimo-y-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Contrastar ambos casos con operandos de ocho bits.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x80
+    neg al
+    mov ebx, eax
+    pushfq
+    pop r8
+    xor eax, eax
+    neg al
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x ($r8 & 0x801)' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Negar `0x80` produce `0x80` con `CF=1` y `OF=1`. Negar cero produce cero con `CF=0` y `OF=0`.
+
+### MUL
+
+**Clave** `mul`
+**Definición** `MUL` multiplica sin signo un operando explícito por el acumulador implícito y entrega un producto de ancho doble.
+**Búsqueda** mul, multiplicar sin signo, unsigned, edx:eax, rdx:rax, producto ancho doble
+**Para recordar** Para un operando dword, el producto completo queda en `EDX:EAX`. `CF` y `OF` señalan si la mitad alta es distinta de cero.
+**Nota** Para byte, el producto queda en `AX`. Para word o qword queda en `DX:AX` o `RDX:RAX`. Los flags `SF`, `ZF`, `AF` y `PF` quedan indefinidos.
+
+#### Leer un producto que ocupa dos dwords
+
+**Clave** `producto-sin-signo-en-dos-partes`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Multiplicar `0xffffffff` por dos y observar las dos mitades.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0xffffffff
+    mov ecx, 2
+    mul ecx
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rdx' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EDX:EAX = 0x00000001:0xfffffffe`. `CF=1` y `OF=1`.
+
+### IMUL
+
+**Clave** `imul`
+**Definición** `IMUL` multiplica con signo. La forma de un operando conserva un producto de ancho doble. Las formas de dos y tres operandos escriben la parte baja en el destino.
+**Búsqueda** imul, multiplicar con signo, signed, tres operandos, truncar producto, cf, of
+**Para recordar** En la forma truncada, `CF` y `OF` señalan que el producto completo con signo no cabe en el destino.
+**Nota** `SF`, `ZF`, `AF` y `PF` quedan indefinidos. En la forma de tres operandos el último es un inmediato.
+
+#### Detectar un producto con signo fuera del rango de EAX
+
+**Clave** `producto-truncado-a-dword`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Multiplicar `0x40000000` por dos con tres operandos y observar los flags definidos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x40000000
+    imul eax, eax, 2
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 0x80000000` y `CF=1` y `OF=1`. El producto positivo 2147483648 excede el máximo con signo de 32 bits.
+
+### DIV
+
+**Clave** `div`
+**Definición** `DIV` divide sin signo un dividendo implícito de ancho doble por un divisor de registro o memoria.
+**Búsqueda** div, división sin signo, unsigned, cociente, resto, edx:eax, divide error, #de
+**Para recordar** Con `div ecx` el dividendo está en `EDX:EAX`, el cociente queda en `EAX` y el resto en `EDX`.
+**Nota** Para dividir un valor sin signo que cabe en `EAX`, pon `EDX` a cero. Un divisor cero o un cociente fuera de rango genera `#DE`. Los flags de estado de `DIV` quedan indefinidos.
+
+#### Dividir diecisiete entre cinco sin signo
+
+**Clave** `dividir-diecisiete`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Preparar `EDX:EAX` para el valor 17 y leer cociente y resto después de la división.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 17
+    xor edx, edx
+    mov ecx, 5
+    div ecx
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $eax' \
+    -ex 'p/d $edx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EAX = 3` y `EDX = 2`. Se cumple `17 = 5 × 3 + 2`.
+
+### IDIV
+
+**Clave** `idiv`
+**Definición** `IDIV` divide con signo un dividendo de ancho doble. El cociente se trunca hacia cero y el resto tiene el signo del dividendo cuando es distinto de cero.
+**Búsqueda** idiv, división con signo, signed, cociente, resto, cdq, divisor cero, #de, sigfpe, división negativa
+**Para recordar** Usa `CDQ` para preparar `EDX:EAX` a partir de un entero con signo de 32 bits. Con `idiv ecx`, el cociente queda en `EAX` y el resto en `EDX`.
+**Nota** La CPU genera `#DE` si el divisor es cero o si el cociente no cabe en el destino con signo. `IDIV` deja indefinidos los flags de estado.
+
+#### Dividir -17 entre 5
+
+**Clave** `dividir-menos-diecisiete`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Extender -17 con `CDQ` y leer los dos resultados con signo.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, -17
+    cdq
+    mov ecx, 5
+    idiv ecx
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d (int) $eax' \
+    -ex 'p/d (int) $edx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Cociente -3 y resto -2. Se cumple `-17 = 5 × (-3) + (-2)`.
+
+#### Observar la excepción de divisor cero
+
+**Clave** `divisor-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Detener en GDB un programa de ejemplo que divide por cero.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .text
+_start:
+    mov eax, 17
+    cdq
+    xor ecx, ecx
+    idiv ecx
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' \
+    -ex 'handle SIGFPE stop print nopass' \
+    -ex 'run' \
+    -ex 'x/i $pc' ./main
+```
+
+**Tipo de resultado** `error-ejecucion`
+**Resultado esperado** La instrucción `idiv ecx` produce `#DE`. Linux entrega `SIGFPE` al proceso y GDB muestra la instrucción que falló.
+
+#### Observar la excepción de cociente fuera de rango
+
+**Clave** `cociente-fuera-de-rango`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Dividir el mínimo con signo de 32 bits entre -1 y detenerse en la instrucción que lo intenta.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .text
+_start:
+    mov eax, 0x80000000
+    cdq
+    mov ecx, -1
+    idiv ecx
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' \
+    -ex 'handle SIGFPE stop print nopass' \
+    -ex 'run' \
+    -ex 'x/i $pc' ./main
+```
+
+**Tipo de resultado** `error-ejecucion`
+**Resultado esperado** El cociente matemático 2147483648 excede el rango de `EAX` con signo. `IDIV` produce `#DE` y GDB se detiene por `SIGFPE`.
+
+### CBW, CWDE y CDQE
+
+**Clave** `extension-acumulador`
+**Definición** `CBW` extiende el signo de `AL` a `AX`. `CWDE` lo extiende de `AX` a `EAX` y `CDQE`, de `EAX` a `RAX`.
+**Búsqueda** cbw, cwde, cdqe, extensión del acumulador, extender signo, al ax eax rax
+**Para recordar** La anchura crece dentro del acumulador. Para preparar la mitad alta del dividendo usa `CWD`, `CDQ` o `CQO`.
+**Nota** Las tres instrucciones conservan los flags de estado. En modo de 64 bits, `CWDE` escribe `EAX` y limpia la parte alta de `RAX`.
+
+#### Ampliar el mismo número tres veces
+
+**Clave** `ampliar-al-a-rax`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar las representaciones intermedias de -128 en 16 y 32 bits y observar la final de 64.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x80
+    cbw
+    movzx ebx, ax
+    cwde
+    mov ecx, eax
+    cdqe
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x $rcx' \
+    -ex 'p/x $rax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 0xff80` guarda la vista de 16 bits y `ECX = 0xffffff80` la de 32. `RAX = 0xffffffffffffff80`.
+
+### CWD, CDQ y CQO
+
+**Clave** `extension-dividendo`
+**Definición** `CWD`, `CDQ` y `CQO` copian el signo del acumulador a la mitad alta de `DX:AX`, `EDX:EAX` o `RDX:RAX`, según el ancho.
+**Búsqueda** cwd, cdq, cqo, dividir, dividir con signo, extender dividendo, edx:eax, rdx:rax
+**Para recordar** Elige la extensión del mismo ancho que el divisor. La parte baja conserva su valor.
+**Nota** Cada instrucción conserva los flags de estado. En el ejemplo `0x8000` es negativo en 16 bits y positivo en 32.
+
+#### Comparar qué bit de signo se replica
+
+**Clave** `replicar-signo-del-dividendo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Inspeccionar una extensión desde AX, otra desde EAX y otra desde RAX.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x8000
+    xor edx, edx
+    cwd
+    movzx ebx, dx
+    cdq
+    mov ecx, edx
+    mov rax, -1
+    cqo
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x $rcx' \
+    -ex 'p/x $rdx' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `CWD` produce `DX = 0xffff` (copia en `EBX`), `CDQ` produce `EDX = 0` (copia en `ECX`) y `CQO` produce `RDX = 0xffffffffffffffff`.
+
+### Aritmética multiprecisión
+
+**Clave** `multiprecision`
+**Definición** Un entero de más de 64 bits puede repartirse en palabras de 64 bits. Suma o resta desde la parte menos significativa y propaga el acarreo o préstamo a la siguiente.
+**Búsqueda** multiprecisión asm, aritmética grande, 128 bits, adc, sbb, carry chain, suma por partes
+**Para recordar** Para sumar, usa `ADD` en la parte baja y `ADC` en las partes siguientes. Para restar usa `SUB` y `SBB`.
+**Nota** En el ejemplo, cada operando tiene dos qwords. `CF` después de la última instrucción indica un acarreo fuera de los 128 bits.
+
+#### Sumar dos enteros de 128 bits
+
+**Clave** `suma-de-128-bits`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Forzar un acarreo en el qword bajo y sumarlo al qword alto.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov rax, -1
+    mov edx, 1
+    mov ebx, 1
+    mov ecx, 2
+    add rax, rbx
+    adc rdx, rcx
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rdx' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `RDX:RAX = 0x0000000000000004:0x0000000000000000`, con `CF=0` al terminar.
+
+## Operaciones de bits
+
+**Clave** `bits`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Las operaciones de bits tratan un valor como un conjunto de posiciones binarias. Permiten elegir, combinar, invertir o mover bits dentro de un ancho.
+**Búsqueda** operaciones de bits, bitwise, máscara, flags, desplazamiento, rotación, operaciones lógicas
+**Para recordar** Numera desde cero el bit menos significativo. Fija el ancho antes de interpretar el resultado.
+
+#### Extraer los cuatro bits bajos
+
+**Clave** `extraer-nibble-bajo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Aplicar una máscara que conserva las posiciones 0 a 3.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0xae
+    and al, 0x0f
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0x0e`. Los cuatro bits altos quedan a cero.
+
+### AND
+
+**Clave** `and`
+**Definición** `AND` produce un 1 en cada posición donde ambos operandos tienen un 1.
+**Búsqueda** and, y lógico, bitwise and, máscara, limpiar bits, intersección
+**Para recordar** Un 1 en la máscara conserva el bit del destino. Un 0 lo limpia.
+**Nota** `AND` limpia `CF` y `OF` y define `SF`, `ZF` y `PF` según el resultado. `AF` queda indefinido.
+
+#### Conservar los bits que coinciden
+
+**Clave** `filtrar-bits`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Aplicar `0xaa` a `0xf0` y comprobar los bits restantes y el acarreo.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0xf0
+    stc
+    and al, 0xaa
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0xa0`. La máscara de `CF` y `OF` da cero.
+
+### OR
+
+**Clave** `or`
+**Definición** `OR` produce un 1 en cada posición donde al menos uno de los operandos tiene un 1.
+**Búsqueda** or, o lógico, bitwise or, activar bits, máscara, unión
+**Para recordar** Un 1 en la máscara activa el bit del destino. Un 0 lo conserva.
+**Nota** `OR` limpia `CF` y `OF`, define `SF`, `ZF` y `PF` según el resultado y deja `AF` indefinido.
+
+#### Activar los bits cero y dos
+
+**Clave** `activar-dos-bits`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Combinar `0xa0` con una máscara que añade los bits 0 y 2.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0xa0
+    or al, 0x05
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0xa5` y `CF=0` y `OF=0`.
+
+### XOR
+
+**Clave** `xor`
+**Definición** `XOR` produce un 1 en las posiciones donde los dos operandos difieren.
+**Búsqueda** xor, o exclusivo, bitwise xor, alternar bits, limpiar eax, zero idiom
+**Para recordar** `xor eax, eax` deja `RAX` a cero en modo de 64 bits.
+**Nota** `XOR` limpia `CF` y `OF`, define `SF`, `ZF` y `PF` según el resultado y deja `AF` indefinido.
+
+#### Comparar dos patrones y limpiar EAX
+
+**Clave** `diferencias-y-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar los bits distintos en EBX y observar RAX después de hacer XOR consigo mismo.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0b0011
+    xor al, 0b0101
+    mov ebx, eax
+    xor eax, eax
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x40)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 0x6`, `RAX = 0` y `ZF=1`.
+
+### NOT
+
+**Clave** `not`
+**Definición** `NOT` invierte todos los bits del operando y guarda el resultado en el mismo lugar.
+**Búsqueda** not, complemento a uno, invertir bits, bitwise not, flags conservados
+**Para recordar** `NOT` conserva los flags. Invertir todos los bits es el complemento a uno.
+
+#### Invertir un patrón y observar CF
+
+**Clave** `invertir-byte`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Invertir los bits de 0x55 con un acarreo previamente fijado.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x55
+    stc
+    not al
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0xaa` y `CF=1` se conserva.
+
+### SHL y SAL
+
+**Clave** `shl-sal`
+**Definición** `SHL` y `SAL` desplazan bits a la izquierda y rellenan por la derecha con ceros. Ambos nombres designan la misma operación.
+**Búsqueda** shl, sal, shift left, desplazamiento izquierda, mover bits, acarreo
+**Para recordar** Con un desplazamiento de 1, `CF` recibe el bit alto que salió y `OF` resulta del XOR entre `CF` y el nuevo bit alto.
+**Nota** El conteo se reduce a sus 5 bits bajos, o 6 si el operando es de 64 bits. Un conteo enmascarado de cero conserva los flags. Para un conteo distinto de cero, `SF`, `ZF` y `PF` dependen del resultado y `AF` queda indefinido. `OF` se define para 1 y `CF` queda indefinido si el conteo alcanza el ancho del destino.
+
+#### Comparar SHL y SAL con un paso
+
+**Clave** `desplazar-81-a-la-izquierda`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Desplazar 0x81 con ambos mnemónicos y leer los flags de la segunda instrucción.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x81
+    mov ebx, eax
+    shl al, 1
+    sal bl, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x $rbx' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL` y `BL` quedan en `0x02`. El bit alto que salió deja `CF=1` y el nuevo bit alto cero deja `OF=1`.
+
+### SHR
+
+**Clave** `shr`
+**Definición** `SHR` desplaza bits a la derecha y rellena con ceros por la izquierda. Sirve para desplazar una cantidad sin signo.
+**Búsqueda** shr, shift right, desplazamiento lógico derecha, unsigned, división por dos
+**Para recordar** Con un desplazamiento de 1, `CF` recibe el bit bajo que salió y `OF` copia el bit alto anterior.
+**Nota** El conteo enmascarado de cero conserva los flags. Para un conteo distinto de cero, `SF`, `ZF` y `PF` dependen del resultado y `AF` queda indefinido. `OF` se define para 1 y `CF` queda indefinido si el conteo alcanza el ancho.
+
+#### Desplazar 0x81 sin signo
+
+**Clave** `desplazar-81-a-la-derecha`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ver qué bits conserva el resultado cuando el extremo alto se rellena con cero.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x81
+    shr al, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `AL = 0x40`, `CF=1` y `OF=1`.
+
+### SAR
+
+**Clave** `sar`
+**Definición** `SAR` desplaza bits a la derecha replicando el bit de signo por la izquierda.
+**Búsqueda** sar, arithmetic shift right, desplazamiento aritmético, signo, negativo, floor
+**Para recordar** Para un negativo, desplazar a la derecha equivale a dividir por una potencia de dos redondeando hacia abajo. `IDIV` trunca hacia cero.
+**Nota** Con un paso, `CF` recibe el bit bajo anterior y `OF` queda en cero. Para conteo distinto de cero, `SF`, `ZF` y `PF` dependen del resultado y `AF` queda indefinido.
+
+#### Desplazar -5 sin perder el signo
+
+**Clave** `desplazar-negativo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Aplicar `SAR` a un byte con signo y contrastarlo con el truncado de una división.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0xfb
+    sar al, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rax' \
+    -ex 'p/d (signed char) $al' \
+    -ex 'p/x ($eflags & 0x801)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** -5 desplazado un bit da -3, con patrón `0xfd`. `CF=1` y `OF=0`. Dividir -5 entre 2 con `IDIV` daría -2.
+
+### ROL y ROR
+
+**Clave** `rol-ror`
+**Definición** `ROL` gira a la izquierda y `ROR` gira a la derecha. Los bits que salen por un extremo vuelven por el otro.
+**Búsqueda** rol, ror, rotate, rotación, girar, bits circulares, cf
+**Para recordar** Con un giro de un paso, `CF` recibe el bit que salió. El valor anterior de `CF` queda fuera del giro.
+**Nota** Las rotaciones dejan `SF`, `ZF`, `AF` y `PF` intactos. `OF` se define para el giro de un paso.
+
+#### Girar 0x81 a la izquierda y devolverlo
+
+**Clave** `girar-en-ocho-bits`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar el resultado intermedio de ROL y aplicar ROR para recuperar el byte inicial.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x81
+    rol al, 1
+    mov ebx, eax
+    pushfq
+    pop r8
+    ror al, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x ($r8 & 1)' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `ROL` da `0x03` con `CF=1` y `ROR` recupera `0x81` con `CF=1`.
+
+### RCL y RCR
+
+**Clave** `rcl-rcr`
+**Definición** `RCL` y `RCR` giran el operando a través del acarreo. `CF` actúa como una posición adicional del conjunto.
+**Búsqueda** rcl, rcr, rotate through carry, rotación con acarreo, cf, nueve bits
+**Para recordar** Con un paso, el `CF` anterior entra por un extremo y el bit que sale se convierte en el nuevo `CF`.
+**Nota** `SF`, `ZF`, `AF` y `PF` se conservan. `OF` se define para un giro de un paso.
+
+#### Girar un byte y su acarreo
+
+**Clave** `girar-con-acarreo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Partir de 0x80 y CF=0. Girar un paso a la izquierda y otro a la derecha.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x80
+    clc
+    rcl al, 1
+    mov ebx, eax
+    pushfq
+    pop r8
+    rcr al, 1
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x ($r8 & 1)' \
+    -ex 'p/x $rax' \
+    -ex 'p/x ($eflags & 1)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `RCL` deja `AL = 0x00` y `CF=1`. `RCR` recupera `AL = 0x80` y `CF=0`.
+
+### Máscaras
+
+**Clave** `mascaras`
+**Definición** Una máscara selecciona posiciones concretas sobre las que actúa una operación de bits.
+**Búsqueda** máscara de bits, bitmask, seleccionar bit, limpiar bit, activar bit, alternar bit
+**Para recordar** Limpia una posición con AND y una máscara que tenga cero allí. Actívala con OR o altérnala con XOR usando una máscara que tenga uno allí.
+
+#### Limpiar, activar y alternar bits
+
+**Clave** `limpiar-activar-alternar`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Desde 0b1010, limpiar el bit 3, activar el 0 y alternar el 1.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0b1010
+    and al, 0b11110111
+    mov ebx, eax
+    or al, 0b00000001
+    mov ecx, eax
+    xor al, 0b00000010
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x $rbx' \
+    -ex 'p/x $rcx' \
+    -ex 'p/x $rax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Los tres valores son `0x02` tras AND, `0x03` tras OR y `0x01` tras XOR.
+
+### BT, BTS, BTR y BTC
+
+**Clave** `bt`
+**Definición** `BT` copia el bit seleccionado a `CF`. `BTS`, `BTR` y `BTC` también copian su valor anterior y luego lo activan, limpian o alternan, respectivamente.
+**Búsqueda** bt, bts, btr, btc, bit test, bit set, bit reset, bit complement, cf
+**Para recordar** `CF` contiene el valor anterior del bit, incluso cuando se modifica el operando.
+**Nota** Aquí el operando es un registro y se usan índices válidos para su ancho. El ejemplo guarda `CF` con `SETC`, que lo copia a un byte.
+
+#### Consultar y modificar bits de EAX
+
+**Clave** `leer-bit-anterior`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar cada valor anterior antes de que otra operación reemplace CF.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0b1010
+    bt eax, 1
+    setc r8b
+    bts eax, 0
+    setc r9b
+    btr eax, 3
+    setc r10b
+    btc eax, 1
+    setc r11b
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/x ($r8 & 1)' \
+    -ex 'p/x ($r9 & 1)' \
+    -ex 'p/x ($r10 & 1)' \
+    -ex 'p/x ($r11 & 1)' \
+    -ex 'p/x $rax' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Los valores de `CF` guardados son `1`, `0`, `1` y `1`, en ese orden. `EAX` queda en `0x1`.
+
+### BSF y BSR
+
+**Clave** `bsf-bsr`
+**Definición** `BSF` busca el índice del bit en uno menos significativo. `BSR` busca el del más significativo.
+**Búsqueda** bsf, bsr, bit scan, buscar primer bit, buscar último bit, zf, operando cero
+**Para recordar** Si la fuente es cero, `ZF=1` y el destino queda indefinido. Consulta ZF antes de usar el índice.
+**Nota** Cuando hay algún bit en uno, `ZF=0`. Los otros flags de estado se dejan indefinidos.
+
+#### Buscar extremos de un patrón y detectar el vacío
+
+**Clave** `buscar-primero-ultimo-y-cero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Buscar ambos índices en 0x28 y luego consultar solo ZF al buscar en cero.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov eax, 0x28
+    bsf ebx, eax
+    bsr ecx, eax
+    xor eax, eax
+    bsf edx, eax
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $ebx' \
+    -ex 'p/d $ecx' \
+    -ex 'p/x ($eflags & 0x40)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `EBX = 3`, `ECX = 5` y, tras buscar en cero, `ZF=1`. El ejemplo omite EDX en esa última comprobación.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -2024,3 +3271,4 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 - [NASM 3.02, formato ELF](https://www.nasm.us/doc/nasm09.html).
 - [GNU GDB, consulta de registros](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Registers.html).
 - [Linux man-pages, mapeos y permisos del proceso](https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html).
+- [Linux man-pages, señales de procesos](https://man7.org/linux/man-pages/man7/signal.7.html).
