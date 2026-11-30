@@ -38,6 +38,9 @@ const structureAndStringGroups = [
 const linuxIoGroup = [
   ['entrada-salida', ['definicion', 'syscall', 'write', 'read', 'exit', 'int-80', 'errores', 'entero-texto', 'texto-entero', 'archivos', 'consola']],
 ];
+const abiGroup = [
+  ['abi', ['definicion', 'sysv-amd64', 'registros-abi', 'argumentos', 'stack-abi', 'sysv-i386', 'asm-desde-c', 'c-desde-asm', 'variadicas', 'gcc-s']],
+];
 
 function findExample(relative) {
   const example = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples))
@@ -297,6 +300,49 @@ test('entrada/salida separa ELF64 de ELF32 y comprueba cantidades, EOF, errores 
   const file = findExample('entrada-salida/archivos/abrir-leer-cerrar');
   assert.match(file.code, /mov eax, 257[\s\S]*mov ebx, eax[\s\S]*mov eax, 3\n    mov edi, ebx\n    syscall/);
   assert.match(findExample('entrada-salida/consola/mostrar-color-y-restaurar').commands, /od -An -tx1 -v/);
+});
+
+test('ASM publica las diez fichas de ABI y sus alias en el orden del SDD', async () => {
+  await assertPublishedGroups(abiGroup, 13);
+  for (const [query, key] of [
+    ['system v amd64', 'sysv-amd64'], ['cdecl asm', 'sysv-i386'], ['red zone asm', 'stack-abi'],
+    ['funciones asm desde c', 'asm-desde-c'], ['printf asm', 'variadicas'], ['gcc -s asm', 'gcc-s'],
+  ]) {
+    assert.ok(searchEntries(entries, query).slice(0, 5).some(entry => entry.id === asmId + '/abi/' + key), query);
+  }
+});
+
+test('ABI publica ambos archivos y distingue extremos, registros, pila, cdecl y variádicas', async () => {
+  const sum = findExample('abi/asm-desde-c/sumar-vector-desde-c');
+  assert.equal(sum.filename, 'sum.asm');
+  assert.equal(sum.cSource.filename, 'main.c');
+  assert.match(sum.cSource.code, /sum_i32\(NULL, 0\)[\s\S]*INT32_MIN[\s\S]*2147483648/);
+  assert.match(sum.code, /test rsi, rsi\n    jz \.fin[\s\S]*movsxd rdx, dword \[rdi\]/);
+  assert.match(sum.commands, /gcc .*main\.c sum\.o -o main/);
+  assert.match(sum.requirements, /GCC/);
+  assert.equal(sum.external, true);
+
+  const args = findExample('abi/argumentos/ocho-enteros');
+  assert.match(args.code, /push 8\n    push 7\n    call sumar_ocho\n    add rsp, 16/);
+  assert.match(args.code, /mov r10, \[rsp \+ 8\]\n    mov r11, \[rsp \+ 16\]/);
+  const stack = findExample('abi/stack-abi/alinear-y-usar-red-zone');
+  assert.match(stack.code, /sub rsp, 8[\s\S]*call hoja\n    add rsp, 8[\s\S]*mov dword \[rsp - 8\], 42/);
+  assert.match(stack.textOutput, /0 antes de CALL.*8 al entrar/);
+  const saved = findExample('abi/registros-abi/preservar-callee-saved');
+  assert.match(saved.code, /push rbx\n    push r12[\s\S]*pop r12\n    pop rbx/);
+  const i386 = findExample('abi/sysv-i386/restar-cdecl');
+  assert.equal(i386.profile, 'nasm-linux-i386');
+  assert.match(i386.code, /mov eax, \[esp \+ 4\]\n    sub eax, \[esp \+ 8\]\n    ret/);
+  assert.match(i386.commands, /nasm -f elf32[\s\S]*gcc -m32/);
+  const printf = findExample('abi/variadicas/printf-entero-y-double');
+  assert.match(printf.code, /xor eax, eax\nllamada_entera:\n    call printf wrt \.\.plt/);
+  assert.match(printf.code, /movsd xmm0, \[rel valor\]\n    mov eax, 1\nllamada_mixta:\n    call printf wrt \.\.plt/);
+  assert.match(findExample('abi/gcc-s/inspeccionar-llamada').commands, /gcc -S -O0 -masm=intel/);
+
+  const markdown = await readFile(new URL('../specs/asm.md', import.meta.url), 'utf8');
+  const cFile = '**Archivo C** ' + String.fromCharCode(96) + 'main.c' + String.fromCharCode(96);
+  assert.throws(() => parseAsmSource(markdown.replace(cFile, '')), /Ejemplo ASM incompleto/);
+  assert.throws(() => parseAsmSource(markdown.replace(cFile, cFile.replace('main.c', '../main.c'))), /Ejemplo ASM incompleto/);
 });
 
 test('el primer programa de ASM incluye una receta ELF64 reproducible y las herramientas declaradas', () => {

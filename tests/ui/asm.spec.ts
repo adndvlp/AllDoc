@@ -12,6 +12,7 @@ const recursionPath = '/apuntes/lenguajes/asm/pila/recursion';
 const matrixPath = '/apuntes/lenguajes/asm/estructuras/matrices';
 const overlapPath = '/apuntes/lenguajes/asm/cadenas/solapamiento';
 const linuxIoPath = '/apuntes/lenguajes/asm/entrada-salida';
+const abiPath = '/apuntes/lenguajes/asm/abi';
 
 test('asm: catálogo, búsqueda MOV y receta local con estado de salida', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
@@ -58,6 +59,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
     /Comparaciones y control de flujo/, /Pila y subrutinas/,
     /Arreglos y estructuras/, /Cadenas y bloques de memoria/,
     /Entrada\/salida Linux/,
+    /ABI e interoperabilidad con C/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -208,4 +210,22 @@ test('asm: entrada/salida separa la receta ELF32 y muestra el caso de EOF', asyn
   await article.getByText('Ver salida esperada', {exact: true}).click();
   await expect(article.getByRole('region')).toContainText('ABC');
   await expect(article.getByRole('region')).toContainText('EOF');
+});
+
+test('asm: interoperabilidad muestra los archivos de C y NASM y la preparación con GCC', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('funciones asm desde c');
+  const sumPath = abiPath + '/asm-desde-c';
+  await search.locator(`a[href="${sumPath}"]`).click();
+  await expect(page).toHaveURL(sumPath);
+  const article = page.locator('[data-asm-concept]');
+  await expect(article.locator('.theme-code-block').getByText('sum.asm', {exact: true})).toBeVisible();
+  await expect(article.locator('.theme-code-block').getByText('main.c', {exact: true})).toBeVisible();
+  await expect(article.locator('.language-c pre')).toContainText('sum_i32(NULL, 0)');
+  await article.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(article.locator('.language-bash pre')).toContainText('main.c sum.o -o main');
+  await article.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(article.getByRole('region')).toContainText('ancho=2147483648');
 });

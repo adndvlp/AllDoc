@@ -26,20 +26,42 @@ function checked(command, args, cwd) {
   return result.stdout;
 }
 
+function debug(cwd, commands) {
+  return checked('gdb', ['-q', '-nx', '-batch', '-ex', 'set disable-randomization off',
+    ...commands.flatMap(command => ['-ex', command]), './main'], cwd);
+}
+
 function inspect(cwd, expressions) {
-  const commands = ['set disable-randomization off', 'break observar', 'run', ...expressions];
-  return checked('gdb', ['-q', '-nx', '-batch', ...commands.flatMap(command => ['-ex', command]), './main'], cwd);
+  return debug(cwd, ['break observar', 'run', ...expressions]);
 }
 
 function printedRegisters(output) {
   return [...output.matchAll(/^\$\d+ = (0x[0-9a-f]+)[ \t]*\r?$/gim)].map(([, value]) => BigInt(value));
 }
 
-test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
-  {skip: supportedHost ? false : 'Requiere Linux x86-64 con NASM, GNU Binutils y GDB'}, async t => {
+function assertElf32Execution(t, cwd, expectedStdout) {
+  const header = checked('readelf', ['-h', './main'], cwd);
+  assert.match(header, /^\s*Class:\s*ELF32$/m);
+  assert.match(header, /^\s*Machine:\s*Intel 80386$/m);
+  const result = spawnSync('./main', [], {cwd, encoding: 'utf8', timeout: 10_000,
+    env: {...process.env, LC_ALL: 'C'}});
+  const formatError = result.error?.code === 'ENOEXEC' || result.error?.errno === -8
+    || (result.status === 126 && /exec format error/i.test(result.stderr));
+  if (formatError) {
+    t.skip('El kernel rechazó el ELF32 válido al iniciar. Se requiere Linux con soporte IA-32.');
+    return;
+  }
+  if (result.error) throw result.error;
+  const {stdout, stderr, status, signal} = result;
+  assert.deepEqual({stdout, stderr, status, signal}, {stdout: expectedStdout, stderr: '', status: 0, signal: null});
+}
+
+test('NASM, GNU ld, GCC y GDB verifican los ejemplos de ASM en Linux x86-64',
+  {skip: supportedHost ? false : 'Requiere Linux x86-64 con NASM, GNU Binutils, GDB y GCC con multilib'}, async t => {
     t.diagnostic(checked('nasm', ['-v']).trim());
     t.diagnostic(checked('ld', ['--version']).split('\n')[0]);
     t.diagnostic(checked('gdb', ['--version']).split('\n')[0]);
+    t.diagnostic(checked('gcc', ['--version']).split('\n')[0]);
     t.diagnostic(checked('uname', ['-srm']).trim());
     const root = await mkdtemp(join(tmpdir(), 'alldoc-asm-'));
     t.after(() => rm(root, {recursive: true, force: true}));
@@ -51,14 +73,28 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
       const code = variant ? example.code.replace('dd -7, 0, 12, -3, 12, 5', 'dd ' + variant.values) : example.code;
       await mkdir(cwd);
       await writeFile(join(cwd, example.filename), code + '\n');
-      return {cwd, filename: example.filename, profile: example.profile};
+      if (example.cSource) await writeFile(join(cwd, example.cSource.filename), example.cSource.code + '\n');
+      return {cwd, filename: example.filename, profile: example.profile, cFilename: example.cSource?.filename};
+    }
+
+    async function assemble(exampleId, variant) {
+      const {cwd, filename, profile, cFilename} = await prepare(exampleId, variant);
+      const elf32 = profile === 'nasm-linux-i386';
+      const object = filename.replace(/\.asm$/, '.o');
+      checked('nasm', ['-f', elf32 ? 'elf32' : 'elf64', '-g', '-F', 'dwarf', filename, '-o', object], cwd);
+      return {cwd, elf32, object, cFilename};
     }
 
     async function linkExample(exampleId, variant) {
-      const {cwd, filename, profile} = await prepare(exampleId, variant);
-      const [format, emulation] = profile === 'nasm-linux-i386' ? ['elf32', 'elf_i386'] : ['elf64', 'elf_x86_64'];
-      checked('nasm', ['-f', format, '-g', '-F', 'dwarf', filename, '-o', 'main.o'], cwd);
-      checked('ld', ['-m', emulation, '-o', 'main', 'main.o'], cwd);
+      const {cwd, elf32, object} = await assemble(exampleId, variant);
+      checked('ld', ['-m', elf32 ? 'elf_i386' : 'elf_x86_64', '-o', 'main', object], cwd);
+      return cwd;
+    }
+
+    async function linkWithGcc(exampleId) {
+      const {cwd, elf32, object, cFilename} = await assemble(exampleId);
+      checked('gcc', [...(elf32 ? ['-m32'] : []), '-Wall', '-Wextra', '-Werror', '-O2',
+        ...(cFilename ? [cFilename] : []), object, '-o', 'main'], cwd);
       return cwd;
     }
 
@@ -117,20 +153,63 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
 
     await t.test('el saludo ELF32 usa IA-32 y devuelve los mismos bytes', async tai32 => {
       const cwd = await linkExample('entrada-salida/int-80/hola-elf32');
-      const header = checked('readelf', ['-h', './main'], cwd);
-      assert.match(header, /^\s*Class:\s*ELF32$/m);
-      assert.match(header, /^\s*Machine:\s*Intel 80386$/m);
-      const result = spawnSync('./main', [], {cwd, encoding: 'utf8', timeout: 10_000,
-        env: {...process.env, LC_ALL: 'C'}});
-      const formatError = result.error?.code === 'ENOEXEC' || result.error?.errno === -8
-        || (result.status === 126 && /exec format error/i.test(result.stderr));
-      if (formatError) {
-        tai32.skip('El kernel rechazó el ELF32 válido al iniciar. Se requiere Linux con soporte IA-32.');
-        return;
-      }
-      if (result.error) throw result.error;
-      const {stdout, stderr, status, signal} = result;
-      assert.deepEqual({stdout, stderr, status, signal}, {stdout: 'Hola, ASM\n', stderr: '', status: 0, signal: null});
+      assertElf32Execution(tai32, cwd, 'Hola, ASM\n');
+    });
+
+    await t.test('la función devuelve su resultado al llamante por EAX', async () => {
+      const cwd = await linkExample('abi/definicion/pasar-y-devolver-entero');
+      assert.equal(run('./main', [], cwd).status, 42);
+    });
+
+    for (const [id, stdout] of [
+      ['sysv-amd64/sumar-dos-desde-c', '19\n'],
+      ['registros-abi/preservar-callee-saved', 'registros=0\n'],
+      ['c-desde-asm/llamar-funcion-c', ''],
+    ]) {
+      await t.test('interoperabilidad C y NASM: ' + id, async () => {
+        const cwd = await linkWithGcc('abi/' + id);
+        assert.equal(checked('./main', [], cwd), stdout);
+      });
+    }
+
+    await t.test('sum_i32 admite vacío y extremos y conserva la ABI al volver a C', async () => {
+      const cwd = await linkWithGcc('abi/asm-desde-c/sumar-vector-desde-c');
+      assert.equal(checked('./main', [], cwd), 'base=19 vacio=0 extremos=2147483646 ancho=2147483648\n');
+      const preserved = ['rbx', 'rbp', 'r12', 'r13', 'r14', 'r15'];
+      const output = debug(cwd, [
+        'break *sum_i32', 'run', 'p/x ((unsigned long long)$rsp & 15)',
+        'set $entrada_rsp = (unsigned long long)$rsp',
+        ...preserved.map(name => `set $entrada_${name} = $${name}`),
+        'set $retorno_suma = *(void **)$rsp', 'tbreak *$retorno_suma',
+        'continue', 'p/x ((unsigned long long)$rsp - $entrada_rsp)',
+        ...preserved.map(name => `p/x (int)($${name} == $entrada_${name})`),
+      ]);
+      assert.deepEqual(printedRegisters(output), [8n, 8n, 1n, 1n, 1n, 1n, 1n, 1n], output);
+    });
+
+    await t.test('printf recibe AL y RSP correctos con y sin un double', async () => {
+      const cwd = await linkWithGcc('abi/variadicas/printf-entero-y-double');
+      assert.equal(checked('./main', [], cwd), 'solo=7\nmixto=7 1.25\n');
+      const output = debug(cwd, [
+        'break *llamada_entera', 'break *llamada_mixta', 'run',
+        'p/x $al', 'p/x ((unsigned long long)$rsp & 15)', 'continue',
+        'p/x $al', 'p/x ((unsigned long long)$rsp & 15)',
+      ]);
+      assert.deepEqual(printedRegisters(output), [0n, 0n, 1n, 0n], output);
+    });
+
+    await t.test('GCC emite la llamada Intel y enlaza el objeto NASM', async () => {
+      const cwd = await linkWithGcc('abi/gcc-s/inspeccionar-llamada');
+      checked('gcc', ['-S', '-O0', '-masm=intel', 'main.c', '-o', 'main.s'], cwd);
+      const assembly = await readFile(join(cwd, 'main.s'), 'utf8');
+      assert.match(assembly, /^\s*\.intel_syntax\s+noprefix/m);
+      assert.match(assembly, /^\s+call\s+resta_asm(?:@PLT)?\s*$/m);
+      assert.equal(checked('./main', [], cwd), '');
+    });
+
+    await t.test('cdecl recibe dos argumentos de pila y devuelve resultados con signo en ELF32', async tcdecl => {
+      const cwd = await linkWithGcc('abi/sysv-i386/restar-cdecl');
+      assertElf32Execution(tcdecl, cwd, '7 -7\n');
     });
 
     await t.test('el dword del apunte se emite en orden little-endian', async () => {
@@ -347,6 +426,10 @@ test('NASM, GNU ld y GDB verifican los ejemplos de ASM en Linux x86-64',
       {id: 'entrada-salida/texto-entero/parsear-con-limites', title: 'la conversión distingue extremos, sintaxis y desbordamiento',
         expressions: ['p/x $r12', 'p/x $r13', 'p/x $ebx', 'p/x $r14d', 'p/x $r15d', 'p/x $edx'],
         expected: [0x8000000000000000n, 0x7fffffffffffffffn, 0n, 2n, 1n, 1n]},
+      {id: 'abi/argumentos/ocho-enteros', title: 'la función lee los argumentos 7 y 8 de la pila',
+        expressions: ['p/x $rax', 'p/x $r10', 'p/x $r11', 'p/x ($rsp - $r12)'], expected: [36n, 7n, 8n, 0n]},
+      {id: 'abi/stack-abi/alinear-y-usar-red-zone', title: 'la pila se alinea antes de CALL y la hoja usa la red zone',
+        expressions: ['p/x $r8', 'p/x $r9', 'p/x $eax', 'p/x ($rsp - $r12)'], expected: [0n, 8n, 42n, 0n]},
     ];
     for (const {id, title, expressions, expected, bytes} of registerCases) {
       await t.test(title, async () => {

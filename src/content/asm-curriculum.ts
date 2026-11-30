@@ -747,5 +747,61 @@ export const asmCurriculum = [
         "description": "Las secuencias de control se escriben como bytes. Una terminal compatible interpreta sus efectos visuales."
       }
     ]
+  },
+  {
+    "key": "abi",
+    "label": "ABI e interoperabilidad con C",
+    "children": [
+      {
+        "id": "lenguajes/asm/abi/definicion",
+        "label": "Definición",
+        "description": "Una ABI de funciones fija cómo se pasan los argumentos y resultados, qué registros se preservan y cómo se organiza la pila al cruzar una llamada."
+      },
+      {
+        "id": "lenguajes/asm/abi/sysv-amd64",
+        "label": "System V AMD64",
+        "description": "System V AMD64 define la convención de funciones y la representación de datos que siguen Linux x86-64 y sus herramientas."
+      },
+      {
+        "id": "lenguajes/asm/abi/registros-abi",
+        "label": "Registros caller/callee-saved",
+        "description": "Los registros caller-saved pueden cambiar en la llamada. La función llamada debe restaurar los registros callee-saved que modifique."
+      },
+      {
+        "id": "lenguajes/asm/abi/argumentos",
+        "label": "Argumentos y retorno",
+        "description": "Los argumentos enteros que exceden los seis registros ordinarios de System V AMD64 se pasan en la pila. La dirección de retorno ocupa el primer espacio al entrar al callee."
+      },
+      {
+        "id": "lenguajes/asm/abi/stack-abi",
+        "label": "Alineación de pila y red zone",
+        "description": "En una llamada ordinaria System V AMD64, `RSP` queda alineado a 16 bytes antes de `CALL` y vale 8 módulo 16 al entrar en la función."
+      },
+      {
+        "id": "lenguajes/asm/abi/sysv-i386",
+        "label": "System V i386 / cdecl",
+        "description": "En la convención cdecl de i386, los argumentos enteros ordinarios se reciben en la pila y un entero de 32 bits se devuelve en `EAX`."
+      },
+      {
+        "id": "lenguajes/asm/abi/asm-desde-c",
+        "label": "Funciones ASM desde C",
+        "description": "C puede llamar a una función NASM exportada si coinciden su nombre, firma y convención de llamada."
+      },
+      {
+        "id": "lenguajes/asm/abi/c-desde-asm",
+        "label": "C desde ASM",
+        "description": "Una función NASM puede invocar una función escrita en C si prepara los argumentos y la pila como establece la ABI."
+      },
+      {
+        "id": "lenguajes/asm/abi/variadicas",
+        "label": "printf y funciones variádicas",
+        "description": "Al llamar a una función variádica en System V AMD64, `AL` indica una cota superior del número de registros vectoriales usados por los argumentos, entre 0 y 8."
+      },
+      {
+        "id": "lenguajes/asm/abi/gcc-s",
+        "label": "Ensamblado de C con gcc",
+        "description": "`gcc -S` detiene la compilación después de generar el archivo de ensamblado. El resultado muestra cómo implementa el compilador la ABI de la máquina elegida."
+      }
+    ]
   }
 ];

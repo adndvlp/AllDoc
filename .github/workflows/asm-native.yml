@@ -1,6 +1,17 @@
 name: Verificar ASM nativo
 
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/asm-native.yml'
+      - 'specs/asm.md'
+      - 'scripts/lib/asm-notes.mjs'
+      - 'scripts/lib/course-notes.mjs'
+      - 'tests/asm-examples.native.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,10 +31,10 @@ jobs:
           node-version: '26'
           cache: npm
 
-      - name: Instalar NASM, GNU Binutils y GDB
+      - name: Instalar NASM, GNU Binutils, GDB y GCC con multilib
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends nasm binutils gdb
+          sudo apt-get install -y --no-install-recommends nasm binutils gdb gcc-multilib libc6-dev-i386
 
       - name: Instalar dependencias de AllDoc
         run: npm ci

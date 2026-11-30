@@ -1207,5 +1207,88 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "sgr",
     "color verde",
     "salida redirigida"
+  ],
+  "lenguajes/asm/abi/definicion": [
+    "abi asm",
+    "interfaz binaria",
+    "convención de llamada",
+    "calling convention",
+    "llamada a función",
+    "contrato binario"
+  ],
+  "lenguajes/asm/abi/sysv-amd64": [
+    "system v amd64",
+    "sysv amd64",
+    "sysv abi",
+    "linux x86 64 c",
+    "interoperabilidad binaria",
+    "rdi rsi rax"
+  ],
+  "lenguajes/asm/abi/registros-abi": [
+    "callee saved asm",
+    "caller saved asm",
+    "registros volátiles",
+    "rbx rbp r12 r15",
+    "preservar registros",
+    "registros sysv"
+  ],
+  "lenguajes/asm/abi/argumentos": [
+    "argumentos en pila",
+    "séptimo argumento amd64",
+    "seis argumentos",
+    "rsp offset",
+    "retorno rax",
+    "pasar argumentos x64"
+  ],
+  "lenguajes/asm/abi/stack-abi": [
+    "red zone asm",
+    "alineación de pila sysv",
+    "rsp mod 16",
+    "pila amd64",
+    "función hoja",
+    "128 bytes",
+    "alineación antes de call"
+  ],
+  "lenguajes/asm/abi/sysv-i386": [
+    "cdecl asm",
+    "system v i386",
+    "sysv i386",
+    "gcc multilib",
+    "retorno eax",
+    "elf32 c",
+    "esp 4"
+  ],
+  "lenguajes/asm/abi/asm-desde-c": [
+    "funciones asm desde c",
+    "llamar asm desde c",
+    "sum_i32",
+    "enlazar c nasm",
+    "sumar vector asm",
+    "puntero y longitud"
+  ],
+  "lenguajes/asm/abi/c-desde-asm": [
+    "c desde asm",
+    "llamar c desde nasm",
+    "extern c asm",
+    "llamada externa",
+    "gcc enlazar asm c",
+    "simbolo extern"
+  ],
+  "lenguajes/asm/abi/variadicas": [
+    "printf asm",
+    "variádicas asm",
+    "al printf",
+    "xmm0 printf",
+    "argumentos variádicos sysv",
+    "libc printf",
+    "printf double"
+  ],
+  "lenguajes/asm/abi/gcc-s": [
+    "gcc -s asm",
+    "gcc masm intel",
+    "ensamblado generado",
+    "llamada externa gcc",
+    "inspección de ensamblado",
+    "gcc -O0"
   ]
 };

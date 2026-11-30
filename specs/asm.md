@@ -6631,6 +6631,626 @@ nasm -f elf64 main.asm -o main.o &&
 **Tipo de resultado** `salida`
 **Resultado esperado** En una terminal compatible aparece `OK` en verde y el color se restablece. Los bytes son `1b 5b 33 32 6d 4f 4b 1b 5b 30 6d 0a`.
 
+## ABI e interoperabilidad con C
+
+**Clave** `abi`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una ABI de funciones fija cómo se pasan los argumentos y resultados, qué registros se preservan y cómo se organiza la pila al cruzar una llamada.
+**Búsqueda** abi asm, interfaz binaria, convención de llamada, calling convention, llamada a función, contrato binario
+**Para recordar** El código que llama y la función llamada deben seguir el mismo contrato binario.
+**Nota** Este programa usa una función con un argumento entero en `EDI` y un resultado en `EAX`. Después, el punto de entrada usa la ABI de llamadas al kernel para publicar ese resultado como estado.
+
+#### Pasar 7 y devolver 42
+
+**Clave** `pasar-y-devolver-entero`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Separar la llamada a una función del paso posterior al kernel.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+
+section .text
+_start:
+    mov edi, 7
+    call calcular
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+calcular:
+    lea eax, [rdi + 35]
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  (./main; printf '%s\n' "$?")
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El programa termina con estado de salida 42.
+
+### System V AMD64
+
+**Clave** `sysv-amd64`
+**Definición** System V AMD64 define la convención de funciones y la representación de datos que siguen Linux x86-64 y sus herramientas.
+**Búsqueda** system v amd64, sysv amd64, sysv abi, linux x86 64 c, interoperabilidad binaria, rdi rsi rax
+**Para recordar** Los primeros seis argumentos enteros ordinarios van en `RDI`, `RSI`, `RDX`, `RCX`, `R8` y `R9`. Los enteros de hasta 64 bits se devuelven en `RAX` con el ancho declarado.
+**Nota** El prototipo de C determina los anchos y el orden. Los valores escalares de punto flotante usan registros XMM según su clasificación y las estructuras pueden seguir reglas adicionales.
+
+#### Llamar a una suma de 64 bits desde C
+
+**Clave** `sumar-dos-desde-c`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Enlazar una función NASM que recibe los dos primeros argumentos enteros.
+**Archivo** `main.asm`
+**Archivo C** `main.c`
+**Requisitos adicionales** GCC y los archivos de desarrollo de libc
+
+```nasm
+bits 64
+global suma_dos
+
+section .text
+suma_dos:
+    lea rax, [rdi + rsi]
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c
+#include <inttypes.h>
+#include <stdint.h>
+#include <stdio.h>
+
+extern int64_t suma_dos(int64_t a, int64_t b);
+
+int main(void) {
+    const int64_t resultado = suma_dos(-7, 26);
+    printf("%" PRId64 "\n", resultado);
+    return resultado != 19;
+}
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  gcc -Wall -Wextra -Werror -O2 main.c main.o -o main &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El programa imprime `19` y termina con estado `0`.
+
+### Registros caller/callee-saved
+
+**Clave** `registros-abi`
+**Definición** Los registros caller-saved pueden cambiar en la llamada. La función llamada debe restaurar los registros callee-saved que modifique.
+**Búsqueda** callee saved asm, caller saved asm, registros volátiles, rbx rbp r12 r15, preservar registros, registros sysv
+**Para recordar** En System V AMD64 se preservan `RBX`, `RBP` y `R12`–`R15`. `RSP` recupera su posición de entrada antes de `RET`.
+**Nota** La función de prueba carga valores conocidos, llama a `calcular` y comprueba los seis registros, la pila y el resultado 42. Al salir también restaura los registros que recibió de C.
+
+#### Comprobar los registros preservados y la pila
+
+**Clave** `preservar-callee-saved`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Guardar valores conocidos antes de una llamada y comprobarlos al volver.
+**Archivo** `main.asm`
+**Archivo C** `main.c`
+**Requisitos adicionales** GCC y los archivos de desarrollo de libc
+
+```nasm
+bits 64
+global verificar_preservacion
+
+section .text
+verificar_preservacion:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 8
+    mov [rsp], rsp
+    mov ebx, 11
+    mov ebp, 12
+    mov r12d, 13
+    mov r13d, 14
+    mov r14d, 15
+    mov r15d, 16
+
+    call calcular
+    cmp eax, 42
+    jne .error
+    cmp rsp, [rsp]
+    jne .error
+    cmp rbx, 11
+    jne .error
+    cmp rbp, 12
+    jne .error
+    cmp r12, 13
+    jne .error
+    cmp r13, 14
+    jne .error
+    cmp r14, 15
+    jne .error
+    cmp r15, 16
+    jne .error
+    xor eax, eax
+    jmp .restaurar
+.error:
+    mov eax, 1
+.restaurar:
+    add rsp, 8
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+
+calcular:
+    push rbx
+    push r12
+    mov ebx, 20
+    mov r12d, 22
+    lea eax, [rbx + r12]
+    pop r12
+    pop rbx
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c
+#include <stdio.h>
+
+extern int verificar_preservacion(void);
+
+int main(void) {
+    const int estado = verificar_preservacion();
+    printf("registros=%d\n", estado);
+    return estado;
+}
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  gcc -Wall -Wextra -Werror -O2 main.c main.o -o main &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El arnés imprime `registros=0` y el estado de salida es `0`. Los seis registros preservados, la posición de la pila y el resultado coinciden.
+
+### Argumentos y retorno
+
+**Clave** `argumentos`
+**Definición** Los argumentos enteros que exceden los seis registros ordinarios de System V AMD64 se pasan en la pila. La dirección de retorno ocupa el primer espacio al entrar al callee.
+**Búsqueda** argumentos en pila, séptimo argumento amd64, seis argumentos, rsp offset, retorno rax, pasar argumentos x64
+**Para recordar** Sin prólogo, el séptimo entero de ocho bytes empieza en `[RSP + 8]` y el octavo en `[RSP + 16]`. El llamante retira ese espacio al volver.
+**Nota** Este ejemplo pasa ocho enteros de 64 bits. Los dos argumentos de pila ocupan 16 bytes y conservan la alineación de la llamada.
+
+#### Pasar seis enteros por registros y dos por pila
+
+**Clave** `ocho-enteros`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Leer el séptimo y el octavo argumento y verificar el resultado en RAX.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    mov edi, 1
+    mov esi, 2
+    mov edx, 3
+    mov ecx, 4
+    mov r8d, 5
+    mov r9d, 6
+    push 8
+    push 7
+    call sumar_ocho
+    add rsp, 16
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+sumar_ocho:
+    lea rax, [rdi + rsi]
+    add rax, rdx
+    add rax, rcx
+    add rax, r8
+    add rax, r9
+    mov r10, [rsp + 8]
+    mov r11, [rsp + 16]
+    add rax, r10
+    add rax, r11
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $rax' \
+    -ex 'p/d $r10' \
+    -ex 'p/d $r11' \
+    -ex 'p/d ($rsp - $r12)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** La suma es `36`. `R10 = 7`, `R11 = 8` y `RSP - R12 = 0` al volver.
+
+### Alineación de pila y red zone
+
+**Clave** `stack-abi`
+**Definición** En una llamada ordinaria System V AMD64, `RSP` queda alineado a 16 bytes antes de `CALL` y vale 8 módulo 16 al entrar en la función.
+**Búsqueda** red zone asm, alineación de pila sysv, rsp mod 16, pila amd64, función hoja, 128 bytes, alineación antes de call
+**Para recordar** Mide la alineación en el punto de llamada. Una función hoja puede usar los 128 bytes justo debajo de `RSP` como espacio temporal.
+**Nota** La red zone corresponde al ABI de espacio de usuario. Su contenido puede quedar sobrescrito al llamar a otra función. Reserva espacio en la pila si un dato debe sobrevivir a una llamada.
+
+#### Medir la pila y usar la red zone en una hoja
+
+**Clave** `alinear-y-usar-red-zone`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Observar la alineación antes y después de CALL y verificar el retorno de la pila.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start, observar
+
+section .text
+_start:
+    mov r12, rsp
+    call medir
+observar:
+    mov eax, 60
+    xor edi, edi
+    syscall
+
+medir:
+    sub rsp, 8
+    mov r8, rsp
+    and r8d, 15
+    call hoja
+    add rsp, 8
+    ret
+
+hoja:
+    mov r9, rsp
+    and r9d, 15
+    mov dword [rsp - 8], 42
+    mov eax, [rsp - 8]
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
+    -ex 'p/d $r8' \
+    -ex 'p/d $r9' \
+    -ex 'p/d $eax' \
+    -ex 'p/d ($rsp - $r12)' ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** `RSP módulo 16` vale 0 antes de CALL y 8 al entrar en la hoja. Devuelve `42` y `RSP - R12 = 0` al llegar a `observar`.
+
+### System V i386 / cdecl
+
+**Clave** `sysv-i386`
+**Definición** En la convención cdecl de i386, los argumentos enteros ordinarios se reciben en la pila y un entero de 32 bits se devuelve en `EAX`.
+**Búsqueda** cdecl asm, system v i386, sysv i386, gcc multilib, retorno eax, elf32 c, esp 4
+**Para recordar** Al entrar sin prólogo, la dirección de retorno está en `[ESP]` y los dos primeros argumentos de 4 bytes están en `[ESP + 4]` y `[ESP + 8]`. El llamante limpia sus argumentos.
+**Nota** GCC para Linux i386 moderno alinea la pila a 16 bytes antes de llamar. Usa las bibliotecas de desarrollo de 32 bits para enlazar y un kernel con soporte IA-32 para ejecutar ELF32.
+
+#### Restar dos enteros desde C con cdecl
+
+**Clave** `restar-cdecl`
+**Perfil** `nasm-linux-i386`
+**Objetivo** Enlazar C de 32 bits con NASM y comprobar el resultado en los dos órdenes.
+**Archivo** `main.asm`
+**Archivo C** `main.c`
+**Requisitos adicionales** GCC con multilib y libc de desarrollo de 32 bits en Linux x86-64. Usa un kernel con soporte IA-32
+
+```nasm
+bits 32
+global restar_i386
+
+section .text
+restar_i386:
+    mov eax, [esp + 4]
+    sub eax, [esp + 8]
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c
+#include <stdio.h>
+
+extern int restar_i386(int a, int b);
+
+int main(void) {
+    const int uno = restar_i386(10, 3);
+    const int dos = restar_i386(3, 10);
+    printf("%d %d\n", uno, dos);
+    return uno != 7 || dos != -7;
+}
+```
+
+```bash
+nasm -f elf32 -g -F dwarf main.asm -o main.o &&
+  gcc -m32 -Wall -Wextra -Werror -O2 main.c main.o -o main &&
+  readelf -h ./main && ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El ejecutable ELF32 imprime `7 -7` y termina con estado `0`.
+
+### Funciones ASM desde C
+
+**Clave** `asm-desde-c`
+**Definición** C puede llamar a una función NASM exportada si coinciden su nombre, firma y convención de llamada.
+**Búsqueda** funciones asm desde c, llamar asm desde c, sum_i32, enlazar c nasm, sumar vector asm, puntero y longitud
+**Para recordar** Declara el prototipo en C y exporta el mismo símbolo en NASM. En este perfil el puntero entra en `RDI` y `size_t n` en `RSI`.
+**Nota** Con `n = 0` retorna cero sin acceder al puntero. Para `n > 0`, el puntero apunta a `n` enteros de 32 bits y la suma debe caber en `int64_t`. `MOVSXD` extiende cada elemento con signo.
+
+#### Llamar a sum_i32 desde un programa C
+
+**Clave** `sumar-vector-desde-c`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ejecutar el vector base, el caso vacío y dos casos que ejercitan los límites del acumulador.
+**Archivo** `sum.asm`
+**Archivo C** `main.c`
+**Requisitos adicionales** GCC y los archivos de desarrollo de libc
+
+```nasm
+bits 64
+global sum_i32
+
+section .text
+sum_i32:
+    xor eax, eax
+    test rsi, rsi
+    jz .fin
+.siguiente:
+    movsxd rdx, dword [rdi]
+    add rax, rdx
+    add rdi, 4
+    dec rsi
+    jnz .siguiente
+.fin:
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c
+#include <inttypes.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+
+extern int64_t sum_i32(const int32_t *valores, size_t n);
+
+int main(void) {
+    const int32_t base[] = {-7, 0, 12, -3, 12, 5};
+    const int64_t suma = sum_i32(base, 6);
+    const int64_t vacio = sum_i32(NULL, 0);
+
+    const int32_t extremos[] = {INT32_MIN, INT32_MAX, INT32_MAX};
+    const int32_t ancho[] = {INT32_MAX, 1};
+    const int64_t suma_extremos = sum_i32(extremos, 3);
+    const int64_t suma_ancha = sum_i32(ancho, 2);
+
+    printf("base=%" PRId64 " vacio=%" PRId64
+           " extremos=%" PRId64 " ancho=%" PRId64 "\n",
+           suma, vacio, suma_extremos, suma_ancha);
+    return suma != 19 || vacio != 0
+        || suma_extremos != INT64_C(2147483646)
+        || suma_ancha != INT64_C(2147483648);
+}
+```
+
+```bash
+nasm -f elf64 -g -F dwarf sum.asm -o sum.o &&
+  gcc -Wall -Wextra -Werror -O2 main.c sum.o -o main &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El arnés imprime `base=19 vacio=0 extremos=2147483646 ancho=2147483648` y termina con estado `0`.
+
+### C desde ASM
+
+**Clave** `c-desde-asm`
+**Definición** Una función NASM puede invocar una función escrita en C si prepara los argumentos y la pila como establece la ABI.
+**Búsqueda** c desde asm, llamar c desde nasm, extern c asm, llamada externa, gcc enlazar asm c, simbolo extern
+**Para recordar** Declara el símbolo con `extern`, alinea la pila antes de `CALL` y lee el retorno con el ancho del prototipo.
+**Nota** El archivo NASM exporta `main`. El arranque que enlaza GCC invoca ese símbolo siguiendo System V AMD64, con `RSP` igual a 8 módulo 16 al entrar. El ejemplo compensa esos 8 bytes antes de llamar a C.
+
+#### Llamar a una función C desde main en NASM
+
+**Clave** `llamar-funcion-c`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Pasar 6 a una función de C, comprobar que devuelve 42 y devolver el estado a libc.
+**Archivo** `main.asm`
+**Archivo C** `calculo.c`
+**Requisitos adicionales** GCC y los archivos de desarrollo de libc
+
+```nasm
+bits 64
+global main
+extern transformar
+
+section .text
+main:
+    sub rsp, 8
+    mov edi, 6
+    call transformar wrt ..plt
+    add rsp, 8
+    cmp eax, 42
+    setne al
+    movzx eax, al
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c
+unsigned int transformar(unsigned int valor) {
+    return valor * 7u;
+}
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  gcc -Wall -Wextra -Werror -O2 calculo.c main.o -o main &&
+  (./main; printf '%s\n' "$?")
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La función C devuelve `42` en `EAX`. El estado de salida es `0` y el programa deja la salida estándar vacía.
+
+### printf y funciones variádicas
+
+**Clave** `variadicas`
+**Definición** Al llamar a una función variádica en System V AMD64, `AL` indica una cota superior del número de registros vectoriales usados por los argumentos, entre 0 y 8.
+**Búsqueda** printf asm, variádicas asm, al printf, xmm0 printf, argumentos variádicos sysv, libc printf, printf double
+**Para recordar** Usa `AL = 0` si todos los argumentos van por registros enteros o por la pila. Para el ejemplo con un `double` en `XMM0`, usa `AL = 1`.
+**Nota** `printf` toma el formato en `RDI`. `%d` consume el entero pasado en `ESI` y `%.2f` consume un `double` pasado en `XMM0`. La pila está alineada a 16 bytes en ambas llamadas.
+
+#### Llamar a printf con un entero y con un double
+
+**Clave** `printf-entero-y-double`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar los dos valores correctos de AL y ver el texto que genera libc.
+**Archivo** `main.asm`
+**Requisitos adicionales** GCC y los archivos de desarrollo de libc
+
+```nasm
+bits 64
+global main, llamada_entera, llamada_mixta
+extern printf
+
+section .rodata
+    formato_entero db 'solo=%d', 10, 0
+    formato_mixto db 'mixto=%d %.2f', 10, 0
+    align 8
+    valor dq 1.25
+
+section .text
+main:
+    sub rsp, 8
+    lea rdi, [rel formato_entero]
+    mov esi, 7
+    xor eax, eax
+llamada_entera:
+    call printf wrt ..plt
+    test eax, eax
+    js error_printf
+
+    lea rdi, [rel formato_mixto]
+    mov esi, 7
+    movsd xmm0, [rel valor]
+    mov eax, 1
+llamada_mixta:
+    call printf wrt ..plt
+    test eax, eax
+    js error_printf
+
+    add rsp, 8
+    xor eax, eax
+    ret
+
+error_printf:
+    add rsp, 8
+    mov eax, 1
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  gcc -Wall -Wextra -Werror -O2 main.o -o main &&
+  ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Se imprimen dos líneas, `solo=7` y `mixto=7 1.25`. El estado de salida es `0`.
+
+### Ensamblado de C con gcc
+
+**Clave** `gcc-s`
+**Definición** `gcc -S` detiene la compilación después de generar el archivo de ensamblado. El resultado muestra cómo implementa el compilador la ABI de la máquina elegida.
+**Búsqueda** gcc -s asm, gcc masm intel, ensamblado generado, llamada externa gcc, inspección de ensamblado, gcc -O0
+**Para recordar** En Linux x86, `-masm=intel` selecciona la sintaxis Intel de GNU as. Usa los símbolos y registros para encontrar el punto de llamada generado.
+**Nota** La compilación a `.s` permite leer el llamador de C. El archivo NASM proporciona la función externa que se enlaza después.
+
+#### Leer la llamada a resta_asm que genera GCC
+
+**Clave** `inspeccionar-llamada`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Localizar el símbolo externo en el ensamblado generado y comprobar el vínculo al ejecutar.
+**Archivo** `main.asm`
+**Archivo C** `main.c`
+**Requisitos adicionales** GCC y los archivos de desarrollo de libc
+
+```nasm
+bits 64
+global resta_asm
+
+section .text
+resta_asm:
+    mov eax, edi
+    sub eax, esi
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c
+extern int resta_asm(int a, int b);
+
+int main(void) {
+    return resta_asm(9, 4) != 5;
+}
+```
+
+```bash
+gcc -S -O0 -masm=intel main.c -o main.s &&
+  grep -F 'resta_asm' main.s &&
+  nasm -f elf64 -g -F dwarf main.asm -o main.o &&
+  gcc -Wall -Wextra -Werror -O2 main.c main.o -o main &&
+  (./main; printf '%s\n' "$?")
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El archivo `main.s` muestra la llamada a `resta_asm`. El programa verifica que `9 - 4 = 5` y termina con estado `0`.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -6651,3 +7271,5 @@ nasm -f elf64 main.asm -o main.o &&
 - [Linux, tabla de llamadas i386](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_32.tbl) y [soporte IA-32 en kernels x86-64](https://www.kernel.org/doc/html/v6.17/admin-guide/kernel-parameters.html).
 - [Linux man-pages, read](https://man7.org/linux/man-pages/man2/read.2.html), [write](https://man7.org/linux/man-pages/man2/write.2.html), [openat](https://man7.org/linux/man-pages/man2/openat.2.html), [close](https://man7.org/linux/man-pages/man2/close.2.html) y [terminación y estado](https://man7.org/linux/man-pages/man2/_exit.2.html).
 - [XTerm, control de atributos SGR](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html).
+- [ABI System V i386, convención de llamada](https://gitlab.com/x86-psABIs/i386-ABI).
+- [GCC, opciones de compilación y salida](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html) y [opciones de x86 para ELF32 y sintaxis Intel](https://gcc.gnu.org/onlinedocs/gcc/x86-Options.html).
