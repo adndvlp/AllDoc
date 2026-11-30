@@ -18,6 +18,11 @@ const beginnerGroups = [
   ['herramientas', ['definicion', 'instalacion', 'nasm', 'ensamblado-enlace', 'primer-programa', 'gdb', 'inspeccion', 'diagnosticos']],
   ['sintaxis', ['definicion', 'operandos', 'etiquetas', 'literales', 'bits-default', 'global-extern', 'secciones']],
 ];
+const registerAndMemoryGroups = [
+  ['registros', ['definicion', 'gpr', 'subregistros', 'rex', 'rip-eip', 'rsp-rbp', 'flags', 'carry-overflow', 'flags-estado', 'segmentos']],
+  ['memoria', ['definicion', 'secciones-memoria', 'datos-inicializados', 'reserva', 'constantes', 'times', 'alineacion', 'permisos', 'texto']],
+  ['transferencia', ['definicion', 'mov', 'movzx', 'movsx-movsxd', 'lea', 'xchg', 'inmediato-registro', 'indirecto', 'base-indice', 'rip-relativo', 'tamano-operando']],
+];
 
 test('ASM x86 publica Definición y MOV en el catálogo, el sidebar y el índice real', async () => {
   const asm = getTopics('lenguajes').find(topic => topic.id === 'asm');
@@ -25,8 +30,8 @@ test('ASM x86 publica Definición y MOV en el catálogo, el sidebar y el índice
   assert.equal(asm.label, 'ASM x86/x64');
   const transfer = asm.sections.find(group => group.id === 'transferencia');
   assert.equal(transfer.collapsed, true);
-  assert.deepEqual(transfer.concepts.map(concept => concept.label), ['Definición', 'MOV']);
-  assert.deepEqual(transfer.concepts.map(concept => concept.id), [asmId + '/transferencia/definicion', id]);
+  assert.deepEqual(transfer.concepts.slice(0, 2).map(concept => concept.label), ['Definición', 'MOV']);
+  assert.deepEqual(transfer.concepts.slice(0, 2).map(concept => concept.id), [asmId + '/transferencia/definicion', id]);
   assert.equal(new Set(entries.map(entry => entry.id)).size, entries.length);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === asm.label);
   assert.equal(sidebar.collapsed, true);
@@ -53,24 +58,27 @@ test('la fuente ASM usa claves estables, perfiles locales y distingue estados de
   assert.match(example.commands, /nasm -f elf64/);
   assert.match(example.textOutput, /Estado de salida 42/);
 
-  const invalidMove = source.replace('mov eax, 42', 'mov [rax], [rbx]')
+  const invalidMove = source.replace('mov rax, -1\n    mov eax, 42', 'mov [rax], [rbx]')
     .replace('**Tipo de resultado** `estado`\n**Resultado esperado** Estado de salida 42.',
       '**Tipo de resultado** `error-ensamblado`\n**Resultado esperado** NASM rechaza dos operandos de memoria.');
   const diagnostic = findMove(parseAsmSource(invalidMove));
   assert.equal(diagnostic.id, example.id);
+  assert.match(diagnostic.code, /mov \[rax\], \[rbx\]/);
   assert.equal(diagnostic.resultLabel, 'Ver diagnóstico de ensamblado esperado');
   assert.throws(() => parseAsmSource(source.replace('`nasm-linux-x64`', '`arm-linux`')), /Ejemplo ASM incompleto/);
   assert.throws(() => parseAsmSource(source.replace('`definicion`', '`otra-clave`')), /Clave de Definición inválida/);
-  const [start, sources] = source.split('\n## Fuentes');
-  const duplicate = start.slice(start.indexOf('#### Escritura de EAX'));
-  assert.throws(() => parseAsmSource(start + duplicate + '\n## Fuentes' + sources), /Ejemplo ASM duplicado/);
+  const start = source.indexOf('#### Escritura de EAX');
+  const end = source.indexOf('\n#', start + 1);
+  const duplicate = source.slice(start, end);
+  assert.throws(() => parseAsmSource(source.slice(0, end) + '\n' + duplicate + source.slice(end)), /Ejemplo ASM duplicado/);
 });
 
-test('ASM publica las 23 fichas de iniciación en su orden canónico', async () => {
+async function assertPublishedGroups(groups, offset) {
   const asm = getTopics('lenguajes').find(topic => topic.id === 'asm');
-  assert.deepEqual(asm.sections.slice(0, 3).map(section => section.id), beginnerGroups.map(([key]) => key));
+  assert.deepEqual(asm.sections.slice(offset, offset + groups.length).map(section => section.id), groups.map(([key]) => key));
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === asm.label);
-  for (const [index, [group, leaves]] of beginnerGroups.entries()) {
+  for (const [position, [group, leaves]] of groups.entries()) {
+    const index = offset + position;
     const expected = leaves.map(leaf => `${asmId}/${group}/${leaf}`);
     const section = asm.sections[index];
     assert.deepEqual(section.concepts.map(concept => concept.id), expected);
@@ -84,10 +92,52 @@ test('ASM publica las 23 fichas de iniciación en su orden canónico', async () 
       assert.equal(resolvePracticeContext('/apuntes/' + conceptId), null);
     }
   }
+}
+
+test('ASM publica las 23 fichas de iniciación en su orden canónico', async () => {
+  await assertPublishedGroups(beginnerGroups, 0);
   for (const [query, conceptId] of [['hola mundo asm', helloId], ['endianness', asmId + '/fundamentos/little-endian'],
     ['default rel', asmId + '/sintaxis/bits-default'], ['readelf', asmId + '/herramientas/inspeccion']]) {
     assert.ok(searchEntries(entries, query).slice(0, 5).some(entry => entry.id === conceptId), query);
   }
+});
+
+test('ASM publica registros, memoria y transferencia con Definición primero y sus rutas en orden', async () => {
+  await assertPublishedGroups(registerAndMemoryGroups, 3);
+  for (const [query, relative] of [
+    ['subregistros asm', 'registros/subregistros'], ['lea', 'transferencia/lea'],
+    ['rip relativo', 'transferencia/rip-relativo'], ['resb', 'memoria/reserva'],
+  ]) {
+    assert.ok(searchEntries(entries, query).slice(0, 5).some(entry => entry.id === asmId + '/' + relative), query);
+  }
+});
+
+test('el bloque ASM contrasta registros completos, direcciones, bytes y diagnósticos de operandos', () => {
+  const examples = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples));
+  const find = relative => {
+    const example = examples.find(item => item.id === 'asm/' + relative);
+    assert.ok(example, relative);
+    return example;
+  };
+  const widths = find('registros/subregistros/escribir-subregistros');
+  assert.match(widths.code, /mov ax,[\s\S]+mov al,[\s\S]+mov ah,[\s\S]+mov eax, 42/);
+  assert.match(widths.commands, /gdb[\s\S]+p\/x \$rax/);
+  assert.match(widths.textOutput, /112233445566bbcc.*11223344556699aa.*000000000000002a/i);
+  const zero = find('transferencia/movzx/byte-sin-signo');
+  assert.match(zero.textOutput, /0x0000000000000080/i);
+  const signed = find('transferencia/movsx-movsxd/byte-y-dword-con-signo');
+  assert.match(signed.textOutput, /0xffffffffffffff80.*0xffffffff80000000.*0x00000000ffffff80/i);
+  const lea = find('transferencia/lea/direccion-y-lectura');
+  assert.match(lea.code, /lea rax, \[rbx \+ 4\][\s\S]+mov ecx, \[rax\]/);
+  assert.match(lea.commands, /\$rax - \$rbx/);
+  assert.match(lea.textOutput, /07 00 00 00 2a 00 00 00/);
+  const rip = find('transferencia/rip-relativo/relocacion-rip');
+  assert.match(rip.code, /\[rel dato\]/);
+  assert.match(rip.commands, /objdump[\s\S]+readelf -r/);
+  const invalid = find('transferencia/mov/dos-operandos-en-memoria');
+  assert.match(invalid.code, /mov dword \[rax\], \[rbx\]/);
+  assert.equal(invalid.resultKind, 'error-ensamblado');
+  assert.match(find('transferencia/mov/copia-con-registro').code, /mov ecx, \[rbx\][\s\S]+mov \[rax\], ecx/);
 });
 
 test('el primer programa de ASM incluye una receta ELF64 reproducible y las herramientas declaradas', () => {
