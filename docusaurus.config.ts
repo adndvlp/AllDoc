@@ -87,7 +87,7 @@ const config: Config = {
     prism: {
       theme: themes.vsDark,
       darkTheme: themes.vsDark,
-      additionalLanguages: ['sql', 'python', 'json', 'bash', 'excel-formula', 'dax', 'visual-basic', 'powerquery', 'r', 'rust', 'toml', 'c'],
+      additionalLanguages: ['sql', 'python', 'json', 'bash', 'excel-formula', 'dax', 'visual-basic', 'powerquery', 'r', 'rust', 'toml', 'c', 'nasm'],
     },
   } satisfies Preset.ThemeConfig,
 };

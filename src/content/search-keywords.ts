@@ -25,6 +25,7 @@ import {snowflakeKeywords} from './snowflake-search-keywords.ts';
 import {powerbiKeywords} from './powerbi-search-keywords.ts';
 import {tableauKeywords} from './tableau-search-keywords.ts';
 import {rustKeywords} from './rust-search-keywords.ts';
+import {asmKeywords} from './asm-search-keywords.ts';
 
 const legacy:Readonly<Record<string,readonly string[]>> = {
   'analisis-de-datos/sql/select': ['elegir', 'seleccionar', 'columnas', 'mostrar', 'consultar', 'tabla', 'from', 'origen', 'asterisco', 'todas', 'varias', 'coma', 'especificas', 'productos', 'nombre', 'precio', 'negocio'],
@@ -57,7 +58,7 @@ export const searchKeywords = Object.fromEntries(concepts.map(concept => [concep
     ?? requestsKeywords[concept.id] ?? httpxKeywords[concept.id] ?? dbtKeywords[concept.id] ?? alteryxKeywords[concept.id] ?? powerQueryKeywords[concept.id]
     ?? pysparkKeywords[concept.id] ?? airflowKeywords[concept.id] ?? databricksKeywords[concept.id]
     ?? snowflakeKeywords[concept.id] ?? powerbiKeywords[concept.id]
-    ?? tableauKeywords[concept.id] ?? rustKeywords[concept.id]
+    ?? tableauKeywords[concept.id] ?? rustKeywords[concept.id] ?? asmKeywords[concept.id]
     ?? [concept.title, concept.label, concept.description,
     ...(sqlAliases[concept.id.replace('analisis-de-datos/sql/', '')] ?? [])],
 ])) as Record<ConceptId, readonly string[]>;

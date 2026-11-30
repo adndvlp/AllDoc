@@ -13,7 +13,7 @@ const sql=concepts.filter(c=>c.topicId==='sql');
 const alias=(slug:string)=>slug.replace('/analisis-de-datos/sql/','/lenguajes/sql/');
 test('navegación SQL: cuatro áreas y SQL conserva sus rutas compartidas en Lenguajes',()=>{
  assert.deepEqual(areas.map(a=>a.id),['analisis-de-datos','desarrollo-web','ia','lenguajes']);
- assert.deepEqual(getTopics('lenguajes').map(t=>t.id),['sql','r','rust']);
+ assert.deepEqual(getTopics('lenguajes').map(t=>t.id),['sql','r','rust','asm']);
  const primary=getTopics('analisis-de-datos').find(t=>t.id==='sql')!,other=getTopics('lenguajes')[0];assert.deepEqual(other.concepts,primary.concepts);assert.equal(other.sections,primary.sections);
  assert.equal(sql.length,153);assert.equal(entries.filter(e=>e.context.endsWith('/ SQL')).length,153);assert.equal(new Set(entries.map(e=>e.id)).size,concepts.length);
 });

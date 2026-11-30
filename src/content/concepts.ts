@@ -27,6 +27,7 @@ import {snowflakeCurriculum} from './snowflake-curriculum.ts';
 import {powerbiCurriculum} from './powerbi-curriculum.ts';
 import {tableauCurriculum} from './tableau-curriculum.ts';
 import {rustCurriculum} from './rust-curriculum.ts';
+import {asmCurriculum} from './asm-curriculum.ts';
 
 export const docsBasePath = '/apuntes';
 
@@ -97,6 +98,7 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
   ...dataCourse('powerbi', powerbiCurriculum),
   ...dataCourse('tableau', tableauCurriculum),
   ...courseMetadata('rust', rustCurriculum, 'lenguajes'),
+  ...courseMetadata('asm', asmCurriculum, 'lenguajes'),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];
