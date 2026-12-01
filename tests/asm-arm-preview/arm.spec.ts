@@ -149,3 +149,104 @@ test('A32 ejecuta los ejemplos acreditados de banderas, endian y recorrido con l
     await result(page, expected);
   }
 });
+
+test('el diagnóstico lleva a la línea del ensamblador únicamente en la revisión ejecutada', async ({page}) => {
+  await openExample(page, add, 'Sumar en ARM1176');
+  await editor(page).fill(program('mov r0, #7\nadd r0, r16, #5\nbx lr'));
+  await run(page).click();
+  const jump = practiceResults(page).getByRole('button', {name: 'Ir a main.s, línea 5', exact: true});
+  await expect(jump).toBeVisible();
+  await panel(page).getByRole('button', {name: 'Editor', exact: true}).click();
+  await jump.focus();
+  await jump.press('Enter');
+  await expect(editor(page)).toBeFocused();
+  await expect.poll(() => editor(page).evaluate(() => {
+    const anchor = document.getSelection()?.anchorNode;
+    return (anchor instanceof Element ? anchor : anchor?.parentElement)?.closest('.cm-line')?.textContent;
+  }))
+    .toBe('add r0, r16, #5');
+  await editor(page).fill(program('mov r0, #12\nbx lr'));
+  await expect(practiceResults(page).getByRole('status').filter({hasText: 'versión anterior'})).toBeVisible();
+  await expect(jump).toHaveCount(0);
+  await run(page).click();
+  await result(page, 12);
+  await editor(page).fill(program('ldr r0, [sp]\nbx lr'));
+  await run(page).click();
+  await expect(practiceResults(page).getByRole('alert')).toContainText('PC 0x00010000');
+  await expect(practiceResults(page).getByRole('button', {name: /Ir a main.s/})).toHaveCount(0);
+});
+
+test('llamadas, pila y recursión exponen el estado observado de las dos CPU', async ({page}) => {
+  test.setTimeout(75_000);
+  const root = '/apuntes/lenguajes/asm-arm/';
+  const register = (name: string, value: number) =>
+    expect(practiceResults(page).getByRole('row', {name: new RegExp('^' + name + ' ' + value + ' ')})).toBeVisible();
+  await openExample(page, root + 'aapcs32/preservacion', 'Conservar registros en llamadas A32');
+  await run(page).click();
+  await result(page, 12);
+  await register('r4', 77);
+  await register('sp', 0x31000);
+  await register('lr', 0x20000);
+  await editor(page).fill(armPrograms.a32Call.replace('movs r4, #5', 'movs r4, #9'));
+  await editor(page).press('ControlOrMeta+Enter');
+  await result(page, 16);
+  await register('r4', 77);
+
+  await openExample(page, root + 'pila/push-pop', 'Guardar registros en la pila Thumb');
+  await run(page).click();
+  await result(page, 12);
+  await register('r4', 77);
+  await register('lr', 0x20001);
+  await editor(page).fill(armPrograms.thumbCall.replace('pop {r4}', 'pop {r1}'));
+  await run(page).click();
+  await register('r4', 5);
+  await register('sp', 0x31000);
+
+  await openExample(page, root + 'subrutinas/recursion', 'Sumar con recursión acotada en A32');
+  await run(page).click();
+  await result(page, 6);
+  await editor(page).fill(armPrograms.a32Recursion.replace('movs r0, #3', 'movs r0, #9'));
+  await run(page).click();
+  await result(page, 0);
+  await register('sp', 0x31000);
+});
+
+test('sugerencias por CPU: teclado, operandos intactos y cancelación sin cerrar el panel', async ({page}) => {
+  test.setTimeout(60_000);
+  const options = panel(page).getByRole('listbox');
+  await openExample(page, add, 'Sumar en ARM1176');
+  await editor(page).fill(program('ld r0, [r1]\nbx lr'));
+  await editor(page).press('ControlOrMeta+Home');
+  await editor(page).press('ArrowDown');
+  await editor(page).press('ArrowDown');
+  await editor(page).press('ArrowDown');
+  await editor(page).press('ArrowRight');
+  await editor(page).press('ArrowRight');
+  await editor(page).press('Control+Space');
+  await expect(options.getByRole('option').getByText('ldr', {exact: true})).toBeVisible();
+  // CodeMirror ignora las teclas de selección durante los primeros 75 ms.
+  await page.waitForTimeout(100);
+  const selected = options.locator('[role="option"][aria-selected="true"] .cm-completionLabel');
+  const count = await options.getByRole('option').count();
+  for (let index = 0; index < count && (await selected.textContent({timeout: 1_000})) !== 'ldr'; index++) {
+    await editor(page).press('ArrowDown');
+  }
+  await expect(selected).toHaveText('ldr');
+  await editor(page).press('Enter');
+  await expect(editor(page)).toContainText('ldr r0, [r1]');
+  await expect(editor(page)).toBeFocused();
+
+  await editor(page).fill('cl');
+  await editor(page).press('End');
+  await editor(page).press('Control+Space');
+  await expect(options.getByRole('option').getByText('clz', {exact: true})).toBeVisible();
+  await editor(page).press('Escape');
+  await expect(options).toHaveCount(0);
+  await expect(panel(page)).toBeVisible();
+  await openExample(page, thumb, 'Sumar en Cortex-M0 con Thumb');
+  await editor(page).fill('mov');
+  await editor(page).press('End');
+  await editor(page).press('Control+Space');
+  await expect(options.getByRole('option').getByText('movs', {exact: true})).toBeVisible();
+  await expect(options.getByRole('option').getByText('movw', {exact: true})).toHaveCount(0);
+});

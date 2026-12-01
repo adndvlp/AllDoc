@@ -30,7 +30,9 @@ function command(tool, args) {
 }
 
 async function nativeReference() {
-  const assembler = process.env.ARM_REFERENCE_AS ?? 'clang';
+  // Clang deja R_ARM_CALL en llamadas locales A32. GNU as resuelve
+  // estas etiquetas en el objeto autocontenido, igual que el Worker.
+  const assembler = process.env.ARM_REFERENCE_AS ?? (profile.thumb ? 'clang' : 'arm-none-eabi-as');
   const argsFor = cpu => assembler === 'clang' ? ['--target=arm-none-eabi', `-mcpu=${cpu}`, '-c'] : [`-mcpu=${cpu}`, '-EL'];
   const args = argsFor(profile.cpu);
   const version = command(assembler, ['--version']);

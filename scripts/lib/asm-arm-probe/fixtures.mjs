@@ -5,6 +5,23 @@ const result = (source, r0, registers = {}) => ({source, expect: {kind: 'returne
 const returns = (code, r0, registers) => result(a32Source(code + '\nbx lr'), r0, registers);
 const thumbReturns = (code, r0, registers) => result(thumbSource(code + '\nbx lr'), r0, registers);
 
+function abiFixtures(nested, recursion, thumb) {
+  const restored = {sp: 0x31000, lr: 0x20000 | Number(thumb)};
+  const withCount = count => recursion.replace('movs r0, #3', 'movs r0, #' + count);
+  return {
+    nested: result(nested, 12, {...restored, r4: 77}),
+    nestedEdited: result(nested.replace('movs r4, #5', 'movs r4, #9'), 16, {...restored, r4: 77}),
+    lostR4: result(nested.replace('pop {r4}', 'pop {r1}'), 12, {...restored, r4: 5}),
+    lostSP: result(nested.replace('add sp, sp, #8', 'nop'), 12, {...restored, sp: 0x30ff8, r4: 77}),
+    lostLR: {source: nested.replace('mov lr, r3', 'nop'), expect: {kind: 'cpu-error', errorCode: 6}},
+    misaligned: result(nested.replaceAll('sp, sp, #8', 'sp, sp, #4'), 0, {...restored, r4: 77}),
+    recursion: result(recursion, 6, {...restored, r4: 0}),
+    recursionEdited: result(withCount(4), 10, {...restored, r4: 0}),
+    recursionEmpty: result(withCount(0), 0, {...restored, r4: 0}),
+    recursionBound: result(withCount(9), 0, {...restored, r4: 0}),
+  };
+}
+
 export const armFixtures = {
   baseline: result(armPrograms.add, 12),
   edited: returns('mov r0, #7\nadd r0, r0, #9', 16),
@@ -25,6 +42,8 @@ export const armFixtures = {
   guard: {source: a32Source('ldr r0, [sp]\nbx lr'), expect: {kind: 'cpu-error', errorCode: 6}},
   readOnly: {source: a32Source('str r0, [pc, #-8]\nbx lr'), expect: {kind: 'cpu-error', errorCode: 12}},
   loop: {source: a32Source('b .'), expect: {kind: 'instruction-limit'}},
+  completionOpcodes: returns('.global entrada\n.equ TAM, 1\nentrada:\nmovs r0, #TAM\nclz r0, r0', 31),
+  ...abiFixtures(armPrograms.a32Call, armPrograms.a32Recursion, false),
 };
 
 const branch = 'movs r0, #3\ncmp r0, #3\nbne distinto\nmovs r0, #12\nbx lr\ndistinto:\nmovs r0, #16';
@@ -43,8 +62,11 @@ export const thumbFixtures = {
   diagnostic: {source: thumbSource('adds r0, r8, #5'), expect: {kind: 'assembly-error', line: 4}},
   wrongIsa: {source: thumbSource('udiv r0, r0, r1'), expect: {kind: 'assembly-error', line: 4}},
   rawDivide: {source: thumbSource('.inst.w 0xfbb0f0f1\nbx lr'), expect: {kind: 'cpu-error', errorCode: 10}},
+  noClz: {source: thumbSource('clz r0, r0'), expect: {kind: 'assembly-error', line: 4}},
+  noMovw: {source: thumbSource('movw r0, #7'), expect: {kind: 'assembly-error', line: 4}},
   guard: {source: thumbSource('ldr r0, [sp]\nbx lr'), expect: {kind: 'cpu-error', errorCode: 6}},
   loop: {source: thumbSource('b .'), expect: {kind: 'instruction-limit'}},
+  ...abiFixtures(armPrograms.thumbCall, armPrograms.thumbRecursion, true),
 };
 
 export const fixturesForProfile = id => armProfile(id).thumb ? thumbFixtures : armFixtures;

@@ -43,10 +43,14 @@ test('A32 y Thumb validan el archivo completo y su par de lenguaje y runtime', (
 });
 
 test('A32 traduce el resultado real a registros y conserva revisión y ubicación del diagnóstico', () => {
-  const returned = armResultEvents(request, {kind: 'returned', r0: 16, pc: 0x20000, nzcv: 0});
+  const returned = armResultEvents(request, {kind: 'returned', r0: 16, pc: 0x20000, nzcv: 0,
+    r4: 77, sp: 0x31000, lr: 0x20000});
   assert.ok(returned.every(event => isRuntimeEvent(event, request)));
   assert.equal(returned[0].type, 'table');
   assert.deepEqual(returned[0].rows[0], ['r0', 16, '0x00000010']);
+  assert.ok(returned[0].rows.some(row => row[0] === 'r4' && row[1] === 77));
+  assert.ok(returned[0].rows.some(row => row[0] === 'sp' && row[1] === 0x31000));
+  assert.ok(returned[0].rows.some(row => row[0] === 'lr' && row[1] === 0x20000));
   assert.equal(returned[1].type, 'end');
   assert.equal(returned[1].status, 'success');
   const diagnostic = armResultEvents(request, {kind: 'assembly-error', message: 'registro inválido', line: 4});
@@ -58,5 +62,9 @@ test('A32 traduce el resultado real a registros y conserva revisión y ubicació
   assert.equal(loadError[0].type, 'error');
   assert.match(loadError[0].message, /^Carga de imagen/);
   assert.equal(loadError[0].line, undefined);
+  const cpuError = armResultEvents(request, {kind: 'cpu-error', errorCode: 6, pc: 0x10018});
+  assert.equal(cpuError[0].type, 'error');
+  assert.match(cpuError[0].message, /PC 0x00010018/);
+  assert.equal(cpuError[0].line, undefined);
   assert.throws(() => armResultEvents(request, {kind: 'returned', r0: -1, pc: 0, nzcv: 0}), /Registros incompatibles/);
 });

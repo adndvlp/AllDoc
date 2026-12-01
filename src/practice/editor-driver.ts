@@ -9,7 +9,13 @@ import {isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
 import {createEditorCompletionSource, type SemanticCompletion} from './editor-completion.ts';
 import type {RunRequest, RuntimeSchema, Workspace} from './contracts.ts';
 
-export type EditorHandle = {update(workspace: Workspace, schema: RuntimeSchema): Promise<void>; measure?():void; destroy(): void};
+export type EditorLocation = {workspaceId: string; revision: number; file: string; line: number; column?: number};
+export type EditorHandle = {
+  update(workspace: Workspace, schema: RuntimeSchema): Promise<void>;
+  reveal(location: EditorLocation): boolean;
+  measure?(): void;
+  destroy(): void;
+};
 type Options = {workspace: Workspace; schema: RuntimeSchema; helpId: string;
   onChange(id: string, path: string, content: string): void; onExecute(selection?: RunRequest['selection']): void;
   onComplete?: SemanticCompletion;
@@ -86,6 +92,18 @@ export async function mountPracticeEditor(parent: HTMLElement, options: Options)
         ...(view.state.doc.toString() !== content ? {changes: {from: 0, to: view.state.doc.length, insert: content}, annotations: Transaction.addToHistory.of(false)} : {})});
       const {from, to, empty} = view.state.selection.main;
       options.onSelection?.(current.id, current.activeFile, empty ? undefined : {from, to});
+    },
+    reveal(location) {
+      const {doc} = view.state;
+      if (destroyed || location.workspaceId !== current.id || location.file !== current.activeFile
+        || location.revision !== current.revision || doc.toString() !== name(current).content
+        || !Number.isInteger(location.line) || location.line < 1 || location.line > doc.lines) return false;
+      const line = doc.line(location.line);
+      const column = location.column && Number.isInteger(location.column) ? location.column : 1;
+      const anchor = Math.max(line.from, Math.min(line.to, line.from + column - 1));
+      view.focus();
+      view.dispatch({selection: {anchor}, effects: EditorView.scrollIntoView(anchor, {y: 'center'})});
+      return true;
     },
     measure(){if(!destroyed)view.requestMeasure();},
     destroy() {destroyed = true; version++; states.clear(); view.destroy();},

@@ -71,6 +71,9 @@ test('la vista previa exige el mismo fuente, perfil y binarios aprobados en tres
     const tampered = structuredClone(report);
     tampered.browsers[0].samples[0].cases.baseline.outcome.model = 11;
     assert.throws(() => assertArmPreviewEvidence(tampered, assets, profile), needProof);
+    const unbalanced = structuredClone(report);
+    unbalanced.browsers[0].samples[0].cases.nested.outcome.sp = 0x30ff8;
+    assert.throws(() => assertArmPreviewEvidence(unbalanced, assets, profile), needProof);
     cases.baseline.outcome.sourceSha256 = hash('otro fuente');
     assert.throws(() => assertArmPreviewEvidence(report, assets, profile), needProof);
   }

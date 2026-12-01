@@ -38,14 +38,17 @@ export function armResultEvents(request: RunRequest, outcome: unknown): RuntimeE
     const message = outcome.kind === 'instruction-limit' ? 'Límite de 100 000 instrucciones'
       : outcome.kind === 'setup-error' ? 'No se pudo preparar la CPU ARM'
       : 'La CPU detuvo la ejecución' + (word(outcome.errorCode) ? ' · código ' + outcome.errorCode : '');
-    return [{...identity, type: 'error', message}, end('error')];
+    const position = outcome.kind !== 'setup-error' && word(outcome.pc) ? ' · PC ' + toHex(outcome.pc) : '';
+    return [{...identity, type: 'error', message: message + position}, end('error')];
   }
-  if (outcome.kind !== 'returned' || !word(outcome.r0) || !word(outcome.pc) || !word(outcome.nzcv) || outcome.nzcv > 15) {
+  if (outcome.kind !== 'returned' || !word(outcome.r0) || !word(outcome.pc) || !word(outcome.nzcv) || outcome.nzcv > 15
+    || !word(outcome.r4) || !word(outcome.sp) || !word(outcome.lr)) {
     throw new Error('Registros incompatibles del Worker ARM');
   }
   return [{...identity, type: 'table', columns: [
     {name: 'Registro', type: 'text'}, {name: 'Decimal', type: 'integer'}, {name: 'Hexadecimal', type: 'text'},
-  ], rows: [['r0', outcome.r0, toHex(outcome.r0)], ['pc', outcome.pc, toHex(outcome.pc)], ['NZCV', outcome.nzcv, toHex(outcome.nzcv)]],
+  ], rows: ([['r0', outcome.r0], ['r4', outcome.r4], ['sp', outcome.sp], ['lr', outcome.lr],
+    ['pc', outcome.pc], ['NZCV', outcome.nzcv]] satisfies [string, number][]).map(([name, value]) => [name, value, toHex(value)]),
   truncated: false}, end('success')];
 }
 

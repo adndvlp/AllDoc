@@ -13,6 +13,7 @@ on:
       - 'scripts/lib/asm-browser-limits.mjs'
       - 'src/practice/adapters/asm-arm/**'
       - 'tests/asm-arm-probe.test.mjs'
+      - 'tests/asm-arm-completion.test.ts'
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
@@ -33,7 +34,7 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci
-      - run: node --test tests/asm-arm-probe.test.mjs tests/asm-browser-probe.test.mjs
+      - run: node --test tests/asm-arm-probe.test.mjs tests/asm-arm-completion.test.ts tests/asm-browser-probe.test.mjs
       - name: Instalar herramientas para la comparación y los builds
         run: |
           sudo apt-get update -qq

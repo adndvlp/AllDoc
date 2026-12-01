@@ -1,6 +1,63 @@
 export const a32Source = (body: string) => '.syntax unified\n.arm\n.text\n' + body + '\n';
 export const thumbSource = (body: string) => '.syntax unified\n.thumb\n.text\n' + body + '\n';
 
+// La entrada conserva la dirección del entorno. La subrutina conserva r4
+// y mantiene SP alineado a ocho bytes cuando llama a otra función.
+const nestedCall = [
+  '    movs r4, #77',
+  '    sub sp, sp, #8',
+  '    mov r3, lr',
+  '    str r3, [sp]',
+  '    movs r0, #7',
+  '    bl .Lexterior',
+  '    ldr r3, [sp]',
+  '    add sp, sp, #8',
+  '    mov lr, r3',
+  '    bx lr',
+  '.Lexterior:',
+  '    push {r4, lr}',
+  '    movs r4, #5',
+  '    bl .Linterior',
+  '    pop {r4}',
+  '    pop {r3}',
+  '    mov lr, r3',
+  '    bx lr',
+  '.Linterior:',
+  '    mov r1, sp',
+  '    movs r2, #7',
+  '    tst r1, r2',
+  '    bne .Ldesalineado',
+  '    adds r0, r0, r4',
+  '    bx lr',
+  '.Ldesalineado:',
+  '    movs r0, #0',
+  '    bx lr',
+].join('\n');
+
+// Comprobar el límite antes de reservar el primer marco recursivo.
+const recursion = [
+  '    movs r0, #3',
+  '    cmp r0, #8',
+  '    bhi .Lfuera',
+  '    b .Lsuma',
+  '.Lfuera:',
+  '    movs r0, #0',
+  '    bx lr',
+  '.Lsuma:',
+  '    cmp r0, #0',
+  '    beq .Lretorno',
+  '    push {r4, lr}',
+  '    mov r4, r0',
+  '    subs r0, r0, #1',
+  '    bl .Lsuma',
+  '    adds r0, r0, r4',
+  '    pop {r4}',
+  '    pop {r3}',
+  '    mov lr, r3',
+  '.Lretorno:',
+  '    bx lr',
+].join('\n');
+
 export const armPrograms = {
   add: a32Source('mov r0, #7\nadd r0, r0, #5\nbx lr'),
   flags: a32Source('mvn r0, #0\nadds r0, r0, #1\nbx lr'),
@@ -24,4 +81,8 @@ export const armPrograms = {
     '    .byte 7, 3, 2, 0',
   ].join('\n')),
   thumbAdd: thumbSource('movs r0, #7\nadds r0, #5\nbx lr'),
+  a32Call: a32Source(nestedCall),
+  thumbCall: thumbSource(nestedCall),
+  a32Recursion: a32Source(recursion),
+  thumbRecursion: thumbSource(recursion),
 };

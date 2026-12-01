@@ -7,6 +7,7 @@ import {practiceSurface,type PracticeLayout} from '@site/src/practice/layout';
 import {canExecutePractice} from '@site/src/practice/interaction';
 import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
 import type {RunRequest, Workspace} from '@site/src/practice/contracts';
+import type {EditorLocation} from '@site/src/practice/editor-driver';
 import type {PracticeDataset} from '@site/src/practice/datasets/types';
 import {hasOtherModal, openExclusiveModal, suspendDialogEvent} from '@site/src/lib/dialog-coordination';
 import type Editor from '../PracticeEditor';
@@ -47,6 +48,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   },[]);
   useEffect(()=>{const identity=workspaceKey+'|'+runId;if(running||(runId&&lastRun.current!==identity)){lastRun.current=identity;choose('results',true);}},[running,runId,workspaceKey]);
   const [editorError, setEditorError] = useState(false); const [attempt, setAttempt] = useState(0);
+  const [diagnostic, setDiagnostic] = useState<EditorLocation>();
   const [data, setData] = useState<PracticeDataset | null>(null); const [message, setMessage] = useState<string | null>(null);
   const id = useId(); const openedBefore = useRef(false);
   const codeMenu = useRef<HTMLDetailsElement>(null);
@@ -190,6 +192,8 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
           {!error && !editorError && (!EditorComponent || !workspace) && <p className={styles.message} role="status">Cargando editor…</p>}
           <div className={styles.editorViewport}>{EditorComponent && workspace && <EditorComponent workspace={workspace} schema={practice.state.schema} helpId={id + '-help'}
             focusRequest={practice.visible && opened.editor ? practice.state.codeAction : 0}
+            diagnostic={practice.visible && opened.editor && diagnostic?.workspaceId === workspace.id
+              && diagnostic.revision === workspace.revision ? diagnostic : undefined}
             onChange={(key, path, content) => {
               if (practice.manager?.getSnapshot().context?.workspaceKey !== key) return;
               try {practice.manager.edit(path, content); setMessage(null);} catch (reason) {setMessage(String(reason));}
@@ -200,11 +204,17 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
               return practice.manager!.complete(position, signal);
             }}
             onExecute={(selection) => {if (unavailable) setMessage('La ejecución aún no está disponible.'); else if (canExecute) void practice.manager?.execute(selection);}} />}</div>
-          <p id={id + '-help'} className={styles.help}>{arm ? 'Tab sale del editor · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
+          <p id={id + '-help'} className={styles.help}>{arm ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
         </div>
       </Region>
       {hasResults&&<div ref={result} data-practice-run={runId}><Region name="results" label="Resultado" open={opened.results} onToggle={()=>choose('results',!opened.results)}>
-        <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults events={practice.state.events} revision={workspace?.revision??0} showChannels={channelOutput}/>}</div>
+        <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults
+          events={practice.state.events} revision={workspace?.revision??0} showChannels={channelOutput}
+          diagnosticFile={arm && workspace?.id === workspaceKey ? workspace.activeFile : undefined}
+          onDiagnostic={arm && workspace?.id === workspaceKey ? position => {
+            choose('editor', true);
+            setDiagnostic({...position, workspaceId: workspace.id, revision: workspace.revision});
+          } : undefined}/>}</div>
       </Region></div>}
       </>}
       </div>

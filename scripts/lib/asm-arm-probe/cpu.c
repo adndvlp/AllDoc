@@ -4,7 +4,7 @@
 #include <unicorn/arm.h>
 
 enum { RETURNED, INSTRUCTION_LIMIT, CPU_ERROR, SETUP_ERROR };
-enum { KIND, ERROR_CODE, R0, CPSR, PC, STACK_WORD, MODEL, VERSION, WORDS };
+enum { KIND, ERROR_CODE, R0, CPSR, PC, STACK_WORD, MODEL, VERSION, R4, SP, LR, WORDS };
 enum { PAGE_SIZE = 0x1000 };
 static const uint8_t zero_page[PAGE_SIZE];
 
@@ -54,6 +54,9 @@ int arm_run(const uint8_t *code, uint32_t length, uint32_t *result, uint32_t thu
     CHECK(uc_reg_read(cpu, UC_ARM_REG_R0, &result[R0]));
     CHECK(uc_reg_read(cpu, psr, &result[CPSR]));
     CHECK(uc_reg_read(cpu, UC_ARM_REG_PC, &result[PC]));
+    CHECK(uc_reg_read(cpu, UC_ARM_REG_R4, &result[R4]));
+    CHECK(uc_reg_read(cpu, UC_ARM_REG_SP, &result[SP]));
+    CHECK(uc_reg_read(cpu, UC_ARM_REG_LR, &result[LR]));
     CHECK(uc_mem_read(cpu, sp - 4, &result[STACK_WORD], sizeof(uint32_t)));
     result[KIND] = run != UC_ERR_OK ? CPU_ERROR : result[PC] == stop ? RETURNED : INSTRUCTION_LIMIT;
     error = run;

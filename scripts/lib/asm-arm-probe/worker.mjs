@@ -4,6 +4,7 @@ import {createEngine} from 'probe:engine';
 import {armProfile, armText, gasArguments, blinkMemoryLimit} from 'probe:contract';
 
 const kinds = ['returned', 'instruction-limit', 'cpu-error', 'setup-error'];
+const resultWords = 11; // Debe coincidir con WORDS en cpu.c.
 let assembler, cpu, selectedProfile, busy = false;
 let networkAttempts = 0;
 function denyNetwork() {
@@ -23,13 +24,13 @@ function runCpu(bytes) {
   let code = 0, output = 0;
   try {
     code = cpu._malloc(bytes.length);
-    output = cpu._malloc(8 * Uint32Array.BYTES_PER_ELEMENT);
+    output = cpu._malloc(resultWords * Uint32Array.BYTES_PER_ELEMENT);
     if (!code || !output) throw new Error('Sin memoria para preparar la CPU');
     cpu.HEAPU8.set(bytes, code);
     cpu._arm_run(code, bytes.length, output, Number(armProfile(selectedProfile).thumb));
-    const [status, errorCode, r0, cpsr, pc, stackWord, model, version] =
-      new Uint32Array(cpu.HEAPU8.buffer, output, 8);
-    return {kind: kinds[status], errorCode, r0, nzcv: cpsr >>> 28, pc, stackWord, model, version};
+    const [status, errorCode, r0, cpsr, pc, stackWord, model, version, r4, sp, lr] =
+      new Uint32Array(cpu.HEAPU8.buffer, output, resultWords);
+    return {kind: kinds[status], errorCode, r0, nzcv: cpsr >>> 28, pc, stackWord, model, version, r4, sp, lr};
   } finally {
     if (output) cpu._free(output);
     if (code) cpu._free(code);

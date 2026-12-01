@@ -1,6 +1,7 @@
 import {StreamLanguage} from '@codemirror/language';
+import {armSuggestions} from './completion.ts';
 
-export const armLanguage = StreamLanguage.define({
+const language = StreamLanguage.define({
   languageData: {commentTokens: {line: '@'}},
   token(stream) {
     if (stream.eatSpace()) return null;
@@ -14,3 +15,5 @@ export const armLanguage = StreamLanguage.define({
     return null;
   },
 });
+
+export const armLanguage = (thumb: boolean) => [language, language.data.of({autocomplete: armSuggestions(thumb)})];

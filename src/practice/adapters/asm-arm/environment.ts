@@ -89,6 +89,24 @@ export const asmArmExercises = [
     hint: 'El panel inicia la CPU en estado Thumb y prepara la dirección de retorno en LR.',
     textOutput: 'r0 contiene 12. Si cambias #5 por #9, r0 contiene 16.',
   }),
+  exercise('aapcs32/preservacion', 'asm-arm1176-llamadas', 'armv6-a32', {
+    title: 'Conservar registros en llamadas A32', code: armPrograms.a32Call,
+    instructions: 'Ejecuta las llamadas anidadas y revisa r0, r4, SP y LR. Cambia el valor de r4 dentro de la subrutina.',
+    hint: 'La subrutina guarda r4 y LR antes de BL. La función interior comprueba que SP esté alineado a ocho bytes.',
+    textOutput: 'Con 5, r0 contiene 12. Con 9, contiene 16. r4 vuelve a 77, SP a 0x00031000 y LR a 0x00020000. Si reservas y devuelves solo cuatro bytes en la entrada, la comprobación de alineación devuelve 0.',
+  }),
+  exercise('pila/push-pop', 'asm-cortex-m0-pila', 'armv6m-thumb', {
+    title: 'Guardar registros en la pila Thumb', code: armPrograms.thumbCall,
+    instructions: 'Ejecuta y revisa r4. Cambia pop {r4} por pop {r1} para observar qué pasa si la subrutina no lo restaura.',
+    hint: 'Thumb en Cortex-M0 recupera la dirección de retorno con un registro bajo y la mueve a LR.',
+    textOutput: 'r0 contiene 12 y r4 conserva 77. SP vuelve a 0x00031000 y LR a 0x00020001. Si restauras r1 en lugar de r4, r4 queda en 5.',
+  }),
+  exercise('subrutinas/recursion', 'asm-arm1176-recursion', 'armv6-a32', {
+    title: 'Sumar con recursión acotada en A32', code: armPrograms.a32Recursion,
+    instructions: 'Ejecuta con 3 y luego cambia la entrada a 4, 0 o 9.',
+    hint: 'Cada llamada guarda r4 y la dirección de retorno. La entrada comprueba el límite antes de usar la pila.',
+    textOutput: 'Las entradas 3 y 4 devuelven 6 y 10. Cero y un tamaño mayor que ocho devuelven 0.',
+  }),
 ];
 
 export const asmArmPreviewExercise = (concept: string) => asmArmPreview
