@@ -50,6 +50,9 @@ export const notes = [
     "id": "lenguajes/asm/entrada-salida/write",
     "remember": "La longitud está en `RDX`. `write` lee esa cantidad desde `RSI` y `RAX` indica cuántos bytes transfirió.",
     "note": "Este programa pide cuatro bytes de un bloque de siete. Si la llamada completa menos de cuatro, el programa sale con estado 1. La ficha «Retornos y errores» muestra cómo terminar una escritura parcial.",
+    "related": [
+      "lenguajes/asm/entrada-salida/errores"
+    ],
     "examples": [
       {
         "id": "asm/entrada-salida/write/limitar-longitud",

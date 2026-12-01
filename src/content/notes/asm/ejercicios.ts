@@ -26,6 +26,11 @@ export const notes = [
     "id": "lenguajes/asm/ejercicios/estadisticas",
     "remember": "Comprueba la longitud antes de cargar el primer elemento. Usa 64 bits para acumular la suma.",
     "note": "La rutina requiere que la suma matemática quepa en int64. Un conteo de cero hace que mínimo y máximo estén ausentes del informe.",
+    "related": [
+      "lenguajes/asm/estructuras/recorrido",
+      "lenguajes/asm/entrada-salida/write",
+      "lenguajes/asm/ejercicios/comparacion"
+    ],
     "examples": [
       {
         "id": "asm/ejercicios/estadisticas/informe-elf64",
@@ -125,6 +130,11 @@ export const notes = [
     "id": "lenguajes/asm/ejercicios/comparacion",
     "remember": "Extiende el signo del sumando con CDQ antes de ADD y ADC. El formato de informe coincide con el de la ficha Estadísticas de un vector.",
     "note": "En Linux x86-64, ejecutar el ELF32 requiere compatibilidad IA-32. Esta variante usa INT 0x80 y conserva la misma selección de datos que la versión de 64 bits.",
+    "related": [
+      "lenguajes/asm/ejercicios/estadisticas",
+      "lenguajes/asm/abi/sysv-i386",
+      "lenguajes/asm/entrada-salida/int-80"
+    ],
     "examples": [
       {
         "id": "asm/ejercicios/comparacion/informe-elf32",

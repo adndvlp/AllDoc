@@ -234,6 +234,11 @@ export const notes = [
   {
     "id": "lenguajes/asm/modulos/bibliotecas",
     "remember": "Coloca el archivo .a después del objeto que necesita sus símbolos.",
+    "related": [
+      "lenguajes/asm/modulos/include",
+      "lenguajes/asm/modulos/objetos",
+      "lenguajes/asm/modulos/relocaciones"
+    ],
     "examples": [
       {
         "id": "asm/modulos/bibliotecas/compilar-biblioteca",

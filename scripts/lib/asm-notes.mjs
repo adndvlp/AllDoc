@@ -91,10 +91,24 @@ function parseAsmExample(part, generatedId) {
     hint: fields.get('Evidencia') ?? '', external};
 }
 
+function parseRelatedNotes(summary, noteId) {
+  const fields = [...summary.matchAll(/^\*\*Ver también\*\*(.*)$/gm)];
+  if (!fields.length) return {};
+  const targets = fields[0][1].trim().split(/,\s*/);
+  const segment = '[a-z0-9]+(?:-[a-z0-9]+)*';
+  const pattern = new RegExp('^`(' + segment + '/' + segment + ')`$');
+  const related = targets.map(target => target.match(pattern)?.[1]);
+  if (fields.length !== 1 || related.includes(undefined) || new Set(related).size !== related.length) {
+    throw new Error('Enlaces ASM inválidos en ' + noteId);
+  }
+  return {related: related.map(target => 'lenguajes/asm/' + target)};
+}
+
 export function parseAsmSource(markdown) {
   const parsed = parseCourse(markdown, 'asm', parseAsmExample, undefined, undefined,
-    {areaId: 'lenguajes', dataRequired: false});
+    {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes});
   if (!parsed.groups.length) throw new Error('Faltan fichas de ASM');
+  const noteIds = new Set(parsed.groups.flatMap(group => group.children.map(({meta}) => meta.id)));
   for (const group of parsed.groups) {
     if (!group.children[0].meta.id.endsWith('/definicion')) throw new Error('Clave de Definición inválida en ' + group.key);
     for (const {body} of group.children) {
@@ -104,6 +118,9 @@ export function parseAsmSource(markdown) {
       const seed = asmPracticeExample(body.id);
       if (seed && !body.examples.some(example => example.id === seed)) {
         throw new Error('Falta la receta web de ASM ' + seed);
+      }
+      for (const id of body.related ?? []) {
+        if (!noteIds.has(id) || id === body.id) throw new Error('Enlace ASM sin destino distinto en ' + body.id + ': ' + id);
       }
     }
   }

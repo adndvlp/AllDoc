@@ -196,3 +196,52 @@ if (includeAsmSmoke) test(caseTitle('ASM-02'), async ({page, context}) => {
   await expect(page.getByRole('button', {name: 'Practicar ASM', exact: true})).toHaveCount(0);
   await expect(page.getByText('Ejecutar en tu entorno', {exact: true}).first()).toBeVisible();
 });
+
+if (includeAsmSmoke) test(caseTitle('ASM-03'), async ({page}) => {
+  const base = '/apuntes/lenguajes/asm/';
+  const int = base + 'sistema/int-iret';
+  const i386 = base + 'entrada-salida/int-80';
+  await page.goto(int);
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const related = page.getByRole('navigation', {name: 'Apuntes relacionados', exact: true});
+  const link = related.getByRole('link', {name: 'int 0x80 en IA-32', exact: true});
+  await expect(link).toHaveAttribute('href', i386);
+
+  await page.setViewportSize({width: 320, height: 568});
+  await page.addStyleTag({content: 'html {font-size: 200% !important}'});
+  await expect.poll(() => page.locator('html').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(32);
+  await link.focus();
+  await expect(link).toBeFocused();
+  await expect.poll(() => link.evaluate(el => {
+    const {left, right} = el.getBoundingClientRect();
+    return left >= -1 && right <= window.innerWidth + 1
+      && document.documentElement.scrollWidth <= window.innerWidth + 1;
+  })).toBe(true);
+  await link.press('Enter');
+  await expect(page).toHaveURL(i386);
+  await expect(page.getByRole('heading', {name: 'int 0x80 en IA-32', exact: true})).toBeVisible();
+
+  const star = page.getByRole('button', {name: /^(Guardar en favoritos|Quitar de favoritos)$/});
+  await expect(star).toBeEnabled();
+  await star.focus();
+  await page.keyboard.press('Space');
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(page).toHaveURL(int);
+  await page.goForward();
+  await expect(page).toHaveURL(i386);
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  for (const name of ['Favoritos', 'Recientes']) {
+    const collection = page.getByRole('region', {name, exact: true});
+    await expect(collection.locator(`a[href="${i386}"]`)).toBeVisible();
+  }
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('JE');
+  await expect(search.getByRole('link').first()).toHaveAttribute('href', base + 'control/jcc-igualdad');
+  await search.getByRole('link').first().click();
+  await expect(page).toHaveURL(base + 'control/jcc-igualdad');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});

@@ -76,6 +76,7 @@ jobs:
           PRACTICE_REQUIRE_ASM: '1'
         run: |
           npm run build
+          npm run verify:asm:publication
           npm run build:runtime
 
       - name: Publicar en Cloudflare

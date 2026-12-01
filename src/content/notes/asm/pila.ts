@@ -187,6 +187,10 @@ export const notes = [
     "id": "lenguajes/asm/pila/recursion",
     "remember": "Define un caso base alcanzable. Conserva los datos de cada nivel hasta que vuelva su llamada hija.",
     "note": "El argumento es un entero sin signo en `EDI`. El programa prueba 0 y 5, cuyos factoriales caben en el resultado de 32 bits. Guardar `RBX` también alinea `RSP` antes de la llamada recursiva.",
+    "related": [
+      "lenguajes/asm/pila/call",
+      "lenguajes/asm/pila/ret"
+    ],
     "examples": [
       {
         "id": "asm/pila/recursion/factorial-acotado",

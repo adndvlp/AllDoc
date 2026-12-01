@@ -33,6 +33,7 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts tests/*.test.mjs",
     "test:rust": "node --test tests/rust-examples.native.mjs",
     "test:asm": "node --test tests/asm-examples.native.mjs",
+    "verify:asm:publication": "node --experimental-strip-types scripts/verify-asm-publication.mjs",
     "test:asm-arm": "node --test tests/asm-arm-examples.native.mjs",
     "test:asm-arm:assemble": "ARM_ASSEMBLER=clang node --test tests/asm-arm-examples.native.mjs",
     "probe:asm:browser": "node --experimental-strip-types scripts/probe-asm-browser.mjs",

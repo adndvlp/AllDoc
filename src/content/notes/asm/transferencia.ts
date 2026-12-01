@@ -127,6 +127,10 @@ export const notes = [
     "id": "lenguajes/asm/transferencia/lea",
     "remember": "`lea rax, [rbx + 4]` deja una dirección. `mov ecx, [rax]` lee los cuatro bytes que empiezan en esa dirección.",
     "note": "La fuente se escribe como un operando de memoria y `LEA` conserva los flags de estado.",
+    "related": [
+      "lenguajes/asm/transferencia/base-indice",
+      "lenguajes/asm/transferencia/mov"
+    ],
     "examples": [
       {
         "id": "asm/transferencia/lea/direccion-y-lectura",

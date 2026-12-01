@@ -3,11 +3,13 @@ import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import JSZip from 'jszip';
 import {parseAsmSource} from '../scripts/lib/asm-notes.mjs';
-import {asmFamilyCases} from '../scripts/lib/asm-family-cases.ts';
+import {asmFamilyCases, editAsmSource} from '../scripts/lib/asm-family-cases.ts';
+import {filesUnder} from '../scripts/lib/baseline.ts';
 import {catalog, getTopics} from '../src/content/catalog.ts';
 import {entries} from '../src/content/search-index.ts';
 import {createSidebars} from '../src/lib/catalog-sidebar.ts';
 import {searchEntries} from '../src/lib/search.ts';
+import {createPersonalLibrary} from '../src/lib/personal-library.ts';
 import {resolvePracticeContext} from '../src/practice/context.ts';
 
 const asmId = 'lenguajes/asm';
@@ -56,6 +58,61 @@ const platformGroups = [
   ['sistema', ['definicion', 'excepciones', 'int-iret', 'in-out', 'nop-ud2', 'memoria-virtual', 'fallos', 'optimizacion']],
 ];
 const projectGroup = [['ejercicios', ['definicion', 'estadisticas', 'conversor', 'ordenacion', 'comparacion']]];
+
+test('INT e IRET enlaza a la receta de la ABI i386 y el generador rechaza destinos huérfanos', async () => {
+  const source = await readFile(new URL('../specs/asm.md', import.meta.url), 'utf8');
+  const links = 'lenguajes/asm/entrada-salida/int-80';
+  const system = compiled.groups.find(group => group.key === 'sistema');
+  const note = system.children.find(({meta}) => meta.id === asmId + '/sistema/int-iret');
+  assert.deepEqual(note.body.related, [links]);
+  assert.throws(() => parseAsmSource(source.replace('**Ver también** `entrada-salida/int-80`',
+    '**Ver también** `entrada-salida/ausente`')), /Enlace ASM sin destino.*entrada-salida\/ausente/);
+});
+
+test('el buscador prioriza los mnemónicos exactos sobre prefijos de palabras', () => {
+  for (const [query, target] of [
+    ['JE', 'control/jcc-igualdad'], ['JZ', 'control/jcc-igualdad'],
+    ['JA', 'control/jcc-sin-signo'], ['JG', 'control/jcc-signo'],
+    ['MOV', 'transferencia/mov'], ['MOVZX', 'transferencia/movzx'],
+  ]) {
+    assert.equal(searchEntries(entries, query)[0]?.id, asmId + '/' + target, query);
+  }
+});
+
+test('el inventario ASM coincide con sus MDX, índice, colecciones y recetas comprobadas', async () => {
+  const notes = compiled.groups.flatMap(group => group.children);
+  const ids = notes.map(({meta}) => meta.id);
+  const indexed = entries.filter(entry => entry.id.startsWith(asmId + '/'));
+  assert.equal(compiled.groups.length, 20);
+  assert.equal(ids.length, 196);
+  assert.deepEqual(indexed.map(entry => entry.id), ids);
+  const docs = await filesUnder('docs/' + asmId);
+  const documented = docs.filter(file => file.endsWith('.mdx')).map(file => file.replaceAll('\\', '/').slice(5, -4));
+  assert.deepEqual(documented.sort(), [...ids].sort());
+
+  const allRecipes = notes.flatMap(({body}) => body.examples);
+  const expected = ['asm/herramientas/primer-programa/hola-asm-elf64',
+    ...asmFamilyCases.map(({note, example}) => `asm/${note}/${example}`)];
+  assert.deepEqual(allRecipes.filter(recipe => !recipe.external).map(recipe => recipe.id).sort(), expected.sort());
+  for (const {note, example, edits} of asmFamilyCases) {
+    const recipe = findExample(`${note}/${example}`);
+    assert.notEqual(editAsmSource(recipe.code, edits), recipe.code);
+  }
+
+  const stats = asmId + '/ejercicios/estadisticas';
+  const entriesByRoute = indexed.map(entry => ({id: entry.id, slug: entry.href}));
+  const values = new Map();
+  const storage = {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value)};
+  const library = createPersonalLibrary(entriesByRoute);
+  library.hydrate(storage);
+  library.activateRoute('/apuntes/' + stats);
+  library.toggleFavorite(stats);
+  library.activateRoute('/apuntes/' + stats + '/');
+  const restored = createPersonalLibrary(entriesByRoute);
+  restored.hydrate(storage);
+  assert.deepEqual(restored.getSnapshot().favorites, [stats]);
+  assert.deepEqual(restored.getSnapshot().recents.map(({conceptId}) => conceptId), [stats]);
+});
 
 test('el cierre editorial publica cinco ejercicios y encuentra las estadísticas del vector', async () => {
   await assertPublishedGroups(projectGroup, 19);

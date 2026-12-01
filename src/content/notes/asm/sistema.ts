@@ -48,6 +48,9 @@ export const notes = [
     "id": "lenguajes/asm/sistema/int-iret",
     "remember": "IRETQ consume un marco con el contexto adecuado. Para estudiar la codificación, basta un objeto y un desensamblador.",
     "note": "Linux i386 usa INT 0x80 como entrada de su ABI de syscalls. En esta ficha solo se inspeccionan las instrucciones por separado.",
+    "related": [
+      "lenguajes/asm/entrada-salida/int-80"
+    ],
     "examples": [
       {
         "id": "asm/sistema/int-iret/ver-dos-codificaciones",

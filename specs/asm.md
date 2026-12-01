@@ -1700,6 +1700,7 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 **Búsqueda** lea, load effective address, dirección efectiva, puntero, calcular dirección asm, lea vs mov
 **Para recordar** `lea rax, [rbx + 4]` deja una dirección. `mov ecx, [rax]` lee los cuatro bytes que empiezan en esa dirección.
 **Nota** La fuente se escribe como un operando de memoria y `LEA` conserva los flags de estado.
+**Ver también** `transferencia/base-indice`, `transferencia/mov`
 
 #### Separar el cálculo de dirección de la lectura
 
@@ -4469,6 +4470,7 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
 **Búsqueda** recursión asm, factorial asm, factorial, caso base, llamada recursiva, preservar pila
 **Para recordar** Define un caso base alcanzable. Conserva los datos de cada nivel hasta que vuelva su llamada hija.
 **Nota** El argumento es un entero sin signo en `EDI`. El programa prueba 0 y 5, cuyos factoriales caben en el resultado de 32 bits. Guardar `RBX` también alinea `RSP` antes de la llamada recursiva.
+**Ver también** `pila/call`, `pila/ret`
 
 #### Calcular factorial con caso base y retorno equilibrado
 
@@ -6009,6 +6011,7 @@ nasm -f elf64 main.asm -o main.o &&
 **Búsqueda** write syscall asm, longitud write, escribir stdout, bytes escritos, escritura parcial
 **Para recordar** La longitud está en `RDX`. `write` lee esa cantidad desde `RSI` y `RAX` indica cuántos bytes transfirió.
 **Nota** Este programa pide cuatro bytes de un bloque de siete. Si la llamada completa menos de cuatro, el programa sale con estado 1. La ficha «Retornos y errores» muestra cómo terminar una escritura parcial.
+**Ver también** `entrada-salida/errores`
 
 #### Escribir cuatro bytes de un bloque
 
@@ -7796,6 +7799,7 @@ nasm -f elf64 main.asm -o main.o &&
 **Definición** Una biblioteca estática agrupa objetos en un archivo .a. El enlazador extrae las definiciones necesarias. Make reconstruye los objetos cuyas fuentes o includes cambiaron.
 **Búsqueda** biblioteca estática nasm, ar rcs, proyecto modulos, makefile, make test
 **Para recordar** Coloca el archivo .a después del objeto que necesita sus símbolos.
+**Ver también** `modulos/include`, `modulos/objetos`, `modulos/relocaciones`
 
 #### Construir la biblioteca y ejecutar su prueba
 
@@ -9001,6 +9005,7 @@ nasm -f elf64 main.asm -o main.o &&
 **Búsqueda** xgetbv xcr0, estado xmm ymm, osxsave bit 27, avx bit 28
 **Para recordar** Comprueba OSXSAVE antes de ejecutar XGETBV y ambos bits de XCR0 antes de ejecutar una instrucción AVX.
 **Nota** La comprobación de AVX2 añade una consulta a CPUID.7.0:EBX[5]. La receta de esta ficha usa solo AVX.
+**Ver también** `simd/cpuid`, `simd/avx-avx2`
 
 #### Duplicar ocho floats cuando AVX está disponible
 
@@ -9573,6 +9578,7 @@ nasm -f elf64 main.asm -o main.o &&
 **Búsqueda** int iret iretq, idt puerta interrupciones, contexto retorno, int 0x80
 **Para recordar** IRETQ consume un marco con el contexto adecuado. Para estudiar la codificación, basta un objeto y un desensamblador.
 **Nota** Linux i386 usa INT 0x80 como entrada de su ABI de syscalls. En esta ficha solo se inspeccionan las instrucciones por separado.
+**Ver también** `entrada-salida/int-80`
 
 #### Inspeccionar INT e IRETQ en un objeto
 
@@ -9915,6 +9921,7 @@ nasm -f elf64 main.asm -o main.o &&
 **Búsqueda** estadísticas de un vector asm, n=6 sum=19, vector vacío min NA, suma int64, sysv
 **Para recordar** Comprueba la longitud antes de cargar el primer elemento. Usa 64 bits para acumular la suma.
 **Nota** La rutina requiere que la suma matemática quepa en int64. Un conteo de cero hace que mínimo y máximo estén ausentes del informe.
+**Ver también** `estructuras/recorrido`, `entrada-salida/write`, `ejercicios/comparacion`
 
 #### Generar el informe en Linux x86-64
 
@@ -10435,6 +10442,7 @@ nasm -f elf64 main.asm -o main.o &&
 **Búsqueda** comparar x86 x64, estadísticas elf32, i386 64 bits add adc, int 0x80, suma ancha
 **Para recordar** Extiende el signo del sumando con CDQ antes de ADD y ADC. El formato de informe coincide con el de la ficha Estadísticas de un vector.
 **Nota** En Linux x86-64, ejecutar el ELF32 requiere compatibilidad IA-32. Esta variante usa INT 0x80 y conserva la misma selección de datos que la versión de 64 bits.
+**Ver también** `ejercicios/estadisticas`, `abi/sysv-i386`, `entrada-salida/int-80`
 
 #### Generar el mismo informe con un acumulador i386
 

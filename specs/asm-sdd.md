@@ -1,6 +1,6 @@
 # AllDoc — SDD de ASM
 
-**Estado:** propuesta para revisión, no implementación. **Identidad propuesta:** `asm` (Ensamblador x86/x64). **Fecha:** 2026-11-29.
+**Identidad:** `asm` (Ensamblador x86/x64). **Fecha del diseño:** 2026-11-29. **Estado de implementación:** [cierre editorial y verificación del punto 16](verification/asm-point-16.md).
 
 Las referencias `[UOC]`, `[CARTER]` y demás remiten a la sección 8. Los criterios y límites de producto son propuestas; ninguna capacidad de ejecución web se considera acreditada por este documento.
 
@@ -79,6 +79,8 @@ Programa NASM x64/Linux que recorre un arreglo de enteros con signo, calcula can
 ## 3. Contrato editorial y navegación
 
 Fuente de verdad: `specs/asm.md`. No se crean fichas manuales duplicadas en MDX. `##` delimita grupo, `###` ficha, `####` ejemplo. Cada grupo tiene clave estable, cada ficha **Clave**, **Definición**, **Búsqueda**, **Para recordar** y **Nota** cuando proceda. Los ejemplos indican objetivo, perfil, requisitos, archivos/comandos, resultado esperado y evidencia real si existe. La forma exacta de representar campos de máquina (grupo, ejemplo, perfil) debe adaptarse al parser existente en punto 1, no introducir una segunda gramática sin verificar el contrato de AllDoc.
+
+El campo opcional **Ver también** enlaza a fichas del temario mediante claves `grupo/ficha` entre backticks y separadas por comas. El generador valida sus destinos antes de emitir los apuntes.
 
 **Muestra del Markdown de origen** (propuesta de campos, no contenido ya generado):
 

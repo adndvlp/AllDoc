@@ -108,6 +108,10 @@ async function verify(options, filters, browserEnv) {
       const code = await command('01-build-app', ['node_modules/@docusaurus/core/bin/docusaurus.mjs', 'build', '--out-dir', site],
         {PRACTICE_ORIGIN: runtimeOrigin, DOCUSAURUS_GENERATED_FILES_DIR_NAME: '.docusaurus-browser-verification'});
       if (code) throw new Error('Build fallido; consultar 01-build-app.log');
+      if (process.env.PRACTICE_REQUIRE_ASM === '1') {
+        const asm = await command('01-asm-publicado', ['--experimental-strip-types', 'scripts/verify-asm-publication.mjs', site]);
+        if (asm) throw new Error('Auditoría de ASM fallida; consultar 01-asm-publicado.log');
+      }
     });
     await phase('02-runtime-e-inventario', async () => {
       const manifest = await buildRuntime({appOrigin, runtimeOrigin, outDir: runtimeDirectory});

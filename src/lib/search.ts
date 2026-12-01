@@ -5,6 +5,7 @@ export type SearchEntry = {
   context: string;
   href: string;
   keywords: string[];
+  preferExactKeywords?: boolean;
 };
 
 export function normalizeSearch(value: string): string {
@@ -41,8 +42,9 @@ export function searchPreparedEntries(index: PreparedSearchIndex, query: string)
   return index
     .map(({entry, position, title, keywords, text}) => {
       if (!terms.every((term) => text.includes(term))) return null;
+      const exactKeyword = title !== phrase && keywords.includes(phrase);
       const score = (title === phrase ? 1000 : title.startsWith(phrase) ? 100 : 0)
-        + (title !== phrase && keywords.includes(phrase) ? 10 : 0) + terms.reduce(
+        + (exactKeyword ? (entry.preferExactKeywords ? 110 : 10) : 0) + terms.reduce(
         (sum, term) => sum + (title === term ? 10 : title.startsWith(term) ? 5 : 1),
         0,
       );

@@ -159,6 +159,10 @@ export const notes = [
     "id": "lenguajes/asm/simd/xgetbv",
     "remember": "Comprueba OSXSAVE antes de ejecutar XGETBV y ambos bits de XCR0 antes de ejecutar una instrucción AVX.",
     "note": "La comprobación de AVX2 añade una consulta a CPUID.7.0:EBX[5]. La receta de esta ficha usa solo AVX.",
+    "related": [
+      "lenguajes/asm/simd/cpuid",
+      "lenguajes/asm/simd/avx-avx2"
+    ],
     "examples": [
       {
         "id": "asm/simd/xgetbv/verificar-xcr0",

@@ -86,7 +86,7 @@ function splitHeadings(markdown, marker) {
 }
 
 export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\s*/, parseBootstrap = pythonBootstrap,
-  {areaId = 'analisis-de-datos', dataRequired = true} = {}) {
+  {areaId = 'analisis-de-datos', dataRequired = true, parseNote} = {}) {
   if (!routeSegment.test(areaId) || !routeSegment.test(tool)) throw new Error('Área o herramienta inválidas para la ruta');
   const prefix = areaId + '/' + tool;
   const sections = splitHeadings(markdown.replaceAll('\r\n', '\n'), '## ').slice(1);
@@ -119,6 +119,7 @@ export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\
       }
       noteKeys.add(leaf);
       return {meta: {id, label, description, keywords}, body: {id, remember, ...(note ? {note} : {}),
+        ...parseNote?.(summary, id),
         examples: examples.map((example, index) => parseExample(example, `${tool}/${key}/${leaf}/${index + 1}`, note))}};
     });
     if (children[0]?.meta.label !== 'Definición') throw new Error(`Falta Definición inicial en ${key}`);

@@ -1,4 +1,5 @@
 import CodeBlock from '@theme/CodeBlock';
+import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {getConcept} from '@site/src/content/concepts';
 import {ConceptNote, type NoteContent} from '../ConceptNote';
@@ -15,7 +16,21 @@ type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}>
   requirements: string;
   resultKind?: string;
 };
-export type AsmNote = Omit<CourseNote, 'examples'> & {examples: readonly AsmExample[]};
+export type AsmNote = Omit<CourseNote, 'examples'> & {
+  examples: readonly AsmExample[];
+  related?: readonly string[];
+};
+
+function RelatedNotes({ids}: {ids: readonly string[]}) {
+  return <nav aria-label="Apuntes relacionados">
+    <p>Ver también</p>
+    <ul>{ids.map(id => {
+      const concept = getConcept(id);
+      if (!concept) throw new Error('Ficha relacionada de ASM desconocida: ' + id);
+      return <li key={id}><Link to={concept.slug}>{concept.title}</Link></li>;
+    })}</ul>
+  </nav>;
+}
 
 function AsmExampleCode({example, kind}: {example: AsmExample; kind: string}) {
   const archiveUrl = useBaseUrl(example.archive ? `/practice/${kind}/${example.archive}` : '');
@@ -44,5 +59,6 @@ export function AssemblyCourseCard({note, kind, language}: {note?: AsmNote; kind
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de ASM');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind={kind} language={language}
+    afterContent={note.related && <RelatedNotes ids={note.related} />}
     formatText={inlineCode} renderCode={example => <AsmExampleCode example={example} kind={kind} />} />;
 }

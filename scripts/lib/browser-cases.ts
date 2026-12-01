@@ -42,6 +42,7 @@ export const browserSmokeCases: readonly BrowserCase[] = [
     ...(includeAsmSmoke ? [
       ['ASM-01', 'ASM: ejecuta Hello64 editado sin red, diagnostica y se recupera tras detener'],
       ['ASM-02', 'ASM: ejecuta cuatro recetas ELF64 antes y después de editar sin red'],
+      ['ASM-03', 'ASM: búsqueda, enlaces de teclado, favoritos y lectura al 200%'],
     ] : []),
   ].map(([id, label]): BrowserCase => ({id, label, file: practiceSmokeSpec, scope: 'all', requirements: [], smoke: true})),
 ];
