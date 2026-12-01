@@ -17,10 +17,16 @@ const basics = [
   ['registros', 'definicion registros-generales sp-lr-pc estado nzcv sufijo-s mov mvn nop'],
   ['aritmetica', 'definicion add adc sub sbc rsb cmp cmn mul mla-mls multiplicacion-larga division multiprecision'],
 ];
+const memoryAndFlow = [
+  ['bits', 'definicion and orr eor bic tst teq lsl lsr asr ror-rrx mascaras extension rev'],
+  ['direccionamiento', 'definicion punteros alineacion ldr str byte halfword carga-signo offset indexado escalado direcciones-literales literal-pool ldm-stm'],
+  ['datos', 'definicion datos-numericos cadenas reserva alinear-datos variables vectores matrices estructuras limites'],
+  ['control-flujo', 'definicion b-bx eq-ne condiciones-signo condiciones-sin-signo otras-condiciones predicacion if-else while do-while for recorrido busqueda-lineal'],
+];
 
 test('B1 publica los cinco grupos y sus 48 fichas en el orden del SDD', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
-  assert.deepEqual(topic.sections.map(section => [section.id,
+  assert.deepEqual(topic.sections.slice(0, basics.length).map(section => [section.id,
     section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), basics);
   for (const [query, leaf] of [['A32 T32 A64', 'arquitectura/conjuntos-instrucciones'],
     ['complemento a dos ARM', 'representacion/complemento-a-dos'],
@@ -29,6 +35,38 @@ test('B1 publica los cinco grupos y sus 48 fichas en el orden del SDD', async ()
     assert.ok(searchEntries(entries, query).some(item => item.href === route), query);
     assert.equal(resolvePracticeContext(route), null);
   }
+});
+
+test('B2 publica las 51 fichas en orden y la búsqueda de ldr = lleva a la pseudoinstrucción', () => {
+  const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
+  for (const [index, [key, leaves]] of memoryAndFlow.entries()) {
+    const section = topic.sections[basics.length + index];
+    assert.equal(section?.id, key);
+    assert.deepEqual(section.concepts.map(concept => concept.id), leaves.split(' ').map(leaf => `lenguajes/asm-arm/${key}/${leaf}`));
+    assert.ok(section.collapsed);
+  }
+  const route = '/apuntes/lenguajes/asm-arm/direccionamiento/direcciones-literales';
+  assert.ok(searchEntries(entries, 'ldr =').slice(0, 5).some(item => item.href === route));
+  assert.equal(resolvePracticeContext(route), null);
+});
+
+test('las fichas de signo, endian y vector declaran datos y resultados comprobables', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const examples = new Map(parseAsmArmSource(source).groups
+    .flatMap(section => section.children.flatMap(note => note.body.examples)).map(example => [example.id, example]));
+  for (const [id, input] of [
+    ['direccionamiento/carga-signo/comparar-los-tres-bytes', '.byte 0x80, 0xff, 0x7f'],
+    ['datos/datos-numericos/verificar-orden-de-bytes', '.word 0x12345678'],
+    ['control-flujo/recorrido/analizar-vector', '.word -3, 7, 0, -1, 7, 2'],
+  ]) {
+    const example = examples.get('asm-arm/' + id);
+    assert.ok(example, id);
+    assert.ok(example.code.includes(input), id);
+    assert.equal(example.expectedLinux.status, id.endsWith('analizar-vector') ? 12 : 0);
+  }
+  const vector = examples.get('asm-arm/control-flujo/recorrido/analizar-vector');
+  assert.match(vector.code, /cmp r2, #0\s+beq observar[\s\S]*?ldr r0, \[r1\]/);
+  assert.match(vector.textOutput, /r3.*12.*r4.*−3.*r5.*3.*r6.*1/);
 });
 
 test('ASM ARM publica la Definición y ADD/ADDS en Lenguajes con sus propias rutas', async () => {

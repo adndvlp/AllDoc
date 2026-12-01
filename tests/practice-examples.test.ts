@@ -48,7 +48,7 @@ test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de ca
   const examples = [...sqlConcepts.flatMap(note => note.examples), ...pandasDataframe.examples,
     ...groups.flatMap(notes => notes.flatMap(note => note.examples))];
   const ids = examples.map(example => example.id);
-  assert.equal(ids.length, 5369); assert.equal(new Set(ids).size, 5369);
+  assert.equal(ids.length, 5440); assert.equal(new Set(ids).size, 5440);
   const legacy = [
     'sql/select/todas-las-columnas', 'sql/select/columnas-concretas',
     'sql/where/condicion', 'sql/order-by/precio-ascendente',

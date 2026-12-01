@@ -2,8 +2,9 @@ import {expect, test} from '@playwright/test';
 import {expectSelectedHeaderArea} from './header-helpers';
 
 const path = '/apuntes/lenguajes/asm-arm/aritmetica/add';
+const literalPath = '/apuntes/lenguajes/asm-arm/direccionamiento/direcciones-literales';
 
-test('asm arm: catálogo, búsqueda de ADDS y receta A32 con estado esperado', async ({page}) => {
+test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr =', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
   const topic = page.locator('[data-catalog="lenguajes"] [data-catalog-item="asm-arm"]');
@@ -11,6 +12,7 @@ test('asm arm: catálogo, búsqueda de ADDS y receta A32 con estado esperado', a
   await topic.getByLabel('ASM ARM', {exact: true}).click();
   await expect(topic.locator('[data-asm-arm-group] > details > summary')).toHaveText([
     /Arquitectura ARM/, /Representación de datos/, /Sintaxis y estructura/, /Registros y estado/, /Aritmética entera/,
+    /Lógica y bits/, /Memoria y direccionamiento/, /Datos y estructuras/, /Control de flujo/,
   ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
@@ -37,7 +39,8 @@ test('asm arm: catálogo, búsqueda de ADDS y receta A32 con estado esperado', a
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
   const search = page.locator('[data-search-surface="inline"]');
-  await search.getByRole('searchbox').fill('ADDS');
-  await search.locator(`a[href="${path}"]`).click();
-  await expect(page).toHaveURL(path);
+  await search.getByRole('searchbox').fill('ldr =');
+  await search.locator(`a[href="${literalPath}"]`).click();
+  await expect(page).toHaveURL(literalPath);
+  await expect(page.getByRole('heading', {name: 'ADR y LDR =expresión', exact: true})).toBeVisible();
 });

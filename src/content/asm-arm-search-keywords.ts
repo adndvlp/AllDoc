@@ -324,5 +324,323 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "64 bits",
     "adds adc",
     "carry"
+  ],
+  "lenguajes/asm-arm/bits/definicion": [
+    "lógica y bits arm",
+    "máscara",
+    "campos binarios",
+    "bitwise"
+  ],
+  "lenguajes/asm-arm/bits/and": [
+    "and ands arm",
+    "conjunción",
+    "máscara",
+    "conservar bits"
+  ],
+  "lenguajes/asm-arm/bits/orr": [
+    "orr orrs arm",
+    "activar bits",
+    "or",
+    "disyunción"
+  ],
+  "lenguajes/asm-arm/bits/eor": [
+    "eor eors arm",
+    "xor",
+    "alternar bits",
+    "exclusión"
+  ],
+  "lenguajes/asm-arm/bits/bic": [
+    "bic bics arm",
+    "bit clear",
+    "limpiar máscara",
+    "borrar bit"
+  ],
+  "lenguajes/asm-arm/bits/tst": [
+    "tst arm",
+    "probar un bit",
+    "and sin destino",
+    "zero flag"
+  ],
+  "lenguajes/asm-arm/bits/teq": [
+    "teq arm",
+    "xor sin destino",
+    "igualdad bit a bit",
+    "zero flag"
+  ],
+  "lenguajes/asm-arm/bits/lsl": [
+    "lsl lsls arm",
+    "desplazamiento izquierda",
+    "logical shift left"
+  ],
+  "lenguajes/asm-arm/bits/lsr": [
+    "lsr lsrs arm",
+    "desplazamiento derecha",
+    "logical shift right"
+  ],
+  "lenguajes/asm-arm/bits/asr": [
+    "asr asrs arm",
+    "desplazamiento aritmético",
+    "signo",
+    "arithmetic shift right"
+  ],
+  "lenguajes/asm-arm/bits/ror-rrx": [
+    "ror rors rrx arm",
+    "rotación",
+    "acarreo",
+    "rotate right"
+  ],
+  "lenguajes/asm-arm/bits/mascaras": [
+    "máscaras arm",
+    "campo de bits",
+    "bit mask",
+    "activar desactivar"
+  ],
+  "lenguajes/asm-arm/bits/extension": [
+    "sxtb sxth uxtb uxth",
+    "extensión de signo",
+    "zero extend",
+    "sign extend"
+  ],
+  "lenguajes/asm-arm/bits/rev": [
+    "rev arm",
+    "invertir bytes",
+    "orden de bytes",
+    "byte swap",
+    "endianness"
+  ],
+  "lenguajes/asm-arm/direccionamiento/definicion": [
+    "memoria y direccionamiento arm",
+    "dirección efectiva",
+    "load store",
+    "puntero"
+  ],
+  "lenguajes/asm-arm/direccionamiento/punteros": [
+    "punteros arm",
+    "direcciones",
+    "pointer",
+    "adr",
+    "offset bytes"
+  ],
+  "lenguajes/asm-arm/direccionamiento/alineacion": [
+    "alineación arm",
+    "align",
+    "dirección múltiplo de 4",
+    ".balign"
+  ],
+  "lenguajes/asm-arm/direccionamiento/ldr": [
+    "ldr arm",
+    "ldr r0 [r1]",
+    "load word",
+    "carga desde memoria"
+  ],
+  "lenguajes/asm-arm/direccionamiento/str": [
+    "str arm",
+    "store word",
+    "escritura de memoria",
+    "guardar palabra"
+  ],
+  "lenguajes/asm-arm/direccionamiento/byte": [
+    "ldrb strb arm",
+    "byte",
+    "unsigned load",
+    "store byte"
+  ],
+  "lenguajes/asm-arm/direccionamiento/halfword": [
+    "ldrh strh arm",
+    "halfword",
+    "media palabra",
+    "16 bits"
+  ],
+  "lenguajes/asm-arm/direccionamiento/carga-signo": [
+    "ldrsb ldrsh arm",
+    "carga con signo",
+    "extensión de signo",
+    "0x80 0xff 0x7f"
+  ],
+  "lenguajes/asm-arm/direccionamiento/offset": [
+    "offset arm",
+    "desplazamiento inmediato",
+    "registro desplazamiento",
+    "direccionamiento"
+  ],
+  "lenguajes/asm-arm/direccionamiento/indexado": [
+    "preindexado postindexado arm",
+    "writeback",
+    "base actualizada",
+    "ldr [rn]!"
+  ],
+  "lenguajes/asm-arm/direccionamiento/escalado": [
+    "offset escalado arm",
+    "lsl #2",
+    "índice vector",
+    "ldr registro desplazado"
+  ],
+  "lenguajes/asm-arm/direccionamiento/direcciones-literales": [
+    "ldr =",
+    "ldr =expresión",
+    "adr",
+    "pseudoinstrucción",
+    "dirección",
+    "literal pool"
+  ],
+  "lenguajes/asm-arm/direccionamiento/literal-pool": [
+    "pool de literales arm",
+    ".ltorg",
+    "pc relativo",
+    "ldr =",
+    "constant pool"
+  ],
+  "lenguajes/asm-arm/direccionamiento/ldm-stm": [
+    "ldm stm arm",
+    "ldmia stmia",
+    "carga múltiple",
+    "almacén múltiple",
+    "writeback"
+  ],
+  "lenguajes/asm-arm/datos/definicion": [
+    "datos arm",
+    "directivas de datos",
+    "estructura de memoria",
+    "almacenamiento"
+  ],
+  "lenguajes/asm-arm/datos/datos-numericos": [
+    ".byte .hword .word arm",
+    "datos numéricos",
+    "little-endian",
+    "0x12345678"
+  ],
+  "lenguajes/asm-arm/datos/cadenas": [
+    ".ascii .asciz arm",
+    "cadena de bytes",
+    "nul",
+    "terminador",
+    "longitud"
+  ],
+  "lenguajes/asm-arm/datos/reserva": [
+    ".space .zero arm",
+    "reserva bytes",
+    "bss arm",
+    "relleno"
+  ],
+  "lenguajes/asm-arm/datos/alinear-datos": [
+    ".balign .p2align arm",
+    "alineación de datos",
+    "relleno",
+    "padding"
+  ],
+  "lenguajes/asm-arm/datos/variables": [
+    "variables constantes memoria arm",
+    ".data .rodata",
+    "almacenamiento escribible"
+  ],
+  "lenguajes/asm-arm/datos/vectores": [
+    "vector arm",
+    "array",
+    "índice base cero",
+    "palabras contiguas",
+    "ldr lsl #2"
+  ],
+  "lenguajes/asm-arm/datos/matrices": [
+    "matrices por filas arm",
+    "row-major",
+    "fila columna",
+    "offset 20"
+  ],
+  "lenguajes/asm-arm/datos/estructuras": [
+    "estructuras arm",
+    "padding",
+    "registro de datos",
+    "offset campo"
+  ],
+  "lenguajes/asm-arm/datos/limites": [
+    "límites de acceso arm",
+    "índice fuera de rango",
+    "bounds check",
+    "bhs",
+    "vector"
+  ],
+  "lenguajes/asm-arm/control-flujo/definicion": [
+    "control de flujo arm",
+    "saltos",
+    "branches",
+    "condiciones",
+    "nzcv"
+  ],
+  "lenguajes/asm-arm/control-flujo/b-bx": [
+    "b bx arm",
+    "salto directo",
+    "salto por registro",
+    "bx lr",
+    "interworking"
+  ],
+  "lenguajes/asm-arm/control-flujo/eq-ne": [
+    "eq ne arm",
+    "beq bne",
+    "igualdad",
+    "z flag"
+  ],
+  "lenguajes/asm-arm/control-flujo/condiciones-signo": [
+    "lt le gt ge arm",
+    "comparación con signo",
+    "signed",
+    "n v z"
+  ],
+  "lenguajes/asm-arm/control-flujo/condiciones-sin-signo": [
+    "lo ls hi hs arm",
+    "bcc bcs",
+    "unsigned",
+    "comparación sin signo"
+  ],
+  "lenguajes/asm-arm/control-flujo/otras-condiciones": [
+    "mi pl vs vc arm",
+    "negativo",
+    "overflow",
+    "condiciones",
+    "nzcv"
+  ],
+  "lenguajes/asm-arm/control-flujo/predicacion": [
+    "predicación arm",
+    "movne moveq",
+    "ejecución condicional a32",
+    "thumb"
+  ],
+  "lenguajes/asm-arm/control-flujo/if-else": [
+    "if else arm",
+    "alternativa condicional",
+    "blt bgt",
+    "rama thumb"
+  ],
+  "lenguajes/asm-arm/control-flujo/while": [
+    "while arm",
+    "bucle precondición",
+    "condición inicial",
+    "loop"
+  ],
+  "lenguajes/asm-arm/control-flujo/do-while": [
+    "do-while arm",
+    "bucle postcondición",
+    "repetir",
+    "una vuelta"
+  ],
+  "lenguajes/asm-arm/control-flujo/for": [
+    "for arm",
+    "ciclo contado",
+    "índice",
+    "condición",
+    "incremento"
+  ],
+  "lenguajes/asm-arm/control-flujo/recorrido": [
+    "suma y mínimo de vector arm",
+    "contar positivos",
+    "vector vacío",
+    "recorrido",
+    "−3 7 0 −1 7 2"
+  ],
+  "lenguajes/asm-arm/control-flujo/busqueda-lineal": [
+    "búsqueda lineal arm",
+    "buscar vector",
+    "duplicados",
+    "índice 1 e índice 4",
+    "find"
   ]
 };

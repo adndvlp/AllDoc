@@ -38,7 +38,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends binutils-arm-linux-gnueabi binutils-arm-none-eabi qemu-user
       - run: npm ci
       - run: npm run prepare:asm-arm -- --check
-      - name: Ensamblar los ejemplos, verificar las banderas y registrar versiones
+      - name: Verificar ensamblado, banderas y límites de memoria
         run: |
           if npm run test:asm-arm > asm-arm-native.log 2>&1; then
             tail -n 14 asm-arm-native.log

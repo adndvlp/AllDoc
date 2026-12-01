@@ -269,5 +269,284 @@ export const asmArmCurriculum = [
         "description": "Una suma de 64 bits en A32 puede repartirse en una palabra baja y una alta. La segunda suma consume el acarreo de la primera."
       }
     ]
+  },
+  {
+    "key": "bits",
+    "label": "Lógica y bits",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/bits/definicion",
+        "label": "Definición",
+        "description": "Las operaciones lógicas actúan sobre los bits de una palabra. Las máscaras permiten seleccionar o modificar campos concretos."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/and",
+        "label": "AND",
+        "description": "AND conserva los bits que valen uno en ambos operandos. En Cortex-M0, ANDS usa registros bajos y reutiliza el primer origen como destino."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/orr",
+        "label": "ORR",
+        "description": "ORR deja en uno los bits activos en cualquiera de los operandos. ORRS es la forma lógica correspondiente de Cortex-M0."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/eor",
+        "label": "EOR",
+        "description": "EOR activa los bits que difieren entre los dos operandos. Con una máscara, alterna los bits seleccionados."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/bic",
+        "label": "BIC",
+        "description": "BIC equivale a hacer AND con el complemento del segundo operando. Los unos de la máscara indican qué bits borrar."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/tst",
+        "label": "TST",
+        "description": "TST actualiza banderas a partir de un AND y descarta el resultado. Z indica que la intersección de bits está vacía."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/teq",
+        "label": "TEQ",
+        "description": "TEQ actualiza banderas a partir de un EOR sin guardar el resultado. Z vale uno cuando los dos patrones son iguales."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/lsl",
+        "label": "LSL",
+        "description": "LSL desplaza los bits a la izquierda y rellena con ceros. El ancho del destino limita los bits que se conservan."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/lsr",
+        "label": "LSR",
+        "description": "LSR desplaza a la derecha e inserta ceros por la izquierda. Es apropiado para extraer campos y para dividir enteros sin signo por potencias de dos."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/asr",
+        "label": "ASR",
+        "description": "ASR desplaza a la derecha y replica el bit de signo. En complemento a dos, un resultado negativo conserva su signo."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/ror-rrx",
+        "label": "ROR y RRX",
+        "description": "ROR rota los bits de una palabra. RRX desplaza una posición a la derecha e introduce C en el bit 31."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/mascaras",
+        "label": "Máscaras",
+        "description": "Una máscara asigna un bit a cada posición que quieres seleccionar. Se combina con AND, ORR, EOR o BIC según el efecto deseado."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/extension",
+        "label": "Extensión SXTB/SXTH y UXTB/UXTH",
+        "description": "SXTB y SXTH amplían un dato bajo propagando su signo. UXTB y UXTH lo amplían con ceros."
+      },
+      {
+        "id": "lenguajes/asm-arm/bits/rev",
+        "label": "REV y orden de bytes",
+        "description": "REV invierte la posición de los cuatro bytes de una palabra en el registro. La dirección de un dato ya almacenado permanece igual."
+      }
+    ]
+  },
+  {
+    "key": "direccionamiento",
+    "label": "Memoria y direccionamiento",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/definicion",
+        "label": "Definición",
+        "description": "Una carga o almacén opera sobre una dirección efectiva. La instrucción selecciona el ancho de la transferencia y las reglas del desplazamiento."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/punteros",
+        "label": "Direcciones y punteros",
+        "description": "Un puntero contiene la dirección de un dato. Las operaciones sobre el puntero cambian dónde se carga o guarda el dato siguiente."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/alineacion",
+        "label": "Alineación",
+        "description": "Una palabra alineada empieza en una dirección múltiplo de cuatro. Las restricciones de acceso dependen de la instrucción, la arquitectura y el tipo de memoria."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/ldr",
+        "label": "LDR",
+        "description": "LDR carga una palabra desde una dirección efectiva en A32. La forma con corchetes lee memoria."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/str",
+        "label": "STR",
+        "description": "STR guarda una palabra en la dirección indicada. Sobrescribe sus cuatro bytes y conserva el contenido del registro fuente."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/byte",
+        "label": "LDRB y STRB",
+        "description": "LDRB lee un byte y lo amplía con ceros. STRB escribe los ocho bits bajos de la fuente en una única dirección."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/halfword",
+        "label": "LDRH y STRH",
+        "description": "LDRH carga 16 bits y amplía con ceros. STRH escribe los 16 bits bajos de la fuente."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/carga-signo",
+        "label": "LDRSB y LDRSH",
+        "description": "LDRSB y LDRSH amplían con signo desde 8 y 16 bits. El valor conserva el signo en el registro de 32 bits."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/offset",
+        "label": "Offset inmediato y por registro",
+        "description": "La dirección efectiva puede sumar un inmediato o un registro a la base. El desplazamiento de estas formas se expresa en bytes."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/indexado",
+        "label": "Preindexado y postindexado",
+        "description": "El preindexado con signo de admiración aplica el desplazamiento para acceder y actualiza la base. El postindexado accede con la base original y después la actualiza."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/escalado",
+        "label": "Offset escalado",
+        "description": "En A32, algunas transferencias permiten desplazar el registro de offset dentro de la dirección. Un índice de palabras se escala por cuatro."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/direcciones-literales",
+        "label": "ADR y LDR =expresión",
+        "description": "ADR calcula la dirección de una etiqueta próxima. La pseudoinstrucción LDR con signo igual materializa un valor o dirección. LDR con corchetes lee el contenido de memoria."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/literal-pool",
+        "label": "Pools de literales y .ltorg",
+        "description": "GNU as puede guardar constantes cerca del código y acceder a ellas con una carga relativa a PC. La directiva .ltorg emite el pool de la sección actual."
+      },
+      {
+        "id": "lenguajes/asm-arm/direccionamiento/ldm-stm",
+        "label": "LDM y STM",
+        "description": "LDM y STM transfieren varias palabras. En el modo IA, las direcciones avanzan y los registros se transfieren en orden numérico."
+      }
+    ]
+  },
+  {
+    "key": "datos",
+    "label": "Datos y estructuras",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/datos/definicion",
+        "label": "Definición",
+        "description": "Las directivas reservan y organizan bytes. Las instrucciones de carga y almacén determinan cómo se accede a ellos durante la ejecución."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/datos-numericos",
+        "label": ".byte, .hword y .word",
+        "description": ".byte, .hword y .word emiten valores de 8, 16 y 32 bits. La plataforma fija el orden en que aparecen sus bytes en la memoria."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/cadenas",
+        "label": ".ascii y .asciz",
+        "description": ".ascii emite los bytes del texto. .asciz añade un byte cero para las interfaces que detectan el final con un terminador."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/reserva",
+        "label": ".space y .zero",
+        "description": ".space reserva una cantidad de bytes y admite un valor de relleno. .zero especifica bytes cero. En .bss, el cargador proporciona el almacenamiento inicializado."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/alinear-datos",
+        "label": ".balign y .p2align",
+        "description": ".balign solicita un múltiplo en bytes. .p2align solicita un múltiplo de una potencia de dos. Ambas introducen relleno si hace falta."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/variables",
+        "label": "Variables y constantes en memoria",
+        "description": "Una variable escribible puede vivir en .data. Los datos de solo lectura pueden vivir en .rodata y usarse como operandos después de cargarlos."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/vectores",
+        "label": "Vectores",
+        "description": "Un vector de palabras usa posiciones contiguas. El índice comienza en cero y se convierte en un desplazamiento multiplicándolo por el ancho del elemento."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/matrices",
+        "label": "Matrices por filas",
+        "description": "En row-major, cada fila es contigua. Con N columnas, el elemento de fila i y columna j ocupa el índice lineal i×N+j."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/estructuras",
+        "label": "Registros de datos y padding",
+        "description": "Los campos de un registro pueden ocupar anchos distintos. El relleno sitúa cada campo en la alineación que usa el formato."
+      },
+      {
+        "id": "lenguajes/asm-arm/datos/limites",
+        "label": "Límites de acceso",
+        "description": "El acceso a un vector requiere un índice entre cero y longitud menos uno. La comparación sin signo también rechaza un índice negativo interpretado como palabra."
+      }
+    ]
+  },
+  {
+    "key": "control-flujo",
+    "label": "Control de flujo",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/control-flujo/definicion",
+        "label": "Definición",
+        "description": "Los saltos cambian la siguiente instrucción. Las ramas condicionales consultan banderas generadas por una comparación o una operación anterior."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/b-bx",
+        "label": "B y BX",
+        "description": "B salta a una etiqueta. BX salta a una dirección de registro y usa su bit bajo para seleccionar el estado de instrucción cuando el perfil lo permite."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/eq-ne",
+        "label": "Condiciones EQ/NE",
+        "description": "EQ se cumple cuando Z vale uno. NE se cumple cuando Z vale cero. Después de CMP, ambas indican igualdad o diferencia de los operandos."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/condiciones-signo",
+        "label": "Comparación con signo LT/LE/GT/GE",
+        "description": "LT y GE comparan N con V. LE y GT incorporan Z para distinguir los casos que incluyen la igualdad."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/condiciones-sin-signo",
+        "label": "Comparación sin signo LO/LS/HI/HS",
+        "description": "LO y HS consultan C. LS y HI combinan C y Z para distinguir los casos con igualdad."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/otras-condiciones",
+        "label": "MI/PL, VS/VC",
+        "description": "MI y PL consultan N. VS y VC consultan V. Informan sobre el signo del resultado truncado y el desbordamiento con signo respectivamente."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/predicacion",
+        "label": "Ejecución condicional A32",
+        "description": "Muchas instrucciones A32 aceptan un sufijo de condición y actúan solo si las banderas lo permiten. En Cortex-M0 puedes usar ramas condicionales para expresar el mismo control."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/if-else",
+        "label": "If y else",
+        "description": "Un salto condicional elige uno de los bloques. El bloque que termina antes de la alternativa salta sobre ella."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/while",
+        "label": "While",
+        "description": "Un while comprueba la condición antes de cada vuelta. Si falla al entrar, el cuerpo se omite."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/do-while",
+        "label": "Do-while",
+        "description": "Un do-while comprueba la condición después de completar el cuerpo. Por eso el cuerpo se ejecuta al menos una vez."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/for",
+        "label": "For",
+        "description": "Un for separa inicialización, condición e incremento. Cada vuelta del cuerpo corresponde a un valor del índice."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/recorrido",
+        "label": "Suma y mínimo de vector",
+        "description": "Un único recorrido puede mantener una suma, un mínimo y un conteo. El vector vacío requiere representar explícitamente que no hay mínimo."
+      },
+      {
+        "id": "lenguajes/asm-arm/control-flujo/busqueda-lineal",
+        "label": "Búsqueda lineal",
+        "description": "La búsqueda lineal compara elementos en orden hasta encontrar el objetivo o alcanzar la longitud. El punto de partida determina qué coincidencia se devuelve."
+      }
+    ]
   }
 ];
