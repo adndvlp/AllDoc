@@ -44,6 +44,15 @@ jobs:
           npm run prepare:r
           npm run prepare:rust:runtime
 
+      - name: Preparar ASM para ejecución en navegador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends musl-tools bison flex
+          if ! npm run prepare:asm:runtime > /tmp/alldoc-asm-build.log 2>&1; then
+            tail -n 60 /tmp/alldoc-asm-build.log >&2
+            exit 1
+          fi
+
       - name: Pruebas de código y tipos
         run: |
           npm test
@@ -54,7 +63,9 @@ jobs:
       - name: Instalar Firefox y WebKit
         run: npx playwright install --with-deps firefox webkit
 
-      - name: Probar SQL, pandas, R, Excel, Google Sheets y Rust en navegador
+      - name: Probar SQL, pandas, R, Excel, Google Sheets, Rust y ASM en navegador
+        env:
+          PRACTICE_REQUIRE_ASM: '1'
         run: npm run test:browser:smoke
 
       - name: Compilar AllDoc y el entorno de práctica
@@ -62,6 +73,7 @@ jobs:
           SITE_URL: https://alldoc-dmo.pages.dev
           PRACTICE_APP_ORIGIN: https://alldoc-dmo.pages.dev
           PRACTICE_ORIGIN: https://alldoc-practica.andngdv-lpr.workers.dev
+          PRACTICE_REQUIRE_ASM: '1'
         run: |
           npm run build
           npm run build:runtime

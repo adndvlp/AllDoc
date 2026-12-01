@@ -150,14 +150,16 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
     return {result, bytes: result.event.kind === 'exit' && result.event.code === 0 ? readArtifact('/main.o') : null};
   }
 
-  async function execute(source, steps = 0) {
+  async function execute(source, steps = 0, onPhase = () => {}) {
     if (!linker) throw new Error('Falta GNU ld para enlazar ELF64');
     remove('/main.elf');
+    onPhase('assembly');
     const {result: assembled, bytes: object} = await assemble(source);
     const sourceHash = await sha256(encoder.encode(source));
     const phases = {assembly: assembled.ms};
     if (!object) return {phase: 'assembly', ...assembled, diagnostic: nasmDiagnostic(assembled.stderr), sourceHash, phases};
     const objectHash = await sha256(object);
+    onPhase('link');
     const linked = await run('/ld', ['-m', 'elf_x86_64', '--hash-size=31', '-o', '/main.elf', '/main.o'], limits.toolMs - assembled.ms);
     phases.link = linked.ms;
     if (linked.event.kind !== 'exit' || linked.event.code !== 0) return {phase: 'link', ...linked, sourceHash, objectHash, phases};
@@ -165,6 +167,7 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
     if (elf[0] !== 0x7f || elf[1] !== 69 || elf[2] !== 76 || elf[3] !== 70 || elf[4] !== 2) throw new Error('El enlace no produjo ELF64');
     const elfHash = await sha256(elf);
     fs.chmod('/main.elf', 0o555);
+    onPhase('execution');
     const result = await run('/main.elf', [], limits.guestMs, steps);
     phases.execution = result.ms;
     return {phase: 'execution', ...result, sourceHash, objectHash, elfHash, phases};

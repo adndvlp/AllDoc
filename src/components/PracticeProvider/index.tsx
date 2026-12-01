@@ -4,6 +4,7 @@ import {resolvePracticeEditorContext} from '@site/src/practice/context';
 import type {SessionSnapshot} from '@site/src/practice/session-manager';
 import type {createBrowserPracticeSession} from '@site/src/practice/browser-session';
 import {canUseRustPractice} from '@site/src/practice/adapters/rust/support';
+import {canUseAsmPractice} from '@site/src/practice/adapters/asm/environment';
 
 type Session = ReturnType<typeof createBrowserPracticeSession>;
 type Example = {id: string; code: string; languageId: string};
@@ -14,10 +15,12 @@ const getEmpty = () => empty; const subscribeEmpty = () => () => {};
 function usePracticeController() {
   const {pathname} = useLocation();
   const rustSupported = useSyncExternalStore(subscribeEmpty, canUseRustPractice, () => false);
+  const asmSupported = useSyncExternalStore(subscribeEmpty, canUseAsmPractice, () => false);
   const context = useMemo(() => {
     const result = resolvePracticeEditorContext(pathname);
-    return result?.profile.languageId === 'rust' && !rustSupported ? null : result;
-  }, [pathname, rustSupported]);
+    if ((result?.profile.languageId === 'rust' && !rustSupported) || (result?.profile.languageId === 'nasm' && !asmSupported)) return null;
+    return result;
+  }, [pathname, rustSupported, asmSupported]);
   const [session, setSession] = useState<Session | null>(null);
   const [requested, setRequested] = useState(false); const [error, setError] = useState<string | null>(null);
   const current = useRef({context, requested}); current.current = {context, requested};

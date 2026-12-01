@@ -10,6 +10,10 @@ window.addEventListener('message', (event) => {
     || data.session.length > 256 || !data.session || event.ports.length !== 1) return;
   connected = true;
   const port = event.ports[0]; const session: string = data.session;
+  if (location.pathname === '/asm/frame.html' || location.pathname === '/asm/frame') {
+    void import('../adapters/asm/bridge.ts').then(({connectAsmBridge}) => connectAsmBridge(port, session));
+    return;
+  }
   let worker: Worker | null = null;
   const pending = new Set<number>();
   const failure = (id: number, message: string) => {pending.delete(id); port.postMessage({version: 1, session, id, kind: 'failure', message});};

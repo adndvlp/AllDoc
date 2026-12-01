@@ -1,6 +1,7 @@
 import {createPracticeRegistry} from './registry.ts';
 import type {EnabledPracticeProfile, ProviderLoaders} from './contracts.ts';
 import {rustDataset, rustRuntimeId} from './adapters/rust/environment.ts';
+import {asmDataset, asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
 
 const pythonProfile: EnabledPracticeProfile = {
   id: 'python-pandas', label: 'pandas', toolKey: 'analisis-de-datos/pandas',
@@ -45,6 +46,17 @@ export const practiceRegistry = createPracticeRegistry([
     runtime: () => import('./adapters/rust/browser.ts').then(module => module.createRustRuntime),
     completion: () => import('./adapters/rust/browser.ts').then(module => module.createRustCompletion),
     dataset: () => import('./adapters/rust/environment.ts').then(module => module.createRustDataset),
+  }},
+  {profile: {
+    id: asmRuntimeId, label: 'ASM', toolKey: 'lenguajes/asm', languageId: 'nasm', runtimeId: asmRuntimeId,
+    completionId: 'nasm-x64', completionDescription: 'NASM 3.00 · GNU ld 2.43.1 · ELF64',
+    defaultExampleId: asmHelloExample, defaultDataset: asmDataset,
+    executionLocation: 'browser', availability: 'enabled', editorAvailability: 'enabled',
+    capabilities: {multipleFiles: false, tables: false, figures: false, preview: false, network: 'none'},
+  }, loaders: {
+    runtime: () => import('./adapters/asm/browser.ts').then(module => module.createAsmRuntime),
+    completion: () => import('./adapters/asm/browser.ts').then(module => module.createAsmCompletion),
+    dataset: () => import('./adapters/asm/environment.ts').then(module => module.createAsmDataset),
   }},
   {profile: {
     id: 'sql-sqlite', label: 'SQL (SQLite)', toolKey: 'analisis-de-datos/sql',

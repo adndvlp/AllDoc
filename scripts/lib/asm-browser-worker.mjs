@@ -34,7 +34,9 @@ self.addEventListener('message', async ({data}) => {
         && typeof source === 'string' && source.length <= limits.sourceBytes) {
       engine = prepared ?? await newEngine();
       prepared = undefined;
-      result = await engine.execute(source, steps);
+      result = await engine.execute(source, steps, phase => {
+        if (data.reportPhases === true) postMessage({id, phase});
+      });
     } else if (assets && type === 'versions') {
       engine = await newEngine();
       result = await engine.versions();

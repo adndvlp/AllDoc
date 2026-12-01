@@ -132,7 +132,9 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   const guards = compile<typeof import('../src/practice/guards.ts')>('../src/practice/guards.ts');
   const registryModule = compile<typeof import('../src/practice/registry.ts')>('../src/practice/registry.ts', {'./guards.ts': guards});
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
-  const profiles = compile<typeof import('../src/practice/profiles.ts')>('../src/practice/profiles.ts', {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust});
+  const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
+  const profiles = compile<typeof import('../src/practice/profiles.ts')>('../src/practice/profiles.ts',
+    {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm});
   const context = compile<typeof import('../src/practice/context.ts')>('../src/practice/context.ts', {
     '../content/concepts.ts': {concepts, docsBasePath: '/apuntes'}, './guards.ts': guards, './profiles.ts': profiles,
   });
@@ -141,7 +143,7 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   const resolved = context.createPracticeContextResolver({registry})(concepts[0].slug);
   assert.equal(resolved?.profile.id, 'sql-sqlite');
   assert.equal(fixture.calls.runtime, 0);
-  assert.equal(profiles.practiceRegistry.list().length, 17);
+  assert.equal(profiles.practiceRegistry.list().length, 18);
 });
 
 test('preset cliente: resuelve los manifiestos de Python por ID y versión', () => {
@@ -174,7 +176,10 @@ test('preset cliente: el gestor y los borradores conservan SQL/pandas y guardan 
   const protocol = compile<typeof import('../src/practice/protocol.ts')>('../src/practice/protocol.ts', {'./guards.ts': guards, './contracts.ts': {PRACTICE_PROTOCOL_VERSION: 1}});
   const timing = compile<typeof import('../src/practice/timing.ts')>('../src/practice/timing.ts');
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
-  const sessions = compile<typeof import('../src/practice/session-manager.ts')>('../src/practice/session-manager.ts', {'./protocol.ts': protocol, './drafts.ts': drafts, './guards.ts': guards, './timing.ts': timing, './adapters/rust/environment.ts': rust});
+  const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
+  const sessions = compile<typeof import('../src/practice/session-manager.ts')>('../src/practice/session-manager.ts',
+    {'./protocol.ts': protocol, './drafts.ts': drafts, './guards.ts': guards, './timing.ts': timing,
+      './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm});
   const repo = memoryRepository(); const store = drafts.createDraftStore(() => repo.repository); const engines = engineFixture();
   const manager = sessions.createPracticeSessionManager({registry: engines.registry, drafts: store,
     bootstrap: async (ctx) => ({workspace: workspace(ctx), environment})});

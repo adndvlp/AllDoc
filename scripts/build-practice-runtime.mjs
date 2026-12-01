@@ -3,11 +3,13 @@ import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {validateRuntimeLocation, runtimeCSP} from '../src/practice/isolation/policy.ts';
+import {validateRuntimeLocation, runtimeCSP, asmRuntimeCSP} from '../src/practice/isolation/policy.ts';
+import {asmEnvironment} from '../src/practice/adapters/asm/environment.ts';
 import {pythonPackages} from '../src/practice/adapters/python/packages.ts';
 import {compatiblePythonPin} from './lib/python-assets.ts';
 import {publishRAssets, readRLock, rRepoPath} from './lib/r-assets.mjs';
 import {publishRustAssets} from './lib/rust-browser-assets.mjs';
+import {publishAsmAssets} from './lib/asm-browser-assets.mjs';
 const require = createRequire(import.meta.url);
 const webpack = require('webpack');
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -54,7 +56,8 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   const assets = stats.compilation.getAssets().map(({name}) => name);
   const entry = assets.find((name) => /^frame\..*\.js$/.test(name));
   await mkdir(output, {recursive: true});
-  await writeFile(resolve(output, 'frame.html'), `<!doctype html><html><head><meta charset="utf-8"><title>AllDoc practice runtime</title><script defer src="/${entry}"></script></head><body></body></html>`);
+  const frame = `<!doctype html><html><head><meta charset="utf-8"><title>AllDoc practice runtime</title><script defer src="/${entry}"></script></head><body></body></html>`;
+  await writeFile(resolve(output, 'frame.html'), frame);
   const ironCalc = dirname(require.resolve('@ironcalc/wasm/wasm_bg.wasm'));
   const notices = await Promise.all(['LICENSE-MIT', 'THIRD-PARTY-NOTICES.md'].map(name => readFile(resolve(ironCalc, name), 'utf8')));
   const license = 'ironcalc-licenses.txt';
@@ -68,11 +71,15 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   };
   await publishRAssets(root, rLock, publish);
   await publishRustAssets(publish);
+  await publishAsmAssets(publish, asmEnvironment.version, {required: process.env.PRACTICE_REQUIRE_ASM === '1'});
+  await publish('asm/frame.html', frame);
   const files = ['frame.html', ...assets, license, ...runtimeAssets];
   const integrity = Object.fromEntries(await Promise.all(files.map(async (name) => [name, createHash('sha256').update(await readFile(resolve(output, name))).digest('hex')])));
-  const manifest = {...location, csp: runtimeCSP(location), files, integrity};
+  const manifest = {...location, csp: runtimeCSP(location), framePolicies: {'asm/frame.html': asmRuntimeCSP(location)}, files, integrity};
   await writeFile(resolve(output, 'runtime-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  await writeFile(resolve(output, '_headers'), `/*\n  Content-Security-Policy: ${manifest.csp}\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n`);
+  const headers = `/*\n  Content-Security-Policy: ${manifest.csp}\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n`
+    + `\n/asm/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${manifest.framePolicies['asm/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/:digest/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`;
+  await writeFile(resolve(output, '_headers'), headers);
   return manifest;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

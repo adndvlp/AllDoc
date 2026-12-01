@@ -32,5 +32,6 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     const language = StreamLanguage.define(rust);
     return [language, language.data.of({autocomplete: rustSuggestions})];
   }
+  if (languageId === 'nasm') return (await import('./adapters/asm/language.ts')).nasmLanguage;
   return [];
 }

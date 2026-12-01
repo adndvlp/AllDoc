@@ -10,6 +10,7 @@ import {pandasConcept, registration, sqlProfile} from './fixtures/practice.ts';
 test('las herramientas habilitan sus proveedores diferidos sin crear motores al resolver contexto', async () => {
   assert.deepEqual(practiceRegistry.list().map((profile) => [profile.id, profile.toolKey, profile.availability]), [
     ['rust-wasip1', 'lenguajes/rust', 'enabled'],
+    ['asm-blink-x64', 'lenguajes/asm', 'enabled'],
     ['sql-sqlite', 'analisis-de-datos/sql', 'enabled'],
     ['python-pandas', 'analisis-de-datos/pandas', 'enabled'],
     ['python-pandas-comercio', 'analisis-de-datos/pandas', 'enabled'],

@@ -6,7 +6,7 @@ import {arch, platform, release, totalmem} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium, firefox, webkit} from '@playwright/test';
-import {runtimeCSP, validateRuntimeLocation} from '../src/practice/isolation/policy.ts';
+import {asmRuntimeCSP, validateRuntimeLocation} from '../src/practice/isolation/policy.ts';
 import {createRuntimeHandler} from './lib/runtime-http.mjs';
 import {parseAsmSource} from './lib/asm-notes.mjs';
 import {prepareAssets, probeDirectory} from './lib/asm-browser-assets.mjs';
@@ -277,9 +277,7 @@ async function runBrowsers(report, hello) {
     const appOrigin = await listen(app, '127.0.0.1');
     runtimeOrigin = await listen(runtime, 'localhost');
     const location = validateRuntimeLocation(appOrigin, runtimeOrigin);
-    const csp = runtimeCSP(location).replace(" 'unsafe-eval'", '')
-      .replace("script-src 'self'", "script-src 'self' blob:")
-      .replace("worker-src 'self'", 'worker-src blob:');
+    const csp = asmRuntimeCSP(location);
     report.csp = csp;
     const files = report.inventory.files.map(file => file.name);
     handleRuntime = createRuntimeHandler({directory: dist, manifest: {...location, csp,
@@ -312,7 +310,7 @@ async function runBrowsers(report, hello) {
     if (report.withinTarget && report.inventory.files.some(file => file.name === 'ld.elf' && file.build)) {
       report.decision = 'go para la integración mínima de Hello64';
     }
-    if (!complete) process.exitCode = 1;
+    if (!complete || (process.argv.includes('--require-budget') && !report.withinTarget)) process.exitCode = 1;
   } finally {
     app.close();
     runtime.close();

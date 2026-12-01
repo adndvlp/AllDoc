@@ -22,7 +22,7 @@ const ExcelWorkbook = lazy(() => import(/* webpackChunkName: "practice-excel" */
 export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const practice = usePractice(); const {store: search} = useSearch(); const topics = useNavbarMobileSidebar();
   const spreadsheet = practice.context?.profile.runtimeId === 'ironcalc' ? practice.context.profile.defaultDataset.id : null;
-  const rust = practice.context?.profile.languageId === 'rust';
+  const channelOutput = ['rust', 'nasm'].includes(practice.context?.profile.languageId ?? '');
   const dialog = useRef<HTMLDialogElement>(null); const programmaticCloses = useRef(0); const suspended = useRef(false);
   const latest = useRef({practice, layout}); latest.current = {practice, layout};
   const previousWorkspace = useRef<Workspace | null>(null);
@@ -154,7 +154,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       </header>
       <div ref={body} className={styles.body} data-practice-scroll>
       {spreadsheet ? practice.visible && <Suspense fallback={<p className={styles.message} role="status">Cargando el libro…</p>}><ExcelWorkbook key={workspaceKey} datasetId={spreadsheet} /></Suspense> : <>
-      {!rust && <DataInspector schema={schema} workspaceKey={workspaceKey} open={opened.data} onToggle={toggleData} loading={practice.state.phase==='loading'}/>}
+      {!channelOutput && <DataInspector schema={schema} workspaceKey={workspaceKey} open={opened.data} onToggle={toggleData} loading={practice.state.phase==='loading'}/>}
       <Region name="editor" label="Editor" open={opened.editor} onToggle={()=>choose('editor',!opened.editor)}>
       <div className={styles.toolbar}>
         <span className={styles.file}>{workspace?.activeFile ?? 'Preparando código…'}</span>
@@ -202,7 +202,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
         </div>
       </Region>
       {hasResults&&<div ref={result} data-practice-run={runId}><Region name="results" label="Resultado" open={opened.results} onToggle={()=>choose('results',!opened.results)}>
-        <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults events={practice.state.events} revision={workspace?.revision??0} showChannels={rust}/>}</div>
+        <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults events={practice.state.events} revision={workspace?.revision??0} showChannels={channelOutput}/>}</div>
       </Region></div>}
       </>}
       </div>

@@ -29,6 +29,7 @@ import {snowflakeCurriculum} from '../src/content/snowflake-curriculum.ts';
 import {powerbiCurriculum} from '../src/content/powerbi-curriculum.ts';
 import {tableauCurriculum} from '../src/content/tableau-curriculum.ts';
 import {rustCurriculum} from '../src/content/rust-curriculum.ts';
+import {asmCurriculum} from '../src/content/asm-curriculum.ts';
 
 test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de cada perfil', async () => {
   const courses = [['pandas', pandasCurriculum], ['json', jsonCurriculum], ['numpy', numpyCurriculum],
@@ -39,13 +40,13 @@ test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de ca
     ['mysql-connector-python', mysqlConnectorPythonCurriculum], ['psycopg', psycopgCurriculum], ['dbt', dbtCurriculum], ['alteryx', alteryxCurriculum],
     ['power-query', powerQueryCurriculum], ['pyspark', pysparkCurriculum], ['airflow', airflowCurriculum],
     ['databricks', databricksCurriculum], ['snowflake', snowflakeCurriculum],
-    ['powerbi', powerbiCurriculum], ['tableau', tableauCurriculum], ['rust', rustCurriculum]] as const;
+    ['powerbi', powerbiCurriculum], ['tableau', tableauCurriculum], ['rust', rustCurriculum], ['asm', asmCurriculum]] as const;
   const groups = await Promise.all(courses.flatMap(([tool, groups]) => groups.map(async ({key}) =>
     (await import(`../src/content/notes/${tool}/${key}.ts`)).notes as {examples: {id: string}[]}[])));
   const examples = [...sqlConcepts.flatMap(note => note.examples), ...pandasDataframe.examples,
     ...groups.flatMap(notes => notes.flatMap(note => note.examples))];
   const ids = examples.map(example => example.id);
-  assert.equal(ids.length, 5144); assert.equal(new Set(ids).size, 5144);
+  assert.equal(ids.length, 5304); assert.equal(new Set(ids).size, 5304);
   const legacy = [
     'sql/select/todas-las-columnas', 'sql/select/columnas-concretas',
     'sql/where/condicion', 'sql/order-by/precio-ascendente',

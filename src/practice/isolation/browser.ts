@@ -6,7 +6,8 @@ import {isCompletionResult} from '../protocol.ts';
 
 export type IsolatedRuntime = RuntimeAdapter & Pick<CompletionAdapter, 'complete'>;
 /** AllDoc recibe datos: los motores y el análisis se ejecutan en el otro origen. */
-export function createIsolatedRuntime(options: {label: string; hardReset?: boolean; startupTimeoutMs?: number}): IsolatedRuntime {
+export function createIsolatedRuntime(options: {label: string; hardReset?: boolean; startupTimeoutMs?: number;
+  framePath?: string; retainFrameOnCancel?: boolean}): IsolatedRuntime {
   let frame: HTMLIFrameElement | null = null; let port: MessagePort | null = null;
   let session = ''; let sequence = 0; let context: RuntimeContext | null = null;
   let analysis: Promise<unknown> = Promise.resolve(); let latestAnalysis = 0;
@@ -35,7 +36,7 @@ export function createIsolatedRuntime(options: {label: string; hardReset?: boole
       const element = document.createElement('iframe'); frame = element;
       element.hidden = true; element.title = 'Motor ' + options.label + ' aislado'; element.dataset.practiceRuntime = '';
       element.setAttribute('sandbox', 'allow-scripts allow-same-origin'); element.referrerPolicy = 'no-referrer';
-      element.src = location.runtimeOrigin + '/frame.html';
+      element.src = location.runtimeOrigin + (options.framePath ?? '/frame.html');
       const channel = new MessageChannel(); port = channel.port1;
       port.onmessage = ({data}) => {
         if (!isBridgeReply(data, session)) return;
@@ -69,7 +70,14 @@ export function createIsolatedRuntime(options: {label: string; hardReset?: boole
       }
       await task; if (error) throw error;
     },
-    async cancel() {dispose(); return {environmentReset: true};},
+    async cancel(runId) {
+      if (options.retainFrameOnCancel) {
+        await rpc('cancel', runId);
+        return {environmentReset: false};
+      }
+      dispose();
+      return {environmentReset: true};
+    },
     async reset(signal) {
       signal.throwIfAborted();
       if (options.hardReset) {if (!context) throw new Error('Falta el contexto de práctica'); await adapter.init(context, signal);}

@@ -4,6 +4,7 @@ import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
 import {rustSourceBytes} from './adapters/rust/environment.ts';
+import {asmSourceBytes} from './adapters/asm/environment.ts';
 
 export type SessionSnapshot = Readonly<{
   context: PracticeEditorContext | null; openRequested: boolean; visible: boolean;
@@ -187,6 +188,12 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     const draft = await options.drafts.load(seed.workspace);
     if (!current()) return false;
     if (!state.draft) publish({draft});
+    if (ctx.profile.languageId === 'nasm' && example?.id === ctx.profile.defaultExampleId) {
+      // Hello64 tiene su propio workspace. Solo «Restaurar código inicial» reemplaza su borrador.
+      publish({codeAction: (state.codeAction ?? 0) + 1});
+      void prepare();
+      return true;
+    }
     let content = example?.code;
     if (content !== undefined && ctx.profile.runtimeId === 'ironcalc') {
       const {readExcelEdits, getSpreadsheet} = await import('./adapters/excel/workbook.ts');
@@ -265,10 +272,11 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       await prepare();
       if (!live(generation) || !resource?.ready || !state.draft || activeRun || !state.openRequested) return;
       const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
-      if (file.languageId === 'rust') {
+      if (file.languageId === 'rust' || file.languageId === 'nasm') {
         selection = undefined;
-        if (encoder.encode(file.content).byteLength > rustSourceBytes) {
-          publish({notice: 'Rust admite hasta 64 KiB en main.rs.'});
+        const limit = file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
+        if (encoder.encode(file.content).byteLength > limit) {
+          publish({notice: file.languageId === 'rust' ? 'Rust admite hasta 64 KiB en main.rs.' : 'ASM admite hasta 64 KiB en main.asm.'});
           return;
         }
       }

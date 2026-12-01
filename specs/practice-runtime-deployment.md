@@ -1,6 +1,6 @@
 # Runtime estático de práctica
 
-SQLite, Pyodide, WebR, IronCalc y el compilador de Rust se ejecutan en Workers de otro origen. El servidor local entrega los archivos estáticos declarados en el manifiesto de compilación.
+SQLite, Pyodide, WebR, IronCalc, el compilador de Rust y el motor de ASM se ejecutan en Workers de otro origen. El servidor local entrega los archivos estáticos declarados en el manifiesto de compilación.
 
 ## Desarrollo y pruebas
 
@@ -10,6 +10,11 @@ SQLite, Pyodide, WebR, IronCalc y el compilador de Rust se ejecutan en Workers d
 - Ejecutar `npm run prepare:r` y `npm run prepare:rust:runtime` para preparar
   los archivos y paquetes de los otros motores. La preparación de Rust guarda
   los binarios fijados de Weblings en `tmp/rust-browser-probe/`.
+- `npm run prepare:asm:runtime` prepara Blink y NASM y compila GNU ld con musl
+  en Linux x86-64. El flujo **Medir ASM en navegador** guarda el ELF verificado
+  y su manifiesto `ld-build.json` como `asm-gnu-ld`. En macOS, esos dos
+  archivos se pueden extraer en `tmp/asm-browser-probe/assets/` y completar
+  la descarga con `node scripts/lib/asm-browser-assets.mjs`.
 - `npm start`: app en `http://127.0.0.1:3000`, runtime en `http://localhost:3001`.
 - `npm run build` y `npm run serve`: app compilada y el mismo runtime local.
 - Playwright inicia automáticamente app en `127.0.0.1:4173` y runtime en
@@ -34,16 +39,19 @@ en la terminal o en CI; no se carga ese archivo automáticamente.
    sin cuentas, cookies ni recursos privados; evitar un dominio compartido al
    que las cookies de AllDoc puedan llegar con `Domain`.
 2. Exportar `SITE_URL`, `PRACTICE_APP_ORIGIN` y `PRACTICE_ORIGIN` con esos valores.
-3. Ejecutar `npm ci` y los tres comandos de preparación indicados arriba. Ejecutar
-   `npm run build` para la app y `npm run build:runtime` para el runtime.
-   El build verifica los archivos preparados localmente.
+3. El workflow **Publicar AllDoc** prepara los motores, prueba sus recorridos
+   mínimos y construye ambos sitios. Para reproducir el build de publicación,
+   ejecutar `npm ci`, los comandos de preparación, `npm run build` y
+   `PRACTICE_REQUIRE_ASM=1 npm run build:runtime`. El build verifica los
+   archivos preparados localmente.
 4. Publicar `build/` en el origen de la app y `.runtime-build/` en el del runtime.
 5. Aplicar las cabeceras de `.runtime-build/_headers` a **todos** los archivos
    del runtime, incluidos los Workers. El archivo usa el formato de hosts
    estáticos compatibles; en otros hosts hay que configurar sus equivalentes.
 6. Entregar `.wasm` como `application/wasm`, `.js`/`.mjs` como `text/javascript`,
    wheels/ZIP como `application/zip` y las partes de los binarios Rust como archivos binarios.
-   `frame.html` sin caché y assets con hash como inmutables. No activar CORS con
+   `frame.html` y el manifiesto de ASM se sirven sin caché, y los assets con
+   hash como inmutables. No activar CORS con
    credenciales ni añadir COOP/COEP globalmente a AllDoc para este adaptador.
 7. Verificar en ese despliegue consultas y aislamiento antes de considerarlo
    listo. El build local no acredita la configuración de cabeceras de un host.
@@ -53,7 +61,9 @@ El iframe tiene `allow-scripts allow-same-origin` en el origen separado; no
 recibe permisos de navegación superior, formularios o ventanas. La CSP de
 AllDoc limita los frames al origen del runtime, impidiendo navegar ese frame
 al origen de la aplicación. La CSP del runtime limita conexiones y Workers a
-su propio origen. La descarga de WASM usa `credentials: omit`.
+su propio origen. El frame de ASM tiene una CSP propia que habilita módulos
+Blob y compilación Wasm. Las descargas de ASM usan `credentials: omit` y el
+Worker bloquea sus APIs de red durante la ejecución.
 
 El frame acepta una única conexión del padre y origen compilados, y transfiere
 un MessagePort privado. Cada petición y respuesta valida protocolo, sesión,
@@ -95,6 +105,11 @@ estático local permite solo GET/HEAD sobre archivos del manifiesto.
   divididos en partes de hasta 16 MiB. La ejecución devuelve `stdout`, `stderr`
   y diagnósticos. Los avisos se publican como `/rust/artifacts-test-7/licenses.txt`.
   [Evidencia del compilador](verification/rust-point-5.md)
+- ASM ensambla y enlaza `main.asm` completo en la ficha Primer programa.
+  Descarga los recursos al abrir el panel y los conserva en el frame para
+  recrear el Worker después de cancelar. El manifiesto `/asm/manifest.json`
+  recoge revisiones, hashes y procedencia de GNU ld, NASM y Blink.
+  [Evidencia de la integración de ASM](verification/asm-point-10.md)
 
 La comprobación actual de orígenes rechaza el mismo hostname y exige HTTPS
 fuera de loopback. No utiliza una heurística de sufijos para certificar sitios

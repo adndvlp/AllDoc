@@ -45,7 +45,7 @@ function parseAsmExample(part, generatedId) {
   return {id, title, instructions, code: source[2], filename, commands: shell[2], language: 'nasm',
     ...(cFilename ? {cSource: {filename: cFilename, code: cBlock[2]}} : {}),
     profile, requirements, resultKind, textOutput, resultLabel: results[resultKind],
-    hint: fields.get('Evidencia') ?? '', external: true};
+    hint: fields.get('Evidencia') ?? '', external: id !== 'asm/herramientas/primer-programa/hola-asm-elf64'};
 }
 
 export function parseAsmSource(markdown) {

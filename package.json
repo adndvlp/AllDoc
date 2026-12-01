@@ -13,6 +13,7 @@
     "prepare:r:notes": "node scripts/prepare-r-notes.mjs",
     "prepare:rust": "node scripts/prepare-rust-notes.mjs",
     "prepare:asm": "node scripts/prepare-asm-notes.mjs",
+    "prepare:asm:runtime": "bash scripts/lib/asm-browser-build-linker.sh && node scripts/lib/asm-browser-assets.mjs",
     "prepare:rust:runtime": "node scripts/lib/rust-browser-assets.mjs",
     "prepare:pandas": "node scripts/prepare-pandas-notes.mjs",
     "prepare:json": "node scripts/prepare-json-notes.mjs",

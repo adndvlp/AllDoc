@@ -1,5 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
-import {caseTitle} from '../../scripts/lib/browser-cases';
+import {caseTitle, includeAsmSmoke} from '../../scripts/lib/browser-cases';
 import {openPracticeRegion, practiceResults} from '../ui/practice-helpers';
 
 async function openExample(page: Page, route: string, tool: string, example: string) {
@@ -81,4 +81,75 @@ test(caseTitle('RUST-01'), async ({page, context}) => {
   } finally {
     await context.setOffline(false);
   }
+});
+
+if (includeAsmSmoke) test(caseTitle('ASM-01'), async ({page, context}) => {
+  test.setTimeout(90_000);
+  const path = '/apuntes/lenguajes/asm/herramientas/primer-programa';
+  const opener = page.getByRole('button', {name: 'Probar este ejemplo: Imprimir Hola, ASM', exact: true});
+  const panel = page.getByRole('dialog', {name: 'Práctica ASM', exact: true});
+  const run = panel.getByRole('button', {name: 'Ejecutar', exact: true});
+  const editor = panel.getByRole('textbox', {name: 'Código ASM', exact: true});
+  const result = practiceResults(page);
+  const assetRequests: string[] = [];
+  context.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/asm/')) assetRequests.push(request.url());
+  });
+
+  await page.goto(path);
+  await expect(opener).toBeVisible();
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  expect(assetRequests).toHaveLength(0);
+  const seed = await page.locator('[data-asm-concept] .language-nasm code').innerText();
+  const draft = seed.replace('Hola, ASM', 'Edición real');
+  await opener.click();
+  await expect(run).toBeEnabled({timeout: 25_000});
+  await expect(editor).toBeFocused();
+  await expect(panel.getByRole('button', {name: 'Datos', exact: true})).toHaveCount(0);
+  await expect(result).toHaveCount(0);
+  expect(assetRequests.some(url => url.endsWith('/ld.elf'))).toBe(true);
+
+  await editor.fill('mo');
+  await editor.press('Control+Space');
+  await expect(panel.getByRole('option', {name: 'mov', exact: true})).toBeVisible();
+  await editor.press('Escape');
+  const loaded = assetRequests.length;
+  await context.setOffline(true);
+  try {
+    await editor.fill(draft);
+    await editor.press('ControlOrMeta+a');
+    await editor.press('ArrowLeft');
+    await editor.press('Shift+ArrowRight');
+    await editor.press('ControlOrMeta+Enter');
+    await expect(result.getByRole('group', {name: 'stdout'})).toContainText('Edición real');
+    await expect(result).toContainText('Código de salida 0');
+
+    await editor.fill('bits 64\nglobal _start\nsection .text\n_start:\n    mov [rax], [rbx]');
+    await expect(result.getByText(/versión anterior del código/)).toBeVisible();
+    await run.click();
+    await expect(result.getByRole('alert')).toContainText('main.asm:5:');
+    await expect(result.getByRole('alert')).toContainText('Ensamblado');
+    await expect(result.getByRole('group', {name: 'stdout'})).toHaveCount(0);
+
+    await editor.fill('bits 64\nglobal _start\nsection .text\n_start:\n    jmp $');
+    await run.click();
+    await panel.getByRole('button', {name: 'Detener', exact: true}).click();
+    await expect(result).toContainText('Ejecución detenida');
+    await expect(editor).toContainText('jmp $');
+    await editor.fill(draft);
+    await run.click();
+    await expect(result.getByRole('group', {name: 'stdout'})).toContainText('Edición real', {timeout: 12_000});
+    expect(assetRequests).toHaveLength(loaded);
+  } finally {
+    await context.setOffline(false);
+  }
+
+  await expect(panel.getByText('Guardado local', {exact: true})).toBeVisible();
+  await page.reload();
+  await opener.click();
+  await expect(editor).toContainText('Edición real');
+  await expect(result).toHaveCount(0);
+  await page.goto('/apuntes/lenguajes/asm/transferencia/mov');
+  await expect(page.getByRole('button', {name: 'Practicar ASM', exact: true})).toHaveCount(0);
+  await expect(page.getByText('Ejecutar en tu entorno', {exact: true}).first()).toBeVisible();
 });

@@ -108,7 +108,7 @@ export const notes = [
         "textOutput": "`Hola, ASM` seguido de un salto de línea en stdout y estado de salida 0.",
         "resultLabel": "Ver salida esperada",
         "hint": "",
-        "external": true
+        "external": false
       }
     ]
   },

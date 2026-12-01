@@ -28,7 +28,7 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     if (!pathname.startsWith('/') || pathname.startsWith('//')) return null;
     const path = pathname.split(/[?#]/, 1)[0].replace(/\/$/, '');
     const entry = byPath.get(path);
-    if (!entry) return null;
+    if (!entry || entry.practiceProfileId === false) return null;
     const toolKey = entry.areaId + '/' + entry.topicId;
     const profile = entry.practiceProfileId ? registry.get(entry.practiceProfileId) : registry.defaultForTool(toolKey);
     if (!profile || profile.toolKey !== toolKey || (editing ? profile.editorAvailability ?? profile.availability : profile.availability) !== 'enabled') return null;

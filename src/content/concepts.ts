@@ -28,6 +28,7 @@ import {powerbiCurriculum} from './powerbi-curriculum.ts';
 import {tableauCurriculum} from './tableau-curriculum.ts';
 import {rustCurriculum} from './rust-curriculum.ts';
 import {asmCurriculum} from './asm-curriculum.ts';
+import {asmHelloConcept, asmRuntimeId} from '../practice/adapters/asm/environment.ts';
 
 export const docsBasePath = '/apuntes';
 
@@ -43,7 +44,7 @@ export type ConceptMeta = {
   seoDescription?: string;
   docId?: string;
   aliases?: readonly string[];
-  practiceProfileId?: string;
+  practiceProfileId?: string | false;
 };
 
 function defineConcept<const T extends Omit<ConceptMeta, 'slug'>>(definition: T) {
@@ -98,7 +99,9 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
   ...dataCourse('powerbi', powerbiCurriculum),
   ...dataCourse('tableau', tableauCurriculum),
   ...courseMetadata('rust', rustCurriculum, 'lenguajes'),
-  ...courseMetadata('asm', asmCurriculum, 'lenguajes'),
+  ...courseMetadata('asm', asmCurriculum, 'lenguajes').map(concept => ({
+    ...concept, practiceProfileId: concept.id === asmHelloConcept ? asmRuntimeId : false as const,
+  })),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];

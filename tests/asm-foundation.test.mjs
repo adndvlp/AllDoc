@@ -114,7 +114,8 @@ async function assertPublishedGroups(groups, offset) {
     for (const conceptId of expected) {
       assert.match(await readFile(`docs/${conceptId}.mdx`, 'utf8'), /AsmCourseCard/);
       assert.equal(entries.find(entry => entry.id === conceptId)?.href, '/apuntes/' + conceptId);
-      assert.equal(resolvePracticeContext('/apuntes/' + conceptId), null);
+      const practice = resolvePracticeContext('/apuntes/' + conceptId);
+      assert.equal(practice?.profile.id ?? null, conceptId === helloId ? 'asm-blink-x64' : null);
     }
   }
 }
@@ -353,7 +354,7 @@ test('el primer programa de ASM incluye una receta ELF64 reproducible y las herr
   assert.equal(filename, 'main.asm');
   assert.equal(profile, 'nasm-linux-x64');
   assert.equal(resultKind, 'salida');
-  assert.equal(external, true);
+  assert.equal(external, false);
   assert.match(code, /global _start[\s\S]*db 'Hola, ASM',\s*10[\s\S]*_start:[\s\S]*syscall[\s\S]*mov eax, 60/);
   assert.match(commands, /nasm -f elf64 main\.asm -o main\.o\s*&&\s*ld -m elf_x86_64 -o main main\.o\s*&&\s*\.\/main/);
   assert.match(textOutput, /Hola, ASM.*estado de salida 0/i);

@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {brotliCompressSync, gzipSync} from 'node:zlib';
 
@@ -46,7 +46,7 @@ export function verifyBuiltLinker(build, binary) {
   return {...record, build};
 }
 
-export async function prepareAssets(directory = join(probeDirectory, 'assets'), {includeLinker = true} = {}) {
+export async function prepareAssets(directory = join(probeDirectory, 'assets'), {includeLinker = true, fetchMissing = true} = {}) {
   await mkdir(directory, {recursive: true});
   const inventory = [];
   for (const asset of assets) {
@@ -69,6 +69,7 @@ export async function prepareAssets(directory = join(probeDirectory, 'assets'), 
       inventory.push({...verifyAsset(asset, binary), url});
       continue;
     }
+    if (!fetchMissing) throw new Error('Falta el recurso preparado de ASM ' + asset.name);
     const response = await fetch(url, {signal: AbortSignal.timeout(60_000)}).catch(error => {
       throw new Error(`${asset.name}: ${error.cause?.code ?? error.message}`);
     });
@@ -79,4 +80,39 @@ export async function prepareAssets(directory = join(probeDirectory, 'assets'), 
     await rename(path + '.tmp', path);
   }
   return {playgroundRevision, blinkRevision, nasmRevision, files: inventory};
+}
+
+export async function publishAsmAssets(write, version, {required = false, directory = join(probeDirectory, 'assets')} = {}) {
+  const metadata = await readFile(join(directory, 'ld-build.json'), 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (!metadata) {
+    if (required) throw new Error('Falta GNU ld compilado desde la fuente fijada para el runtime ASM');
+    return false;
+  }
+  const inventory = await prepareAssets(directory, {fetchMissing: false});
+  const scripts = Object.fromEntries(['engine', 'limits', 'worker'].map(name => [name + '.mjs',
+    new URL(`./asm-browser-${name}.mjs`, import.meta.url)]));
+  const files = {};
+  async function publish(name, bytes) {
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    files[name] = {bytes: bytes.length, sha256};
+    await write(`asm/${sha256}/${name}`, bytes);
+  }
+  for (const asset of inventory.files) {
+    const bytes = await readFile(join(directory, asset.name));
+    if (createHash('sha256').update(bytes).digest('hex') !== asset.sha256) throw new Error('Cambió el recurso ASM ' + asset.name);
+    await publish(asset.name, bytes);
+  }
+  for (const [name, url] of Object.entries(scripts)) await publish(name, await readFile(url));
+  await write('asm/manifest.json', JSON.stringify({version, files, toolchain: inventory}, null, 2) + '\n');
+  return true;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const inventory = await prepareAssets();
+  if (!inventory.files.some(file => file.name === 'ld.elf' && file.build)) {
+    throw new Error('ASM requiere GNU ld compilado desde la fuente fijada');
+  }
+  console.log('Recursos de ASM preparados: ' + inventory.files.length);
 }
