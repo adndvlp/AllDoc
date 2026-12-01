@@ -35,17 +35,23 @@ function validateSourceMode(code, profile, id) {
 function expectedLinuxResult(fields, environment, resultKind, id) {
   const status = fields.get('Estado Linux');
   const output = fields.get('Salida Linux');
+  const input = fields.get('Entrada Linux');
   const runsInLinux = environment.startsWith('linux-') && (resultKind === 'estado' || resultKind === 'salida');
-  if (!runsInLinux && status === undefined && output === undefined) return undefined;
+  if (!runsInLinux && status === undefined && output === undefined && input === undefined) return undefined;
   if (!runsInLinux || !/^(?:0|[1-9]\d{0,2})$/.test(status ?? '') || Number(status) > 255) {
     throw new Error('Estado Linux inválido o ausente en ' + id);
   }
-  let stdout = '';
-  if (output !== undefined) {
-    try {stdout = JSON.parse(output);} catch {throw new Error('Salida Linux inválida en ' + id);}
-    if (typeof stdout !== 'string') throw new Error('Salida Linux inválida en ' + id);
+  function parseBytes(value, field) {
+    try {
+      const parsed = JSON.parse(value);
+      if (typeof parsed === 'string') return parsed;
+    } catch {
+      // El campo debe ser una cadena JSON.
+    }
+    throw new Error(field + ' Linux inválida en ' + id);
   }
-  return {status: Number(status), stdout};
+  return {status: Number(status), stdout: output === undefined ? '' : parseBytes(output, 'Salida'),
+    ...(input !== undefined && {input: parseBytes(input, 'Entrada')})};
 }
 
 function parseFiles(blocks, filename, profile, id) {

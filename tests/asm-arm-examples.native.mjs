@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
+import {fileURLToPath} from 'node:url';
 import {parseAsmArmSource} from '../scripts/lib/asm-arm-notes.mjs';
 
 const clang = process.env.ARM_ASSEMBLER === 'clang';
@@ -19,8 +20,8 @@ const testedGroups = new Set(['arquitectura', 'representacion', 'sintaxis', 'reg
 const examples = new Map(groups.filter(group => testedGroups.has(group.key))
   .flatMap(group => group.children.flatMap(note => note.body.examples)).map(example => [example.id, example]));
 
-function run(program, args, cwd) {
-  const result = spawnSync(program, args, {cwd, encoding: 'utf8', timeout: 10_000, env: {...process.env, LC_ALL: 'C'}});
+function run(program, args, cwd, input) {
+  const result = spawnSync(program, args, {cwd, input, encoding: 'utf8', timeout: 10_000, env: {...process.env, LC_ALL: 'C'}});
   if (result.error) throw result.error;
   assert.equal(result.signal, null, program);
   return result;
@@ -38,6 +39,12 @@ function assemblyArgs(profile, filename) {
     : [...mode, filename, '-o', 'example.o'];
 }
 
+function assertArmElf(bytes, type) {
+  assert.equal(bytes.subarray(0, 6).toString('hex'), '7f454c460101', 'ELF32 little-endian');
+  assert.equal(bytes.readUInt16LE(16), type);
+  assert.equal(bytes.readUInt16LE(18), 40, 'EM_ARM');
+}
+
 test(clang ? 'Clang ensambla literalmente los ejemplos A32 y Cortex-M0 de B1 y B2'
   : 'GNU as ensambla B1 y B2 y QEMU ejecuta sus programas Linux ARMv6', async t => {
   const tools = clang ? ['clang'] : [a32.assembler, 'arm-linux-gnueabi-ld', thumb.assembler, 'arm-none-eabi-objdump', 'qemu-arm'];
@@ -51,9 +58,7 @@ test(clang ? 'Clang ensambla literalmente los ejemplos A32 y Cortex-M0 de B1 y B
     await writeFile(join(directory, example.filename), example.code + '\n');
     checked(clang ? 'clang' : profile.assembler, assemblyArgs(profile, example.filename), directory);
     const bytes = await readFile(join(directory, 'example.o'));
-    assert.equal(bytes.subarray(0, 6).toString('hex'), '7f454c460101', 'ELF32 little-endian');
-    assert.equal(bytes.readUInt16LE(16), 1, 'objeto relocatable');
-    assert.equal(bytes.readUInt16LE(18), 40, 'EM_ARM');
+    assertArmElf(bytes, 1);
     return bytes;
   }
 
@@ -222,9 +227,7 @@ test(clang ? 'Clang y LLD verifican las unidades de B3 y enlazan el proyecto ASM
       }
       assert.equal(result.status, 0, result.stderr);
       const bytes = await readFile(join(directory, output));
-      assert.equal(bytes.subarray(0, 6).toString('hex'), '7f454c460101', 'ELF32 little-endian');
-      assert.equal(bytes.readUInt16LE(16), 1, 'objeto relocatable');
-      assert.equal(bytes.readUInt16LE(18), 40, 'EM_ARM');
+      assertArmElf(bytes, 1);
       objects.push(output);
     }
     return objects;
@@ -303,9 +306,7 @@ test(clang ? 'Clang y LLD verifican las unidades de B3 y enlazan el proyecto ASM
       }
       assert.equal(build.status, 0, build.stderr);
       const elf = await readFile(join(directory, 'vector'));
-      assert.equal(elf.subarray(0, 6).toString('hex'), '7f454c460101');
-      assert.equal(elf.readUInt16LE(16), 2, 'ELF executable');
-      assert.equal(elf.readUInt16LE(18), 40, 'EM_ARM');
+      assertArmElf(elf, 2);
       assert.ok(elf.readUInt32LE(24), 'dirección de entrada');
       if (!clang && expectedStatus === 0) {
         const stdout = checked('make', ['-s', 'test'], directory);
@@ -319,3 +320,74 @@ test(clang ? 'Clang y LLD verifican las unidades de B3 y enlazan el proyecto ASM
     });
   });
 });
+
+test(clang ? 'Clang ensambla B4, LLD enlaza los ELF de syscalls y detecta la dependencia del firmware'
+  : 'GNU y QEMU verifican Linux EABI y las referencias al firmware de QtARMSim de B4', async t => {
+  const localExamples = groups.filter(group => group.key === 'qtarmsim' || group.key === 'linux-arm')
+    .flatMap(group => group.children.flatMap(note => note.body.examples));
+  assert.equal(localExamples.length, 16);
+  const linker = armLinker();
+  const parent = await mkdtemp(join(tmpdir(), 'alldoc-arm-b4-'));
+  t.after(() => rm(parent, {recursive: true, force: true}));
+
+  for (const example of localExamples) await t.test(example.id, async () => {
+    const directory = await mkdtemp(join(parent, 'recipe-'));
+    const profile = profiles.get(example.profile);
+    await writeFile(join(directory, example.filename), example.code + '\n');
+    checked(clang ? 'clang' : profile.assembler, assemblyArgs(profile, example.filename), directory);
+    assertArmElf(await readFile(join(directory, 'example.o')), 1);
+
+    if (example.environment === 'qtarmsim') {
+      if (!clang) {
+        const disassembly = checked('arm-none-eabi-objdump', ['-dr', 'example.o'], directory);
+        assert.match(disassembly, /\bwfi\b/);
+        const firmware = example.code.match(/^\s*bl (printInt|printString|sdivide)$/m);
+        if (firmware) {
+          const symbols = checked('arm-none-eabi-nm', ['-u', 'example.o'], directory);
+          assert.equal(symbols.trim(), 'U ' + firmware[1]);
+        }
+      }
+      if (example.resultKind === 'error-enlace') {
+        const link = run(clang ? linker : 'arm-none-eabi-ld', ['-e', '_start', 'example.o', '-o', 'main'], directory);
+        assert.notEqual(link.status, 0);
+        assert.match(link.stderr, /undefined (?:symbol|reference)[^\n]*printString/);
+      }
+      return;
+    }
+
+    const libc = example.id.startsWith('asm-arm/linux-arm/libc/');
+    if (libc && clang) {
+      t.diagnostic('Objeto ARM comprobado. El enlace con libc requiere el sysroot armel de CI.');
+      return;
+    }
+    if (libc) checked(crossGcc, ['-static', '-no-pie', ...cpuFlags, example.filename, '-o', 'main'], directory);
+    else checked(linker, ['-e', '_start', 'example.o', '-o', 'main'], directory);
+    const elf = await readFile(join(directory, 'main'));
+    assertArmElf(elf, 2);
+    assert.ok(elf.readUInt32LE(24), 'dirección de entrada');
+    if (clang) return;
+
+    const {input = '', stdout: expectedOutput, status: expectedStatus} = example.expectedLinux;
+    function execute(stdin, output, code) {
+      const {stdout, stderr, status} = run('qemu-arm', ['-cpu', 'arm1176', './main'], directory, stdin);
+      assert.deepEqual({stdout, stderr, status}, {stdout: output, stderr: '', status: code});
+    }
+    execute(input, expectedOutput, expectedStatus);
+    if (example.id.startsWith('asm-arm/linux-arm/read/')) {
+      execute('', '', 0);
+      execute('1234567890', '12345678', 0);
+      execute('A\0B', 'A\0B', 0);
+    }
+  });
+});
+
+const qtWheel = process.env.ARM_QTARMSIM_WHEEL;
+test('QtARMSim 2.0.4 ejecuta las recetas y reproduce los registros, la RAM y el LCD',
+  {skip: !qtWheel && 'Falta ARM_QTARMSIM_WHEEL'}, t => {
+    const recipes = groups.find(group => group.key === 'qtarmsim').children.flatMap(note => note.body.examples)
+      .filter(recipe => recipe.resultKind !== 'error-enlace');
+    const harness = fileURLToPath(new URL('./asm-arm-qtarmsim.native.py', import.meta.url));
+    const result = run('python3', [harness, qtWheel], undefined, JSON.stringify(recipes));
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    t.diagnostic(result.stdout.trim());
+  });

@@ -877,5 +877,117 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "proyecto vector asm+c",
     "aapcs32 c arm",
     "suma_vector"
+  ],
+  "lenguajes/asm-arm/qtarmsim/definicion": [
+    "QtARMSim",
+    "ARMSim",
+    "simulador Thumb",
+    "Cortex-M0"
+  ],
+  "lenguajes/asm-arm/qtarmsim/instalacion": [
+    "instalar QtARMSim",
+    "qtarmsim 2.0.4",
+    "venv",
+    "backend integrado"
+  ],
+  "lenguajes/asm-arm/qtarmsim/inspeccion": [
+    "registros QtARMSim",
+    "volcado de memoria",
+    "Memory Dump",
+    "paso a paso",
+    "RAM"
+  ],
+  "lenguajes/asm-arm/qtarmsim/firmware": [
+    "firmware QtARMSim",
+    "ROM",
+    "printInt",
+    "BL",
+    "firmware docente"
+  ],
+  "lenguajes/asm-arm/qtarmsim/lcd-virtual": [
+    "lcd virtual qtarmsim",
+    "lcd display",
+    "printString",
+    "firmware",
+    "ASCIIZ",
+    "fila",
+    "columna"
+  ],
+  "lenguajes/asm-arm/qtarmsim/division-firmware": [
+    "sdivide",
+    "división firmware",
+    "cociente",
+    "residuo",
+    "Cortex-M0",
+    "QtARMSim"
+  ],
+  "lenguajes/asm-arm/qtarmsim/compatibilidad": [
+    "QtARMSim GNU as",
+    "firmware símbolo externo",
+    "printString undefined",
+    "enlace Thumb",
+    "hardware"
+  ],
+  "lenguajes/asm-arm/linux-arm/definicion": [
+    "Linux ARM EABI",
+    "ELF32 ARM",
+    "QEMU user-mode",
+    "kernel",
+    "ARMv6"
+  ],
+  "lenguajes/asm-arm/linux-arm/entrada": [
+    "_start main ARM",
+    "punto de entrada ELF",
+    "runtime C",
+    "ld -e _start",
+    "CRT"
+  ],
+  "lenguajes/asm-arm/linux-arm/svc": [
+    "SVC #0 ARM Linux",
+    "número syscall r7",
+    "getpid",
+    "r0 EABI"
+  ],
+  "lenguajes/asm-arm/linux-arm/exit": [
+    "salida estado exit ARM Linux",
+    "r7 1",
+    "exit status",
+    "código de retorno"
+  ],
+  "lenguajes/asm-arm/linux-arm/write": [
+    "write ARM",
+    "stdout",
+    "r7 4",
+    "escritura parcial",
+    "EINTR",
+    "descriptor 1"
+  ],
+  "lenguajes/asm-arm/linux-arm/read": [
+    "linux arm read eof",
+    "stdin r7 3",
+    "bytes leídos",
+    "descriptor 0",
+    "búfer"
+  ],
+  "lenguajes/asm-arm/linux-arm/libc": [
+    "printf ARM libc",
+    "AAPCS32",
+    "GCC cruzado",
+    "glibc armel",
+    "main",
+    "-static"
+  ],
+  "lenguajes/asm-arm/linux-arm/errores": [
+    "errno ARM EABI",
+    "EBADF",
+    "retorno negativo en r0",
+    "read fd -1"
+  ],
+  "lenguajes/asm-arm/linux-arm/qemu": [
+    "qemu arm user-mode",
+    "ELF ARMv6",
+    "qemu-arm -cpu arm1176",
+    "QEMU_STRACE",
+    "syscall"
   ]
 };

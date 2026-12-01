@@ -16,6 +16,7 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
     /Arquitectura ARM/, /Representación de datos/, /Sintaxis y estructura/, /Registros y estado/, /Aritmética entera/,
     /Lógica y bits/, /Memoria y direccionamiento/, /Datos y estructuras/, /Control de flujo/,
     /Subrutinas/, /Pila y marcos/, /ABI de 32 bits e interoperabilidad/, /Herramientas y depuración/, /Organización de proyectos/,
+    /QtARMSim/, /Linux ARM EABI/,
   ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
@@ -65,4 +66,26 @@ test('asm arm: proyecto ASM+C con archivos, descarga y salida esperada', async (
   await example.getByText('Ver salida esperada', {exact: true}).click();
   await expect(example.getByRole('region')).toContainText('La salida es 12 y el estado es 0');
   await expect(example.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+});
+
+test('asm arm: el LCD de QtARMSim y read de Linux conservan recetas locales distintas', async ({page}) => {
+  await page.goto('/apuntes/lenguajes/asm-arm/qtarmsim/lcd-virtual');
+  const note = page.locator('[data-asm-arm-concept]');
+  await expect(page.getByRole('heading', {name: 'Consola LCD virtual', exact: true})).toBeVisible();
+  await expect(note.locator('pre').first()).toContainText('bl printString');
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(note.locator('pre').filter({hasText: 'qtarmsim'})).toBeVisible();
+  await note.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(note.getByRole('region')).toContainText('cuarta columna de la segunda fila');
+  await expect(note.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+
+  await page.goto('/apuntes/lenguajes/asm-arm/linux-arm/read');
+  await expect(page.getByRole('heading', {name: 'read', exact: true})).toBeVisible();
+  await expect(note.locator('pre').first()).toContainText('svc #0');
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(note.locator('pre').filter({hasText: "printf 'ARM\\n' | qemu-arm"})).toBeVisible();
+  await note.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(note.getByRole('region')).toContainText('Con EOF inmediato, stdout es vacío');
+  await expect(note.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

@@ -31,16 +31,64 @@ const callsAndProjects = [
   ['herramientas', 'definicion gnu-as enlazado elf reubicaciones inspeccion gdb paso-a-paso diagnosticos gcc-s'],
   ['proyectos', 'definicion archivos include macros externos makefile ordenacion proyecto-vector'],
 ];
+const localEnvironments = [
+  ['qtarmsim', 'definicion instalacion inspeccion firmware lcd-virtual division-firmware compatibilidad'],
+  ['linux-arm', 'definicion entrada svc exit write read libc errores qemu'],
+];
 
 test('B3 publica 42 fichas y lleva al proyecto ASM+C desde la búsqueda', () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
-  const sections = topic.sections.slice(basics.length + memoryAndFlow.length);
+  const offset = basics.length + memoryAndFlow.length;
+  const sections = topic.sections.slice(offset, offset + callsAndProjects.length);
   assert.deepEqual(sections.map(section => [section.id,
     section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), callsAndProjects);
   assert.ok(sections.every(section => section.collapsed));
   const route = '/apuntes/lenguajes/asm-arm/proyectos/proyecto-vector';
   assert.ok(searchEntries(entries, 'biblioteca de estadísticas').some(item => item.href === route));
   assert.equal(resolvePracticeContext(route), null);
+});
+
+test('B4 publica las 16 fichas de QtARMSim y Linux EABI con sus dos entornos locales', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const groups = parseAsmArmSource(source).groups.filter(group => localEnvironments.some(([key]) => group.key === key));
+  const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
+  const offset = basics.length + memoryAndFlow.length + callsAndProjects.length;
+  assert.deepEqual(topic.sections.slice(offset, offset + localEnvironments.length).map(section => [section.id,
+    section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), localEnvironments);
+  assert.equal(groups.length, 2);
+  for (const group of groups) {
+    const qt = group.key === 'qtarmsim';
+    for (const {meta, body} of group.children) {
+      const path = '/apuntes/' + meta.id;
+      assert.ok(entries.some(entry => entry.href === path));
+      assert.equal(resolvePracticeContext(path), null);
+      for (const example of body.examples) {
+        assert.equal(example.external, true);
+        assert.equal(example.profile, qt ? 'armv6m-thumb' : 'armv6-a32');
+        assert.equal(example.environment, qt ? 'qtarmsim' : 'linux-eabi');
+        if (qt) {
+          assert.equal(example.expectedLinux, undefined);
+          assert.doesNotMatch(example.code, /^\s*svc\b/m);
+        } else {
+          assert.ok(Number.isInteger(example.expectedLinux.status), example.id);
+          assert.doesNotMatch(example.code, /\b(?:wfi|sdivide|printString)\b/);
+        }
+      }
+    }
+  }
+  for (const [query, leaf] of [['lcd virtual qtarmsim', 'qtarmsim/lcd-virtual'], ['linux arm read eof', 'linux-arm/read']]) {
+    assert.ok(searchEntries(entries, query).some(item => item.href === '/apuntes/lenguajes/asm-arm/' + leaf), query);
+  }
+});
+
+test('read declara sus bytes de entrada y el generador exige estado de Linux', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const parseRead = markdown => parseAsmArmSource(markdown).groups.find(group => group.key === 'linux-arm')
+    ?.children.find(note => note.meta.id.endsWith('/read'))?.body.examples[0];
+  assert.deepEqual(parseRead(source)?.expectedLinux, {status: 0, stdout: 'ARM\n', input: 'ARM\n'});
+  assert.throws(() => parseRead(source.replace('**Entrada Linux** "ARM\\n"', '**Entrada Linux** 17')), /Entrada Linux inválida/);
+  assert.throws(() => parseRead(source.replace('**Estado Linux** 0\n**Entrada Linux** "ARM\\n"', '**Entrada Linux** "ARM\\n"')),
+    /Estado Linux inválido o ausente.*linux-arm\/read/);
 });
 
 test('el proyecto ASM+C publica sus archivos juntos, con salida 12 y una receta de prueba', async () => {

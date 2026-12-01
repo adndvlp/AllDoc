@@ -8554,6 +8554,762 @@ make build && make test
 **Salida Linux** "12\n"
 **Evidencia** Cada función se llama con datos concretos desde main.c. El arnés ASM comprueba la llamada normal y vacía a suma_vector y recupera su SP para informar un retorno defectuoso.
 
+## QtARMSim
+
+**Clave** `qtarmsim`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** QtARMSim es una aplicación de escritorio para editar, ensamblar e inspeccionar código Thumb en un entorno docente con registros, memoria y firmware propios.
+**Búsqueda** QtARMSim, ARMSim, simulador Thumb, Cortex-M0
+**Para recordar** El backend integrado de la versión 2.0.4 simula la CPU y el mapa de memoria de QtARMSim.
+
+#### Observar una suma en registros
+
+**Clave** `sumar-y-detener`
+**Perfil** `armv6m-thumb`
+**Entorno** `qtarmsim`
+**Objetivo** Cargar la primera instrucción, ejecutar hasta WFI y consultar r0.
+**Requisitos** QtARMSim 2.0.4 con el backend integrado y ensamblador Thumb
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+    movs r0, #7
+    adds r0, #5
+stop:
+    wfi
+```
+
+```bash
+qtarmsim
+# Abre main.s, entra en Simulación y ejecuta hasta WFI.
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** En Registros, r0 vale 12 (0x0000000c) al llegar a stop.
+**Evidencia** La inspección se hace en el simulador. WFI tiene allí un papel de parada para el ejercicio.
+
+### Preparación y primer programa
+
+**Clave** `instalacion`
+**Definición** QtARMSim 2.0.4 incluye el backend ARMSim integrado y requiere Python 3.10 o superior para la instalación desde PyPI.
+**Búsqueda** instalar QtARMSim, qtarmsim 2.0.4, venv, backend integrado
+**Para recordar** Comprueba la versión en Acerca de y selecciona el backend integrado en Preferencias.
+
+#### Ensamblar el primer archivo Thumb
+
+**Clave** `primer-programa-thumb`
+**Perfil** `armv6m-thumb`
+**Entorno** `qtarmsim`
+**Objetivo** Abrir main.s, cambiar a Simulación y ejecutar el archivo.
+**Requisitos** QtARMSim 2.0.4 con el backend integrado y ensamblador Thumb
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+    movs r0, #4
+    lsls r0, r0, #2
+stop:
+    wfi
+```
+
+```bash
+python3 -m venv .venv-arm
+.venv-arm/bin/python -m pip install qtarmsim==2.0.4
+.venv-arm/bin/qtarmsim
+# Abre main.s, entra en Simulación y ejecuta hasta WFI.
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La simulación termina en stop con r0 = 16.
+**Evidencia** Las instrucciones y los nombres de los registros se inspeccionan en la vista de simulación.
+
+### Registros y memoria del simulador
+
+**Clave** `inspeccion`
+**Definición** La vista de registros muestra el estado de la CPU y el volcado de memoria muestra los bytes que dejan las instrucciones de carga y almacenamiento.
+**Búsqueda** registros QtARMSim, volcado de memoria, Memory Dump, paso a paso, RAM
+**Para recordar** Avanza hasta observar y consulta la dirección que contiene r1.
+
+#### Relacionar r2 con cuatro bytes en RAM
+
+**Clave** `guardar-y-leer`
+**Perfil** `armv6m-thumb`
+**Entorno** `qtarmsim`
+**Objetivo** Guardar 12 en una palabra y comprobar el valor que vuelve a un registro.
+**Requisitos** QtARMSim 2.0.4 con el backend integrado y ensamblador Thumb
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+    ldr r1, =dato
+    movs r0, #12
+    str r0, [r1]
+    ldr r2, [r1]
+observar:
+    wfi
+    .ltorg
+
+.data
+.balign 4
+dato:
+    .word 0
+```
+
+```bash
+qtarmsim
+# Abre main.s, entra en Simulación y ejecuta hasta WFI.
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** En observar, r2 vale 12. En la dirección indicada por r1 aparecen los bytes 0c 00 00 00.
+**Evidencia** La etiqueta dato deja que el ensamblador del simulador resuelva la región de datos.
+
+### Firmware y sus funciones
+
+**Clave** `firmware`
+**Definición** El firmware de ARMSim contiene rutinas que un programa llama con BL. Sus nombres y parámetros forman parte del entorno del simulador.
+**Búsqueda** firmware QtARMSim, ROM, printInt, BL, firmware docente
+**Para recordar** Para printInt, el firmware documenta columna en r0, fila en r1 y entero en r2.
+
+#### Mostrar un entero con printInt
+
+**Clave** `llamar-printint`
+**Perfil** `armv6m-thumb`
+**Entorno** `qtarmsim`
+**Objetivo** Usar una rutina del firmware para escribir un entero en la primera posición.
+**Requisitos** QtARMSim 2.0.4 con el backend integrado y ensamblador Thumb
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+    movs r0, #0
+    movs r1, #0
+    movs r2, #42
+    bl printInt
+stop:
+    wfi
+```
+
+```bash
+qtarmsim
+# Abre main.s, entra en Simulación y ejecuta hasta WFI.
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** El LCD virtual muestra 42 al inicio de la primera fila.
+**Evidencia** La referencia a printInt se resuelve al cargar el firmware de QtARMSim.
+
+### Consola LCD virtual
+
+**Clave** `lcd-virtual`
+**Definición** El panel LCD Display representa la salida de texto del firmware de ARMSim. printString acepta coordenadas y la dirección de una cadena ASCIIZ.
+**Búsqueda** lcd virtual qtarmsim, lcd display, printString, firmware, ASCIIZ, fila, columna
+**Para recordar** Las coordenadas empiezan en cero. Pasa la columna en r0, la fila en r1 y el puntero a la cadena en r2.
+
+#### Escribir ARM en la segunda fila del LCD
+
+**Clave** `texto-en-coordenadas`
+**Perfil** `armv6m-thumb`
+**Entorno** `qtarmsim`
+**Objetivo** Ver el efecto de columna 3 y fila 1 en el panel LCD Display.
+**Requisitos** QtARMSim 2.0.4 con el backend integrado y ensamblador Thumb
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+    movs r0, #3
+    movs r1, #1
+    ldr r2, =mensaje
+    bl printString
+stop:
+    wfi
+    .ltorg
+
+.data
+mensaje:
+    .asciz "ARM"
+```
+
+```bash
+qtarmsim
+# Abre main.s, entra en Simulación y ejecuta hasta WFI.
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** ARM comienza en la cuarta columna de la segunda fila del LCD virtual.
+**Evidencia** El resultado se observa en el panel LCD Display. La cadena acaba en un byte cero.
+
+### División asistida por firmware
+
+**Clave** `division-firmware`
+**Definición** La rutina sdivide del firmware implementa la división entera con signo mediante software en el perfil Cortex-M0.
+**Búsqueda** sdivide, división firmware, cociente, residuo, Cortex-M0, QtARMSim
+**Para recordar** Carga dividendo y divisor en r0 y r1. Al volver de la llamada, r0 contiene el cociente y r1 el resto.
+
+#### Consultar cociente y resto
+
+**Clave** `dividir-49-entre-4`
+**Perfil** `armv6m-thumb`
+**Entorno** `qtarmsim`
+**Objetivo** Llamar a sdivide con operandos positivos y observar ambos registros antes de reutilizarlos.
+**Requisitos** QtARMSim 2.0.4 con el backend integrado y ensamblador Thumb
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+    movs r0, #49
+    movs r1, #4
+    bl sdivide
+observar:
+    wfi
+```
+
+```bash
+qtarmsim
+# Abre main.s, entra en Simulación y ejecuta hasta WFI.
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** r0 vale 12 y r1 vale 1 en observar. El divisor del ejemplo es 4.
+**Evidencia** El libro de QtARMSim documenta los registros de la rutina sdivide en el apéndice C.
+
+### Diferencias con GNU y hardware
+
+**Clave** `compatibilidad`
+**Definición** Un objeto Thumb puede contener referencias a símbolos que el entorno de destino debe resolver. Las funciones del firmware pertenecen a la instalación que las carga.
+**Búsqueda** QtARMSim GNU as, firmware símbolo externo, printString undefined, enlace Thumb, hardware
+**Para recordar** Lee los símbolos sin resolver antes de elegir un firmware o una placa para el enlace.
+
+#### Inspeccionar una referencia al firmware en GNU
+
+**Clave** `inspeccionar-printstring`
+**Perfil** `armv6m-thumb`
+**Entorno** `qtarmsim`
+**Objetivo** Ensamblar el objeto Thumb, consultar su símbolo externo e intentar un enlace sin el firmware.
+**Requisitos** GNU Binutils de arm-none-eabi
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+.global _start
+.thumb_func
+_start:
+    movs r0, #0
+    movs r1, #0
+    ldr r2, =aviso
+    bl printString
+stop:
+    wfi
+    .ltorg
+
+.data
+aviso:
+    .asciz "Listo"
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m0 -mthumb -o main.o main.s &&
+  arm-none-eabi-nm -u main.o &&
+  arm-none-eabi-ld -e _start -o main main.o
+```
+
+**Tipo de resultado** `error-enlace`
+**Resultado esperado** nm muestra U printString. El enlace con ld informa que printString sigue sin resolver.
+**Evidencia** El objeto se inspecciona sin cargarlo en el simulador. La ausencia de la rutina se comprueba con el resultado del enlazador.
+
+## Linux ARM EABI
+
+**Clave** `linux-arm`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Linux ARM EABI define el contrato de entrada al kernel para un proceso de 32 bits. Un ELF ARMv6 se puede arrancar con QEMU user-mode en un anfitrión Linux.
+**Búsqueda** Linux ARM EABI, ELF32 ARM, QEMU user-mode, kernel, ARMv6
+**Para recordar** Para salir con la ABI ARM EABI coloca el número 1 en r7 y el estado en r0.
+
+#### Terminar un proceso A32
+
+**Clave** `terminar-con-estado-cero`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Ensamblar, enlazar y arrancar un ELF que solicita la terminación del proceso.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    mov r0, #0
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  qemu-arm -cpu arm1176 ./main
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Estado 0 y stdout vacío.
+**Estado Linux** 0
+**Evidencia** El estado de la receta se comprueba en un proceso ejecutado con QEMU.
+
+### _start frente a main
+
+**Clave** `entrada`
+**Definición** El cargador transfiere el control a la dirección de entrada del ELF. En un programa con libc, el arranque del runtime llama a main y se encarga de terminar el proceso.
+**Búsqueda** _start main ARM, punto de entrada ELF, runtime C, ld -e _start, CRT
+**Para recordar** Declara _start como símbolo global cuando el propio ASM gestione la terminación.
+
+#### Elegir _start como punto de entrada
+
+**Clave** `enlazar-con-entrada-explicita`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Enlazar con ld -e _start y terminar mediante la syscall exit.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    mov r0, #7
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El ELF arranca en _start y termina con estado 7.
+**Estado Linux** 7
+**Evidencia** La receta fija el punto de entrada en el enlazador. La ficha de libc muestra un main invocado por el runtime.
+
+### SVC y ABI de syscall
+
+**Clave** `svc`
+**Definición** En Linux ARM EABI, SVC #0 invoca la syscall cuyo número va en r7. La ABI usa r0–r6 para los argumentos y r0 para el retorno cuando existe.
+**Búsqueda** SVC #0 ARM Linux, número syscall r7, getpid, r0 EABI
+**Para recordar** El ABI de subrutinas AAPCS32 documenta otro contrato de registros. Para la syscall getpid, r7 vale 20.
+
+#### Comprobar un resultado positivo de getpid
+
+**Clave** `comprobar-getpid`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Pedir el PID y convertir el resultado real en un estado de prueba reproducible.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    mov r7, #20
+    svc #0
+    cmp r0, #0
+    movgt r0, #0
+    movle r0, #1
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  qemu-arm -cpu arm1176 ./main
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** getpid devuelve un PID positivo. El programa termina con estado 0.
+**Estado Linux** 0
+**Evidencia** El oráculo comprueba el signo del retorno. El PID depende del proceso.
+
+### exit
+
+**Clave** `exit`
+**Definición** La syscall exit termina el hilo actual. Los programas de una sola hebra como este terminan su proceso al invocarla con el estado en r0.
+**Búsqueda** salida estado exit ARM Linux, r7 1, exit status, código de retorno
+**Para recordar** Lee $? inmediatamente después de ejecutar el programa en el shell.
+
+#### Entregar el estado 37 al shell
+
+**Clave** `devolver-37`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Distinguir el estado de salida de los bytes de salida estándar.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    mov r0, #37
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Estado 37. El programa deja stdout vacío.
+**Estado Linux** 37
+**Evidencia** La línea Estado la imprime el shell de la receta.
+
+### write
+
+**Clave** `write`
+**Definición** La syscall write recibe descriptor, dirección y longitud de un búfer. Puede devolver menos bytes de los solicitados. Su retorno permite avanzar el cursor del búfer.
+**Búsqueda** write ARM, stdout, r7 4, escritura parcial, EINTR, descriptor 1
+**Para recordar** En ARM EABI usa r0 para el descriptor, r1 para el búfer y r2 para el número de bytes.
+
+#### Escribir todos los bytes del mensaje
+
+**Clave** `escribir-el-mensaje-completo`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Reintentar EINTR y avanzar la dirección y los bytes pendientes tras una escritura parcial.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    ldr r4, =mensaje
+    mov r5, #longitud
+.Lescribir:
+    mov r0, #1
+    mov r1, r4
+    mov r2, r5
+    mov r7, #4
+    svc #0
+    cmn r0, #4
+    beq .Lescribir
+    cmp r0, #0
+    ble .Lerror
+    add r4, r4, r0
+    subs r5, r5, r0
+    bne .Lescribir
+    mov r0, #0
+    b .Lsalir
+.Lerror:
+    mov r0, #1
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .rodata
+mensaje:
+    .ascii "ARM EABI\n"
+.equ longitud, .-mensaje
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  qemu-arm -cpu arm1176 ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** stdout contiene ARM EABI seguido de un salto de línea. Estado 0.
+**Estado Linux** 0
+**Salida Linux** "ARM EABI\n"
+**Evidencia** La longitud se calcula a partir de las etiquetas y cuenta el salto de línea.
+
+### read
+
+**Clave** `read`
+**Definición** La syscall read escribe en un búfer hasta el máximo solicitado. Devuelve la cantidad leída, cero al alcanzar EOF, o un error negativo.
+**Búsqueda** linux arm read eof, stdin r7 3, bytes leídos, descriptor 0, búfer
+**Para recordar** Tras read, usa el número devuelto como longitud de escritura. Una cadena C requeriría reservar espacio para un terminador.
+
+#### Leer hasta ocho bytes y devolverlos
+
+**Clave** `leer-y-escribir`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Alimentar stdin con ARM y un salto de línea. En EOF termina con éxito y salida vacía.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    ldr r4, =buffer
+.Lleer:
+    mov r0, #0
+    mov r1, r4
+    mov r2, #8
+    mov r7, #3
+    svc #0
+    cmn r0, #4
+    beq .Lleer
+    cmp r0, #0
+    beq .Lcorrecto
+    blt .Lerror
+    mov r5, r0
+.Lescribir:
+    mov r0, #1
+    mov r1, r4
+    mov r2, r5
+    mov r7, #4
+    svc #0
+    cmn r0, #4
+    beq .Lescribir
+    cmp r0, #0
+    ble .Lerror
+    add r4, r4, r0
+    subs r5, r5, r0
+    bne .Lescribir
+.Lcorrecto:
+    mov r0, #0
+    b .Lsalir
+.Lerror:
+    mov r0, #1
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.bss
+.balign 4
+buffer:
+    .space 8
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  printf 'ARM\n' | qemu-arm -cpu arm1176 ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con ARM y un salto de línea en stdin, stdout devuelve los mismos cuatro bytes y el estado es 0. Con EOF inmediato, stdout es vacío y el estado es 0.
+**Estado Linux** 0
+**Entrada Linux** "ARM\n"
+**Salida Linux** "ARM\n"
+**Evidencia** La prueba entrega los bytes declarados en Entrada Linux y comprueba EOF y el límite de ocho bytes.
+
+### libc y printf
+
+**Clave** `libc`
+**Definición** El driver GCC puede enlazar un main en ensamblador con el runtime y la libc. La llamada a printf sigue AAPCS32 y el runtime vacía stdout al salir de main.
+**Búsqueda** printf ARM libc, AAPCS32, GCC cruzado, glibc armel, main, -static
+**Para recordar** Usa una pila alineada a ocho bytes en la llamada y conserva LR si main va a retornar.
+
+#### Imprimir un entero desde main
+
+**Clave** `imprimir-42-desde-main`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Pasar el formato y el entero a printf y retornar cero al runtime de C.
+**Requisitos** GCC cruzado arm-linux-gnueabi, libc armel con archivos de desarrollo y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global main
+.type main, %function
+main:
+    push {r4, lr}
+    ldr r0, =formato
+    mov r1, #42
+    bl printf
+    mov r0, #0
+    pop {r4, pc}
+
+.section .rodata
+formato:
+    .asciz "Valor: %d\n"
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-gcc -static -no-pie -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -o main main.s &&
+  qemu-arm -cpu arm1176 ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** stdout contiene Valor: 42 seguido de un salto de línea. Estado 0.
+**Estado Linux** 0
+**Salida Linux** "Valor: 42\n"
+**Evidencia** El enlace necesita una libc EABI soft-float compatible con ARMv6. Para esta prueba se usa la libc cruzada armel.
+
+### Errores y retorno
+
+**Clave** `errores`
+**Definición** Una syscall cruda devuelve un valor negativo de error en r0. Un envoltorio de libc puede convertir ese retorno a −1 y actualizar errno.
+**Búsqueda** errno ARM EABI, EBADF, retorno negativo en r0, read fd -1
+**Para recordar** Comprueba errores antes de interpretar el valor de r0 como una cantidad de bytes.
+
+#### Detectar EBADF tras una lectura
+
+**Clave** `comprobar-ebadf`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Usar el descriptor inválido −1 y comprobar el valor concreto devuelto por Linux.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    mvn r0, #0
+    ldr r1, =buffer
+    mov r2, #1
+    mov r7, #3
+    svc #0
+    cmn r0, #9
+    moveq r0, #0
+    movne r0, #1
+    mov r7, #1
+    svc #0
+
+.bss
+buffer:
+    .space 1
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  qemu-arm -cpu arm1176 ./main
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** r0 contiene −9 inmediatamente después de read. Estado 0 tras validar EBADF.
+**Estado Linux** 0
+**Evidencia** El programa traduce −EBADF al estado 0. Un retorno distinto termina con estado 1.
+
+### QEMU user-mode
+
+**Clave** `qemu`
+**Definición** qemu-arm ejecuta un proceso ELF de 32 bits y traduce sus syscalls al anfitrión. La opción -cpu arm1176 fija el modelo que usa esta receta.
+**Búsqueda** qemu arm user-mode, ELF ARMv6, qemu-arm -cpu arm1176, QEMU_STRACE, syscall
+**Para recordar** Para seguir las syscalls usa QEMU_STRACE=1 en la misma ejecución. El trazado va a stderr.
+
+#### Ejecutar una suma en ARM1176
+
+**Clave** `ejecutar-elf-arm1176`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Registrar la versión de QEMU, ejecutar el ELF y comprobar el estado sin usar una imagen de placa.
+**Requisitos** GNU Binutils de arm-linux-gnueabi y QEMU user-mode en Linux
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+.type _start, %function
+_start:
+    mov r0, #7
+    add r0, r0, #5
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+qemu-arm --version
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La suma produce estado 12. El programa deja stdout vacío.
+**Estado Linux** 12
+**Evidencia** qemu-arm --version permite registrar el emulador que ejecutó la receta.
+
 ## Fuentes
 
 - [Arm Instruction Set Reference Guide, ADD](https://documentation-service.arm.com/static/6245c734b059dc5ff9a8bdab#page=172)
@@ -8568,3 +9324,6 @@ make build && make test
 - [Arm, AAPCS32](https://github.com/ARM-software/abi-aa/blob/main/aapcs32/aapcs32.rst). Registros preservados, alineación en interfaces públicas, parámetros, agregados y PCS VFP.
 - [GCC, opciones de ARM](https://gcc.gnu.org/onlinedocs/gcc/ARM-Options.html). Selección de CPU, estado y convención de punto flotante.
 - [QEMU user 8.2, implementación de GDB](https://github.com/qemu/qemu/blob/v8.2.0/gdbstub/user.c). Conexión por socket Unix para inspeccionar el ELF Linux.
+- [QtARMSim 2.0.4](https://pypi.org/project/qtarmsim/2.0.4/). Instalación y backend integrado.
+- [Introducción a la arquitectura de computadores con QtARMSim y Arduino](https://lorca.act.uji.es/libro/introARM/introARM_2020.pdf). Capítulo 2 y apéndice C sobre la simulación, la parada con WFI y las rutinas del firmware.
+- [Linux, tabla de syscalls ARM](https://github.com/torvalds/linux/blob/master/arch/arm/tools/syscall.tbl). Números de exit, read, write y getpid.

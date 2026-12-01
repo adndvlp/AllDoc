@@ -788,5 +788,97 @@ export const asmArmCurriculum = [
         "description": "El proyecto reúne funciones AAPCS32 para sumar, obtener el mínimo y contar positivos o coincidencias. Un main en C comprueba la interfaz y los casos límite."
       }
     ]
+  },
+  {
+    "key": "qtarmsim",
+    "label": "QtARMSim",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/qtarmsim/definicion",
+        "label": "Definición",
+        "description": "QtARMSim es una aplicación de escritorio para editar, ensamblar e inspeccionar código Thumb en un entorno docente con registros, memoria y firmware propios."
+      },
+      {
+        "id": "lenguajes/asm-arm/qtarmsim/instalacion",
+        "label": "Preparación y primer programa",
+        "description": "QtARMSim 2.0.4 incluye el backend ARMSim integrado y requiere Python 3.10 o superior para la instalación desde PyPI."
+      },
+      {
+        "id": "lenguajes/asm-arm/qtarmsim/inspeccion",
+        "label": "Registros y memoria del simulador",
+        "description": "La vista de registros muestra el estado de la CPU y el volcado de memoria muestra los bytes que dejan las instrucciones de carga y almacenamiento."
+      },
+      {
+        "id": "lenguajes/asm-arm/qtarmsim/firmware",
+        "label": "Firmware y sus funciones",
+        "description": "El firmware de ARMSim contiene rutinas que un programa llama con BL. Sus nombres y parámetros forman parte del entorno del simulador."
+      },
+      {
+        "id": "lenguajes/asm-arm/qtarmsim/lcd-virtual",
+        "label": "Consola LCD virtual",
+        "description": "El panel LCD Display representa la salida de texto del firmware de ARMSim. printString acepta coordenadas y la dirección de una cadena ASCIIZ."
+      },
+      {
+        "id": "lenguajes/asm-arm/qtarmsim/division-firmware",
+        "label": "División asistida por firmware",
+        "description": "La rutina sdivide del firmware implementa la división entera con signo mediante software en el perfil Cortex-M0."
+      },
+      {
+        "id": "lenguajes/asm-arm/qtarmsim/compatibilidad",
+        "label": "Diferencias con GNU y hardware",
+        "description": "Un objeto Thumb puede contener referencias a símbolos que el entorno de destino debe resolver. Las funciones del firmware pertenecen a la instalación que las carga."
+      }
+    ]
+  },
+  {
+    "key": "linux-arm",
+    "label": "Linux ARM EABI",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/linux-arm/definicion",
+        "label": "Definición",
+        "description": "Linux ARM EABI define el contrato de entrada al kernel para un proceso de 32 bits. Un ELF ARMv6 se puede arrancar con QEMU user-mode en un anfitrión Linux."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/entrada",
+        "label": "_start frente a main",
+        "description": "El cargador transfiere el control a la dirección de entrada del ELF. En un programa con libc, el arranque del runtime llama a main y se encarga de terminar el proceso."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/svc",
+        "label": "SVC y ABI de syscall",
+        "description": "En Linux ARM EABI, SVC #0 invoca la syscall cuyo número va en r7. La ABI usa r0–r6 para los argumentos y r0 para el retorno cuando existe."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/exit",
+        "label": "exit",
+        "description": "La syscall exit termina el hilo actual. Los programas de una sola hebra como este terminan su proceso al invocarla con el estado en r0."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/write",
+        "label": "write",
+        "description": "La syscall write recibe descriptor, dirección y longitud de un búfer. Puede devolver menos bytes de los solicitados. Su retorno permite avanzar el cursor del búfer."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/read",
+        "label": "read",
+        "description": "La syscall read escribe en un búfer hasta el máximo solicitado. Devuelve la cantidad leída, cero al alcanzar EOF, o un error negativo."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/libc",
+        "label": "libc y printf",
+        "description": "El driver GCC puede enlazar un main en ensamblador con el runtime y la libc. La llamada a printf sigue AAPCS32 y el runtime vacía stdout al salir de main."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/errores",
+        "label": "Errores y retorno",
+        "description": "Una syscall cruda devuelve un valor negativo de error en r0. Un envoltorio de libc puede convertir ese retorno a −1 y actualizar errno."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-arm/qemu",
+        "label": "QEMU user-mode",
+        "description": "qemu-arm ejecuta un proceso ELF de 32 bits y traduce sus syscalls al anfitrión. La opción -cpu arm1176 fija el modelo que usa esta receta."
+      }
+    ]
   }
 ];
