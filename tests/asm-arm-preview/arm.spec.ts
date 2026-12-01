@@ -1,7 +1,9 @@
 import {expect, test, type Page} from '@playwright/test';
 import {practiceResults} from '../ui/practice-helpers';
+import {armPrograms, thumbSource} from '../../src/practice/adapters/asm-arm/programs';
 
 const add = '/apuntes/lenguajes/asm-arm/aritmetica/add';
+const thumb = '/apuntes/lenguajes/asm-arm/sintaxis/estado-directivas';
 const local = '/apuntes/lenguajes/asm-arm/linux-arm/read';
 const panel = (page: Page) => page.getByRole('dialog', {name: 'Práctica ASM ARM', exact: true});
 const editor = (page: Page) => panel(page).getByRole('textbox', {name: 'Código ASM ARM', exact: true});
@@ -10,6 +12,12 @@ const example = (page: Page) => page.getByRole('button', {name: 'Probar este eje
 const result = (page: Page, number: number) =>
   expect(practiceResults(page).getByRole('row', {name: new RegExp('^r0 ' + number + ' ')})).toBeVisible();
 const program = (body: string) => '.syntax unified\n.arm\n.text\n' + body + '\n';
+
+async function openExample(page: Page, path: string, title: string) {
+  await page.goto(path);
+  await page.getByRole('button', {name: 'Probar este ejemplo: ' + title, exact: true}).click();
+  await expect(run(page)).toBeEnabled({timeout: 15_000});
+}
 
 test('ADD prepara sin ejecutar, usa el archivo completo y recompila la edición sin red', async ({page, context}) => {
   const requests: string[] = [];
@@ -83,4 +91,61 @@ test('conserva el borrador al detener, reiniciar y volver desde una ficha local'
   await example(page).click();
   await expect(editor(page)).toContainText('mov r0, #18');
   await expect(practiceResults(page)).toHaveCount(0);
+});
+
+test('Cortex-M0 recompila Thumb sin red, rechaza UDIV y conserva su propio borrador', async ({page, context}) => {
+  const draft = thumbSource('movs r0, #7\nadds r0, #9\nbx lr');
+  const thumbFrame = page.waitForResponse(response => new URL(response.url()).pathname === '/asm-arm/thumb-frame.html');
+  await openExample(page, thumb, 'Sumar en Cortex-M0 con Thumb');
+  expect((await thumbFrame).headers()['content-security-policy']).toContain('worker-src blob:');
+  await expect(editor(page)).toContainText('.thumb');
+  await expect(panel(page).getByText('Cortex-M0 · Thumb · CPU aislada', {exact: true})).toBeVisible();
+  await expect(practiceResults(page)).toHaveCount(0);
+  await run(page).click();
+  await result(page, 12);
+
+  await context.setOffline(true);
+  try {
+    await editor(page).fill(draft);
+    await run(page).click();
+    await result(page, 16);
+    await editor(page).fill(thumbSource('udiv r0, r0, r1'));
+    await run(page).click();
+    await expect(practiceResults(page).getByRole('alert')).toContainText(/Ensamblado.*main\.s:4/s);
+    await expect(practiceResults(page).getByRole('table')).toHaveCount(0);
+    await editor(page).fill(draft);
+    await expect(panel(page).getByText('Guardado local', {exact: true})).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
+  await openExample(page, add, 'Sumar en ARM1176');
+  await expect(editor(page)).toContainText('add r0, r0, #5');
+  await editor(page).fill(program('mov r0, #29\nbx lr'));
+  await expect(panel(page).getByText('Guardado local', {exact: true})).toBeVisible();
+  await openExample(page, thumb, 'Sumar en Cortex-M0 con Thumb');
+  await expect(editor(page)).toContainText('adds r0, #9');
+  await run(page).click();
+  await result(page, 16);
+});
+
+test('A32 ejecuta los ejemplos acreditados de banderas, endian y recorrido con límites', async ({page}) => {
+  test.setTimeout(75_000);
+  const root = '/apuntes/lenguajes/asm-arm/';
+  await openExample(page, root + 'registros/nzcv', 'Observar cero y acarreo en ARM1176');
+  await run(page).click();
+  await result(page, 0);
+  await expect(practiceResults(page).getByRole('row', {name: /^NZCV 6 /})).toBeVisible();
+
+  await openExample(page, root + 'representacion/endianness', 'Leer el primer byte en ARM1176');
+  await run(page).click();
+  await result(page, 120);
+
+  await openExample(page, root + 'control-flujo/recorrido', 'Recorrer un vector de bytes en ARM1176');
+  await run(page).click();
+  await result(page, 12);
+  for (const [size, expected] of [[2, 10], [0, 0], [4, 0]]) {
+    await editor(page).fill(armPrograms.vector.replace('mov r2, #3', 'mov r2, #' + size));
+    await run(page).click();
+    await result(page, expected);
+  }
 });

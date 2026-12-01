@@ -5,6 +5,7 @@ import {useSearch} from '../SearchProvider';
 import Icon from '../Icon';
 import {practiceSurface,type PracticeLayout} from '@site/src/practice/layout';
 import {canExecutePractice} from '@site/src/practice/interaction';
+import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
 import type {RunRequest, Workspace} from '@site/src/practice/contracts';
 import type {PracticeDataset} from '@site/src/practice/datasets/types';
 import {hasOtherModal, openExclusiveModal, suspendDialogEvent} from '@site/src/lib/dialog-coordination';
@@ -23,7 +24,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const practice = usePractice(); const {store: search} = useSearch(); const topics = useNavbarMobileSidebar();
   const spreadsheet = practice.context?.profile.runtimeId === 'ironcalc' ? practice.context.profile.defaultDataset.id : null;
   const channelOutput = ['rust', 'nasm'].includes(practice.context?.profile.languageId ?? '');
-  const arm = practice.context?.profile.languageId === 'arm-a32';
+  const arm = isAsmArmLanguage(practice.context?.profile.languageId);
   const dialog = useRef<HTMLDialogElement>(null); const programmaticCloses = useRef(0); const suspended = useRef(false);
   const latest = useRef({practice, layout}); latest.current = {practice, layout};
   const previousWorkspace = useRef<Workspace | null>(null);

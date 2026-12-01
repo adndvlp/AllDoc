@@ -85,7 +85,8 @@ document.querySelector('#prepare').onclick = event => {
       contract: moduleUrl(contract),
     };
     const workerSource = loader.replace(/'probe:(\w+)'/g, (_, name) => modules[name]);
-    assets = {blinkWasm, asElf, unicornWasm, workerUrl: JSON.parse(moduleUrl(workerSource))};
+    assets = {blinkWasm, asElf, unicornWasm, profile: document.querySelector('main').dataset.armProfile,
+      workerUrl: JSON.parse(moduleUrl(workerSource))};
     const result = await startWorker();
     run.disabled = false;
     return {...result, downloadMs, coldMs: performance.now() - start};

@@ -1,11 +1,10 @@
 import createBlink from 'probe:blink';
 import createCpu from 'probe:cpu';
 import {createEngine} from 'probe:engine';
-import {armText, gasArguments, blinkMemoryLimit} from 'probe:contract';
+import {armProfile, armText, gasArguments, blinkMemoryLimit} from 'probe:contract';
 
 const kinds = ['returned', 'instruction-limit', 'cpu-error', 'setup-error'];
-const command = {path: '/as', input: '/main.s', args: () => gasArguments, versionArgs: ['--version']};
-let assembler, cpu, busy = false;
+let assembler, cpu, selectedProfile, busy = false;
 let networkAttempts = 0;
 function denyNetwork() {
   networkAttempts++;
@@ -27,7 +26,7 @@ function runCpu(bytes) {
     output = cpu._malloc(8 * Uint32Array.BYTES_PER_ELEMENT);
     if (!code || !output) throw new Error('Sin memoria para preparar la CPU');
     cpu.HEAPU8.set(bytes, code);
-    cpu._arm_run(code, bytes.length, output);
+    cpu._arm_run(code, bytes.length, output, Number(armProfile(selectedProfile).thumb));
     const [status, errorCode, r0, cpsr, pc, stackWord, model, version] =
       new Uint32Array(cpu.HEAPU8.buffer, output, 8);
     return {kind: kinds[status], errorCode, r0, nzcv: cpsr >>> 28, pc, stackWord, model, version};
@@ -37,12 +36,15 @@ function runCpu(bytes) {
   }
 }
 
-self.onmessage = async ({data: {id, type, blinkWasm, asElf, unicornWasm, source}}) => {
+self.onmessage = async ({data: {id, type, profile, blinkWasm, asElf, unicornWasm, source}}) => {
   if (busy) return;
   busy = true;
   try {
     let outcome;
     if (type === 'prepare') {
+      const args = gasArguments(profile);
+      selectedProfile = profile;
+      const command = {path: '/as', input: '/main.s', args: () => args, versionArgs: ['--version']};
       assembler = await createEngine(createBlink, blinkWasm, new Uint8Array(asElf), undefined,
         {command, memoryLimit: blinkMemoryLimit});
       const module = await WebAssembly.compile(unicornWasm);
@@ -52,7 +54,7 @@ self.onmessage = async ({data: {id, type, blinkWasm, asElf, unicornWasm, source}
         return instance.exports;
       }});
       const versions = await assembler.versions();
-      outcome = {gas: versions.nasm.stdout.trim()};
+      outcome = {gas: versions.nasm.stdout.trim(), profile};
     } else if (type === 'run' && assembler && typeof source === 'string') {
       const {bytes, result} = await assembler.assemble(source);
       const sourceSha256 = await hash(new TextEncoder().encode(source));
@@ -60,11 +62,15 @@ self.onmessage = async ({data: {id, type, blinkWasm, asElf, unicornWasm, source}
         outcome = {kind: 'assembly-error', message: result.stderr, sourceSha256,
           line: Number(/main\.s:(\d+):/.exec(result.stderr)?.[1]) || null};
       } else {
-        const image = armText(bytes);
-        const imageSha256 = await hash(image);
-        postMessage({id, phase: 'cpu'});
-        outcome = {...runCpu(image), sourceSha256, imageSha256,
-          imageHex: Array.from(image, byte => byte.toString(16).padStart(2, '0')).join('')};
+        let image;
+        try {image = armText(bytes, selectedProfile);}
+        catch (error) {outcome = {kind: 'load-error', message: error.message, sourceSha256};}
+        if (image) {
+          const imageSha256 = await hash(image);
+          postMessage({id, phase: 'cpu'});
+          outcome = {...runCpu(image), sourceSha256, imageSha256,
+            imageHex: Array.from(image, byte => byte.toString(16).padStart(2, '0')).join('')};
+        }
       }
     } else {
       throw new Error('Solicitud ARM inválida');

@@ -7,15 +7,20 @@ import {arch, platform, release, tmpdir, totalmem} from 'node:os';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {chromium, firefox, webkit} from '@playwright/test';
-import {armFixtures, armText, blinkMemoryLimit, cpuMemoryLimit} from './lib/asm-arm-probe/contract.mjs';
+import {armProfile, armText, blinkMemoryLimit, cpuMemoryLimit} from './lib/asm-arm-probe/contract.mjs';
+import {fixturesForProfile} from './lib/asm-arm-probe/fixtures.mjs';
+import {a32Source, thumbSource} from '../src/practice/adapters/asm-arm/programs.ts';
 import {readArmProbeAssets, armProbeDirectory} from './lib/asm-arm-preview-assets.mjs';
 
 const directory = armProbeDirectory;
+const profileId = process.argv.includes('--thumb') ? 'armv6m-thumb' : 'armv6-a32';
+const profile = armProfile(profileId);
+const fixtures = fixturesForProfile(profileId);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const budgets = {gzipBytes: 15 * 1024 ** 2, wasmBytes: blinkMemoryLimit + cpuMemoryLimit, coldMs: 5_000, runMs: 2_000};
 const samples = [{width: 1280, height: 800}, {width: 390, height: 844}, {width: 320, height: 568}];
 const report = {status: 'partial', host: {platform: platform(), arch: arch(), release: release(), node: process.version, ram: totalmem()},
-  profile: 'armv6-a32', budgets, browsers: []};
+  profile: profileId, budgets, browsers: []};
 
 function command(tool, args) {
   const result = spawnSync(tool, args, {encoding: 'utf8', timeout: 15_000});
@@ -26,23 +31,24 @@ function command(tool, args) {
 
 async function nativeReference() {
   const assembler = process.env.ARM_REFERENCE_AS ?? 'clang';
-  const args = assembler === 'clang' ? ['--target=arm-none-eabi', '-mcpu=arm1176jzf-s', '-c'] : ['-mcpu=arm1176jzf-s', '-EL'];
+  const argsFor = cpu => assembler === 'clang' ? ['--target=arm-none-eabi', `-mcpu=${cpu}`, '-c'] : [`-mcpu=${cpu}`, '-EL'];
+  const args = argsFor(profile.cpu);
   const version = command(assembler, ['--version']);
   assert.equal(version.status, 0, version.stderr);
   const scratch = await mkdtemp(join(tmpdir(), 'alldoc-arm-native-'));
   const sourceFile = join(scratch, 'source.s'), objectFile = join(scratch, 'source.o');
   const cases = {};
   try {
-    for (const [id, {source, expect}] of Object.entries(armFixtures)) {
+    for (const [id, {source, expect}] of Object.entries(fixtures)) {
       await writeFile(sourceFile, source);
       const assembled = command(assembler, [...args, '-o', objectFile, sourceFile]);
       if (expect.kind === 'assembly-error') {
         assert.notEqual(assembled.status, 0, id);
-        assert.match(assembled.stderr, /source\.s:4:/, id);
+        assert.match(assembled.stderr, new RegExp(`source\\.s:${expect.line}:`), id);
         cases[id] = {status: assembled.status, diagnostic: assembled.stderr.replaceAll(sourceFile, 'source.s').trim()};
       } else {
         assert.equal(assembled.status, 0, assembled.stderr);
-        const bytes = Buffer.from(armText(await readFile(objectFile)));
+        const bytes = Buffer.from(armText(await readFile(objectFile), profileId));
         const disassembler = process.env.ARM_REFERENCE_OBJDUMP;
         const dump = disassembler ? command(disassembler, ['-d', objectFile]) : undefined;
         if (dump) assert.equal(dump.status, 0, dump.stderr);
@@ -51,13 +57,13 @@ async function nativeReference() {
       }
     }
     assert.notEqual(cases.baseline.sha256, cases.edited.sha256);
-    const thumb = '.syntax unified\n.thumb\n.text\nmovs r0, #7\nbx lr\n';
-    await writeFile(sourceFile, thumb);
-    const assembled = command(assembler, [...args, '-o', objectFile, sourceFile]);
+    const opposite = profile.thumb ? a32Source('mov r0, #7\nbx lr') : thumbSource('movs r0, #7\nbx lr');
+    await writeFile(sourceFile, opposite);
+    const assembled = command(assembler, [...argsFor('arm1176jzf-s'), '-o', objectFile, sourceFile]);
     assert.equal(assembled.status, 0, assembled.stderr);
-    const thumbObject = await readFile(objectFile);
-    assert.throws(() => armText(thumbObject), /código Thumb/);
-    return {version: version.stdout.split('\n')[0], cases, thumbObjectRejected: true};
+    const oppositeObject = await readFile(objectFile);
+    assert.throws(() => armText(oppositeObject, profileId), /contiene código/);
+    return {version: version.stdout.split('\n')[0], cases, oppositeObjectRejected: true};
   } finally {
     await rm(scratch, {recursive: true, force: true});
   }
@@ -66,7 +72,7 @@ async function nativeReference() {
 const pageHtml = `<!doctype html><html lang="es"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>ARM1176 A32</title><main><label for="code">Código A32</label><br>
+<title>${profile.title}</title><main data-arm-profile="${profileId}"><label for="code">Código</label><br>
 <textarea id="code" rows="8" cols="24"></textarea><br>
 <button id="prepare">Preparar</button> <button id="run" disabled>Ejecutar</button>
 <button id="stop" disabled>Detener</button><br><output></output></main>
@@ -101,19 +107,20 @@ async function sampleBrowser(browser, origin, row) {
     await page.getByRole('button', {name: 'Preparar', exact: true}).click();
     const prepared = await page.evaluate(() => globalThis.armProbe.ready);
     assert.match(prepared.outcome.gas, /GNU assembler.*2\.43\.1/);
+    assert.equal(prepared.outcome.profile, profileId);
     assert.equal(prepared.networkAttempts, 0);
     assert.ok(prepared.coldMs <= budgets.coldMs, 'Preparación en frío');
     row.prepared = prepared;
 
     async function run(source) {
-      await page.getByRole('textbox', {name: 'Código A32'}).fill(source);
+      await page.getByRole('textbox', {name: 'Código', exact: true}).fill(source);
       await page.getByRole('button', {name: 'Ejecutar', exact: true}).click();
       const reply = await page.evaluate(() => globalThis.armProbe.last);
       assert.ok(reply.outcome, reply.error);
       return reply;
     }
     const start = requests.length;
-    for (const [id, {source, expect}] of Object.entries(armFixtures)) {
+    for (const [id, {source, expect}] of Object.entries(fixtures)) {
       if (id === 'edited') await context.setOffline(true);
       const reply = await run(source);
       row.cases[id] = reply;
@@ -125,12 +132,13 @@ async function sampleBrowser(browser, origin, row) {
       assert.equal(observed.imageHex, report.native.cases[id].hex, id);
       assert.equal(observed.imageSha256, report.native.cases[id].sha256, id);
       if (expect.kind === 'assembly-error') assert.ok(observed.message, id);
+      else assert.equal(observed.model, profile.model, id);
     }
     await page.evaluate(() => {globalThis.armProbe.cancelOnCpu = true;});
-    row.cancelled = await run(armFixtures.loop.source);
+    row.cancelled = await run(fixtures.loop.source);
     assert.equal(row.cancelled.outcome.kind, 'cancelled');
     await page.evaluate(() => {globalThis.armProbe.cancelOnCpu = false;});
-    row.recovered = await run(armFixtures.edited.source);
+    row.recovered = await run(fixtures.edited.source);
     assert.equal(row.recovered.outcome.kind, 'returned');
     assert.equal(row.recovered.outcome.r0, 16);
     assert.equal(row.recovered.networkAttempts, 0);
@@ -169,7 +177,7 @@ async function browserProbe() {
           row.samples.push(series);
           await sampleBrowser(browser, origin, series);
         }
-        console.log(`${row.name}: ${row.samples.length} series ARM1176 aprobadas`);
+        console.log(`${row.name}: ${row.samples.length} series ${profile.title} aprobadas`);
       } catch (error) {
         row.error = String(error.message ?? error).slice(0, 1_000);
         console.error(`${row.name}: ${row.error.split('\n')[0]}`);
@@ -178,7 +186,7 @@ async function browserProbe() {
       }
     }
     if (report.browsers.every(row => row.samples.length === samples.length && row.samples.every(sample => sample.passed))) {
-      report.status = 'a32-browser-passed';
+      report.status = profile.status;
     }
     else process.exitCode = 1;
   } finally {
@@ -197,7 +205,7 @@ try {
   console.error(report.error);
   process.exitCode = 1;
 } finally {
-  const file = join(directory, process.argv.includes('--native') ? 'native.json' : 'report.json');
+  const file = join(directory, process.argv.includes('--native') ? profile.report.replace('report', 'native') : profile.report);
   await writeFile(file, JSON.stringify(report, null, 2) + '\n');
   console.log('Informe: ' + file);
 }

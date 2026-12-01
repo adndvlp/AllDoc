@@ -2,7 +2,7 @@ import {createPracticeRegistry} from './registry.ts';
 import type {EnabledPracticeProfile, ProviderLoaders} from './contracts.ts';
 import {rustDataset, rustRuntimeId} from './adapters/rust/environment.ts';
 import {asmDataset, asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
-import {asmArmPreview, asmArmProfile} from './adapters/asm-arm/environment.ts';
+import {asmArmExercises, asmArmPreview, asmArmRuntimeId} from './adapters/asm-arm/environment.ts';
 
 const pythonProfile: EnabledPracticeProfile = {
   id: 'python-pandas', label: 'pandas', toolKey: 'analisis-de-datos/pandas',
@@ -37,11 +37,11 @@ const spreadsheetLoaders = (label: string): ProviderLoaders => ({
 
 // Solo metadata. Ningún motor, editor, cuerpo o dataset de filas se importa aquí.
 export const practiceRegistry = createPracticeRegistry([
-  ...(asmArmPreview ? [{profile: asmArmProfile, loaders: {
-    runtime: () => import('./adapters/asm-arm/browser.ts').then(module => module.createAsmArmRuntime),
+  ...(asmArmPreview ? asmArmExercises.map(({profile, target}) => ({profile, defaultForTool: profile.id === asmArmRuntimeId, loaders: {
+    runtime: () => import('./adapters/asm-arm/browser.ts').then(module => () => module.createAsmArmRuntime(target)),
     completion: () => import('./adapters/asm/browser.ts').then(module => module.createAsmCompletion),
     dataset: () => import('./adapters/asm-arm/environment.ts').then(module => module.createAsmArmDataset),
-  }}] : []),
+  }})) : []),
   {profile: {
     id: 'rust-wasip1', label: 'Rust', toolKey: 'lenguajes/rust', languageId: 'rust', runtimeId: rustRuntimeId,
     completionId: 'rust-keywords', completionDescription: 'Rust 2024 · WASI · Sugerencias básicas',

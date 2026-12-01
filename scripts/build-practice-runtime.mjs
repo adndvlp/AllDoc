@@ -80,8 +80,10 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   if (armPreview) {
     const {publishAsmArmPreview} = await import('./lib/asm-arm-preview-assets.mjs');
     await publishAsmArmPreview(publish);
-    await publish('asm-arm/frame.html', frame);
-    framePolicies['asm-arm/frame.html'] = asmRuntimeCSP(location);
+    for (const name of ['asm-arm/frame.html', 'asm-arm/thumb-frame.html']) {
+      await publish(name, frame);
+      framePolicies[name] = asmRuntimeCSP(location);
+    }
   }
   const files = ['frame.html', ...assets, license, ...runtimeAssets];
   const integrity = Object.fromEntries(await Promise.all(files.map(async (name) => [name, createHash('sha256').update(await readFile(resolve(output, name))).digest('hex')])));

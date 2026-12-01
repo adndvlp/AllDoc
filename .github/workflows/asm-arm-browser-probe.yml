@@ -11,7 +11,7 @@ on:
       - 'scripts/lib/asm-browser-assets.mjs'
       - 'scripts/lib/asm-browser-engine.mjs'
       - 'scripts/lib/asm-browser-limits.mjs'
-      - 'src/practice/adapters/asm-arm/environment.ts'
+      - 'src/practice/adapters/asm-arm/**'
       - 'tests/asm-arm-probe.test.mjs'
       - 'package.json'
       - 'package-lock.json'
@@ -42,7 +42,9 @@ jobs:
         env:
           ARM_REFERENCE_AS: arm-none-eabi-as
           ARM_REFERENCE_OBJDUMP: arm-none-eabi-objdump
-        run: npm run probe:asm-arm:browser -- --native
+        run: |
+          npm run probe:asm-arm:browser -- --native
+          npm run probe:asm-arm:browser -- --native --thumb
       - name: Construir GNU as estático y Unicorn WASM
         run: |
           mkdir -p tmp/asm-arm-browser-probe
@@ -60,11 +62,13 @@ jobs:
             exit 1
           fi
       - run: npx playwright install --with-deps chromium firefox webkit
-      - name: Ejecutar el ensayo A32
+      - name: Ejecutar los ensayos A32 y Thumb
         env:
           ARM_REFERENCE_AS: arm-none-eabi-as
           ARM_REFERENCE_OBJDUMP: arm-none-eabi-objdump
-        run: npm run probe:asm-arm:browser
+        run: |
+          npm run probe:asm-arm:browser
+          npm run probe:asm-arm:browser -- --thumb
       - name: Guardar mediciones y procedencia
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -74,5 +78,7 @@ jobs:
           path: |
             tmp/asm-arm-browser-probe/build.log
             tmp/asm-arm-browser-probe/native.json
+            tmp/asm-arm-browser-probe/native-thumb.json
             tmp/asm-arm-browser-probe/report.json
+            tmp/asm-arm-browser-probe/report-thumb.json
             tmp/asm-arm-browser-probe/assets/toolchain.json

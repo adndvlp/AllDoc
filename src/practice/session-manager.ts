@@ -5,7 +5,7 @@ import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
 import {rustSourceBytes} from './adapters/rust/environment.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
-import {asmArmLanguage} from './adapters/asm-arm/environment.ts';
+import {isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
 
 export type SessionSnapshot = Readonly<{
   context: PracticeEditorContext | null; openRequested: boolean; visible: boolean;
@@ -189,7 +189,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     const draft = await options.drafts.load(seed.workspace);
     if (!current()) return false;
     if (!state.draft) publish({draft});
-    if (['nasm', asmArmLanguage].includes(ctx.profile.languageId) && example?.id === ctx.profile.defaultExampleId) {
+    if ((ctx.profile.languageId === 'nasm' || isAsmArmLanguage(ctx.profile.languageId)) && example?.id === ctx.profile.defaultExampleId) {
       // El workspace del ejemplo conserva el borrador al abrirse desde la ficha.
       publish({codeAction: (state.codeAction ?? 0) + 1});
       void prepare();
@@ -273,7 +273,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       await prepare();
       if (!live(generation) || !resource?.ready || !state.draft || activeRun || !state.openRequested) return;
       const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
-      if (['rust', 'nasm', asmArmLanguage].includes(file.languageId)) {
+      if (['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
         selection = undefined;
         const limit = file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
         if (encoder.encode(file.content).byteLength > limit) {

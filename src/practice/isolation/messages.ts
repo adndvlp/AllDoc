@@ -3,7 +3,7 @@ import {counter, datasetReference, identifier, record, text} from '../guards.ts'
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
 import {asmFile, asmRuntimeId, asmSourceBytes} from '../adapters/asm/environment.ts';
-import {asmArmFile, asmArmLanguage, asmArmRuntimeId} from '../adapters/asm-arm/environment.ts';
+import {asmArmFile, asmArmLanguage, asmArmRuntimeId, asmThumbLanguage, asmThumbRuntimeId, isAsmArmLanguage} from '../adapters/asm-arm/environment.ts';
 export const BRIDGE_VERSION = 1;
 export type Command = 'init' | 'run' | 'inspect' | 'reset' | 'cancel' | 'dispose' | 'complete';
 export type BridgeRequest = {version: 1; session: string; id: number; command: Command; payload?: unknown};
@@ -14,14 +14,15 @@ export function isRunRequest(v: unknown): v is RunRequest {
   if (!record(v) || !identifier(v.runId) || !identifier(v.workspaceId) || !counter(v.generation) || !counter(v.revision)
     || !Array.isArray(v.files) || !v.files.length || v.files.length > 64 || !path(v.entryFile)) return false;
   const files = Array.from(v.files);
-  if (!files.every((f) => record(f) && path(f.path) && ['sql', 'python', 'excel', 'r', 'rust', 'nasm', asmArmLanguage].includes(f.languageId as string) && text(f.content))
+  if (!files.every((f) => record(f) && path(f.path)
+    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
     || new Set(files.map((f) => f.path)).size !== files.length
     || new Set(files.map((f) => f.languageId)).size !== 1
     || files.reduce((size, f) => size + new TextEncoder().encode(f.content).length, 0) > 1_048_576) return false;
   const file = files.find((f) => f.path === v.entryFile);
   if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= rustSourceBytes;
-  if (file?.languageId === 'nasm' || file?.languageId === asmArmLanguage) return files.length === 1
+  if (file?.languageId === 'nasm' || isAsmArmLanguage(file?.languageId)) return file && files.length === 1
     && v.entryFile === (file.languageId === 'nasm' ? asmFile : asmArmFile) && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= asmSourceBytes;
   return !!file && (v.selection === undefined || (record(v.selection) && counter(v.selection.from) && counter(v.selection.to)
@@ -46,7 +47,8 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
     || (p.runtimeId === 'ironcalc' && p.languageId === 'excel')
     || (p.runtimeId === 'webr' && p.languageId === 'r')
     || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust') || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
-      || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage))
+      || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)
+      || (p.runtimeId === asmThumbRuntimeId && p.languageId === asmThumbLanguage))
       && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length)) && p.executionLocation === 'browser'
     && identifier(p.id) && identifier(p.label) && identifier(p.toolKey) && identifier(p.completionId) && identifier(p.defaultExampleId)
     && datasetReference(p.defaultDataset) && record(p.capabilities) && p.capabilities.network === 'none'

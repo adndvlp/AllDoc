@@ -11,8 +11,10 @@ window.addEventListener('message', (event) => {
     || data.session.length > 256 || !data.session || event.ports.length !== 1) return;
   connected = true;
   const port = event.ports[0]; const session: string = data.session;
-  if (__ASM_ARM_PREVIEW__ && location.pathname === '/asm-arm/frame.html') {
-    void import('../adapters/asm-arm/bridge.ts').then(({connectAsmArmBridge}) => connectAsmArmBridge(port, session));
+  const armThumb = location.pathname === '/asm-arm/thumb-frame.html';
+  if (__ASM_ARM_PREVIEW__ && (armThumb || location.pathname === '/asm-arm/frame.html')) {
+    void import('../adapters/asm-arm/bridge.ts').then(({connectAsmArmBridge}) =>
+      connectAsmArmBridge(port, session, armThumb ? 'armv6m-thumb' : 'armv6-a32'));
     return;
   }
   if (location.pathname === '/asm/frame.html' || location.pathname === '/asm/frame') {

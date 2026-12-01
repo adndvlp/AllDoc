@@ -31,7 +31,7 @@ import {asmCurriculum} from './asm-curriculum.ts';
 import {asmArmCurriculum} from './asm-arm-curriculum.ts';
 import {asmRuntimeId} from '../practice/adapters/asm/environment.ts';
 import {asmPracticeExample} from '../practice/adapters/asm/examples.ts';
-import {asmArmConcept, asmArmPreview, asmArmRuntimeId} from '../practice/adapters/asm-arm/environment.ts';
+import {asmArmPreviewExercise} from '../practice/adapters/asm-arm/environment.ts';
 
 export const docsBasePath = '/apuntes';
 
@@ -106,7 +106,7 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
     ...concept, practiceProfileId: asmPracticeExample(concept.id) ? asmRuntimeId : false as const,
   })),
   ...courseMetadata('asm-arm', asmArmCurriculum, 'lenguajes').map(concept => ({...concept,
-    practiceProfileId: asmArmPreview && concept.id === asmArmConcept ? asmArmRuntimeId : false as const})),
+    practiceProfileId: asmArmPreviewExercise(concept.id)?.profile.id ?? (false as const)})),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];

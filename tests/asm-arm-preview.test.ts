@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {armResultEvents} from '../src/practice/adapters/asm-arm/bridge.ts';
-import {asmArmConcept, asmArmEnvironment, asmArmExample, asmArmFile, asmArmLanguage, asmArmProfile, asmArmSchema} from '../src/practice/adapters/asm-arm/environment.ts';
+import {asmArmEnvironment, asmArmExample, asmArmExercises, asmArmFile, asmArmLanguage, asmArmProfile,
+  asmArmSchema, asmArmTargets} from '../src/practice/adapters/asm-arm/environment.ts';
 import {resolvePracticeContext} from '../src/practice/context.ts';
 import type {RunRequest} from '../src/practice/contracts.ts';
 import {isRuntimeContext, isRunRequest} from '../src/practice/isolation/messages.ts';
@@ -13,13 +14,13 @@ const request: RunRequest = {runId: 'run-1', workspaceId: 'a32', generation: 5, 
   files: [source], entryFile: asmArmFile};
 
 test('ASM ARM de prueba mantiene la ruta pública local y exige un origen de loopback', () => {
-  assert.equal(resolvePracticeContext('/apuntes/' + asmArmConcept), null);
+  for (const {concept} of asmArmExercises) assert.equal(resolvePracticeContext('/apuntes/' + concept), null);
   assert.doesNotThrow(() => validateLocalPreview('http://127.0.0.1:4183', 'http://localhost:4184'));
   assert.throws(() => validateLocalPreview('https://alldoc.example', 'http://localhost:4184'), /orígenes locales/);
   assert.throws(() => validateLocalPreview('http://127.0.0.1:4183', 'https://runtime.example'), /orígenes locales/);
 });
 
-test('A32 valida solo el archivo completo y una sesión sin archivos ni datos iniciales', () => {
+test('A32 y Thumb validan el archivo completo y su par de lenguaje y runtime', () => {
   const context = {profile: asmArmProfile, environment: asmArmEnvironment,
     dataset: {reference: asmArmProfile.defaultDataset, bootstrap: '', files: [], schema: asmArmSchema}};
   assert.ok(isRuntimeContext(context));
@@ -30,6 +31,15 @@ test('A32 valida solo el archivo completo y una sesión sin archivos ni datos in
   assert.equal(isRunRequest({...request, files: [source, {...source, path: 'otra.s'}]}), false);
   assert.equal(isRunRequest({...request, entryFile: 'otro.s', files: [{...source, path: 'otro.s'}]}), false);
   assert.equal(isRunRequest({...request, files: [{...source, content: 'á'.repeat(32_769)}]}), false);
+  const thumb = asmArmExercises.find(exercise => exercise.target === 'armv6m-thumb')!;
+  const target = asmArmTargets[thumb.target];
+  const thumbContext = {profile: thumb.profile, environment: target.environment,
+    dataset: {...context.dataset, reference: thumb.profile.defaultDataset}};
+  const thumbRequest = {...request, files: [{...source, languageId: target.language, content: thumb.example.code}]};
+  assert.ok(isRuntimeContext(thumbContext));
+  assert.equal(isRuntimeContext({...thumbContext, profile: {...thumb.profile, languageId: asmArmLanguage}}), false);
+  assert.ok(isRunRequest(thumbRequest));
+  assert.equal(isRunRequest({...thumbRequest, selection: {from: 0, to: 1}}), false);
 });
 
 test('A32 traduce el resultado real a registros y conserva revisión y ubicación del diagnóstico', () => {
@@ -44,5 +54,9 @@ test('A32 traduce el resultado real a registros y conserva revisión y ubicació
   assert.equal(diagnostic[0].file, asmArmFile);
   assert.equal(diagnostic[0].line, 4);
   assert.equal(diagnostic[0].revision, 3);
+  const loadError = armResultEvents(request, {kind: 'load-error', message: 'Objeto con reubicaciones pendientes'});
+  assert.equal(loadError[0].type, 'error');
+  assert.match(loadError[0].message, /^Carga de imagen/);
+  assert.equal(loadError[0].line, undefined);
   assert.throws(() => armResultEvents(request, {kind: 'returned', r0: -1, pc: 0, nzcv: 0}), /Registros incompatibles/);
 });

@@ -24,6 +24,7 @@ import {scipyBusinessManifest, scipyBusinessSchema} from '../src/practice/datase
 import {sqlalchemySalesManifest, sqlalchemySalesSchema} from '../src/practice/datasets/sqlalchemy-sales.ts';
 import {matplotlibSalesManifest, matplotlibSalesSchema} from '../src/practice/datasets/matplotlib-sales.ts';
 import {seabornBranchesManifest, seabornBranchesSchema} from '../src/practice/datasets/seaborn-branches.ts';
+import {isAsmArmLanguage} from '../src/practice/adapters/asm-arm/environment.ts';
 
 const require = createRequire(import.meta.url);
 const {transformSync} = require('@babel/core');
@@ -44,7 +45,8 @@ function compile<T>(path: string, imports: Record<string, unknown> = {}): T {
 function regionModules() {
   const region=compile<typeof import('../src/components/PracticePanel/Region.tsx')>('../src/components/PracticePanel/Region.tsx',{'./styles.module.css':{}});
   const inspector=compile<typeof import('../src/components/PracticePanel/DataInspector.tsx')>('../src/components/PracticePanel/DataInspector.tsx',{'./styles.module.css':{},'./Region':region});
-  return {'./Region':region,'./DataInspector':inspector,'@site/src/practice/layout':compile<typeof import('../src/practice/layout.ts')>('../src/practice/layout.ts')};
+  return {'./Region':region,'./DataInspector':inspector,'@site/src/practice/layout':compile<typeof import('../src/practice/layout.ts')>('../src/practice/layout.ts'),
+    '@site/src/practice/adapters/asm-arm/environment': {isAsmArmLanguage}};
 }
 
 test('preset cliente: autocompletado SQL conserva arrays de columnas CTE y nombres de tablas al transformar iteradores',async()=>{
@@ -133,7 +135,8 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   const registryModule = compile<typeof import('../src/practice/registry.ts')>('../src/practice/registry.ts', {'./guards.ts': guards});
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
   const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
-  const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts');
+  const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts',
+    {'./programs.ts': compile('../src/practice/adapters/asm-arm/programs.ts')});
   const asmExamples = compile<typeof import('../src/practice/adapters/asm/examples.ts')>('../src/practice/adapters/asm/examples.ts');
   const profiles = compile<typeof import('../src/practice/profiles.ts')>('../src/practice/profiles.ts',
     {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm,
@@ -187,7 +190,8 @@ test('preset cliente: el gestor y los borradores conservan SQL/pandas y guardan 
   const timing = compile<typeof import('../src/practice/timing.ts')>('../src/practice/timing.ts');
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
   const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
-  const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts');
+  const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts',
+    {'./programs.ts': compile('../src/practice/adapters/asm-arm/programs.ts')});
   const sessions = compile<typeof import('../src/practice/session-manager.ts')>('../src/practice/session-manager.ts',
     {'./protocol.ts': protocol, './drafts.ts': drafts, './guards.ts': guards, './timing.ts': timing,
       './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm, './adapters/asm-arm/environment.ts': arm});

@@ -3,7 +3,8 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {armFixtures} from './asm-arm-probe/contract.mjs';
+import {armProfile} from './asm-arm-probe/contract.mjs';
+import {fixturesForProfile} from './asm-arm-probe/fixtures.mjs';
 import {pinnedLinker, prepareAssets, probeDirectory, singleAssetLimit} from './asm-browser-assets.mjs';
 import {asmArmEnvironment} from '../../src/practice/adapters/asm-arm/environment.ts';
 
@@ -42,30 +43,40 @@ export async function readArmProbeAssets({fetchMissing = false} = {}) {
   return {files, toolchain: {...toolchain, blinkRevision: blink.blinkRevision}};
 }
 
-export function assertArmPreviewEvidence(report, assets) {
-  if (report.profile !== 'armv6-a32' || report.status !== 'a32-browser-passed'
+export function assertArmPreviewEvidence(report, assets, id = 'armv6-a32') {
+  const profile = armProfile(id);
+  const label = profile.thumb ? 'Thumb' : 'A32';
+  const fixtures = fixturesForProfile(id);
+  if (report.profile !== id || report.status !== profile.status
     || !['chromium', 'firefox', 'webkit'].every(name => report.browsers?.some(browser => browser.name === name
-      && browser.samples.length === 3 && browser.samples.every(sample => sample.passed === true
-        && Object.entries(armFixtures).every(([id, fixture]) => Object.entries(fixture.expect)
-          .every(([field, value]) => sample.cases?.[id]?.outcome?.[field] === value))
+      && browser.samples?.length === 3 && browser.samples.every(sample => sample.passed === true
+        && Object.entries(fixtures).every(([key, fixture]) => {
+          const outcome = sample.cases?.[key]?.outcome;
+          return (fixture.expect.kind === 'assembly-error' || outcome?.model === profile.model)
+            && outcome?.sourceSha256 === sha256(fixture.source)
+            && Object.entries(fixture.expect).every(([field, value]) => outcome?.[field] === value);
+        })
         && sample.cancelled?.outcome?.kind === 'cancelled' && sample.recovered?.outcome?.r0 === 16)))) {
-    throw new Error('Falta el ensayo A32 aprobado en Chromium, Firefox y WebKit');
+    throw new Error(`Falta el ensayo ${label} aprobado en Chromium, Firefox y WebKit`);
   }
   for (const [name, bytes] of assets) {
     if (!bytes.length || bytes.length > singleAssetLimit
       || !report.assets?.some(asset => asset.name === name && asset.bytes === bytes.length && asset.sha256 === sha256(bytes))) {
-      throw new Error('El ensayo A32 no corresponde al recurso ' + name);
+      throw new Error(`El ensayo ${label} no corresponde al recurso ${name}`);
     }
   }
 }
 
 export async function publishAsmArmPreview(write) {
-  const report = JSON.parse(await readFile(join(armProbeDirectory, 'report.json'), 'utf8'));
   const {files, toolchain} = await readArmProbeAssets();
-  assertArmPreviewEvidence(report, files);
-  assert.equal(report.toolchain?.bridgeSha256, toolchain.bridgeSha256, 'El informe A32 corresponde a otro puente C');
+  const profiles = ['armv6-a32', 'armv6m-thumb'];
+  for (const id of profiles) {
+    const report = JSON.parse(await readFile(join(armProbeDirectory, armProfile(id).report), 'utf8'));
+    assertArmPreviewEvidence(report, files, id);
+    assert.equal(report.toolchain?.bridgeSha256, toolchain.bridgeSha256, `El informe ${id} corresponde a otro puente C`);
+  }
   files.delete('frame.mjs');
-  const manifest = {version: asmArmEnvironment.version, profile: 'armv6-a32', preview: true, toolchain, files: {}};
+  const manifest = {version: asmArmEnvironment.version, profiles, preview: true, toolchain, files: {}};
   for (const [name, bytes] of files) {
     const sha = sha256(bytes);
     manifest.files[name] = {bytes: bytes.length, sha256: sha};
