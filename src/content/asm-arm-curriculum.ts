@@ -1043,5 +1043,66 @@ export const asmArmCurriculum = [
         "description": "El proyecto de estadísticas conserva el mismo main.c, tipos y datos que la versión ARM32. En ARM64 cambian los registros del convenio, la alineación de la pila, las instrucciones de comparación y las syscalls de arranque y salida."
       }
     ]
+  },
+  {
+    "key": "bare-metal",
+    "label": "Bare metal y Cortex-M3",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/bare-metal/definicion",
+        "label": "Definición",
+        "description": "Un programa bare metal se hace cargo del arranque y de la memoria del microcontrolador. El laboratorio usa Cortex-M3, arquitectura ARMv7-M y código Thumb en la máquina Stellaris LM3S6965EVB de QEMU."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/arranque",
+        "label": "Arranque sin OS",
+        "description": "Al salir de reset, Cortex-M3 lee el MSP inicial y la dirección Thumb del manejador en las dos primeras palabras de la tabla. El manejador copia .data a SRAM, borra .bss y llama a ejercicio."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/linker-script",
+        "label": "Linker script y mapa de memoria",
+        "description": "El script de enlace asigna direcciones a las secciones del ELF. .data ocupa SRAM durante la ejecución y su contenido inicial vive en flash. .bss reserva SRAM y la inicializa Reset_Handler."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/vectores-excepcion",
+        "label": "Tabla de vectores",
+        "description": "La primera entrada de la tabla contiene el MSP inicial. Las siguientes contienen direcciones de manejadores. El bit 0 de las direcciones válidas declara Thumb; las entradas reservadas se dejan en cero."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/mmio",
+        "label": "MMIO",
+        "description": "Los registros de un dispositivo pueden ocupar direcciones del mapa de memoria. LDR y STR acceden al periférico con el ancho y los efectos que especifica su documentación."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/polling",
+        "label": "Polling",
+        "description": "El sondeo consulta un registro de estado hasta observar un evento o alcanzar un límite. COUNTFLAG de SysTick indica que el contador llegó a cero desde la última lectura de su registro de control."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/thumb-2",
+        "label": "Thumb-2 y formas .w",
+        "description": "Thumb-2 combina codificaciones de 16 y 32 bits en el mismo estado Thumb. El sufijo .w selecciona una forma de 32 bits cuando está disponible."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/control-thumb2",
+        "label": "IT, CBZ y CBNZ",
+        "description": "CBZ y CBNZ prueban un registro bajo y saltan hacia delante sin cambiar NZCV. IT permite condicionar una instrucción Thumb con las banderas producidas por una operación anterior."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/movw-movt",
+        "label": "MOVW y MOVT",
+        "description": "MOVW coloca un inmediato de 16 bits en la mitad baja y limpia la alta. MOVT sustituye la mitad alta y conserva la baja."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/division-thumb2",
+        "label": "SDIV y UDIV",
+        "description": "SDIV divide enteros con signo y trunca hacia cero. UDIV interpreta los mismos bits como enteros sin signo. Ambas instrucciones están disponibles en Cortex-M3."
+      },
+      {
+        "id": "lenguajes/asm-arm/bare-metal/excepciones",
+        "label": "Excepciones ARMv6 y Cortex-M",
+        "description": "ARM1176 usa vectores de instrucciones, modos de excepción y SPSR. Cortex-M3 usa una tabla de punteros, guarda un marco en la pila y coloca EXC_RETURN en LR al entrar al manejador."
+      }
+    ]
   }
 ];

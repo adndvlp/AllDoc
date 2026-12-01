@@ -4,6 +4,21 @@ import JSZip from 'jszip';
 export const fence = String.fromCharCode(96).repeat(3);
 const routeSegment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+export function parseRelatedNotes(summary, noteId) {
+  const fields = [...summary.matchAll(/^\*\*Ver también\*\*(.*)$/gm)];
+  if (!fields.length) return {};
+  const related = fields[0][1].trim().split(/,\s*/).map(target => {
+    const path = /^`([^`]+)`$/.exec(target)?.[1];
+    const parts = path?.split('/');
+    return parts?.length === 2 && parts.every(part => routeSegment.test(part)) ? path : undefined;
+  });
+  if (fields.length !== 1 || related.includes(undefined) || new Set(related).size !== related.length) {
+    throw new Error('Enlaces ASM inválidos en ' + noteId);
+  }
+  const topic = noteId.split('/').slice(0, 2).join('/');
+  return {related: related.map(target => topic + '/' + target)};
+}
+
 function field(text, label) {
   return text.match(new RegExp(`^\\*\\*${label}\\*\\* (.+)$`, 'm'))?.[1].trim();
 }

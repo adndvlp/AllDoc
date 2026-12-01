@@ -163,6 +163,125 @@ function armLinker() {
   return join(sysroot, 'lib', 'rustlib', host, 'bin', 'gcc-ld', 'ld.lld');
 }
 
+function checkM3Image(bytes) {
+  assertArmElf(bytes, 2);
+  const entry = bytes.readUInt32LE(24);
+  const programHeader = bytes.readUInt32LE(28);
+  const headers = Array.from({length: bytes.readUInt16LE(44)}, (_, index) => {
+    const offset = programHeader + index * bytes.readUInt16LE(42);
+    const [type, fileOffset, vma, lma, fileSize] = Array.from({length: 5}, (_, field) => bytes.readUInt32LE(offset + field * 4));
+    return {type, fileOffset, vma, lma, fileSize};
+  }).filter(header => header.type === 1);
+  const vectors = headers.find(header => header.vma === 0 && header.lma === 0 && header.fileSize >= 64);
+  assert.ok(vectors, 'La tabla se carga en flash desde 0x00000000');
+  assert.equal(bytes.readUInt32LE(vectors.fileOffset), 0x20010000, 'MSP al final de la SRAM de Stellaris');
+  assert.equal(bytes.readUInt32LE(vectors.fileOffset + 4), entry, 'El vector de reset apunta a la entrada ELF');
+  assert.ok(entry >= 64 && entry < 256 * 1024 && (entry & 1), 'La entrada es una dirección Thumb en flash');
+  for (const index of [7, 8, 9, 10, 13]) assert.equal(bytes.readUInt32LE(vectors.fileOffset + index * 4), 0, 'Vector reservado');
+  const svc = bytes.readUInt32LE(vectors.fileOffset + 44);
+  assert.ok(svc >= 64 && svc < 256 * 1024 && (svc & 1), 'El vector SVC apunta a código Thumb en flash');
+  return {data: headers.find(header => header.vma === 0x20000000 && header.fileSize > 0),
+    customSvc: svc !== bytes.readUInt32LE(vectors.fileOffset + 12)};
+}
+
+async function bootM3(directory, hasSeed, expected) {
+  const socket = join(directory, 'm3.sock');
+  const emulator = spawn('qemu-system-arm', ['-M', 'lm3s6965evb', '-display', 'none', '-serial', 'none',
+    '-monitor', 'none', '-kernel', 'firmware.elf', '-S',
+    '-chardev', 'socket,id=debugger,path=' + socket + ',server=on,wait=off', '-gdb', 'chardev:debugger'],
+    {cwd: directory, stdio: ['ignore', 'ignore', 'pipe'], timeout: 15_000});
+  const closed = once(emulator, 'close');
+  let stderr = '';
+  emulator.stderr.setEncoding('utf8').on('data', data => {stderr += data;});
+  try {
+    await Promise.race([
+      closed.then(([status]) => {throw new Error(`QEMU terminó antes de conectar GDB (${status}): ${stderr}`);}),
+      (async () => {
+        for (let attempt = 0; attempt < 100 && !existsSync(socket); attempt++) await delay(20);
+        assert.ok(existsSync(socket), 'QEMU publica el socket de depuración');
+      })(),
+    ]);
+    const commands = [
+      'target remote ' + socket,
+      'printf "msp=%#x\\n", $sp',
+      'set *(unsigned int *)&resultado = 0xfeedbeef',
+      ...(hasSeed ? ['set *(unsigned int *)&semilla = 0xffffffff'] : []),
+      'hbreak *&ejercicio', 'continue',
+      'printf "bss=%u\\n", *(unsigned int *)&resultado',
+      ...(hasSeed ? ['printf "semilla=%u\\n", *(unsigned int *)&semilla'] : []),
+      'hbreak *&observar', 'continue',
+      'printf "resultado=%d\\n", *(int *)&resultado',
+    ];
+    const transcript = checked('gdb-multiarch', ['-nx', '-batch', 'firmware.elf', ...commands.flatMap(command => ['-ex', command])], directory);
+    assert.match(transcript, /^msp=0x20010000$/m);
+    assert.match(transcript, /^bss=0$/m);
+    if (hasSeed) assert.match(transcript, new RegExp('^semilla=' + hasSeed + '$', 'm'));
+    assert.match(transcript, new RegExp('^resultado=' + expected + '$', 'm'));
+  } finally {
+    emulator.kill();
+    await closed;
+  }
+}
+
+test(clang ? 'Cortex-M3: Clang y LLD enlazan el firmware de G17 y verifican su imagen de arranque'
+  : 'Cortex-M3: QEMU arranca el firmware de G17 y GDB observa la SRAM', async t => {
+  const lessons = groups.find(group => group.key === 'bare-metal')?.children;
+  assert.equal(lessons?.length, 11, 'Faltan las recetas de Cortex-M3');
+  const project = lessons.find(({meta}) => meta.id.endsWith('/arranque')).body.examples[0];
+  const exercise = project.files.find(file => file.filename === 'ejercicio.s');
+  const tools = clang ? ['clang', armLinker()] : ['arm-none-eabi-as', 'arm-none-eabi-ld', 'qemu-system-arm', 'gdb-multiarch'];
+  for (const tool of tools) t.diagnostic(checked(tool, ['--version']).split('\n')[0]);
+  const buildFlags = clang ? ['ARM_AS=clang --target=arm-none-eabi -c', 'ARM_LD=' + tools[1]] : [];
+  const parent = await mkdtemp(join(tmpdir(), 'alldoc-m3-'));
+  t.after(() => rm(parent, {recursive: true, force: true}));
+
+  const expected = {'definicion': 12, 'arranque': 12, 'linker-script': 47, 'vectores-excepcion': 1, mmio: 999,
+    polling: 1, 'thumb-2': 12, 'control-thumb2': 0, 'movw-movt': 0x12345678, 'division-thumb2': -2, excepciones: 11};
+  const variants = [
+    ['arranque-editado', {...exercise, code: exercise.code.replace('adds r0, #5', 'adds r0, #9')}, 16, 7],
+    ...[['positivo', 'movs r0, #7', 1], ['negativo', 'mvn r0, #6', 2]].map(([name, operand, result]) => [
+      'control-' + name, {...exercise, code: lessons.find(({meta}) => meta.id.endsWith('/control-thumb2')).body.examples[0].code
+        .replace('movs r0, #0', operand)}, result, 0,
+    ]),
+  ];
+  const cases = lessons.map(({meta, body}) => {
+    const key = meta.id.split('/').at(-1);
+    return [key, key === 'arranque' ? exercise : body.examples[0], expected[key], key === 'linker-script' ? 42 : key === 'arranque' ? 7 : 0];
+  });
+  async function writeProject(directory, program) {
+    for (const file of [project, ...project.files.filter(file => file !== exercise), program]) {
+      await writeFile(join(directory, file.filename), file.code + '\n');
+    }
+  }
+  for (const [name, program, value, seed] of [...cases, ...variants]) await t.test(name, async () => {
+    const directory = await mkdtemp(join(parent, 'firmware-'));
+    await writeProject(directory, program);
+    checked('make', ['-s', 'build', ...buildFlags], directory);
+    const elf = await readFile(join(directory, 'firmware.elf'));
+    const {data, customSvc} = checkM3Image(elf);
+    assert.equal(customSvc, name === 'excepciones');
+    if (seed) {
+      assert.ok(data && data.lma < 256 * 1024 - 3 && data.lma % 4 === 0, '.data inicial vive en flash');
+      assert.equal(elf.readUInt32LE(data.fileOffset), seed);
+    }
+    if (!clang) await bootM3(directory, seed, value);
+  });
+  await t.test('el enlace rechaza .bss si invade la pila', async () => {
+    const directory = await mkdtemp(join(parent, 'firmware-'));
+    await writeProject(directory, {...exercise, code: exercise.code + '\n.bss\n.space 64512'});
+    const linked = run('make', ['-s', 'build', ...buildFlags], directory);
+    assert.notEqual(linked.status, 0);
+    assert.match(linked.stderr, /SRAM insuficiente para la pila/);
+  });
+  await t.test('el ensamblador rechaza UDIV en Cortex-M0', async () => {
+    const filename = 'division.s';
+    await writeFile(join(parent, filename), '.syntax unified\n.cpu cortex-m0\n.thumb\n.text\nudiv r2, r0, r1\n');
+    const compiled = run(tools[0], assemblyArgs(thumb, filename), parent);
+    assert.notEqual(compiled.status, 0);
+    assert.match(compiled.stderr, /division\.s:5/);
+  });
+});
+
 async function debugElf(directory) {
   const socket = join(directory, 'arm.sock');
   const emulator = spawn('qemu-arm', ['-cpu', 'arm1176', '-g', socket, './main'], {cwd: directory, timeout: 15_000});

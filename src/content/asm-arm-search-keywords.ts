@@ -1212,5 +1212,94 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "vector 12",
     "make test",
     "verificar abi"
+  ],
+  "lenguajes/asm-arm/bare-metal/definicion": [
+    "cortex-m3",
+    "armv7-m",
+    "bare metal",
+    "stellaris",
+    "lm3s6965",
+    "microcontrolador"
+  ],
+  "lenguajes/asm-arm/bare-metal/arranque": [
+    "arranque cortex-m3",
+    "reset_handler",
+    "startup",
+    "proyecto armv7-m",
+    "firmware bare metal"
+  ],
+  "lenguajes/asm-arm/bare-metal/linker-script": [
+    "linker script",
+    "cortex-m3 linker script",
+    "memoria.ld",
+    "mapa de memoria",
+    "vma",
+    "lma",
+    "loadaddr"
+  ],
+  "lenguajes/asm-arm/bare-metal/vectores-excepcion": [
+    "tabla de vectores",
+    "isr vector",
+    "thumb_func",
+    "vtor",
+    "vector de reset",
+    "msp"
+  ],
+  "lenguajes/asm-arm/bare-metal/mmio": [
+    "mmio",
+    "e/s mapeada en memoria",
+    "systick",
+    "rvr",
+    "registro de recarga"
+  ],
+  "lenguajes/asm-arm/bare-metal/polling": [
+    "polling",
+    "sondeo",
+    "countflag",
+    "wait",
+    "systick",
+    "timeout"
+  ],
+  "lenguajes/asm-arm/bare-metal/thumb-2": [
+    "thumb-2",
+    "thumb2",
+    "t32",
+    ".w",
+    "adds.w",
+    "registro alto",
+    "codificación ancha"
+  ],
+  "lenguajes/asm-arm/bare-metal/control-thumb2": [
+    "it",
+    "cbz",
+    "cbnz",
+    "movlt",
+    "thumb-2",
+    "salto cero",
+    "rama condicional"
+  ],
+  "lenguajes/asm-arm/bare-metal/movw-movt": [
+    "movw",
+    "movt",
+    "thumb-2",
+    "inmediato de 32 bits",
+    "mitad alta",
+    "mitad baja"
+  ],
+  "lenguajes/asm-arm/bare-metal/division-thumb2": [
+    "sdiv",
+    "udiv",
+    "división hardware",
+    "cociente",
+    "cortex-m3",
+    "thumb-2"
+  ],
+  "lenguajes/asm-arm/bare-metal/excepciones": [
+    "excepción cortex-m3",
+    "excepciones armv6",
+    "svc",
+    "ipsr",
+    "exc_return",
+    "marco de excepción"
   ]
 };

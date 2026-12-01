@@ -17,7 +17,7 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
     /Lógica y bits/, /Memoria y direccionamiento/, /Datos y estructuras/, /Control de flujo/,
     /Subrutinas/, /Pila y marcos/, /ABI de 32 bits e interoperabilidad/, /Herramientas y depuración/, /Organización de proyectos/,
     /QtARMSim/, /Linux ARM EABI/,
-    /AArch64: registros e instrucciones/, /AArch64: memoria y ABI/, /Linux AArch64/,
+    /AArch64: registros e instrucciones/, /AArch64: memoria y ABI/, /Linux AArch64/, /Bare metal y Cortex-M3/,
   ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
@@ -94,6 +94,33 @@ test('asm arm: proyecto ASM+C con archivos, descarga y salida esperada', async (
   await example.getByText('Ver salida esperada', {exact: true}).click();
   await expect(example.getByRole('region')).toContainText('La salida es 12 y el estado es 0');
   await expect(example.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+});
+
+test('asm arm: Cortex-M3 conecta el mapa de memoria con el proyecto descargable', async ({page}) => {
+  const root = '/apuntes/lenguajes/asm-arm/bare-metal';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('cortex-m3 linker script');
+  await search.locator(`a[href="${root}/linker-script"]`).click();
+  await expect(page.getByRole('heading', {name: 'Linker script y mapa de memoria', exact: true})).toBeVisible();
+  await page.getByRole('navigation', {name: 'Apuntes relacionados'}).getByRole('link', {name: 'Arranque sin OS'}).click();
+  await expect(page).toHaveURL(root + '/arranque');
+  const project = page.locator('[data-asm-arm-example="Construir y arrancar el firmware Cortex-M3"]');
+  for (const filename of ['reset.s', 'ejercicio.s', 'memoria.ld', 'Makefile']) {
+    await expect(project.getByText(filename, {exact: true})).toBeVisible();
+  }
+  await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const download = project.getByRole('link', {name: 'Descargar proyecto ZIP'});
+  const [archive] = await Promise.all([page.waitForEvent('download'), download.click()]);
+  expect(archive.suggestedFilename()).toBe('arranque-cortex-m3.zip');
+  expect((await readFile(await archive.path())).subarray(0, 4).toString('hex')).toBe('504b0304');
+  await expect(project.locator('pre').filter({hasText: 'target remote 127.0.0.1:3333'})).toBeVisible();
+  await project.getByText('Ver estado esperado', {exact: true}).click();
+  await expect(project.getByRole('region')).toContainText('0x20010000');
+  await expect(project.getByRole('region')).toContainText('resultado=12');
+  await expect(project.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
 
 test('asm arm: el LCD de QtARMSim y read de Linux conservan recetas locales distintas', async ({page}) => {

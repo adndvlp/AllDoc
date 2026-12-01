@@ -41,6 +41,60 @@ const aarch64Groups = [
   ['linux-aarch64', 'definicion elf64 svc-a64 exit-a64 write-a64 read-a64 qemu-a64 proyecto-a64'],
 ];
 
+const m3Lessons = 'definicion arranque linker-script vectores-excepcion mmio polling thumb-2 control-thumb2 movw-movt division-thumb2 excepciones'.split(' ');
+
+test('G17 publica Cortex-M3 y mantiene la práctica de Stellaris en su entorno', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const {groups} = parseAsmArmSource(source);
+  const index = groups.findIndex(group => group.key === 'bare-metal');
+  assert.ok(index > 0, 'Falta el grupo de Cortex-M3');
+  assert.equal(groups[index - 1].key, 'linux-aarch64');
+  const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
+  const concepts = topic.sections[index].concepts;
+  assert.deepEqual(concepts.map(concept => concept.id.split('/').at(-1)), m3Lessons);
+  for (const {meta, body} of groups[index].children) {
+    const path = '/apuntes/' + meta.id;
+    assert.ok(entries.some(entry => entry.href === path), path);
+    assert.equal(resolvePracticeContext(path), null);
+    assert.equal(body.examples.length, 1);
+    const [example] = body.examples;
+    assert.equal(example.external, true);
+    assert.equal(example.profile, 'armv7m-thumb');
+    assert.equal(example.environment, 'stellaris-lm3s6965');
+    assert.match(example.code, /^\.cpu cortex-m3\n\.thumb$/m);
+    assert.equal(example.expectedLinux, undefined);
+  }
+  const search = searchEntries(entries, 'cortex-m3 linker script');
+  assert.ok(search.some(item => item.href === '/apuntes/lenguajes/asm-arm/bare-metal/linker-script'));
+});
+
+test('el parser detecta Cortex-M3 rotulado con A32 y exige el mapa del proyecto de arranque', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const mislabeled = source.replace('**Perfil** `armv6-a32`', '**Perfil** `armv7m-thumb`')
+    .replace('**Entorno** `linux-eabi`', '**Entorno** `cpu`').replace('**Estado Linux** 7\n', '');
+  assert.throws(() => parseAsmArmSource(mislabeled), /directivas.*perfil/i);
+
+  const start = source.indexOf('## Bare metal y Cortex-M3');
+  assert.ok(start > 0, 'Falta el proyecto de arranque');
+  const map = /\n```ld memoria\.ld\n[\s\S]*?\n```\n/;
+  assert.match(source.slice(start), map);
+  assert.throws(() => parseAsmArmSource(source.slice(0, start) + source.slice(start).replace(map, '\n')), /memoria\.ld/);
+  assert.throws(() => parseAsmArmSource(source.slice(0, start) + source.slice(start).replace('stellaris-lm3s6965', 'raspi-bcm2835')),
+    /perfil incompatible/i);
+});
+
+test('el ZIP de Cortex-M3 contiene los mismos cuatro archivos que la ficha de arranque', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const startup = parseAsmArmSource(source).groups.find(group => group.key === 'bare-metal')
+    ?.children.find(note => note.meta.id.endsWith('/arranque'))?.body.examples[0];
+  assert.equal(startup?.archive, 'arranque-cortex-m3.zip');
+  const files = [startup, ...startup.files];
+  assert.deepEqual(files.map(file => file.filename).sort(), ['Makefile', 'ejercicio.s', 'memoria.ld', 'reset.s']);
+  const zip = await JSZip.loadAsync(await readFile(new URL('../static/practice/asm-arm/' + startup.archive, import.meta.url)));
+  assert.deepEqual(Object.keys(zip.files).sort(), files.map(file => 'arranque-cortex-m3/' + file.filename).sort());
+  for (const file of files) assert.equal(await zip.file('arranque-cortex-m3/' + file.filename).async('string'), file.code + '\n');
+});
+
 test('B5 publica las 29 fichas AArch64 en orden, con búsqueda y recetas locales', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
   const offset = basics.length + memoryAndFlow.length + callsAndProjects.length + localEnvironments.length;

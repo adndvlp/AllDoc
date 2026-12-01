@@ -1,4 +1,4 @@
-import {fence, parseCourse} from './course-notes.mjs';
+import {fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 import {asmPracticeExample} from '../../src/practice/adapters/asm/examples.ts';
 
 const profiles = {
@@ -89,19 +89,6 @@ function parseAsmExample(part, generatedId) {
     ...(files.length && {files}), ...(archive && {archive}),
     profile, requirements, resultKind, textOutput, resultLabel: results[resultKind],
     hint: fields.get('Evidencia') ?? '', external};
-}
-
-function parseRelatedNotes(summary, noteId) {
-  const fields = [...summary.matchAll(/^\*\*Ver también\*\*(.*)$/gm)];
-  if (!fields.length) return {};
-  const targets = fields[0][1].trim().split(/,\s*/);
-  const segment = '[a-z0-9]+(?:-[a-z0-9]+)*';
-  const pattern = new RegExp('^`(' + segment + '/' + segment + ')`$');
-  const related = targets.map(target => target.match(pattern)?.[1]);
-  if (fields.length !== 1 || related.includes(undefined) || new Set(related).size !== related.length) {
-    throw new Error('Enlaces ASM inválidos en ' + noteId);
-  }
-  return {related: related.map(target => 'lenguajes/asm/' + target)};
 }
 
 export function parseAsmSource(markdown) {

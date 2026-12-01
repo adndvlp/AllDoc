@@ -230,7 +230,7 @@ En GNU/Linux Debian/Ubuntu se propone instalar, según el bloque y disponibilida
 ```bash
 sudo apt install binutils-arm-linux-gnueabi gcc-arm-linux-gnueabi qemu-user gdb-multiarch
 sudo apt install binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu
-sudo apt install binutils-arm-none-eabi gcc-arm-none-eabi
+sudo apt install binutils-arm-none-eabi gcc-arm-none-eabi qemu-system-arm gdb-multiarch
 ```
 
 Registrar `as --version` de la herramienta cruzada concreta, `gcc --version`, `qemu-arm --version`, `qemu-aarch64 --version` y `gdb-multiarch --version`. No se presupone que una instalación `arm-linux-gnueabihf` ni un sysroot con requisito ARMv7 sean utilizables en ARM1176; comprobar arquitectura de todo el ejecutable y de las bibliotecas. Para funciones bare metal se usa `arm-none-eabi` sin Linux. En Linux ARM nativo se permiten herramientas equivalentes si producen la misma ISA/ABI; si el host no soporta esa ISA, se usa QEMU user-mode o una máquina ARM real. En macOS y Windows documentar GNU/Linux en VM/contenedor o toolchain cruzado; no usar Mach-O ni PE como si fueran ELF Linux. [R4–R7]
@@ -356,8 +356,9 @@ printf 'Estado: %s\n' "$?"
 
 Resultado esperado: 12; al editar #5 a #9, 16. No depende de libc. Linux EABI ARM32 usa r7 para el número de syscall y r0 para el primer argumento/retorno; Linux AArch64 usa w8/x8 para el número y x0 para el primer argumento/retorno. No reutilizar números de syscall de una arquitectura en otra [R6].
 
-**Proyectos de placa (B6, pendientes de implementación y revisión de hardware).**
+**Proyectos de referencia de B6.**
 
+- `stellaris-lm3s6965` (G17). El ZIP de Arranque sin OS contiene `reset.s`, `ejercicio.s`, `memoria.ld` y `Makefile`. Se enlaza para Stellaris LM3S6965EVB, con flash desde `0x00000000` y SRAM desde `0x20000000`. La máquina `lm3s6965evb` de QEMU system-arm permite arrancar el ELF y observar su SRAM con GDB. [Evidencia del punto 12](verification/asm-arm-point-12.md) · [QEMU, Stellaris](https://www.qemu.org/docs/master/system/arm/stellaris.html)
 - `raspi-bcm2835/`: `start.s` (entrada, modo, pila y vector cuando proceda), `gpio.s` (acceso a periféricos), `timer.s`, `memory.ld` (mapa y dirección de carga verificados), `Makefile`, `README.md` (modelo exacto, firmware/medio de arranque, pines, conexión y procedimiento de prueba). Build previsto con `arm-none-eabi-as -mcpu=arm1176jzf-s`, `arm-none-eabi-ld -T memory.ld` y `arm-none-eabi-objcopy -O binary kernel.elf kernel.img`, desde esa carpeta. No fijar una dirección de carga hasta confirmar firmware y configuración; no recomendar escribir imágenes ni conectar GPIO sin guía de placa y comprobación eléctrica. Resultado: parpadeo o respuesta al pulsador observables con intervalo tolerado y placa identificada. [F1, caps. 4–5]
 - `arduino-due/`: `start.s` (vectores/reset si se elige bare metal), `pio.s`, `systick.s`, `memory.ld` y `README.md`; alternativa de integración con sketch `main.ino` y archivo `.S` de funciones bajo toolchain Arduino SAM, sin duplicar startup del core. La entrega seleccionará una ruta de compilación, fijará versión del core o toolchain, mapa, comandos y método de carga. Para bare metal, `arm-none-eabi-as -mcpu=cortex-m3 -mthumb`, `arm-none-eabi-ld -T memory.ld`, y conversión `objcopy` según el cargador confirmado; no presentar esos comandos parciales como proyecto terminado. Resultado: cambio de LED e interrupción de pulsador verificables. [F2, caps. 9–10 y ap. A]
 

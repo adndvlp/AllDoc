@@ -10947,6 +10947,647 @@ make clean
 **Salida Linux** "12\n"
 **Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
 
+## Bare metal y Cortex-M3
+
+**Clave** `bare-metal`
+
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un programa bare metal se hace cargo del arranque y de la memoria del microcontrolador. El laboratorio usa Cortex-M3, arquitectura ARMv7-M y código Thumb en la máquina Stellaris LM3S6965EVB de QEMU.
+**Búsqueda** cortex-m3, armv7-m, bare metal, stellaris, lm3s6965, microcontrolador
+**Para recordar** Descarga el ZIP de la ficha Arranque sin OS. Para cada ejercicio, sustituye ejercicio.s y recompila con make build.
+**Ver también** `bare-metal/arranque`
+
+#### Observar un resultado en SRAM
+
+**Clave** `comprobar-definicion`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Publicar un valor observable desde el firmware.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    movs r0, #12
+    bx lr
+```
+
+```bash
+make build && make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** `resultado` contiene 12 en SRAM.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### Arranque sin OS
+
+**Clave** `arranque`
+**Definición** Al salir de reset, Cortex-M3 lee el MSP inicial y la dirección Thumb del manejador en las dos primeras palabras de la tabla. El manejador copia .data a SRAM, borra .bss y llama a ejercicio.
+**Búsqueda** arranque cortex-m3, reset_handler, startup, proyecto armv7-m, firmware bare metal
+**Para recordar** El proyecto usa flash de 256 KiB en 0x00000000 y SRAM de 64 KiB en 0x20000000. QEMU ejecuta la máquina Stellaris.
+
+#### Construir y arrancar el firmware Cortex-M3
+
+**Clave** `compilar-y-arrancar`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Enlazar la tabla de vectores y comprobar el estado del firmware desde reset.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB
+**Archivo** `reset.s`
+**Paquete** `arranque-cortex-m3.zip`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.section .isr_vector, "a", %progbits
+.balign 128
+.word __stack_top, Reset_Handler, Default_Handler, Default_Handler
+.word Default_Handler, Default_Handler, Default_Handler, 0
+.word 0, 0, 0, Servicio_Handler
+.word Default_Handler, 0, Default_Handler, Default_Handler
+
+.section .text.reset, "ax", %progbits
+.global Reset_Handler
+.type Reset_Handler, %function
+.thumb_func
+Reset_Handler:
+    ldr r0, =__data_load
+    ldr r1, =__data_start
+    ldr r2, =__data_end
+.Lcopiar:
+    cmp r1, r2
+    bhs .Lborrar_inicio
+    ldr r3, [r0], #4
+    str r3, [r1], #4
+    b .Lcopiar
+
+.Lborrar_inicio:
+    ldr r1, =__bss_start
+    ldr r2, =__bss_end
+    movs r3, #0
+.Lborrar:
+    cmp r1, r2
+    bhs .Lejecutar
+    str r3, [r1], #4
+    b .Lborrar
+
+.Lejecutar:
+    bl ejercicio
+    ldr r1, =resultado
+    str r0, [r1]
+.global observar
+observar:
+    b observar
+
+.type Default_Handler, %function
+.thumb_func
+Default_Handler:
+    b Default_Handler
+
+.weak Servicio_Handler
+.thumb_set Servicio_Handler, Default_Handler
+
+.bss
+.balign 4
+.global resultado
+resultado:
+    .space 4
+```
+
+```asm ejercicio.s
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    ldr r1, =semilla
+    ldr r0, [r1]
+    adds r0, #5
+    bx lr
+
+.data
+.balign 4
+.global semilla
+semilla:
+    .word 7
+```
+
+```ld memoria.ld
+ENTRY(Reset_Handler)
+
+MEMORY
+{
+    FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 256K
+    SRAM  (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
+}
+
+__stack_top = ORIGIN(SRAM) + LENGTH(SRAM);
+__stack_limit = __stack_top - 1024;
+
+SECTIONS
+{
+    .isr_vector ORIGIN(FLASH) : { KEEP(*(.isr_vector)) } > FLASH
+    .text : { *(.text.reset) *(.text*) *(.rodata*) . = ALIGN(4); } > FLASH
+
+    .data : {
+        __data_start = .;
+        *(.data*)
+        . = ALIGN(4);
+        __data_end = .;
+    } > SRAM AT> FLASH
+    __data_load = LOADADDR(.data);
+
+    .bss (NOLOAD) : {
+        __bss_start = .;
+        *(.bss*) *(COMMON)
+        . = ALIGN(4);
+        __bss_end = .;
+    } > SRAM
+}
+ASSERT(SIZEOF(.isr_vector) == 64, "Se requieren 16 vectores del núcleo")
+ASSERT(__bss_end <= __stack_limit, "SRAM insuficiente para la pila")
+```
+
+```makefile Makefile
+ARM_AS ?= arm-none-eabi-as
+ARM_LD ?= arm-none-eabi-ld
+QEMU ?= qemu-system-arm
+GDB_PORT ?= 3333
+ASFLAGS := -g -mcpu=cortex-m3 -mthumb
+OBJECTS := reset.o ejercicio.o
+
+.PHONY: build debug clean
+build: firmware.elf
+
+firmware.elf: $(OBJECTS) memoria.ld
+	$(ARM_LD) -T memoria.ld -Map firmware.map -o $@ $(OBJECTS)
+
+%.o: %.s
+	$(ARM_AS) $(ASFLAGS) -o $@ $<
+
+debug: firmware.elf
+	$(QEMU) -M lm3s6965evb -display none -serial none -monitor none \
+	  -kernel firmware.elf -S -gdb tcp:127.0.0.1:$(GDB_PORT)
+
+clean:
+	rm -f firmware.elf firmware.map $(OBJECTS)
+```
+
+```bash
+make build
+# En la primera terminal, inicia el emulador detenido en reset.
+make debug
+
+# En una segunda terminal, desde la misma carpeta.
+gdb-multiarch -q firmware.elf
+# En GDB:
+# target remote 127.0.0.1:3333
+# info registers sp pc
+# hbreak *&observar
+# continue
+# x/1dw &resultado
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El MSP arranca en `0x20010000`. El firmware copia `semilla=7`, pone a cero .bss y escribe `resultado=12`. Al cambiar el sumando de 5 a 9, escribe 16.
+**Evidencia** Inspecciona los registros en reset y la SRAM al alcanzar observar. QEMU usa los vectores de la imagen cargada.
+
+
+### Linker script y mapa de memoria
+
+**Clave** `linker-script`
+**Definición** El script de enlace asigna direcciones a las secciones del ELF. .data ocupa SRAM durante la ejecución y su contenido inicial vive en flash. .bss reserva SRAM y la inicializa Reset_Handler.
+**Búsqueda** linker script, cortex-m3 linker script, memoria.ld, mapa de memoria, vma, lma, loadaddr
+**Para recordar** VMA indica la dirección de ejecución y LMA la de carga. KEEP conserva la tabla de vectores.
+**Ver también** `bare-metal/arranque`
+
+#### Encontrar las direcciones de .data
+
+**Clave** `comprobar-linker-script`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Ver una variable inicializada en flash y accesible en SRAM.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    ldr r1, =semilla
+    ldr r0, [r1]
+    adds r0, #5
+    bx lr
+
+.data
+.balign 4
+.global semilla
+semilla:
+    .word 42
+```
+
+```bash
+make build
+arm-none-eabi-objdump -h firmware.elf
+make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La VMA de .data es `0x20000000`, su LMA está en flash y `resultado` contiene 47.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### Tabla de vectores
+
+**Clave** `vectores-excepcion`
+**Definición** La primera entrada de la tabla contiene el MSP inicial. Las siguientes contienen direcciones de manejadores. El bit 0 de las direcciones válidas declara Thumb; las entradas reservadas se dejan en cero.
+**Búsqueda** tabla de vectores, isr vector, thumb_func, vtor, vector de reset, msp
+**Para recordar** Etiqueta el manejador con .thumb_func y referencia el símbolo directamente en .word.
+**Ver también** `bare-metal/arranque`
+
+#### Leer el bit Thumb del vector de reset
+
+**Clave** `comprobar-vectores-excepcion`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Comprobar el bit inferior del puntero en la tabla.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    movs r1, #0
+    ldr r0, [r1, #4]
+    and r0, r0, #1
+    bx lr
+```
+
+```bash
+make build
+arm-none-eabi-objdump -s -j .isr_vector firmware.elf
+make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La primera palabra es `0x20010000`, la segunda tiene el bit inferior a uno y `resultado` contiene 1.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### MMIO
+
+**Clave** `mmio`
+**Definición** Los registros de un dispositivo pueden ocupar direcciones del mapa de memoria. LDR y STR acceden al periférico con el ancho y los efectos que especifica su documentación.
+**Búsqueda** mmio, e/s mapeada en memoria, systick, rvr, registro de recarga
+**Para recordar** SysTick RVR en 0xE000E014 contiene un valor de recarga de 24 bits. El ejemplo solo lo lee y lo escribe.
+**Ver también** `bare-metal/arranque`
+
+#### Leer el valor de recarga de SysTick
+
+**Clave** `comprobar-mmio`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Ver el efecto de una escritura en un registro MMIO.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    ldr r1, =0xe000e014
+    movw r0, #999
+    str r0, [r1]
+    ldr r0, [r1]
+    bx lr
+```
+
+```bash
+make build && make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** `resultado` contiene 999.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### Polling
+
+**Clave** `polling`
+**Definición** El sondeo consulta un registro de estado hasta observar un evento o alcanzar un límite. COUNTFLAG de SysTick indica que el contador llegó a cero desde la última lectura de su registro de control.
+**Búsqueda** polling, sondeo, countflag, wait, systick, timeout
+**Para recordar** Leer el registro de control limpia COUNTFLAG. Usa un límite de intentos para que el ejemplo siempre termine.
+**Ver también** `bare-metal/arranque`
+
+#### Esperar un evento de SysTick con límite
+
+**Clave** `comprobar-polling`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Observar el evento y apagar el contador.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    ldr r1, =0xe000e010
+    movw r0, #999
+    str r0, [r1, #4]
+    movs r0, #0
+    str r0, [r1, #8]
+    movs r0, #5
+    str r0, [r1]
+    movw r2, #65535
+.Lespera:
+    ldr r3, [r1]
+    tst r3, #0x10000
+    bne .Levento
+    subs r2, #1
+    bne .Lespera
+    movs r0, #0
+    b .Ldetener
+.Levento:
+    movs r0, #1
+.Ldetener:
+    movs r2, #0
+    str r2, [r1]
+    bx lr
+```
+
+```bash
+make build && make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** `resultado` contiene 1 si se observó COUNTFLAG o 0 si se agotó el límite. SysTick queda deshabilitado.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### Thumb-2 y formas .w
+
+**Clave** `thumb-2`
+**Definición** Thumb-2 combina codificaciones de 16 y 32 bits en el mismo estado Thumb. El sufijo .w selecciona una forma de 32 bits cuando está disponible.
+**Búsqueda** thumb-2, thumb2, t32, .w, adds.w, registro alto, codificación ancha
+**Para recordar** El ancho de instrucción y el estado de ejecución son conceptos distintos.
+**Ver también** `bare-metal/arranque`
+
+#### Sumar en un registro alto con ADDS.W
+
+**Clave** `comprobar-thumb-2`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Reconocer la forma ancha en un desensamblado.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    mov.w r8, #7
+    adds.w r8, r8, #5
+    mov r0, r8
+    bx lr
+```
+
+```bash
+make build
+arm-none-eabi-objdump -d ejercicio.o
+make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El desensamblado muestra ADDS.W de 32 bits y `resultado` contiene 12.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### IT, CBZ y CBNZ
+
+**Clave** `control-thumb2`
+**Definición** CBZ y CBNZ prueban un registro bajo y saltan hacia delante sin cambiar NZCV. IT permite condicionar una instrucción Thumb con las banderas producidas por una operación anterior.
+**Búsqueda** it, cbz, cbnz, movlt, thumb-2, salto cero, rama condicional
+**Para recordar** Usa CBZ y CBNZ para casos nulos y reserva IT para una instrucción breve.
+**Ver también** `bare-metal/arranque`
+
+#### Distinguir cero, positivo y negativo
+
+**Clave** `comprobar-control-thumb2`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Clasificar un entero con instrucciones de control Thumb.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    movs r0, #0
+    cbz r0, .Lcero
+    cbnz r0, .Lsigno
+.Lcero:
+    movs r0, #0
+    bx lr
+.Lsigno:
+    cmp r0, #0
+    mov.w r0, #1
+    it lt
+    movlt.w r0, #2
+    bx lr
+```
+
+```bash
+make build && make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** `resultado` contiene 0. Reemplaza la primera instrucción por `movs r0, #7` para obtener 1 o por `mvn r0, #6` para obtener 2.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### MOVW y MOVT
+
+**Clave** `movw-movt`
+**Definición** MOVW coloca un inmediato de 16 bits en la mitad baja y limpia la alta. MOVT sustituye la mitad alta y conserva la baja.
+**Búsqueda** movw, movt, thumb-2, inmediato de 32 bits, mitad alta, mitad baja
+**Para recordar** Construye el inmediato colocando primero la mitad baja y después la alta.
+**Ver también** `bare-metal/arranque`
+
+#### Construir 0x12345678
+
+**Clave** `comprobar-movw-movt`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Combinar dos inmediatos de 16 bits.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    movw r0, #0x5678
+    movt r0, #0x1234
+    bx lr
+```
+
+```bash
+make build && make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** `resultado` contiene `0x12345678`.
+**Evidencia** Al llegar a observar, usa `x/1wx &resultado` para leer los bits en hexadecimal.
+
+
+### SDIV y UDIV
+
+**Clave** `division-thumb2`
+**Definición** SDIV divide enteros con signo y trunca hacia cero. UDIV interpreta los mismos bits como enteros sin signo. Ambas instrucciones están disponibles en Cortex-M3.
+**Búsqueda** sdiv, udiv, división hardware, cociente, cortex-m3, thumb-2
+**Para recordar** Comprueba el divisor antes de dividir. El ejemplo usa un divisor fijo de 3.
+**Ver también** `bare-metal/arranque`
+
+#### Comparar cocientes positivos y negativos
+
+**Clave** `comprobar-division-thumb2`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Comprobar 7/3 con UDIV y −7/3 con SDIV.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    movs r0, #7
+    movs r1, #3
+    udiv r2, r0, r1
+    cmp r2, #2
+    bne .Lfallo
+    rsbs r0, r0, #0
+    sdiv r0, r0, r1
+    bx lr
+.Lfallo:
+    movs r0, #0
+    bx lr
+```
+
+```bash
+make build && make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** `resultado` contiene −2 en decimal con signo y `0xfffffffe` en hexadecimal.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
+
+### Excepciones ARMv6 y Cortex-M
+
+**Clave** `excepciones`
+**Definición** ARM1176 usa vectores de instrucciones, modos de excepción y SPSR. Cortex-M3 usa una tabla de punteros, guarda un marco en la pila y coloca EXC_RETURN en LR al entrar al manejador.
+**Búsqueda** excepción cortex-m3, excepciones armv6, svc, ipsr, exc_return, marco de excepción
+**Para recordar** El manejador SVC del laboratorio toma el número de excepción de IPSR y lo escribe en la copia de R0 guardada en MSP.
+**Ver también** `bare-metal/arranque`
+
+#### Observar el marco de una excepción SVC
+
+**Clave** `comprobar-excepciones`
+**Perfil** `armv7m-thumb`
+**Entorno** `stellaris-lm3s6965`
+**Objetivo** Disparar y retornar de una excepción del firmware desde Thread con MSP.
+**Requisitos** GNU Arm para bare metal y QEMU system-arm para Stellaris LM3S6965EVB. Guarda este archivo como ejercicio.s dentro del proyecto ZIP de «Arranque sin OS».
+**Archivo** `ejercicio.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejercicio
+.type ejercicio, %function
+.thumb_func
+ejercicio:
+    svc #0
+    bx lr
+
+.global Servicio_Handler
+.type Servicio_Handler, %function
+.thumb_func
+Servicio_Handler:
+    mrs r0, ipsr
+    str r0, [sp]
+    bx lr
+```
+
+```bash
+make build && make debug
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** `resultado` contiene 11, el número de excepción SVC. `BX LR` en el manejador restaura el marco y reanuda la instrucción siguiente al SVC.
+**Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
+
 ## Fuentes
 
 - [Arm Instruction Set Reference Guide, ADD](https://documentation-service.arm.com/static/6245c734b059dc5ff9a8bdab#page=172)
@@ -10968,3 +11609,7 @@ make clean
 - [Arm, AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst). Argumentos, preservación de X19–X29 y alineación de SP.
 - [GNU as 2.43, directivas de AArch64](https://sourceware.org/binutils/docs-2.43/as/AArch64-Directives.html). Selección de arquitectura para las recetas.
 - [Linux, tabla genérica de syscalls que usa AArch64](https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/unistd.h). read 63, write 64 y exit 93.
+
+- [Arm, Cortex-M3 Devices Generic User Guide](https://developer.arm.com/documentation/dui0552/latest/). Reset, tabla de vectores, SysTick, excepciones y Thumb-2.
+- [Texas Instruments, memoria del LM3S6965](https://www.ti.com/lit/ds/symlink/lm3s6965.pdf#page=72). Mapa de flash y SRAM aplicado al laboratorio.
+- [QEMU, Stellaris LM3S6965EVB](https://www.qemu.org/docs/master/system/arm/stellaris.html). Máquina para observar el arranque y el resultado.

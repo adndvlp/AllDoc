@@ -1,9 +1,9 @@
-import {fence, parseCourse} from './course-notes.mjs';
+import {fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 
 const profiles = new Map([
   ['armv6-a32', ['cpu', 'linux-eabi', 'raspi-bcm2835']],
   ['armv6m-thumb', ['cpu', 'qtarmsim']],
-  ['armv7m-thumb', ['cpu', 'arduino-due']],
+  ['armv7m-thumb', ['cpu', 'stellaris-lm3s6965', 'arduino-due']],
   ['armv8a-a64', ['cpu', 'linux-aarch64']],
   ['armv7a-a32', ['cpu', 'linux-eabi']],
 ]);
@@ -14,11 +14,13 @@ const resultLabels = {estado: 'Ver estado esperado', salida: 'Ver salida esperad
 const auxiliaryNames = {
   asm: /^[a-z][a-z0-9_.-]*\.(?:[sS]|inc)$/,
   c: /^[a-z][a-z0-9_.-]*\.c$/,
+  ld: /^[a-z][a-z0-9_.-]*\.ld$/,
   makefile: /^Makefile$/,
 };
 const sourceModes = new Map([
   ['armv6-a32', {cpu: 'arm1176jzf-s', state: 'arm', width: '32'}],
   ['armv6m-thumb', {cpu: 'cortex-m0', state: 'thumb', width: '16'}],
+  ['armv7m-thumb', {cpu: 'cortex-m3', state: 'thumb', width: '16'}],
 ]);
 
 function validateSourceMode(code, profile, id) {
@@ -109,6 +111,9 @@ function parseArmExample(part, generatedId) {
   if (fields.has('Paquete') && (!files.length || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.zip$/.test(archive ?? ''))) {
     throw new Error('Paquete inválido en ' + id);
   }
+  if (archive && environment === 'stellaris-lm3s6965' && !files.some(file => file.filename === 'memoria.ld')) {
+    throw new Error('Falta memoria.ld en ' + id);
+  }
   const expectedLinux = expectedLinuxResult(fields, environment, resultKind, id);
   return {id, title, instructions, code: source[3], filename, commands: shell[3], language: 'asm',
     ...(files.length && {files}), ...(archive && {archive}),
@@ -117,12 +122,17 @@ function parseArmExample(part, generatedId) {
 }
 
 export function parseAsmArmSource(markdown) {
-  const course = parseCourse(markdown, 'asm-arm', parseArmExample, undefined, undefined, {areaId: 'lenguajes', dataRequired: false});
+  const course = parseCourse(markdown, 'asm-arm', parseArmExample, undefined, undefined,
+    {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes});
   if (!course.groups.length) throw new Error('Faltan fichas de ASM ARM');
+  const noteIds = new Set(course.groups.flatMap(group => group.children.map(({meta}) => meta.id)));
   for (const group of course.groups) {
     if (group.children[0].meta.id !== `lenguajes/asm-arm/${group.key}/definicion`) throw new Error('Clave de Definición inválida en ' + group.key);
     for (const {body} of group.children) {
       if (new Set(body.examples.map(example => example.id)).size !== body.examples.length) throw new Error('Ejemplo ARM duplicado en ' + body.id);
+      for (const id of body.related ?? []) {
+        if (!noteIds.has(id) || id === body.id) throw new Error('Enlace ASM sin destino distinto en ' + body.id + ': ' + id);
+      }
     }
   }
   return course;
