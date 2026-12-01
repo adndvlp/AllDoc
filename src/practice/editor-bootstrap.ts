@@ -14,6 +14,15 @@ import {openpyxlSalesManifest, openpyxlSalesSchema} from './datasets/openpyxl-sa
 import {requestsOrdersManifest, requestsOrdersSchema} from './datasets/requests-orders.ts';
 import {httpxOrdersManifest, httpxOrdersSchema} from './datasets/httpx-orders.ts';
 import {sqliteEnvironment} from './adapters/sqlite/environment.ts';
+import {asmPracticeExample} from './adapters/asm/examples.ts';
+
+const asmNotes = [
+  ['herramientas', () => import('../content/notes/asm/herramientas.ts')],
+  ['entrada-salida', () => import('../content/notes/asm/entrada-salida.ts')],
+  ['modulos', () => import('../content/notes/asm/modulos.ts')],
+  ['simd', () => import('../content/notes/asm/simd.ts')],
+  ['ejercicios', () => import('../content/notes/asm/ejercicios.ts')],
+] as const;
 
 const courseExamples = new Map([
   [jsonOrdersManifest, {schema: jsonOrdersSchema, load: () => import('../content/notes/json/deserializacion.ts')}],
@@ -31,11 +40,15 @@ const courseExamples = new Map([
 /** Solo se importa al abrir práctica. No crea ni simula un motor. */
 export async function editorBootstrap(context: PracticeEditorContext) {
   if (context.profile.languageId === 'nasm') {
+    const id = asmPracticeExample(context.conceptId);
+    const group = id?.split('/')[1];
+    const load = asmNotes.find(entry => entry[0] === group)?.[1];
+    if (!load) throw new Error('Ejemplo inicial de ASM no disponible');
     const [{asmEnvironment, asmFile, asmSchema}, {notes}] = await Promise.all([
-      import('./adapters/asm/environment.ts'), import('../content/notes/asm/herramientas.ts'),
+      import('./adapters/asm/environment.ts'), load(),
     ]);
-    const example = notes.flatMap(note => note.examples).find(item => item.id === context.profile.defaultExampleId);
-    if (!example || example.filename !== asmFile) throw new Error('Ejemplo inicial de ASM no disponible');
+    const example = notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
+    if (!example || example.external || example.filename !== asmFile) throw new Error('Ejemplo inicial de ASM no disponible');
     const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
       dataset: context.profile.defaultDataset, files: [{path: asmFile, languageId: 'nasm', content: example.code}],
       activeFile: asmFile, revision: 0, environmentVersion: asmEnvironment.version};

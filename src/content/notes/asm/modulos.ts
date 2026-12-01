@@ -63,7 +63,7 @@ export const notes = [
         "textOutput": "NASM expande add edi, 5 en el punto de uso. El estado de salida es 12.",
         "resultLabel": "Ver estado esperado",
         "hint": "",
-        "external": true
+        "external": false
       }
     ]
   },

@@ -2,11 +2,16 @@ import {concepts, docsBasePath, type ConceptMeta} from '../content/concepts.ts';
 import type {PracticeContext, PracticeEditorContext, PracticeProfile, PracticeRegistry} from './contracts.ts';
 import {datasetReference, identifier} from './guards.ts';
 import {practiceRegistry} from './profiles.ts';
+import {asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
+import {asmPracticeExample} from './adapters/asm/examples.ts';
 
-export function workspaceKey(profile: PracticeProfile): string {
+export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
   if (!identifier(profile.id) || !identifier(profile.toolKey) || !datasetReference(profile.defaultDataset)) throw new Error('Perfil de workspace inválido');
-  // Tupla sin ambigüedad por separadores; un cambio de concepto no cambia esta identidad.
-  return JSON.stringify([profile.toolKey, profile.id, profile.defaultDataset.id, profile.defaultDataset.version]);
+  const key = [profile.toolKey, profile.id, profile.defaultDataset.id, profile.defaultDataset.version];
+  // Se conserva la clave de los borradores existentes de Hello64.
+  const example = profile.runtimeId === asmRuntimeId && conceptId ? asmPracticeExample(conceptId) : undefined;
+  if (example && example !== asmHelloExample) key.push(example);
+  return JSON.stringify(key);
 }
 
 function createResolver({registry, entries = concepts}: {registry: PracticeRegistry; entries?: readonly ConceptMeta[]}, editing: boolean) {
@@ -32,7 +37,8 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     const toolKey = entry.areaId + '/' + entry.topicId;
     const profile = entry.practiceProfileId ? registry.get(entry.practiceProfileId) : registry.defaultForTool(toolKey);
     if (!profile || profile.toolKey !== toolKey || (editing ? profile.editorAvailability ?? profile.availability : profile.availability) !== 'enabled') return null;
-    return Object.freeze({conceptId: entry.id, conceptSlug: entry.slug, toolKey, profile, workspaceKey: workspaceKey(profile)});
+    return Object.freeze({conceptId: entry.id, conceptSlug: entry.slug, toolKey, profile,
+      workspaceKey: workspaceKey(profile, entry.id)});
   };
 }
 

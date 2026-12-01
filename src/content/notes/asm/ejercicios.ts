@@ -41,7 +41,7 @@ export const notes = [
         "textOutput": "En el caso 0 se imprime `n=6 sum=19 min=-7 max=12`. En el caso 1 se imprime `n=0 sum=0 min=NA max=NA`. Cada informe termina con un salto de línea y el estado es 0. CASO=2 usa un solo negativo. CASO=3 usa duplicados. CASO=4 usa los extremos de int32. CASO=5 comprueba la suma de 2147483648.",
         "resultLabel": "Ver salida esperada",
         "hint": "",
-        "external": true
+        "external": false
       },
       {
         "id": "asm/ejercicios/estadisticas/estadisticas-desde-c",

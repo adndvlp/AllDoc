@@ -102,7 +102,8 @@ test('asm: estadísticas muestra informes normal y vacío y el ZIP C+ASM', async
   await expect(project.getByText('main.c', {exact: true})).toBeVisible();
   await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
   await expect(project.getByRole('link', {name: 'Descargar proyecto ZIP'})).toHaveAttribute('href', '/practice/asm/estadisticas-c-asm.zip');
-  await expect(note.getByRole('button', {name: 'Probar este ejemplo'})).toHaveCount(0);
+  await expect(report.getByRole('button', {name: 'Probar este ejemplo: Generar el informe en Linux x86-64', exact: true})).toBeVisible();
+  await expect(project.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
 });
 
 test('asm: MASM y códigos de E/S muestran perfiles y recetas de inspección', async ({page}) => {

@@ -29,7 +29,8 @@ import {tableauCurriculum} from './tableau-curriculum.ts';
 import {rustCurriculum} from './rust-curriculum.ts';
 import {asmCurriculum} from './asm-curriculum.ts';
 import {asmArmCurriculum} from './asm-arm-curriculum.ts';
-import {asmHelloConcept, asmRuntimeId} from '../practice/adapters/asm/environment.ts';
+import {asmRuntimeId} from '../practice/adapters/asm/environment.ts';
+import {asmPracticeExample} from '../practice/adapters/asm/examples.ts';
 
 export const docsBasePath = '/apuntes';
 
@@ -101,7 +102,7 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
   ...dataCourse('tableau', tableauCurriculum),
   ...courseMetadata('rust', rustCurriculum, 'lenguajes'),
   ...courseMetadata('asm', asmCurriculum, 'lenguajes').map(concept => ({
-    ...concept, practiceProfileId: concept.id === asmHelloConcept ? asmRuntimeId : false as const,
+    ...concept, practiceProfileId: asmPracticeExample(concept.id) ? asmRuntimeId : false as const,
   })),
   ...courseMetadata('asm-arm', asmArmCurriculum, 'lenguajes'),
 ] as const satisfies readonly ConceptMeta[];

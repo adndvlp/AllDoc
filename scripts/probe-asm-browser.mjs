@@ -12,6 +12,7 @@ import {parseAsmSource} from './lib/asm-notes.mjs';
 import {prepareAssets, probeDirectory} from './lib/asm-browser-assets.mjs';
 import {createEngine, limits, nasmDiagnostic} from './lib/asm-browser-engine.mjs';
 import * as fixture from './lib/asm-browser-fixtures.mjs';
+import {asmFamilyCases, editAsmSource} from './lib/asm-family-cases.ts';
 
 const assets = join(probeDirectory, 'assets');
 const dist = join(probeDirectory, 'dist');
@@ -32,16 +33,22 @@ function listen(server, hostname) {
   });
 }
 
-async function helloSource() {
+async function editorSources() {
   const markdown = await readFile(new URL('../specs/asm.md', import.meta.url), 'utf8');
-  const hello = parseAsmSource(markdown).groups.flatMap(group => group.children)
-    .flatMap(note => note.body.examples).find(example => example.id === 'asm/herramientas/primer-programa/hola-asm-elf64');
+  const examples = parseAsmSource(markdown).groups.flatMap(group => group.children).flatMap(note => note.body.examples);
+  const hello = examples.find(example => example.id === 'asm/herramientas/primer-programa/hola-asm-elf64');
   assert.ok(hello?.code.includes('Hola, ASM'), 'Ejemplo Hello64 de AllDoc');
-  return hello.code;
+  const families = asmFamilyCases.map(({note, example, edits, before, after}) => {
+    const id = `asm/${note}/${example}`;
+    const seed = examples.find(recipe => recipe.id === id);
+    assert.ok(seed && !seed.external, id);
+    return {id, source: seed.code, edited: editAsmSource(seed.code, edits), before, after};
+  });
+  return {hello: hello.code, families};
 }
 
-function expectOutput(result, text) {
-  assert.deepEqual(result.event, {kind: 'exit', code: 0}, JSON.stringify(result));
+function expectOutput(result, text, code = 0) {
+  assert.deepEqual(result.event, {kind: 'exit', code}, JSON.stringify(result));
   assert.equal(result.stdout, text);
   assert.equal(result.stderr, '');
 }
@@ -140,7 +147,7 @@ async function execute(frame, code, steps = 0) {
   return reply;
 }
 
-async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, sample) {
+async function measure(browser, appOrigin, runtimeOrigin, inventory, {hello, families}, sample) {
   const viewport = {width: 1280, height: 800};
   const context = await browser.newContext({viewport, serviceWorkers: 'block'});
   const requests = [];
@@ -211,6 +218,18 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, samp
       row.offline = {requests: 0, edited: third.result, recreatedInitMs: recreated.result.initMs,
         recovered: recovered.result, rejected};
 
+      row.families = [];
+      for (const {id, source, edited, before, after} of families) {
+        const original = (await execute(frame, source)).result;
+        const modified = (await execute(frame, edited)).result;
+        expectOutput(original, before.stdout, before.code);
+        expectOutput(modified, after.stdout, after.code);
+        assert.equal(original.phase, 'execution');
+        assert.equal(modified.phase, 'execution');
+        assert.notEqual(original.elfHash, modified.elfHash);
+        row.families.push({id, original, modified});
+      }
+
       const mov = await execute(frame, fixture.mov, 2);
       const flags = await execute(frame, fixture.flags, 2);
       const divide = await execute(frame, fixture.divide);
@@ -255,7 +274,7 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, hello, samp
   }
 }
 
-async function runBrowsers(report, hello) {
+async function runBrowsers(report, sources) {
   await mkdir(dist, {recursive: true});
   await cp(assets, dist, {recursive: true});
   const modules = ['engine', 'frame', 'limits', 'worker'];
@@ -290,7 +309,7 @@ async function runBrowsers(report, hello) {
         browser = await engine.launch({timeout: 20_000});
         row.version = browser.version();
         for (let sample = 0; sample < 3; sample++) {
-          row.samples.push(await measure(browser, appOrigin, runtimeOrigin, report.inventory.files, hello, sample));
+          row.samples.push(await measure(browser, appOrigin, runtimeOrigin, report.inventory.files, sources, sample));
         }
         row.coldP95Ms = Math.max(...row.samples.map(item => item.coldMs));
         row.warmMaxMs = Math.max(...row.samples.map(item => item.warmMs));
@@ -324,9 +343,9 @@ const report = {status: 'blocked', mode: nodeOnly ? 'nasm-direct-elf' : 'nasm-gn
 await mkdir(probeDirectory, {recursive: true});
 try {
   report.inventory = await prepareAssets(assets, {includeLinker: !nodeOnly});
-  const hello = await helloSource();
-  if (nodeOnly) await runNode(report, hello);
-  else await runBrowsers(report, hello);
+  const sources = await editorSources();
+  if (nodeOnly) await runNode(report, sources.hello);
+  else await runBrowsers(report, sources);
 } catch (error) {
   report.blocker = error.message.slice(0, 2000);
   console.error(report.blocker);

@@ -18,7 +18,7 @@ export const notes = [
         "textOutput": "Los cuatro resultados son [11, 22, 33, 44]. Estado 0.",
         "resultLabel": "Ver estado esperado",
         "hint": "",
-        "external": true
+        "external": false
       }
     ]
   },

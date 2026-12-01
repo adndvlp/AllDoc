@@ -65,7 +65,7 @@ export const notes = [
         "textOutput": "Se escribe `ABCD`, exactamente `4 bytes`, con estado de salida `0`.",
         "resultLabel": "Ver salida esperada",
         "hint": "",
-        "external": true
+        "external": false
       }
     ]
   },

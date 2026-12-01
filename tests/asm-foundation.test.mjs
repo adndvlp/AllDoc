@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import JSZip from 'jszip';
 import {parseAsmSource} from '../scripts/lib/asm-notes.mjs';
+import {asmFamilyCases} from '../scripts/lib/asm-family-cases.ts';
 import {catalog, getTopics} from '../src/content/catalog.ts';
 import {entries} from '../src/content/search-index.ts';
 import {createSidebars} from '../src/lib/catalog-sidebar.ts';
@@ -13,6 +14,7 @@ const asmId = 'lenguajes/asm';
 const id = asmId + '/transferencia/mov';
 const path = '/apuntes/' + id;
 const helloId = asmId + '/herramientas/primer-programa';
+const practiceNotes = new Set([helloId, ...asmFamilyCases.map(({note}) => asmId + '/' + note)]);
 const compiled = parseAsmSource(await readFile(new URL('../specs/asm.md', import.meta.url), 'utf8'));
 const beginnerGroups = [
   ['fundamentos', ['definicion', 'cpu-isa', 'arquitecturas', 'modos', 'bases', 'tamanos', 'enteros', 'little-endian']],
@@ -68,8 +70,9 @@ test('las variantes del vector comparten las salidas y el proyecto C conserva su
     assert.match(recipe.textOutput, /n=6 sum=19 min=-7 max=12/);
     assert.match(recipe.textOutput, /n=0 sum=0 min=NA max=NA/);
     assert.match(recipe.commands, /-DCASO=1/);
-    assert.equal(recipe.external, true);
   }
+  assert.equal(x64.external, false);
+  assert.equal(i386.external, true);
   assert.equal(i386.profile, 'nasm-linux-i386');
   assert.match(i386.code, /cdq\s+add \[resultado \+ 8\], eax\s+adc \[resultado \+ 12\], edx/);
   const harness = findExample('ejercicios/estadisticas/estadisticas-desde-c');
@@ -231,7 +234,7 @@ async function assertPublishedGroups(groups, offset) {
       assert.match(await readFile(`docs/${conceptId}.mdx`, 'utf8'), /AsmCourseCard/);
       assert.equal(entries.find(entry => entry.id === conceptId)?.href, '/apuntes/' + conceptId);
       const practice = resolvePracticeContext('/apuntes/' + conceptId);
-      assert.equal(practice?.profile.id ?? null, conceptId === helloId ? 'asm-blink-x64' : null);
+      assert.equal(practice?.profile.id ?? null, practiceNotes.has(conceptId) ? 'asm-blink-x64' : null);
     }
   }
 }

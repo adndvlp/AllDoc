@@ -6,7 +6,9 @@ on:
     paths:
       - '.github/workflows/asm-browser-probe.yml'
       - 'scripts/probe-asm-browser.mjs'
+      - 'scripts/probe-asm-abi.mjs'
       - 'scripts/lib/asm-browser-*.mjs'
+      - 'scripts/lib/asm-family-cases.ts'
       - 'scripts/lib/asm-browser-build-linker.sh'
       - 'scripts/lib/asm-notes.mjs'
       - 'scripts/lib/course-notes.mjs'
@@ -63,6 +65,8 @@ jobs:
             tmp/asm-browser-probe/assets/ld-build.json
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run probe:asm:browser -- --require-budget
+      - name: Comparar ELF64 e i386 con Linux nativo
+        run: node scripts/probe-asm-abi.mjs
       - name: Guardar diagnóstico y mediciones
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -72,6 +76,7 @@ jobs:
           path: |
             tmp/asm-browser-probe/build-linker.log
             tmp/asm-browser-probe/report.json
+            tmp/asm-browser-probe/abi-report.json
       - name: Preparar los activos del panel
         run: |
           npm run prepare:python
@@ -85,7 +90,7 @@ jobs:
           npm run test:browser:smoke --
           --project=firefox-escritorio --project=webkit-escritorio
           --project=firefox-estrecho --project=webkit-estrecho
-          --grep='ASM-01|SQL-01|RUST-01'
+          --grep='ASM-0[12]|SQL-01|RUST-01'
       - name: Guardar resultados del panel
         if: always()
         uses: actions/upload-artifact@v7.0.2

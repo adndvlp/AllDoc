@@ -27,6 +27,28 @@ test('Hello64 usa el editor real con su fuente y deja MOV y el ejemplo i386 en e
   assert.equal(resolvePracticeContext('/apuntes/lenguajes/asm/entrada-salida/hello-elf32'), null);
 });
 
+test('las cuatro recetas ELF64 tienen semilla propia y borradores independientes', async () => {
+  const paths = [
+    ['entrada-salida/write', 'limitar-longitud', /mov edx, 4/],
+    ['modulos/macro', 'sumar-inmediato', /sumar edi, 5/],
+    ['simd/definicion', 'sumar-cuatro-carriles', /paddd xmm0/],
+    ['ejercicios/estadisticas', 'informe-elf64', /%define CASO 0/],
+  ] as const;
+  const keys = new Set([resolvePracticeContext(hello)!.workspaceKey]);
+  for (const [path, example, seed] of paths) {
+    const context = resolvePracticeContext('/apuntes/lenguajes/asm/' + path);
+    assert.equal(context?.profile.runtimeId, 'asm-blink-x64', path);
+    const {workspace} = await editorBootstrap(context!);
+    assert.equal(workspace.activeFile, 'main.asm');
+    assert.match(workspace.files[0].content, seed);
+    assert.equal(keys.has(workspace.id), false, example);
+    keys.add(workspace.id);
+  }
+  assert.equal(resolvePracticeContext('/apuntes/lenguajes/asm/ejercicios/comparacion'), null);
+  assert.equal(resolvePracticeContext('/apuntes/lenguajes/asm/entrada-salida/read'), null);
+  assert.equal(resolvePracticeContext('/apuntes/lenguajes/asm/simd/despacho-avx2'), null);
+});
+
 test('la salida y los diagnósticos de ASM pertenecen a la revisión ejecutada', () => {
   const events = asmEvents(request, {phase: 'assembly', event: {kind: 'exit', code: 1},
     stdout: '', stderr: 'main.asm:5: error', truncated: false, diagnostic: {file: 'main.asm', line: 5, message: 'operandos inválidos'}});

@@ -39,7 +39,10 @@ export const browserSmokeCases: readonly BrowserCase[] = [
     ['EXCEL-01', 'Excel: recalcula una suma al editar una celda de origen'],
     ['SHEETS-01', 'Google Sheets: recalcula ARRAYFORMULA al editar una celda de origen'],
     ['RUST-01', 'Rust: compila código editado sin red y devuelve el diagnóstico de rustc'],
-    ...(includeAsmSmoke ? [['ASM-01', 'ASM: ejecuta Hello64 editado sin red, diagnostica y se recupera tras detener']] : []),
+    ...(includeAsmSmoke ? [
+      ['ASM-01', 'ASM: ejecuta Hello64 editado sin red, diagnostica y se recupera tras detener'],
+      ['ASM-02', 'ASM: ejecuta cuatro recetas ELF64 antes y después de editar sin red'],
+    ] : []),
   ].map(([id, label]): BrowserCase => ({id, label, file: practiceSmokeSpec, scope: 'all', requirements: [], smoke: true})),
 ];
 export const caseTitle = (id: string) => {

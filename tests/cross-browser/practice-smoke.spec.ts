@@ -1,5 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import {caseTitle, includeAsmSmoke} from '../../scripts/lib/browser-cases';
+import {asmFamilyCases, editAsmSource} from '../../scripts/lib/asm-family-cases';
 import {openPracticeRegion, practiceResults} from '../ui/practice-helpers';
 
 async function openExample(page: Page, route: string, tool: string, example: string) {
@@ -150,6 +151,48 @@ if (includeAsmSmoke) test(caseTitle('ASM-01'), async ({page, context}) => {
   await expect(editor).toContainText('Edición real');
   await expect(result).toHaveCount(0);
   await page.goto('/apuntes/lenguajes/asm/transferencia/mov');
+  await expect(page.getByRole('button', {name: 'Practicar ASM', exact: true})).toHaveCount(0);
+  await expect(page.getByText('Ejecutar en tu entorno', {exact: true}).first()).toBeVisible();
+});
+
+if (includeAsmSmoke) test(caseTitle('ASM-02'), async ({page, context}) => {
+  test.setTimeout(150_000);
+  const base = '/apuntes/lenguajes/asm/';
+  const panel = page.getByRole('dialog', {name: 'Práctica ASM', exact: true});
+  const editor = panel.getByRole('textbox', {name: 'Código ASM', exact: true});
+  const run = panel.getByRole('button', {name: 'Ejecutar', exact: true});
+  const result = practiceResults(page);
+  async function checkExit({code, stdout}: {code: number; stdout: string}) {
+    await run.click();
+    if (code === 0) await expect(result).toContainText('Código de salida 0');
+    else await expect(result.getByRole('alert')).toContainText('Ejecución · código de salida ' + code);
+    const output = result.getByRole('group', {name: 'stdout'});
+    if (stdout) await expect(output.locator('pre')).toHaveText(stdout);
+    else await expect(output).toHaveCount(0);
+  }
+
+  for (const {note, example, edits, before, after} of asmFamilyCases) {
+    await page.goto(base + note);
+    await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+    const opener = page.locator(`button[data-practice-example="asm/${note}/${example}"]`);
+    const recipe = page.locator('[data-asm-example]').filter({has: opener});
+    await expect(opener).toBeVisible();
+    const seed = await recipe.locator('.language-nasm code').innerText();
+    await opener.click();
+    await expect(run).toBeEnabled({timeout: 25_000});
+    await expect(result).toHaveCount(0);
+    await checkExit(before);
+    await context.setOffline(true);
+    try {
+      await editor.fill(editAsmSource(seed, edits));
+      await checkExit(after);
+    } finally {
+      await context.setOffline(false);
+    }
+  }
+
+  await page.goto(base + 'entrada-salida/int-80');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
   await expect(page.getByRole('button', {name: 'Practicar ASM', exact: true})).toHaveCount(0);
   await expect(page.getByText('Ejecutar en tu entorno', {exact: true}).first()).toBeVisible();
 });

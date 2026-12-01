@@ -1,4 +1,5 @@
 import {fence, parseCourse} from './course-notes.mjs';
+import {asmPracticeExample} from '../../src/practice/adapters/asm/examples.ts';
 
 const profiles = {
   'nasm-linux-x64': {language: 'nasm', extension: '.asm', shell: 'bash', requirements: 'NASM · GNU ld · Linux x86-64 (ELF64)'},
@@ -76,12 +77,18 @@ function parseAsmExample(part, generatedId) {
     throw new Error('Paquete inválido en ' + id);
   }
   const requirements = [target.requirements, fields.get('Requisitos adicionales')].filter(Boolean).join('. ');
+  const conceptId = 'lenguajes/' + id.slice(0, id.lastIndexOf('/'));
+  const external = asmPracticeExample(conceptId) !== id;
+  if (!external && (profile !== 'nasm-linux-x64' || filename !== 'main.asm' || cFilename || files.length
+    || fields.has('Requisitos adicionales') || !['estado', 'salida'].includes(resultKind))) {
+    throw new Error('La receta web debe ser un programa NASM ELF64 en main.asm: ' + id);
+  }
   return {id, title, instructions, code: source[3], filename, commands: shell[3], language: target.language,
     ...(target.shell !== 'bash' && {commandsLanguage: target.shell}),
     ...(cFilename ? {cSource: {filename: cFilename, code: cBlock[3]}} : {}),
     ...(files.length && {files}), ...(archive && {archive}),
     profile, requirements, resultKind, textOutput, resultLabel: results[resultKind],
-    hint: fields.get('Evidencia') ?? '', external: id !== 'asm/herramientas/primer-programa/hola-asm-elf64'};
+    hint: fields.get('Evidencia') ?? '', external};
 }
 
 export function parseAsmSource(markdown) {
@@ -93,6 +100,10 @@ export function parseAsmSource(markdown) {
     for (const {body} of group.children) {
       if (new Set(body.examples.map(example => example.id)).size !== body.examples.length) {
         throw new Error('Ejemplo ASM duplicado en ' + body.id);
+      }
+      const seed = asmPracticeExample(body.id);
+      if (seed && !body.examples.some(example => example.id === seed)) {
+        throw new Error('Falta la receta web de ASM ' + seed);
       }
     }
   }

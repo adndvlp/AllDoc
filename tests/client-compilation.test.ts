@@ -133,10 +133,12 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   const registryModule = compile<typeof import('../src/practice/registry.ts')>('../src/practice/registry.ts', {'./guards.ts': guards});
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
   const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
+  const asmExamples = compile<typeof import('../src/practice/adapters/asm/examples.ts')>('../src/practice/adapters/asm/examples.ts');
   const profiles = compile<typeof import('../src/practice/profiles.ts')>('../src/practice/profiles.ts',
     {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm});
   const context = compile<typeof import('../src/practice/context.ts')>('../src/practice/context.ts', {
     '../content/concepts.ts': {concepts, docsBasePath: '/apuntes'}, './guards.ts': guards, './profiles.ts': profiles,
+    './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples,
   });
   const fixture = registration();
   const registry = registryModule.createPracticeRegistry([fixture.entry]);
@@ -144,6 +146,12 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   assert.equal(resolved?.profile.id, 'sql-sqlite');
   assert.equal(fixture.calls.runtime, 0);
   assert.equal(profiles.practiceRegistry.list().length, 18);
+  const asmResolver = context.createPracticeContextResolver({registry: profiles.practiceRegistry});
+  const hello = asmResolver('/apuntes/lenguajes/asm/herramientas/primer-programa');
+  const write = asmResolver('/apuntes/lenguajes/asm/entrada-salida/write');
+  assert.equal(hello?.profile.id, asm.asmRuntimeId);
+  assert.equal(write?.profile.id, asm.asmRuntimeId);
+  assert.notEqual(hello?.workspaceKey, write?.workspaceKey);
 });
 
 test('preset cliente: resuelve los manifiestos de Python por ID y versión', () => {
