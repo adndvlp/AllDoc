@@ -989,5 +989,228 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "qemu-arm -cpu arm1176",
     "QEMU_STRACE",
     "syscall"
+  ],
+  "lenguajes/asm-arm/aarch64/definicion": [
+    "arm64",
+    "aarch64",
+    "a64",
+    "armv8-a",
+    "qué es arm64"
+  ],
+  "lenguajes/asm-arm/aarch64/registros-a64": [
+    "x0",
+    "w0",
+    "xzr",
+    "wzr",
+    "sp",
+    "registros de 64 bits",
+    "zero extension",
+    "arm64"
+  ],
+  "lenguajes/asm-arm/aarch64/nzcv-a64": [
+    "nzcv a64",
+    "adds",
+    "subs",
+    "carry",
+    "overflow",
+    "flags",
+    "mrs nzcv"
+  ],
+  "lenguajes/asm-arm/aarch64/inmediatos-a64": [
+    "movz",
+    "movk",
+    "movn",
+    "inmediatos aarch64",
+    "constante 64 bits"
+  ],
+  "lenguajes/asm-arm/aarch64/aritmetica-a64": [
+    "add",
+    "sub",
+    "adc",
+    "sbc",
+    "aritmética a64",
+    "acarreo 128 bits"
+  ],
+  "lenguajes/asm-arm/aarch64/multiplicacion-a64": [
+    "mul",
+    "madd",
+    "msub",
+    "multiplicación a64",
+    "acumular producto"
+  ],
+  "lenguajes/asm-arm/aarch64/division-a64": [
+    "sdiv",
+    "udiv",
+    "división aarch64",
+    "divisor cero",
+    "resto",
+    "msub"
+  ],
+  "lenguajes/asm-arm/aarch64/logica-a64": [
+    "and",
+    "orr",
+    "eor",
+    "ands",
+    "tst",
+    "máscara a64"
+  ],
+  "lenguajes/asm-arm/aarch64/desplazamientos-a64": [
+    "lsl",
+    "lsr",
+    "asr",
+    "ror",
+    "desplazamiento lógico",
+    "desplazamiento aritmético"
+  ],
+  "lenguajes/asm-arm/aarch64/csel": [
+    "csel",
+    "csinc",
+    "csinv",
+    "csneg",
+    "selección condicional",
+    "mínimo máximo"
+  ],
+  "lenguajes/asm-arm/aarch64/saltos-a64": [
+    "b.eq",
+    "b.ne",
+    "b.cond",
+    "cbz",
+    "cbnz",
+    "tbz",
+    "tbnz",
+    "salto condicional a64"
+  ],
+  "lenguajes/asm-arm/aapcs64/definicion": [
+    "aapcs64",
+    "abi arm64",
+    "convenio de llamada",
+    "argumentos x0",
+    "retorno x0"
+  ],
+  "lenguajes/asm-arm/aapcs64/cargas-a64": [
+    "ldr x",
+    "ldr w",
+    "str x",
+    "str w",
+    "ldrb",
+    "strb",
+    "tamaño de operandos"
+  ],
+  "lenguajes/asm-arm/aapcs64/extension-a64": [
+    "ldrsw",
+    "sxtw",
+    "uxtw",
+    "extensión de signo",
+    "extensión con ceros"
+  ],
+  "lenguajes/asm-arm/aapcs64/adrp": [
+    "adrp",
+    "adr",
+    "lo12",
+    "página 4096",
+    "relocaciones aarch64"
+  ],
+  "lenguajes/asm-arm/aapcs64/pares": [
+    "ldp",
+    "stp",
+    "pares de registros",
+    "pre index",
+    "post index",
+    "pila arm64"
+  ],
+  "lenguajes/asm-arm/aapcs64/llamadas-a64": [
+    "bl",
+    "blr",
+    "ret",
+    "x30",
+    "lr",
+    "función hoja",
+    "función anidada"
+  ],
+  "lenguajes/asm-arm/aapcs64/argumentos-a64": [
+    "x0 x7",
+    "noveno argumento",
+    "parámetros pila",
+    "retorno aapcs64"
+  ],
+  "lenguajes/asm-arm/aapcs64/preservacion-a64": [
+    "callee saved",
+    "caller saved",
+    "x19 x29",
+    "x18",
+    "preservar 64 bits",
+    "aapcs64"
+  ],
+  "lenguajes/asm-arm/aapcs64/pila-a64": [
+    "sp alineado 16",
+    "stack align",
+    "marco aarch64",
+    "pila aapcs64"
+  ],
+  "lenguajes/asm-arm/aapcs64/c-a64": [
+    "c aarch64",
+    "interoperabilidad c asm",
+    "uint64_t",
+    "entero exacto",
+    "> 2^53",
+    "aapcs64"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/definicion": [
+    "arm64 linux",
+    "linux aarch64",
+    "_start",
+    "main",
+    "elf arm64",
+    "a64 syscall"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/elf64": [
+    "elf64 arm64",
+    "aarch64-linux-gnu-as",
+    "aarch64-linux-gnu-ld",
+    "readelf",
+    "objdump"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/svc-a64": [
+    "svc #0",
+    "x8",
+    "x0 x5",
+    "syscall arm64",
+    "número de syscall",
+    "errno"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/exit-a64": [
+    "exit 93",
+    "x8 93",
+    "estado de salida 8 bits",
+    "status linux aarch64"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/write-a64": [
+    "write 64",
+    "linux aarch64 stdout",
+    "x0 descriptor",
+    "x1 buffer",
+    "x2 length"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/read-a64": [
+    "read 63",
+    "stdin",
+    "eof",
+    "ingreso linux aarch64",
+    "buffer 8 bytes"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/qemu-a64": [
+    "qemu-aarch64",
+    "cortex-a53",
+    "qemu user mode",
+    "emular linux arm64",
+    "qemu -strace"
+  ],
+  "lenguajes/asm-arm/linux-aarch64/proyecto-a64": [
+    "estadísticas arm64",
+    "proyecto aarch64",
+    "asm+c aapcs64",
+    "vector 12",
+    "make test",
+    "verificar abi"
   ]
 };

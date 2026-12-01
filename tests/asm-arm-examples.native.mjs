@@ -381,6 +381,140 @@ test(clang ? 'Clang ensambla B4, LLD enlaza los ELF de syscalls y detecta la dep
   });
 });
 
+test(clang ? 'Clang y LLD generan los ELF64 exactos de B5'
+  : 'GNU y QEMU comprueban los programas AArch64, el entero exacto y el proyecto ASM+C', async t => {
+  const recipes = groups.filter(group => ['aarch64', 'aapcs64', 'linux-aarch64'].includes(group.key))
+    .flatMap(group => group.children.flatMap(note => note.body.examples));
+  assert.equal(recipes.length, 29);
+  const linker = clang ? armLinker() : 'aarch64-linux-gnu-ld';
+  const assembler = clang ? 'clang' : 'aarch64-linux-gnu-as';
+  const compiler = clang ? 'clang' : 'aarch64-linux-gnu-gcc';
+  const target = clang ? ['--target=aarch64-linux-gnu'] : [];
+  const flags = ['-march=armv8-a'];
+  const tools = clang ? [assembler, linker] : [assembler, linker, compiler, 'qemu-aarch64'];
+  for (const tool of tools) t.diagnostic(checked(tool, ['--version']).split('\n')[0]);
+  const parent = await mkdtemp(join(tmpdir(), 'alldoc-arm-a64-'));
+  t.after(() => rm(parent, {recursive: true, force: true}));
+
+  function assertElf(bytes, type) {
+    assert.equal(bytes.subarray(0, 6).toString('hex'), '7f454c460201', 'ELF64 little-endian');
+    assert.equal(bytes.readUInt16LE(16), type);
+    assert.equal(bytes.readUInt16LE(18), 183, 'EM_AARCH64');
+    if (type === 2) assert.notEqual(bytes.readBigUInt64LE(24), 0n, '_start');
+  }
+
+  async function build(recipe, directory) {
+    const files = [{...recipe, language: 'asm'}, ...(recipe.files ?? [])];
+    for (const file of files) await writeFile(join(directory, file.filename), file.code + '\n');
+    if (recipe.archive) {
+      const override = clang ? ['ARM_CC=clang --target=aarch64-linux-gnu -fuse-ld=' + linker] : [];
+      return {file: 'vector64', result: run('make', ['-s', 'build', ...override], directory)};
+    }
+    const objects = [];
+    for (const file of files) {
+      const output = 'unit-' + objects.length + '.o';
+      if (file.language === 'c') {
+        checked(compiler, [...target, ...flags, '-Os', '-ffreestanding', '-fno-builtin', '-fno-pie',
+          '-fno-stack-protector', '-c', file.filename, '-o', output], directory);
+      } else {
+        checked(assembler, [...target, ...flags, ...(clang ? ['-c'] : []), file.filename, '-o', output], directory);
+      }
+      assertElf(await readFile(join(directory, output)), 1);
+      objects.push(output);
+    }
+    return {file: 'main', result: run(linker, ['-e', '_start', '-o', 'main', ...objects], directory)};
+  }
+
+  function execute(directory, file, {status, stdout, input = ''}) {
+    const observed = run('qemu-aarch64', ['-cpu', 'cortex-a53', './' + file], directory, input);
+    assert.deepEqual({status: observed.status, stdout: observed.stdout, stderr: observed.stderr}, {status, stdout, stderr: ''});
+  }
+
+  for (const recipe of recipes) await t.test(recipe.id, async () => {
+    const directory = await mkdtemp(join(parent, 'recipe-'));
+    assert.equal(recipe.profile, 'armv8a-a64');
+    assert.ok(recipe.expectedLinux);
+    const {file, result} = await build(recipe, directory);
+    assert.equal(result.status, 0, result.stderr);
+    assertElf(await readFile(join(directory, file)), 2);
+    if (clang) return;
+    execute(directory, file, recipe.expectedLinux);
+    if (recipe.id.includes('/adrp/')) {
+      const relocations = checked('aarch64-linux-gnu-readelf', ['-rW', 'unit-0.o'], directory);
+      assert.match(relocations, /R_AARCH64_ADR_PREL_PG_HI21/);
+      assert.match(relocations, /R_AARCH64_ADD_ABS_LO12_NC/);
+    }
+    if (recipe.id.includes('/read-a64/')) {
+      for (const [input, stdout] of [['', ''], ['1234567890', '12345678'], ['A\0B', 'A\0B']]) {
+        execute(directory, file, {status: 0, input, stdout});
+      }
+    }
+    if (recipe.id.includes('/qemu-a64/')) {
+      const traced = run('qemu-aarch64', ['-cpu', 'cortex-a53', '-strace', './' + file], directory);
+      assert.equal(traced.status, 12);
+      assert.match(traced.stderr, /\bexit\(12\)/);
+    }
+    if (recipe.archive) {
+      assert.equal(checked('make', ['-s', 'test'], directory), '12\n');
+      checked('make', ['-s', 'clean'], directory);
+      assert.ok(!existsSync(join(directory, file)) && !existsSync(join(directory, 'main.o')));
+    }
+  });
+
+  await t.test('las mutaciones detectan ancho W/X, signo, condición, estado del proceso y bytes escritos', async () => {
+    for (const [leaf, before, after, status] of [
+      ['registros-a64', 'mov w1, #5', 'movk x1, #5', 1],
+      ['extension-a64', 'ldrsw x2, [x1]', 'ldr w2, [x1]', 2],
+      ['saltos-a64', 'b.eq .Ldatos', 'b.ne .Ldatos', 1],
+      ['exit-a64', 'add x0, x0, #5', 'add x0, x0, #9', 16],
+      ['write-a64', 'mov w0, #1', 'mov w0, #-1', 1],
+      ['pila-a64', 'sub sp, sp, #16', 'sub sp, sp, #8', 2],
+    ]) {
+      const recipe = recipes.find(item => item.id.split('/')[2] === leaf);
+      assert.ok(recipe?.code.includes(before), leaf);
+      const directory = await mkdtemp(join(parent, 'mutation-'));
+      const {file, result} = await build({...recipe, code: recipe.code.replace(before, after)}, directory);
+      assert.equal(result.status, 0, result.stderr);
+      assertElf(await readFile(join(directory, file)), 2);
+      if (!clang) execute(directory, file, {status, stdout: ''});
+    }
+  });
+
+  await t.test('el arnés de estadísticas detecta truncamiento de X19, SP alterado y errores de enlace', async () => {
+    const project = recipes.find(recipe => recipe.archive === 'estadisticas-a64.zip');
+    assert.ok(project);
+    const mainABI = [
+      'extern int verificar_abi(const int *v, unsigned n);',
+      'int main(void) {',
+      '    static const int v[] = {7, 5};',
+      '    return verificar_abi(v, 2) ? 2 : 0;',
+      '}',
+    ].join('\n');
+    const restore = 'ldp x19, x30, [sp], #16';
+    for (const [before, after, status, abiOnly] of [
+      [restore, restore + '\n    mov w19, w19', 2, true],
+      [restore, restore + '\n    add sp, sp, #8', 2, true],
+      ['suma_vector', 'suma_desconocida', null, false],
+      ['cbz w1, .Lfin_suma', 'cbnz w1, .Lsumar\n    mov w19, #1\n    b .Lfin_suma', 1, false],
+    ]) {
+      const library = project.files.find(file => file.filename === 'estadisticas.s');
+      assert.ok(library.code.includes(before));
+      const files = project.files.map(file => file === library ? {...file, code: file.code.replaceAll(before, after)}
+        : abiOnly && file.filename === 'main.c' ? {...file, code: mainABI} : file);
+      const directory = await mkdtemp(join(parent, 'abi-'));
+      const {file, result} = await build({...project, files}, directory);
+      if (status === null) {
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /undefined (?:reference|symbol)[^\n]*suma_vector/);
+      } else {
+        assert.equal(result.status, 0, result.stderr);
+        assertElf(await readFile(join(directory, file)), 2);
+        if (!clang) execute(directory, file, {status, stdout: ''});
+      }
+    }
+  });
+});
+
 const qtWheel = process.env.ARM_QTARMSIM_WHEEL;
 test('QtARMSim 2.0.4 ejecuta las recetas y reproduce los registros, la RAM y el LCD',
   {skip: !qtWheel && 'Falta ARM_QTARMSIM_WHEEL'}, t => {

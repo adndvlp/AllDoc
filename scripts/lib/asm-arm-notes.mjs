@@ -22,6 +22,13 @@ const sourceModes = new Map([
 ]);
 
 function validateSourceMode(code, profile, id) {
+  if (profile === 'armv8a-a64') {
+    const directives = [...code.matchAll(/^\s*\.(arch|arch_extension|cpu|arm|thumb|code)\b[ \t]*([^\n]*)/gm)];
+    if (directives.length !== 1 || directives[0][1] !== 'arch' || directives[0][2].trim() !== 'armv8-a') {
+      throw new Error('Directivas de ensamblado incompatibles con el perfil en ' + id);
+    }
+    return;
+  }
   const mode = sourceModes.get(profile);
   if (!mode) return;
   const cpus = [...code.matchAll(/^\s*\.cpu[ \t]+([\w-]+)/gm)].map(match => match[1]);

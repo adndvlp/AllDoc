@@ -880,5 +880,168 @@ export const asmArmCurriculum = [
         "description": "qemu-arm ejecuta un proceso ELF de 32 bits y traduce sus syscalls al anfitrión. La opción -cpu arm1176 fija el modelo que usa esta receta."
       }
     ]
+  },
+  {
+    "key": "aarch64",
+    "label": "AArch64: registros e instrucciones",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/aarch64/definicion",
+        "label": "Definición",
+        "description": "AArch64 es el estado de ejecución de 64 bits de la arquitectura Arm. Su conjunto de instrucciones es A64. ARM64 es un nombre frecuente de la plataforma en sistemas operativos y paquetes."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/registros-a64",
+        "label": "Xn, Wn, SP y XZR/WZR",
+        "description": "Los registros X0–X30 tienen 64 bits. W0–W30 son sus vistas bajas de 32 bits. Escribir W limpia la mitad alta de X. SP es el puntero de pila. XZR y WZR leen cero y descartan escrituras. La codificación 31 distingue SP de registro cero según la instrucción."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/nzcv-a64",
+        "label": "NZCV en A64",
+        "description": "N indica el bit de signo del resultado, Z indica cero, C representa acarreo en suma o ausencia de préstamo en resta y V indica desbordamiento con signo. Las instrucciones que actualizan NZCV lo hacen según el ancho W o X de la operación."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/inmediatos-a64",
+        "label": "MOVZ, MOVK, MOVN e inmediatos",
+        "description": "MOVZ coloca un bloque de 16 bits y pone el resto a cero. MOVK reemplaza un bloque y conserva los otros. MOVN escribe el complemento del bloque desplazado. El alias MOV se ensambla cuando la constante cabe en una codificación apropiada."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/aritmetica-a64",
+        "label": "ADD, SUB, ADC y SBC",
+        "description": "ADD y SUB suman y restan. ADC suma el bit C. SBC calcula la resta menos (1 − C). ADDS y SUBS actualizan NZCV para poder encadenar operaciones de varias palabras."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/multiplicacion-a64",
+        "label": "MUL, MADD y MSUB",
+        "description": "MUL conserva la parte baja del producto para el ancho elegido. MADD suma ese producto a un acumulador y MSUB se lo resta. Para obtener la parte alta de una multiplicación de 64 bits existen SMULH y UMULH."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/division-a64",
+        "label": "SDIV y UDIV",
+        "description": "SDIV interpreta operandos con signo y trunca hacia cero. UDIV interpreta operandos sin signo. A64 devuelve cociente cero cuando el divisor es cero. Para calcular el resto a partir del cociente se puede usar MSUB."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/logica-a64",
+        "label": "AND, ORR, EOR y ANDS",
+        "description": "AND filtra bits, ORR los activa y EOR los alterna. ANDS también escribe NZCV. TST es el alias de ANDS que descarta el resultado y conserva las banderas."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/desplazamientos-a64",
+        "label": "LSL, LSR, ASR y ROR",
+        "description": "LSL desplaza hacia la izquierda. LSR desplaza a la derecha e inserta ceros. ASR desplaza a la derecha y replica el bit de signo. ROR gira a la derecha sin perder los bits que salen por el extremo."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/csel",
+        "label": "CSEL y sus variantes",
+        "description": "CSEL elige uno de dos registros según NZCV. CSINC, CSINV y CSNEG transforman el segundo operando cuando la condición es falsa. La lectura de banderas ocurre después de una instrucción como CMP."
+      },
+      {
+        "id": "lenguajes/asm-arm/aarch64/saltos-a64",
+        "label": "B.cond, CBZ/CBNZ y TBZ/TBNZ",
+        "description": "B.cond consulta NZCV. CBZ y CBNZ comparan un registro con cero sin actualizar banderas. TBZ y TBNZ examinan el bit que se indica como inmediato, también sin modificar NZCV."
+      }
+    ]
+  },
+  {
+    "key": "aapcs64",
+    "label": "AArch64: memoria y ABI",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/aapcs64/definicion",
+        "label": "Definición",
+        "description": "AAPCS64 define cómo se pasan los argumentos, cómo se devuelve un resultado y qué estado conserva cada función. Un ensamblador y un compilador de C pueden intercambiar llamadas si respetan ese contrato."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/cargas-a64",
+        "label": "LDR y STR por ancho",
+        "description": "LDR y STR transfieren 64 bits con un registro X y 32 bits con un registro W. LDRB/STRB y LDRH/STRH transfieren un byte o dos, respectivamente. El desplazamiento inmediato escalado de una carga depende del ancho."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/extension-a64",
+        "label": "LDRSW y extensiones",
+        "description": "LDRSW lee 32 bits y extiende su signo a 64 bits. LDR con un destino W pone a cero la mitad alta de su registro X. SXTW y UXTW permiten escoger la extensión de un valor que ya está en un registro."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/adrp",
+        "label": "ADR y ADRP",
+        "description": "ADR calcula una dirección relativa al PC y alcanza aproximadamente un MiB alrededor de la instrucción. ADRP calcula la base de una página de 4 KiB relativa a la página del PC. ADD con :lo12 incorpora los bits bajos del símbolo que resuelve el enlazador."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/pares",
+        "label": "LDP y STP",
+        "description": "LDP y STP cargan y almacenan dos registros contiguos en memoria. Dos registros X ocupan 16 bytes. La actualización previa ajusta SP antes del acceso. La actualización posterior lo ajusta después."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/llamadas-a64",
+        "label": "BL, BLR y RET",
+        "description": "BL llama a una etiqueta y BLR llama a una dirección que se encuentra en un registro. Ambos escriben la dirección de retorno en X30. RET usa X30 por defecto. Una función que realiza otra llamada guarda su propio retorno si lo necesita después."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/argumentos-a64",
+        "label": "Argumentos y retorno AAPCS64",
+        "description": "AAPCS64 usa X0–X7 para los primeros argumentos enteros de una función simple y X0 para devolver un entero de hasta 64 bits. Un noveno entero de 64 bits va en la pila en este caso. El tamaño y la clase del parámetro afectan el paso de agregados y valores de punto flotante."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/preservacion-a64",
+        "label": "Registros preservados",
+        "description": "AAPCS64 exige preservar los 64 bits de X19–X29 y el valor de SP. Los registros para argumentos y temporales tienen reglas distintas. X18 está reservado cuando la plataforma lo requiere."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/pila-a64",
+        "label": "Pila y alineación de 16 bytes",
+        "description": "AAPCS64 exige que SP esté alineado a 16 bytes en una interfaz pública y cuando la memoria se direcciona mediante SP. Se reserva espacio por múltiplos de 16 y se devuelve exactamente el espacio reservado antes de retornar."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs64/c-a64",
+        "label": "Funciones con C",
+        "description": "Un prototipo de C fija el ancho y el tipo de los argumentos de una función en ASM. Con uint64_t se comparan y devuelven los 64 bits. El ensamblador exporta el símbolo que usa el enlazador."
+      }
+    ]
+  },
+  {
+    "key": "linux-aarch64",
+    "label": "Linux AArch64",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/definicion",
+        "label": "Definición",
+        "description": "Linux AArch64 ejecuta programas ELF de 64 bits. El enlazador fija el punto de entrada _start. En una aplicación con libc, el entorno de arranque llama a main y prepara servicios como la salida formateada."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/elf64",
+        "label": "ELF64 y herramientas cruzadas",
+        "description": "GNU as convierte el fuente A64 en un objeto ELF64 relocatable. GNU ld enlaza los objetos y fija una dirección de entrada en el ejecutable. Con readelf se puede verificar la clase ELF64 y la máquina AArch64."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/svc-a64",
+        "label": "SVC y registros de syscall",
+        "description": "Linux AArch64 recibe el número de syscall en X8, los argumentos en X0–X5 y el retorno en X0. SVC #0 entra al kernel. Una llamada directa puede devolver un código de error negativo, mientras que la interfaz de libc se encarga de errno."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/exit-a64",
+        "label": "exit en AArch64",
+        "description": "En Linux AArch64, la syscall exit tiene número 93 y usa X0 para el estado. La shell observa los ocho bits bajos del estado de un proceso finalizado normalmente. Para comprobar registros de 64 bits hay que comparar el valor dentro del proceso o escribir sus dígitos."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/write-a64",
+        "label": "write en AArch64",
+        "description": "write, número 64, toma un descriptor en X0, una dirección en X1 y la longitud en bytes en X2. Devuelve la cantidad escrita o un error. La dirección señala memoria a través del puntero y los datos pueden contener bytes cero."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/read-a64",
+        "label": "read en AArch64",
+        "description": "read, número 63, toma un descriptor, un puntero a memoria escribible y un máximo de bytes. Devuelve en X0 cuántos bytes leyó. El cero indica fin de entrada y un valor negativo indica error."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/qemu-a64",
+        "label": "QEMU AArch64",
+        "description": "QEMU en modo usuario ejecuta un proceso Linux compilado para AArch64 sobre un host Linux. Traduce las instrucciones del programa y sus interacciones con el sistema. El modelo de CPU elegido afecta las instrucciones disponibles."
+      },
+      {
+        "id": "lenguajes/asm-arm/linux-aarch64/proyecto-a64",
+        "label": "Proyecto equivalente ARM32 y ARM64",
+        "description": "El proyecto de estadísticas conserva el mismo main.c, tipos y datos que la versión ARM32. En ARM64 cambian los registros del convenio, la alineación de la pila, las instrucciones de comparación y las syscalls de arranque y salida."
+      }
+    ]
   }
 ];

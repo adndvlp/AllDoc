@@ -35,6 +35,66 @@ const localEnvironments = [
   ['qtarmsim', 'definicion instalacion inspeccion firmware lcd-virtual division-firmware compatibilidad'],
   ['linux-arm', 'definicion entrada svc exit write read libc errores qemu'],
 ];
+const aarch64Groups = [
+  ['aarch64', 'definicion registros-a64 nzcv-a64 inmediatos-a64 aritmetica-a64 multiplicacion-a64 division-a64 logica-a64 desplazamientos-a64 csel saltos-a64'],
+  ['aapcs64', 'definicion cargas-a64 extension-a64 adrp pares llamadas-a64 argumentos-a64 preservacion-a64 pila-a64 c-a64'],
+  ['linux-aarch64', 'definicion elf64 svc-a64 exit-a64 write-a64 read-a64 qemu-a64 proyecto-a64'],
+];
+
+test('B5 publica las 29 fichas AArch64 en orden, con búsqueda y recetas locales', async () => {
+  const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
+  const offset = basics.length + memoryAndFlow.length + callsAndProjects.length + localEnvironments.length;
+  const sections = topic.sections.slice(offset, offset + aarch64Groups.length);
+  assert.deepEqual(sections.map(section => [section.id,
+    section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), aarch64Groups);
+  assert.ok(sections.every(section => section.collapsed));
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const {groups} = parseAsmArmSource(source);
+  for (const group of groups.filter(group => aarch64Groups.some(([key]) => key === group.key))) {
+    for (const {meta, body} of group.children) {
+      const path = '/apuntes/' + meta.id;
+      assert.ok(entries.some(entry => entry.href === path), path);
+      assert.equal(resolvePracticeContext(path), null);
+      assert.ok(body.examples.length);
+      for (const example of body.examples) {
+        assert.equal(example.external, true);
+        assert.equal(example.profile, 'armv8a-a64');
+        assert.equal(example.environment, 'linux-aarch64');
+        assert.match(example.code, /^\.arch armv8-a$/m);
+        assert.doesNotMatch(example.code, /^\s*\.(?:thumb|arm)\b|\br7\b/m);
+        assert.ok(Number.isInteger(example.expectedLinux.status), example.id);
+      }
+    }
+  }
+  for (const [query, leaf] of [['arm64', 'aarch64/definicion'], ['b.eq', 'aarch64/saltos-a64']]) {
+    assert.ok(searchEntries(entries, query).some(item => item.href === '/apuntes/lenguajes/asm-arm/' + leaf), query);
+  }
+});
+
+test('el parser rechaza una receta A32 rotulada Linux AArch64', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const mislabeled = source.replace('**Perfil** `armv6-a32`', '**Perfil** `armv8a-a64`')
+    .replace('**Entorno** `linux-eabi`', '**Entorno** `linux-aarch64`');
+  assert.throws(() => parseAsmArmSource(mislabeled), /directivas.*perfil/i);
+});
+
+test('AArch64 conserva el resultado entero completo y comparte el main de estadísticas con A32', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const examples = parseAsmArmSource(source).groups.flatMap(group => group.children.flatMap(note => note.body.examples));
+  const a32 = examples.find(example => example.archive === 'estadisticas-a32.zip');
+  const a64 = examples.find(example => example.archive === 'estadisticas-a64.zip');
+  const width = examples.find(example => example.id.startsWith('asm-arm/aapcs64/c-a64/'));
+  assert.deepEqual(width?.expectedLinux, {status: 0, stdout: '9007199254741005\n'});
+  const observed = width.expectedLinux.stdout.trim();
+  assert.notEqual(String(Number(observed)), observed, 'La salida debe detectar una conversión con pérdida a Number');
+  assert.equal(a64?.files.find(file => file.filename === 'main.c')?.code, a32.files.find(file => file.filename === 'main.c').code);
+  assert.deepEqual(a64?.expectedLinux, {status: 0, stdout: '12\n'});
+  const zip = await JSZip.loadAsync(await readFile(new URL('../static/practice/asm-arm/estadisticas-a64.zip', import.meta.url)));
+  const prefix = 'estadisticas-a64/';
+  const files = [a64, ...a64.files];
+  assert.deepEqual(Object.keys(zip.files).sort(), files.map(file => prefix + file.filename).sort());
+  for (const file of files) assert.equal(await zip.file(prefix + file.filename).async('string'), file.code + '\n');
+});
 
 test('B3 publica 42 fichas y lleva al proyecto ASM+C desde la búsqueda', () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');

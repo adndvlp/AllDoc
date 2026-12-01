@@ -37,7 +37,9 @@ jobs:
       - name: Instalar herramientas cruzadas de ARM, QEMU y GDB
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends binutils-arm-linux-gnueabi binutils-arm-none-eabi gcc-arm-linux-gnueabi libc6-dev-armel-cross qemu-user gdb-multiarch
+          sudo apt-get install -y -qq --no-install-recommends \
+            binutils-arm-linux-gnueabi binutils-arm-none-eabi gcc-arm-linux-gnueabi libc6-dev-armel-cross \
+            binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu qemu-user gdb-multiarch
       - run: npm ci
       - run: npm run prepare:asm-arm -- --check
       - name: Descargar QtARMSim 2.0.4

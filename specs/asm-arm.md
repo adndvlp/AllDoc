@@ -9310,6 +9310,1643 @@ arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
 **Estado Linux** 12
 **Evidencia** qemu-arm --version permite registrar el emulador que ejecutó la receta.
 
+## AArch64: registros e instrucciones
+
+**Clave** `aarch64`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** AArch64 es el estado de ejecución de 64 bits de la arquitectura Arm. Su conjunto de instrucciones es A64. ARM64 es un nombre frecuente de la plataforma en sistemas operativos y paquetes.
+**Búsqueda** arm64, aarch64, a64, armv8-a, qué es arm64
+**Para recordar** AArch64 es el estado. A64 es el juego de instrucciones.
+
+#### Sumar dos enteros en A64
+
+**Clave** `sumar-en-a64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Relacionar una operación en X0 con el estado que devuelve un programa pequeño.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x0, #7
+    add x0, x0, #5
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El estado de salida es 12. Con el inmediato 9 es 16.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### Xn, Wn, SP y XZR/WZR
+
+**Clave** `registros-a64`
+**Definición** Los registros X0–X30 tienen 64 bits. W0–W30 son sus vistas bajas de 32 bits. Escribir W limpia la mitad alta de X. SP es el puntero de pila. XZR y WZR leen cero y descartan escrituras. La codificación 31 distingue SP de registro cero según la instrucción.
+**Búsqueda** x0, w0, xzr, wzr, sp, registros de 64 bits, zero extension, arm64
+**Para recordar** Una escritura a W cambia las dos mitades del registro X.
+
+#### Limpiar los 32 bits altos al escribir W1
+
+**Clave** `limpiar-mitad-alta`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Comparar X1 completo después de escribir W1.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    movz x1, #0xffff, lsl #48
+    mov w1, #5
+    mov xzr, x1
+    add x1, x1, xzr
+    cmp x1, #5
+    cset w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** X1 queda en 0x0000000000000005 y el estado es 0. Con movk x1, #5, X1 conserva 0xffff en los bits altos y el estado es 1.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### NZCV en A64
+
+**Clave** `nzcv-a64`
+**Definición** N indica el bit de signo del resultado, Z indica cero, C representa acarreo en suma o ausencia de préstamo en resta y V indica desbordamiento con signo. Las instrucciones que actualizan NZCV lo hacen según el ancho W o X de la operación.
+**Búsqueda** nzcv a64, adds, subs, carry, overflow, flags, mrs nzcv
+**Para recordar** Un mismo resultado puede tener C y V distintos.
+
+#### Comparar acarreos y desbordamientos
+
+**Clave** `c-v-y-nzcv`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Leer las cuatro banderas con MRS y verificar dos casos de 64 bits.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x1, #-1
+    adds x2, x1, #1
+    mrs x3, nzcv
+    lsr x3, x3, #28
+    cmp x3, #6
+    cset w0, ne
+
+    movz x1, #0x7fff, lsl #48
+    movk x1, #0xffff, lsl #32
+    movk x1, #0xffff, lsl #16
+    movk x1, #0xffff
+    adds x2, x1, #1
+    mrs x3, nzcv
+    lsr x3, x3, #28
+    cmp x3, #9
+    cinc w0, w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La primera suma da Z y C, con NZCV = 0110. La segunda da N y V, con NZCV = 1001. El estado es 0.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### MOVZ, MOVK, MOVN e inmediatos
+
+**Clave** `inmediatos-a64`
+**Definición** MOVZ coloca un bloque de 16 bits y pone el resto a cero. MOVK reemplaza un bloque y conserva los otros. MOVN escribe el complemento del bloque desplazado. El alias MOV se ensambla cuando la constante cabe en una codificación apropiada.
+**Búsqueda** movz, movk, movn, inmediatos aarch64, constante 64 bits
+**Para recordar** MOVK conserva los bloques de 16 bits que no seleccionas.
+
+#### Construir una constante de 64 bits por partes
+
+**Clave** `armar-constante`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Comparar el resultado de MOVZ y MOVK con una constante completa en memoria.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    movz x1, #0x1234, lsl #48
+    movk x1, #0x5678
+    ldr x2, =0x1234000000005678
+    cmp x1, x2
+    cset w0, ne
+    movn x3, #0
+    cmn x3, #1
+    cinc w0, w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+.ltorg
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** X1 contiene 0x1234000000005678 y X3 contiene 0xffffffffffffffff. El estado es 0.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### ADD, SUB, ADC y SBC
+
+**Clave** `aritmetica-a64`
+**Definición** ADD y SUB suman y restan. ADC suma el bit C. SBC calcula la resta menos (1 − C). ADDS y SUBS actualizan NZCV para poder encadenar operaciones de varias palabras.
+**Búsqueda** add, sub, adc, sbc, aritmética a64, acarreo 128 bits
+**Para recordar** En la resta, C = 1 significa que no hubo préstamo.
+
+#### Propagar acarreo y préstamo entre palabras
+
+**Clave** `propagar-carry`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Observar el bit que sale de la palabra baja usando dos operaciones de 64 bits.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x1, #-1
+    adds x2, x1, #1
+    adc x3, xzr, xzr
+    cmp x3, #1
+    cset w0, ne
+
+    mov x1, #1
+    subs x2, xzr, x1
+    sbc x4, xzr, xzr
+    cmn x4, #1
+    cinc w0, w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** ADC produce 1 en X3. Al restar 1 de 0, SBC produce −1 en X4. El estado es 0.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### MUL, MADD y MSUB
+
+**Clave** `multiplicacion-a64`
+**Definición** MUL conserva la parte baja del producto para el ancho elegido. MADD suma ese producto a un acumulador y MSUB se lo resta. Para obtener la parte alta de una multiplicación de 64 bits existen SMULH y UMULH.
+**Búsqueda** mul, madd, msub, multiplicación a64, acumular producto
+**Para recordar** MSUB calcula acumulador menos producto.
+
+#### Multiplicar y ajustar un acumulador
+
+**Clave** `madd-msub`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Usar los tres mnemónicos con un resultado comprobable.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x1, #7
+    mov x2, #3
+    mul x3, x1, x2
+    mov x4, #12
+    madd x4, x1, x2, x4
+    msub x0, x1, x2, x4
+    cmp x3, #21
+    csel x0, x0, xzr, eq
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** MUL obtiene 21, MADD obtiene 33 y MSUB devuelve 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### SDIV y UDIV
+
+**Clave** `division-a64`
+**Definición** SDIV interpreta operandos con signo y trunca hacia cero. UDIV interpreta operandos sin signo. A64 devuelve cociente cero cuando el divisor es cero. Para calcular el resto a partir del cociente se puede usar MSUB.
+**Búsqueda** sdiv, udiv, división aarch64, divisor cero, resto, msub
+**Para recordar** Comprueba el divisor en el programa si el cero debe ser un error.
+
+#### Dividir un negativo y comprobar el divisor cero
+
+**Clave** `division-y-resto`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Verificar cociente y resto con signo, además del resultado de UDIV entre cero.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x1, #-37
+    mov x2, #3
+    sdiv x3, x1, x2
+    msub x4, x3, x2, x1
+    cmn x3, #12
+    cset w0, ne
+    cmn x4, #1
+    cinc w0, w0, ne
+    udiv x5, x2, xzr
+    cmp x5, #0
+    cinc w0, w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** −37 entre 3 da cociente −12 y resto −1. UDIV entre cero deja X5 en 0. El estado es 0.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### AND, ORR, EOR y ANDS
+
+**Clave** `logica-a64`
+**Definición** AND filtra bits, ORR los activa y EOR los alterna. ANDS también escribe NZCV. TST es el alias de ANDS que descarta el resultado y conserva las banderas.
+**Búsqueda** and, orr, eor, ands, tst, máscara a64
+**Para recordar** Si solo importa comprobar una máscara, usa TST.
+
+#### Componer y probar una máscara
+
+**Clave** `componer-mascara`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Seleccionar, activar y alternar bits antes de comprobar el resultado.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x1, #0x33
+    and x2, x1, #0xf
+    orr x2, x2, #0x8
+    eor x2, x2, #0x7
+    ands xzr, x2, #0x4
+    csel x0, x2, xzr, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La máscara toma los valores 3, 11 y 12. ANDS detecta activo el bit 2 y la salida es 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### LSL, LSR, ASR y ROR
+
+**Clave** `desplazamientos-a64`
+**Definición** LSL desplaza hacia la izquierda. LSR desplaza a la derecha e inserta ceros. ASR desplaza a la derecha y replica el bit de signo. ROR gira a la derecha sin perder los bits que salen por el extremo.
+**Búsqueda** lsl, lsr, asr, ror, desplazamiento lógico, desplazamiento aritmético
+**Para recordar** La diferencia entre LSR y ASR se ve con un número negativo.
+
+#### Desplazar el mismo patrón con y sin signo
+
+**Clave** `distinguir-lsr-asr`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Comparar el desplazamiento de −8 y recuperar 12 después de una rotación.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x1, #-8
+    lsr x2, x1, #1
+    asr x3, x1, #1
+    tbnz x2, #63, .Lerror
+    cmn x3, #4
+    b.ne .Lerror
+    mov x1, #3
+    lsl x2, x1, #3
+    ror x0, x2, #1
+    b .Lsalir
+.Lerror:
+    mov w0, #1
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** LSR deja a cero el bit 63. ASR conserva el signo y da −4. La rotación produce 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### CSEL y sus variantes
+
+**Clave** `csel`
+**Definición** CSEL elige uno de dos registros según NZCV. CSINC, CSINV y CSNEG transforman el segundo operando cuando la condición es falsa. La lectura de banderas ocurre después de una instrucción como CMP.
+**Búsqueda** csel, csinc, csinv, csneg, selección condicional, mínimo máximo
+**Para recordar** CSEL selecciona valores. No cambia el flujo como un salto.
+
+#### Elegir el máximo sin saltar
+
+**Clave** `seleccionar-maximo`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Seleccionar entre 7 y 12 mediante una comparación con signo.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x1, #7
+    mov x2, #12
+    cmp x1, x2
+    csel x0, x2, x1, lt
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La comparación activa LT y CSEL elige 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### B.cond, CBZ/CBNZ y TBZ/TBNZ
+
+**Clave** `saltos-a64`
+**Definición** B.cond consulta NZCV. CBZ y CBNZ comparan un registro con cero sin actualizar banderas. TBZ y TBNZ examinan el bit que se indica como inmediato, también sin modificar NZCV.
+**Búsqueda** b.eq, b.ne, b.cond, cbz, cbnz, tbz, tbnz, salto condicional a64
+**Para recordar** B.EQ depende de Z. CBZ examina directamente el registro.
+
+#### Elegir una ruta comprobando cero y bits
+
+**Clave** `saltar-con-beq`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Aplicar las tres formas de salto en un recorrido con una única salida válida.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov w1, #0
+    cmp w1, #0
+    b.eq .Ldatos
+    b .Lerror
+.Ldatos:
+    mov w0, #12
+    cbz w0, .Lerror
+    tbz w0, #2, .Lerror
+    tbnz w0, #3, .Lsalir
+.Lerror:
+    mov w0, #1
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** B.EQ toma la ruta de datos. Los bits 2 y 3 están activos en 12 y se conserva ese valor al salir.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+## AArch64: memoria y ABI
+
+**Clave** `aapcs64`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** AAPCS64 define cómo se pasan los argumentos, cómo se devuelve un resultado y qué estado conserva cada función. Un ensamblador y un compilador de C pueden intercambiar llamadas si respetan ese contrato.
+**Búsqueda** aapcs64, abi arm64, convenio de llamada, argumentos x0, retorno x0
+**Para recordar** La ABI es el contrato entre quien llama y quien implementa una función.
+
+#### Llamar a una función hoja
+
+**Clave** `llamar-funcion-hoja`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Pasar dos enteros en X0 y X1 y devolver la suma en X0.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x0, #7
+    mov x1, #5
+    bl sumar
+.Lsalir:
+    mov x8, #93
+    svc #0
+sumar:
+    add x0, x0, x1
+    ret
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La función devuelve 12 en X0 y Linux observa el estado 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### LDR y STR por ancho
+
+**Clave** `cargas-a64`
+**Definición** LDR y STR transfieren 64 bits con un registro X y 32 bits con un registro W. LDRB/STRB y LDRH/STRH transfieren un byte o dos, respectivamente. El desplazamiento inmediato escalado de una carga depende del ancho.
+**Búsqueda** ldr x, ldr w, str x, str w, ldrb, strb, tamaño de operandos
+**Para recordar** El ancho de STR indica cuántos bytes cambian en memoria.
+
+#### Cambiar la mitad baja de una palabra de 64 bits
+
+**Clave** `almacenar-palabra-w`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Almacenar 32 bits y verificar la palabra completa antes y después.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adrp x1, dato
+    add x1, x1, :lo12:dato
+    ldr x2, [x1]
+    ldr x3, =0x1122334455667788
+    cmp x2, x3
+    cset w0, ne
+    mov w2, #12
+    str w2, [x1]
+    ldr x2, [x1]
+    ldr x3, =0x112233440000000c
+    cmp x2, x3
+    cinc w0, w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+.ltorg
+.data
+.balign 8
+dato: .xword 0x1122334455667788
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** STR W2 cambia los cuatro bytes bajos. LDR de 64 bits recupera 0x112233440000000c. El estado es 0.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### LDRSW y extensiones
+
+**Clave** `extension-a64`
+**Definición** LDRSW lee 32 bits y extiende su signo a 64 bits. LDR con un destino W pone a cero la mitad alta de su registro X. SXTW y UXTW permiten escoger la extensión de un valor que ya está en un registro.
+**Búsqueda** ldrsw, sxtw, uxtw, extensión de signo, extensión con ceros
+**Para recordar** El mismo patrón de 32 bits puede representar un negativo o un entero positivo.
+
+#### Leer −3 con signo y con extensión por cero
+
+**Clave** `comparar-extension-de-signo`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Comparar la carga desde memoria con la extensión explícita de un registro W.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adrp x1, dato
+    add x1, x1, :lo12:dato
+    ldrsw x2, [x1]
+    ldr w3, [x1]
+    sxtw x4, w3
+    uxtw x5, w3
+    cmn x2, #3
+    cset w0, ne
+    cmp x2, x4
+    cinc w0, w0, ne
+    ldr x6, =0x00000000fffffffd
+    cmp x5, x6
+    cinc w0, w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+.ltorg
+.section .rodata
+.balign 4
+dato: .word -3
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** X2 y X4 contienen −3. X5 contiene 4294967293. El estado es 0.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### ADR y ADRP
+
+**Clave** `adrp`
+**Definición** ADR calcula una dirección relativa al PC y alcanza aproximadamente un MiB alrededor de la instrucción. ADRP calcula la base de una página de 4 KiB relativa a la página del PC. ADD con :lo12 incorpora los bits bajos del símbolo que resuelve el enlazador.
+**Búsqueda** adrp, adr, lo12, página 4096, relocaciones aarch64
+**Para recordar** ADRP aporta la página. ADD aporta el desplazamiento dentro de ella.
+
+#### Cargar una palabra en otra sección
+
+**Clave** `enlazar-pagina-y-desplazamiento`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Observar las reubicaciones de ADRP y ADD antes de ejecutar el ELF.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adr x3, .Lsalir
+    adrp x1, dato
+    add x1, x1, :lo12:dato
+    ldr x0, [x1]
+.Lsalir:
+    mov x8, #93
+    svc #0
+.data
+.balign 4096
+.skip 16
+dato: .xword 12
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-readelf -rW main.o &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El objeto contiene reubicaciones de página y de los 12 bits bajos. La carga enlazada devuelve 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### LDP y STP
+
+**Clave** `pares`
+**Definición** LDP y STP cargan y almacenan dos registros contiguos en memoria. Dos registros X ocupan 16 bytes. La actualización previa ajusta SP antes del acceso. La actualización posterior lo ajusta después.
+**Búsqueda** ldp, stp, pares de registros, pre index, post index, pila arm64
+**Para recordar** Una pareja X ocupa 16 bytes y permite conservar la alineación de SP.
+
+#### Guardar y recuperar una pareja en la pila
+
+**Clave** `guardar-dos-registros`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Observar el efecto de la actualización previa y posterior en SP.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x3, sp
+    mov x0, #7
+    mov x1, #5
+    stp x0, x1, [sp, #-16]!
+    mov x0, #0
+    mov x1, #0
+    ldp x0, x1, [sp], #16
+    add x0, x0, x1
+    cmp sp, x3
+    csel x0, x0, xzr, eq
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** LDP restaura los dos valores y deja SP en su posición anterior. El estado de salida es 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### BL, BLR y RET
+
+**Clave** `llamadas-a64`
+**Definición** BL llama a una etiqueta y BLR llama a una dirección que se encuentra en un registro. Ambos escriben la dirección de retorno en X30. RET usa X30 por defecto. Una función que realiza otra llamada guarda su propio retorno si lo necesita después.
+**Búsqueda** bl, blr, ret, x30, lr, función hoja, función anidada
+**Para recordar** Guarda X30 antes de una llamada anidada si después vas a usar RET.
+
+#### Encadenar una llamada directa y una indirecta
+
+**Clave** `llamadas-anidadas-a64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Verificar el retorno al recuperar X30 de la pila.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x0, #7
+    mov x1, #5
+    bl envoltura
+.Lsalir:
+    mov x8, #93
+    svc #0
+envoltura:
+    stp x29, x30, [sp, #-16]!
+    mov x29, sp
+    adr x3, sumar
+    blr x3
+    ldp x29, x30, [sp], #16
+    ret
+sumar:
+    add x0, x0, x1
+    ret
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La llamada indirecta devuelve 12 y ambas funciones regresan a sus destinos.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### Argumentos y retorno AAPCS64
+
+**Clave** `argumentos-a64`
+**Definición** AAPCS64 usa X0–X7 para los primeros argumentos enteros de una función simple y X0 para devolver un entero de hasta 64 bits. Un noveno entero de 64 bits va en la pila en este caso. El tamaño y la clase del parámetro afectan el paso de agregados y valores de punto flotante.
+**Búsqueda** x0 x7, noveno argumento, parámetros pila, retorno aapcs64
+**Para recordar** Para nueve enteros de 64 bits, el noveno empieza en SP en la entrada de la función.
+
+#### Leer el noveno argumento desde SP
+
+**Clave** `noveno-argumento-en-pila`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Sumar el primero, el octavo y el noveno argumento.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x0, #4
+    mov x1, #0
+    mov x2, #0
+    mov x3, #0
+    mov x4, #0
+    mov x5, #0
+    mov x6, #0
+    mov x7, #3
+    mov x9, #5
+    sub sp, sp, #16
+    str x9, [sp]
+    bl seleccionar
+    add sp, sp, #16
+.Lsalir:
+    mov x8, #93
+    svc #0
+seleccionar:
+    ldr x9, [sp]
+    add x0, x0, x7
+    add x0, x0, x9
+    ret
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El noveno argumento vale 5. La función devuelve 4 + 3 + 5 = 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### Registros preservados
+
+**Clave** `preservacion-a64`
+**Definición** AAPCS64 exige preservar los 64 bits de X19–X29 y el valor de SP. Los registros para argumentos y temporales tienen reglas distintas. X18 está reservado cuando la plataforma lo requiere.
+**Búsqueda** callee saved, caller saved, x19 x29, x18, preservar 64 bits, aapcs64
+**Para recordar** Recupera X19 completo si lo modificas, aunque tu cálculo use W19.
+
+#### Preservar ambas mitades de X19
+
+**Clave** `preservar-x19-completo`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Detectar un error que conserve solo los 32 bits bajos.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    ldr x19, =0x1234567800000015
+    bl modificar
+    ldr x1, =0x1234567800000015
+    cmp x19, x1
+    cset w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+modificar:
+    stp x19, x30, [sp, #-16]!
+    mov w19, #5
+    ldp x19, x30, [sp], #16
+    ret
+.ltorg
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El X19 del llamador conserva 0x1234567800000015 y el estado es 0. Si después de LDP se añade mov w19, w19, el estado es 1.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### Pila y alineación de 16 bytes
+
+**Clave** `pila-a64`
+**Definición** AAPCS64 exige que SP esté alineado a 16 bytes en una interfaz pública y cuando la memoria se direcciona mediante SP. Se reserva espacio por múltiplos de 16 y se devuelve exactamente el espacio reservado antes de retornar.
+**Búsqueda** sp alineado 16, stack align, marco aarch64, pila aapcs64
+**Para recordar** Conserva SP al regresar y verifica SP mod 16 en cada llamada.
+
+#### Comprobar SP antes y después de una llamada
+
+**Clave** `comprobar-marco-alineado`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Verificar la alineación y el balance sin leer memoria con un SP desalineado.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x10, sp
+    sub sp, sp, #16
+    bl comprobar
+    add sp, sp, #16
+    cmp sp, x10
+    mov sp, x10
+    cinc w0, w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+comprobar:
+    mov x9, sp
+    tst x9, #15
+    cset w0, ne
+    ret
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** SP queda alineado dentro de la subrutina y el llamador recupera su valor inicial. El estado es 0.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### Funciones con C
+
+**Clave** `c-a64`
+**Definición** Un prototipo de C fija el ancho y el tipo de los argumentos de una función en ASM. Con uint64_t se comparan y devuelven los 64 bits. El ensamblador exporta el símbolo que usa el enlazador.
+**Búsqueda** c aarch64, interoperabilidad c asm, uint64_t, entero exacto, > 2^53, aapcs64
+**Para recordar** Usa uint64_t en la declaración si la función recibe y devuelve un entero sin signo de 64 bits.
+
+#### Devolver y mostrar un entero mayor que 2^53
+
+**Clave** `maximo-uint64-exacto`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Elegir un uint64_t en ASM y formatear sus dígitos en C.
+**Requisitos** GCC y GNU Binutils cruzados para Linux AArch64 y QEMU user-mode. La receta no enlaza libc
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    bl main
+    mov x8, #93
+    svc #0
+
+.global escribir
+.type escribir, %function
+escribir:
+    uxtw x2, w1
+    mov x1, x0
+    mov w0, #1
+    mov x8, #64
+    svc #0
+    ret
+.size escribir, .-escribir
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm maximo.s
+.arch armv8-a
+.text
+.global maximo_u64
+.type maximo_u64, %function
+maximo_u64:
+    cmp x0, x1
+    csel x0, x0, x1, hs
+    ret
+.size maximo_u64, .-maximo_u64
+.section .note.GNU-stack,"",%progbits
+```
+
+```c main.c
+#include <stdint.h>
+
+extern uint64_t maximo_u64(uint64_t a, uint64_t b);
+extern int escribir(const char *s, uint32_t n);
+
+int main(void) {
+    const uint64_t esperado = UINT64_C(9007199254741005);
+    uint64_t valor = maximo_u64(UINT64_C(9007199254740999), esperado);
+    if (valor != esperado)
+        return 1;
+
+    char buffer[21];
+    uint32_t inicio = sizeof buffer - 1;
+    buffer[inicio] = '\n';
+    do {
+        buffer[--inicio] = '0' + (valor % 10);
+        valor /= 10;
+    } while (valor);
+
+    uint32_t longitud = sizeof buffer - inicio;
+    return escribir(buffer + inicio, longitud) == longitud ? 0 : 2;
+}
+```
+
+```bash
+aarch64-linux-gnu-gcc -march=armv8-a -nostdlib -static -no-pie -ffreestanding -fno-builtin -fno-stack-protector -Wl,-e,_start -o main main.s maximo.s main.c &&
+  qemu-aarch64 -cpu cortex-a53 ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** La salida es 9007199254741005 y el estado es 0. Los dígitos se calculan a partir de X0.
+**Estado Linux** 0
+**Salida Linux** "9007199254741005\n"
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+## Linux AArch64
+
+**Clave** `linux-aarch64`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Linux AArch64 ejecuta programas ELF de 64 bits. El enlazador fija el punto de entrada _start. En una aplicación con libc, el entorno de arranque llama a main y prepara servicios como la salida formateada.
+**Búsqueda** arm64 linux, linux aarch64, _start, main, elf arm64, a64 syscall
+**Para recordar** El proceso empieza en la dirección de entrada del ELF.
+
+#### Salir desde _start en Linux AArch64
+
+**Clave** `primer-proceso-elf64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Construir el programa mínimo sin libc.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov w0, #0
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Linux recibe el estado 0. El programa no escribe en stdout.
+**Estado Linux** 0
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### ELF64 y herramientas cruzadas
+
+**Clave** `elf64`
+**Definición** GNU as convierte el fuente A64 en un objeto ELF64 relocatable. GNU ld enlaza los objetos y fija una dirección de entrada en el ejecutable. Con readelf se puede verificar la clase ELF64 y la máquina AArch64.
+**Búsqueda** elf64 arm64, aarch64-linux-gnu-as, aarch64-linux-gnu-ld, readelf, objdump
+**Para recordar** Comprueba clase, máquina y punto de entrada con readelf -h.
+
+#### Inspeccionar el objeto y el ejecutable AArch64
+
+**Clave** `inspeccionar-dos-elf64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Verificar que las dos etapas producen ELF64 de tipo distinto.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x0, #12
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  aarch64-linux-gnu-readelf -h main.o main &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** main.o es ELF64 REL y main es ELF64 EXEC. Ambos indican AArch64. El ejecutable termina con estado 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### SVC y registros de syscall
+
+**Clave** `svc-a64`
+**Definición** Linux AArch64 recibe el número de syscall en X8, los argumentos en X0–X5 y el retorno en X0. SVC #0 entra al kernel. Una llamada directa puede devolver un código de error negativo, mientras que la interfaz de libc se encarga de errno.
+**Búsqueda** svc #0, x8, x0 x5, syscall arm64, número de syscall, errno
+**Para recordar** X8 contiene el número de syscall. Los argumentos empiezan en X0.
+
+#### Comprobar el retorno de write antes de salir
+
+**Clave** `observar-retorno-svc`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Escribir A64 seguido de un salto de línea y verificar cuántos bytes devolvió Linux.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov w0, #1
+    adr x1, mensaje
+    mov x2, #4
+    mov x8, #64
+    svc #0
+    cmp x0, #4
+    cset w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+mensaje: .ascii "A64\n"
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** write devuelve 4 en X0. En stdout aparece A64 y el estado final es 0.
+**Estado Linux** 0
+**Salida Linux** "A64\n"
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### exit en AArch64
+
+**Clave** `exit-a64`
+**Definición** En Linux AArch64, la syscall exit tiene número 93 y usa X0 para el estado. La shell observa los ocho bits bajos del estado de un proceso finalizado normalmente. Para comprobar registros de 64 bits hay que comparar el valor dentro del proceso o escribir sus dígitos.
+**Búsqueda** exit 93, x8 93, estado de salida 8 bits, status linux aarch64
+**Para recordar** El estado de salida informa un byte. Un registro X conserva 64 bits.
+
+#### Cambiar el inmediato y observar el estado
+
+**Clave** `editar-suma-linux-a64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Usar exit de Linux AArch64 para comprobar una suma pequeña.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x0, #7
+    add x0, x0, #5
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El estado es 12. Cambia 5 por 9 para obtener 16.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### write en AArch64
+
+**Clave** `write-a64`
+**Definición** write, número 64, toma un descriptor en X0, una dirección en X1 y la longitud en bytes en X2. Devuelve la cantidad escrita o un error. La dirección señala memoria a través del puntero y los datos pueden contener bytes cero.
+**Búsqueda** write 64, linux aarch64 stdout, x0 descriptor, x1 buffer, x2 length
+**Para recordar** Escribe la longitud en bytes y comprueba el retorno de la syscall.
+
+#### Escribir una cadena sin libc
+
+**Clave** `escribir-arm64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Obtener la longitud por diferencia de etiquetas y verificar la escritura.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov w0, #1
+    adr x1, mensaje
+    mov x2, #mensaje_fin-mensaje
+    mov x8, #64
+    svc #0
+    cmp x0, x2
+    cset w0, ne
+.Lsalir:
+    mov x8, #93
+    svc #0
+mensaje: .ascii "ARM64\n"
+mensaje_fin:
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** stdout contiene ARM64 y un salto de línea. El estado es 0 si se escribieron los seis bytes.
+**Estado Linux** 0
+**Salida Linux** "ARM64\n"
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### read en AArch64
+
+**Clave** `read-a64`
+**Definición** read, número 63, toma un descriptor, un puntero a memoria escribible y un máximo de bytes. Devuelve en X0 cuántos bytes leyó. El cero indica fin de entrada y un valor negativo indica error.
+**Búsqueda** read 63, stdin, eof, ingreso linux aarch64, buffer 8 bytes
+**Para recordar** Usa la cantidad leída al escribir el buffer. read no añade un terminador.
+
+#### Copiar a stdout hasta ocho bytes de stdin
+
+**Clave** `leer-ocho-bytes`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Leer una vez y escribir solo los bytes que entregó la syscall.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov w0, #0
+    adrp x1, buffer
+    add x1, x1, :lo12:buffer
+    mov x2, #8
+    mov x8, #63
+    svc #0
+    cmp x0, #0
+    b.lt .Lerror
+    cbz x0, .Lsalir
+
+    mov x2, x0
+    mov w0, #1
+    mov x8, #64
+    svc #0
+    cmp x0, x2
+    cset w0, ne
+    b .Lsalir
+.Lerror:
+    mov w0, #1
+.Lsalir:
+    mov x8, #93
+    svc #0
+.bss
+.balign 8
+buffer: .skip 8
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  printf 'ARM64\n' | qemu-aarch64 -cpu cortex-a53 ./main
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con entrada ARM64 seguida de salto de línea se escriben esos seis bytes y el estado es 0. Con EOF inmediato, stdout es vacío. Con diez bytes disponibles se copian los primeros ocho.
+**Estado Linux** 0
+**Salida Linux** "ARM64\n"
+**Entrada Linux** "ARM64\n"
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### QEMU AArch64
+
+**Clave** `qemu-a64`
+**Definición** QEMU en modo usuario ejecuta un proceso Linux compilado para AArch64 sobre un host Linux. Traduce las instrucciones del programa y sus interacciones con el sistema. El modelo de CPU elegido afecta las instrucciones disponibles.
+**Búsqueda** qemu-aarch64, cortex-a53, qemu user mode, emular linux arm64, qemu -strace
+**Para recordar** Ejecuta el ELF64 con qemu-aarch64 y selecciona una CPU compatible.
+
+#### Rastrear la salida de un proceso AArch64
+
+**Clave** `rastrear-exit-aarch64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Ver la llamada exit y el estado observado por la shell.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    mov x0, #12
+.Lsalir:
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 -strace ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El rastreo en stderr muestra exit(12). La shell recibe 12.
+**Estado Linux** 12
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
+### Proyecto equivalente ARM32 y ARM64
+
+**Clave** `proyecto-a64`
+**Definición** El proyecto de estadísticas conserva el mismo main.c, tipos y datos que la versión ARM32. En ARM64 cambian los registros del convenio, la alineación de la pila, las instrucciones de comparación y las syscalls de arranque y salida.
+**Búsqueda** estadísticas arm64, proyecto aarch64, asm+c aapcs64, vector 12, make test, verificar abi
+**Para recordar** Conserva la interfaz de C y cambia la implementación de las funciones y el arranque.
+
+#### Construir y probar la biblioteca AArch64
+
+**Clave** `estadisticas-a64`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Comprobar normal, vacío y unitario, la interfaz de C y la preservación de registros y SP.
+**Requisitos** Make, GCC y GNU Binutils cruzados para Linux AArch64 y QEMU user-mode. La receta no enlaza libc
+**Archivo** `arranque.s`
+**Paquete** `estadisticas-a64.zip`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    bl main
+    mov x8, #93
+    svc #0
+
+.global escribir
+.type escribir, %function
+escribir:
+    uxtw x2, w1
+    mov x1, x0
+    mov w0, #1
+    mov x8, #64
+    svc #0
+    ret
+.size escribir, .-escribir
+.section .note.GNU-stack,"",%progbits
+```
+
+```c main.c
+#include <stddef.h>
+#include <stdint.h>
+
+extern uint32_t suma_vector(const int32_t *v, uint32_t n);
+extern int minimo_vector(const int32_t *v, uint32_t n, int32_t *salida);
+extern uint32_t contar_positivos(const int32_t *v, uint32_t n);
+extern uint32_t contar_iguales(const int32_t *v, uint32_t n, int32_t valor);
+extern int verificar_abi(const int32_t *v, uint32_t n);
+extern int escribir(const char *s, uint32_t n);
+
+int main(void) {
+    static const int32_t v[] = {-3, 7, 0, -1, 7, 2};
+    static const int32_t unico[] = {42};
+    const uint32_t n = sizeof v / sizeof v[0];
+    uint32_t suma = suma_vector(v, n);
+    int32_t minimo = 99;
+
+    if (suma != 12 || !minimo_vector(v, n, &minimo) || minimo != -3 ||
+        contar_positivos(v, n) != 3 || contar_iguales(v, n, 7) != 2 ||
+        contar_iguales(v, n, 5) != 0)
+        return 1;
+
+    minimo = 99;
+    if (suma_vector(NULL, 0) != 0 || minimo_vector(NULL, 0, &minimo) ||
+        minimo != 99 || contar_positivos(NULL, 0) != 0 ||
+        contar_iguales(NULL, 0, 7) != 0)
+        return 1;
+
+    if (suma_vector(unico, 1) != 42 || !minimo_vector(unico, 1, &minimo) ||
+        minimo != 42 || contar_positivos(unico, 1) != 1 || contar_iguales(unico, 1, 42) != 1)
+        return 1;
+
+    if (verificar_abi(v, n) || verificar_abi(NULL, 0))
+        return 2;
+
+    // La semilla suma dos dígitos. Formatearlos sin libc ni división.
+    char salida[] = {'0', '0', '\n'};
+    while (suma >= 10) {
+        suma -= 10;
+        ++salida[0];
+    }
+    salida[1] += suma;
+    return escribir(salida, sizeof salida) == sizeof salida ? 0 : 3;
+}
+```
+
+```asm estadisticas.s
+.arch armv8-a
+.text
+
+.global suma_vector
+.type suma_vector, %function
+suma_vector:
+    stp x19, x30, [sp, #-16]!
+    mov w19, #0
+    cbz w1, .Lfin_suma
+.Lsumar:
+    ldr w2, [x0], #4
+    add w19, w19, w2
+    subs w1, w1, #1
+    b.ne .Lsumar
+.Lfin_suma:
+    mov w0, w19
+    ldp x19, x30, [sp], #16
+    ret
+.size suma_vector, .-suma_vector
+
+.global minimo_vector
+.type minimo_vector, %function
+minimo_vector:
+    cbz w1, .Lvacio
+    ldr w3, [x0], #4
+.Lminimo:
+    subs w1, w1, #1
+    b.eq .Lfin_minimo
+    ldr w4, [x0], #4
+    cmp w4, w3
+    csel w3, w4, w3, lt
+    b .Lminimo
+.Lfin_minimo:
+    str w3, [x2]
+    mov w0, #1
+    ret
+.Lvacio:
+    mov w0, #0
+    ret
+.size minimo_vector, .-minimo_vector
+
+.global contar_positivos
+.type contar_positivos, %function
+contar_positivos:
+    mov w3, #0
+    cbz w1, .Lfin_positivos
+.Lpositivos:
+    ldr w4, [x0], #4
+    cmp w4, #0
+    cinc w3, w3, gt
+    subs w1, w1, #1
+    b.ne .Lpositivos
+.Lfin_positivos:
+    mov w0, w3
+    ret
+.size contar_positivos, .-contar_positivos
+
+.global contar_iguales
+.type contar_iguales, %function
+contar_iguales:
+    mov w3, #0
+    cbz w1, .Lfin_iguales
+.Liguales:
+    ldr w4, [x0], #4
+    cmp w4, w2
+    cinc w3, w3, eq
+    subs w1, w1, #1
+    b.ne .Liguales
+.Lfin_iguales:
+    mov w0, w3
+    ret
+.size contar_iguales, .-contar_iguales
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm verificar-abi.s
+.arch armv8-a
+.text
+.global verificar_abi
+.type verificar_abi, %function
+verificar_abi:
+    stp x29, x30, [sp, #-16]!
+    stp x27, x28, [sp, #-16]!
+    stp x25, x26, [sp, #-16]!
+    stp x23, x24, [sp, #-16]!
+    stp x21, x22, [sp, #-16]!
+    stp x19, x20, [sp, #-16]!
+
+    mov x3, sp
+    tst x3, #15
+    b.ne .Lfallo
+    // Arnés monohilo: conserva SP fuera de la pila probada.
+    adrp x2, sp_guardado
+    str x3, [x2, :lo12:sp_guardado]
+    movz x19, #0x1234, lsl #48
+    movk x19, #21
+    mov x20, #22
+    mov x21, #23
+    mov x22, #24
+    mov x23, #25
+    mov x24, #26
+    mov x25, #27
+    mov x26, #28
+    mov x27, #29
+    mov x28, #30
+    mov x29, #31
+    bl suma_vector
+    adrp x2, sp_guardado
+    ldr x3, [x2, :lo12:sp_guardado]
+    cmp sp, x3
+    mov sp, x3
+    b.ne .Lfallo
+
+    movz x2, #0x1234, lsl #48
+    movk x2, #21
+    cmp x19, x2
+    b.ne .Lfallo
+    cmp x20, #22
+    b.ne .Lfallo
+    cmp x21, #23
+    b.ne .Lfallo
+    cmp x22, #24
+    b.ne .Lfallo
+    cmp x23, #25
+    b.ne .Lfallo
+    cmp x24, #26
+    b.ne .Lfallo
+    cmp x25, #27
+    b.ne .Lfallo
+    cmp x26, #28
+    b.ne .Lfallo
+    cmp x27, #29
+    b.ne .Lfallo
+    cmp x28, #30
+    b.ne .Lfallo
+    cmp x29, #31
+    cset w0, ne
+    b .Lregresar
+.Lfallo:
+    mov w0, #1
+.Lregresar:
+    ldp x19, x20, [sp], #16
+    ldp x21, x22, [sp], #16
+    ldp x23, x24, [sp], #16
+    ldp x25, x26, [sp], #16
+    ldp x27, x28, [sp], #16
+    ldp x29, x30, [sp], #16
+    ret
+.size verificar_abi, .-verificar_abi
+
+.bss
+.balign 8
+sp_guardado: .skip 8
+.section .note.GNU-stack,"",%progbits
+```
+
+```makefile Makefile
+ARM_CC ?= aarch64-linux-gnu-gcc
+QEMU ?= qemu-aarch64
+CPU_FLAGS := -march=armv8-a
+CFLAGS := -g -Os -ffreestanding -fno-builtin -fno-pie -fno-stack-protector
+LDFLAGS := -nostdlib -static -no-pie -Wl,-e,_start
+OBJECTS := arranque.o main.o estadisticas.o verificar-abi.o
+
+.PHONY: build test clean
+build: vector64
+
+vector64: $(OBJECTS)
+	$(ARM_CC) $(CPU_FLAGS) $(LDFLAGS) -o $@ $(OBJECTS)
+
+%.o: %.s
+	$(ARM_CC) $(CPU_FLAGS) -g -c -o $@ $<
+
+main.o: main.c
+	$(ARM_CC) $(CPU_FLAGS) $(CFLAGS) -c -o $@ $<
+
+test: vector64
+	$(QEMU) -cpu cortex-a53 ./vector64
+
+clean:
+	rm -f vector64 $(OBJECTS)
+```
+
+```bash
+make build && make test
+# Después de guardar tus cambios al fuente:
+make clean
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** La salida es 12 y el estado es 0. El programa comprueba suma, mínimo, conteos y preservación de X19–X29 y SP. El arnés comprueba los 64 bits de X19.
+**Estado Linux** 0
+**Salida Linux** "12\n"
+**Evidencia** La receta permite comprobar el código enlazado y el resultado del proceso con QEMU en modo usuario.
+
 ## Fuentes
 
 - [Arm Instruction Set Reference Guide, ADD](https://documentation-service.arm.com/static/6245c734b059dc5ff9a8bdab#page=172)
@@ -9327,3 +10964,7 @@ arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
 - [QtARMSim 2.0.4](https://pypi.org/project/qtarmsim/2.0.4/). Instalación y backend integrado.
 - [Introducción a la arquitectura de computadores con QtARMSim y Arduino](https://lorca.act.uji.es/libro/introARM/introARM_2020.pdf). Capítulo 2 y apéndice C sobre la simulación, la parada con WFI y las rutinas del firmware.
 - [Linux, tabla de syscalls ARM](https://github.com/torvalds/linux/blob/master/arch/arm/tools/syscall.tbl). Números de exit, read, write y getpid.
+- [Arm, A64 ISA](https://developer.arm.com/documentation/102374/latest/). Anchura de registros, efectos de W y X, condiciones, cargas y saltos.
+- [Arm, AAPCS64](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst). Argumentos, preservación de X19–X29 y alineación de SP.
+- [GNU as 2.43, directivas de AArch64](https://sourceware.org/binutils/docs-2.43/as/AArch64-Directives.html). Selección de arquitectura para las recetas.
+- [Linux, tabla genérica de syscalls que usa AArch64](https://github.com/torvalds/linux/blob/master/include/uapi/asm-generic/unistd.h). read 63, write 64 y exit 93.

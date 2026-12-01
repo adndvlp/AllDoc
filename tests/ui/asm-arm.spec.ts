@@ -17,6 +17,7 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
     /Lógica y bits/, /Memoria y direccionamiento/, /Datos y estructuras/, /Control de flujo/,
     /Subrutinas/, /Pila y marcos/, /ABI de 32 bits e interoperabilidad/, /Herramientas y depuración/, /Organización de proyectos/,
     /QtARMSim/, /Linux ARM EABI/,
+    /AArch64: registros e instrucciones/, /AArch64: memoria y ABI/, /Linux AArch64/,
   ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
@@ -47,6 +48,33 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
   await search.locator(`a[href="${literalPath}"]`).click();
   await expect(page).toHaveURL(literalPath);
   await expect(page.getByRole('heading', {name: 'ADR y LDR =expresión', exact: true})).toBeVisible();
+});
+
+test('asm arm: búsqueda de AArch64, entero exacto y proyecto ARM64 local', async ({page}) => {
+  const root = '/apuntes/lenguajes/asm-arm';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('arm64');
+  await expect(search.locator(`a[href="${root}/aarch64/definicion"]`)).toBeVisible();
+  await search.getByRole('searchbox').fill('b.eq');
+  await search.locator(`a[href="${root}/aarch64/saltos-a64"]`).click();
+  await expect(page.getByRole('heading', {name: 'B.cond, CBZ/CBNZ y TBZ/TBNZ', exact: true})).toBeVisible();
+  await expect(page.locator('[data-asm-arm-example] pre').first()).toContainText('b.eq .Ldatos');
+
+  await page.goto(root + '/aapcs64/c-a64');
+  const precise = page.locator('[data-asm-arm-example]');
+  await precise.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(precise.getByRole('region')).toContainText('9007199254741005');
+  await expect(precise.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+
+  await page.goto(root + '/linux-aarch64/proyecto-a64');
+  const project = page.locator('[data-asm-arm-example="Construir y probar la biblioteca AArch64"]');
+  await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(project.getByRole('link', {name: 'Descargar proyecto ZIP'})).toHaveAttribute('href', '/practice/asm-arm/estadisticas-a64.zip');
+  await expect(project.locator('pre').filter({hasText: 'make build && make test'})).toBeVisible();
+  await expect(project.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
 
 test('asm arm: proyecto ASM+C con archivos, descarga y salida esperada', async ({page}) => {
