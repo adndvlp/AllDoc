@@ -11,6 +11,8 @@ export const armFixtures = {
   overflow: returns('mvn r0, #0x80000000\nadds r0, r0, #1', 0x80000000, {nzcv: 0b1001}),
   memory: returns('mov r0, #12\nstr r0, [sp, #-4]\nldr r0, [sp, #-4]', 12, {stackWord: 12}),
   fresh: returns('ldr r0, [sp, #-4]', 0, {stackWord: 0}),
+  paddingSeed: {source: armSource('mov r0, #0\nbx lr\n.space 32, 0xa7'), expect: {kind: 'returned', r0: 0}},
+  paddingFresh: returns('ldr r0, [pc, #12]', 0),
   diagnostic: {source: armSource('add r0, r16, #5'), expect: {kind: 'assembly-error', line: 4}},
   wrongIsa: {source: armSource('udiv r0, r0, r1'), expect: {kind: 'assembly-error', line: 4}},
   guard: {source: armSource('ldr r0, [sp]\nbx lr'), expect: {kind: 'cpu-error', errorCode: 6}},

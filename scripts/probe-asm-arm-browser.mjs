@@ -141,6 +141,7 @@ async function sampleBrowser(browser, origin, row) {
     for (const [id, {source, expect}] of Object.entries(armFixtures)) {
       if (id === 'edited') await context.setOffline(true);
       const reply = await run(source);
+      row.cases[id] = reply;
       assert.equal(reply.networkAttempts, 0, id);
       assert.ok(reply.wasmBytes <= budgets.wasmBytes && reply.elapsedMs <= budgets.runMs, id);
       const observed = reply.outcome;
@@ -149,7 +150,6 @@ async function sampleBrowser(browser, origin, row) {
       assert.equal(observed.imageHex, report.native.cases[id].hex, id);
       assert.equal(observed.imageSha256, report.native.cases[id].sha256, id);
       if (expect.kind === 'assembly-error') assert.ok(observed.message, id);
-      row.cases[id] = reply;
     }
     await page.evaluate(() => {globalThis.armProbe.cancelOnCpu = true;});
     row.cancelled = await run(armFixtures.loop.source);

@@ -5,10 +5,12 @@
 
 enum { RETURNED, INSTRUCTION_LIMIT, CPU_ERROR, SETUP_ERROR };
 enum { KIND, ERROR_CODE, R0, CPSR, PC, STACK_WORD, MODEL, VERSION, WORDS };
+enum { PAGE_SIZE = 0x1000 };
+static const uint8_t zero_page[PAGE_SIZE];
 
 int arm_run(const uint8_t *code, uint32_t length, uint32_t *result) {
-    const uint32_t code_start = 0x10000, stop = 0x20000, stack = 0x30000, page = 0x1000;
-    const uint32_t sp = stack + page, user_a32 = 0x10;
+    const uint32_t code_start = 0x10000, stop = 0x20000, stack = 0x30000;
+    const uint32_t sp = stack + PAGE_SIZE, user_a32 = 0x10;
     memset(result, 0, WORDS * sizeof(uint32_t));
     result[KIND] = SETUP_ERROR;
     result[VERSION] = uc_version(NULL, NULL);
@@ -21,7 +23,7 @@ int arm_run(const uint8_t *code, uint32_t length, uint32_t *result) {
         return SETUP_ERROR;
     }
     int model = -1;
-    const uint32_t code_capacity = (length + page - 1) & ~(page - 1);
+    const uint32_t code_capacity = (length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
 #define CHECK(action) do { error = (action); if (error != UC_ERR_OK) goto done; } while (0)
     CHECK(uc_ctl_set_cpu_model(cpu, UC_CPU_ARM_1176));
     CHECK(uc_ctl_get_cpu_model(cpu, &model));
@@ -30,9 +32,16 @@ int arm_run(const uint8_t *code, uint32_t length, uint32_t *result) {
     CHECK(uc_ctl_set_tcg_buffer_size(cpu, (uint32_t)(2 * 1024 * 1024)));
     CHECK(uc_mem_map(cpu, code_start, code_capacity, UC_PROT_READ | UC_PROT_WRITE));
     CHECK(uc_mem_write(cpu, code_start, code, length));
+    /* Unicorn's Wasm allocator can reuse pages across uc_open/uc_close. */
+    if (length < code_capacity) {
+        CHECK(uc_mem_write(cpu, code_start + length, zero_page, code_capacity - length));
+    }
     CHECK(uc_mem_protect(cpu, code_start, code_capacity, UC_PROT_READ | UC_PROT_EXEC));
-    CHECK(uc_mem_map(cpu, stop, page, UC_PROT_READ | UC_PROT_EXEC));
-    CHECK(uc_mem_map(cpu, stack, page, UC_PROT_READ | UC_PROT_WRITE));
+    CHECK(uc_mem_map(cpu, stop, PAGE_SIZE, UC_PROT_READ | UC_PROT_WRITE));
+    CHECK(uc_mem_write(cpu, stop, zero_page, PAGE_SIZE));
+    CHECK(uc_mem_protect(cpu, stop, PAGE_SIZE, UC_PROT_READ | UC_PROT_EXEC));
+    CHECK(uc_mem_map(cpu, stack, PAGE_SIZE, UC_PROT_READ | UC_PROT_WRITE));
+    CHECK(uc_mem_write(cpu, stack, zero_page, PAGE_SIZE));
     CHECK(uc_reg_write(cpu, UC_ARM_REG_CPSR, &user_a32));
     CHECK(uc_reg_write(cpu, UC_ARM_REG_SP, &sp));
     CHECK(uc_reg_write(cpu, UC_ARM_REG_LR, &stop));
