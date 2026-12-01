@@ -9835,6 +9835,786 @@ perf stat -r 5 -e cycles,instructions ./main bloques
 **Tipo de resultado** `estado`
 **Resultado esperado** Cada iteración suma 2560 en ambos recorridos. Los dos comandos terminan con estado 0. Las mediciones dependen de la máquina.
 
+## Ejercicios integradores
+
+**Clave** `ejercicios`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un ejercicio integrador combina procesamiento de datos, llamadas entre funciones y comprobaciones de resultados.
+**Búsqueda** ejercicio integrador asm, caso vacío, fixture, vector, confirmar resultado
+**Para recordar** Fija primero los resultados para las entradas normales y de frontera.
+
+#### Probar conteo normal y vacío en un programa
+
+**Clave** `comprobar-contrato`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar tres positivos, luego invocar la rutina con longitud cero y puntero nulo.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+default rel
+global _start
+
+section .text
+_start:
+    lea rdi, [rel datos]
+    mov esi, 6
+    call contar_positivos
+    cmp eax, 3
+    jne .fallo
+    xor edi, edi
+    xor esi, esi
+    call contar_positivos
+    test eax, eax
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+contar_positivos:
+    xor eax, eax
+    test rsi, rsi
+    jz .fin
+.siguiente:
+    xor ecx, ecx
+    cmp dword [rdi], 0
+    setg cl
+    add eax, ecx
+    add rdi, 4
+    dec rsi
+    jnz .siguiente
+.fin:
+    ret
+
+section .rodata
+datos: dd -7, 0, 12, -3, 12, 5
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El primer llamado devuelve 3 y el segundo devuelve 0 sin leer el puntero nulo. Estado 0.
+
+### Estadísticas de un vector
+
+**Clave** `estadisticas`
+**Definición** El recorrido obtiene cantidad, suma de 64 bits, mínimo y máximo a partir de enteros con signo de 32 bits.
+**Búsqueda** estadísticas de un vector asm, n=6 sum=19, vector vacío min NA, suma int64, sysv
+**Para recordar** Comprueba la longitud antes de cargar el primer elemento. Usa 64 bits para acumular la suma.
+**Nota** La rutina requiere que la suma matemática quepa en int64. Un conteo de cero hace que mínimo y máximo estén ausentes del informe.
+
+#### Generar el informe en Linux x86-64
+
+**Clave** `informe-elf64`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Recorrer el vector, formatear sus estadísticas en decimal y escribir una línea completa.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+default rel
+global _start
+
+%macro copiar 2
+    lea rsi, [rel %1]
+    mov ecx, %2
+    rep movsb
+%endmacro
+
+%ifndef CASO
+%define CASO 0
+%endif
+
+section .rodata align=8
+datos:
+%if CASO = 0
+    dd -7, 0, 12, -3, 12, 5
+%elif CASO = 1
+    ; Vector vacío.
+%elif CASO = 2
+    dd -3
+%elif CASO = 3
+    dd 4, 4, 4
+%elif CASO = 4
+    dd -2147483648, 2147483647, 2147483647
+%elif CASO = 5
+    dd 2147483647, 1
+%else
+    %error CASO debe estar entre 0 y 5
+%endif
+cantidad equ ($ - datos) / 4
+texto_n:     db 'n='
+texto_suma:  db ' sum='
+texto_min:   db ' min='
+texto_max:   db ' max='
+texto_na:    db 'NA'
+texto_fin:   db 10
+
+section .bss align=8
+resultado: resb 24
+informe: resb 96
+digitos: resb 20
+
+section .text
+_start:
+    cld
+%if CASO = 1
+    xor edi, edi
+%else
+    lea rdi, [rel datos]
+%endif
+    mov esi, cantidad
+    lea rdx, [rel resultado]
+    call obtener_estadisticas
+    lea rdi, [rel informe]
+    copiar texto_n, 2
+    mov rax, [rel resultado]
+    call decimal
+    copiar texto_suma, 5
+    mov rax, [rel resultado + 8]
+    call decimal
+    copiar texto_min, 5
+    cmp qword [rel resultado], 0
+    je .ausentes
+    movsxd rax, dword [rel resultado + 16]
+    call decimal
+    copiar texto_max, 5
+    movsxd rax, dword [rel resultado + 20]
+    call decimal
+    jmp .escribir
+.ausentes:
+    copiar texto_na, 2
+    copiar texto_max, 5
+    copiar texto_na, 2
+.escribir:
+    copiar texto_fin, 1
+    lea rsi, [rel informe]
+    mov rdx, rdi
+    sub rdx, rsi
+    mov edi, 1
+    call escribir_todo
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+; SysV x64: RDI=datos, RSI=cantidad, RDX=resultado.
+; Estructura: n en 0, suma en 8, mínimo en 16 y máximo en 20.
+obtener_estadisticas:
+    mov [rdx], rsi
+    xor eax, eax
+    test rsi, rsi
+    jz .vacio
+    mov r9d, [rdi]
+    mov r10d, r9d
+.siguiente:
+    movsxd r8, dword [rdi]
+    add rax, r8
+    cmp r8d, r9d
+    cmovl r9d, r8d
+    cmp r8d, r10d
+    cmovg r10d, r8d
+    add rdi, 4
+    dec rsi
+    jnz .siguiente
+    mov [rdx + 8], rax
+    mov [rdx + 16], r9d
+    mov [rdx + 20], r10d
+    ret
+.vacio:
+    mov [rdx + 8], rax
+    mov [rdx + 16], rax
+    ret
+
+; RAX=valor con signo, RDI=cursor del informe. Avanza RDI.
+decimal:
+    test rax, rax
+    jns .magnitud
+    mov byte [rdi], '-'
+    inc rdi
+    neg rax                     ; La magnitud se interpreta sin signo.
+.magnitud:
+    lea rsi, [rel digitos + 20]
+    mov r8d, 10
+.dividir:
+    xor edx, edx
+    div r8
+    add dl, '0'
+    dec rsi
+    mov [rsi], dl
+    test rax, rax
+    jnz .dividir
+    lea rcx, [rel digitos + 20]
+    sub rcx, rsi
+    rep movsb
+    ret
+
+; EDI=descriptor, RSI=datos, RDX=longitud. EAX devuelve 0 o 1.
+escribir_todo:
+.reintentar:
+    mov eax, 1
+    syscall
+    cmp rax, -4
+    je .reintentar
+    test rax, rax
+    jle .error
+    add rsi, rax
+    sub rdx, rax
+    jne .reintentar
+    xor eax, eax
+    ret
+.error:
+    mov eax, 1
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o && ./main
+nasm -DCASO=1 -f elf64 main.asm -o vacio.o &&
+  ld -m elf_x86_64 -o vacio vacio.o && ./vacio
+# Para probar los otros datos, sustituye -DCASO=1 por -DCASO=2, 3, 4 o 5.
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** En el caso 0 se imprime `n=6 sum=19 min=-7 max=12`. En el caso 1 se imprime `n=0 sum=0 min=NA max=NA`. Cada informe termina con un salto de línea y el estado es 0. CASO=2 usa un solo negativo. CASO=3 usa duplicados. CASO=4 usa los extremos de int32. CASO=5 comprueba la suma de 2147483648.
+
+#### Validar la estructura de estadísticas desde C
+
+**Clave** `estadisticas-desde-c`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Llamar a la misma rutina con SysV y comprobar que escribe la estructura C en los offsets esperados.
+**Archivo** `main.asm`
+**Paquete** `estadisticas-c-asm.zip`
+**Requisitos adicionales** GCC x86-64. El ejemplo aporta su propio punto de entrada ELF
+
+```nasm
+bits 64
+default rel
+extern main
+global _start, obtener_estadisticas
+
+section .text
+_start:
+    call main
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+; SysV x64: RDI=datos, RSI=cantidad, RDX=resultado.
+; Estructura: n en 0, suma en 8, mínimo en 16 y máximo en 20.
+obtener_estadisticas:
+    mov [rdx], rsi
+    xor eax, eax
+    test rsi, rsi
+    jz .vacio
+    mov r9d, [rdi]
+    mov r10d, r9d
+.siguiente:
+    movsxd r8, dword [rdi]
+    add rax, r8
+    cmp r8d, r9d
+    cmovl r9d, r8d
+    cmp r8d, r10d
+    cmovg r10d, r8d
+    add rdi, 4
+    dec rsi
+    jnz .siguiente
+    mov [rdx + 8], rax
+    mov [rdx + 16], r9d
+    mov [rdx + 20], r10d
+    ret
+.vacio:
+    mov [rdx + 8], rax
+    mov [rdx + 16], rax
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c main.c
+#include <stddef.h>
+#include <stdint.h>
+
+struct estadisticas {
+    size_t n;
+    int64_t suma;
+    int32_t minimo;
+    int32_t maximo;
+};
+
+_Static_assert(sizeof(struct estadisticas) == 24, "tamano");
+_Static_assert(offsetof(struct estadisticas, suma) == 8, "suma");
+_Static_assert(offsetof(struct estadisticas, minimo) == 16, "minimo");
+_Static_assert(offsetof(struct estadisticas, maximo) == 20, "maximo");
+
+extern void obtener_estadisticas(const int32_t *datos, size_t n,
+                                 struct estadisticas *resultado);
+
+static int verificar(const int32_t *datos, size_t n, int64_t suma,
+                     int32_t minimo, int32_t maximo) {
+    struct estadisticas resultado = {99, 99, 99, 99};
+    obtener_estadisticas(datos, n, &resultado);
+    return resultado.n == n && resultado.suma == suma &&
+           resultado.minimo == minimo && resultado.maximo == maximo;
+}
+
+int main(void) {
+    static const int32_t datos[] = {-7, 0, 12, -3, 12, 5};
+    static const int32_t uno[] = {-3};
+    static const int32_t duplicados[] = {4, 4, 4};
+    static const int32_t extremos[] = {INT32_MIN, INT32_MAX, INT32_MAX};
+    static const int32_t suma_ancha[] = {INT32_MAX, 1};
+    return verificar(datos, 6, 19, -7, 12) &&
+           verificar(NULL, 0, 0, 0, 0) &&
+           verificar(uno, 1, -3, -3, -3) &&
+           verificar(duplicados, 3, 12, 4, 4) &&
+           verificar(extremos, 3, 2147483646, INT32_MIN, INT32_MAX) &&
+           verificar(suma_ancha, 2, 2147483648, 1, INT32_MAX) ? 0 : 1;
+}
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  gcc -O2 -Wall -Wextra -ffreestanding -fno-builtin -fno-pie -fno-stack-protector -c main.c -o c.o &&
+  ld -m elf_x86_64 -o main main.o c.o &&
+  ./main
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El comprobador C verifica seis casos, incluido el puntero nulo con longitud cero y la suma 2147483648. El conteo indica que los extremos están ausentes si vale cero. Estado 0.
+
+### Conversor de bases
+
+**Clave** `conversor`
+**Definición** La división entera repetida por una base genera los dígitos desde el menos significativo. Los restos se guardan en orden inverso para construir la salida.
+**Búsqueda** conversor de bases asm, decimal hexadecimal binario, uint32, div, overflow
+**Para recordar** Valida cada carácter y acota el acumulador antes de convertir. La entrada de esta receta es decimal sin signo.
+
+#### Convertir un decimal de 32 bits a hexadecimal y binario
+
+**Clave** `convertir-uint32`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar el rango, convertir por divisiones y escribir ambos formatos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+default rel
+global _start
+
+section .text
+_start:
+    cld
+    cmp qword [rsp], 2
+    jne .invalido
+    mov rsi, [rsp + 16]
+    cmp byte [rsi], 0
+    je .invalido
+    xor r8d, r8d
+    mov r10d, 0xffffffff
+.leer:
+    movzx edx, byte [rsi]
+    test edx, edx
+    jz .mostrar
+    sub edx, '0'
+    cmp edx, 9
+    ja .invalido
+    imul r8, r8, 10
+    add r8, rdx
+    cmp r8, r10
+    ja .invalido
+    inc rsi
+    jmp .leer
+.mostrar:
+    mov ebx, r8d
+    lea rdi, [rel informe]
+    lea rsi, [rel hexadecimal]
+    mov ecx, 6
+    rep movsb
+    mov eax, ebx
+    mov r9d, 16
+    call convertir
+    lea rsi, [rel binario]
+    mov ecx, 7
+    rep movsb
+    mov eax, ebx
+    mov r9d, 2
+    call convertir
+    mov byte [rdi], 10
+    inc rdi
+    lea rsi, [rel informe]
+    mov rdx, rdi
+    sub rdx, rsi
+    mov edi, 1
+    call escribir_todo
+    mov edi, eax
+    jmp .salir
+.invalido:
+    lea rsi, [rel uso]
+    mov edx, longitud_uso
+    mov edi, 2
+    call escribir_todo
+    mov edi, 2
+.salir:
+    mov eax, 60
+    syscall
+
+; EAX=uint32, R9D=base y RDI=cursor de salida.
+convertir:
+    lea rsi, [rel digitos + 32]
+    lea r11, [rel tabla]
+.dividir:
+    xor edx, edx
+    div r9d
+    dec rsi
+    mov dl, [r11 + rdx]
+    mov [rsi], dl
+    test eax, eax
+    jnz .dividir
+    lea rcx, [rel digitos + 32]
+    sub rcx, rsi
+    rep movsb
+    ret
+
+; EDI=descriptor, RSI=datos, RDX=longitud. EAX devuelve 0 o 1.
+escribir_todo:
+.reintentar:
+    mov eax, 1
+    syscall
+    cmp rax, -4
+    je .reintentar
+    test rax, rax
+    jle .error
+    add rsi, rax
+    sub rdx, rax
+    jne .reintentar
+    xor eax, eax
+    ret
+.error:
+    mov eax, 1
+    ret
+
+section .rodata
+tabla:       db '0123456789abcdef'
+hexadecimal: db 'hex=0x'
+binario:     db ' bin=0b'
+uso:         db 'Uso: ./main entero_decimal_0_a_4294967295', 10
+longitud_uso equ $ - uso
+
+section .bss
+informe: resb 64
+digitos: resb 32
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main 42 && ./main 0 && ./main 4294967295
+./main 4294967296
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** Con 42 imprime `hex=0x2a bin=0b101010` y termina con estado 0. Con 0 imprime `hex=0x0 bin=0b0`. Una entrada vacía, inválida o mayor que 4294967295 produce un mensaje en stderr y estado 2.
+
+### Rutina de ordenación interoperable
+
+**Clave** `ordenacion`
+**Definición** La ordenación por inserción desplaza los enteros mayores hacia la derecha hasta encontrar el lugar del elemento actual. C pasa un puntero y un conteo según SysV.
+**Búsqueda** ordenación interoperable asm c, inserción int32, ordenar desde c, vector vacío
+**Para recordar** Sal del caso de cero o un elemento antes de leer el vector. Comprueba los límites antes de acceder al elemento anterior.
+
+#### Ordenar desde C y comprobar los límites
+
+**Clave** `ordenar-desde-c`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Probar el orden con negativos y duplicados, los marcadores de frontera y las longitudes 0 y 1.
+**Archivo** `main.asm`
+**Paquete** `ordenacion-c-asm.zip`
+**Requisitos adicionales** GCC x86-64. El ejemplo aporta su propio punto de entrada ELF
+
+```nasm
+bits 64
+default rel
+extern main
+global _start, ordenar_i32
+
+section .text
+_start:
+    call main
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+; RDI=vector, RSI=n. Solo se escriben elementos del vector.
+ordenar_i32:
+    cmp rsi, 1
+    jbe .fin
+    mov ecx, 1
+.siguiente:
+    mov r8d, [rdi + rcx*4]
+    mov rdx, rcx
+.buscar:
+    test rdx, rdx
+    jz .colocar
+    mov r9d, [rdi + rdx*4 - 4]
+    cmp r9d, r8d
+    jle .colocar
+    mov [rdi + rdx*4], r9d
+    dec rdx
+    jmp .buscar
+.colocar:
+    mov [rdi + rdx*4], r8d
+    inc rcx
+    cmp rcx, rsi
+    jb .siguiente
+.fin:
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```c main.c
+#include <stddef.h>
+#include <stdint.h>
+
+extern void ordenar_i32(int32_t *datos, size_t n);
+
+int main(void) {
+    static struct {
+        int32_t antes;
+        int32_t datos[6];
+        int32_t despues;
+    } bloque = {123, {-7, 0, 12, -3, 12, 5}, 456};
+    static const int32_t esperado[] = {-7, -3, 0, 5, 12, 12};
+    int32_t uno = -3;
+
+    ordenar_i32(NULL, 0);
+    ordenar_i32(&uno, 1);
+    ordenar_i32(bloque.datos, 6);
+
+    if (bloque.antes != 123 || bloque.despues != 456 || uno != -3)
+        return 1;
+    for (size_t i = 0; i < 6; ++i)
+        if (bloque.datos[i] != esperado[i])
+            return 1;
+    return 0;
+}
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  gcc -O2 -Wall -Wextra -ffreestanding -fno-builtin -fno-pie -fno-stack-protector -c main.c -o c.o &&
+  ld -m elf_x86_64 -o main main.o c.o &&
+  ./main
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El vector queda [-7, -3, 0, 5, 12, 12]. Los marcadores conservan su valor. La llamada vacía con puntero nulo y el vector unitario terminan correctamente. Estado 0.
+
+### Comparación x86 y x64
+
+**Clave** `comparacion`
+**Definición** En i386 una suma de 64 bits se puede representar con dos palabras de 32 bits. ADD actualiza la parte baja y ADC incorpora su acarreo a la parte alta.
+**Búsqueda** comparar x86 x64, estadísticas elf32, i386 64 bits add adc, int 0x80, suma ancha
+**Para recordar** Extiende el signo del sumando con CDQ antes de ADD y ADC. El formato de informe coincide con el de la ficha Estadísticas de un vector.
+**Nota** En Linux x86-64, ejecutar el ELF32 requiere compatibilidad IA-32. Esta variante usa INT 0x80 y conserva la misma selección de datos que la versión de 64 bits.
+
+#### Generar el mismo informe con un acumulador i386
+
+**Clave** `informe-elf32`
+**Perfil** `nasm-linux-i386`
+**Objetivo** Reproducir la salida de x64 conservando la suma en dos dwords y convirtiendo la pareja a decimal.
+**Archivo** `main.asm`
+**Requisitos adicionales** Linux con soporte IA-32 o un emulador que cargue ELF32
+
+```nasm
+bits 32
+global _start
+
+%macro copiar 2
+    mov esi, %1
+    mov ecx, %2
+    rep movsb
+%endmacro
+
+%ifndef CASO
+%define CASO 0
+%endif
+
+section .rodata align=8
+datos:
+%if CASO = 0
+    dd -7, 0, 12, -3, 12, 5
+%elif CASO = 1
+    ; Vector vacío.
+%elif CASO = 2
+    dd -3
+%elif CASO = 3
+    dd 4, 4, 4
+%elif CASO = 4
+    dd -2147483648, 2147483647, 2147483647
+%elif CASO = 5
+    dd 2147483647, 1
+%else
+    %error CASO debe estar entre 0 y 5
+%endif
+cantidad equ ($ - datos) / 4
+texto_n:     db 'n='
+texto_suma:  db ' sum='
+texto_min:   db ' min='
+texto_max:   db ' max='
+texto_na:    db 'NA'
+texto_fin:   db 10
+
+section .bss align=8
+resultado: resb 24
+informe: resb 96
+digitos: resb 20
+
+section .text
+_start:
+    cld
+%if CASO = 1
+    xor esi, esi
+%else
+    mov esi, datos
+%endif
+    mov ecx, cantidad
+    mov [resultado], ecx
+    test ecx, ecx
+    jz .formato
+    mov eax, [esi]
+    mov [resultado + 16], eax
+    mov [resultado + 20], eax
+.siguiente:
+    mov eax, [esi]
+    cdq
+    add [resultado + 8], eax
+    adc [resultado + 12], edx
+    cmp eax, [resultado + 16]
+    jge .maximo
+    mov [resultado + 16], eax
+.maximo:
+    cmp eax, [resultado + 20]
+    jle .avanzar
+    mov [resultado + 20], eax
+.avanzar:
+    add esi, 4
+    dec ecx
+    jnz .siguiente
+.formato:
+    mov edi, informe
+    copiar texto_n, 2
+    xor edx, edx
+    mov eax, [resultado]
+    call decimal
+    copiar texto_suma, 5
+    mov eax, [resultado + 8]
+    mov edx, [resultado + 12]
+    call decimal
+    copiar texto_min, 5
+    cmp dword [resultado], 0
+    je .ausentes
+    mov eax, [resultado + 16]
+    cdq
+    call decimal
+    copiar texto_max, 5
+    mov eax, [resultado + 20]
+    cdq
+    call decimal
+    jmp .escribir
+.ausentes:
+    copiar texto_na, 2
+    copiar texto_max, 5
+    copiar texto_na, 2
+.escribir:
+    copiar texto_fin, 1
+    mov edx, edi
+    sub edx, informe
+    mov ecx, informe
+    mov ebx, 1
+.escribir_pendiente:
+    mov eax, 4
+    int 0x80
+    cmp eax, -4
+    je .escribir_pendiente
+    test eax, eax
+    jle .error
+    add ecx, eax
+    sub edx, eax
+    jne .escribir_pendiente
+    xor ebx, ebx
+    jmp .salir
+.error:
+    mov ebx, 1
+.salir:
+    mov eax, 1
+    int 0x80
+
+; EDX:EAX=entero con signo, EDI=cursor del informe. Avanza EDI.
+decimal:
+    push ebx
+    test edx, edx
+    jns .magnitud
+    mov byte [edi], '-'
+    inc edi
+    neg eax
+    adc edx, 0
+    neg edx
+.magnitud:
+    mov esi, digitos + 20
+    mov ecx, 10
+.dividir:
+    ; Divide la mitad alta y lleva su resto a la división de la baja.
+    mov ebx, eax
+    mov eax, edx
+    xor edx, edx
+    div ecx
+    xchg eax, ebx
+    div ecx
+    add dl, '0'
+    dec esi
+    mov [esi], dl
+    mov edx, ebx
+    or ebx, eax
+    jnz .dividir
+    mov ecx, digitos + 20
+    sub ecx, esi
+    rep movsb
+    pop ebx
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf32 main.asm -o main.o &&
+  ld -m elf_i386 -o main main.o && ./main
+nasm -DCASO=1 -f elf32 main.asm -o vacio.o &&
+  ld -m elf_i386 -o vacio vacio.o && ./vacio
+# Para probar los otros datos, sustituye -DCASO=1 por -DCASO=2, 3, 4 o 5.
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** En el caso 0 se imprime `n=6 sum=19 min=-7 max=12`. En el caso 1 se imprime `n=0 sum=0 min=NA max=NA`. Cada informe termina con un salto de línea y el estado es 0. CASO=2 usa un solo negativo. CASO=3 usa duplicados. CASO=4 usa los extremos de int32. CASO=5 comprueba la suma de 2147483648.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.

@@ -809,3 +809,84 @@ test('Windows x64 ensambla con ml64 y comprueba la ABI y los datos de unwind',
       });
     }
   });
+
+test('los ejercicios integradores comprueban estadísticas, conversión y ordenación',
+  {skip: supportedHost ? false : 'Requiere Linux x86-64 con NASM, GNU ld y GCC'}, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'alldoc-asm-projects-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+
+    async function build(id, {elf32 = false, variant, c = false, edit} = {}) {
+      const cwd = await platformFixture(root, 'ejercicios/' + id);
+      if (edit) {
+        const path = join(cwd, 'main.asm');
+        const code = await readFile(path, 'utf8');
+        const edited = edit(code);
+        assert.notEqual(edited, code);
+        await writeFile(path, edited);
+      }
+      const flags = variant === undefined ? [] : [`-DCASO=${variant}`];
+      checked('nasm', [...flags, '-f', elf32 ? 'elf32' : 'elf64', 'main.asm', '-o', 'main.o'], cwd);
+      if (c) {
+        checked('gcc', ['-O2', '-Wall', '-Wextra', '-Werror', '-ffreestanding', '-fno-builtin', '-fno-pie',
+          '-fno-stack-protector', '-c', 'main.c', '-o', 'c.o'], cwd);
+      }
+      checked('ld', ['-m', elf32 ? 'elf_i386' : 'elf_x86_64', '-o', 'main', 'main.o', ...(c ? ['c.o'] : [])], cwd);
+      return cwd;
+    }
+
+    function assertOutput(cwd, args = [], stdout = '', stderr = '', status = 0) {
+      const result = run('./main', args, cwd);
+      assert.deepEqual({stdout: result.stdout, stderr: result.stderr, status: result.status}, {stdout, stderr, status});
+    }
+
+    await t.test('el contrato de conteo acepta un puntero nulo cuando la longitud es cero', async () => {
+      assertOutput(await build('definicion/comprobar-contrato'));
+    });
+
+    const reports = [
+      'n=6 sum=19 min=-7 max=12\n',
+      'n=0 sum=0 min=NA max=NA\n',
+      'n=1 sum=-3 min=-3 max=-3\n',
+      'n=3 sum=12 min=4 max=4\n',
+      'n=3 sum=2147483646 min=-2147483648 max=2147483647\n',
+      'n=2 sum=2147483648 min=1 max=2147483647\n',
+    ];
+    for (const [variant, stdout] of reports.entries()) {
+      await t.test(`ELF64 caso ${variant} emite el informe exacto`, async () => {
+        assertOutput(await build('estadisticas/informe-elf64', {variant}), [], stdout);
+      });
+      await t.test(`ELF32 caso ${variant} emite el mismo informe`, async c => {
+        const cwd = await build('comparacion/informe-elf32', {elf32: true, variant});
+        assertElf32Execution(c, cwd, stdout);
+      });
+    }
+
+    await t.test('el informe acusa una suma sin extensión de signo', async () => {
+      const cwd = await build('estadisticas/informe-elf64', {
+        edit: code => code.replace('movsxd r8, dword [rdi]', 'mov r8d, [rdi]'),
+      });
+      assertOutput(cwd, [], 'n=6 sum=8589934611 min=-7 max=12\n');
+    });
+
+    await t.test('los arneses C validan los campos y el orden de los negativos', async () => {
+      assertOutput(await build('estadisticas/estadisticas-desde-c', {c: true}));
+      assertOutput(await build('ordenacion/ordenar-desde-c', {c: true}));
+      const unsigned = await build('ordenacion/ordenar-desde-c', {
+        c: true, edit: code => code.replace('jle .colocar', 'jbe .colocar'),
+      });
+      assertOutput(unsigned, [], '', '', 1);
+    });
+
+    await t.test('el conversor comprueba uint32 y rechaza entradas y aridades inválidas', async () => {
+      const cwd = await build('conversor/convertir-uint32');
+      for (const [input, stdout] of [
+        ['42', 'hex=0x2a bin=0b101010\n'],
+        ['0', 'hex=0x0 bin=0b0\n'],
+        ['4294967295', 'hex=0xffffffff bin=0b' + '1'.repeat(32) + '\n'],
+      ]) assertOutput(cwd, [input], stdout);
+      const usage = 'Uso: ./main entero_decimal_0_a_4294967295\n';
+      for (const args of [[], [''], ['42', '5'], ['4294967296'], ['42x'], ['-1'], ['+42'], [' 42']]) {
+        assertOutput(cwd, args, '', usage, 2);
+      }
+    });
+  });

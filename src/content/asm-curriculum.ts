@@ -1068,5 +1068,36 @@ export const asmCurriculum = [
         "description": "Una comparación de rendimiento usa entradas equivalentes, verifica el resultado y repite la medición para reducir el ruido."
       }
     ]
+  },
+  {
+    "key": "ejercicios",
+    "label": "Ejercicios integradores",
+    "children": [
+      {
+        "id": "lenguajes/asm/ejercicios/definicion",
+        "label": "Definición",
+        "description": "Un ejercicio integrador combina procesamiento de datos, llamadas entre funciones y comprobaciones de resultados."
+      },
+      {
+        "id": "lenguajes/asm/ejercicios/estadisticas",
+        "label": "Estadísticas de un vector",
+        "description": "El recorrido obtiene cantidad, suma de 64 bits, mínimo y máximo a partir de enteros con signo de 32 bits."
+      },
+      {
+        "id": "lenguajes/asm/ejercicios/conversor",
+        "label": "Conversor de bases",
+        "description": "La división entera repetida por una base genera los dígitos desde el menos significativo. Los restos se guardan en orden inverso para construir la salida."
+      },
+      {
+        "id": "lenguajes/asm/ejercicios/ordenacion",
+        "label": "Rutina de ordenación interoperable",
+        "description": "La ordenación por inserción desplaza los enteros mayores hacia la derecha hasta encontrar el lugar del elemento actual. C pasa un puntero y un conteo según SysV."
+      },
+      {
+        "id": "lenguajes/asm/ejercicios/comparacion",
+        "label": "Comparación x86 y x64",
+        "description": "En i386 una suma de 64 bits se puede representar con dos palabras de 32 bits. ADD actualiza la parte baja y ADC incorpora su acarreo a la parte alta."
+      }
+    ]
   }
 ];

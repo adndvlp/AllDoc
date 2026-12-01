@@ -1584,5 +1584,39 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "medición asm",
     "rendimiento ciclos instrucciones",
     "desenrollado bucle"
+  ],
+  "lenguajes/asm/ejercicios/definicion": [
+    "ejercicio integrador asm",
+    "caso vacío",
+    "fixture",
+    "vector",
+    "confirmar resultado"
+  ],
+  "lenguajes/asm/ejercicios/estadisticas": [
+    "estadísticas de un vector asm",
+    "n=6 sum=19",
+    "vector vacío min NA",
+    "suma int64",
+    "sysv"
+  ],
+  "lenguajes/asm/ejercicios/conversor": [
+    "conversor de bases asm",
+    "decimal hexadecimal binario",
+    "uint32",
+    "div",
+    "overflow"
+  ],
+  "lenguajes/asm/ejercicios/ordenacion": [
+    "ordenación interoperable asm c",
+    "inserción int32",
+    "ordenar desde c",
+    "vector vacío"
+  ],
+  "lenguajes/asm/ejercicios/comparacion": [
+    "comparar x86 x64",
+    "estadísticas elf32",
+    "i386 64 bits add adc",
+    "int 0x80",
+    "suma ancha"
   ]
 };

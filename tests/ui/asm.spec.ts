@@ -62,7 +62,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
     /Arreglos y estructuras/, /Cadenas y bloques de memoria/,
     /Entrada\/salida Linux/,
     /ABI e interoperabilidad con C/, /Preprocesador y módulos/, /Punto flotante/, /SIMD y capacidades/,
-    /Dialectos y plataformas/, /Sistema y diagnóstico avanzado/,
+    /Dialectos y plataformas/, /Sistema y diagnóstico avanzado/, /Ejercicios integradores/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -88,6 +88,21 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
   await search.getByRole('searchbox').fill('hola mundo asm');
   await search.getByRole('link', {name: /Primer programa/}).click();
   await expect(page).toHaveURL(helloPath);
+});
+
+test('asm: estadísticas muestra informes normal y vacío y el ZIP C+ASM', async ({page}) => {
+  await page.goto('/apuntes/lenguajes/asm/ejercicios/estadisticas');
+  await expect(page.getByRole('heading', {name: 'Estadísticas de un vector', exact: true})).toBeVisible();
+  const note = page.locator('[data-asm-concept]');
+  const report = note.locator('[data-asm-example="Generar el informe en Linux x86-64"]');
+  await report.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(report.getByRole('region')).toContainText('n=6 sum=19 min=-7 max=12');
+  await expect(report.getByRole('region')).toContainText('n=0 sum=0 min=NA max=NA');
+  const project = note.locator('[data-asm-example="Validar la estructura de estadísticas desde C"]');
+  await expect(project.getByText('main.c', {exact: true})).toBeVisible();
+  await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(project.getByRole('link', {name: 'Descargar proyecto ZIP'})).toHaveAttribute('href', '/practice/asm/estadisticas-c-asm.zip');
+  await expect(note.getByRole('button', {name: 'Probar este ejemplo'})).toHaveCount(0);
 });
 
 test('asm: MASM y códigos de E/S muestran perfiles y recetas de inspección', async ({page}) => {

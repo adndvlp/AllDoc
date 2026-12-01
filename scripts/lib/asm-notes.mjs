@@ -19,6 +19,7 @@ const blocks = new RegExp('^' + fence + '([\\w+-]+)(?: ([^\\n]+))?\\n([\\s\\S]*?
 const paths = {
   nasm: /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:asm|inc)$/,
   asm: /^[a-z0-9][a-z0-9_-]*\.s$/,
+  c: /^[a-z0-9][a-z0-9_-]*\.c$/,
   cpp: /^[a-z0-9][a-z0-9_-]*\.cpp$/,
   makefile: /^Makefile$/,
 };

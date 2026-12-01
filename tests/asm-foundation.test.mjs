@@ -53,6 +53,35 @@ const platformGroups = [
   ['dialectos', ['definicion', 'nasm-gas', 'att', 'masm', 'formatos', 'windows', 'linux-i386']],
   ['sistema', ['definicion', 'excepciones', 'int-iret', 'in-out', 'nop-ud2', 'memoria-virtual', 'fallos', 'optimizacion']],
 ];
+const projectGroup = [['ejercicios', ['definicion', 'estadisticas', 'conversor', 'ordenacion', 'comparacion']]];
+
+test('el cierre editorial publica cinco ejercicios y encuentra las estadísticas del vector', async () => {
+  await assertPublishedGroups(projectGroup, 19);
+  const route = '/apuntes/lenguajes/asm/ejercicios/estadisticas';
+  assert.ok(searchEntries(entries, 'estadísticas de un vector asm').slice(0, 5).some(item => item.href === route));
+});
+
+test('las variantes del vector comparten las salidas y el proyecto C conserva sus archivos', async () => {
+  const x64 = findExample('ejercicios/estadisticas/informe-elf64');
+  const i386 = findExample('ejercicios/comparacion/informe-elf32');
+  for (const recipe of [x64, i386]) {
+    assert.match(recipe.textOutput, /n=6 sum=19 min=-7 max=12/);
+    assert.match(recipe.textOutput, /n=0 sum=0 min=NA max=NA/);
+    assert.match(recipe.commands, /-DCASO=1/);
+    assert.equal(recipe.external, true);
+  }
+  assert.equal(i386.profile, 'nasm-linux-i386');
+  assert.match(i386.code, /cdq\s+add \[resultado \+ 8\], eax\s+adc \[resultado \+ 12\], edx/);
+  const harness = findExample('ejercicios/estadisticas/estadisticas-desde-c');
+  assert.equal(harness.archive, 'estadisticas-c-asm.zip');
+  const files = [harness, ...harness.files];
+  assert.deepEqual(files.map(file => file.filename), ['main.asm', 'main.c']);
+  assert.match(harness.files[0].code, /verificar\(NULL, 0, 0, 0, 0\)/);
+  assert.match(harness.files[0].code, /2147483648/);
+  const zip = await JSZip.loadAsync(await readFile(`static/practice/asm/${harness.archive}`));
+  assert.deepEqual(Object.keys(zip.files).sort(), files.map(file => `estadisticas-c-asm/${file.filename}`).sort());
+  for (const file of files) assert.equal(await zip.file(`estadisticas-c-asm/${file.filename}`).async('string'), file.code + '\n');
+});
 
 test('dialectos y sistema publica 15 fichas locales y añade dos fichas de ABI', async () => {
   await assertPublishedGroups(abiGroup, 13);
