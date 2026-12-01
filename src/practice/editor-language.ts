@@ -33,5 +33,6 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     return [language, language.data.of({autocomplete: rustSuggestions})];
   }
   if (languageId === 'nasm') return (await import('./adapters/asm/language.ts')).nasmLanguage;
+  if (languageId === 'arm-a32') return (await import('./adapters/asm-arm/language.ts')).armLanguage;
   return [];
 }

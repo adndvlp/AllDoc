@@ -133,9 +133,11 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   const registryModule = compile<typeof import('../src/practice/registry.ts')>('../src/practice/registry.ts', {'./guards.ts': guards});
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
   const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
+  const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts');
   const asmExamples = compile<typeof import('../src/practice/adapters/asm/examples.ts')>('../src/practice/adapters/asm/examples.ts');
   const profiles = compile<typeof import('../src/practice/profiles.ts')>('../src/practice/profiles.ts',
-    {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm});
+    {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm,
+      './adapters/asm-arm/environment.ts': arm});
   const context = compile<typeof import('../src/practice/context.ts')>('../src/practice/context.ts', {
     '../content/concepts.ts': {concepts, docsBasePath: '/apuntes'}, './guards.ts': guards, './profiles.ts': profiles,
     './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples,
@@ -185,9 +187,10 @@ test('preset cliente: el gestor y los borradores conservan SQL/pandas y guardan 
   const timing = compile<typeof import('../src/practice/timing.ts')>('../src/practice/timing.ts');
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
   const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
+  const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts');
   const sessions = compile<typeof import('../src/practice/session-manager.ts')>('../src/practice/session-manager.ts',
     {'./protocol.ts': protocol, './drafts.ts': drafts, './guards.ts': guards, './timing.ts': timing,
-      './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm});
+      './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm, './adapters/asm-arm/environment.ts': arm});
   const repo = memoryRepository(); const store = drafts.createDraftStore(() => repo.repository); const engines = engineFixture();
   const manager = sessions.createPracticeSessionManager({registry: engines.registry, drafts: store,
     bootstrap: async (ctx) => ({workspace: workspace(ctx), environment})});

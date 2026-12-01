@@ -3,7 +3,7 @@ import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {validateRuntimeLocation, runtimeCSP, asmRuntimeCSP} from '../src/practice/isolation/policy.ts';
+import {validateRuntimeLocation, validateLocalPreview, runtimeCSP, asmRuntimeCSP} from '../src/practice/isolation/policy.ts';
 import {asmEnvironment} from '../src/practice/adapters/asm/environment.ts';
 import {pythonPackages} from '../src/practice/adapters/python/packages.ts';
 import {compatiblePythonPin} from './lib/python-assets.ts';
@@ -15,8 +15,10 @@ const webpack = require('webpack');
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN ?? 'http://127.0.0.1:3000',
-  runtimeOrigin = process.env.PRACTICE_ORIGIN ?? 'http://localhost:3001', outDir = '.runtime-build'} = {}) {
+  runtimeOrigin = process.env.PRACTICE_ORIGIN ?? 'http://localhost:3001', outDir = '.runtime-build',
+  armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1'} = {}) {
   const location = validateRuntimeLocation(appOrigin, runtimeOrigin);
+  if (armPreview) validateLocalPreview(location.appOrigin, location.runtimeOrigin);
   if (!compatiblePythonPin(require('pyodide/package.json').version, pythonPackages)) throw new Error('Cambió Pyodide. Ejecuta npm run prepare:python antes de compilar el runtime');
   const rLock = await readRLock(root);
   const rRepository = rRepoPath(rLock);
@@ -30,7 +32,8 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
           generator: {filename: 'python/' + pythonPackages.runtimeVersion + '/[name][ext]'}},
         {test: /\.ts$/, exclude: /node_modules/, use: {loader: resolve(root, 'scripts/lib/runtime-typescript-loader.cjs')}},
       ]},
-      plugins: [new webpack.DefinePlugin({__APP_ORIGIN__: JSON.stringify(location.appOrigin), __WEBR_REPO_PATH__: JSON.stringify(rRepository)}), {
+      plugins: [new webpack.DefinePlugin({__APP_ORIGIN__: JSON.stringify(location.appOrigin), __WEBR_REPO_PATH__: JSON.stringify(rRepository),
+        __ASM_ARM_PREVIEW__: JSON.stringify(armPreview)}), {
         apply(compiler) {compiler.hooks.thisCompilation.tap('AllDocPythonPackages', (compilation) => {
           compilation.hooks.processAssets.tapPromise({name: 'AllDocPythonPackages', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL}, async () => {
             // La distribución ya está minificada. Volver a transformar el glue
@@ -73,9 +76,16 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   await publishRustAssets(publish);
   await publishAsmAssets(publish, asmEnvironment.version, {required: process.env.PRACTICE_REQUIRE_ASM === '1'});
   await publish('asm/frame.html', frame);
+  const framePolicies = {'asm/frame.html': asmRuntimeCSP(location)};
+  if (armPreview) {
+    const {publishAsmArmPreview} = await import('./lib/asm-arm-preview-assets.mjs');
+    await publishAsmArmPreview(publish);
+    await publish('asm-arm/frame.html', frame);
+    framePolicies['asm-arm/frame.html'] = asmRuntimeCSP(location);
+  }
   const files = ['frame.html', ...assets, license, ...runtimeAssets];
   const integrity = Object.fromEntries(await Promise.all(files.map(async (name) => [name, createHash('sha256').update(await readFile(resolve(output, name))).digest('hex')])));
-  const manifest = {...location, csp: runtimeCSP(location), framePolicies: {'asm/frame.html': asmRuntimeCSP(location)}, files, integrity};
+  const manifest = {...location, csp: runtimeCSP(location), framePolicies, files, integrity};
   await writeFile(resolve(output, 'runtime-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const headers = `/*\n  Content-Security-Policy: ${manifest.csp}\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n`
     + `\n/asm/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${manifest.framePolicies['asm/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/:digest/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`;

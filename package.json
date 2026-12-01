@@ -45,6 +45,7 @@
     "test:ui:rust": "DOCUSAURUS_NO_PERSISTENT_CACHE=1 PLAYWRIGHT_DOCS_ONLY=1 playwright test tests/ui/rust.spec.ts tests/ui/sql-navigation.spec.ts --max-failures=0 --grep 'rust:|entrada de Lenguajes:|árbol SQL:|ruta directa compartida:|documento compartido:|árbol accesible:'",
     "test:ui:asm": "DOCUSAURUS_NO_PERSISTENT_CACHE=1 PLAYWRIGHT_DOCS_ONLY=1 playwright test tests/ui/asm.spec.ts tests/ui/sql-navigation.spec.ts --max-failures=0 --grep 'asm:|entrada de Lenguajes:|árbol SQL:|ruta directa compartida:|documento compartido:|árbol accesible:'",
     "test:ui:asm-arm": "DOCUSAURUS_NO_PERSISTENT_CACHE=1 PLAYWRIGHT_DOCS_ONLY=1 playwright test tests/ui/asm-arm.spec.ts tests/ui/sql-navigation.spec.ts --max-failures=0 --grep 'asm arm:|entrada de Lenguajes:'",
+    "test:ui:asm-arm:preview": "node scripts/verify-asm-arm-preview.mjs",
     "test:ui:rust:practice": "DOCUSAURUS_NO_PERSISTENT_CACHE=1 playwright test tests/ui/rust-practice.spec.ts tests/ui/rust.spec.ts --project=celular --project=laptop --max-failures=0",
     "test:ui:update": "playwright test --update-snapshots",
     "test:ui:report": "playwright show-report",

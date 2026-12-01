@@ -8,9 +8,9 @@ import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {chromium, firefox, webkit} from '@playwright/test';
 import {armFixtures, armText, blinkMemoryLimit, cpuMemoryLimit} from './lib/asm-arm-probe/contract.mjs';
-import {prepareAssets, pinnedLinker, probeDirectory} from './lib/asm-browser-assets.mjs';
+import {readArmProbeAssets, armProbeDirectory} from './lib/asm-arm-preview-assets.mjs';
 
-const directory = 'tmp/asm-arm-browser-probe';
+const directory = armProbeDirectory;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const budgets = {gzipBytes: 15 * 1024 ** 2, wasmBytes: blinkMemoryLimit + cpuMemoryLimit, coldMs: 5_000, runMs: 2_000};
 const samples = [{width: 1280, height: 800}, {width: 390, height: 844}, {width: 320, height: 568}];
@@ -73,33 +73,8 @@ const pageHtml = `<!doctype html><html lang="es"><meta charset="utf-8">
 <script type="module" src="/frame.mjs"></script>`;
 
 async function prepare() {
-  const path = join(directory, 'assets');
-  const manifest = await readFile(join(path, 'toolchain.json'), 'utf8').catch(error => {
-    if (error.code !== 'ENOENT') throw error;
-    throw new Error('Faltan los binarios construidos de GNU as y Unicorn para el ensayo ARM');
-  });
-  const toolchain = JSON.parse(manifest);
-  assert.deepEqual(toolchain.binutils, pinnedLinker);
-  assert.equal(toolchain.gasTarget, 'arm-none-eabi');
-  assert.equal(toolchain.unicornPort, 'fdfcc4fd5e7d4ceeebe6b4d65b19eea4aa655e5d');
-  assert.match(toolchain.unicornCore, /^[a-f\d]{40}$/);
-  const shared = join(probeDirectory, 'assets');
-  const blink = await prepareAssets(shared, {includeLinker: false});
-  const files = new Map();
-  for (const name of ['as.elf', 'unicorn.mjs', 'unicorn.wasm', 'blinkenlib.mjs', 'blinkenlib.wasm']) {
-    const vendor = name.startsWith('blinkenlib.');
-    const bytes = await readFile(join(vendor ? shared : path, name));
-    assert.equal(sha(bytes), vendor ? blink.files.find(file => file.name === name)?.sha256 : toolchain.files[name], name);
-    if (name.endsWith('.wasm')) assert.equal(WebAssembly.validate(bytes), true, name);
-    files.set(name, bytes);
-  }
-  report.toolchain = {...toolchain, blinkRevision: blink.blinkRevision};
-  for (const name of ['frame', 'worker', 'contract']) {
-    files.set(name + '.mjs', await readFile(new URL(`./lib/asm-arm-probe/${name}.mjs`, import.meta.url)));
-  }
-  for (const name of ['engine', 'limits']) {
-    files.set(name + '.mjs', await readFile(new URL(`./lib/asm-browser-${name}.mjs`, import.meta.url)));
-  }
+  const {files, toolchain} = await readArmProbeAssets({fetchMissing: true});
+  report.toolchain = toolchain;
   files.set('', Buffer.from(pageHtml));
   const entries = [...files].map(([name, bytes]) => [name, {bytes, gzip: gzipSync(bytes)}]);
   report.assets = entries.map(([name, {bytes, gzip}]) => ({name: name || 'index.html', bytes: bytes.length, gzipBytes: gzip.length, sha256: sha(bytes)}));

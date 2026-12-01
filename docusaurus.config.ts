@@ -1,14 +1,17 @@
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import type {Module} from 'webpack';
+import webpack from 'webpack';
 import {themes} from 'prism-react-renderer';
 import {paletteBootstrapScript} from './src/content/palettes';
 import {parseConceptFrontMatter} from './src/lib/concept-front-matter.ts';
 import {docsBasePath} from './src/content/concepts.ts';
-import {validateRuntimeLocation} from './src/practice/isolation/policy.ts';
+import {validateRuntimeLocation, validateLocalPreview} from './src/practice/isolation/policy.ts';
 
 const practiceOrigin = process.env.PRACTICE_ORIGIN ?? (new URL(process.env.SITE_URL ?? 'http://localhost:3000').hostname === 'localhost' ? 'http://localhost:3001' : '');
 if (practiceOrigin) validateRuntimeLocation(process.env.PRACTICE_APP_ORIGIN ?? (process.env.SITE_URL || 'http://127.0.0.1:3000'), practiceOrigin);
+const armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1';
+if (armPreview) validateLocalPreview(process.env.SITE_URL ?? 'http://localhost:3000', practiceOrigin);
 
 const config: Config = {
   title: 'AllDoc',
@@ -51,8 +54,9 @@ const config: Config = {
     return {
       name: 'alldoc-note-bodies',
       configureWebpack(_config, isServer) {
-        if (isServer) return {};
-        return {optimization: {splitChunks: {cacheGroups: {
+        const plugins = [new webpack.DefinePlugin({__ASM_ARM_PREVIEW__: JSON.stringify(armPreview)})];
+        if (isServer) return {plugins};
+        return {plugins, optimization: {splitChunks: {cacheGroups: {
           noteBodies: {
             test: /[/\\]src[/\\](?:content[/\\]notes|practice[/\\]datasets[/\\]rows)[/\\]/,
             name(noteModule: Module) {

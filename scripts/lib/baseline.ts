@@ -123,7 +123,7 @@ export async function buildFile(root: string, pathname: string): Promise<string 
 }
 
 // Servidor propio en un puerto efímero. No reutiliza ni modifica el servidor del usuario.
-export async function serveBuild(directory: string) {
+export async function serveBuild(directory: string, {port = 0}: {port?: number} = {}) {
   const root = path.resolve(directory);
   const mime: Record<string, string> = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json', '.woff2': 'font/woff2'};
   const server = createServer(async (request, response) => {
@@ -140,7 +140,7 @@ export async function serveBuild(directory: string) {
       response.writeHead((error as NodeJS.ErrnoException).code === 'ENOENT' ? 404 : 500).end();
     }
   });
-  await new Promise<void>((resolve, reject) => {server.once('error', reject); server.listen(0, '127.0.0.1', resolve);});
+  await new Promise<void>((resolve, reject) => {server.once('error', reject); server.listen(port, '127.0.0.1', resolve);});
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('No se obtuvo un puerto local');
   return {url: 'http://127.0.0.1:' + address.port, close: () => new Promise<void>((resolve, reject) => {server.close((error) => error ? reject(error) : resolve()); server.closeAllConnections();})};

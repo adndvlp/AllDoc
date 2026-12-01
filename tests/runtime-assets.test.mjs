@@ -13,6 +13,7 @@ test('runtime publicado: SDK/WASM/stdlib conservan los bytes de la distribución
   const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
   try {
     const manifest = await buildRuntime({outDir: directory});
+    assert.equal(manifest.files.some(name => name.startsWith('asm-arm/')), false);
     const prefix = 'python/' + pythonPackages.runtimeVersion + '/';
     for (const name of ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip']) {
       assert.equal(digest(await readFile(join(directory, prefix, name))),

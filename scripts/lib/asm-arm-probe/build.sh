@@ -61,6 +61,7 @@ const files = Object.fromEntries(['as.elf', 'unicorn.mjs', 'unicorn.wasm'].map(n
 }));
 const manifest = {binutils: pinnedLinker, gasTarget: 'arm-none-eabi',
   unicornPort: 'fdfcc4fd5e7d4ceeebe6b4d65b19eea4aa655e5d', unicornCore: core,
+  bridgeSha256: createHash('sha256').update(readFileSync('scripts/lib/asm-arm-probe/cpu.c')).digest('hex'),
   gasCompiler: execFileSync('musl-gcc', ['--version'], {encoding: 'utf8'}).split('\n')[0],
   emscripten: execFileSync('emcc', ['--version'], {encoding: 'utf8'}).split('\n')[0],
   musl: execFileSync('dpkg-query', ['-W', '-f=${Version}', 'musl-dev'], {encoding: 'utf8'}).trim(), files};

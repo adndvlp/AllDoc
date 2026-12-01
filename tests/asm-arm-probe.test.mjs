@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {armText, armFixtures} from '../scripts/lib/asm-arm-probe/contract.mjs';
+import {createHash} from 'node:crypto';
+import {assertArmPreviewEvidence} from '../scripts/lib/asm-arm-preview-assets.mjs';
+import {asmArmExample} from '../src/practice/adapters/asm-arm/environment.ts';
 
 function elf({relocation = false, machine = 40, extraSection = false} = {}) {
   const bytes = new Uint8Array(260);
@@ -36,8 +39,23 @@ test('la carga A32 usa solo los bytes ejecutables de un objeto ARM autocontenido
 
 test('la prueba del perfil distingue revisiones, diagnósticos y estado real de la CPU', () => {
   assert.notEqual(armFixtures.baseline.source, armFixtures.edited.source);
+  assert.equal(asmArmExample.code, armFixtures.baseline.source);
   assert.equal(armFixtures.baseline.expect.r0, 12);
   assert.equal(armFixtures.edited.expect.r0, 16);
   assert.equal(armFixtures.diagnostic.expect.kind, 'assembly-error');
   assert.equal(armFixtures.loop.expect.kind, 'instruction-limit');
+});
+
+test('la vista previa exige resultados en los tres motores y los mismos bytes aprobados', () => {
+  const bytes = Buffer.from('binario de prueba');
+  const assets = new Map([['as.elf', bytes]]);
+  const outcome = Object.fromEntries(Object.entries(armFixtures).map(([id, fixture]) => [id, {outcome: fixture.expect}]));
+  const sample = {passed: true, cases: outcome, cancelled: {outcome: {kind: 'cancelled'}}, recovered: {outcome: {r0: 16}}};
+  const browsers = ['chromium', 'firefox', 'webkit'].map(name => ({name, samples: [sample, sample, sample]}));
+  const report = {profile: 'armv6-a32', status: 'a32-browser-passed', browsers,
+    assets: [{name: 'as.elf', bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')}]};
+  assert.doesNotThrow(() => assertArmPreviewEvidence(report, assets));
+  assert.throws(() => assertArmPreviewEvidence({...report, status: 'partial'}, assets), /Falta el ensayo A32/);
+  assert.throws(() => assertArmPreviewEvidence({...report, browsers: browsers.slice(0, 2)}, assets), /Falta el ensayo A32/);
+  assert.throws(() => assertArmPreviewEvidence(report, new Map([['as.elf', Buffer.from('otro')]])), /no corresponde al recurso/);
 });

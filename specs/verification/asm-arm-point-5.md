@@ -51,4 +51,4 @@ El manifiesto de producción debe identificar los binarios por hash y enlazar la
 
 El tarball de Binutils ocupa 26,9 MiB, por encima de los 25 MiB por archivo de Workers Static Assets. El manifiesto puede señalar una ubicación pública y duradera para ese archivo. [Tarball fijado](https://sourceware.org/pub/binutils/releases/binutils-2.43.1.tar.xz) · [Límites de Cloudflare](https://developers.cloudflare.com/workers/platform/limits/) · [Distribución de fuentes en otro servidor](https://www.gnu.org/licenses/gpl-faq.html#SourceAndBinaryOnDifferentSites)
 
-Para pasar al punto 7 quedan la comprobación en iOS y Android y el paquete de publicación con código fuente correspondiente y avisos. [Requisitos del punto 7](../asm-arm-sdd.md#7-secuencia-de-entregas-y-tdd)
+El punto 7 ya tiene una vista previa local del panel. La activación pública requiere la comprobación en iOS y Android y el paquete de publicación con código fuente correspondiente y avisos. [Vista previa de A32](asm-arm-point-7.md)

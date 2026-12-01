@@ -1,11 +1,17 @@
 export type RuntimeLocation = {appOrigin: string; runtimeOrigin: string};
+const loopback = (hostname: string) => ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+export function validateLocalPreview(app: string, runtime: string) {
+  if (!loopback(new URL(app).hostname) || !loopback(new URL(runtime).hostname)) {
+    throw new Error('La vista previa de ASM ARM requiere orígenes locales');
+  }
+}
 export function validateRuntimeLocation(app: string, runtime: string): RuntimeLocation {
   const parent = new URL(app); const target = new URL(runtime);
   for (const url of [parent, target]) {
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw new Error('El origen debe ser HTTP(S), sin rutas o credenciales');
   }
   if (parent.hostname === target.hostname) throw new Error('Práctica necesita otro hostname para no compartir cookies por puerto');
-  const local = [parent.hostname, target.hostname].every((host) => ['localhost', '127.0.0.1', '[::1]'].includes(host));
+  const local = [parent.hostname, target.hostname].every(loopback);
   if (!local && (parent.protocol !== 'https:' || target.protocol !== 'https:')) throw new Error('La publicación de práctica requiere HTTPS');
   return {appOrigin: parent.origin, runtimeOrigin: target.origin};
 }

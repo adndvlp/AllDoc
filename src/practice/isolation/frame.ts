@@ -2,6 +2,7 @@ import {isBridgeReply, isBridgeRequest} from './messages.ts';
 import {trustedMessageOrigin} from './policy.ts';
 
 declare const __APP_ORIGIN__: string;
+declare const __ASM_ARM_PREVIEW__: boolean;
 let connected = false;
 window.addEventListener('message', (event) => {
   const data = event.data;
@@ -10,6 +11,10 @@ window.addEventListener('message', (event) => {
     || data.session.length > 256 || !data.session || event.ports.length !== 1) return;
   connected = true;
   const port = event.ports[0]; const session: string = data.session;
+  if (__ASM_ARM_PREVIEW__ && location.pathname === '/asm-arm/frame.html') {
+    void import('../adapters/asm-arm/bridge.ts').then(({connectAsmArmBridge}) => connectAsmArmBridge(port, session));
+    return;
+  }
   if (location.pathname === '/asm/frame.html' || location.pathname === '/asm/frame') {
     void import('../adapters/asm/bridge.ts').then(({connectAsmBridge}) => connectAsmBridge(port, session));
     return;

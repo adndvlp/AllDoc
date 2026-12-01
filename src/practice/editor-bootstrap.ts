@@ -15,6 +15,7 @@ import {requestsOrdersManifest, requestsOrdersSchema} from './datasets/requests-
 import {httpxOrdersManifest, httpxOrdersSchema} from './datasets/httpx-orders.ts';
 import {sqliteEnvironment} from './adapters/sqlite/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
+import {asmArmEnvironment, asmArmExample, asmArmFile, asmArmLanguage, asmArmSchema} from './adapters/asm-arm/environment.ts';
 
 const asmNotes = [
   ['herramientas', () => import('../content/notes/asm/herramientas.ts')],
@@ -39,6 +40,12 @@ const courseExamples = new Map([
 
 /** Solo se importa al abrir práctica. No crea ni simula un motor. */
 export async function editorBootstrap(context: PracticeEditorContext) {
+  if (context.profile.languageId === asmArmLanguage) {
+    const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
+      dataset: context.profile.defaultDataset, files: [{path: asmArmFile, languageId: asmArmLanguage, content: asmArmExample.code}],
+      activeFile: asmArmFile, revision: 0, environmentVersion: asmArmEnvironment.version};
+    return {workspace, environment: asmArmEnvironment, schema: asmArmSchema};
+  }
   if (context.profile.languageId === 'nasm') {
     const id = asmPracticeExample(context.conceptId);
     const group = id?.split('/')[1];

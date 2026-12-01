@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {armResultEvents} from '../src/practice/adapters/asm-arm/bridge.ts';
+import {asmArmConcept, asmArmEnvironment, asmArmExample, asmArmFile, asmArmLanguage, asmArmProfile, asmArmSchema} from '../src/practice/adapters/asm-arm/environment.ts';
+import {resolvePracticeContext} from '../src/practice/context.ts';
+import type {RunRequest} from '../src/practice/contracts.ts';
+import {isRuntimeContext, isRunRequest} from '../src/practice/isolation/messages.ts';
+import {validateLocalPreview} from '../src/practice/isolation/policy.ts';
+import {isRuntimeEvent} from '../src/practice/protocol.ts';
+
+const source = {path: asmArmFile, languageId: asmArmLanguage, content: asmArmExample.code};
+const request: RunRequest = {runId: 'run-1', workspaceId: 'a32', generation: 5, revision: 3,
+  files: [source], entryFile: asmArmFile};
+
+test('ASM ARM de prueba mantiene la ruta pública local y exige un origen de loopback', () => {
+  assert.equal(resolvePracticeContext('/apuntes/' + asmArmConcept), null);
+  assert.doesNotThrow(() => validateLocalPreview('http://127.0.0.1:4183', 'http://localhost:4184'));
+  assert.throws(() => validateLocalPreview('https://alldoc.example', 'http://localhost:4184'), /orígenes locales/);
+  assert.throws(() => validateLocalPreview('http://127.0.0.1:4183', 'https://runtime.example'), /orígenes locales/);
+});
+
+test('A32 valida solo el archivo completo y una sesión sin archivos ni datos iniciales', () => {
+  const context = {profile: asmArmProfile, environment: asmArmEnvironment,
+    dataset: {reference: asmArmProfile.defaultDataset, bootstrap: '', files: [], schema: asmArmSchema}};
+  assert.ok(isRuntimeContext(context));
+  assert.equal(isRuntimeContext({...context, dataset: {...context.dataset, bootstrap: 'otro programa'}}), false);
+  assert.equal(isRuntimeContext({...context, profile: {...asmArmProfile, languageId: 'nasm'}}), false);
+  assert.ok(isRunRequest(request));
+  assert.equal(isRunRequest({...request, selection: {from: 0, to: 1}}), false);
+  assert.equal(isRunRequest({...request, files: [source, {...source, path: 'otra.s'}]}), false);
+  assert.equal(isRunRequest({...request, entryFile: 'otro.s', files: [{...source, path: 'otro.s'}]}), false);
+  assert.equal(isRunRequest({...request, files: [{...source, content: 'á'.repeat(32_769)}]}), false);
+});
+
+test('A32 traduce el resultado real a registros y conserva revisión y ubicación del diagnóstico', () => {
+  const returned = armResultEvents(request, {kind: 'returned', r0: 16, pc: 0x20000, nzcv: 0});
+  assert.ok(returned.every(event => isRuntimeEvent(event, request)));
+  assert.equal(returned[0].type, 'table');
+  assert.deepEqual(returned[0].rows[0], ['r0', 16, '0x00000010']);
+  assert.equal(returned[1].type, 'end');
+  assert.equal(returned[1].status, 'success');
+  const diagnostic = armResultEvents(request, {kind: 'assembly-error', message: 'registro inválido', line: 4});
+  assert.equal(diagnostic[0].type, 'error');
+  assert.equal(diagnostic[0].file, asmArmFile);
+  assert.equal(diagnostic[0].line, 4);
+  assert.equal(diagnostic[0].revision, 3);
+  assert.throws(() => armResultEvents(request, {kind: 'returned', r0: -1, pc: 0, nzcv: 0}), /Registros incompatibles/);
+});

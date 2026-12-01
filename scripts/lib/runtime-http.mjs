@@ -17,7 +17,8 @@ export function createRuntimeHandler({directory, manifest}) {
           : name.endsWith('.html') ? 'text/html' : name.endsWith('.json') ? 'application/json' : 'text/plain';
       response.writeHead(200, {'Content-Type': type, 'Content-Length': bytes.length, 'Content-Security-Policy': manifest.framePolicies?.[name] ?? manifest.csp,
         'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': name.endsWith('frame.html') || name === 'asm/manifest.json' ? 'no-store' : 'public, max-age=31536000, immutable'});
+        'Cache-Control': name.endsWith('frame.html') || name === 'asm/manifest.json' || name === 'asm-arm/manifest.json'
+          ? 'no-store' : 'public, max-age=31536000, immutable'});
       response.end(request.method === 'HEAD' ? undefined : bytes);
     } catch {response.writeHead(500).end();}
   };
