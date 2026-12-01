@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import {expectSelectedHeaderArea} from './header-helpers';
 
 const movPath = '/apuntes/lenguajes/asm/transferencia/mov';
@@ -13,6 +14,7 @@ const matrixPath = '/apuntes/lenguajes/asm/estructuras/matrices';
 const overlapPath = '/apuntes/lenguajes/asm/cadenas/solapamiento';
 const linuxIoPath = '/apuntes/lenguajes/asm/entrada-salida';
 const abiPath = '/apuntes/lenguajes/asm/abi';
+const modulesPath = '/apuntes/lenguajes/asm/modulos/bibliotecas';
 
 test('asm: catálogo, búsqueda MOV y receta local con estado de salida', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
@@ -59,7 +61,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
     /Comparaciones y control de flujo/, /Pila y subrutinas/,
     /Arreglos y estructuras/, /Cadenas y bloques de memoria/,
     /Entrada\/salida Linux/,
-    /ABI e interoperabilidad con C/,
+    /ABI e interoperabilidad con C/, /Preprocesador y módulos/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -85,6 +87,25 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
   await search.getByRole('searchbox').fill('hola mundo asm');
   await search.getByRole('link', {name: /Primer programa/}).click();
   await expect(page).toHaveURL(helloPath);
+});
+
+test('asm: proyecto de módulos con rutas de archivos y descarga local', async ({page}) => {
+  await page.goto(modulesPath);
+  await expect(page.getByRole('heading', {name: 'Bibliotecas y Makefile', exact: true})).toBeVisible();
+  const example = page.locator('[data-asm-example="Construir la biblioteca y ejecutar su prueba"]');
+  for (const file of ['main.asm', 'lib/math.asm', 'include/constants.inc', 'Makefile']) {
+    await expect(example.getByText(file, {exact: true})).toBeVisible();
+  }
+  await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(example.locator('pre').filter({hasText: 'make build && make test'})).toBeVisible();
+  const download = example.getByRole('link', {name: 'Descargar proyecto ZIP'});
+  await expect(download).toHaveAttribute('href', '/practice/asm/modulos-x64.zip');
+  const [archive] = await Promise.all([page.waitForEvent('download'), download.click()]);
+  expect(archive.suggestedFilename()).toBe('modulos-x64.zip');
+  expect((await readFile(await archive.path())).subarray(0, 4).toString('hex')).toBe('504b0304');
+  await example.getByText('Ver estado esperado', {exact: true}).click();
+  await expect(example.getByRole('region')).toContainText('termina con estado 12');
+  await expect(example.getByRole('button', {name: 'Probar este ejemplo'})).toHaveCount(0);
 });
 
 test('asm: LEA distingue dirección y lectura, MOV muestra el diagnóstico y se encuentran subregistros', async ({page}) => {

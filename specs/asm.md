@@ -7251,6 +7251,535 @@ gcc -S -O0 -masm=intel main.c -o main.s &&
 **Tipo de resultado** `salida`
 **Resultado esperado** El archivo `main.s` muestra la llamada a `resta_asm`. El programa verifica que `9 - 4 = 5` y termina con estado `0`.
 
+## Preprocesador y módulos
+
+**Clave** `modulos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El preprocesador de NASM transforma el texto antes de que el ensamblador genere un objeto. El enlazador combina objetos y resuelve referencias entre ellos.
+**Búsqueda** preprocesador nasm, módulos asm, nasm -E, ensamblado por separado
+**Para recordar** Inspecciona con nasm -E qué texto recibe el ensamblador y con readelf qué símbolos quedan para el enlace.
+
+#### Ver el texto expandido antes de ensamblar
+
+**Clave** `ver-expansion`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ver dónde se sustituye el nombre SALIDA.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+%define SALIDA 12
+
+global _start
+section .text
+_start:
+    mov edi, SALIDA
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -E main.asm &&
+  nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El listado contiene mov edi, 12 y el programa termina con estado 12.
+
+### %define y %assign
+
+**Clave** `define-assign`
+**Definición** %define guarda una sustitución de texto, que puede contener registros o expresiones. %assign evalúa una expresión numérica en el momento de la asignación.
+**Búsqueda** %define %assign nasm, macro de una línea, constante de preprocesador
+**Para recordar** Usa %assign para cambiar un contador numérico en el preprocesador.
+**Nota** Una expresión para %assign debe resolverse allí a un número. Las direcciones pendientes del enlace se tratan en el ensamblador y el enlazador.
+
+#### Actualizar un contador y sustituir un registro
+
+**Clave** `expandir-definiciones`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Combinar una sustitución de registro y un contador evaluado por NASM.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+%define RESULTADO edi
+%assign total 7
+%assign total total + 5
+
+global _start
+section .text
+_start:
+    mov RESULTADO, total
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -E main.asm &&
+  nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** NASM genera mov edi, 12. El programa termina con estado 12.
+
+### %macro y %endmacro
+
+**Clave** `macro`
+**Definición** %macro define un bloque de texto parametrizado. Cada llamada al bloque inserta las instrucciones resultantes en el punto de expansión.
+**Búsqueda** %macro %endmacro nasm, macro multilínea, parámetros %1 %2
+**Para recordar** Una macro que recibe un registro modifica el registro indicado por el llamador.
+
+#### Expandir una macro con dos argumentos
+
+**Clave** `sumar-inmediato`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Añadir 5 al registro elegido mediante %1 y %2.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+%macro sumar 2
+    add %1, %2
+%endmacro
+
+global _start
+section .text
+_start:
+    mov edi, 7
+    sumar edi, 5
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -E main.asm &&
+  nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** NASM expande add edi, 5 en el punto de uso. El estado de salida es 12.
+
+### %if y %rep
+
+**Clave** `condicional-repeticion`
+**Definición** %if selecciona texto según una condición evaluada por NASM. %rep duplica texto una cantidad conocida durante el preprocesamiento.
+**Búsqueda** %if %rep %endrep, ensamblado condicional, repetición de macros
+**Para recordar** Revisa con nasm -E cuántas instrucciones genera una repetición.
+
+#### Emitir tres sumas al ensamblar
+
+**Clave** `repetir-tres`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Construir tres ADD de 4 cuando MODO vale 1.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+%define MODO 1
+
+global _start
+section .text
+_start:
+    xor edi, edi
+%if MODO = 1
+    %rep 3
+        add edi, 4
+    %endrep
+%else
+    mov edi, 1
+%endif
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -E main.asm &&
+  nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El listado contiene tres ADD de 4. El estado es 12. Si MODO vale 0, se ensambla la rama alternativa y el estado es 1.
+
+### %include
+
+**Clave** `include`
+**Definición** %include inserta el texto de otro archivo. La opción -I añade un directorio de búsqueda y una guarda protege las definiciones frente a inclusiones repetidas.
+**Búsqueda** %include nasm, dependencia inc, ruta -I, archivo faltante
+**Para recordar** Conserva la ruta relativa del archivo incluido y declárala como dependencia del objeto.
+
+#### Incluir constantes de otro archivo
+
+**Clave** `usar-constantes`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Resolver constants.inc desde el directorio include/.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+%include "constants.inc"
+%include "constants.inc"
+
+global _start
+section .text
+_start:
+    mov edi, PRIMERO
+    add edi, SEGUNDO
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```nasm include/constants.inc
+%ifndef ALLDOC_CONSTANTS_INC
+%define ALLDOC_CONSTANTS_INC
+%define PRIMERO 7
+%define SEGUNDO 5
+%endif
+```
+
+```bash
+nasm -I include/ -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Las dos inclusiones resuelven el mismo archivo. La guarda evalúa una sola vez las definiciones y el estado es 12.
+
+#### Detectar una dependencia ausente
+
+**Clave** `falta-include`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Observar un error intencional de NASM antes de generar el objeto.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+%include "ausente.inc"
+
+global _start
+section .text
+_start:
+    mov edi, 12
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -I include/ -f elf64 main.asm -o main.o
+```
+
+**Tipo de resultado** `error-ensamblado`
+**Resultado esperado** NASM indica en la línea 2 que no pudo abrir ausente.inc. Para corregirlo, usa un nombre existente y añade su ruta con -I.
+
+### Etiquetas locales de macro
+
+**Clave** `etiquetas-macro`
+**Definición** NASM sustituye cada etiqueta %% por un símbolo exclusivo de la expansión de esa macro. Los saltos de cada expansión conservan su destino propio.
+**Búsqueda** %% etiqueta macro, macro local label nasm, salto dentro de macro
+**Para recordar** Usa %% para los destinos privados de una macro que se invoca más de una vez.
+
+#### Expandir tres saltos con destinos propios
+
+**Clave** `destinos-por-expansion`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Sumar solo los términos positivos mediante una macro con salto.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+%macro sumar_positivo 1
+    mov esi, %1
+    test esi, esi
+    jle %%fin
+    add edi, esi
+%%fin:
+%endmacro
+
+global _start
+section .text
+_start:
+    xor edi, edi
+    sumar_positivo -2
+    sumar_positivo 7
+    sumar_positivo 5
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -E main.asm &&
+  nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El listado contiene tres etiquetas diferentes para %%fin. Se omite −2, se suman 7 y 5 y el estado es 12.
+
+### Objetos y símbolos
+
+**Clave** `objetos`
+**Definición** Un objeto ELF conserva símbolos definidos, referencias externas y reubicaciones. global exporta una definición y extern declara un símbolo que aporta otra unidad.
+**Búsqueda** global extern, símbolos ELF, objetos separados, nm, undefined reference
+**Para recordar** Incluye en el enlace el objeto o archivo que define cada referencia externa.
+
+#### Enlazar dos módulos y resolver sumar
+
+**Clave** `resolver-simbolo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Exportar sumar en lib/math.asm y observar la referencia de main.o.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+extern sumar
+
+global _start
+section .text
+_start:
+    mov edi, 7
+    mov esi, 5
+    call sumar
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```nasm lib/math.asm
+bits 64
+global sumar:function
+section .text
+sumar:
+    mov eax, edi
+    add eax, esi
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  nasm -f elf64 lib/math.asm -o math.o &&
+  nm main.o math.o &&
+  ld -m elf_x86_64 -o main main.o math.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** nm muestra U sumar en main.o y T sumar en math.o. Enlazados, los módulos terminan con estado 12.
+
+#### Identificar un símbolo sin resolver
+
+**Clave** `falta-simbolo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Omitir deliberadamente el objeto que define sumar.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+extern sumar
+
+global _start
+section .text
+_start:
+    mov edi, 7
+    mov esi, 5
+    call sumar
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o
+```
+
+**Tipo de resultado** `error-enlace`
+**Resultado esperado** NASM ensambla main.asm. ld identifica una referencia sin definir a sumar. Incluye math.o para resolverla.
+
+### Relocaciones y PIE
+
+**Clave** `relocaciones`
+**Definición** Una reubicación permite al enlazador ajustar una referencia pendiente. Las referencias relativas a RIP sirven para código que puede cargarse en distintas direcciones.
+**Búsqueda** relocaciones PIE, RIP-relative, R_X86_64_PC32, R_X86_64_PLT32, ET_DYN
+**Para recordar** Inspecciona las reubicaciones del objeto y el tipo del ELF final. Una dirección absoluta en un inmediato puede impedir el enlace PIE.
+**Nota** La receta usa Linux x64 con syscalls y sin libc. El PIE se enlaza sin intérprete dinámico porque sus referencias se resuelven internamente.
+
+#### Enlazar los mismos objetos con y sin PIE
+
+**Clave** `enlazar-dos-formatos`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Consultar las relocaciones del objeto y ejecutar un ET_EXEC y un ET_DYN.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+default rel
+extern sumar
+
+global _start
+section .text
+_start:
+    lea rdx, [rel datos]
+    mov edi, [rdx]
+    mov esi, [rdx + 4]
+    call sumar wrt ..plt
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+section .rodata
+datos: dd 7, 5
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```nasm lib/math.asm
+bits 64
+global sumar:function
+section .text
+sumar:
+    mov eax, edi
+    add eax, esi
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  nasm -f elf64 lib/math.asm -o math.o &&
+  readelf -Wr main.o &&
+  ld -m elf_x86_64 -no-pie -o fijo main.o math.o &&
+  ld -m elf_x86_64 -pie --no-dynamic-linker -o pie main.o math.o &&
+  readelf -h fijo pie
+./fijo; printf 'Estado fijo: %s\n' "$?"
+./pie; printf 'Estado PIE: %s\n' "$?"
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** readelf distingue EXEC y DYN. Ambos programas terminan con estado 12, sin reubicaciones dinámicas para la llamada ni los datos.
+
+### Bibliotecas y Makefile
+
+**Clave** `bibliotecas`
+**Definición** Una biblioteca estática agrupa objetos en un archivo .a. El enlazador extrae las definiciones necesarias. Make reconstruye los objetos cuyas fuentes o includes cambiaron.
+**Búsqueda** biblioteca estática nasm, ar rcs, proyecto modulos, makefile, make test
+**Para recordar** Coloca el archivo .a después del objeto que necesita sus símbolos.
+
+#### Construir la biblioteca y ejecutar su prueba
+
+**Clave** `compilar-biblioteca`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ensamblar los dos objetos, archivar math.o y probar el ejecutable completo.
+**Archivo** `main.asm`
+**Requisitos adicionales** GNU Make y ar
+**Paquete** `modulos-x64.zip`
+
+```nasm
+bits 64
+%include "constants.inc"
+extern sumar
+
+global _start
+section .text
+_start:
+    mov edi, PRIMERO
+    mov esi, SEGUNDO
+    call sumar
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```nasm lib/math.asm
+bits 64
+global sumar:function
+section .text
+sumar:
+    mov eax, edi
+    add eax, esi
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```nasm include/constants.inc
+%ifndef ALLDOC_CONSTANTS_INC
+%define ALLDOC_CONSTANTS_INC
+%define PRIMERO 7
+%define SEGUNDO 5
+%endif
+```
+
+```makefile Makefile
+NASM ?= nasm
+LD ?= ld
+AR ?= ar
+
+.PHONY: build test clean
+build: modulos
+
+main.o: main.asm include/constants.inc
+	$(NASM) -I include/ -f elf64 main.asm -o $@
+
+math.o: lib/math.asm
+	$(NASM) -f elf64 lib/math.asm -o $@
+
+libmath.a: math.o
+	$(AR) rcs $@ $<
+
+modulos: main.o libmath.a
+	$(LD) -m elf_x86_64 -o $@ $^
+
+test: modulos
+	@estado=0; ./modulos || estado=$$?; test "$$estado" -eq 12
+
+clean:
+	rm -f modulos main.o math.o libmath.a
+```
+
+```bash
+make build && make test
+# Para retirar los objetos y el ejecutable: make clean
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El programa modulos termina con estado 12. make test comprueba ese estado y termina con 0.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -7262,6 +7791,7 @@ gcc -S -O0 -masm=intel main.c -o main.s &&
 - [Linux, tabla de llamadas del sistema x86-64](https://github.com/torvalds/linux/blob/master/arch/x86/entry/syscalls/syscall_64.tbl).
 - [Linux man-pages, registros de las llamadas al sistema](https://man7.org/linux/man-pages/man2/syscall.2.html).
 - [NASM 3.02, formato ELF](https://www.nasm.us/doc/nasm09.html).
+- [NASM 3.02, preprocesador y macros](https://www.nasm.us/doc/nasm05.html).
 - [GNU GDB, consulta de registros](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Registers.html).
 - [Linux man-pages, mapeos y permisos del proceso](https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html).
 - [Linux man-pages, señales de procesos](https://man7.org/linux/man-pages/man7/signal.7.html).

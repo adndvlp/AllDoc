@@ -15,8 +15,8 @@ type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}>
 };
 export type AsmNote = Omit<CourseNote, 'examples'> & {examples: readonly AsmExample[]};
 
-function AsmExampleCode({example}: {example: AsmExample}) {
-  const archiveUrl = useBaseUrl(example.archive ? `/practice/asm-arm/${example.archive}` : '');
+function AsmExampleCode({example, kind}: {example: AsmExample; kind: string}) {
+  const archiveUrl = useBaseUrl(example.archive ? `/practice/${kind}/${example.archive}` : '');
   return <>
     <CodeBlock language={example.language ?? 'nasm'} title={example.filename}>{example.code}</CodeBlock>
     {example.cSource && <CodeBlock language="c" title={example.cSource.filename}>{example.cSource.code}</CodeBlock>}
@@ -24,7 +24,7 @@ function AsmExampleCode({example}: {example: AsmExample}) {
     <details className={styles.more}>
       <summary>Ejecutar en tu entorno</summary>
       <p>{example.requirements}. {example.files
-        ? <>Guarda los archivos con los nombres indicados en la misma carpeta y abre una terminal allí.</>
+        ? <>Guarda los archivos con las rutas indicadas dentro de una carpeta de proyecto y abre una terminal allí.</>
         : example.cSource
         ? <>Guarda <code>{example.filename}</code> y <code>{example.cSource.filename}</code> en la misma carpeta y abre una terminal allí.</>
         : <>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</>}</p>
@@ -42,5 +42,5 @@ export function AssemblyCourseCard({note, kind, language}: {note?: AsmNote; kind
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de ASM');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind={kind} language={language}
-    formatText={inlineCode} renderCode={example => <AsmExampleCode example={example} />} />;
+    formatText={inlineCode} renderCode={example => <AsmExampleCode example={example} kind={kind} />} />;
 }

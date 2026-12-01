@@ -6,8 +6,10 @@ on:
     paths:
       - '.github/workflows/asm-native.yml'
       - 'specs/asm.md'
+      - 'scripts/prepare-asm-notes.mjs'
       - 'scripts/lib/asm-notes.mjs'
       - 'scripts/lib/course-notes.mjs'
+      - 'static/practice/asm/**'
       - 'tests/asm-examples.native.mjs'
       - 'package.json'
       - 'package-lock.json'
@@ -40,4 +42,6 @@ jobs:
         run: npm ci
 
       - name: Ejecutar los ejemplos nativos de ASM
-        run: npm run test:asm
+        run: |
+          npm run prepare:asm -- --check
+          npm run test:asm

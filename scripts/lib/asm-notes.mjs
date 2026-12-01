@@ -8,15 +8,32 @@ const results = {
   estado: 'Ver estado esperado',
   salida: 'Ver salida esperada',
   'error-ensamblado': 'Ver diagnóstico de ensamblado esperado',
+  'error-enlace': 'Ver diagnóstico de enlace esperado',
   'error-ejecucion': 'Ver error de ejecución esperado',
 };
-const blocks = new RegExp('^' + fence + '(nasm|c|bash)\\n([\\s\\S]*?)\\n' + fence + '$', 'gm');
+const blocks = new RegExp('^' + fence + '([\\w+-]+)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '$', 'gm');
+const paths = {nasm: /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:asm|inc)$/, makefile: /^Makefile$/};
+
+function parseAuxiliaryFiles(blocks, existing, id) {
+  const names = existing.map(name => name.toLowerCase());
+  return blocks.map(([, language, filename, code]) => {
+    if (!Object.hasOwn(paths, language) || !paths[language].test(filename ?? '') || !code.trim()) {
+      throw new Error('Archivo auxiliar inválido en ' + id);
+    }
+    const name = filename.toLowerCase();
+    if (names.some(path => path === name || path.startsWith(name + '/') || name.startsWith(path + '/'))) {
+      throw new Error('Archivo repetido o en conflicto en ' + id + ': ' + filename);
+    }
+    names.push(name);
+    return {filename, language, code};
+  });
+}
 
 function parseAsmExample(part, generatedId) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const codeBlocks = [...lines.join('\n').matchAll(blocks)];
-  const [source, cBlock] = codeBlocks;
-  const shell = codeBlocks.at(-1);
+  const source = codeBlocks.shift();
+  const shell = codeBlocks.pop();
   const fields = new Map();
   const prose = lines.join('\n').replace(blocks, '');
   for (const [, name, value] of prose.matchAll(/^\*\*([^*]+)\*\* (.+)$/gm)) {
@@ -28,6 +45,8 @@ function parseAsmExample(part, generatedId) {
   const profile = key('Perfil');
   const filename = key('Archivo');
   const cFilename = key('Archivo C');
+  const cBlock = cFilename ? codeBlocks.shift() : undefined;
+  const archive = key('Paquete');
   const resultKind = key('Tipo de resultado');
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
@@ -35,15 +54,20 @@ function parseAsmExample(part, generatedId) {
   if (!exampleKey || exampleKey.includes('.') || !title || !instructions || !textOutput
     || !Object.hasOwn(profiles, profile) || !filename?.endsWith('.asm') || !Object.hasOwn(results, resultKind)
     || (fields.has('Archivo C') && !cFilename?.endsWith('.c'))
-    || codeBlocks.length !== (cFilename ? 3 : 2) || source[1] !== 'nasm' || shell[1] !== 'bash'
-    || (cFilename && (cBlock[1] !== 'c' || !cBlock[2].trim()))
-    || !source[2].trim() || !shell[2].trim()) {
+    || source?.[1] !== 'nasm' || shell?.[1] !== 'bash' || source[2] || shell[2] || codeBlocks.some(block => !block[2])
+    || (cFilename && (cBlock?.[1] !== 'c' || cBlock[2] || !cBlock[3].trim()))
+    || !source[3].trim() || !shell[3].trim()) {
     throw new Error('Ejemplo ASM incompleto en ' + generatedId);
   }
   const id = generatedId.slice(0, generatedId.lastIndexOf('/') + 1) + exampleKey;
+  const files = parseAuxiliaryFiles(codeBlocks, cFilename ? [filename, cFilename] : [filename], id);
+  if (fields.has('Paquete') && (!files.length || cFilename || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.zip$/.test(archive ?? ''))) {
+    throw new Error('Paquete inválido en ' + id);
+  }
   const requirements = [profiles[profile], fields.get('Requisitos adicionales')].filter(Boolean).join('. ');
-  return {id, title, instructions, code: source[2], filename, commands: shell[2], language: 'nasm',
-    ...(cFilename ? {cSource: {filename: cFilename, code: cBlock[2]}} : {}),
+  return {id, title, instructions, code: source[3], filename, commands: shell[3], language: 'nasm',
+    ...(cFilename ? {cSource: {filename: cFilename, code: cBlock[3]}} : {}),
+    ...(files.length && {files}), ...(archive && {archive}),
     profile, requirements, resultKind, textOutput, resultLabel: results[resultKind],
     hint: fields.get('Evidencia') ?? '', external: id !== 'asm/herramientas/primer-programa/hola-asm-elf64'};
 }

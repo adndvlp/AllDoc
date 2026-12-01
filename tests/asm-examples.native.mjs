@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 import {test} from 'node:test';
+import {setTimeout as delay} from 'node:timers/promises';
 import {parseAsmSource} from '../scripts/lib/asm-notes.mjs';
 
 const source = await readFile(new URL('../specs/asm.md', import.meta.url), 'utf8');
@@ -475,4 +476,113 @@ test('NASM, GNU ld, GCC y GDB verifican los ejemplos de ASM en Linux x86-64',
         assert.match(fault.stdout, /=>[^\n]*\bidiv/);
       });
     }
+  });
+
+test('NASM expande las fuentes de módulos, enlaza dos objetos y ejecuta el PIE y la biblioteca',
+  {skip: supportedHost ? false : 'Requiere Linux x86-64 con NASM, GNU Binutils y Make'}, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'alldoc-asm-modulos-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    for (const tool of ['nasm', 'ld', 'ar', 'make']) t.diagnostic(checked(tool, ['--version']).split('\n')[0]);
+
+    async function writeExample(relative) {
+      const example = examples.get(`asm/modulos/${relative}`);
+      assert.ok(example, relative);
+      const cwd = await mkdtemp(join(root, 'receta-'));
+      for (const file of [example, ...(example.files ?? [])]) {
+        const path = join(cwd, file.filename);
+        await mkdir(dirname(path), {recursive: true});
+        await writeFile(path, file.code + '\n');
+      }
+      return cwd;
+    }
+
+    const assembleMain = cwd => checked('nasm', ['-I', 'include/', '-f', 'elf64', 'main.asm', '-o', 'main.o'], cwd);
+    const assembleMath = cwd => checked('nasm', ['-f', 'elf64', 'lib/math.asm', '-o', 'math.o'], cwd);
+    const link = (cwd, filename, ...options) => checked('ld', ['-m', 'elf_x86_64', '-o', filename, ...options], cwd);
+    const preprocess = cwd => checked('nasm', ['-I', 'include/', '-E', 'main.asm'], cwd);
+    function assertExecution(cwd, filename = 'main', status = 12) {
+      const {status: actual, stdout, stderr} = run('./' + filename, [], cwd);
+      assert.deepEqual({status: actual, stdout, stderr}, {status, stdout: '', stderr: ''});
+    }
+
+    for (const [id, expression, count] of [
+      ['definicion/ver-expansion', /mov\s+edi,\s*12/g, 1],
+      ['define-assign/expandir-definiciones', /mov\s+edi,\s*12/g, 1],
+      ['macro/sumar-inmediato', /add\s+edi,\s*5/g, 1],
+      ['condicional-repeticion/repetir-tres', /add\s+edi,\s*4/g, 3],
+      ['include/usar-constantes', /add\s+edi,\s*5/g, 1],
+      ['etiquetas-macro/destinos-por-expansion', /\.\.@\d+\.fin:/g, 3],
+    ]) await t.test(id, async () => {
+      const cwd = await writeExample(id);
+      const expansions = preprocess(cwd).match(expression);
+      assert.equal(expansions?.length, count);
+      if (id.startsWith('etiquetas-macro')) assert.equal(new Set(expansions).size, count);
+      assembleMain(cwd);
+      link(cwd, 'main', 'main.o');
+      assertExecution(cwd);
+      if (id.startsWith('condicional-repeticion')) {
+        const path = join(cwd, 'main.asm');
+        await writeFile(path, (await readFile(path, 'utf8')).replace('%define MODO 1', '%define MODO 0'));
+        assert.doesNotMatch(preprocess(cwd), /add\s+edi,\s*4/);
+        assembleMain(cwd);
+        link(cwd, 'main', 'main.o');
+        assertExecution(cwd, 'main', 1);
+      }
+    });
+
+    await t.test('NASM ubica el include ausente en la línea 2', async () => {
+      const cwd = await writeExample('include/falta-include');
+      const {status, stderr} = run('nasm', ['-I', 'include/', '-f', 'elf64', 'main.asm', '-o', 'main.o'], cwd);
+      assert.ok(status > 0);
+      assert.match(stderr, /main\.asm:2:[^\n]*ausente\.inc/);
+    });
+
+    await t.test('los dos objetos resuelven sumar y el enlazador diagnostica su ausencia', async () => {
+      const cwd = await writeExample('objetos/resolver-simbolo');
+      assembleMain(cwd);
+      assembleMath(cwd);
+      assert.match(checked('nm', ['main.o'], cwd), /\bU sumar\b/);
+      assert.match(checked('nm', ['math.o'], cwd), /\bT sumar\b/);
+      link(cwd, 'main', 'main.o', 'math.o');
+      assertExecution(cwd);
+
+      const missing = await writeExample('objetos/falta-simbolo');
+      assembleMain(missing);
+      const {status, stderr} = run('ld', ['-m', 'elf_x86_64', '-o', 'main', 'main.o'], missing);
+      assert.ok(status > 0);
+      assert.match(stderr, /undefined reference[^\n]*\bsumar\b/);
+    });
+
+    await t.test('la referencia RIP y la llamada PLT producen EXEC y PIE ejecutables', async () => {
+      const cwd = await writeExample('relocaciones/enlazar-dos-formatos');
+      assembleMain(cwd);
+      assembleMath(cwd);
+      const relocations = checked('readelf', ['-Wr', 'main.o'], cwd);
+      assert.match(relocations, /R_X86_64_PC32[^\n]*\.rodata/);
+      assert.match(relocations, /R_X86_64_PLT32[^\n]*sumar/);
+      link(cwd, 'fijo', '-no-pie', 'main.o', 'math.o');
+      link(cwd, 'pie', '-pie', '--no-dynamic-linker', 'main.o', 'math.o');
+      assert.match(checked('readelf', ['-h', 'fijo'], cwd), /Type:\s*EXEC\b/);
+      assert.match(checked('readelf', ['-h', 'pie'], cwd), /Type:\s*DYN\b/);
+      assert.match(checked('readelf', ['-Wr', 'pie'], cwd), /There are no relocations/);
+      assert.doesNotMatch(checked('readelf', ['-l', 'pie'], cwd), /INTERP/);
+      assertExecution(cwd, 'fijo');
+      assertExecution(cwd, 'pie');
+    });
+
+    await t.test('Make usa la biblioteca y recompila el objeto al editar constants.inc', async () => {
+      const cwd = await writeExample('bibliotecas/compilar-biblioteca');
+      checked('make', ['test'], cwd);
+      assert.equal(checked('ar', ['t', 'libmath.a'], cwd).trim(), 'math.o');
+      assertExecution(cwd, 'modulos');
+      const constants = join(cwd, 'include/constants.inc');
+      const original = await readFile(constants, 'utf8');
+      // GNU Make antiguo compara marcas de tiempo con resolución de segundos.
+      await delay(1100);
+      await writeFile(constants, original.replace('%define SEGUNDO 5', '%define SEGUNDO 9'));
+      checked('make', ['build'], cwd);
+      assertExecution(cwd, 'modulos', 16);
+      checked('make', ['clean'], cwd);
+      await assert.rejects(readFile(join(cwd, 'modulos')), {code: 'ENOENT'});
+    });
   });

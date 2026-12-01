@@ -803,5 +803,56 @@ export const asmCurriculum = [
         "description": "`gcc -S` detiene la compilación después de generar el archivo de ensamblado. El resultado muestra cómo implementa el compilador la ABI de la máquina elegida."
       }
     ]
+  },
+  {
+    "key": "modulos",
+    "label": "Preprocesador y módulos",
+    "children": [
+      {
+        "id": "lenguajes/asm/modulos/definicion",
+        "label": "Definición",
+        "description": "El preprocesador de NASM transforma el texto antes de que el ensamblador genere un objeto. El enlazador combina objetos y resuelve referencias entre ellos."
+      },
+      {
+        "id": "lenguajes/asm/modulos/define-assign",
+        "label": "%define y %assign",
+        "description": "%define guarda una sustitución de texto, que puede contener registros o expresiones. %assign evalúa una expresión numérica en el momento de la asignación."
+      },
+      {
+        "id": "lenguajes/asm/modulos/macro",
+        "label": "%macro y %endmacro",
+        "description": "%macro define un bloque de texto parametrizado. Cada llamada al bloque inserta las instrucciones resultantes en el punto de expansión."
+      },
+      {
+        "id": "lenguajes/asm/modulos/condicional-repeticion",
+        "label": "%if y %rep",
+        "description": "%if selecciona texto según una condición evaluada por NASM. %rep duplica texto una cantidad conocida durante el preprocesamiento."
+      },
+      {
+        "id": "lenguajes/asm/modulos/include",
+        "label": "%include",
+        "description": "%include inserta el texto de otro archivo. La opción -I añade un directorio de búsqueda y una guarda protege las definiciones frente a inclusiones repetidas."
+      },
+      {
+        "id": "lenguajes/asm/modulos/etiquetas-macro",
+        "label": "Etiquetas locales de macro",
+        "description": "NASM sustituye cada etiqueta %% por un símbolo exclusivo de la expansión de esa macro. Los saltos de cada expansión conservan su destino propio."
+      },
+      {
+        "id": "lenguajes/asm/modulos/objetos",
+        "label": "Objetos y símbolos",
+        "description": "Un objeto ELF conserva símbolos definidos, referencias externas y reubicaciones. global exporta una definición y extern declara un símbolo que aporta otra unidad."
+      },
+      {
+        "id": "lenguajes/asm/modulos/relocaciones",
+        "label": "Relocaciones y PIE",
+        "description": "Una reubicación permite al enlazador ajustar una referencia pendiente. Las referencias relativas a RIP sirven para código que puede cargarse en distintas direcciones."
+      },
+      {
+        "id": "lenguajes/asm/modulos/bibliotecas",
+        "label": "Bibliotecas y Makefile",
+        "description": "Una biblioteca estática agrupa objetos en un archivo .a. El enlazador extrae las definiciones necesarias. Make reconstruye los objetos cuyas fuentes o includes cambiaron."
+      }
+    ]
   }
 ];

@@ -1290,5 +1290,58 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "llamada externa gcc",
     "inspección de ensamblado",
     "gcc -O0"
+  ],
+  "lenguajes/asm/modulos/definicion": [
+    "preprocesador nasm",
+    "módulos asm",
+    "nasm -E",
+    "ensamblado por separado"
+  ],
+  "lenguajes/asm/modulos/define-assign": [
+    "%define %assign nasm",
+    "macro de una línea",
+    "constante de preprocesador"
+  ],
+  "lenguajes/asm/modulos/macro": [
+    "%macro %endmacro nasm",
+    "macro multilínea",
+    "parámetros %1 %2"
+  ],
+  "lenguajes/asm/modulos/condicional-repeticion": [
+    "%if %rep %endrep",
+    "ensamblado condicional",
+    "repetición de macros"
+  ],
+  "lenguajes/asm/modulos/include": [
+    "%include nasm",
+    "dependencia inc",
+    "ruta -I",
+    "archivo faltante"
+  ],
+  "lenguajes/asm/modulos/etiquetas-macro": [
+    "%% etiqueta macro",
+    "macro local label nasm",
+    "salto dentro de macro"
+  ],
+  "lenguajes/asm/modulos/objetos": [
+    "global extern",
+    "símbolos ELF",
+    "objetos separados",
+    "nm",
+    "undefined reference"
+  ],
+  "lenguajes/asm/modulos/relocaciones": [
+    "relocaciones PIE",
+    "RIP-relative",
+    "R_X86_64_PC32",
+    "R_X86_64_PLT32",
+    "ET_DYN"
+  ],
+  "lenguajes/asm/modulos/bibliotecas": [
+    "biblioteca estática nasm",
+    "ar rcs",
+    "proyecto modulos",
+    "makefile",
+    "make test"
   ]
 };

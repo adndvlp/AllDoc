@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
+import JSZip from 'jszip';
 import {parseAsmSource} from '../scripts/lib/asm-notes.mjs';
 import {catalog, getTopics} from '../src/content/catalog.ts';
 import {entries} from '../src/content/search-index.ts';
@@ -41,6 +42,31 @@ const linuxIoGroup = [
 const abiGroup = [
   ['abi', ['definicion', 'sysv-amd64', 'registros-abi', 'argumentos', 'stack-abi', 'sysv-i386', 'asm-desde-c', 'c-desde-asm', 'variadicas', 'gcc-s']],
 ];
+const modulesGroup = [['modulos', ['definicion', 'define-assign', 'macro', 'condicional-repeticion', 'include',
+  'etiquetas-macro', 'objetos', 'relocaciones', 'bibliotecas']]];
+
+test('preprocesador y módulos publica nueve fichas locales y encuentra relocaciones PIE', async () => {
+  await assertPublishedGroups(modulesGroup, 14);
+  const route = '/apuntes/lenguajes/asm/modulos/relocaciones';
+  assert.ok(searchEntries(entries, 'relocaciones PIE').slice(0, 5).some(entry => entry.href === route));
+});
+
+test('el proyecto de módulos conserva rutas, fuentes y Makefile en su ZIP', async () => {
+  const project = findExample('modulos/bibliotecas/compilar-biblioteca');
+  assert.equal(project.archive, 'modulos-x64.zip');
+  assert.deepEqual(project.files.map(file => [file.filename, file.language]), [
+    ['lib/math.asm', 'nasm'], ['include/constants.inc', 'nasm'], ['Makefile', 'makefile'],
+  ]);
+  assert.equal(project.filename, 'main.asm');
+  assert.match(project.commands, /make test/);
+  const zip = await JSZip.loadAsync(await readFile(`static/practice/asm/${project.archive}`));
+  const files = [project, ...project.files];
+  assert.deepEqual(Object.keys(zip.files).sort(), files.map(file => `modulos-x64/${file.filename}`).sort());
+  for (const file of files) assert.equal(await zip.file(`modulos-x64/${file.filename}`).async('string'), file.code + '\n');
+  const source = await readFile('specs/asm.md', 'utf8');
+  assert.throws(() => parseAsmSource(source.replace('```nasm lib/math.asm', '```nasm ../math.asm')), /archivo auxiliar inválido/i);
+  assert.throws(() => parseAsmSource(source.replace('```nasm lib/math.asm', '```nasm main.asm')), /archivo repetido/i);
+});
 
 function findExample(relative) {
   const example = compiled.groups.flatMap(group => group.children.flatMap(note => note.body.examples))
