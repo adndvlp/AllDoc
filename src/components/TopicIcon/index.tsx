@@ -66,6 +66,7 @@ export const topicIcons: Record<string, TopicIconDefinition> = {
   R: {icon: SiR, kind: 'brand'},
   Rust: {icon: SiRust, kind: 'brand'},
   'ASM x86/x64': {icon: LuCpu, kind: 'generic'},
+  'ASM ARM': {icon: LuCpu, kind: 'generic'},
   'Power BI': {src: '/img/topics/power-bi.svg', kind: 'brand'},
   Tableau: {icon: IoLogoTableau, kind: 'brand'},
   dbt: {icon: LuLayers, kind: 'generic'},

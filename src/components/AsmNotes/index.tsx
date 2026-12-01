@@ -10,11 +10,11 @@ type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}>
   commands: string;
   requirements: string;
 };
-type AsmNote = Omit<CourseNote, 'examples'> & {examples: readonly AsmExample[]};
+export type AsmNote = Omit<CourseNote, 'examples'> & {examples: readonly AsmExample[]};
 
 function AsmExampleCode({example}: {example: AsmExample}) {
   return <>
-    <CodeBlock language="nasm" title={example.filename}>{example.code}</CodeBlock>
+    <CodeBlock language={example.language ?? 'nasm'} title={example.filename}>{example.code}</CodeBlock>
     {example.cSource && <CodeBlock language="c" title={example.cSource.filename}>{example.cSource.code}</CodeBlock>}
     <details className={styles.more}>
       <summary>Ejecutar en tu entorno</summary>
@@ -27,8 +27,12 @@ function AsmExampleCode({example}: {example: AsmExample}) {
 }
 
 export function AsmCourseCard({note}: {note?: AsmNote}) {
+  return <AssemblyCourseCard note={note} kind="asm" language="nasm" />;
+}
+
+export function AssemblyCourseCard({note, kind, language}: {note?: AsmNote; kind: string; language: string}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de ASM');
-  return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="asm" language="nasm"
+  return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind={kind} language={language}
     formatText={inlineCode} renderCode={example => <AsmExampleCode example={example} />} />;
 }

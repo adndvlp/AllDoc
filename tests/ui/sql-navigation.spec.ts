@@ -44,7 +44,7 @@ test('árbol SQL: 34 grupos contraídos, Definición primero y despliegues indep
   await expect(where).not.toHaveAttribute('open');await expect(select).toHaveAttribute('open','');
   expect(page.url()).toBe(original);
  }
- expect(await page.locator('[data-catalog="lenguajes"] [data-catalog-item]').evaluateAll(items=>items.map(item=>item.getAttribute('data-catalog-item')))).toEqual(['sql','r','rust','asm']);
+ expect(await page.locator('[data-catalog="lenguajes"] [data-catalog-item]').evaluateAll(items=>items.map(item=>item.getAttribute('data-catalog-item')))).toEqual(['sql','r','rust','asm','asm-arm']);
  await expect(page).toHaveScreenshot('sql-tree-home.png');
  const select=await openCatalogSqlGroup(page,'SELECT');await select.getByRole('link',{name:'Definición',exact:true}).click();
  await expect(page).toHaveURL(shared+'select');
@@ -142,10 +142,10 @@ test('árbol accesible: 320 px al 200%, controles por teclado y sin desbordar el
  await expect(page).toHaveScreenshot('sql-shared-200.png');
 });
 
-test('entrada de Lenguajes: SQL, R, Rust y ASM, catálogo cerrado y editor y WASM diferidos',async({page})=>{
+test('entrada de Lenguajes: catálogo cerrado y editor y WASM diferidos',async({page})=>{
  const loaded:string[]=[];page.on('request',r=>loaded.push(r.url()));
  await go(page,'/apuntes/lenguajes');await expectSelectedHeaderArea(page,'Lenguajes');
- const catalog=page.locator('[data-catalog="lenguajes"]');await expect(catalog.locator('[data-catalog-item]')).toHaveCount(4);
+ const catalog=page.locator('[data-catalog="lenguajes"]');await expect(catalog.locator('[data-catalog-item]')).toHaveCount(5);
  await expect(catalog.locator('details[open]')).toHaveCount(0);await expect(page.locator('.cm-editor')).toHaveCount(0);
  expect(loaded.filter(url=>/practice-editor|practice-session|\.wasm(?:\?|$)/.test(url))).toEqual([]);
  await expect(page.getByRole('button',{name:/^Practicar (SQL|R|Rust)$/})).toHaveCount(0);

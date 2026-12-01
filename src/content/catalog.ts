@@ -29,6 +29,7 @@ import {powerbiCurriculum} from './powerbi-curriculum.ts';
 import {tableauCurriculum} from './tableau-curriculum.ts';
 import {rustCurriculum} from './rust-curriculum.ts';
 import {asmCurriculum} from './asm-curriculum.ts';
+import {asmArmCurriculum} from './asm-arm-curriculum.ts';
 
 const courses = new Map([
   ['excel', excelCurriculum], ['google-sheets', googleSheetsCurriculum], ['r', rCurriculum],
@@ -48,6 +49,7 @@ const courses = new Map([
   ['tableau', tableauCurriculum],
   ['rust', rustCurriculum],
   ['asm', asmCurriculum],
+  ['asm-arm', asmArmCurriculum],
 ]);
 
 type TopicDefinition = {kind: 'topic'; id: string; label: string; sharedFrom?:AreaId};
@@ -109,7 +111,7 @@ const definitions: readonly AreaDefinition[] = [
     id:'lenguajes',sidebarId:'lenguajes',number:'04',title:'Lenguajes',
     description:'Conceptos y sintaxis para recordar y practicar.',icon:'book',
     items:[{...topic('sql','SQL'),sharedFrom:'analisis-de-datos'}, {...topic('r','R'),sharedFrom:'analisis-de-datos'},
-      topic('rust', 'Rust'), topic('asm', 'ASM x86/x64')],
+      topic('rust', 'Rust'), topic('asm', 'ASM x86/x64'), topic('asm-arm', 'ASM ARM')],
   },
 ];
 
