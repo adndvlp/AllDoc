@@ -62,6 +62,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
     /Arreglos y estructuras/, /Cadenas y bloques de memoria/,
     /Entrada\/salida Linux/,
     /ABI e interoperabilidad con C/, /Preprocesador y módulos/, /Punto flotante/, /SIMD y capacidades/,
+    /Dialectos y plataformas/, /Sistema y diagnóstico avanzado/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -87,6 +88,24 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
   await search.getByRole('searchbox').fill('hola mundo asm');
   await search.getByRole('link', {name: /Primer programa/}).click();
   await expect(page).toHaveURL(helloPath);
+});
+
+test('asm: MASM y códigos de E/S muestran perfiles y recetas de inspección', async ({page}) => {
+  await page.goto('/apuntes/lenguajes/asm/dialectos/masm');
+  await expect(page.getByRole('heading', {name: 'MASM', exact: true})).toBeVisible();
+  const note = page.locator('[data-asm-concept]');
+  await note.getByText('Inspeccionar en tu entorno', {exact: true}).click();
+  await expect(note.getByText(/Developer Command Prompt x64/)).toBeVisible();
+  await expect(note.locator('pre').filter({hasText: 'ml64 /nologo'})).toContainText('dumpbin /headers /symbols');
+  await note.getByText('Ver inspección esperada', {exact: true}).click();
+  await expect(note.getByRole('region')).toContainText('COFF AMD64');
+  await expect(note.getByRole('button', {name: 'Probar este ejemplo'})).toHaveCount(0);
+
+  await page.goto('/apuntes/lenguajes/asm/sistema/in-out');
+  await expect(page.getByRole('heading', {name: 'IN y OUT', exact: true})).toBeVisible();
+  await note.getByText('Inspeccionar en tu entorno', {exact: true}).click();
+  await expect(note.locator('pre').filter({hasText: 'objdump -d'})).toBeVisible();
+  await expect(note.getByText('Ejecutar en tu entorno', {exact: true})).toHaveCount(0);
 });
 
 test('asm: NaN desordenado y ruta de XGETBV con las comprobaciones de CPU y SO', async ({page}) => {

@@ -7251,6 +7251,105 @@ gcc -S -O0 -masm=intel main.c -o main.s &&
 **Tipo de resultado** `salida`
 **Resultado esperado** El archivo `main.s` muestra la llamada a `resta_asm`. El programa verifica que `9 - 4 = 5` y termina con estado `0`.
 
+### ABI Microsoft x64
+
+**Clave** `ms-x64`
+**Definición** Microsoft x64 pasa los cuatro primeros argumentos enteros en RCX, RDX, R8 y R9. El llamador reserva 32 bytes para que la función pueda guardar esos argumentos. Los enteros de retorno usan RAX.
+**Búsqueda** abi microsoft x64, win64, shadow space, quinto argumento rsp 40, rcx rdx r8 r9
+**Para recordar** Para esta firma, el quinto entero está en RSP+40 a la entrada. Cuenta 8 bytes de retorno y los 32 bytes reservados.
+**Nota** La pila debe alinearse antes de CALL. En Windows x64 no existe la red zone de SysV. La función hoja de la ficha solo modifica EAX y los flags.
+
+#### Recibir cinco enteros desde C en Windows
+
+**Clave** `usar-argumentos-win64`
+**Perfil** `masm-windows-x64`
+**Objetivo** Verificar el quinto argumento con un llamador C compilado para Windows x64.
+**Archivo** `main.asm`
+**Archivo C** `main.c`
+
+```asm
+OPTION CASEMAP:NONE
+.code
+PUBLIC sumar_cinco
+sumar_cinco PROC
+    mov eax, ecx
+    add eax, edx
+    add eax, r8d
+    add eax, r9d
+    add eax, DWORD PTR [rsp + 40]
+    ret
+sumar_cinco ENDP
+END
+```
+
+```c
+extern int sumar_cinco(int a, int b, int c, int d, int e);
+
+int main(void) {
+    return sumar_cinco(1, 2, 3, 4, 5) == 15 ? 0 : 1;
+}
+```
+
+```batch
+ml64 /nologo /c /Fo modulo.obj main.asm && cl /nologo /W4 /O2 /Fe:main.exe main.c modulo.obj && main.exe
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Sumar 1, 2, 3, 4 y 5 devuelve 15 al llamador en EAX. El comprobador C termina con estado 0.
+
+### Enlace con C++ y extern C
+
+**Clave** `cpp`
+**Definición** C++ puede codificar la firma en el nombre de enlace. extern "C" usa enlace de lenguaje C para la función declarada y permite que ASM la encuentre por el símbolo esperado.
+**Búsqueda** extern c, c++ nasm, name mangling, símbolo sin decorar, enlace cpp
+**Para recordar** Haz coincidir símbolo, firma y ABI. El enlace C por sí solo no fija la disposición de una clase C++.
+
+#### Llamar a C++ y volver a una función ASM
+
+**Clave** `enlazar-con-cpp`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Exportar dos símbolos C para resolver las llamadas en ambos sentidos.
+**Archivo** `main.asm`
+**Requisitos adicionales** G++
+
+```nasm
+bits 64
+extern comprobar_cpp
+global sumar:function
+global _start
+section .text
+_start:
+    call comprobar_cpp
+    mov edi, eax
+    mov eax, 60
+    syscall
+
+sumar:
+    lea eax, [rdi + rsi]
+    ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```cpp main.cpp
+extern "C" int sumar(int a, int b);
+
+extern "C" int comprobar_cpp() {
+    return sumar(7, 5);
+}
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  g++ -O2 -ffreestanding -fno-pie -fno-exceptions -fno-rtti -fno-stack-protector -c main.cpp -o cpp.o &&
+  nm main.o cpp.o &&
+  ld -m elf_x86_64 -o main main.o cpp.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** comprobar_cpp llama a sumar(7, 5). El ELF termina con estado 12. Si se elimina el enlace C de sumar, el enlazador señala el símbolo C++ sin resolver.
+
 ## Preprocesador y módulos
 
 **Clave** `modulos`
@@ -9076,6 +9175,666 @@ nasm -f elf64 main.asm -o main.o &&
 **Tipo de resultado** `estado`
 **Resultado esperado** La salida es [11, 22, 33, 44, 55, 66]. Los marcadores contiguos conservan su valor y la llamada de longitud cero retorna sin acceder a memoria. Estado 0.
 
+## Dialectos y plataformas
+
+**Clave** `dialectos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un dialecto define cómo se escriben instrucciones, operandos y directivas. El formato de objeto organiza las secciones y símbolos, y la ABI define cómo participa el programa en su entorno.
+**Búsqueda** dialectos ensamblador, nasm gas masm, plataforma, formato objeto, abi
+**Para recordar** Identifica ensamblador, formato, ABI y sistema operativo al portar una receta.
+
+#### Elegir ensamblador y formato para Linux
+
+**Clave** `salir-desde-linux`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ensamblar y enlazar un ELF64 con NASM.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    mov edi, 7
+    add edi, 5
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  readelf -h main &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El perfil es Linux x86-64. El comando readelf muestra ELF64 y el programa termina con estado 12.
+
+### NASM frente a GAS Intel
+
+**Clave** `nasm-gas`
+**Definición** NASM usa el orden destino, fuente. GNU as puede adoptar el mismo orden con .intel_syntax noprefix, con sus propias directivas de secciones y símbolos.
+**Búsqueda** nasm gas intel, .intel_syntax noprefix, GNU as, comparar bytes
+**Para recordar** Porta las directivas y las formas de direccionamiento además de la instrucción.
+
+#### Cotejar los bytes de NASM y GAS Intel
+
+**Clave** `cotejar-mismo-codigo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Ensamblar el mismo cálculo con dos dialectos y comparar las secciones .text.
+**Archivo** `main.asm`
+**Requisitos adicionales** GNU as, objcopy y cmp
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    mov edi, 7
+    add edi, 5
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```asm intel.s
+.intel_syntax noprefix
+.global _start
+.text
+_start:
+    mov edi, 7
+    add edi, 5
+    mov eax, 60
+    syscall
+
+.section .note.GNU-stack,"",@progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  as --64 intel.s -o gas.o &&
+  objcopy -O binary -j .text main.o nasm.bin &&
+  objcopy -O binary -j .text gas.o gas.bin &&
+  cmp nasm.bin gas.bin &&
+  ld -m elf_x86_64 -o nasm main.o &&
+  ld -m elf_x86_64 -o gas gas.o
+./nasm; printf 'Estado NASM: %s\n' "$?"
+./gas; printf 'Estado GAS: %s\n' "$?"
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** cmp confirma que los bytes de .text coinciden en este ejemplo. Ambos ELF terminan con estado 12.
+
+### Sintaxis AT&T
+
+**Clave** `att`
+**Definición** AT&T suele escribir fuente antes de destino, usa % ante registros y $ ante valores inmediatos. Los sufijos b, w, l y q indican ancho.
+**Búsqueda** at&t sintaxis att, gas %registro $inmediato, movl addl, orden de operandos
+**Para recordar** Lee primero el tamaño y luego el orden de operandos. Comprueba el resultado con un desensamblado.
+
+#### Escribir el mismo cálculo en AT&T
+
+**Clave** `cotejar-fuente-destino`
+**Perfil** `gas-linux-x64`
+**Objetivo** Ensamblar MOV y ADD de 32 bits con sufijo l.
+**Archivo** `main.s`
+
+```asm
+.att_syntax prefix
+.global _start
+.text
+_start:
+    movl $7, %edi
+    addl $5, %edi
+    movl $60, %eax
+    syscall
+
+.section .note.GNU-stack,"",@progbits
+```
+
+```bash
+as --64 main.s -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** EDI contiene 12. El programa termina con estado 12 igual que su equivalente en Intel.
+
+### MASM
+
+**Clave** `masm`
+**Definición** MASM es el ensamblador de Microsoft. Para x64 se usa ml64. PROC y ENDP delimitan procedimientos, y PUBLIC hace que el símbolo esté disponible para el enlace.
+**Búsqueda** masm ml64, proc endp, public, coff win64, assembler microsoft
+**Para recordar** Usa un Developer Command Prompt x64 y la ABI acordada con el llamador.
+
+#### Inspeccionar un procedimiento COFF
+
+**Clave** `ensamblar-procedimiento`
+**Perfil** `masm-windows-x64`
+**Objetivo** Crear un objeto de 64 bits y comprobar su símbolo.
+**Archivo** `main.asm`
+
+```asm
+OPTION CASEMAP:NONE
+.code
+PUBLIC sumar_dos
+sumar_dos PROC
+    mov eax, ecx
+    add eax, edx
+    ret
+sumar_dos ENDP
+END
+```
+
+```batch
+ml64 /nologo /c /Fo modulo.obj main.asm && dumpbin /headers /symbols modulo.obj
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** modulo.obj es un objeto COFF AMD64 con el símbolo sumar_dos. La receta inspecciona el objeto.
+
+### ELF, PE/COFF y Mach-O
+
+**Clave** `formatos`
+**Definición** ELF, COFF y Mach-O definen disposiciones diferentes para secciones, símbolos y reubicaciones. Windows usa objetos COFF y ejecutables PE. Linux usa ELF y macOS usa Mach-O.
+**Búsqueda** elf64 win64 macho64, elf pe coff mach-o, objeto ejecutable, nasm -f
+**Para recordar** Elige el formato para el enlazador y la plataforma. La arquitectura x86-64 puede ser la misma en los tres.
+
+#### Emitir tres objetos desde la misma fuente
+
+**Clave** `inspeccionar-cabeceras`
+**Perfil** `nasm-x64-objetos`
+**Objetivo** Identificar el formato de cada objeto con file.
+**Archivo** `main.asm`
+**Requisitos adicionales** file
+
+```nasm
+bits 64
+global muestra
+section .text
+muestra:
+    mov eax, 12
+    ret
+```
+
+```bash
+nasm -f elf64 main.asm -o muestra-elf.o &&
+  nasm -f win64 main.asm -o muestra-coff.obj &&
+  nasm -f macho64 main.asm -o muestra-macho.o &&
+  file muestra-elf.o muestra-coff.obj muestra-macho.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** file distingue un objeto ELF64, un objeto COFF AMD64 y un objeto Mach-O x86-64. Cada archivo contiene la misma función.
+
+### Windows x64
+
+**Clave** `windows`
+**Definición** Windows x64 usa la ABI Microsoft y carga ejecutables PE32+. Las rutinas con marco describen su prólogo para que el sistema pueda deshacer la pila durante el manejo de excepciones.
+**Búsqueda** windows x64 masm, pe32+, proc frame, allocstack, endprolog, unwind
+**Para recordar** Una función no hoja reserva los 32 bytes de argumentos más el ajuste de alineación antes de CALL.
+**Nota** PROC FRAME y .ALLOCSTACK describen el prólogo en el objeto. El epílogo deshace exactamente su reserva.
+
+#### Llamar a una función C desde MASM
+
+**Clave** `enlazar-desde-c`
+**Perfil** `masm-windows-x64`
+**Objetivo** Comprobar una llamada con marco y signos de unwind.
+**Archivo** `main.asm`
+**Archivo C** `main.c`
+
+```asm
+OPTION CASEMAP:NONE
+EXTERN doblar:PROC
+.code
+PUBLIC operar
+operar PROC FRAME
+    sub rsp, 40
+    .allocstack 40
+    .endprolog
+    call doblar
+    add rsp, 40
+    ret
+operar ENDP
+END
+```
+
+```c
+extern int operar(int entrada);
+
+int doblar(int entrada) {
+    return entrada + entrada;
+}
+
+int main(void) {
+    return operar(6) == 12 ? 0 : 1;
+}
+```
+
+```batch
+ml64 /nologo /c /Fo modulo.obj main.asm && cl /nologo /W4 /O2 /Fe:main.exe main.c modulo.obj && main.exe
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** doblar recibe 6 y devuelve 12. El comprobador C termina con estado 0. El objeto contiene .pdata y .xdata para describir el marco.
+
+### Linux i386 y compatibilidad
+
+**Clave** `linux-i386`
+**Definición** Un ejecutable i386 usa ELF32 y la convención de llamadas y syscalls de 32 bits. Un kernel Linux x86-64 requiere soporte IA-32 para cargarlo.
+**Búsqueda** linux i386, elf32, int 0x80, ia32 compat, r8d registro fuera del perfil
+**Para recordar** Confirma que el archivo es ELF32 y que tu kernel o emulador admite IA-32.
+
+#### Ejecutar un ELF32 en un entorno compatible
+
+**Clave** `probar-elf32`
+**Perfil** `nasm-linux-i386`
+**Objetivo** Usar la syscall exit de i386 y verificar el formato.
+**Archivo** `main.asm`
+
+```nasm
+bits 32
+global _start
+section .text
+_start:
+    mov eax, 1
+    mov ebx, 12
+    int 0x80
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf32 main.asm -o main.o &&
+  ld -m elf_i386 -o main main.o &&
+  readelf -h main &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** readelf muestra ELF32 e Intel 80386. En un entorno Linux compatible la salida es estado 12.
+
+#### Ver un registro fuera del perfil i386
+
+**Clave** `rechazar-r8d`
+**Perfil** `nasm-linux-i386`
+**Objetivo** Identificar un diagnóstico real antes del enlace.
+**Archivo** `main.asm`
+
+```nasm
+bits 32
+section .text
+    mov r8d, 1
+```
+
+```bash
+nasm -f elf32 main.asm -o main.o
+```
+
+**Tipo de resultado** `error-ensamblado`
+**Resultado esperado** NASM rechaza R8D bajo BITS 32 en la línea 3. Ese registro se codifica en modo de 64 bits.
+
+## Sistema y diagnóstico avanzado
+
+**Clave** `sistema`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El procesador distingue niveles de privilegio. Un proceso Linux usa la ABI de llamadas al sistema para solicitar un servicio del kernel.
+**Búsqueda** modo usuario kernel, privilegios cpl, syscall getpid, linux x86-64
+**Para recordar** Consulta el número de llamada y sus registros para la ABI que estás usando.
+
+#### Pedir el PID al kernel
+
+**Clave** `consultar-el-proceso`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar que la llamada getpid devuelve un entero positivo en Linux x86-64.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    mov eax, 39
+    syscall
+    test eax, eax
+    jle .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** GETPID devuelve un PID positivo. El valor depende del proceso. Estado 0.
+
+### Excepciones e interrupciones
+
+**Clave** `excepciones`
+**Definición** Una excepción es síncrona a una instrucción. Una interrupción externa puede llegar entre instrucciones. Un trap permite que el estado guardado apunte después de la instrucción que lo provocó.
+**Búsqueda** excepciones x86, fault trap abort, breakpoint int3 sigtrap, interrupciones
+**Para recordar** Comprueba la señal del proceso y la posición de RIP según el tipo de excepción.
+
+#### Observar un trap con INT3
+
+**Clave** `marcar-con-int3`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Detener el proceso de prueba en GDB al llegar a un punto de ruptura escrito en ASM.
+**Archivo** `main.asm`
+**Requisitos adicionales** GDB
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    int3
+    xor edi, edi
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex run -ex 'x/i $pc - 1' -ex 'x/i $pc' ./main
+```
+
+**Tipo de resultado** `error-ejecucion`
+**Resultado esperado** Linux produce SIGTRAP. GDB se detiene después del INT3 y la siguiente instrucción es XOR.
+
+### INT e IRET
+
+**Clave** `int-iret`
+**Definición** INT solicita la entrada por un vector de la tabla de interrupciones, sujeto a los permisos de la puerta. IRETQ restaura el contexto de retorno de una interrupción en modo de 64 bits.
+**Búsqueda** int iret iretq, idt puerta interrupciones, contexto retorno, int 0x80
+**Para recordar** IRETQ consume un marco con el contexto adecuado. Para estudiar la codificación, basta un objeto y un desensamblador.
+**Nota** Linux i386 usa INT 0x80 como entrada de su ABI de syscalls. En esta ficha solo se inspeccionan las instrucciones por separado.
+
+#### Inspeccionar INT e IRETQ en un objeto
+
+**Clave** `ver-dos-codificaciones`
+**Perfil** `nasm-x64-objetos`
+**Objetivo** Distinguir la instrucción que selecciona un vector de la que restaura el retorno.
+**Archivo** `main.asm`
+**Requisitos adicionales** GNU objdump
+
+```nasm
+bits 64
+global muestra_int, muestra_iret
+section .text
+muestra_int:
+    int 0x80
+muestra_iret:
+    iretq
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o && objdump -d -M intel main.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** objdump muestra INT 0x80 como cd 80 e IRETQ como 48 cf. El objeto se inspecciona sin enlazar.
+
+### IN y OUT
+
+**Clave** `in-out`
+**Definición** IN lee un puerto de E/S y OUT escribe en un puerto. En modo protegido o largo, IOPL y los permisos de E/S de la tarea condicionan el acceso.
+**Búsqueda** in out x86, puertos e/s, iopl, permisos, objdump
+**Para recordar** El acceso depende de los permisos del sistema. Para reconocer los operandos, inspecciona el objeto.
+**Nota** La receta no asigna una dirección de puerto ni ejecuta E/S. Linux ofrece interfaces de usuario a través de sus controladores.
+
+#### Inspeccionar las instrucciones de puerto
+
+**Clave** `inspeccionar-puertos`
+**Perfil** `nasm-x64-objetos`
+**Objetivo** Ver las direcciones del flujo de datos con AL y el puerto indicado por DX.
+**Archivo** `main.asm`
+**Requisitos adicionales** GNU objdump
+
+```nasm
+bits 64
+global muestra_in, muestra_out
+section .text
+muestra_in:
+    in al, dx
+muestra_out:
+    out dx, al
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o && objdump -d -M intel main.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** objdump muestra IN AL,DX con opcode ec y OUT DX,AL con opcode ee. Solo se inspecciona el objeto.
+
+### NOP y UD2
+
+**Clave** `nop-ud2`
+**Definición** NOP ocupa bytes y avanza el flujo sin cambiar los registros de datos. UD2 genera deliberadamente la excepción de instrucción inválida.
+**Búsqueda** nop ud2 x86, sigill, instrucción inválida, 0f 0b
+**Para recordar** UD2 sirve como marca explícita de un camino inválido y detiene este programa de prueba.
+
+#### Detenerse en UD2 después de un NOP
+
+**Clave** `detener-en-ud2`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Localizar en GDB la instrucción que produce SIGILL.
+**Archivo** `main.asm`
+**Requisitos adicionales** GDB
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    nop
+    ud2
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex run -ex 'x/i $pc' ./main
+```
+
+**Tipo de resultado** `error-ejecucion`
+**Resultado esperado** NOP se ejecuta y UD2 produce SIGILL en Linux. RIP señala la instrucción UD2.
+
+### Segmentación y paginación
+
+**Clave** `memoria-virtual`
+**Definición** En modo de 64 bits la paginación traduce direcciones lineales y aplica permisos. Las bases de FS y GS conservan usos especiales de segmentación.
+**Búsqueda** paginación x86-64, memoria virtual, elf segmentos load, permisos rw rx, fs gs
+**Para recordar** Lee los encabezados de programa para conocer los permisos de carga solicitados por este ELF.
+**Nota** Cada sistema gestiona sus tablas de páginas. Los segmentos LOAD del ELF describen el mapeo inicial del programa.
+
+#### Cotejar segmentos de código y datos
+
+**Clave** `inspeccionar-segmentos`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Leer un dato propio e inspeccionar con readelf los permisos del ejecutable.
+**Archivo** `main.asm`
+**Requisitos adicionales** GNU readelf
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    cmp dword [rel dato], 42
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .data
+dato: dd 42
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  readelf -lW main &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** readelf muestra un segmento ejecutable para el código y otro escribible para los datos. El programa termina con estado 0.
+
+### Depuración de fallos
+
+**Clave** `fallos`
+**Definición** Un fallo de acceso detiene el programa en la instrucción que usó una dirección inválida. GDB permite identificar el operando y el valor del puntero.
+**Búsqueda** gdb sigsegv, fallo acceso, puntero nulo, depuración asm linux
+**Para recordar** Reproduce el fallo con un ejemplo pequeño y examina el puntero antes de corregir la carga.
+
+#### Localizar una carga desde un puntero nulo
+
+**Clave** `detectar-acceso-nulo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Observar una lectura inválida deliberada en el proceso de prueba.
+**Archivo** `main.asm`
+**Requisitos adicionales** GDB, Linux con página cero sin mapear
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    xor eax, eax
+    mov edx, [rax]
+    xor edi, edi
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  gdb -q -nx -batch -ex 'set disable-randomization off' -ex run -ex 'x/i $pc' -ex 'info registers rax' ./main
+```
+
+**Tipo de resultado** `error-ejecucion`
+**Resultado esperado** En un Linux con la página cero sin mapear, GDB se detiene con SIGSEGV en MOV EDX,[RAX]. RAX vale 0.
+
+### Medición y optimización
+
+**Clave** `optimizacion`
+**Definición** Una comparación de rendimiento usa entradas equivalentes, verifica el resultado y repite la medición para reducir el ruido.
+**Búsqueda** perf stat, medición asm, rendimiento ciclos instrucciones, desenrollado bucle
+**Para recordar** Comprueba primero que ambos recorridos devuelvan el mismo resultado. Registra máquina, comandos y repeticiones.
+
+#### Comparar un recorrido escalar con otro por bloques
+
+**Clave** `comparar-recorridos`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Sumar la misma matriz 512 veces por cada ruta y comprobar el resultado.
+**Archivo** `main.asm`
+**Requisitos adicionales** perf opcional y permiso para leer los contadores elegidos
+
+```nasm
+bits 64
+global _start
+section .text
+_start:
+    mov r8d, 512
+    lea rsi, [rel datos]
+    cmp qword [rsp], 2
+    jb .escalar
+    mov rax, [rsp + 16]
+    cmp byte [rax], 'b'
+    je .bloques
+.escalar:
+    xor eax, eax
+    xor ecx, ecx
+.siguiente:
+    add eax, [rsi + 4*rcx]
+    inc ecx
+    cmp ecx, 1024
+    jb .siguiente
+    cmp eax, 2560
+    jne .fallo
+    dec r8d
+    jnz .escalar
+    jmp .listo
+.bloques:
+    xor eax, eax
+    xor ecx, ecx
+.siguiente_bloque:
+    add eax, [rsi + 4*rcx]
+    add eax, [rsi + 4*rcx + 4]
+    add eax, [rsi + 4*rcx + 8]
+    add eax, [rsi + 4*rcx + 12]
+    add ecx, 4
+    cmp ecx, 1024
+    jb .siguiente_bloque
+    cmp eax, 2560
+    jne .fallo
+    dec r8d
+    jnz .bloques
+.listo:
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+datos: times 256 dd 1, 2, 3, 4
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  ./main escalar &&
+  ./main bloques
+# Medición opcional en Linux con perf habilitado:
+perf stat -r 5 -e cycles,instructions ./main escalar
+perf stat -r 5 -e cycles,instructions ./main bloques
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Cada iteración suma 2560 en ambos recorridos. Los dos comandos terminan con estado 0. Las mediciones dependen de la máquina.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -9100,3 +9859,6 @@ nasm -f elf64 main.asm -o main.o &&
 - [ABI System V i386, convención de llamada](https://gitlab.com/x86-psABIs/i386-ABI).
 - [GCC, opciones de compilación y salida](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html) y [opciones de x86 para ELF32 y sintaxis Intel](https://gcc.gnu.org/onlinedocs/gcc/x86-Options.html).
 - [Intel SDM, volumen 1, x87, SSE y detección de AVX](https://cdrdv2-public.intel.com/843827/253665-sdm-vol-1-dec-24.pdf).
+- [GNU as, sintaxis AT&T e Intel](https://sourceware.org/binutils/docs-2.46/as.html#i386_002dSyntax).
+- [Microsoft, convención de llamadas x64](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention) y [metadatos de unwind x64](https://learn.microsoft.com/en-us/cpp/build/exception-handling-x64).
+- [Intel SDM, excepciones, interrupciones e instrucciones de sistema](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html).

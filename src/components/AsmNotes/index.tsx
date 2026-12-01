@@ -11,7 +11,9 @@ type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}>
   files?: readonly {filename: string; code: string; language: string}[];
   archive?: string;
   commands: string;
+  commandsLanguage?: string;
   requirements: string;
+  resultKind?: string;
 };
 export type AsmNote = Omit<CourseNote, 'examples'> & {examples: readonly AsmExample[]};
 
@@ -22,14 +24,14 @@ function AsmExampleCode({example, kind}: {example: AsmExample; kind: string}) {
     {example.cSource && <CodeBlock language="c" title={example.cSource.filename}>{example.cSource.code}</CodeBlock>}
     {example.files?.map(file => <CodeBlock key={file.filename} language={file.language} title={file.filename}>{file.code}</CodeBlock>)}
     <details className={styles.more}>
-      <summary>Ejecutar en tu entorno</summary>
+      <summary>{example.resultKind === 'inspeccion' ? 'Inspeccionar en tu entorno' : 'Ejecutar en tu entorno'}</summary>
       <p>{example.requirements}. {example.files
         ? <>Guarda los archivos con las rutas indicadas dentro de una carpeta de proyecto y abre una terminal allí.</>
         : example.cSource
         ? <>Guarda <code>{example.filename}</code> y <code>{example.cSource.filename}</code> en la misma carpeta y abre una terminal allí.</>
         : <>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</>}</p>
       {example.archive && <p><a href={archiveUrl} download>Descargar proyecto ZIP</a></p>}
-      <CodeBlock language="bash">{example.commands}</CodeBlock>
+      <CodeBlock language={example.commandsLanguage ?? 'bash'}>{example.commands}</CodeBlock>
     </details>
   </>;
 }

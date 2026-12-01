@@ -36,7 +36,7 @@ jobs:
       - name: Instalar NASM, GNU Binutils, GDB y GCC con multilib
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends nasm binutils gdb gcc-multilib libc6-dev-i386
+          sudo apt-get install -y --no-install-recommends nasm binutils file gdb g++ gcc-multilib libc6-dev-i386
 
       - name: Instalar dependencias de AllDoc
         run: npm ci
@@ -45,3 +45,23 @@ jobs:
         run: |
           npm run prepare:asm -- --check
           npm run test:asm
+
+  asm-windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: Comprobar MASM y la ABI de Windows x64
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          if not defined VSINSTALL exit /b 1
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          node --test tests/asm-examples.native.mjs

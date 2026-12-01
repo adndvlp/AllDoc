@@ -12,6 +12,7 @@ const examples = new Map(parseAsmSource(source).groups
   .flatMap(group => group.children.flatMap(note => note.body.examples))
   .map(example => [example.id, example]));
 const supportedHost = process.platform === 'linux' && process.arch === 'x64';
+const windowsHost = process.platform === 'win32' && process.arch === 'x64';
 
 function run(command, args, cwd, input) {
   const result = spawnSync(command, args, {cwd, input, encoding: 'utf8', timeout: 10_000,
@@ -644,4 +645,167 @@ test('x87, SSE2 y SIMD comprueban los resultados y solo ejecutan AVX cuando se h
       await execute(enabledLeaf1.replace('xgetbv', 'mov eax, 6').replace('mov r8d, eax', 'mov r8d, 1')
         .replace(leaf7, 'ud2'), 77);
     });
+  });
+
+async function platformFixture(root, relative) {
+  const example = examples.get('asm/' + relative);
+  assert.ok(example, relative);
+  const cwd = await mkdtemp(join(root, 'receta-'));
+  const companions = example.cSource ? [example.cSource] : example.files ?? [];
+  for (const file of [example, ...companions]) {
+    await writeFile(join(cwd, file.filename), file.code + '\n');
+  }
+  return cwd;
+}
+
+test('Linux x86-64 verifica dialectos, objetos, C++ y diagnóstico de ISA y sistema',
+  {skip: supportedHost ? false : 'Requiere Linux x86-64 con NASM, GNU Binutils, G++ y GDB'}, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'alldoc-asm-platforms-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    const make = id => platformFixture(root, id);
+    const assemble = cwd => checked('nasm', ['-f', 'elf64', 'main.asm', '-o', 'main.o'], cwd);
+    const link = (cwd, ...objects) => checked('ld', ['-m', 'elf_x86_64', '-o', 'main', ...objects], cwd);
+    const build = async id => {
+      const cwd = await make(id);
+      assemble(cwd);
+      link(cwd, 'main.o');
+      return cwd;
+    };
+
+    await t.test('NASM, GAS Intel y GAS AT&T producen los mismos bytes y estado 12', async () => {
+      const intel = await make('dialectos/nasm-gas/cotejar-mismo-codigo');
+      const att = await make('dialectos/att/cotejar-fuente-destino');
+      assemble(intel);
+      checked('as', ['--64', 'intel.s', '-o', 'intel.o'], intel);
+      checked('as', ['--64', 'main.s', '-o', 'att.o'], att);
+      const textBytes = async (cwd, name) => {
+        checked('objcopy', ['-O', 'binary', '-j', '.text', name, 'code.bin'], cwd);
+        return readFile(join(cwd, 'code.bin'));
+      };
+      const bytes = await textBytes(intel, 'main.o');
+      assert.deepEqual(await textBytes(intel, 'intel.o'), bytes);
+      assert.deepEqual(await textBytes(att, 'att.o'), bytes);
+      for (const [cwd, name] of [[intel, 'main.o'], [intel, 'intel.o'], [att, 'att.o']]) {
+        link(cwd, name);
+        assert.equal(run('./main', [], cwd).status, 12);
+      }
+      const definition = await build('dialectos/definicion/salir-desde-linux');
+      assert.equal(run('./main', [], definition).status, 12);
+    });
+
+    await t.test('la misma fuente produce ELF64, COFF AMD64 y Mach-O x86-64', async () => {
+      const cwd = await make('dialectos/formatos/inspeccionar-cabeceras');
+      for (const [format, pattern] of [
+        ['elf64', /ELF 64-bit.*x86-64/i], ['win64', /AMD64 COFF object/i], ['macho64', /Mach-O 64-bit.*x86_64/i],
+      ]) {
+        const filename = `${format}.o`;
+        checked('nasm', ['-f', format, 'main.asm', '-o', filename], cwd);
+        assert.match(checked('file', ['-b', filename], cwd), pattern);
+      }
+    });
+
+    await t.test('extern C permite el enlace con C++ y su ausencia cambia el símbolo', async () => {
+      const cwd = await make('abi/cpp/enlazar-con-cpp');
+      const cppOptions = ['-O2', '-ffreestanding', '-fno-pie', '-fno-exceptions', '-fno-rtti', '-fno-stack-protector',
+        '-c', 'main.cpp', '-o', 'cpp.o'];
+      assemble(cwd);
+      checked('g++', cppOptions, cwd);
+      assert.match(checked('nm', ['cpp.o'], cwd), /\bU sumar\b/);
+      link(cwd, 'main.o', 'cpp.o');
+      assert.equal(run('./main', [], cwd).status, 12);
+      const cpp = join(cwd, 'main.cpp');
+      await writeFile(cpp, (await readFile(cpp, 'utf8')).replace('extern "C" int sumar', 'int sumar'));
+      checked('g++', cppOptions, cwd);
+      assert.match(checked('nm', ['cpp.o'], cwd), /\bU _Z5sumarii\b/);
+      const {status, stderr} = run('ld', ['-m', 'elf_x86_64', '-o', 'main', 'main.o', 'cpp.o'], cwd);
+      assert.ok(status > 0);
+      assert.match(stderr, /undefined reference[^\n]*sumar/);
+    });
+
+    await t.test('ELF32 usa la syscall i386 y NASM rechaza un registro fuera de modo', async c => {
+      const invalid = await make('dialectos/linux-i386/rechazar-r8d');
+      const rejected = run('nasm', ['-f', 'elf32', 'main.asm', '-o', 'main.o'], invalid);
+      assert.ok(rejected.status > 0);
+      assert.match(rejected.stderr, /main\.asm:3:.*(?:not supported|invalid).*32.bit/i);
+      const cwd = await make('dialectos/linux-i386/probar-elf32');
+      checked('nasm', ['-f', 'elf32', 'main.asm', '-o', 'main.o'], cwd);
+      checked('ld', ['-m', 'elf_i386', '-o', 'main', 'main.o'], cwd);
+      assert.match(checked('readelf', ['-h', 'main'], cwd), /Class:\s*ELF32[\s\S]*Machine:\s*Intel 80386/);
+      const executed = spawnSync('./main', [], {cwd, encoding: 'utf8', timeout: 10_000});
+      if (executed.error?.code === 'ENOEXEC' || (executed.status === 126 && /exec format error/i.test(executed.stderr))) {
+        c.skip('El kernel no ejecuta ELF32. El formato y el diagnóstico se verificaron.');
+        return;
+      }
+      if (executed.error) throw executed.error;
+      assert.deepEqual({status: executed.status, signal: executed.signal}, {status: 12, signal: null});
+    });
+
+    await t.test('INT, IRETQ, IN y OUT se desensamblan como objetos', async () => {
+      for (const [id, patterns] of [
+        ['int-iret/ver-dos-codificaciones', [/\bcd\s+80\b/i, /\b48\s+cf\b/i]],
+        ['in-out/inspeccionar-puertos', [/\bec\s+in\s+al,\s*dx\b/i, /\bee\s+out\s+dx,\s*al\b/i]],
+      ]) {
+        const cwd = await make('sistema/' + id);
+        assemble(cwd);
+        const instructions = checked('objdump', ['-d', '-M', 'intel', 'main.o'], cwd);
+        for (const pattern of patterns) assert.match(instructions, pattern);
+      }
+    });
+
+    for (const [id, signal, instruction, extra] of [
+      ['excepciones/marcar-con-int3', 'SIGTRAP', /int3/, ['x/i $pc - 1']],
+      ['nop-ud2/detener-en-ud2', 'SIGILL', /=>[^\n]*\bud2\b/, []],
+      ['fallos/detectar-acceso-nulo', 'SIGSEGV', /=>[^\n]*\bmov\b/, ['p/x $rax']],
+    ]) await t.test(signal + ' conserva el punto de diagnóstico esperado', async () => {
+      const cwd = await build('sistema/' + id);
+      const output = debug(cwd, ['run', 'x/i $pc', ...extra]);
+      assert.match(output, new RegExp('received signal ' + signal));
+      assert.match(output, instruction);
+      if (signal === 'SIGTRAP') assert.match(output, /=>[^\n]*xor/);
+      if (signal === 'SIGSEGV') assert.deepEqual(printedRegisters(output), [0n]);
+    });
+
+    await t.test('el ELF distingue segmentos de código y datos y ambos recorridos se comprueban', async () => {
+      const kernel = await build('sistema/definicion/consultar-el-proceso');
+      assert.equal(run('./main', [], kernel).status, 0);
+      const memory = await build('sistema/memoria-virtual/inspeccionar-segmentos');
+      const headers = checked('readelf', ['-lW', 'main'], memory);
+      assert.match(headers, /\bLOAD\b[^\n]*\bR\s+E\s+/);
+      assert.match(headers, /\bLOAD\b[^\n]*\bRW\s+/);
+      assert.doesNotMatch(headers, /\bLOAD\b[^\n]*\bRW\s*E\s+/);
+      assert.equal(run('./main', [], memory).status, 0);
+      const comparison = await build('sistema/optimizacion/comparar-recorridos');
+      for (const mode of ['escalar', 'bloques']) assert.equal(run('./main', [mode], comparison).status, 0);
+    });
+  });
+
+test('Windows x64 ensambla con ml64 y comprueba la ABI y los datos de unwind',
+  {skip: windowsHost ? false : 'Requiere un Developer Command Prompt x64 en Windows'}, async t => {
+    const root = await mkdtemp(join(tmpdir(), 'alldoc-asm-windows-'));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    const assemble = async id => {
+      const cwd = await platformFixture(root, id);
+      checked('ml64', ['/nologo', '/c', '/Fo', 'modulo.obj', 'main.asm'], cwd);
+      const header = await readFile(join(cwd, 'modulo.obj'));
+      assert.equal(header.readUInt16LE(0), 0x8664, 'AMD64 COFF');
+      return cwd;
+    };
+
+    const leaf = await assemble('dialectos/masm/ensamblar-procedimiento');
+    assert.match(checked('dumpbin', ['/symbols', 'modulo.obj'], leaf), /\bsumar_dos\b/);
+    for (const [id, frame] of [['abi/ms-x64/usar-argumentos-win64', false], ['dialectos/windows/enlazar-desde-c', true]]) {
+      await t.test(id, async () => {
+        const cwd = await assemble(id);
+        if (frame) {
+          const sections = checked('dumpbin', ['/headers', 'modulo.obj'], cwd);
+          assert.match(sections, /\.pdata/);
+          assert.match(sections, /\.xdata/);
+        }
+        checked('cl', ['/nologo', '/W4', '/O2', '/Fe:main.exe', 'main.c', 'modulo.obj'], cwd);
+        const image = await readFile(join(cwd, 'main.exe'));
+        assert.equal(image.subarray(0, 2).toString(), 'MZ');
+        assert.equal(image.readUInt16LE(image.readUInt32LE(0x3c) + 24), 0x20b, 'PE32+');
+        assert.equal(checked(join(cwd, 'main.exe'), [], cwd), '');
+      });
+    }
   });

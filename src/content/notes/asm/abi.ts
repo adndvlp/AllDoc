@@ -253,5 +253,62 @@ export const notes = [
         "external": true
       }
     ]
+  },
+  {
+    "id": "lenguajes/asm/abi/ms-x64",
+    "remember": "Para esta firma, el quinto entero está en RSP+40 a la entrada. Cuenta 8 bytes de retorno y los 32 bytes reservados.",
+    "note": "La pila debe alinearse antes de CALL. En Windows x64 no existe la red zone de SysV. La función hoja de la ficha solo modifica EAX y los flags.",
+    "examples": [
+      {
+        "id": "asm/abi/ms-x64/usar-argumentos-win64",
+        "title": "Recibir cinco enteros desde C en Windows",
+        "instructions": "Verificar el quinto argumento con un llamador C compilado para Windows x64.",
+        "code": "OPTION CASEMAP:NONE\n.code\nPUBLIC sumar_cinco\nsumar_cinco PROC\n    mov eax, ecx\n    add eax, edx\n    add eax, r8d\n    add eax, r9d\n    add eax, DWORD PTR [rsp + 40]\n    ret\nsumar_cinco ENDP\nEND",
+        "filename": "main.asm",
+        "commands": "ml64 /nologo /c /Fo modulo.obj main.asm && cl /nologo /W4 /O2 /Fe:main.exe main.c modulo.obj && main.exe",
+        "language": "asm",
+        "commandsLanguage": "batch",
+        "cSource": {
+          "filename": "main.c",
+          "code": "extern int sumar_cinco(int a, int b, int c, int d, int e);\n\nint main(void) {\n    return sumar_cinco(1, 2, 3, 4, 5) == 15 ? 0 : 1;\n}"
+        },
+        "profile": "masm-windows-x64",
+        "requirements": "MASM (ml64) · Developer Command Prompt x64 · Windows (COFF/PE32+)",
+        "resultKind": "estado",
+        "textOutput": "Sumar 1, 2, 3, 4 y 5 devuelve 15 al llamador en EAX. El comprobador C termina con estado 0.",
+        "resultLabel": "Ver estado esperado",
+        "hint": "",
+        "external": true
+      }
+    ]
+  },
+  {
+    "id": "lenguajes/asm/abi/cpp",
+    "remember": "Haz coincidir símbolo, firma y ABI. El enlace C por sí solo no fija la disposición de una clase C++.",
+    "examples": [
+      {
+        "id": "asm/abi/cpp/enlazar-con-cpp",
+        "title": "Llamar a C++ y volver a una función ASM",
+        "instructions": "Exportar dos símbolos C para resolver las llamadas en ambos sentidos.",
+        "code": "bits 64\nextern comprobar_cpp\nglobal sumar:function\nglobal _start\nsection .text\n_start:\n    call comprobar_cpp\n    mov edi, eax\n    mov eax, 60\n    syscall\n\nsumar:\n    lea eax, [rdi + rsi]\n    ret\n\nsection .note.GNU-stack noalloc noexec nowrite progbits",
+        "filename": "main.asm",
+        "commands": "nasm -f elf64 main.asm -o main.o &&\n  g++ -O2 -ffreestanding -fno-pie -fno-exceptions -fno-rtti -fno-stack-protector -c main.cpp -o cpp.o &&\n  nm main.o cpp.o &&\n  ld -m elf_x86_64 -o main main.o cpp.o &&\n  { ./main; printf 'Estado: %s\\n' \"$?\"; }",
+        "language": "nasm",
+        "files": [
+          {
+            "filename": "main.cpp",
+            "language": "cpp",
+            "code": "extern \"C\" int sumar(int a, int b);\n\nextern \"C\" int comprobar_cpp() {\n    return sumar(7, 5);\n}"
+          }
+        ],
+        "profile": "nasm-linux-x64",
+        "requirements": "NASM · GNU ld · Linux x86-64 (ELF64). G++",
+        "resultKind": "estado",
+        "textOutput": "comprobar_cpp llama a sumar(7, 5). El ELF termina con estado 12. Si se elimina el enlace C de sumar, el enlazador señala el símbolo C++ sin resolver.",
+        "resultLabel": "Ver estado esperado",
+        "hint": "",
+        "external": true
+      }
+    ]
   }
 ];

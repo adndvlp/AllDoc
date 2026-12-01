@@ -1291,6 +1291,20 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "inspección de ensamblado",
     "gcc -O0"
   ],
+  "lenguajes/asm/abi/ms-x64": [
+    "abi microsoft x64",
+    "win64",
+    "shadow space",
+    "quinto argumento rsp 40",
+    "rcx rdx r8 r9"
+  ],
+  "lenguajes/asm/abi/cpp": [
+    "extern c",
+    "c++ nasm",
+    "name mangling",
+    "símbolo sin decorar",
+    "enlace cpp"
+  ],
   "lenguajes/asm/modulos/definicion": [
     "preprocesador nasm",
     "módulos asm",
@@ -1473,5 +1487,102 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "límites",
     "n=0",
     "SSE2 escalar"
+  ],
+  "lenguajes/asm/dialectos/definicion": [
+    "dialectos ensamblador",
+    "nasm gas masm",
+    "plataforma",
+    "formato objeto",
+    "abi"
+  ],
+  "lenguajes/asm/dialectos/nasm-gas": [
+    "nasm gas intel",
+    ".intel_syntax noprefix",
+    "GNU as",
+    "comparar bytes"
+  ],
+  "lenguajes/asm/dialectos/att": [
+    "at&t sintaxis att",
+    "gas %registro $inmediato",
+    "movl addl",
+    "orden de operandos"
+  ],
+  "lenguajes/asm/dialectos/masm": [
+    "masm ml64",
+    "proc endp",
+    "public",
+    "coff win64",
+    "assembler microsoft"
+  ],
+  "lenguajes/asm/dialectos/formatos": [
+    "elf64 win64 macho64",
+    "elf pe coff mach-o",
+    "objeto ejecutable",
+    "nasm -f"
+  ],
+  "lenguajes/asm/dialectos/windows": [
+    "windows x64 masm",
+    "pe32+",
+    "proc frame",
+    "allocstack",
+    "endprolog",
+    "unwind"
+  ],
+  "lenguajes/asm/dialectos/linux-i386": [
+    "linux i386",
+    "elf32",
+    "int 0x80",
+    "ia32 compat",
+    "r8d registro fuera del perfil"
+  ],
+  "lenguajes/asm/sistema/definicion": [
+    "modo usuario kernel",
+    "privilegios cpl",
+    "syscall getpid",
+    "linux x86-64"
+  ],
+  "lenguajes/asm/sistema/excepciones": [
+    "excepciones x86",
+    "fault trap abort",
+    "breakpoint int3 sigtrap",
+    "interrupciones"
+  ],
+  "lenguajes/asm/sistema/int-iret": [
+    "int iret iretq",
+    "idt puerta interrupciones",
+    "contexto retorno",
+    "int 0x80"
+  ],
+  "lenguajes/asm/sistema/in-out": [
+    "in out x86",
+    "puertos e/s",
+    "iopl",
+    "permisos",
+    "objdump"
+  ],
+  "lenguajes/asm/sistema/nop-ud2": [
+    "nop ud2 x86",
+    "sigill",
+    "instrucción inválida",
+    "0f 0b"
+  ],
+  "lenguajes/asm/sistema/memoria-virtual": [
+    "paginación x86-64",
+    "memoria virtual",
+    "elf segmentos load",
+    "permisos rw rx",
+    "fs gs"
+  ],
+  "lenguajes/asm/sistema/fallos": [
+    "gdb sigsegv",
+    "fallo acceso",
+    "puntero nulo",
+    "depuración asm linux"
+  ],
+  "lenguajes/asm/sistema/optimizacion": [
+    "perf stat",
+    "medición asm",
+    "rendimiento ciclos instrucciones",
+    "desenrollado bucle"
   ]
 };

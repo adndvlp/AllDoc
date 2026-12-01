@@ -801,6 +801,16 @@ export const asmCurriculum = [
         "id": "lenguajes/asm/abi/gcc-s",
         "label": "Ensamblado de C con gcc",
         "description": "`gcc -S` detiene la compilación después de generar el archivo de ensamblado. El resultado muestra cómo implementa el compilador la ABI de la máquina elegida."
+      },
+      {
+        "id": "lenguajes/asm/abi/ms-x64",
+        "label": "ABI Microsoft x64",
+        "description": "Microsoft x64 pasa los cuatro primeros argumentos enteros en RCX, RDX, R8 y R9. El llamador reserva 32 bytes para que la función pueda guardar esos argumentos. Los enteros de retorno usan RAX."
+      },
+      {
+        "id": "lenguajes/asm/abi/cpp",
+        "label": "Enlace con C++ y extern C",
+        "description": "C++ puede codificar la firma en el nombre de enlace. extern \"C\" usa enlace de lenguaje C para la función declarada y permite que ASM la encuentre por el símbolo esperado."
       }
     ]
   },
@@ -969,6 +979,93 @@ export const asmCurriculum = [
         "id": "lenguajes/asm/simd/colas",
         "label": "Colas y alineación",
         "description": "Un recorrido procesa bloques que caben completos. Los elementos restantes forman una cola y pueden procesarse individualmente."
+      }
+    ]
+  },
+  {
+    "key": "dialectos",
+    "label": "Dialectos y plataformas",
+    "children": [
+      {
+        "id": "lenguajes/asm/dialectos/definicion",
+        "label": "Definición",
+        "description": "Un dialecto define cómo se escriben instrucciones, operandos y directivas. El formato de objeto organiza las secciones y símbolos, y la ABI define cómo participa el programa en su entorno."
+      },
+      {
+        "id": "lenguajes/asm/dialectos/nasm-gas",
+        "label": "NASM frente a GAS Intel",
+        "description": "NASM usa el orden destino, fuente. GNU as puede adoptar el mismo orden con .intel_syntax noprefix, con sus propias directivas de secciones y símbolos."
+      },
+      {
+        "id": "lenguajes/asm/dialectos/att",
+        "label": "Sintaxis AT&T",
+        "description": "AT&T suele escribir fuente antes de destino, usa % ante registros y $ ante valores inmediatos. Los sufijos b, w, l y q indican ancho."
+      },
+      {
+        "id": "lenguajes/asm/dialectos/masm",
+        "label": "MASM",
+        "description": "MASM es el ensamblador de Microsoft. Para x64 se usa ml64. PROC y ENDP delimitan procedimientos, y PUBLIC hace que el símbolo esté disponible para el enlace."
+      },
+      {
+        "id": "lenguajes/asm/dialectos/formatos",
+        "label": "ELF, PE/COFF y Mach-O",
+        "description": "ELF, COFF y Mach-O definen disposiciones diferentes para secciones, símbolos y reubicaciones. Windows usa objetos COFF y ejecutables PE. Linux usa ELF y macOS usa Mach-O."
+      },
+      {
+        "id": "lenguajes/asm/dialectos/windows",
+        "label": "Windows x64",
+        "description": "Windows x64 usa la ABI Microsoft y carga ejecutables PE32+. Las rutinas con marco describen su prólogo para que el sistema pueda deshacer la pila durante el manejo de excepciones."
+      },
+      {
+        "id": "lenguajes/asm/dialectos/linux-i386",
+        "label": "Linux i386 y compatibilidad",
+        "description": "Un ejecutable i386 usa ELF32 y la convención de llamadas y syscalls de 32 bits. Un kernel Linux x86-64 requiere soporte IA-32 para cargarlo."
+      }
+    ]
+  },
+  {
+    "key": "sistema",
+    "label": "Sistema y diagnóstico avanzado",
+    "children": [
+      {
+        "id": "lenguajes/asm/sistema/definicion",
+        "label": "Definición",
+        "description": "El procesador distingue niveles de privilegio. Un proceso Linux usa la ABI de llamadas al sistema para solicitar un servicio del kernel."
+      },
+      {
+        "id": "lenguajes/asm/sistema/excepciones",
+        "label": "Excepciones e interrupciones",
+        "description": "Una excepción es síncrona a una instrucción. Una interrupción externa puede llegar entre instrucciones. Un trap permite que el estado guardado apunte después de la instrucción que lo provocó."
+      },
+      {
+        "id": "lenguajes/asm/sistema/int-iret",
+        "label": "INT e IRET",
+        "description": "INT solicita la entrada por un vector de la tabla de interrupciones, sujeto a los permisos de la puerta. IRETQ restaura el contexto de retorno de una interrupción en modo de 64 bits."
+      },
+      {
+        "id": "lenguajes/asm/sistema/in-out",
+        "label": "IN y OUT",
+        "description": "IN lee un puerto de E/S y OUT escribe en un puerto. En modo protegido o largo, IOPL y los permisos de E/S de la tarea condicionan el acceso."
+      },
+      {
+        "id": "lenguajes/asm/sistema/nop-ud2",
+        "label": "NOP y UD2",
+        "description": "NOP ocupa bytes y avanza el flujo sin cambiar los registros de datos. UD2 genera deliberadamente la excepción de instrucción inválida."
+      },
+      {
+        "id": "lenguajes/asm/sistema/memoria-virtual",
+        "label": "Segmentación y paginación",
+        "description": "En modo de 64 bits la paginación traduce direcciones lineales y aplica permisos. Las bases de FS y GS conservan usos especiales de segmentación."
+      },
+      {
+        "id": "lenguajes/asm/sistema/fallos",
+        "label": "Depuración de fallos",
+        "description": "Un fallo de acceso detiene el programa en la instrucción que usó una dirección inválida. GDB permite identificar el operando y el valor del puntero."
+      },
+      {
+        "id": "lenguajes/asm/sistema/optimizacion",
+        "label": "Medición y optimización",
+        "description": "Una comparación de rendimiento usa entradas equivalentes, verifica el resultado y repite la medición para reducir el ruido."
       }
     ]
   }

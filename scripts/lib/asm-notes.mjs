@@ -1,18 +1,27 @@
 import {fence, parseCourse} from './course-notes.mjs';
 
 const profiles = {
-  'nasm-linux-x64': 'NASM · GNU ld · Linux x86-64 (ELF64)',
-  'nasm-linux-i386': 'NASM · GNU ld · Linux i386 (ELF32)',
+  'nasm-linux-x64': {language: 'nasm', extension: '.asm', shell: 'bash', requirements: 'NASM · GNU ld · Linux x86-64 (ELF64)'},
+  'nasm-linux-i386': {language: 'nasm', extension: '.asm', shell: 'bash', requirements: 'NASM · GNU ld · Linux i386 (ELF32)'},
+  'nasm-x64-objetos': {language: 'nasm', extension: '.asm', shell: 'bash', requirements: 'NASM · objetos x86-64'},
+  'gas-linux-x64': {language: 'asm', extension: '.s', shell: 'bash', requirements: 'GNU as · GNU ld · Linux x86-64 (ELF64)'},
+  'masm-windows-x64': {language: 'asm', extension: '.asm', shell: 'batch', requirements: 'MASM (ml64) · Developer Command Prompt x64 · Windows (COFF/PE32+)'},
 };
 const results = {
   estado: 'Ver estado esperado',
   salida: 'Ver salida esperada',
+  inspeccion: 'Ver inspección esperada',
   'error-ensamblado': 'Ver diagnóstico de ensamblado esperado',
   'error-enlace': 'Ver diagnóstico de enlace esperado',
   'error-ejecucion': 'Ver error de ejecución esperado',
 };
 const blocks = new RegExp('^' + fence + '([\\w+-]+)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '$', 'gm');
-const paths = {nasm: /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:asm|inc)$/, makefile: /^Makefile$/};
+const paths = {
+  nasm: /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:asm|inc)$/,
+  asm: /^[a-z0-9][a-z0-9_-]*\.s$/,
+  cpp: /^[a-z0-9][a-z0-9_-]*\.cpp$/,
+  makefile: /^Makefile$/,
+};
 
 function parseAuxiliaryFiles(blocks, existing, id) {
   const names = existing.map(name => name.toLowerCase());
@@ -43,6 +52,7 @@ function parseAsmExample(part, generatedId) {
   const key = name => /^`([a-z0-9]+(?:[-.][a-z0-9]+)*)`$/.exec(fields.get(name) ?? '')?.[1];
   const exampleKey = key('Clave');
   const profile = key('Perfil');
+  const target = Object.hasOwn(profiles, profile) ? profiles[profile] : undefined;
   const filename = key('Archivo');
   const cFilename = key('Archivo C');
   const cBlock = cFilename ? codeBlocks.shift() : undefined;
@@ -52,9 +62,9 @@ function parseAsmExample(part, generatedId) {
   const instructions = fields.get('Objetivo');
   const textOutput = fields.get('Resultado esperado');
   if (!exampleKey || exampleKey.includes('.') || !title || !instructions || !textOutput
-    || !Object.hasOwn(profiles, profile) || !filename?.endsWith('.asm') || !Object.hasOwn(results, resultKind)
+    || !target || !filename?.endsWith(target.extension) || !Object.hasOwn(results, resultKind)
     || (fields.has('Archivo C') && !cFilename?.endsWith('.c'))
-    || source?.[1] !== 'nasm' || shell?.[1] !== 'bash' || source[2] || shell[2] || codeBlocks.some(block => !block[2])
+    || source?.[1] !== target.language || shell?.[1] !== target.shell || source[2] || shell[2] || codeBlocks.some(block => !block[2])
     || (cFilename && (cBlock?.[1] !== 'c' || cBlock[2] || !cBlock[3].trim()))
     || !source[3].trim() || !shell[3].trim()) {
     throw new Error('Ejemplo ASM incompleto en ' + generatedId);
@@ -64,8 +74,9 @@ function parseAsmExample(part, generatedId) {
   if (fields.has('Paquete') && (!files.length || cFilename || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.zip$/.test(archive ?? ''))) {
     throw new Error('Paquete inválido en ' + id);
   }
-  const requirements = [profiles[profile], fields.get('Requisitos adicionales')].filter(Boolean).join('. ');
-  return {id, title, instructions, code: source[3], filename, commands: shell[3], language: 'nasm',
+  const requirements = [target.requirements, fields.get('Requisitos adicionales')].filter(Boolean).join('. ');
+  return {id, title, instructions, code: source[3], filename, commands: shell[3], language: target.language,
+    ...(target.shell !== 'bash' && {commandsLanguage: target.shell}),
     ...(cFilename ? {cSource: {filename: cFilename, code: cBlock[3]}} : {}),
     ...(files.length && {files}), ...(archive && {archive}),
     profile, requirements, resultKind, textOutput, resultLabel: results[resultKind],

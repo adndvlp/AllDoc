@@ -40,7 +40,7 @@ const linuxIoGroup = [
   ['entrada-salida', ['definicion', 'syscall', 'write', 'read', 'exit', 'int-80', 'errores', 'entero-texto', 'texto-entero', 'archivos', 'consola']],
 ];
 const abiGroup = [
-  ['abi', ['definicion', 'sysv-amd64', 'registros-abi', 'argumentos', 'stack-abi', 'sysv-i386', 'asm-desde-c', 'c-desde-asm', 'variadicas', 'gcc-s']],
+  ['abi', ['definicion', 'sysv-amd64', 'registros-abi', 'argumentos', 'stack-abi', 'sysv-i386', 'asm-desde-c', 'c-desde-asm', 'variadicas', 'gcc-s', 'ms-x64', 'cpp']],
 ];
 const modulesGroup = [['modulos', ['definicion', 'define-assign', 'macro', 'condicional-repeticion', 'include',
   'etiquetas-macro', 'objetos', 'relocaciones', 'bibliotecas']]];
@@ -49,6 +49,41 @@ const numericalGroups = [
     'aritmetica-sse', 'comparar-sse', 'cvt', 'tolerancia']],
   ['simd', ['definicion', 'escalar-vector', 'cpuid', 'movdqu-movdqa', 'paddd', 'logica-simd', 'avx-avx2', 'xgetbv', 'colas']],
 ];
+const platformGroups = [
+  ['dialectos', ['definicion', 'nasm-gas', 'att', 'masm', 'formatos', 'windows', 'linux-i386']],
+  ['sistema', ['definicion', 'excepciones', 'int-iret', 'in-out', 'nop-ud2', 'memoria-virtual', 'fallos', 'optimizacion']],
+];
+
+test('dialectos y sistema publica 15 fichas locales y añade dos fichas de ABI', async () => {
+  await assertPublishedGroups(abiGroup, 13);
+  await assertPublishedGroups(platformGroups, 17);
+  assert.ok(searchEntries(entries, 'MASM ml64').slice(0, 5).some(entry => entry.id === asmId + '/dialectos/masm'));
+});
+
+test('los perfiles distinguen GAS, MASM, i386 y las recetas de inspección', async () => {
+  const gas = findExample('dialectos/att/cotejar-fuente-destino');
+  assert.equal(gas.profile, 'gas-linux-x64');
+  assert.equal(gas.filename, 'main.s');
+  assert.match(gas.code, /movl \$7, %edi/);
+  const masm = findExample('abi/ms-x64/usar-argumentos-win64');
+  assert.equal(masm.profile, 'masm-windows-x64');
+  assert.equal(masm.commandsLanguage, 'batch');
+  assert.match(masm.code, /\[rsp \+ 40\]/);
+  assert.match(masm.cSource.code, /sumar_cinco\(1, 2, 3, 4, 5\)/);
+  assert.equal(masm.external, true);
+  const cpp = findExample('abi/cpp/enlazar-con-cpp');
+  assert.deepEqual(cpp.files.map(({filename, language}) => [filename, language]), [['main.cpp', 'cpp']]);
+  const rejected = findExample('dialectos/linux-i386/rechazar-r8d');
+  assert.equal(rejected.profile, 'nasm-linux-i386');
+  assert.equal(rejected.resultKind, 'error-ensamblado');
+  const ports = findExample('sistema/in-out/inspeccionar-puertos');
+  assert.equal(ports.resultKind, 'inspeccion');
+  assert.match(ports.commands, /objdump/);
+  assert.doesNotMatch(ports.commands, /\.\/main|\bld -/);
+  const source = await readFile('specs/asm.md', 'utf8');
+  assert.throws(() => parseAsmSource(source.replace('`gas-linux-x64`', '`nasm-linux-x64`')), /Ejemplo ASM incompleto/);
+  assert.throws(() => parseAsmSource(source.replace('```batch\nml64', '```bash\nml64')), /Ejemplo ASM incompleto/);
+});
 
 test('punto flotante y SIMD publica 21 fichas locales y permite encontrar XGETBV', async () => {
   await assertPublishedGroups(numericalGroups, 15);
