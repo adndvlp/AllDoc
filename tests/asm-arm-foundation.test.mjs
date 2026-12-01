@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
+import JSZip from 'jszip';
 import {parseAsmArmSource} from '../scripts/lib/asm-arm-notes.mjs';
 import {catalog, getTopics} from '../src/content/catalog.ts';
 import {entries} from '../src/content/search-index.ts';
@@ -23,6 +24,47 @@ const memoryAndFlow = [
   ['datos', 'definicion datos-numericos cadenas reserva alinear-datos variables vectores matrices estructuras limites'],
   ['control-flujo', 'definicion b-bx eq-ne condiciones-signo condiciones-sin-signo otras-condiciones predicacion if-else while do-while for recorrido busqueda-lineal'],
 ];
+const callsAndProjects = [
+  ['subrutinas', 'definicion bl-blx retorno funcion-hoja llamadas-anidadas parametros recursion'],
+  ['pila', 'definicion stack-pointer push-pop guardar-lr marco locales alineacion-pila restauracion'],
+  ['aapcs32', 'definicion argumentos preservacion argumentos-pila interfaz-publica desde-c llamar-c agregados abi-float'],
+  ['herramientas', 'definicion gnu-as enlazado elf reubicaciones inspeccion gdb paso-a-paso diagnosticos gcc-s'],
+  ['proyectos', 'definicion archivos include macros externos makefile ordenacion proyecto-vector'],
+];
+
+test('B3 publica 42 fichas y lleva al proyecto ASM+C desde la búsqueda', () => {
+  const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
+  const sections = topic.sections.slice(basics.length + memoryAndFlow.length);
+  assert.deepEqual(sections.map(section => [section.id,
+    section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), callsAndProjects);
+  assert.ok(sections.every(section => section.collapsed));
+  const route = '/apuntes/lenguajes/asm-arm/proyectos/proyecto-vector';
+  assert.ok(searchEntries(entries, 'biblioteca de estadísticas').some(item => item.href === route));
+  assert.equal(resolvePracticeContext(route), null);
+});
+
+test('el proyecto ASM+C publica sus archivos juntos, con salida 12 y una receta de prueba', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const parseProject = markdown => parseAsmArmSource(markdown).groups.find(item => item.key === 'proyectos')
+    ?.children.find(item => item.meta.id.endsWith('/proyecto-vector'))?.body.examples[0];
+  const example = parseProject(source);
+  assert.ok(example, 'Falta el proyecto de estadísticas');
+  assert.equal(example.filename, 'arranque.s');
+  assert.deepEqual(example.files.map(file => [file.filename, file.language]), [
+    ['main.c', 'c'], ['estadisticas.s', 'asm'], ['verificar-abi.s', 'asm'], ['Makefile', 'makefile'],
+  ]);
+  assert.deepEqual(example.expectedLinux, {status: 0, stdout: '12\n'});
+  assert.equal(example.archive, 'estadisticas-a32.zip');
+  assert.match(example.commands, /make test/);
+  assert.equal(example.external, true);
+  const zip = await JSZip.loadAsync(await readFile(new URL(`../static/practice/asm-arm/${example.archive}`, import.meta.url)));
+  const folder = example.archive.slice(0, -4);
+  const files = [example, ...example.files];
+  assert.deepEqual(Object.keys(zip.files).sort(), files.map(file => `${folder}/${file.filename}`).sort());
+  for (const file of files) assert.equal(await zip.file(`${folder}/${file.filename}`).async('string'), file.code + '\n');
+  assert.throws(() => parseProject(source.replace('```c main.c', '```c ../main.c')), /archivo auxiliar inválido/i);
+  assert.throws(() => parseProject(source.replace('```asm verificar-abi.s', '```asm estadisticas.s')), /archivo repetido/i);
+});
 
 test('B1 publica los cinco grupos y sus 48 fichas en el orden del SDD', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');

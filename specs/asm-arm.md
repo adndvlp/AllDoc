@@ -5773,6 +5773,2787 @@ arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
 **Estado Linux** 4
 **Evidencia** La receta permite observar el estado de salida del ELF en Linux ARM32.
 
+## Subrutinas
+
+**Clave** `subrutinas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una subrutina reúne un cálculo que puede llamarse desde varios lugares y regresar al llamador.
+**Búsqueda** subrutinas arm, función, call arm, lr
+**Para recordar** Declara las entradas, el retorno y los registros que debes restituir.
+
+#### Sumar desde una subrutina
+
+**Clave** `llamar-suma`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Pasar 7 y 5 a una función A32.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La función retorna a la instrucción siguiente al BL y el estado Linux es 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### BL y BLX
+
+**Clave** `bl-blx`
+**Definición** BL llama y registra el retorno en LR. BLX permite intercambiar de estado con el destino según la forma codificada.
+**Búsqueda** bl blx arm, branch link, interworking, thumb_func
+**Para recordar** En un BLX por registro el bit 0 del destino selecciona el estado.
+**Nota** Cortex-M0 dispone de BL inmediato y BLX por registro con destino Thumb. A32 puede llamar a una dirección A32 o Thumb.
+
+#### Llamar mediante un registro
+
+**Clave** `blx-registro`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Cargar el puntero de una función A32 y llamarla.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    ldr r3, =sumar
+    blx r3
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.ltorg
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La dirección de sumar tiene bit 0 en cero. La llamada permanece en A32 y retorna 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+#### BL y BLX en Cortex-M0
+
+**Clave** `blx-thumb`
+**Perfil** `armv6m-thumb`
+**Entorno** `cpu`
+**Objetivo** Comparar una llamada directa y otra por registro en Thumb.
+**Requisitos** GNU as y objdump de arm-none-eabi, más un entorno Cortex-M0 para ejecutar
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+.global ejemplo
+.type ejemplo, %function
+.thumb_func
+ejemplo:
+    push {r4, lr}
+    movs r0, #5
+    bl incrementar
+    ldr r3, =incrementar
+    blx r3
+    pop {r4, pc}
+.size ejemplo, .-ejemplo
+.ltorg
+.type incrementar, %function
+.thumb_func
+incrementar:
+    adds r0, r0, #1
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m0 -mthumb -o main.o main.s &&
+  arm-none-eabi-objdump -dr main.o
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Cada llamada añade 1. El retorno es 7 y el puntero de la función Thumb tiene bit 0 en uno.
+**Evidencia** El objeto permite inspeccionar la codificación. Para observar el retorno se requiere un llamador Thumb con LR y SP válidos.
+
+### Retorno BX LR
+
+**Clave** `retorno`
+**Definición** BX LR transfiere el control a la dirección de retorno y selecciona el estado indicado en LR.
+**Búsqueda** bx lr, retorno arm, return, r14
+**Para recordar** Guarda el enlace actual si lo necesitas después de una nueva llamada.
+
+#### Volver a la instrucción siguiente
+
+**Clave** `regresar-al-llamador`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Confirmar que el llamador ejecuta su suma después de recibir el control.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar
+    add r0, r0, #1
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La función deja 12 y el llamador añade 1. Estado 13.
+**Estado Linux** 13
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+#### Retorno Thumb
+
+**Clave** `bx-lr-thumb`
+**Perfil** `armv6m-thumb`
+**Entorno** `cpu`
+**Objetivo** Devolver r0 al llamador con BX LR.
+**Requisitos** GNU as y objdump de arm-none-eabi, más un entorno Cortex-M0 para ejecutar
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+.global ejemplo
+.type ejemplo, %function
+.thumb_func
+ejemplo:
+    adds r0, r0, r1
+    bx lr
+.size ejemplo, .-ejemplo
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m0 -mthumb -o main.o main.s &&
+  arm-none-eabi-objdump -dr main.o
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Con r0=7 y r1=5, retorna 12.
+**Evidencia** El objeto permite inspeccionar la codificación. Para observar el retorno se requiere un llamador Thumb con LR y SP válidos.
+
+### Función hoja
+
+**Clave** `funcion-hoja`
+**Definición** Una función hoja no llama a otras funciones. Puede prescindir de un marco cuando solo usa registros volátiles.
+**Búsqueda** función hoja, leaf arm, sin marco
+**Para recordar** Una hoja conserva los registros no volátiles que decida usar.
+
+#### Sumar sin tocar SP
+
+**Clave** `hoja-sin-marco`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Usar una hoja que solo escribe r0.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r2, sp
+    mov r0, #7
+    mov r1, #5
+    bl sumar
+    cmp sp, r2
+    movne r0, #1
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** SP conserva su valor. El ejemplo conoce que esta hoja particular también deja r2 intacto. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Llamadas anidadas
+
+**Clave** `llamadas-anidadas`
+**Definición** Cada BL o BLX sustituye LR. Una función que llama a otra necesita conservar su retorno y sus valores vivos.
+**Búsqueda** llamada anidada arm, bl lr push, función no hoja
+**Para recordar** Guarda LR antes de la segunda llamada y conserva la alineación de la pila.
+
+#### Sumar y duplicar
+
+**Clave** `dos-niveles`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Entrar a una función que a su vez llama a sumar.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar_y_duplicar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar_y_duplicar, %function
+sumar_y_duplicar:
+    push {r4, lr}
+    bl sumar
+    add r4, r0, r0
+    mov r0, r4
+    pop {r4, lr}
+    bx lr
+.size sumar_y_duplicar, .-sumar_y_duplicar
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El retorno intermedio deja 12 y el exterior deja 24.
+**Estado Linux** 24
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+#### Llamada anidada en Thumb
+
+**Clave** `anidada-thumb`
+**Perfil** `armv6m-thumb`
+**Entorno** `cpu`
+**Objetivo** Guardar LR para regresar después de llamar a una hoja.
+**Requisitos** GNU as y objdump de arm-none-eabi, más un entorno Cortex-M0 para ejecutar
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+.global ejemplo
+.type ejemplo, %function
+.thumb_func
+ejemplo:
+    push {r4, lr}
+    bl sumar
+    lsls r0, r0, #1
+    pop {r4, pc}
+.size ejemplo, .-ejemplo
+.type sumar, %function
+.thumb_func
+sumar:
+    adds r0, r0, r1
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m0 -mthumb -o main.o main.s &&
+  arm-none-eabi-objdump -dr main.o
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Con 7 y 5 retorna 24. PUSH y POP ocupan dos palabras del marco.
+**Evidencia** El objeto permite inspeccionar la codificación. Para observar el retorno se requiere un llamador Thumb con LR y SP válidos.
+
+### Parámetros y retorno
+
+**Clave** `parametros`
+**Definición** El llamador coloca parámetros donde dicta la ABI y recibe el resultado en la ubicación determinada por el tipo de retorno.
+**Búsqueda** parámetros arm, retorno r0, firma asm
+**Para recordar** Escribe la firma antes de asignar registros a sus parámetros.
+
+#### Restar dos parámetros
+
+**Clave** `restar-dos`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Conservar el orden de los argumentos de una resta.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #17
+    mov r1, #5
+    bl restar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type restar, %function
+restar:
+    sub r0, r0, r1
+    bx lr
+.size restar, .-restar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** r0=17 es el primer parámetro y r1=5 el segundo. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Recursión y caso base
+
+**Clave** `recursion`
+**Definición** Una función recursiva vuelve a llamarse con un problema menor. El caso base determina cuándo se detienen las llamadas.
+**Búsqueda** recursión arm, factorial, caso base, pila
+**Para recordar** Evalúa el caso base antes de reservar otro marco.
+
+#### Factorial recursivo de 4
+
+**Clave** `factorial-cuatro`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Conservar n y LR en cada llamada.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #4
+    bl factorial
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type factorial, %function
+factorial:
+    cmp r0, #1
+    movls r0, #1
+    bxls lr
+    push {r4, lr}
+    mov r4, r0
+    sub r0, r0, #1
+    bl factorial
+    mul r0, r4, r0
+    pop {r4, lr}
+    bx lr
+.size factorial, .-factorial
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El caso base devuelve 1. Las llamadas multiplican 2, 3 y 4 y el estado es 24.
+**Estado Linux** 24
+**Evidencia** El cálculo usa n sin signo y palabras de 32 bits. La receta ejecuta n=4.
+
+## Pila y marcos
+
+**Clave** `pila`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La pila guarda datos temporales, direcciones de retorno y registros. SP identifica su posición actual.
+**Búsqueda** pila arm, stack frame, memoria temporal
+**Para recordar** Equilibra cada guardado o reserva con su restauración.
+
+#### Guardar y recuperar 12
+
+**Clave** `dos-palabras`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Recuperar un valor después de reutilizar r0.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #12
+    push {r0, r1}
+    mov r0, #0
+    pop {r0, r1}
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** POP recupera 12 en r0 y restaura SP. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### SP y pila descendente
+
+**Clave** `stack-pointer`
+**Definición** AAPCS32 usa una pila descendente llena. Una reserva mueve SP a una dirección menor y SP señala la primera palabra ocupada.
+**Búsqueda** stack pointer, sp r13, full descending, stmdb
+**Para recordar** Reserva el espacio antes de escribir en él.
+
+#### Medir un PUSH de cuatro palabras
+
+**Clave** `medir-descenso`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Medir el descenso de SP y restaurar su posición.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r2, sp
+    push {r4-r7}
+    sub r0, r2, sp
+    pop {r4-r7}
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Cuatro palabras desplazan SP 16 bytes. Estado 16.
+**Estado Linux** 16
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### PUSH y POP
+
+**Clave** `push-pop`
+**Definición** PUSH almacena registros consecutivamente en la pila. POP carga la lista indicada y avanza SP.
+**Búsqueda** push pop arm thumb, stmdb ldmia, registros apilados
+**Para recordar** La dirección menor corresponde al registro de número menor.
+
+#### Copiar mediante dos registros apilados
+
+**Clave** `apilar-en-orden`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Guardar r0 y r1 y leer sus valores en r2 y r3.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    push {r0, r1}
+    pop {r2, r3}
+    add r0, r2, r3
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** r2 recibe 7 y r3 recibe 5. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+#### PUSH LR y POP PC
+
+**Clave** `listas-thumb`
+**Perfil** `armv6m-thumb`
+**Entorno** `cpu`
+**Objetivo** Guardar registros bajos y volver con POP PC.
+**Requisitos** GNU as y objdump de arm-none-eabi, más un entorno Cortex-M0 para ejecutar
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+.global ejemplo
+.type ejemplo, %function
+.thumb_func
+ejemplo:
+    push {r4, lr}
+    adds r4, r0, r1
+    mov r0, r4
+    pop {r4, pc}
+.size ejemplo, .-ejemplo
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m0 -mthumb -o main.o main.s &&
+  arm-none-eabi-objdump -dr main.o
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Devuelve 12 para 7 y 5 y restaura r4.
+**Evidencia** El objeto permite inspeccionar la codificación. Para observar el retorno se requiere un llamador Thumb con LR y SP válidos.
+
+### Guardar LR
+
+**Clave** `guardar-lr`
+**Definición** LR contiene el enlace de retorno actual. Una función no hoja puede guardarlo en la pila antes de llamar.
+**Búsqueda** guardar lr, r14, push lr, preservar retorno
+**Para recordar** El guardado y la recuperación deben corresponder a la misma disposición.
+
+#### Conservar LR en una llamada interna
+
+**Clave** `lr-en-marco`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Guardar el LR del llamador antes de ejecutar otro BL.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar_y_duplicar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar_y_duplicar, %function
+sumar_y_duplicar:
+    push {r4, lr}
+    bl sumar
+    add r4, r0, r0
+    mov r0, r4
+    pop {r4, lr}
+    bx lr
+.size sumar_y_duplicar, .-sumar_y_duplicar
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La función interna regresa al marco exterior. Estado 24.
+**Estado Linux** 24
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Marco de activación
+
+**Clave** `marco`
+**Definición** Un marco agrupa los datos de una llamada. Un puntero de marco opcional conserva una base estable para acceder a sus ranuras.
+**Búsqueda** frame pointer, marco activación, r11, frame record
+**Para recordar** Documenta la disposición del marco y elige una base estable.
+**Nota** El par guardado es r11 anterior y LR. La política de frame records depende de la plataforma.
+
+#### Usar r11 como base estable
+
+**Clave** `marco-con-r11`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Leer el marco aunque SP se mueva para alojar locales.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl con_marco
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type con_marco, %function
+con_marco:
+    push {r11, lr}
+    mov r11, sp
+    sub sp, sp, #8
+    str r0, [r11, #-4]
+    ldr r0, [r11, #-4]
+    add r0, r0, r1
+    mov sp, r11
+    pop {r11, lr}
+    bx lr
+.size con_marco, .-con_marco
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El local en r11−4 contiene 7. El estado es 12 y SP vuelve a su valor inicial.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Variables locales
+
+**Clave** `locales`
+**Definición** Una función puede reservar celdas en la pila para guardar temporales que viven mientras dure la llamada.
+**Búsqueda** variables locales, stack slots, sp offset
+**Para recordar** Dimensiona cada celda y mantén sus offsets dentro de la reserva.
+
+#### Dos locales en el marco
+
+**Clave** `dos-locales`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Usar las ranuras en SP y SP+4.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl locales
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type locales, %function
+locales:
+    sub sp, sp, #8
+    str r0, [sp]
+    str r1, [sp, #4]
+    ldr r2, [sp]
+    ldr r3, [sp, #4]
+    add r0, r2, r3
+    add sp, sp, #8
+    bx lr
+.size locales, .-locales
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Las dos celdas guardan 7 y 5 y se liberan antes de retornar. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+#### Una ranura local en Cortex-M0
+
+**Clave** `local-thumb`
+**Perfil** `armv6m-thumb`
+**Entorno** `cpu`
+**Objetivo** Usar un offset del SP en Thumb.
+**Requisitos** GNU as y objdump de arm-none-eabi, más un entorno Cortex-M0 para ejecutar
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+.global ejemplo
+.type ejemplo, %function
+.thumb_func
+ejemplo:
+    sub sp, #8
+    str r0, [sp, #4]
+    ldr r0, [sp, #4]
+    adds r0, r0, r1
+    add sp, #8
+    bx lr
+.size ejemplo, .-ejemplo
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m0 -mthumb -o main.o main.s &&
+  arm-none-eabi-objdump -dr main.o
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Con r0=7 y r1=5, retorna 12 y restaura SP.
+**Evidencia** El objeto permite inspeccionar la codificación. Para observar el retorno se requiere un llamador Thumb con LR y SP válidos.
+
+### Alineación de pila
+
+**Clave** `alineacion-pila`
+**Definición** En AAPCS32 SP es múltiplo de cuatro en todo momento y múltiplo de ocho en cada interfaz pública.
+**Búsqueda** sp mod 8, alineación pila aapcs32, stack alignment arm
+**Para recordar** Un guardado de una palabra deja cuatro bytes por compensar antes de una llamada pública.
+
+#### Añadir una palabra de ajuste
+
+**Clave** `ajustar-antes-de-bl`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Conservar la alineación a 8 al guardar LR.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    push {lr}
+    sub sp, sp, #4
+    bl comprobar_sp
+    add sp, sp, #4
+    pop {lr}
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.global comprobar_sp
+.type comprobar_sp, %function
+comprobar_sp:
+    mov r0, sp
+    and r0, r0, #7
+    bx lr
+.size comprobar_sp, .-comprobar_sp
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La función mide SP mod 8 igual a cero. Estado 0.
+**Estado Linux** 0
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Restauración de registros
+
+**Clave** `restauracion`
+**Definición** Una rutina puede usar registros preservados si restituye su valor antes de devolver el control.
+**Búsqueda** restaurar registros, pop arm, callee-saved, r4
+**Para recordar** Comprueba los valores del llamador y la posición de SP al retornar.
+
+#### Proteger un valor del llamador
+
+**Clave** `r4-preservado`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Usar r4 en una función y conservar el valor original.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r4, #7
+    mov r0, #7
+    mov r1, #5
+    bl sumar_y_duplicar
+    cmp r4, #7
+    movne r0, #1
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar_y_duplicar, %function
+sumar_y_duplicar:
+    push {r4, lr}
+    bl sumar
+    add r4, r0, r0
+    mov r0, r4
+    pop {r4, lr}
+    bx lr
+.size sumar_y_duplicar, .-sumar_y_duplicar
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El cómputo devuelve 24 y r4 sigue valiendo 7. Estado 24.
+**Estado Linux** 24
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+## ABI de 32 bits e interoperabilidad
+
+**Clave** `aapcs32`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** AAPCS32 describe cómo intercambian argumentos y resultados las funciones AArch32 y qué estado deben conservar.
+**Búsqueda** aapcs32, arm abi 32, protocolo llamada, calling convention
+**Para recordar** Identifica por separado el convenio de funciones y la interfaz de syscalls.
+
+#### Entrar y salir con AAPCS32
+
+**Clave** `llamada-aapcs`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Colocar argumentos enteros antes de BL y leer el resultado de r0.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La función de dos int32 usa r0 y r1 y devuelve 12 en r0.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Registros de argumentos y retorno
+
+**Clave** `argumentos`
+**Definición** El PCS base usa r0–r3 para las primeras palabras de argumentos que quepan allí. Un entero de 32 bits vuelve en r0 y uno de 64 bits usa r0 y r1.
+**Búsqueda** r0 r1 r2 r3, registro argumentos, aapcs32 retorno 64 bits
+**Para recordar** Un tipo ancho o alineado puede consumir varias ranuras o saltarse una.
+
+#### Sumar cuatro argumentos
+
+**Clave** `cuatro-enteros`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Usar r0, r1, r2 y r3 para cuatro int32.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #1
+    mov r1, #2
+    mov r2, #3
+    mov r3, #6
+    bl sumar4
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar4, %function
+sumar4:
+    add r0, r0, r1
+    add r0, r0, r2
+    add r0, r0, r3
+    bx lr
+.size sumar4, .-sumar4
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Los cuatro enteros suman 12. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+#### Cuatro entradas en Cortex-M0
+
+**Clave** `cuatro-thumb`
+**Perfil** `armv6m-thumb`
+**Entorno** `cpu`
+**Objetivo** Reutilizar r0 en las formas Thumb de registros bajos.
+**Requisitos** GNU as y objdump de arm-none-eabi, más un entorno Cortex-M0 para ejecutar
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu cortex-m0
+.thumb
+.text
+.global ejemplo
+.type ejemplo, %function
+.thumb_func
+ejemplo:
+    adds r0, r0, r1
+    adds r0, r0, r2
+    adds r0, r0, r3
+    bx lr
+.size ejemplo, .-ejemplo
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m0 -mthumb -o main.o main.s &&
+  arm-none-eabi-objdump -dr main.o
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Con entradas 1, 2, 3 y 6 devuelve 12.
+**Evidencia** El objeto permite inspeccionar la codificación. Para observar el retorno se requiere un llamador Thumb con LR y SP válidos.
+
+### Caller-saved y callee-saved
+
+**Clave** `preservacion`
+**Definición** El llamador protege los valores que aún necesita en r0–r3 o r12. La función conserva r4–r8, r10, r11 y SP. El uso y preservación de r9 dependen de la plataforma.
+**Búsqueda** caller saved callee saved, caller-saved callee-saved, r12 ip, r9 aapcs32
+**Para recordar** Guarda tus valores volátiles antes de llamar. El enlazador puede usar r12 en un veneer.
+
+#### Mantener un valor en r4
+
+**Clave** `acumulador-no-volatil`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Conservar en r4 un valor necesario tras BL.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r4, #7
+    mov r0, #7
+    mov r1, #5
+    bl sumar_y_duplicar
+    cmp r4, #7
+    movne r0, #1
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type sumar_y_duplicar, %function
+sumar_y_duplicar:
+    push {r4, lr}
+    bl sumar
+    add r4, r0, r0
+    mov r0, r4
+    pop {r4, lr}
+    bx lr
+.size sumar_y_duplicar, .-sumar_y_duplicar
+
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** r4 sigue valiendo 7 aunque la función también lo use. Estado 24.
+**Estado Linux** 24
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Argumentos en pila
+
+**Clave** `argumentos-pila`
+**Definición** Los argumentos que van en memoria se colocan en la pila según su clasificación y alineación.
+**Búsqueda** quinto argumento arm, parámetros pila, aapcs32 stack arguments
+**Para recordar** Calcula el offset desde SP a la entrada y reajústalo si el prólogo mueve SP.
+
+#### Leer el quinto int32
+
+**Clave** `quinto-argumento`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Pasar cinco argumentos int32 y conservar la alineación antes del BL.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    sub sp, sp, #8
+    mov r0, #12
+    str r0, [sp]
+    mov r0, #1
+    mov r1, #2
+    mov r2, #3
+    mov r3, #4
+    bl quinto
+    add sp, sp, #8
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type quinto, %function
+quinto:
+    ldr r0, [sp]
+    bx lr
+.size quinto, .-quinto
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El quinto argumento está en la primera palabra de la pila a la entrada. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Interfaz pública
+
+**Clave** `interfaz-publica`
+**Definición** Una frontera entre módulos compilados independientemente aplica el PCS, incluida la alineación de SP a 8 bytes.
+**Búsqueda** interfaz pública, aapcs32 public interface, sp aligned, abi
+**Para recordar** Pasa los datos y restaura el estado de acuerdo con la plataforma y los tipos.
+
+#### Comprobar SP desde otra unidad
+
+**Clave** `alinear-interfaz`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Invocar una función exportada desde un segundo objeto.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    push {r4, lr}
+    bl comprobar_sp
+    pop {r4, lr}
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm alineacion.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global comprobar_sp
+.type comprobar_sp, %function
+comprobar_sp:
+    mov r0, sp
+    and r0, r0, #7
+    bx lr
+.size comprobar_sp, .-comprobar_sp
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-as -o alineacion.o alineacion.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o alineacion.o &&
+  qemu-arm -cpu arm1176 ./main
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** comprobar_sp devuelve SP mod 8 igual a cero. Estado 0.
+**Estado Linux** 0
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Funciones desde C
+
+**Clave** `desde-c`
+**Definición** C puede llamar a una función ensamblada si su símbolo y su firma comparten la misma ABI.
+**Búsqueda** c llama asm arm, extern c, función ensamblador gcc, arm eabi
+**Para recordar** Mantén la declaración C y el uso de registros y memoria en sincronía.
+
+#### C llama a sumar
+
+**Clave** `c-a-asm`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Enlazar un llamador en C con una función ASM exportada.
+**Requisitos** GCC cruzado arm-linux-gnueabi con soporte ARMv6, GNU Binutils y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    bl main
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.global sumar
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```c llamador.c
+extern int sumar(int a, int b);
+int main(void) { return sumar(7, 5); }
+```
+
+```bash
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -static -no-pie -Wl,-e,_start -o main main.s llamador.c &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El main de C llama a sumar(7, 5). Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Llamar a C desde ASM
+
+**Clave** `llamar-c`
+**Definición** ASM puede llamar por símbolo a una función C con BL, preparando los argumentos, la pila y los registros vivos.
+**Búsqueda** asm llama c arm, bl función c, símbolos gcc, aapcs32
+**Para recordar** Alinea SP antes de cruzar la interfaz y conserva tu LR si debes volver.
+
+#### Duplicar con una función C
+
+**Clave** `asm-a-c`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Guardar LR en ASM antes de invocar la función compilada.
+**Requisitos** GCC cruzado arm-linux-gnueabi con soporte ARMv6, GNU Binutils y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #6
+    bl doblar_en_c
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type doblar_en_c, %function
+doblar_en_c:
+    push {r4, lr}
+    bl duplicar
+    pop {r4, lr}
+    bx lr
+.size doblar_en_c, .-doblar_en_c
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```c duplicar.c
+int duplicar(int n) { return n + n; }
+```
+
+```bash
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -static -no-pie -Wl,-e,_start -o main main.s duplicar.c &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El parámetro 6 vuelve duplicado en r0. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Estructuras y retorno de agregados
+
+**Clave** `agregados`
+**Definición** En el PCS base AAPCS32 un agregado de hasta cuatro bytes puede retornar en r0. Para un agregado mayor el llamador entrega la dirección del resultado en r0 y los argumentos se colocan después.
+**Búsqueda** retorno struct arm, aapcs32 agregado, sret, parámetro oculto
+**Para recordar** Consulta tamaño, alineación y variante del PCS antes de traducir la firma.
+
+#### C recibe un par de enteros
+
+**Clave** `retorno-en-memoria`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Guardar dos int32 en el espacio de retorno de C.
+**Requisitos** GCC cruzado arm-linux-gnueabi con soporte ARMv6, GNU Binutils y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    bl main
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.global crear_par
+.type crear_par, %function
+crear_par:
+    str r1, [r0]
+    str r2, [r0, #4]
+    bx lr
+.size crear_par, .-crear_par
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```c llamador.c
+struct par { int a; int b; };
+extern struct par crear_par(int a, int b);
+int main(void) {
+    const struct par valores = crear_par(7, 5);
+    return valores.a + valores.b;
+}
+```
+
+```bash
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -static -no-pie -Wl,-e,_start -o main main.s llamador.c &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El retorno de ocho bytes se escribe en la dirección dada en r0. El llamador lee 7 y 5 y produce estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### ABI soft-float y hard-float
+
+**Clave** `abi-float`
+**Definición** Soft y softfp usan el PCS base. Hard usa el PCS VFP para parámetros y retornos elegibles de funciones no variádicas.
+**Búsqueda** soft float hard float, softfp, vfp aapcs32, Tag_ABI_VFP_args
+**Para recordar** Compila todas las unidades y bibliotecas con una ABI compatible. La convención y la disponibilidad de instrucciones VFP son decisiones distintas.
+
+#### Pasar un float en el PCS base
+
+**Clave** `float-en-r0`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Devolver intactos los bits de 1.0f a un llamador C soft-float.
+**Requisitos** GCC cruzado arm-linux-gnueabi con soporte ARMv6, GNU Binutils y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    bl main
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.global identidad
+.type identidad, %function
+identidad:
+    bx lr
+.size identidad, .-identidad
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```c llamador.c
+extern float identidad(float entrada);
+int main(void) {
+    union { float valor; unsigned bits; } dato = { .valor = identidad(1.0f) };
+    return dato.bits == 0x3f800000u ? 0 : 1;
+}
+```
+
+```bash
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -static -no-pie -Wl,-e,_start -o main main.s llamador.c &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -S -O1 -o base.s llamador.c
+arm-linux-gnueabi-gcc -mcpu=cortex-a7 -mfpu=vfpv3-d16 -mfloat-abi=hard -S -O1 -o vfp.s llamador.c
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** C recibe el patrón 0x3f800000 intacto y sale con estado 0. El segundo listado GCC permite comparar un destino que usa registros VFP.
+**Estado Linux** 0
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+## Herramientas y depuración
+
+**Clave** `herramientas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El ensamblador crea objetos, el enlazador resuelve referencias y genera el ejecutable, y las herramientas de inspección permiten comprobar cada etapa.
+**Búsqueda** toolchain arm, herramientas as ld gcc gdb, depuración arm
+**Para recordar** Identifica la etapa que produjo el diagnóstico.
+
+#### Seguir los tres pasos de un ELF
+
+**Clave** `as-ld-qemu`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Ensamblar, enlazar y ejecutar una suma.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    add r0, r0, #5
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El ELF Linux devuelve estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Ensamblar con GNU as
+
+**Clave** `gnu-as`
+**Definición** GNU as traduce sintaxis y directivas a un objeto relocatable. Las opciones de CPU y las directivas restringen la codificación.
+**Búsqueda** gnu as arm, arm-linux-gnueabi-as, ensamblar objeto, arm-none-eabi-as
+**Para recordar** Selecciona la CPU y añade información de depuración si vas a usar GDB.
+
+#### Generar y desensamblar un objeto
+
+**Clave** `objeto-con-debug`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Leer las instrucciones de main.o antes de enlazar.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    add r0, r0, #5
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-objdump -dr main.o &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** objdump muestra MOV y ADD en el objeto. El ELF enlazado sale con 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Enlazar con ld o GCC
+
+**Clave** `enlazado`
+**Definición** El enlazador coloca las secciones y resuelve símbolos. GCC puede invocarlo y seleccionar el arranque y las bibliotecas de la plataforma.
+**Búsqueda** linker arm, ld _start gcc, enlace estático, símbolo entrada
+**Para recordar** Usa ld para un _start autónomo o GCC para gestionar las opciones del conjunto ASM+C.
+
+#### Fijar la entrada del ejecutable
+
+**Clave** `entrada-start`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Enlazar por nombre de punto de entrada.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    add r0, r0, #5
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  arm-linux-gnueabi-readelf -h main &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El encabezado ELF contiene la dirección de _start. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### ELF y secciones
+
+**Clave** `elf`
+**Definición** Las secciones de un ELF organizan código, datos, símbolos y registros de depuración. Los segmentos de un ejecutable indican qué carga el sistema.
+**Búsqueda** elf32, secciones segmentos, readelf arm, progbits nobits
+**Para recordar** Usa readelf -S para secciones y readelf -l para segmentos.
+
+#### Leer .text, .rodata y .bss
+
+**Clave** `tres-secciones`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Comparar datos inicializados y memoria reservada.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    ldr r1, =valor
+    ldr r0, [r1]
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.ltorg
+.section .rodata
+.balign 4
+valor: .word 12
+.bss
+.balign 4
+espacio: .skip 8
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  arm-linux-gnueabi-readelf -S -l main &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** .bss aparece como NOBITS y la palabra en .rodata vale 12. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Símbolos y reubicaciones
+
+**Clave** `reubicaciones`
+**Definición** Una reubicación indica al enlazador qué ubicación debe ajustar cuando conozca la dirección del destino.
+**Búsqueda** reubicación arm, r_arm_call, readelf -r, símbolo extern
+**Para recordar** Compara la referencia del objeto con la llamada en el ELF enlazado.
+
+#### Resolver una llamada externa
+
+**Clave** `resolver-r-arm-call`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Inspeccionar la referencia a sumar antes de unir los objetos.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm sumar.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global sumar
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-as -o sumar.o sumar.s &&
+  arm-linux-gnueabi-readelf -r main.o &&
+  arm-linux-gnueabi-ld -e _start -o main main.o sumar.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** readelf muestra R_ARM_CALL para sumar. El enlace resuelve la llamada y el estado es 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### objdump, readelf y nm
+
+**Clave** `inspeccion`
+**Definición** objdump desensambla, readelf examina metadatos ELF y nm enumera símbolos con su tipo y ubicación.
+**Búsqueda** objdump readelf nm arm, desensamblado, símbolo t elf
+**Para recordar** Usa cada herramienta para responder una pregunta concreta.
+
+#### Localizar _start por tres vías
+
+**Clave** `comparar-inspectores`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Relacionar el encabezado, el símbolo y sus instrucciones.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    add r0, r0, #5
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  arm-linux-gnueabi-readelf -h main &&
+  arm-linux-gnueabi-nm main &&
+  arm-linux-gnueabi-objdump -d main &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** readelf muestra ELF32 ARM, nm muestra _start y objdump desensambla sus instrucciones. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### GDB y breakpoints
+
+**Clave** `gdb`
+**Definición** Un breakpoint detiene el programa antes de ejecutar una instrucción para que puedas inspeccionar su estado.
+**Búsqueda** gdb arm, breakpoint, break medir, qemu -g
+**Para recordar** Carga el ELF con símbolos y conecta GDB al proceso QEMU.
+
+#### Detenerse antes de sumar
+
+**Clave** `break-en-medir`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Inspeccionar r0 antes de ADD.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode, QEMU con socket Unix para GDB y gdb-multiarch
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    ldr r1, =observado
+.global medir
+medir:
+    add r0, r0, #5
+    str r0, [r1]
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.ltorg
+.bss
+.balign 4
+observado: .skip 4
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o
+# Terminal 1. Conserva el directorio hasta finalizar.
+depuracion="$(mktemp -d)"
+printf 'Socket: %s/arm.sock\n' "$depuracion"
+qemu-arm -cpu arm1176 -g "$depuracion/arm.sock" ./main
+rmdir "$depuracion"
+
+# Terminal 2. En GDB, usa la ruta que imprimió la primera terminal.
+gdb-multiarch ./main
+# target remote /ruta/mostrada/arm.sock
+# break *&medir
+# continue
+# info registers r0 sp pc
+# stepi
+# info registers r0
+# stepi
+# x/wd $r1
+# continue
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El breakpoint medir se activa con r0=7. Un stepi deja r0=12. El estado final es 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Paso, registros y memoria
+
+**Clave** `paso-a-paso`
+**Definición** stepi ejecuta una instrucción máquina y permite comparar los registros y las celdas antes y después del cambio.
+**Búsqueda** stepi info registers x/wd, gdb memoria arm, depurar paso a paso
+**Para recordar** Sigue primero la instrucción que calcula y luego la que escribe.
+
+#### Ver el cambio en la celda observada
+
+**Clave** `ver-registro-y-memoria`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Ejecutar ADD y STR uno por uno.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode, QEMU con socket Unix para GDB y gdb-multiarch
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    ldr r1, =observado
+.global medir
+medir:
+    add r0, r0, #5
+    str r0, [r1]
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.ltorg
+.bss
+.balign 4
+observado: .skip 4
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o
+# Terminal 1. Conserva el directorio hasta finalizar.
+depuracion="$(mktemp -d)"
+printf 'Socket: %s/arm.sock\n' "$depuracion"
+qemu-arm -cpu arm1176 -g "$depuracion/arm.sock" ./main
+rmdir "$depuracion"
+
+# Terminal 2. En GDB, usa la ruta que imprimió la primera terminal.
+gdb-multiarch ./main
+# target remote /ruta/mostrada/arm.sock
+# break *&medir
+# continue
+# info registers r0 sp pc
+# stepi
+# info registers r0
+# stepi
+# x/wd $r1
+# continue
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El primer paso cambia r0 de 7 a 12. El segundo deja 12 en la palabra apuntada por r1. Estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Diagnósticos de ensamblado y enlace
+
+**Clave** `diagnosticos`
+**Definición** Un mnemónico inválido falla durante el ensamblado. Una referencia externa puede ensamblar y fallar al enlazar.
+**Búsqueda** error ensamblado, undefined reference, enlace arm, diagnóstico as
+**Para recordar** Para el enlace localiza el símbolo ausente y después el objeto o biblioteca que lo define.
+
+#### Diagnóstico de mnemónico desconocido
+
+**Clave** `instruccion-invalida`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Ver la línea donde falla un mnemónico intencional.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    sumainexistente r0, r0, #5
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s
+```
+
+**Tipo de resultado** `error-ensamblado`
+**Resultado esperado** GNU as rechaza sumainexistente en la línea 7. Sustitúyelo por ADD y prepara antes r0.
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+#### Diagnóstico de símbolo sin definición
+
+**Clave** `simbolo-no-resuelto`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Ver un error de enlace en un objeto que sí se ensambló.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    bl falta_sumar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o
+```
+
+**Tipo de resultado** `error-enlace`
+**Resultado esperado** ld informa una referencia sin definir a falta_sumar. Añade el objeto que exporta el símbolo.
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### C a ASM con gcc -S
+
+**Clave** `gcc-s`
+**Definición** GCC con -S detiene la compilación después de producir ensamblador. El texto depende del target, la optimización y la ABI.
+**Búsqueda** gcc -s, compilar c a asm, arm-linux-gnueabi-gcc, salida ensamblador
+**Para recordar** Compara la firma, los registros y el retorno al cambiar la optimización.
+
+#### Comparar dos salidas de GCC
+
+**Clave** `ver-c-generado`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Generar ensamblador con -O0 y -O2 para la misma función.
+**Requisitos** GCC cruzado arm-linux-gnueabi con soporte ARMv6, GNU Binutils y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl suma_c
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```c suma.c
+int suma_c(int a, int b) { return a + b; }
+```
+
+```bash
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -S -O0 -o suma-o0.s suma.c &&
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -S -O2 -o suma-o2.s suma.c &&
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -static -no-pie -Wl,-e,_start -o main main.s suma-o2.s &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Las formas generadas pueden variar. El programa enlazado con la versión optimizada devuelve 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+## Organización de proyectos
+
+**Clave** `proyectos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un proyecto separa fuentes, objetos y ejecutables. La receta fija la arquitectura y el orden de las etapas.
+**Búsqueda** proyecto arm, unidades compilación, ensamblador enlazador, arm linux
+**Para recordar** Entrega los archivos y comandos necesarios para reproducir el resultado.
+
+#### Separar una función en otra unidad
+
+**Clave** `modulos-basicos`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Ensamblar main.s y sumar.s en objetos independientes.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm sumar.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global sumar
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-as -o sumar.o sumar.s &&
+  arm-linux-gnueabi-readelf -r main.o &&
+  arm-linux-gnueabi-ld -e _start -o main main.o sumar.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El objeto sumar.o aporta el símbolo sumar. El resultado es 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Archivos .s y .S
+
+**Clave** `archivos`
+**Definición** GCC entrega .s al ensamblador y preprocesa .S antes de ensamblarlo. GNU as se ejecuta directamente sin ese paso de C.
+**Búsqueda** archivo .s .S, cpp gcc asm, defines ensamblador
+**Para recordar** Usa GCC para una fuente .S con macros del preprocesador.
+
+#### Preprocesar dos constantes
+
+**Clave** `asm-con-cpp`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Definir 7 y 5 en la fuente preprocesada.
+**Requisitos** GCC cruzado arm-linux-gnueabi con soporte ARMv6, GNU Binutils y QEMU user-mode
+**Archivo** `main.S`
+
+```asm
+#define PRIMERO 7
+#define SEGUNDO 5
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #PRIMERO
+    add r0, r0, #SEGUNDO
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-gcc -mcpu=arm1176jzf-s -marm -mfloat-abi=soft -c -o main.o main.S &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El preprocesador sustituye los nombres por números y el programa termina con estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Incluir archivos con .include
+
+**Clave** `include`
+**Definición** La directiva .include inserta un archivo durante el ensamblado. GNU as busca en el directorio de trabajo y en las rutas -I.
+**Búsqueda** .include as, archivo inc, constantes include arm
+**Para recordar** Fija el directorio desde el que se ejecuta el ensamblador e incluye el fragmento en la receta.
+
+#### Incluir constantes externas
+
+**Clave** `constantes-en-inc`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Mantener los valores de configuración en un fragmento.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.include "valores.inc"
+.text
+.global _start
+_start:
+    mov r0, #PRIMERO
+    add r0, r0, #SEGUNDO
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm valores.inc
+.equ PRIMERO, 7
+.equ SEGUNDO, 5
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El fragmento define PRIMERO=7 y SEGUNDO=5. El estado es 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Macros de GNU as
+
+**Clave** `macros`
+**Definición** Una macro de ensamblador expande una plantilla en cada uso. Sus parámetros se sustituyen durante el ensamblado.
+**Búsqueda** .macro .endm as, macro ensamblador arm, expansión
+**Para recordar** Usa etiquetas locales únicas cuando la plantilla genere saltos.
+
+#### Expandir una suma inmediata
+
+**Clave** `macro-sumar`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Sustituir el parámetro numérico dentro de ADD.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.macro sumar_inmediato valor
+    add r0, r0, #\valor
+.endm
+.text
+.global _start
+_start:
+    mov r0, #7
+    sumar_inmediato 5
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La invocación produce add r0, r0, #5 y el estado es 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Símbolos externos
+
+**Clave** `externos`
+**Definición** Una referencia externa se resuelve con una definición visible en otro objeto. GNU as trata una referencia sin definición local como externa.
+**Búsqueda** .extern .global arm, extern symbol, símbolo no resuelto
+**Para recordar** Exporta la definición y añade su objeto al enlace.
+
+#### Compartir sumar entre archivos
+
+**Clave** `exportar-sumar`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Declarar el uso externo y exportar sumar en el archivo que la define.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.extern sumar
+.global _start
+_start:
+    mov r0, #7
+    mov r1, #5
+    bl sumar
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm sumar.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global sumar
+.type sumar, %function
+sumar:
+    add r0, r0, r1
+    bx lr
+.size sumar, .-sumar
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-as -o sumar.o sumar.s &&
+  arm-linux-gnueabi-readelf -r main.o &&
+  arm-linux-gnueabi-ld -e _start -o main main.o sumar.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** main.o referencia sumar y sumar.o lo define. El ELF devuelve estado 12.
+**Estado Linux** 12
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Makefile
+
+**Clave** `makefile`
+**Definición** Make relaciona archivos y dependencias con recetas. Tras cambiar una fuente recompila los productos afectados.
+**Búsqueda** makefile arm, make test clean, dependencias gcc as
+**Para recordar** Separa los objetivos de compilación, prueba y limpieza.
+
+#### Compilar y probar con make
+
+**Clave** `objetivos-build-test-clean`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Crear el ELF con dependencias explícitas.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode y Make
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    mov r0, #0
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```makefile Makefile
+ARM_AS ?= arm-linux-gnueabi-as
+ARM_LD ?= arm-linux-gnueabi-ld
+QEMU ?= qemu-arm
+
+.PHONY: build test clean
+build: main
+
+main: main.o
+	$(ARM_LD) -e _start -o $@ $<
+
+main.o: main.s
+	$(ARM_AS) -mcpu=arm1176jzf-s -o $@ $<
+
+test: main
+	$(QEMU) -cpu arm1176 ./main
+
+clean:
+	rm -f main main.o
+```
+
+```bash
+make build && make test
+# Para limpiar el proyecto: make clean
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** make test termina con estado 0. Editar main.s invalida main.o y main.
+**Estado Linux** 0
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Ordenación por inserción
+
+**Clave** `ordenacion`
+**Definición** La ordenación por inserción conserva un prefijo ordenado y desplaza los elementos mayores para colocar el siguiente.
+**Búsqueda** ordenación arm, insertion sort, vector, enteros con signo
+**Para recordar** Comprueba el límite del prefijo antes de leer el elemento anterior.
+
+#### Ordenar cuatro enteros en memoria
+
+**Clave** `insercion-cuatro`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Ordenar [7, −3, 7, 0] usando comparaciones con signo.
+**Requisitos** GNU as y GNU ld para ARM EABI, y QEMU user-mode
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    ldr r0, =vector
+    mov r1, #4
+    bl ordenar
+    ldr r1, =vector
+    ldr r2, [r1]
+    cmn r2, #3
+    bne .Lincorrecto
+    ldr r2, [r1, #4]
+    cmp r2, #0
+    bne .Lincorrecto
+    ldr r2, [r1, #8]
+    cmp r2, #7
+    bne .Lincorrecto
+    ldr r2, [r1, #12]
+    cmp r2, #7
+    bne .Lincorrecto
+    mov r0, #0
+    b .Lsalir
+.Lincorrecto:
+    mov r0, #1
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.type ordenar, %function
+ordenar:
+    cmp r1, #1
+    bxls lr
+    push {r4-r6, lr}
+    mov r2, #1
+.Lsiguiente:
+    ldr r4, [r0, r2, lsl #2]
+    mov r3, r2
+.Lbuscar:
+    cmp r3, #0
+    beq .Linsertar
+    sub r5, r3, #1
+    ldr r6, [r0, r5, lsl #2]
+    cmp r6, r4
+    ble .Linsertar
+    str r6, [r0, r3, lsl #2]
+    mov r3, r5
+    b .Lbuscar
+.Linsertar:
+    str r4, [r0, r3, lsl #2]
+    add r2, r2, #1
+    cmp r2, r1
+    blo .Lsiguiente
+    pop {r4-r6, lr}
+    bx lr
+.size ordenar, .-ordenar
+
+.ltorg
+.data
+.balign 4
+vector: .word 7, -3, 7, 0
+.section .note.GNU-stack,"",%progbits
+```
+
+```bash
+arm-linux-gnueabi-as -g -mcpu=arm1176jzf-s -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El vector queda [−3, 0, 7, 7]. El programa lo comprueba y termina con estado 0.
+**Estado Linux** 0
+**Evidencia** El resultado se comprueba con la receta y las herramientas del perfil indicado.
+
+### Biblioteca de estadísticas ASM+C
+
+**Clave** `proyecto-vector`
+**Definición** El proyecto reúne funciones AAPCS32 para sumar, obtener el mínimo y contar positivos o coincidencias. Un main en C comprueba la interfaz y los casos límite.
+**Búsqueda** biblioteca de estadísticas, proyecto vector asm+c, aapcs32 c arm, suma_vector
+**Para recordar** La longitud cero admite un puntero nulo y deja intacta la salida del mínimo.
+**Nota** La suma usa aritmética modular de 32 bits. El arranque escribe por Linux EABI para ejecutar con ARMv6 sin depender de la arquitectura mínima de una libc instalada.
+
+#### Construir y probar la biblioteca
+
+**Clave** `estadisticas-a32`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Construir la biblioteca y verificar datos, estado y registros desde C.
+**Requisitos** GCC cruzado arm-linux-gnueabi con soporte ARMv6, GNU Binutils y QEMU user-mode y GNU Make
+**Archivo** `arranque.s`
+**Paquete** `estadisticas-a32.zip`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global _start
+_start:
+    bl main
+.Lsalir:
+    mov r7, #1
+    svc #0
+
+.global escribir
+.type escribir, %function
+escribir:
+    push {r7, lr}
+    mov r2, r1
+    mov r1, r0
+    mov r0, #1
+    mov r7, #4
+    svc #0
+    pop {r7, lr}
+    bx lr
+.size escribir, .-escribir
+
+.section .note.GNU-stack,"",%progbits
+```
+
+```c main.c
+#include <stddef.h>
+#include <stdint.h>
+
+extern uint32_t suma_vector(const int32_t *v, uint32_t n);
+extern int minimo_vector(const int32_t *v, uint32_t n, int32_t *salida);
+extern uint32_t contar_positivos(const int32_t *v, uint32_t n);
+extern uint32_t contar_iguales(const int32_t *v, uint32_t n, int32_t valor);
+extern int verificar_abi(const int32_t *v, uint32_t n);
+extern int escribir(const char *s, uint32_t n);
+
+int main(void) {
+    static const int32_t v[] = {-3, 7, 0, -1, 7, 2};
+    static const int32_t unico[] = {42};
+    const uint32_t n = sizeof v / sizeof v[0];
+    uint32_t suma = suma_vector(v, n);
+    int32_t minimo = 99;
+
+    if (suma != 12 || !minimo_vector(v, n, &minimo) || minimo != -3 ||
+        contar_positivos(v, n) != 3 || contar_iguales(v, n, 7) != 2 ||
+        contar_iguales(v, n, 5) != 0)
+        return 1;
+
+    minimo = 99;
+    if (suma_vector(NULL, 0) != 0 || minimo_vector(NULL, 0, &minimo) ||
+        minimo != 99 || contar_positivos(NULL, 0) != 0 ||
+        contar_iguales(NULL, 0, 7) != 0)
+        return 1;
+
+    if (suma_vector(unico, 1) != 42 || !minimo_vector(unico, 1, &minimo) ||
+        minimo != 42 || contar_positivos(unico, 1) != 1 || contar_iguales(unico, 1, 42) != 1)
+        return 1;
+
+    if (verificar_abi(v, n) || verificar_abi(NULL, 0))
+        return 2;
+
+    // La semilla suma dos dígitos. Formatearlos sin libc ni división.
+    char salida[] = {'0', '0', '\n'};
+    while (suma >= 10) {
+        suma -= 10;
+        ++salida[0];
+    }
+    salida[1] += suma;
+    return escribir(salida, sizeof salida) == sizeof salida ? 0 : 3;
+}
+```
+
+```asm estadisticas.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+
+.global suma_vector
+.type suma_vector, %function
+suma_vector:
+    push {r4, lr}
+    mov r4, #0
+    cmp r1, #0
+    beq .Lfin_suma
+.Lsumar:
+    ldr r2, [r0], #4
+    add r4, r4, r2
+    subs r1, r1, #1
+    bne .Lsumar
+.Lfin_suma:
+    mov r0, r4
+    pop {r4, lr}
+    bx lr
+.size suma_vector, .-suma_vector
+
+.global minimo_vector
+.type minimo_vector, %function
+minimo_vector:
+    cmp r1, #0
+    moveq r0, #0
+    bxeq lr
+    ldr r3, [r0], #4
+.Lminimo:
+    subs r1, r1, #1
+    beq .Lfin_minimo
+    ldr r12, [r0], #4
+    cmp r12, r3
+    movlt r3, r12
+    b .Lminimo
+.Lfin_minimo:
+    str r3, [r2]
+    mov r0, #1
+    bx lr
+.size minimo_vector, .-minimo_vector
+
+.global contar_positivos
+.type contar_positivos, %function
+contar_positivos:
+    mov r2, #0
+    cmp r1, #0
+    beq .Lfin_positivos
+.Lpositivos:
+    ldr r3, [r0], #4
+    cmp r3, #0
+    addgt r2, r2, #1
+    subs r1, r1, #1
+    bne .Lpositivos
+.Lfin_positivos:
+    mov r0, r2
+    bx lr
+.size contar_positivos, .-contar_positivos
+
+.global contar_iguales
+.type contar_iguales, %function
+contar_iguales:
+    mov r3, #0
+    cmp r1, #0
+    beq .Lfin_iguales
+.Liguales:
+    ldr r12, [r0], #4
+    cmp r12, r2
+    addeq r3, r3, #1
+    subs r1, r1, #1
+    bne .Liguales
+.Lfin_iguales:
+    mov r0, r3
+    bx lr
+.size contar_iguales, .-contar_iguales
+.section .note.GNU-stack,"",%progbits
+```
+
+```asm verificar-abi.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+
+.global verificar_abi
+.type verificar_abi, %function
+verificar_abi:
+    push {r4-r11, lr}
+    sub sp, sp, #4
+    tst sp, #7
+    bne .Lfallo
+    @ El arnés es monohilo. Conserva SP fuera de la pila para detectar un retorno incorrecto.
+    ldr r2, =sp_guardado
+    str sp, [r2]
+    mov r4, #21
+    mov r5, #22
+    mov r6, #23
+    mov r7, #24
+    mov r8, #25
+    mov r9, #26
+    mov r10, #27
+    mov r11, #28
+    bl suma_vector
+    ldr r2, =sp_guardado
+    ldr r2, [r2]
+    cmp sp, r2
+    mov sp, r2
+    bne .Lfallo
+    cmp r4, #21
+    bne .Lfallo
+    cmp r5, #22
+    bne .Lfallo
+    cmp r6, #23
+    bne .Lfallo
+    cmp r7, #24
+    bne .Lfallo
+    cmp r8, #25
+    bne .Lfallo
+    cmp r9, #26
+    bne .Lfallo
+    cmp r10, #27
+    bne .Lfallo
+    cmp r11, #28
+    bne .Lfallo
+    mov r0, #0
+    b .Lregresar
+.Lfallo:
+    mov r0, #1
+.Lregresar:
+    add sp, sp, #4
+    pop {r4-r11, lr}
+    bx lr
+.size verificar_abi, .-verificar_abi
+
+.ltorg
+.bss
+.balign 4
+sp_guardado: .skip 4
+.section .note.GNU-stack,"",%progbits
+```
+
+```makefile Makefile
+ARM_CC ?= arm-linux-gnueabi-gcc
+QEMU ?= qemu-arm
+CPU_FLAGS := -mcpu=arm1176jzf-s -marm -mfloat-abi=soft
+CFLAGS := -g -Os -ffreestanding -fno-builtin -fno-pie -fno-stack-protector
+LDFLAGS := -nostdlib -static -no-pie -Wl,-e,_start
+OBJECTS := arranque.o main.o estadisticas.o verificar-abi.o
+
+.PHONY: build test clean
+build: vector
+
+vector: $(OBJECTS)
+	$(ARM_CC) $(CPU_FLAGS) $(LDFLAGS) -o $@ $(OBJECTS)
+
+%.o: %.s
+	$(ARM_CC) $(CPU_FLAGS) -g -c -o $@ $<
+
+main.o: main.c
+	$(ARM_CC) $(CPU_FLAGS) $(CFLAGS) -c -o $@ $<
+
+test: vector
+	$(QEMU) -cpu arm1176 ./vector
+
+clean:
+	rm -f vector $(OBJECTS)
+```
+
+```bash
+make build && make test
+# Para inspeccionar el ELF: arm-linux-gnueabi-readelf -h -A vector
+# Para limpiar el proyecto: make clean
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** La salida es 12 y el estado es 0. El arnés comprueba mínimo −3, 3 positivos, dos apariciones de 7, vector vacío, vector unitario, preservación de r4–r11 y restauración y alineación de SP.
+**Estado Linux** 0
+**Salida Linux** "12\n"
+**Evidencia** Cada función se llama con datos concretos desde main.c. El arnés ASM comprueba la llamada normal y vacía a suma_vector y recupera su SP para informar un retorno defectuoso.
+
 ## Fuentes
 
 - [Arm Instruction Set Reference Guide, ADD](https://documentation-service.arm.com/static/6245c734b059dc5ff9a8bdab#page=172)
@@ -5784,3 +8565,6 @@ arm-linux-gnueabi-as -mcpu=arm1176jzf-s -o main.o main.s &&
 - [GNU as 2.44, pseudoinstrucciones ARM](https://sourceware.org/binutils/docs-2.44/as/ARM-Opcodes.html)
 - [Arm, resumen de instrucciones de Cortex-M0](https://documentation-service.arm.com/static/5e8e294afd977155116a6a5b?token=#page=36)
 - [Arm, transferencias múltiples A32 y T32](https://documentation-service.arm.com/static/5e7b6a6216d2907d594035c4?token=#page=178)
+- [Arm, AAPCS32](https://github.com/ARM-software/abi-aa/blob/main/aapcs32/aapcs32.rst). Registros preservados, alineación en interfaces públicas, parámetros, agregados y PCS VFP.
+- [GCC, opciones de ARM](https://gcc.gnu.org/onlinedocs/gcc/ARM-Options.html). Selección de CPU, estado y convención de punto flotante.
+- [QEMU user 8.2, implementación de GDB](https://github.com/qemu/qemu/blob/v8.2.0/gdbstub/user.c). Conexión por socket Unix para inspeccionar el ELF Linux.

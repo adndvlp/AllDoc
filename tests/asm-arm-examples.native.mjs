@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
+import {once} from 'node:events';
+import {existsSync} from 'node:fs';
 import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
+import {setTimeout as delay} from 'node:timers/promises';
 import {parseAsmArmSource} from '../scripts/lib/asm-arm-notes.mjs';
 
 const clang = process.env.ARM_ASSEMBLER === 'clang';
@@ -135,6 +138,184 @@ test(clang ? 'Clang ensambla literalmente los ejemplos A32 y Cortex-M0 de B1 y B
         + '    mov r0, #1\n.Lterminar_prueba:\n    mov r7, #1\n    svc #0\n';
       await assemble({...example, code: code.replace(marker, marker + probe)});
       if (!clang) execute({status: 0, stdout: ''});
+    });
+  });
+});
+
+const b3 = new Set(['subrutinas', 'pila', 'aapcs32', 'herramientas', 'proyectos']);
+const projectExamples = groups.filter(group => b3.has(group.key))
+  .flatMap(group => group.children.flatMap(note => note.body.examples));
+const crossGcc = 'arm-linux-gnueabi-gcc';
+const crossLd = 'arm-linux-gnueabi-ld';
+const cpuFlags = ['-mcpu=arm1176jzf-s', '-marm', '-mfloat-abi=soft'];
+
+function armLinker() {
+  if (!clang) return crossLd;
+  if (process.env.ARM_LD) return process.env.ARM_LD;
+  if (spawnSync('ld.lld', ['--version']).status === 0) return 'ld.lld';
+  const sysroot = checked('rustc', ['--print', 'sysroot']).trim();
+  const host = checked('rustc', ['-vV']).match(/^host: (\S+)$/m)[1];
+  return join(sysroot, 'lib', 'rustlib', host, 'bin', 'gcc-ld', 'ld.lld');
+}
+
+async function debugElf(directory) {
+  const socket = join(directory, 'arm.sock');
+  const emulator = spawn('qemu-arm', ['-cpu', 'arm1176', '-g', socket, './main'], {cwd: directory, timeout: 15_000});
+  const exited = once(emulator, 'close');
+  // A launch error also rejects the socket-waiting branch.
+  let stderr = '';
+  emulator.stderr.setEncoding('utf8').on('data', chunk => {stderr += chunk;});
+  try {
+    const debuggerOutput = await Promise.race([
+      exited.then(([status]) => {throw new Error(`QEMU cerró antes de GDB (${status}): ${stderr}`);}),
+      (async () => {
+        for (let attempt = 0; attempt < 100 && !existsSync(socket); attempt++) await delay(20);
+        assert.ok(existsSync(socket), 'QEMU publica su socket GDB');
+        const commands = [
+          `target remote ${socket}`, 'break *&medir', 'continue',
+          'printf "antes=%d\\n", $r0', 'stepi',
+          'printf "suma=%d\\n", $r0', 'stepi',
+          'printf "memoria=%d\\n", *(int *) $r1', 'continue',
+        ];
+        return checked('gdb-multiarch', ['-nx', '-batch', './main', ...commands.flatMap(command => ['-ex', command])], directory);
+      })(),
+    ]);
+    assert.match(debuggerOutput, /antes=7\n[\s\S]*suma=12\n[\s\S]*memoria=12/);
+    assert.deepEqual(await exited, [12, null], stderr);
+  } finally {
+    emulator.kill();
+  }
+}
+
+test(clang ? 'Clang y LLD verifican las unidades de B3 y enlazan el proyecto ASM+C'
+  : 'GNU, QEMU y GDB comprueban B3 y el proyecto ASM+C', async t => {
+  assert.ok(projectExamples.length, 'Faltan recetas B3');
+  const linker = armLinker();
+  const extraTools = clang ? [linker] : [crossGcc, 'arm-linux-gnueabi-readelf', 'gdb-multiarch'];
+  for (const tool of extraTools) t.diagnostic(checked(tool, ['--version']).split('\n')[0]);
+  const parent = await mkdtemp(join(tmpdir(), 'alldoc-arm-b3-'));
+  t.after(() => rm(parent, {recursive: true, force: true}));
+
+  async function buildProject(directory) {
+    const override = clang ? [`ARM_CC=clang --target=${a32.target} -fuse-ld=${linker}`] : [];
+    return run('make', ['-s', 'build', ...override], directory);
+  }
+
+  const buildUnits = async (example, directory) => {
+    const files = [{...example, language: 'asm'}, ...(example.files ?? [])];
+    for (const file of files) await writeFile(join(directory, file.filename), file.code + '\n');
+    const objects = [];
+    const profile = profiles.get(example.profile);
+    for (const file of files.filter(file => !file.filename.endsWith('.inc') && file.language !== 'makefile')) {
+      const output = `unit-${objects.length}.o`;
+      const useGcc = file.language === 'c' || file.filename.endsWith('.S');
+      const args = useGcc
+        ? [...(clang ? [`--target=${profile.target}`] : []), ...cpuFlags, '-g', '-O2', '-ffreestanding', '-fno-builtin',
+          '-fno-pie', '-fno-stack-protector', '-c', file.filename, '-o', output]
+        : ['-g', ...assemblyArgs(profile, file.filename).map(arg => arg === 'example.o' ? output : arg)];
+      const result = run(clang ? 'clang' : useGcc ? crossGcc : profile.assembler, args, directory);
+      if (example.resultKind === 'error-ensamblado') {
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /main\.s:7:/);
+        assert.match(result.stderr, /sumainexistente/);
+        return;
+      }
+      assert.equal(result.status, 0, result.stderr);
+      const bytes = await readFile(join(directory, output));
+      assert.equal(bytes.subarray(0, 6).toString('hex'), '7f454c460101', 'ELF32 little-endian');
+      assert.equal(bytes.readUInt16LE(16), 1, 'objeto relocatable');
+      assert.equal(bytes.readUInt16LE(18), 40, 'EM_ARM');
+      objects.push(output);
+    }
+    return objects;
+  };
+
+  for (const example of projectExamples) await t.test(example.id, async () => {
+    const directory = await mkdtemp(join(parent, 'recipe-'));
+    const objects = await buildUnits(example, directory);
+    if (example.resultKind === 'error-ensamblado') return;
+    if (example.profile === 'armv6m-thumb') {
+      if (!clang) {
+        const disassembly = checked('arm-none-eabi-objdump', ['-dr', objects[0]], directory);
+        assert.match(disassembly, /<ejemplo>:/);
+        assert.match(disassembly, /\bbx\s+lr\b|\bpop\s+\{[^}]*pc\}/);
+      }
+      return;
+    }
+    const link = run(linker, ['-e', '_start', ...objects, '-o', 'main'], directory);
+    if (example.resultKind === 'error-enlace') {
+      assert.notEqual(link.status, 0);
+      assert.match(link.stderr, /undefined (?:symbol|reference)[^\n]*falta_sumar/);
+      return;
+    }
+    assert.equal(link.status, 0, link.stderr);
+    if (!clang) {
+      const {stdout, stderr, status} = run('qemu-arm', ['-cpu', 'arm1176', './main'], directory);
+      assert.deepEqual({stdout, stderr, status}, {...example.expectedLinux, stderr: ''});
+      if (example.id.endsWith('/ver-registro-y-memoria')) await debugElf(directory);
+      if (example.id.endsWith('/resolver-r-arm-call')) {
+        assert.match(checked('arm-linux-gnueabi-readelf', ['-rW', objects[0]], directory), /R_ARM_CALL[^\n]*sumar/);
+      }
+      if (example.id.endsWith('/tres-secciones')) {
+        assert.match(checked('arm-linux-gnueabi-readelf', ['-SW', 'main'], directory), /\.bss\s+NOBITS/);
+      }
+      if (example.id.endsWith('/float-en-r0')) {
+        for (const [abi, flags] of [['base', cpuFlags], ['vfp', ['-mcpu=cortex-a7', '-mfpu=vfpv3-d16', '-mfloat-abi=hard']]]) {
+          checked(crossGcc, [...flags, '-O1', '-S', '-o', `${abi}.s`, 'llamador.c'], directory);
+          checked(crossGcc, [...flags, '-c', '-o', `${abi}.o`, `${abi}.s`], directory);
+        }
+        const attributes = output => checked('arm-linux-gnueabi-readelf', ['-A', `${output}.o`], directory);
+        assert.doesNotMatch(attributes('base'), /Tag_ABI_VFP_args: VFP registers/);
+        assert.match(attributes('vfp'), /Tag_ABI_VFP_args: VFP registers/);
+      }
+      if (example.id.endsWith('/objetivos-build-test-clean')) {
+        checked('make', ['-s', 'clean'], directory);
+        checked('make', ['-s', 'test'], directory);
+        checked('make', ['-s', 'clean'], directory);
+        assert.ok(!existsSync(join(directory, 'main')) && !existsSync(join(directory, 'main.o')));
+      }
+    }
+  });
+
+  await t.test('make test publica 12 y las mutaciones revelan fallos de ABI, enlace y vector vacío', async t => {
+    const example = projectExamples.find(item => item.id.endsWith('/estadisticas-a32'));
+    assert.ok(example, 'Falta la biblioteca de estadísticas');
+    const library = example.files.find(file => file.filename === 'estadisticas.s');
+    const cases = [
+      ['receta publicada', '', '', 0],
+      ['r4 modificado', 'pop {r4, lr}', 'pop {r3, lr}', 2],
+      ['SP desplazado', 'pop {r4, lr}', 'pop {r4, lr}\n    add sp, sp, #4', 2],
+      ['símbolo ausente', 'suma_vector', 'suma_desconocida', null],
+      ['resultado no nulo con vector vacío', 'cmp r1, #0\n    beq .Lfin_suma', 'cmp r1, #0\n    moveq r4, #1\n    beq .Lfin_suma', 1],
+    ];
+    for (const [name, from, to, expectedStatus] of cases) await t.test(name, async () => {
+      const directory = await mkdtemp(join(parent, 'project-'));
+      assert.ok(library.code.includes(from), name);
+      for (const file of [example, ...example.files]) {
+        const code = file === library && from ? file.code.replaceAll(from, to) : file.code;
+        await writeFile(join(directory, file.filename), code + '\n');
+      }
+      const build = await buildProject(directory);
+      if (expectedStatus === null) {
+        assert.notEqual(build.status, 0);
+        assert.match(build.stderr, /undefined (?:symbol|reference)[^\n]*suma_vector/);
+        return;
+      }
+      assert.equal(build.status, 0, build.stderr);
+      const elf = await readFile(join(directory, 'vector'));
+      assert.equal(elf.subarray(0, 6).toString('hex'), '7f454c460101');
+      assert.equal(elf.readUInt16LE(16), 2, 'ELF executable');
+      assert.equal(elf.readUInt16LE(18), 40, 'EM_ARM');
+      assert.ok(elf.readUInt32LE(24), 'dirección de entrada');
+      if (!clang && expectedStatus === 0) {
+        const stdout = checked('make', ['-s', 'test'], directory);
+        assert.equal(stdout, example.expectedLinux.stdout);
+        checked('make', ['-s', 'clean'], directory);
+        assert.ok(!existsSync(join(directory, 'vector')));
+      } else if (!clang) {
+        const {status, stdout, stderr} = run('qemu-arm', ['-cpu', 'arm1176', './vector'], directory);
+        assert.deepEqual({status, stdout, stderr}, {status: expectedStatus, stdout: '', stderr: ''});
+      }
     });
   });
 });

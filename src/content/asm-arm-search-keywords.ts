@@ -642,5 +642,240 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "duplicados",
     "índice 1 e índice 4",
     "find"
+  ],
+  "lenguajes/asm-arm/subrutinas/definicion": [
+    "subrutinas arm",
+    "función",
+    "call arm",
+    "lr"
+  ],
+  "lenguajes/asm-arm/subrutinas/bl-blx": [
+    "bl blx arm",
+    "branch link",
+    "interworking",
+    "thumb_func"
+  ],
+  "lenguajes/asm-arm/subrutinas/retorno": [
+    "bx lr",
+    "retorno arm",
+    "return",
+    "r14"
+  ],
+  "lenguajes/asm-arm/subrutinas/funcion-hoja": [
+    "función hoja",
+    "leaf arm",
+    "sin marco"
+  ],
+  "lenguajes/asm-arm/subrutinas/llamadas-anidadas": [
+    "llamada anidada arm",
+    "bl lr push",
+    "función no hoja"
+  ],
+  "lenguajes/asm-arm/subrutinas/parametros": [
+    "parámetros arm",
+    "retorno r0",
+    "firma asm"
+  ],
+  "lenguajes/asm-arm/subrutinas/recursion": [
+    "recursión arm",
+    "factorial",
+    "caso base",
+    "pila"
+  ],
+  "lenguajes/asm-arm/pila/definicion": [
+    "pila arm",
+    "stack frame",
+    "memoria temporal"
+  ],
+  "lenguajes/asm-arm/pila/stack-pointer": [
+    "stack pointer",
+    "sp r13",
+    "full descending",
+    "stmdb"
+  ],
+  "lenguajes/asm-arm/pila/push-pop": [
+    "push pop arm thumb",
+    "stmdb ldmia",
+    "registros apilados"
+  ],
+  "lenguajes/asm-arm/pila/guardar-lr": [
+    "guardar lr",
+    "r14",
+    "push lr",
+    "preservar retorno"
+  ],
+  "lenguajes/asm-arm/pila/marco": [
+    "frame pointer",
+    "marco activación",
+    "r11",
+    "frame record"
+  ],
+  "lenguajes/asm-arm/pila/locales": [
+    "variables locales",
+    "stack slots",
+    "sp offset"
+  ],
+  "lenguajes/asm-arm/pila/alineacion-pila": [
+    "sp mod 8",
+    "alineación pila aapcs32",
+    "stack alignment arm"
+  ],
+  "lenguajes/asm-arm/pila/restauracion": [
+    "restaurar registros",
+    "pop arm",
+    "callee-saved",
+    "r4"
+  ],
+  "lenguajes/asm-arm/aapcs32/definicion": [
+    "aapcs32",
+    "arm abi 32",
+    "protocolo llamada",
+    "calling convention"
+  ],
+  "lenguajes/asm-arm/aapcs32/argumentos": [
+    "r0 r1 r2 r3",
+    "registro argumentos",
+    "aapcs32 retorno 64 bits"
+  ],
+  "lenguajes/asm-arm/aapcs32/preservacion": [
+    "caller saved callee saved",
+    "caller-saved callee-saved",
+    "r12 ip",
+    "r9 aapcs32"
+  ],
+  "lenguajes/asm-arm/aapcs32/argumentos-pila": [
+    "quinto argumento arm",
+    "parámetros pila",
+    "aapcs32 stack arguments"
+  ],
+  "lenguajes/asm-arm/aapcs32/interfaz-publica": [
+    "interfaz pública",
+    "aapcs32 public interface",
+    "sp aligned",
+    "abi"
+  ],
+  "lenguajes/asm-arm/aapcs32/desde-c": [
+    "c llama asm arm",
+    "extern c",
+    "función ensamblador gcc",
+    "arm eabi"
+  ],
+  "lenguajes/asm-arm/aapcs32/llamar-c": [
+    "asm llama c arm",
+    "bl función c",
+    "símbolos gcc",
+    "aapcs32"
+  ],
+  "lenguajes/asm-arm/aapcs32/agregados": [
+    "retorno struct arm",
+    "aapcs32 agregado",
+    "sret",
+    "parámetro oculto"
+  ],
+  "lenguajes/asm-arm/aapcs32/abi-float": [
+    "soft float hard float",
+    "softfp",
+    "vfp aapcs32",
+    "Tag_ABI_VFP_args"
+  ],
+  "lenguajes/asm-arm/herramientas/definicion": [
+    "toolchain arm",
+    "herramientas as ld gcc gdb",
+    "depuración arm"
+  ],
+  "lenguajes/asm-arm/herramientas/gnu-as": [
+    "gnu as arm",
+    "arm-linux-gnueabi-as",
+    "ensamblar objeto",
+    "arm-none-eabi-as"
+  ],
+  "lenguajes/asm-arm/herramientas/enlazado": [
+    "linker arm",
+    "ld _start gcc",
+    "enlace estático",
+    "símbolo entrada"
+  ],
+  "lenguajes/asm-arm/herramientas/elf": [
+    "elf32",
+    "secciones segmentos",
+    "readelf arm",
+    "progbits nobits"
+  ],
+  "lenguajes/asm-arm/herramientas/reubicaciones": [
+    "reubicación arm",
+    "r_arm_call",
+    "readelf -r",
+    "símbolo extern"
+  ],
+  "lenguajes/asm-arm/herramientas/inspeccion": [
+    "objdump readelf nm arm",
+    "desensamblado",
+    "símbolo t elf"
+  ],
+  "lenguajes/asm-arm/herramientas/gdb": [
+    "gdb arm",
+    "breakpoint",
+    "break medir",
+    "qemu -g"
+  ],
+  "lenguajes/asm-arm/herramientas/paso-a-paso": [
+    "stepi info registers x/wd",
+    "gdb memoria arm",
+    "depurar paso a paso"
+  ],
+  "lenguajes/asm-arm/herramientas/diagnosticos": [
+    "error ensamblado",
+    "undefined reference",
+    "enlace arm",
+    "diagnóstico as"
+  ],
+  "lenguajes/asm-arm/herramientas/gcc-s": [
+    "gcc -s",
+    "compilar c a asm",
+    "arm-linux-gnueabi-gcc",
+    "salida ensamblador"
+  ],
+  "lenguajes/asm-arm/proyectos/definicion": [
+    "proyecto arm",
+    "unidades compilación",
+    "ensamblador enlazador",
+    "arm linux"
+  ],
+  "lenguajes/asm-arm/proyectos/archivos": [
+    "archivo .s .S",
+    "cpp gcc asm",
+    "defines ensamblador"
+  ],
+  "lenguajes/asm-arm/proyectos/include": [
+    ".include as",
+    "archivo inc",
+    "constantes include arm"
+  ],
+  "lenguajes/asm-arm/proyectos/macros": [
+    ".macro .endm as",
+    "macro ensamblador arm",
+    "expansión"
+  ],
+  "lenguajes/asm-arm/proyectos/externos": [
+    ".extern .global arm",
+    "extern symbol",
+    "símbolo no resuelto"
+  ],
+  "lenguajes/asm-arm/proyectos/makefile": [
+    "makefile arm",
+    "make test clean",
+    "dependencias gcc as"
+  ],
+  "lenguajes/asm-arm/proyectos/ordenacion": [
+    "ordenación arm",
+    "insertion sort",
+    "vector",
+    "enteros con signo"
+  ],
+  "lenguajes/asm-arm/proyectos/proyecto-vector": [
+    "biblioteca de estadísticas",
+    "proyecto vector asm+c",
+    "aapcs32 c arm",
+    "suma_vector"
   ]
 };

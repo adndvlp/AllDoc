@@ -1,4 +1,5 @@
 import CodeBlock from '@theme/CodeBlock';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import {getConcept} from '@site/src/content/concepts';
 import {ConceptNote, type NoteContent} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
@@ -7,20 +8,27 @@ import styles from '../SqlNotes/styles.module.css';
 type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}> & {
   filename: string;
   cSource?: {filename: string; code: string};
+  files?: readonly {filename: string; code: string; language: string}[];
+  archive?: string;
   commands: string;
   requirements: string;
 };
 export type AsmNote = Omit<CourseNote, 'examples'> & {examples: readonly AsmExample[]};
 
 function AsmExampleCode({example}: {example: AsmExample}) {
+  const archiveUrl = useBaseUrl(example.archive ? `/practice/asm-arm/${example.archive}` : '');
   return <>
     <CodeBlock language={example.language ?? 'nasm'} title={example.filename}>{example.code}</CodeBlock>
     {example.cSource && <CodeBlock language="c" title={example.cSource.filename}>{example.cSource.code}</CodeBlock>}
+    {example.files?.map(file => <CodeBlock key={file.filename} language={file.language} title={file.filename}>{file.code}</CodeBlock>)}
     <details className={styles.more}>
       <summary>Ejecutar en tu entorno</summary>
-      <p>{example.requirements}. {example.cSource
+      <p>{example.requirements}. {example.files
+        ? <>Guarda los archivos con los nombres indicados en la misma carpeta y abre una terminal allí.</>
+        : example.cSource
         ? <>Guarda <code>{example.filename}</code> y <code>{example.cSource.filename}</code> en la misma carpeta y abre una terminal allí.</>
         : <>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</>}</p>
+      {example.archive && <p><a href={archiveUrl} download>Descargar proyecto ZIP</a></p>}
       <CodeBlock language="bash">{example.commands}</CodeBlock>
     </details>
   </>;

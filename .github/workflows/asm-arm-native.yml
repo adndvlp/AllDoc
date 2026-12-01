@@ -12,6 +12,7 @@ on:
       - 'docs/lenguajes/asm-arm/**'
       - 'src/content/asm-arm-*.ts'
       - 'src/content/notes/asm-arm/**'
+      - 'static/practice/asm-arm/**'
       - 'tests/asm-arm-examples.native.mjs'
       - 'package.json'
       - 'package-lock.json'
@@ -32,13 +33,13 @@ jobs:
         with:
           node-version: '26'
           cache: npm
-      - name: Instalar GNU Binutils para ARM y QEMU user-mode
+      - name: Instalar herramientas cruzadas de ARM, QEMU y GDB
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends binutils-arm-linux-gnueabi binutils-arm-none-eabi qemu-user
+          sudo apt-get install -y -qq --no-install-recommends binutils-arm-linux-gnueabi binutils-arm-none-eabi gcc-arm-linux-gnueabi qemu-user gdb-multiarch
       - run: npm ci
       - run: npm run prepare:asm-arm -- --check
-      - name: Verificar ensamblado, banderas y límites de memoria
+      - name: Verificar ensamblado, ejecución, ABI y depuración
         run: |
           if npm run test:asm-arm > asm-arm-native.log 2>&1; then
             tail -n 14 asm-arm-native.log

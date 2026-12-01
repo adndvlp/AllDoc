@@ -7,9 +7,15 @@ const profiles = new Map([
   ['armv8a-a64', ['cpu', 'linux-aarch64']],
   ['armv7a-a32', ['cpu', 'linux-eabi']],
 ]);
-const fences = new RegExp('^' + fence + '(asm|bash)\\n([\\s\\S]*?)\\n' + fence + '$', 'gm');
+const fences = new RegExp('^' + fence + '([\\w+-]+)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '$', 'gm');
 const resultLabels = {estado: 'Ver estado esperado', salida: 'Ver salida esperada',
-  'error-ensamblado': 'Ver diagnóstico de ensamblado esperado', 'error-ejecucion': 'Ver error de ejecución esperado'};
+  'error-ensamblado': 'Ver diagnóstico de ensamblado esperado', 'error-enlace': 'Ver diagnóstico de enlace esperado',
+  'error-ejecucion': 'Ver error de ejecución esperado'};
+const auxiliaryNames = {
+  asm: /^[a-z][a-z0-9_.-]*\.(?:[sS]|inc)$/,
+  c: /^[a-z][a-z0-9_.-]*\.c$/,
+  makefile: /^Makefile$/,
+};
 const sourceModes = new Map([
   ['armv6-a32', {cpu: 'arm1176jzf-s', state: 'arm', width: '32'}],
   ['armv6m-thumb', {cpu: 'cortex-m0', state: 'thumb', width: '16'}],
@@ -42,10 +48,25 @@ function expectedLinuxResult(fields, environment, resultKind, id) {
   return {status: Number(status), stdout};
 }
 
+function parseFiles(blocks, filename, profile, id) {
+  const names = new Set([filename.toLowerCase()]);
+  return blocks.map(([, language, name, code]) => {
+    if (!Object.hasOwn(auxiliaryNames, language) || !auxiliaryNames[language].test(name ?? '') || !code.trim()) {
+      throw new Error('Archivo auxiliar inválido en ' + id);
+    }
+    if (names.has(name.toLowerCase())) throw new Error('Archivo repetido en ' + id + ': ' + name);
+    names.add(name.toLowerCase());
+    if (language === 'asm' && !name.endsWith('.inc')) validateSourceMode(code, profile, `${id}/${name}`);
+    return {filename: name, language, code};
+  });
+}
+
 function parseArmExample(part, generatedId) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const body = lines.join('\n');
-  const [source, shell, ...extra] = [...body.matchAll(fences)];
+  const blocks = [...body.matchAll(fences)];
+  const source = blocks.shift();
+  const shell = blocks.pop();
   const fields = new Map();
   for (const [, label, value] of body.replace(fences, '').matchAll(/^\*\*([^*]+)\*\* (.+)$/gm)) {
     if (fields.has(label)) throw new Error(`Campo repetido ${label} en ${generatedId}`);
@@ -56,6 +77,7 @@ function parseArmExample(part, generatedId) {
   const profile = codeField('Perfil');
   const environment = codeField('Entorno');
   const filename = codeField('Archivo');
+  const archive = codeField('Paquete');
   const resultKind = codeField('Tipo de resultado');
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
@@ -65,13 +87,18 @@ function parseArmExample(part, generatedId) {
   if (!key || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key) || !title || !instructions || !requirements || !output || !evidence
     || !profiles.get(profile)?.includes(environment) || !filename || !/^[a-z0-9][a-z0-9_.-]*\.[sS]$/i.test(filename)
     || !Object.hasOwn(resultLabels, resultKind) || source?.[1] !== 'asm' || shell?.[1] !== 'bash'
-    || !source[2].trim() || !shell[2].trim() || extra.length) {
+    || source[2] || shell[2] || !source[3].trim() || !shell[3].trim()) {
     throw new Error('Ejemplo ARM incompleto o perfil incompatible en ' + generatedId);
   }
   const id = generatedId.slice(0, generatedId.lastIndexOf('/') + 1) + key;
-  validateSourceMode(source[2], profile, id);
+  validateSourceMode(source[3], profile, id);
+  const files = parseFiles(blocks, filename, profile, id);
+  if (fields.has('Paquete') && (!files.length || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.zip$/.test(archive ?? ''))) {
+    throw new Error('Paquete inválido en ' + id);
+  }
   const expectedLinux = expectedLinuxResult(fields, environment, resultKind, id);
-  return {id, title, instructions, code: source[2], filename, commands: shell[2], language: 'asm',
+  return {id, title, instructions, code: source[3], filename, commands: shell[3], language: 'asm',
+    ...(files.length && {files}), ...(archive && {archive}),
     profile, environment, requirements: `${profile} · ${environment}. ${requirements}`,
     ...(expectedLinux && {expectedLinux}), resultKind, textOutput: output, resultLabel: resultLabels[resultKind], hint: evidence, external: true};
 }

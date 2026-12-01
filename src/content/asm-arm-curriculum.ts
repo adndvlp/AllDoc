@@ -548,5 +548,245 @@ export const asmArmCurriculum = [
         "description": "La búsqueda lineal compara elementos en orden hasta encontrar el objetivo o alcanzar la longitud. El punto de partida determina qué coincidencia se devuelve."
       }
     ]
+  },
+  {
+    "key": "subrutinas",
+    "label": "Subrutinas",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/subrutinas/definicion",
+        "label": "Definición",
+        "description": "Una subrutina reúne un cálculo que puede llamarse desde varios lugares y regresar al llamador."
+      },
+      {
+        "id": "lenguajes/asm-arm/subrutinas/bl-blx",
+        "label": "BL y BLX",
+        "description": "BL llama y registra el retorno en LR. BLX permite intercambiar de estado con el destino según la forma codificada."
+      },
+      {
+        "id": "lenguajes/asm-arm/subrutinas/retorno",
+        "label": "Retorno BX LR",
+        "description": "BX LR transfiere el control a la dirección de retorno y selecciona el estado indicado en LR."
+      },
+      {
+        "id": "lenguajes/asm-arm/subrutinas/funcion-hoja",
+        "label": "Función hoja",
+        "description": "Una función hoja no llama a otras funciones. Puede prescindir de un marco cuando solo usa registros volátiles."
+      },
+      {
+        "id": "lenguajes/asm-arm/subrutinas/llamadas-anidadas",
+        "label": "Llamadas anidadas",
+        "description": "Cada BL o BLX sustituye LR. Una función que llama a otra necesita conservar su retorno y sus valores vivos."
+      },
+      {
+        "id": "lenguajes/asm-arm/subrutinas/parametros",
+        "label": "Parámetros y retorno",
+        "description": "El llamador coloca parámetros donde dicta la ABI y recibe el resultado en la ubicación determinada por el tipo de retorno."
+      },
+      {
+        "id": "lenguajes/asm-arm/subrutinas/recursion",
+        "label": "Recursión y caso base",
+        "description": "Una función recursiva vuelve a llamarse con un problema menor. El caso base determina cuándo se detienen las llamadas."
+      }
+    ]
+  },
+  {
+    "key": "pila",
+    "label": "Pila y marcos",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/pila/definicion",
+        "label": "Definición",
+        "description": "La pila guarda datos temporales, direcciones de retorno y registros. SP identifica su posición actual."
+      },
+      {
+        "id": "lenguajes/asm-arm/pila/stack-pointer",
+        "label": "SP y pila descendente",
+        "description": "AAPCS32 usa una pila descendente llena. Una reserva mueve SP a una dirección menor y SP señala la primera palabra ocupada."
+      },
+      {
+        "id": "lenguajes/asm-arm/pila/push-pop",
+        "label": "PUSH y POP",
+        "description": "PUSH almacena registros consecutivamente en la pila. POP carga la lista indicada y avanza SP."
+      },
+      {
+        "id": "lenguajes/asm-arm/pila/guardar-lr",
+        "label": "Guardar LR",
+        "description": "LR contiene el enlace de retorno actual. Una función no hoja puede guardarlo en la pila antes de llamar."
+      },
+      {
+        "id": "lenguajes/asm-arm/pila/marco",
+        "label": "Marco de activación",
+        "description": "Un marco agrupa los datos de una llamada. Un puntero de marco opcional conserva una base estable para acceder a sus ranuras."
+      },
+      {
+        "id": "lenguajes/asm-arm/pila/locales",
+        "label": "Variables locales",
+        "description": "Una función puede reservar celdas en la pila para guardar temporales que viven mientras dure la llamada."
+      },
+      {
+        "id": "lenguajes/asm-arm/pila/alineacion-pila",
+        "label": "Alineación de pila",
+        "description": "En AAPCS32 SP es múltiplo de cuatro en todo momento y múltiplo de ocho en cada interfaz pública."
+      },
+      {
+        "id": "lenguajes/asm-arm/pila/restauracion",
+        "label": "Restauración de registros",
+        "description": "Una rutina puede usar registros preservados si restituye su valor antes de devolver el control."
+      }
+    ]
+  },
+  {
+    "key": "aapcs32",
+    "label": "ABI de 32 bits e interoperabilidad",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/aapcs32/definicion",
+        "label": "Definición",
+        "description": "AAPCS32 describe cómo intercambian argumentos y resultados las funciones AArch32 y qué estado deben conservar."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/argumentos",
+        "label": "Registros de argumentos y retorno",
+        "description": "El PCS base usa r0–r3 para las primeras palabras de argumentos que quepan allí. Un entero de 32 bits vuelve en r0 y uno de 64 bits usa r0 y r1."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/preservacion",
+        "label": "Caller-saved y callee-saved",
+        "description": "El llamador protege los valores que aún necesita en r0–r3 o r12. La función conserva r4–r8, r10, r11 y SP. El uso y preservación de r9 dependen de la plataforma."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/argumentos-pila",
+        "label": "Argumentos en pila",
+        "description": "Los argumentos que van en memoria se colocan en la pila según su clasificación y alineación."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/interfaz-publica",
+        "label": "Interfaz pública",
+        "description": "Una frontera entre módulos compilados independientemente aplica el PCS, incluida la alineación de SP a 8 bytes."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/desde-c",
+        "label": "Funciones desde C",
+        "description": "C puede llamar a una función ensamblada si su símbolo y su firma comparten la misma ABI."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/llamar-c",
+        "label": "Llamar a C desde ASM",
+        "description": "ASM puede llamar por símbolo a una función C con BL, preparando los argumentos, la pila y los registros vivos."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/agregados",
+        "label": "Estructuras y retorno de agregados",
+        "description": "En el PCS base AAPCS32 un agregado de hasta cuatro bytes puede retornar en r0. Para un agregado mayor el llamador entrega la dirección del resultado en r0 y los argumentos se colocan después."
+      },
+      {
+        "id": "lenguajes/asm-arm/aapcs32/abi-float",
+        "label": "ABI soft-float y hard-float",
+        "description": "Soft y softfp usan el PCS base. Hard usa el PCS VFP para parámetros y retornos elegibles de funciones no variádicas."
+      }
+    ]
+  },
+  {
+    "key": "herramientas",
+    "label": "Herramientas y depuración",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/herramientas/definicion",
+        "label": "Definición",
+        "description": "El ensamblador crea objetos, el enlazador resuelve referencias y genera el ejecutable, y las herramientas de inspección permiten comprobar cada etapa."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/gnu-as",
+        "label": "Ensamblar con GNU as",
+        "description": "GNU as traduce sintaxis y directivas a un objeto relocatable. Las opciones de CPU y las directivas restringen la codificación."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/enlazado",
+        "label": "Enlazar con ld o GCC",
+        "description": "El enlazador coloca las secciones y resuelve símbolos. GCC puede invocarlo y seleccionar el arranque y las bibliotecas de la plataforma."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/elf",
+        "label": "ELF y secciones",
+        "description": "Las secciones de un ELF organizan código, datos, símbolos y registros de depuración. Los segmentos de un ejecutable indican qué carga el sistema."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/reubicaciones",
+        "label": "Símbolos y reubicaciones",
+        "description": "Una reubicación indica al enlazador qué ubicación debe ajustar cuando conozca la dirección del destino."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/inspeccion",
+        "label": "objdump, readelf y nm",
+        "description": "objdump desensambla, readelf examina metadatos ELF y nm enumera símbolos con su tipo y ubicación."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/gdb",
+        "label": "GDB y breakpoints",
+        "description": "Un breakpoint detiene el programa antes de ejecutar una instrucción para que puedas inspeccionar su estado."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/paso-a-paso",
+        "label": "Paso, registros y memoria",
+        "description": "stepi ejecuta una instrucción máquina y permite comparar los registros y las celdas antes y después del cambio."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/diagnosticos",
+        "label": "Diagnósticos de ensamblado y enlace",
+        "description": "Un mnemónico inválido falla durante el ensamblado. Una referencia externa puede ensamblar y fallar al enlazar."
+      },
+      {
+        "id": "lenguajes/asm-arm/herramientas/gcc-s",
+        "label": "C a ASM con gcc -S",
+        "description": "GCC con -S detiene la compilación después de producir ensamblador. El texto depende del target, la optimización y la ABI."
+      }
+    ]
+  },
+  {
+    "key": "proyectos",
+    "label": "Organización de proyectos",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/proyectos/definicion",
+        "label": "Definición",
+        "description": "Un proyecto separa fuentes, objetos y ejecutables. La receta fija la arquitectura y el orden de las etapas."
+      },
+      {
+        "id": "lenguajes/asm-arm/proyectos/archivos",
+        "label": "Archivos .s y .S",
+        "description": "GCC entrega .s al ensamblador y preprocesa .S antes de ensamblarlo. GNU as se ejecuta directamente sin ese paso de C."
+      },
+      {
+        "id": "lenguajes/asm-arm/proyectos/include",
+        "label": "Incluir archivos con .include",
+        "description": "La directiva .include inserta un archivo durante el ensamblado. GNU as busca en el directorio de trabajo y en las rutas -I."
+      },
+      {
+        "id": "lenguajes/asm-arm/proyectos/macros",
+        "label": "Macros de GNU as",
+        "description": "Una macro de ensamblador expande una plantilla en cada uso. Sus parámetros se sustituyen durante el ensamblado."
+      },
+      {
+        "id": "lenguajes/asm-arm/proyectos/externos",
+        "label": "Símbolos externos",
+        "description": "Una referencia externa se resuelve con una definición visible en otro objeto. GNU as trata una referencia sin definición local como externa."
+      },
+      {
+        "id": "lenguajes/asm-arm/proyectos/makefile",
+        "label": "Makefile",
+        "description": "Make relaciona archivos y dependencias con recetas. Tras cambiar una fuente recompila los productos afectados."
+      },
+      {
+        "id": "lenguajes/asm-arm/proyectos/ordenacion",
+        "label": "Ordenación por inserción",
+        "description": "La ordenación por inserción conserva un prefijo ordenado y desplaza los elementos mayores para colocar el siguiente."
+      },
+      {
+        "id": "lenguajes/asm-arm/proyectos/proyecto-vector",
+        "label": "Biblioteca de estadísticas ASM+C",
+        "description": "El proyecto reúne funciones AAPCS32 para sumar, obtener el mínimo y contar positivos o coincidencias. Un main en C comprueba la interfaz y los casos límite."
+      }
+    ]
   }
 ];

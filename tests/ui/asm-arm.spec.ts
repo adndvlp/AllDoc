@@ -1,8 +1,10 @@
 import {expect, test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import {expectSelectedHeaderArea} from './header-helpers';
 
 const path = '/apuntes/lenguajes/asm-arm/aritmetica/add';
 const literalPath = '/apuntes/lenguajes/asm-arm/direccionamiento/direcciones-literales';
+const projectPath = '/apuntes/lenguajes/asm-arm/proyectos/proyecto-vector';
 
 test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr =', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
@@ -13,6 +15,7 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
   await expect(topic.locator('[data-asm-arm-group] > details > summary')).toHaveText([
     /Arquitectura ARM/, /Representación de datos/, /Sintaxis y estructura/, /Registros y estado/, /Aritmética entera/,
     /Lógica y bits/, /Memoria y direccionamiento/, /Datos y estructuras/, /Control de flujo/,
+    /Subrutinas/, /Pila y marcos/, /ABI de 32 bits e interoperabilidad/, /Herramientas y depuración/, /Organización de proyectos/,
   ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
@@ -43,4 +46,23 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
   await search.locator(`a[href="${literalPath}"]`).click();
   await expect(page).toHaveURL(literalPath);
   await expect(page.getByRole('heading', {name: 'ADR y LDR =expresión', exact: true})).toBeVisible();
+});
+
+test('asm arm: proyecto ASM+C con archivos, descarga y salida esperada', async ({page}) => {
+  await page.goto(projectPath);
+  await expect(page.getByRole('heading', {name: 'Biblioteca de estadísticas ASM+C', exact: true})).toBeVisible();
+  const example = page.locator('[data-asm-arm-example="Construir y probar la biblioteca"]');
+  for (const filename of ['arranque.s', 'main.c', 'estadisticas.s', 'verificar-abi.s', 'Makefile']) {
+    await expect(example.getByText(filename, {exact: true})).toBeVisible();
+  }
+  await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const download = example.getByRole('link', {name: 'Descargar proyecto ZIP'});
+  await expect(download).toHaveAttribute('href', '/practice/asm-arm/estadisticas-a32.zip');
+  const [archive] = await Promise.all([page.waitForEvent('download'), download.click()]);
+  expect(archive.suggestedFilename()).toBe('estadisticas-a32.zip');
+  expect((await readFile(await archive.path())).subarray(0, 4).toString('hex')).toBe('504b0304');
+  await expect(example.locator('pre').filter({hasText: 'make build && make test'})).toBeVisible();
+  await example.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(example.getByRole('region')).toContainText('La salida es 12 y el estado es 0');
+  await expect(example.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
 });
