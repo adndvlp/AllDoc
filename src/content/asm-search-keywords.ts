@@ -1343,5 +1343,135 @@ export const asmKeywords: Readonly<Record<string, readonly string[]>> = {
     "proyecto modulos",
     "makefile",
     "make test"
+  ],
+  "lenguajes/asm/flotante/definicion": [
+    "punto flotante asm",
+    "float double",
+    "binary64",
+    "x87 sse2",
+    "suma 3.75"
+  ],
+  "lenguajes/asm/flotante/ieee-754": [
+    "ieee 754 binary64",
+    "cero con signo",
+    "+0 -0",
+    "representación double",
+    "bit signo"
+  ],
+  "lenguajes/asm/flotante/redondeo": [
+    "redondeo nearest ties even",
+    "infinito",
+    "nan",
+    "mxcsr",
+    "comparación ordenada"
+  ],
+  "lenguajes/asm/flotante/x87": [
+    "pila x87",
+    "st0 top",
+    "fnstsw",
+    "stack fault",
+    "fugas stack"
+  ],
+  "lenguajes/asm/flotante/fld-fstp": [
+    "fld fstp asm",
+    "lectura escritura",
+    "binary32",
+    "binary64",
+    "fpu"
+  ],
+  "lenguajes/asm/flotante/aritmetica-x87": [
+    "fadd fsub fmul fdiv x87",
+    "operaciones reales",
+    "fstp"
+  ],
+  "lenguajes/asm/flotante/comparar-x87": [
+    "fucomi fucomip",
+    "fcomi",
+    "x87 nan",
+    "unordered",
+    "cf pf zf"
+  ],
+  "lenguajes/asm/flotante/xmm": [
+    "xmm movss movsd",
+    "sse2",
+    "carga escalar",
+    "xmm float double"
+  ],
+  "lenguajes/asm/flotante/aritmetica-sse": [
+    "addss addsd subsd mulsd divsd",
+    "sse2 aritmética escalar",
+    "sse double float"
+  ],
+  "lenguajes/asm/flotante/comparar-sse": [
+    "ucomiss ucomisd",
+    "nan unordered",
+    "jp jne flags",
+    "sse compare"
+  ],
+  "lenguajes/asm/flotante/cvt": [
+    "cvt cvtsi2sd cvtsd2si cvttsd2si",
+    "truncar",
+    "redondear",
+    "entero sse"
+  ],
+  "lenguajes/asm/flotante/tolerancia": [
+    "comparar punto flotante",
+    "epsilon tolerancia",
+    "0.1 + 0.2",
+    "error absoluto"
+  ],
+  "lenguajes/asm/simd/definicion": [
+    "simd",
+    "carriles",
+    "packed",
+    "suma vectorial",
+    "paddd",
+    "sse2"
+  ],
+  "lenguajes/asm/simd/escalar-vector": [
+    "escalar empaquetado",
+    "addsd addpd",
+    "simd carriles",
+    "sse2"
+  ],
+  "lenguajes/asm/simd/cpuid": [
+    "cpuid leaf hoja 1",
+    "sse2 bit 26",
+    "registros capacidades cpu"
+  ],
+  "lenguajes/asm/simd/movdqu-movdqa": [
+    "movdqu movdqa",
+    "simd alineación 16 bytes",
+    "unaligned vector load"
+  ],
+  "lenguajes/asm/simd/paddd": [
+    "paddd asm",
+    "dword carriles wraparound",
+    "overflow simd sse2"
+  ],
+  "lenguajes/asm/simd/logica-simd": [
+    "pand por pxor sse2",
+    "vector máscara",
+    "lógica packed"
+  ],
+  "lenguajes/asm/simd/avx-avx2": [
+    "avx avx2",
+    "vpaddd ymm",
+    "cpuid hoja 7 ebx 5",
+    "osxsave",
+    "fallback sse2"
+  ],
+  "lenguajes/asm/simd/xgetbv": [
+    "xgetbv xcr0",
+    "estado xmm ymm",
+    "osxsave bit 27",
+    "avx bit 28"
+  ],
+  "lenguajes/asm/simd/colas": [
+    "cola simd",
+    "vector tail",
+    "límites",
+    "n=0",
+    "SSE2 escalar"
   ]
 };

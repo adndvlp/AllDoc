@@ -44,6 +44,32 @@ const abiGroup = [
 ];
 const modulesGroup = [['modulos', ['definicion', 'define-assign', 'macro', 'condicional-repeticion', 'include',
   'etiquetas-macro', 'objetos', 'relocaciones', 'bibliotecas']]];
+const numericalGroups = [
+  ['flotante', ['definicion', 'ieee-754', 'redondeo', 'x87', 'fld-fstp', 'aritmetica-x87', 'comparar-x87', 'xmm',
+    'aritmetica-sse', 'comparar-sse', 'cvt', 'tolerancia']],
+  ['simd', ['definicion', 'escalar-vector', 'cpuid', 'movdqu-movdqa', 'paddd', 'logica-simd', 'avx-avx2', 'xgetbv', 'colas']],
+];
+
+test('punto flotante y SIMD publica 21 fichas locales y permite encontrar XGETBV', async () => {
+  await assertPublishedGroups(numericalGroups, 15);
+  const target = '/apuntes/lenguajes/asm/simd/xgetbv';
+  assert.ok(searchEntries(entries, 'XGETBV').slice(0, 5).some(entry => entry.href === target));
+});
+
+test('las recetas distinguen NaN del cero, observan TOP y condicionan el acceso a YMM', () => {
+  const zeros = findExample('flotante/ieee-754/ceros-con-signo');
+  assert.match(zeros.code, /0x8000000000000000/);
+  assert.match(zeros.textOutput, /iguales/);
+  const nan = findExample('flotante/comparar-sse/nan-desordenado');
+  assert.match(nan.code, /0x7ff8000000000000/);
+  assert.match(nan.code, /ucomisd[^\n]*\n\s+jnp/);
+  const stack = findExample('flotante/x87/comprobar-pila-equilibrada');
+  assert.match(stack.code, /fnstsw ax\s+test ax, 0x3841/);
+  const avx2 = findExample('simd/avx-avx2/despachar-avx2-o-sse2');
+  assert.match(avx2.code, /cmp ecx, AVX_REQUISITOS\s+jne \.alternativa\s+xor ecx, ecx\s+xgetbv\s+and eax, 6\s+cmp eax, 6\s+jne \.alternativa/);
+  assert.match(avx2.code, /cmp r8d, 7\s+jb \.alternativa[\s\S]*bt ebx, 5\s+jnc \.alternativa[\s\S]*vpaddd ymm0/);
+  assert.match(avx2.textOutput, /estado 77/);
+});
 
 test('preprocesador y módulos publica nueve fichas locales y encuentra relocaciones PIE', async () => {
   await assertPublishedGroups(modulesGroup, 14);

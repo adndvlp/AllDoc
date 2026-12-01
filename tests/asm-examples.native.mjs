@@ -586,3 +586,62 @@ test('NASM expande las fuentes de módulos, enlaza dos objetos y ejecuta el PIE 
       await assert.rejects(readFile(join(cwd, 'modulos')), {code: 'ENOENT'});
     });
   });
+
+test('x87, SSE2 y SIMD comprueban los resultados y solo ejecutan AVX cuando se habilita',
+  {skip: supportedHost ? false : 'Requiere Linux x86-64 con NASM, GNU ld y GCC'}, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'alldoc-asm-simd-'));
+    t.after(() => rm(directory, {recursive: true, force: true}));
+
+    await writeFile(join(directory, 'capacidades.c'), `#include <stdio.h>\nint main(void) {\n`
+      + `    __builtin_cpu_init();\n    printf("%d %d\\n", !!__builtin_cpu_supports("avx"), !!__builtin_cpu_supports("avx2"));\n`
+      + `    return 0;\n}\n`);
+    checked('gcc', ['capacidades.c', '-o', 'capacidades'], directory);
+    const [avx, avx2] = checked('./capacidades', [], directory).trim().split(' ').map(bit => bit === '1');
+    t.diagnostic(`GCC detectó AVX=${avx} y AVX2=${avx2}`);
+
+    async function execute(code, status) {
+      await writeFile(join(directory, 'main.asm'), code + '\n');
+      checked('nasm', ['-f', 'elf64', 'main.asm', '-o', 'main.o'], directory);
+      checked('ld', ['-m', 'elf_x86_64', '-o', 'main', 'main.o'], directory);
+      const result = run('./main', [], directory);
+      assert.deepEqual({status: result.status, stdout: result.stdout, stderr: result.stderr}, {status, stdout: '', stderr: ''});
+    }
+
+    const numerical = [...examples.values()].filter(example => /^asm\/(flotante|simd)\//.test(example.id));
+    assert.equal(numerical.length, 21);
+    const conditionalStates = {'despachar-avx2-o-sse2': avx2 ? 0 : 77, 'verificar-xcr0': avx ? 0 : 77};
+    for (const example of numerical) await t.test(example.id, async () => {
+      const expected = conditionalStates[example.id.split('/').at(-1)] ?? 0;
+      await execute(example.code, expected);
+    });
+
+    for (const [title, id, before, after] of [
+      ['dejar un valor en x87', 'flotante/x87/comprobar-pila-equilibrada', 'fstp qword [rel almacenado]', 'fst qword [rel almacenado]'],
+      ['tratar un double ordenado como NaN', 'flotante/comparar-sse/nan-desordenado', 'nan64: dq 0x7ff8000000000000', 'nan64: dq 2.25'],
+      ['sobrepasar el margen', 'flotante/tolerancia/comparar-con-epsilon', 'epsilon: dq 1.0e-12', 'epsilon: dq 1.0e-20'],
+      ['introducir NaN en la tolerancia', 'flotante/tolerancia/comparar-con-epsilon', 'dos_decimos: dq 0.2', 'dos_decimos: dq 0x7ff8000000000000'],
+      ['cambiar el último carril', 'simd/paddd/sumar-con-desbordamiento', 'esperado: dd 9, 3, 0x80000000, 0', 'esperado: dd 9, 3, 0x80000000, 1'],
+    ]) await t.test('el oráculo detecta ' + title, async () => {
+      const {code} = examples.get('asm/' + id);
+      assert.ok(code.includes(before));
+      await execute(code.replace(before, after), 1);
+    });
+
+    await t.test('las rutas alternativas evitan XGETBV y AVX2 cuando faltan capacidades', async () => {
+      const {code} = examples.get('asm/simd/avx-avx2/despachar-avx2-o-sse2');
+      const leaf1 = 'mov eax, 1\n    cpuid';
+      const leaf7 = 'mov eax, 7\n    xor ecx, ecx\n    cpuid';
+      assert.ok(code.includes(leaf1) && code.includes(leaf7) && code.includes('xgetbv'));
+      // UD2 convierte cualquier salto prematuro a AVX2 en un fallo de la prueba.
+      const trap = code.replace('vmovdqu ymm0, [rel a]', 'ud2');
+      assert.notEqual(trap, code);
+      for (const flags of ['1 << 28', '1 << 27']) {
+        await execute(trap.replace(leaf1, `mov ecx, ${flags}`).replace('xgetbv', 'ud2'), 77);
+      }
+      const enabledLeaf1 = trap.replace(leaf1, 'mov ecx, AVX_REQUISITOS');
+      for (const bits of [2, 4]) await execute(enabledLeaf1.replace('xgetbv', `mov eax, ${bits}`), 77);
+      await execute(enabledLeaf1.replace('xgetbv', 'mov eax, 6').replace(leaf7, 'xor ebx, ebx'), 77);
+      await execute(enabledLeaf1.replace('xgetbv', 'mov eax, 6').replace('mov r8d, eax', 'mov r8d, 1')
+        .replace(leaf7, 'ud2'), 77);
+    });
+  });

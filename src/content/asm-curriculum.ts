@@ -854,5 +854,122 @@ export const asmCurriculum = [
         "description": "Una biblioteca estática agrupa objetos en un archivo .a. El enlazador extrae las definiciones necesarias. Make reconstruye los objetos cuyas fuentes o includes cambiaron."
       }
     ]
+  },
+  {
+    "key": "flotante",
+    "label": "Punto flotante",
+    "children": [
+      {
+        "id": "lenguajes/asm/flotante/definicion",
+        "label": "Definición",
+        "description": "El punto flotante representa valores con signo, exponente y significando en un formato de precisión finita."
+      },
+      {
+        "id": "lenguajes/asm/flotante/ieee-754",
+        "label": "IEEE 754",
+        "description": "Binary32 usa 32 bits y binary64 usa 64. Cada formato codifica normales, subnormales, ceros con signo, infinitos y NaN."
+      },
+      {
+        "id": "lenguajes/asm/flotante/redondeo",
+        "label": "Redondeo, NaN e infinito",
+        "description": "El redondeo selecciona un valor representable. NaN expresa un resultado indeterminado y produce una comparación desordenada. Los infinitos se ordenan respecto a los valores finitos."
+      },
+      {
+        "id": "lenguajes/asm/flotante/x87",
+        "label": "Pila x87",
+        "description": "x87 expone ocho ranuras que se nombran relativas a TOP. FLD apila un valor y las formas que terminan en P pueden retirar ST0."
+      },
+      {
+        "id": "lenguajes/asm/flotante/fld-fstp",
+        "label": "FLD y FSTP",
+        "description": "FLD convierte un operando de memoria al formato interno y lo apila. FSTP guarda ST0 con el formato de destino y luego lo retira."
+      },
+      {
+        "id": "lenguajes/asm/flotante/aritmetica-x87",
+        "label": "FADD, FSUB, FMUL y FDIV",
+        "description": "Las operaciones x87 pueden combinar ST0 con otro registro de la pila o con un operando flotante de memoria. Las variantes con P también retiran ST0."
+      },
+      {
+        "id": "lenguajes/asm/flotante/comparar-x87",
+        "label": "Comparaciones x87",
+        "description": "FCOM y FUCOM escriben condiciones en el estado de x87. FCOMI y FUCOMI fijan ZF, PF y CF directamente. Con un NaN silencioso, FUCOMI obtiene unordered."
+      },
+      {
+        "id": "lenguajes/asm/flotante/xmm",
+        "label": "XMM y MOVSS/MOVSD",
+        "description": "Cada registro XMM tiene 128 bits. En su forma escalar, MOVSS transfiere 32 bits y MOVSD transfiere 64 bits en la parte baja."
+      },
+      {
+        "id": "lenguajes/asm/flotante/aritmetica-sse",
+        "label": "Aritmética escalar SSE",
+        "description": "Los sufijos SS y SD seleccionan precisión simple o doble. Los mnemónicos ADD, SUB, MUL y DIV con esos sufijos operan sobre el elemento bajo de XMM."
+      },
+      {
+        "id": "lenguajes/asm/flotante/comparar-sse",
+        "label": "UCOMISS y UCOMISD",
+        "description": "UCOMISS compara dos valores binary32 y UCOMISD compara binary64. Un NaN silencioso hace que ZF, PF y CF valgan 1."
+      },
+      {
+        "id": "lenguajes/asm/flotante/cvt",
+        "label": "Conversiones CVT",
+        "description": "CVTSI2SD convierte un entero con signo a binary64. CVTSD2SI usa el modo de redondeo de MXCSR y CVTTSD2SI trunca hacia cero al convertir a entero."
+      },
+      {
+        "id": "lenguajes/asm/flotante/tolerancia",
+        "label": "Tolerancia numérica",
+        "description": "Una tolerancia expresa el error admisible. Cerca de cero conviene un margen absoluto. Para magnitudes que varían mucho se puede combinar un término absoluto con uno relativo."
+      }
+    ]
+  },
+  {
+    "key": "simd",
+    "label": "SIMD y capacidades",
+    "children": [
+      {
+        "id": "lenguajes/asm/simd/definicion",
+        "label": "Definición",
+        "description": "SIMD aplica la misma operación a varios elementos de un registro. Cada instrucción define el tipo y el ancho de sus carriles."
+      },
+      {
+        "id": "lenguajes/asm/simd/escalar-vector",
+        "label": "Escalar y empaquetado",
+        "description": "Una instrucción escalar opera sobre un elemento. Una empaquetada opera sobre varios carriles del mismo ancho."
+      },
+      {
+        "id": "lenguajes/asm/simd/cpuid",
+        "label": "CPUID",
+        "description": "CPUID devuelve información según la hoja seleccionada en EAX y, en algunas hojas, la subhoja seleccionada en ECX."
+      },
+      {
+        "id": "lenguajes/asm/simd/movdqu-movdqa",
+        "label": "MOVDQU y MOVDQA",
+        "description": "Ambas instrucciones transfieren 16 bytes. MOVDQA requiere alineación a 16 bytes para su operando de memoria. MOVDQU admite una dirección desalineada."
+      },
+      {
+        "id": "lenguajes/asm/simd/paddd",
+        "label": "PADDD",
+        "description": "PADDD suma dwords empaquetados de forma independiente. Cada resultado se conserva módulo 2³² y el acarreo de un carril queda fuera del siguiente."
+      },
+      {
+        "id": "lenguajes/asm/simd/logica-simd",
+        "label": "PAND, POR y PXOR",
+        "description": "Las operaciones lógicas empaquetadas combinan los bits correspondientes en todo el registro. El significado por carril depende del patrón que se use como máscara."
+      },
+      {
+        "id": "lenguajes/asm/simd/avx-avx2",
+        "label": "AVX y AVX2",
+        "description": "AVX amplía el cálculo flotante vectorial y permite usar YMM. AVX2 añade operaciones enteras empaquetadas de 256 bits. La capacidad de ejecutar ambas depende de CPU y sistema operativo."
+      },
+      {
+        "id": "lenguajes/asm/simd/xgetbv",
+        "label": "XGETBV y requisitos del SO",
+        "description": "XGETBV con ECX=0 lee XCR0. Para usar YMM, el sistema tiene que gestionar el estado de XMM y YMM, señalados por los bits 1 y 2."
+      },
+      {
+        "id": "lenguajes/asm/simd/colas",
+        "label": "Colas y alineación",
+        "description": "Un recorrido procesa bloques que caben completos. Los elementos restantes forman una cola y pueden procesarse individualmente."
+      }
+    ]
   }
 ];

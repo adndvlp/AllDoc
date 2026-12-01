@@ -7780,6 +7780,1302 @@ make build && make test
 **Tipo de resultado** `estado`
 **Resultado esperado** El programa modulos termina con estado 12. make test comprueba ese estado y termina con 0.
 
+## Punto flotante
+
+**Clave** `flotante`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El punto flotante representa valores con signo, exponente y significando en un formato de precisión finita.
+**Búsqueda** punto flotante asm, float double, binary64, x87 sse2, suma 3.75
+**Para recordar** Identifica el formato de memoria y la unidad que ejecuta la operación.
+
+#### Sumar dos valores exactos en binary64
+
+**Clave** `sumar-uno-y-dos`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar que 1.5 + 2.25 da 3.75 exactamente.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    movsd xmm0, [rel a]
+    addsd xmm0, [rel b]
+    movq rax, xmm0
+    mov rdx, 0x400e000000000000
+    cmp rax, rdx
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+a: dq 1.5
+b: dq 2.25
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** XMM0 contiene 3.75 en su parte baja. Estado 0. Si el valor difiere, estado 1.
+
+### IEEE 754
+
+**Clave** `ieee-754`
+**Definición** Binary32 usa 32 bits y binary64 usa 64. Cada formato codifica normales, subnormales, ceros con signo, infinitos y NaN.
+**Búsqueda** ieee 754 binary64, cero con signo, +0 -0, representación double, bit signo
+**Para recordar** Dos valores pueden ser iguales en una comparación aunque sus bits difieran.
+**Nota** En binary64 el signo ocupa 1 bit, el exponente 11 y la fracción 52. Los normales tienen un bit inicial implícito en el significando.
+
+#### Comparar los dos ceros
+
+**Clave** `ceros-con-signo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Distinguir igualdad numérica de igualdad de bits.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    movsd xmm0, [rel positivo]
+    ucomisd xmm0, [rel negativo]
+    jp .fallo
+    jne .fallo
+    mov rax, [rel positivo]
+    xor rax, [rel negativo]
+    mov rdx, 0x8000000000000000
+    cmp rax, rdx
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+positivo: dq 0x0000000000000000
+negativo: dq 0x8000000000000000
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Los dos ceros son iguales para UCOMISD y sus bits difieren solo en el signo. Estado 0.
+
+### Redondeo, NaN e infinito
+
+**Clave** `redondeo`
+**Definición** El redondeo selecciona un valor representable. NaN expresa un resultado indeterminado y produce una comparación desordenada. Los infinitos se ordenan respecto a los valores finitos.
+**Búsqueda** redondeo nearest ties even, infinito, nan, mxcsr, comparación ordenada
+**Para recordar** Distingue los resultados especiales del modo de redondeo. En SSE el modo de las instrucciones que lo consultan está en MXCSR.
+
+#### Ordenar infinito y desempatar 2.5
+
+**Clave** `infinito-y-redondeo`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar el orden de +∞ y dos empates con redondeo al más cercano par.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    ldmxcsr [rel mxcsr]
+    movsd xmm0, [rel infinito]
+    ucomisd xmm0, [rel finito]
+    jbe .fallo             ; También excluye unordered.
+    cvtsd2si eax, [rel dos_y_medio]
+    cmp eax, 2
+    jne .fallo
+    cvtsd2si eax, [rel tres_y_medio]
+    cmp eax, 4
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+infinito: dq 0x7ff0000000000000
+finito: dq 1.5
+dos_y_medio: dq 2.5
+tres_y_medio: dq 3.5
+mxcsr: dd 0x1f80
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El infinito es mayor que 1.5. Los empates producen 2 y 4. Estado 0.
+
+### Pila x87
+
+**Clave** `x87`
+**Definición** x87 expone ocho ranuras que se nombran relativas a TOP. FLD apila un valor y las formas que terminan en P pueden retirar ST0.
+**Búsqueda** pila x87, st0 top, fnstsw, stack fault, fugas stack
+**Para recordar** Cuenta entradas y salidas en cada camino de la rutina. TOP gira y, por sí solo, no indica cuántos valores están ocupados.
+**Nota** El programa inicializa x87 al arrancar y examina el TOP y los indicadores de operación inválida o fallo de pila después de cada llamada.
+
+#### Comprobar el equilibrio en dieciséis llamadas
+
+**Clave** `comprobar-pila-equilibrada`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Verificar la suma almacenada y detectar una fuga de pila en la primera llamada que la produzca.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    fninit
+    mov ecx, 16
+.repetir:
+    call sumar
+    fnstsw ax
+    test ax, 0x3841
+    jnz .fallo
+    mov rax, 0x400e000000000000
+    cmp [rel almacenado], rax
+    jne .fallo
+    dec ecx
+    jnz .repetir
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+sumar:
+    fld qword [rel a]
+    fld qword [rel b]
+    faddp
+    fstp qword [rel almacenado]
+    ret
+
+section .rodata align=8
+a: dq 1.5
+b: dq 2.25
+
+section .bss align=8
+almacenado: resq 1
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** En las dieciséis llamadas TOP vuelve a 0, se almacena 3.75 y no se activa el indicador de fallo de pila. Estado 0.
+
+### FLD y FSTP
+
+**Clave** `fld-fstp`
+**Definición** FLD convierte un operando de memoria al formato interno y lo apila. FSTP guarda ST0 con el formato de destino y luego lo retira.
+**Búsqueda** fld fstp asm, lectura escritura, binary32, binary64, fpu
+**Para recordar** Especifica dword o qword para distinguir una carga o un almacenamiento de memoria.
+
+#### Copiar un float de 32 bits a un double
+
+**Clave** `ampliar-float`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Cargar 1.5 desde binary32 y guardarlo en binary64.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    fninit
+    fld dword [rel dato]
+    fstp qword [rel almacenado]
+    mov rax, 0x3ff8000000000000
+    cmp [rel almacenado], rax
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=4
+dato: dd 1.5
+
+section .bss align=8
+almacenado: resq 1
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El destino contiene 1.5 como binary64 y FSTP retira el valor de ST0. Estado 0.
+
+### FADD, FSUB, FMUL y FDIV
+
+**Clave** `aritmetica-x87`
+**Definición** Las operaciones x87 pueden combinar ST0 con otro registro de la pila o con un operando flotante de memoria. Las variantes con P también retiran ST0.
+**Búsqueda** fadd fsub fmul fdiv x87, operaciones reales, fstp
+**Para recordar** Verifica el orden de los operandos antes de restar o dividir.
+
+#### Encadenar suma, resta, multiplicación y división
+
+**Clave** `operar-st0`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Observar 3.75 después de sumar y 2.25 después de toda la secuencia.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    fninit
+    fld qword [rel a]
+    fadd qword [rel b]
+    fst qword [rel almacenado]
+    mov rax, 0x400e000000000000
+    cmp [rel almacenado], rax
+    jne .fallo
+    fsub qword [rel a]
+    fmul qword [rel dos]
+    fdiv qword [rel dos]
+    fstp qword [rel almacenado]
+    mov rax, 0x4002000000000000
+    cmp [rel almacenado], rax
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+a: dq 1.5
+b: dq 2.25
+dos: dq 2.0
+
+section .bss align=8
+almacenado: resq 1
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** FST conserva ST0 con 3.75. FSTP guarda el resultado final 2.25 y lo retira. Estado 0.
+
+### Comparaciones x87
+
+**Clave** `comparar-x87`
+**Definición** FCOM y FUCOM escriben condiciones en el estado de x87. FCOMI y FUCOMI fijan ZF, PF y CF directamente. Con un NaN silencioso, FUCOMI obtiene unordered.
+**Búsqueda** fucomi fucomip, fcomi, x87 nan, unordered, cf pf zf
+**Para recordar** Consulta primero PF para reconocer unordered. Las formas con P retiran un operando de la pila.
+
+#### Clasificar un NaN en x87
+
+**Clave** `fucomip-nan`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar la comparación desordenada y retirar los dos operandos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    fninit
+    fld qword [rel finito]
+    fld qword [rel nan]
+    fucomip st1
+    fstp st0
+    jnp .fallo
+    jnz .fallo
+    jnc .fallo
+    fnstsw ax
+    test ax, 0x3841
+    jnz .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+finito: dq 2.25
+nan: dq 0x7ff8000000000000
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** FUCOMIP fija PF=ZF=CF=1 para el NaN silencioso. Tras el segundo pop, TOP vuelve a 0. Estado 0.
+
+### XMM y MOVSS/MOVSD
+
+**Clave** `xmm`
+**Definición** Cada registro XMM tiene 128 bits. En su forma escalar, MOVSS transfiere 32 bits y MOVSD transfiere 64 bits en la parte baja.
+**Búsqueda** xmm movss movsd, sse2, carga escalar, xmm float double
+**Para recordar** Distingue el ancho del valor del ancho del registro y consulta el efecto sobre los bits altos según la forma.
+**Nota** En las formas SSE con fuente de memoria de esta ficha, MOVSS y MOVSD ponen a cero lo que queda por encima del escalar.
+
+#### Cargar un float y un double en XMM
+
+**Clave** `cargas-escalares`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar los bits bajos de dos cargas de ancho diferente.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    movsd xmm0, [rel doble]
+    movq rax, xmm0
+    mov rdx, 0x4002000000000000
+    cmp rax, rdx
+    jne .fallo
+    movss xmm1, [rel simple]
+    movd eax, xmm1
+    cmp eax, 0x3fc00000
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+doble: dq 2.25
+simple: dd 1.5
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** MOVSD carga 2.25 como binary64 y MOVSS carga 1.5 como binary32. Estado 0.
+
+### Aritmética escalar SSE
+
+**Clave** `aritmetica-sse`
+**Definición** Los sufijos SS y SD seleccionan precisión simple o doble. Los mnemónicos ADD, SUB, MUL y DIV con esos sufijos operan sobre el elemento bajo de XMM.
+**Búsqueda** addss addsd subsd mulsd divsd, sse2 aritmética escalar, sse double float
+**Para recordar** El sufijo indica el tipo de valor. Las operaciones escalares SSE de esta ficha actualizan la parte baja del destino.
+
+#### Sumar en simple y encadenar operaciones en doble
+
+**Clave** `operar-xmm`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar una suma SS y otra SD, y continuar con multiplicación, resta y división.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    ldmxcsr [rel mxcsr]
+    movss xmm0, [rel simple_a]
+    addss xmm0, [rel simple_b]
+    movd eax, xmm0
+    cmp eax, 0x40700000
+    jne .fallo
+    movsd xmm0, [rel a]
+    addsd xmm0, [rel b]
+    movq rax, xmm0
+    mov rdx, 0x400e000000000000
+    cmp rax, rdx
+    jne .fallo
+    mulsd xmm0, [rel dos]
+    subsd xmm0, [rel a]
+    divsd xmm0, [rel dos]
+    movq rax, xmm0
+    mov rdx, 0x4008000000000000
+    cmp rax, rdx
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+a: dq 1.5
+b: dq 2.25
+dos: dq 2.0
+simple_a: dd 1.5
+simple_b: dd 2.25
+mxcsr: dd 0x1f80
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Ambas sumas dan 3.75. La secuencia en doble termina en 3.0. Estado 0.
+
+### UCOMISS y UCOMISD
+
+**Clave** `comparar-sse`
+**Definición** UCOMISS compara dos valores binary32 y UCOMISD compara binary64. Un NaN silencioso hace que ZF, PF y CF valgan 1.
+**Búsqueda** ucomiss ucomisd, nan unordered, jp jne flags, sse compare
+**Para recordar** Evalúa PF antes de usar JE o un salto que asuma que los operandos están ordenados.
+**Nota** Con una excepción de punto flotante sin enmascarar, los flags podrían conservarse. La receta carga el MXCSR predeterminado para este proceso.
+
+#### Detectar NaN antes de interpretar ZF
+
+**Clave** `nan-desordenado`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar unordered en las dos precisiones.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    ldmxcsr [rel mxcsr]
+    movsd xmm0, [rel nan64]
+    ucomisd xmm0, [rel finito64]
+    jnp .fallo
+    jnz .fallo
+    jnc .fallo
+    movss xmm0, [rel nan32]
+    ucomiss xmm0, [rel finito32]
+    jnp .fallo
+    jnz .fallo
+    jnc .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+nan64: dq 0x7ff8000000000000
+finito64: dq 2.25
+nan32: dd 0x7fc00000
+finito32: dd 1.5
+mxcsr: dd 0x1f80
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Las dos comparaciones producen PF=ZF=CF=1. Estado 0.
+
+### Conversiones CVT
+
+**Clave** `cvt`
+**Definición** CVTSI2SD convierte un entero con signo a binary64. CVTSD2SI usa el modo de redondeo de MXCSR y CVTTSD2SI trunca hacia cero al convertir a entero.
+**Búsqueda** cvt cvtsi2sd cvtsd2si cvttsd2si, truncar, redondear, entero sse
+**Para recordar** Distingue el modo de redondeo y el rango del entero de destino antes de convertir.
+
+#### Distinguir el redondeo de la truncación
+
+**Clave** `redondear-y-truncar`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Convertir −1.5 por dos caminos y volver a binary64.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    ldmxcsr [rel mxcsr]
+    movsd xmm0, [rel dato]
+    cvtsd2si eax, xmm0
+    cvttsd2si edx, xmm0
+    cmp eax, -2
+    jne .fallo
+    cmp edx, -1
+    jne .fallo
+    cvtsi2sd xmm1, edx
+    movq rax, xmm1
+    mov rdx, 0xbff0000000000000
+    cmp rax, rdx
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+dato: dq -1.5
+mxcsr: dd 0x1f80
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El redondeo al par produce −2, la truncación produce −1 y la conversión de vuelta obtiene −1.0. Estado 0.
+
+### Tolerancia numérica
+
+**Clave** `tolerancia`
+**Definición** Una tolerancia expresa el error admisible. Cerca de cero conviene un margen absoluto. Para magnitudes que varían mucho se puede combinar un término absoluto con uno relativo.
+**Búsqueda** comparar punto flotante, epsilon tolerancia, 0.1 + 0.2, error absoluto
+**Para recordar** Mantén separado el caso NaN. Comprueba la política de tolerancias contra la escala de tus datos.
+
+#### Aceptar la suma 0.1 + 0.2 dentro de un margen
+
+**Clave** `comparar-con-epsilon`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar que el error absoluto respecto a 0.3 es menor o igual a 1e-12.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    ldmxcsr [rel mxcsr]
+    movsd xmm0, [rel decimo]
+    addsd xmm0, [rel dos_decimos]
+    subsd xmm0, [rel referencia]
+    movq rax, xmm0
+    btr rax, 63
+    movq xmm0, rax
+    ucomisd xmm0, [rel epsilon]
+    jp .fallo
+    ja .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=8
+decimo: dq 0.1
+dos_decimos: dq 0.2
+referencia: dq 0.3
+epsilon: dq 1.0e-12
+mxcsr: dd 0x1f80
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La diferencia absoluta cabe en 1e-12 y el estado es 0. Un error mayor que el margen o una comparación desordenada da estado 1.
+
+## SIMD y capacidades
+
+**Clave** `simd`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** SIMD aplica la misma operación a varios elementos de un registro. Cada instrucción define el tipo y el ancho de sus carriles.
+**Búsqueda** simd, carriles, packed, suma vectorial, paddd, sse2
+**Para recordar** Cuenta los elementos por registro y la cantidad válida en memoria.
+
+#### Sumar cuatro carriles con SSE2
+
+**Clave** `sumar-cuatro-carriles`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comparar cuatro resultados enteros de una operación empaquetada.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    movdqa xmm0, [rel a]
+    paddd xmm0, [rel b]
+    pcmpeqd xmm0, [rel esperado]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+a: dd 1, 2, 3, 4
+b: dd 10, 20, 30, 40
+esperado: dd 11, 22, 33, 44
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Los cuatro resultados son [11, 22, 33, 44]. Estado 0.
+
+### Escalar y empaquetado
+
+**Clave** `escalar-vector`
+**Definición** Una instrucción escalar opera sobre un elemento. Una empaquetada opera sobre varios carriles del mismo ancho.
+**Búsqueda** escalar empaquetado, addsd addpd, simd carriles, sse2
+**Para recordar** Comprueba cómo queda el resto del destino si combinas formas escalares con empaquetadas.
+
+#### Comparar ADDSD con ADDPD
+
+**Clave** `sumar-uno-o-dos-carriles`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Sumar el carril bajo y luego sumar los dos carriles en una copia del registro inicial.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    movapd xmm0, [rel a]
+    movapd xmm1, xmm0
+    addsd xmm0, [rel b]
+    pcmpeqd xmm0, [rel escalar]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    addpd xmm1, [rel b]
+    pcmpeqd xmm1, [rel empaquetado]
+    pmovmskb eax, xmm1
+    cmp eax, 0xffff
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+a: dq 1.5, 10.0
+b: dq 2.25, 5.0
+escalar: dq 3.75, 10.0
+empaquetado: dq 3.75, 15.0
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** ADDSD produce [3.75, 10.0]. ADDPD produce [3.75, 15.0]. Estado 0.
+
+### CPUID
+
+**Clave** `cpuid`
+**Definición** CPUID devuelve información según la hoja seleccionada en EAX y, en algunas hojas, la subhoja seleccionada en ECX.
+**Búsqueda** cpuid leaf hoja 1, sse2 bit 26, registros capacidades cpu
+**Para recordar** Consulta primero la hoja 0 para conocer la hoja básica máxima. CPUID escribe EAX, EBX, ECX y EDX.
+
+#### Consultar el bit de SSE2
+
+**Clave** `consultar-sse2`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Leer CPUID.1:EDX[26] tras comprobar que existe la hoja 1.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    xor eax, eax
+    cpuid
+    cmp eax, 1
+    jb .ausente
+    mov eax, 1
+    cpuid
+    bt edx, 26
+    jnc .ausente
+    xor edi, edi
+    jmp .salir
+.ausente:
+    mov edi, 77
+.salir:
+    mov eax, 60
+    syscall
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El estado es 0 cuando CPUID anuncia SSE2, habitual en Linux x86-64. El estado 77 señala que la hoja o el bit faltan.
+
+### MOVDQU y MOVDQA
+
+**Clave** `movdqu-movdqa`
+**Definición** Ambas instrucciones transfieren 16 bytes. MOVDQA requiere alineación a 16 bytes para su operando de memoria. MOVDQU admite una dirección desalineada.
+**Búsqueda** movdqu movdqa, simd alineación 16 bytes, unaligned vector load
+**Para recordar** La dirección debe apuntar a 16 bytes accesibles con cualquiera de las dos instrucciones.
+
+#### Leer un bloque alineado y otro desalineado
+
+**Clave** `cargar-dos-bloques`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Cargar el mismo contenido en dos direcciones con distinto alineamiento.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    lea rax, [rel alineado]
+    test rax, 15
+    jnz .fallo
+    lea rdx, [rel desalineado]
+    test rdx, 15
+    jz .fallo
+    movdqa xmm0, [rax]
+    movdqu xmm1, [rdx]
+    pcmpeqd xmm0, xmm1
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+alineado: dd 1, 2, 3, 4
+relleno: db 0
+desalineado: dd 1, 2, 3, 4
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Las dos cargas producen [1, 2, 3, 4]. El primer puntero es múltiplo de 16 y el segundo queda a 17 bytes del primero. Estado 0.
+
+### PADDD
+
+**Clave** `paddd`
+**Definición** PADDD suma dwords empaquetados de forma independiente. Cada resultado se conserva módulo 2³² y el acarreo de un carril queda fuera del siguiente.
+**Búsqueda** paddd asm, dword carriles wraparound, overflow simd sse2
+**Para recordar** Para comprobar un desbordamiento por carril, revisa los datos resultantes.
+
+#### Observar el desbordamiento en un solo carril
+
+**Clave** `sumar-con-desbordamiento`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar negativos, wraparound y ausencia de acarreo entre carriles.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    movdqa xmm0, [rel a]
+    paddd xmm0, [rel b]
+    pcmpeqd xmm0, [rel esperado]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+a: dd 1, -7, 2147483647, -1
+b: dd 8, 10, 1, 1
+esperado: dd 9, 3, 0x80000000, 0
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El resultado interpretado como int32 es [9, 3, −2147483648, 0]. Estado 0.
+
+### PAND, POR y PXOR
+
+**Clave** `logica-simd`
+**Definición** Las operaciones lógicas empaquetadas combinan los bits correspondientes en todo el registro. El significado por carril depende del patrón que se use como máscara.
+**Búsqueda** pand por pxor sse2, vector máscara, lógica packed
+**Para recordar** Construye una máscara con los bits que quieres conservar, activar o invertir.
+
+#### Aplicar tres máscaras a cuatro dwords
+
+**Clave** `aplicar-mascaras`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Conservar el byte bajo, activar el bit 8 e invertir el bit 4.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    movdqa xmm0, [rel dato]
+    pand xmm0, [rel conservar]
+    por xmm0, [rel activar]
+    pxor xmm0, [rel invertir]
+    pcmpeqd xmm0, [rel esperado]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+dato: dd 0x12345678, 0x11, 0xff, 0
+conservar: times 4 dd 0xff
+activar: times 4 dd 0x100
+invertir: times 4 dd 0x10
+esperado: dd 0x168, 0x101, 0x1ef, 0x110
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El resultado empaquetado es [0x168, 0x101, 0x1ef, 0x110]. Estado 0.
+
+### AVX y AVX2
+
+**Clave** `avx-avx2`
+**Definición** AVX amplía el cálculo flotante vectorial y permite usar YMM. AVX2 añade operaciones enteras empaquetadas de 256 bits. La capacidad de ejecutar ambas depende de CPU y sistema operativo.
+**Búsqueda** avx avx2, vpaddd ymm, cpuid hoja 7 ebx 5, osxsave, fallback sse2
+**Para recordar** Comprueba AVX y XCR0 antes de consultar el bit AVX2 de la hoja 7. Mantén una ruta compatible.
+**Nota** La rama SSE2 calcula los mismos ocho dwords en dos bloques. VZEROUPPER se ejecuta tras usar YMM y antes de volver al código SSE.
+
+#### Despachar la misma suma a AVX2 o SSE2
+
+**Clave** `despachar-avx2-o-sse2`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Sumar ocho enteros y comprobar el mismo vector aun cuando AVX2 no esté disponible.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+AVX_REQUISITOS equ (1 << 27) | (1 << 28)
+
+global _start
+section .text
+_start:
+    xor eax, eax
+    cpuid
+    mov r8d, eax
+    cmp r8d, 1
+    jb .alternativa
+    mov eax, 1
+    cpuid
+    and ecx, AVX_REQUISITOS
+    cmp ecx, AVX_REQUISITOS
+    jne .alternativa
+    xor ecx, ecx
+    xgetbv
+    and eax, 6
+    cmp eax, 6
+    jne .alternativa
+    cmp r8d, 7
+    jb .alternativa
+    mov eax, 7
+    xor ecx, ecx
+    cpuid
+    bt ebx, 5
+    jnc .alternativa
+    vmovdqu ymm0, [rel a]
+    vpaddd ymm0, ymm0, [rel b]
+    vmovdqu [rel resultado], ymm0
+    vzeroupper
+    xor edi, edi
+    jmp .verificar
+.alternativa:
+    movdqa xmm0, [rel a]
+    paddd xmm0, [rel b]
+    movdqa [rel resultado], xmm0
+    movdqa xmm0, [rel a + 16]
+    paddd xmm0, [rel b + 16]
+    movdqa [rel resultado + 16], xmm0
+    mov edi, 77
+.verificar:
+    movdqu xmm0, [rel resultado]
+    pcmpeqd xmm0, [rel esperado]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    movdqu xmm0, [rel resultado + 16]
+    pcmpeqd xmm0, [rel esperado + 16]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+a: dd 1, 2, 3, 4, 5, 6, 7, 8
+b: dd 10, 20, 30, 40, 50, 60, 70, 80
+esperado: dd 11, 22, 33, 44, 55, 66, 77, 88
+
+section .bss align=16
+resultado: resd 8
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Los resultados son [11, 22, 33, 44, 55, 66, 77, 88]. AVX2 verificado da estado 0. La alternativa SSE2 verificada da estado 77. Un resultado incorrecto da estado 1.
+
+### XGETBV y requisitos del SO
+
+**Clave** `xgetbv`
+**Definición** XGETBV con ECX=0 lee XCR0. Para usar YMM, el sistema tiene que gestionar el estado de XMM y YMM, señalados por los bits 1 y 2.
+**Búsqueda** xgetbv xcr0, estado xmm ymm, osxsave bit 27, avx bit 28
+**Para recordar** Comprueba OSXSAVE antes de ejecutar XGETBV y ambos bits de XCR0 antes de ejecutar una instrucción AVX.
+**Nota** La comprobación de AVX2 añade una consulta a CPUID.7.0:EBX[5]. La receta de esta ficha usa solo AVX.
+
+#### Duplicar ocho floats cuando AVX está disponible
+
+**Clave** `verificar-xcr0`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Comprobar CPU y sistema operativo antes de duplicar un vector de floats con AVX.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+AVX_REQUISITOS equ (1 << 27) | (1 << 28)
+
+global _start
+section .text
+_start:
+    xor eax, eax
+    cpuid
+    cmp eax, 1
+    jb .alternativa
+    mov eax, 1
+    cpuid
+    and ecx, AVX_REQUISITOS
+    cmp ecx, AVX_REQUISITOS
+    jne .alternativa
+    xor ecx, ecx
+    xgetbv
+    and eax, 6
+    cmp eax, 6
+    jne .alternativa
+    vmovups ymm0, [rel datos]
+    vaddps ymm0, ymm0, ymm0
+    vmovups [rel resultado], ymm0
+    vzeroupper
+    movdqu xmm0, [rel resultado]
+    pcmpeqd xmm0, [rel esperado]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    movdqu xmm0, [rel resultado + 16]
+    pcmpeqd xmm0, [rel esperado + 16]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    xor edi, edi
+    jmp .salir
+.alternativa:
+    mov edi, 77
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+section .rodata align=16
+datos: dd 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0
+esperado: dd 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0
+
+section .bss align=16
+resultado: resd 8
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Cuando la ruta AVX está habilitada se obtienen [2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0] y el estado es 0. Si faltan capacidades, estado 77. Un resultado incorrecto da 1.
+
+### Colas y alineación
+
+**Clave** `colas`
+**Definición** Un recorrido procesa bloques que caben completos. Los elementos restantes forman una cola y pueden procesarse individualmente.
+**Búsqueda** cola simd, vector tail, límites, n=0, SSE2 escalar
+**Para recordar** Comprueba el número de elementos restantes antes de cada carga de bloque.
+**Nota** La rutina suma int32 módulo 2³². Para n>0 las tres regiones deben ser válidas y el destino debe estar separado de las entradas.
+
+#### Sumar seis elementos y proteger los límites
+
+**Clave** `bloques-y-cola`
+**Perfil** `nasm-linux-x64`
+**Objetivo** Procesar cuatro carriles empaquetados y dos elementos de la cola. Verificar también n=0 con punteros nulos.
+**Archivo** `main.asm`
+
+```nasm
+bits 64
+
+global _start
+section .text
+_start:
+    lea rdi, [rel salida]
+    lea rsi, [rel a]
+    lea rdx, [rel b]
+    mov ecx, 6
+    call sumar
+    movdqu xmm0, [rel salida]
+    pcmpeqd xmm0, [rel esperado]
+    pmovmskb eax, xmm0
+    cmp eax, 0xffff
+    jne .fallo
+    cmp dword [rel salida + 16], 55
+    jne .fallo
+    cmp dword [rel salida + 20], 66
+    jne .fallo
+    cmp dword [rel antes], 0xc0febabe
+    jne .fallo
+    cmp dword [rel despues], 0xc0febabe
+    jne .fallo
+    xor edi, edi
+    xor esi, esi
+    xor edx, edx
+    xor ecx, ecx
+    call sumar
+    xor edi, edi
+    jmp .salir
+.fallo:
+    mov edi, 1
+.salir:
+    mov eax, 60
+    syscall
+
+; SysV AMD64: rdi=destino, rsi=a, rdx=b, ecx=n.
+sumar:
+    cmp ecx, 4
+    jb .cola
+    movdqu xmm0, [rsi]
+    movdqu xmm1, [rdx]
+    paddd xmm0, xmm1
+    movdqu [rdi], xmm0
+    add rsi, 16
+    add rdx, 16
+    add rdi, 16
+    sub ecx, 4
+    jmp sumar
+.cola:
+    test ecx, ecx
+    jz .fin
+    mov eax, [rsi]
+    add eax, [rdx]
+    mov [rdi], eax
+    add rsi, 4
+    add rdx, 4
+    add rdi, 4
+    dec ecx
+    jmp .cola
+.fin:
+    ret
+
+section .rodata align=16
+esperado: dd 11, 22, 33, 44
+a: dd 1, 2, 3, 4, 5, 6
+b: dd 10, 20, 30, 40, 50, 60
+
+section .data align=16
+antes: dd 0xc0febabe
+salida: times 6 dd 0
+despues: dd 0xc0febabe
+
+section .note.GNU-stack noalloc noexec nowrite progbits
+```
+
+```bash
+nasm -f elf64 main.asm -o main.o &&
+  ld -m elf_x86_64 -o main main.o &&
+  { ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La salida es [11, 22, 33, 44, 55, 66]. Los marcadores contiguos conservan su valor y la llamada de longitud cero retorna sin acceder a memoria. Estado 0.
+
 ## Fuentes
 
 - [Intel 64 and IA-32 Architectures Software Developer’s Manual, revisión 093](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html), vol. 1, registros generales, y vol. 2, `MOV`.
@@ -7803,3 +9099,4 @@ make build && make test
 - [XTerm, control de atributos SGR](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html).
 - [ABI System V i386, convención de llamada](https://gitlab.com/x86-psABIs/i386-ABI).
 - [GCC, opciones de compilación y salida](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html) y [opciones de x86 para ELF32 y sintaxis Intel](https://gcc.gnu.org/onlinedocs/gcc/x86-Options.html).
+- [Intel SDM, volumen 1, x87, SSE y detección de AVX](https://cdrdv2-public.intel.com/843827/253665-sdm-vol-1-dec-24.pdf).

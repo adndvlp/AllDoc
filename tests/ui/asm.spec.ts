@@ -61,7 +61,7 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
     /Comparaciones y control de flujo/, /Pila y subrutinas/,
     /Arreglos y estructuras/, /Cadenas y bloques de memoria/,
     /Entrada\/salida Linux/,
-    /ABI e interoperabilidad con C/, /Preprocesador y módulos/,
+    /ABI e interoperabilidad con C/, /Preprocesador y módulos/, /Punto flotante/, /SIMD y capacidades/,
   ]);
   await expect(topic.locator('[data-asm-group] > details[open]')).toHaveCount(0);
   const tools = topic.locator('[data-asm-group="herramientas"]');
@@ -87,6 +87,25 @@ test('asm: iniciación ordenada y primer programa con comandos, salida y entorno
   await search.getByRole('searchbox').fill('hola mundo asm');
   await search.getByRole('link', {name: /Primer programa/}).click();
   await expect(page).toHaveURL(helloPath);
+});
+
+test('asm: NaN desordenado y ruta de XGETBV con las comprobaciones de CPU y SO', async ({page}) => {
+  const avxPath = '/apuntes/lenguajes/asm/simd/xgetbv';
+  await page.goto('/apuntes/lenguajes/asm/flotante/comparar-sse');
+  await expect(page.getByRole('heading', {name: 'UCOMISS y UCOMISD', exact: true})).toBeVisible();
+  const note = page.locator('[data-asm-concept]');
+  await note.getByText('Ver estado esperado', {exact: true}).click();
+  await expect(note.getByRole('region')).toContainText('PF=ZF=CF=1');
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('XGETBV');
+  await search.locator(`a[href="${avxPath}"]`).click();
+  await expect(page).toHaveURL(avxPath);
+  await expect(page.getByRole('heading', {name: 'XGETBV y requisitos del SO', exact: true})).toBeVisible();
+  await expect(note.locator('.language-nasm pre')).toContainText('cmp eax, 6');
+  await expect(note.getByRole('button', {name: 'Probar este ejemplo'})).toHaveCount(0);
 });
 
 test('asm: proyecto de módulos con rutas de archivos y descarga local', async ({page}) => {
