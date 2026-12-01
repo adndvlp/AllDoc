@@ -37,6 +37,7 @@
     "test:asm-arm": "node --test tests/asm-arm-examples.native.mjs",
     "test:asm-arm:assemble": "ARM_ASSEMBLER=clang node --test tests/asm-arm-examples.native.mjs",
     "probe:asm:browser": "node --experimental-strip-types scripts/probe-asm-browser.mjs",
+    "probe:asm-arm:browser": "node scripts/probe-asm-arm-browser.mjs",
     "probe:rust:browser": "node --experimental-strip-types scripts/probe-rust-browser.mjs",
     "test:rust:wasi": "node scripts/verify-rust-wasip1-examples.mjs",
     "test:practice-data": "node --experimental-strip-types scripts/verify-practice-data.mjs",

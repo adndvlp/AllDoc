@@ -52,14 +52,17 @@ async function sha256(bytes) {
   return Array.from(hash, value => value.toString(16).padStart(2, '0')).join('');
 }
 
-export async function createEngine(createBlink, wasm, assembler, linker) {
+const nasmCommand = {path: '/nasm', input: '/main.asm', args: format => ['-f', format, '/main.asm', '-o', '/main.o']};
+
+export async function createEngine(createBlink, wasm, assembler, linker,
+  {command = nasmCommand, memoryLimit = limits.linearMemoryBytes} = {}) {
   let capture;
   let event;
   const notices = new Set();
   const started = performance.now();
   const emulator = await createBlink({
     noInitialRun: true,
-    wasmBinary: capLinearMemory(wasm, limits.linearMemoryBytes / wasmPageBytes),
+    wasmBinary: capLinearMemory(wasm, memoryLimit / wasmPageBytes),
     locateFile: name => name,
     print: message => {if (notices.size < 16) notices.add(message.slice(0, 240));},
     printErr: message => {if (notices.size < 16) notices.add(message.slice(0, 240));},
@@ -71,15 +74,15 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
   emulator.callMain([String(signal), String(exited)]);
 
   const fs = emulator.FS;
-  fs.writeFile('/nasm', assembler, {mode: 0o555});
+  fs.writeFile(command.path, assembler, {mode: 0o555});
   if (linker) fs.writeFile('/ld', linker, {mode: 0o555});
-  const scratch = restrictScratch(fs, limits.scratchBytes, linker ? ['/nasm', '/ld'] : ['/nasm']);
+  const scratch = restrictScratch(fs, limits.scratchBytes, linker ? [command.path, '/ld'] : [command.path]);
   const initMs = performance.now() - started;
   let peakLinearBytes = emulator.HEAPU8.byteLength;
 
   function observeMemory() {
     peakLinearBytes = Math.max(peakLinearBytes, emulator.HEAPU8.byteLength);
-    if (peakLinearBytes > limits.linearMemoryBytes) throw new Error('Se excedió el presupuesto de memoria lineal');
+    if (peakLinearBytes > memoryLimit) throw new Error('Se excedió el presupuesto de memoria lineal');
   }
 
   function setArgs(path, args) {
@@ -145,8 +148,8 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
     const bytes = encoder.encode(source);
     if (!bytes.length || bytes.length > limits.sourceBytes) throw new Error('Tamaño de fuente inválido');
     remove('/main.o');
-    fs.writeFile('/main.asm', bytes);
-    const result = await run('/nasm', ['-f', format, '/main.asm', '-o', '/main.o'], limits.toolMs);
+    fs.writeFile(command.input, bytes);
+    const result = await run(command.path, command.args(format), limits.toolMs);
     return {result, bytes: result.event.kind === 'exit' && result.event.code === 0 ? readArtifact('/main.o') : null};
   }
 
@@ -177,7 +180,7 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
     initMs,
     peakLinearBytes: () => peakLinearBytes,
     deniesMemoryGrowth() {
-      try {emulator.wasmExports.memory.grow(limits.linearMemoryBytes / wasmPageBytes);}
+      try {emulator.wasmExports.memory.grow(memoryLimit / wasmPageBytes);}
       catch (error) {
         if (error instanceof RangeError) return true;
         throw error;
@@ -194,7 +197,7 @@ export async function createEngine(createBlink, wasm, assembler, linker) {
       return run('/direct.elf', [], limits.guestMs, steps);
     },
     async versions() {
-      const nasm = await run('/nasm', ['-v'], limits.toolMs);
+      const nasm = await run(command.path, command.versionArgs ?? ['-v'], limits.toolMs);
       const ld = linker ? await run('/ld', ['--version'], limits.toolMs) : undefined;
       return {nasm, ld};
     },
