@@ -44,3 +44,15 @@ test('ASM ARM: las sugerencias locales distinguen etiquetas, constantes y coment
   }
   assert.equal(await complete('arm-a32', 'mov r0, r1|', false), null);
 });
+
+test('A64 sugiere registros X/W y saltos condicionales propios del perfil', async () => {
+  const labels = async (code: string) => (await complete('arm-a64', code))?.options.map(option => option.label) ?? [];
+  const registers = await labels('mov x|');
+  assert.ok(registers.includes('x0') && registers.includes('x30') && registers.includes('xzr') && registers.includes('w0'));
+  assert.ok(!registers.includes('x31') && !registers.includes('r0'));
+  const bases = await labels('ldr w0, [|]');
+  assert.ok(bases.includes('sp') && bases.includes('x1') && !bases.includes('w1'));
+  const mnemonics = await labels('b.|');
+  assert.ok(mnemonics.includes('b.eq') && !mnemonics.includes('push') && !mnemonics.includes('svc'));
+  assert.deepEqual(await labels('b.eq destino|\ndestino:\n    ret'), ['destino']);
+});

@@ -3,7 +3,8 @@ import {counter, datasetReference, identifier, record, text} from '../guards.ts'
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
 import {asmFile, asmRuntimeId, asmSourceBytes} from '../adapters/asm/environment.ts';
-import {asmArmFile, asmArmLanguage, asmArmRuntimeId, asmThumbLanguage, asmThumbRuntimeId, isAsmArmLanguage} from '../adapters/asm-arm/environment.ts';
+import {asmArmFile, asmArmLanguage, asmArmRuntimeId, asmThumbLanguage, asmThumbRuntimeId,
+  asmA64Language, asmA64RuntimeId, isAsmArmLanguage} from '../adapters/asm-arm/environment.ts';
 export const BRIDGE_VERSION = 1;
 export type Command = 'init' | 'run' | 'inspect' | 'reset' | 'cancel' | 'dispose' | 'complete';
 export type BridgeRequest = {version: 1; session: string; id: number; command: Command; payload?: unknown};
@@ -48,7 +49,8 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
     || (p.runtimeId === 'webr' && p.languageId === 'r')
     || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust') || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
       || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)
-      || (p.runtimeId === asmThumbRuntimeId && p.languageId === asmThumbLanguage))
+      || (p.runtimeId === asmThumbRuntimeId && p.languageId === asmThumbLanguage)
+      || (p.runtimeId === asmA64RuntimeId && p.languageId === asmA64Language))
       && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length)) && p.executionLocation === 'browser'
     && identifier(p.id) && identifier(p.label) && identifier(p.toolKey) && identifier(p.completionId) && identifier(p.defaultExampleId)
     && datasetReference(p.defaultDataset) && record(p.capabilities) && p.capabilities.network === 'none'

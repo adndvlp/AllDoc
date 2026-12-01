@@ -1,4 +1,4 @@
-import {a32Source, armPrograms, thumbSource} from '../../../src/practice/adapters/asm-arm/programs.ts';
+import {a32Source, a64Source, armPrograms, thumbSource} from '../../../src/practice/adapters/asm-arm/programs.ts';
 import {armProfile} from './contract.mjs';
 
 const result = (source, r0, registers = {}) => ({source, expect: {kind: 'returned', r0, ...registers}});
@@ -69,4 +69,35 @@ export const thumbFixtures = {
   ...abiFixtures(armPrograms.thumbCall, armPrograms.thumbRecursion, true),
 };
 
-export const fixturesForProfile = id => armProfile(id).thumb ? thumbFixtures : armFixtures;
+const result64 = (source, x0, registers = {}) => ({source, expect: {kind: 'returned', x0: String(x0), ...registers}});
+const a64Returns = (code, x0, registers) => result64(a64Source(code + '\nret'), x0, registers);
+export const a64Fixtures = {
+  baseline: result64(armPrograms.a64Add, 12),
+  edited: result64(armPrograms.a64Add.replace('#5', '#9'), 16),
+  wide: result64(armPrograms.a64Wide, 9007199254741005n, {x19: '5'}),
+  wideEdited: result64(armPrograms.a64Wide.replace('#13', '#15'), 9007199254741007n, {x19: '5'}),
+  keepTop: result64(armPrograms.a64Wide.replace('mov w19, #5', 'movk x19, #5'),
+    9007199254741005n, {x19: '9007199254740997'}),
+  signed: a64Returns('mov x0, #-1', 0xffffffffffffffffn),
+  carry: a64Returns('mov x0, #-1\nadds x0, x0, #1', 0, {nzcv: 6}),
+  overflow: a64Returns('movz x0, #0x8000, lsl #48\nsubs x0, x0, #1', 0x7fffffffffffffffn, {nzcv: 3}),
+  branch: a64Returns('mov x1, #7\ncmp x1, #7\nb.ne .Lerror\nmov x0, #12\nret\n.Lerror:\nmov x0, #1', 12),
+  loadSigned: result64(a64Source('ldrsw x0, dato\nret\ndato:\n.word -3'), 0xfffffffffffffffdn),
+  stack: result64(armPrograms.a64Stack, 12, {x19: String(0x123400000000004dn), sp: '200704', lr: '131072'}),
+  stackEdited: result64(armPrograms.a64Stack.replace('mov x19, #5', 'mov x19, #9'),
+    16, {x19: String(0x123400000000004dn), sp: '200704', lr: '131072'}),
+  dirty: a64Returns('sub sp, sp, #16\nmov x0, #12\nstr x0, [sp, #8]\nadd sp, sp, #16', 12, {stackWord: '12'}),
+  fresh: a64Returns('sub sp, sp, #16\nldr x0, [sp, #8]\nadd sp, sp, #16', 0, {stackWord: '0'}),
+  diagnostic: {source: a64Source('add x0, x31, #5'), expect: {kind: 'assembly-error', line: 3}},
+  wrongIsa: {source: a64Source('mov z0.b, #1'), expect: {kind: 'assembly-error', line: 3}},
+  relocation: {source: a64Source('bl externo\nret'), expect: {kind: 'load-error'}},
+  syscall: {source: a64Source('mov x8, #93\nsvc #0'), expect: {kind: 'cpu-error', errorCode: 21}},
+  guard: {source: a64Source('ldr x0, [sp]\nret'), expect: {kind: 'cpu-error', errorCode: 6}},
+  readOnly: {source: a64Source('adr x1, .Lretorno\nstr x0, [x1]\n.Lretorno:\nret'), expect: {kind: 'cpu-error', errorCode: 12}},
+  loop: {source: a64Source('b .'), expect: {kind: 'instruction-limit'}},
+};
+
+export function fixturesForProfile(id) {
+  const profile = armProfile(id);
+  return profile.a64 ? a64Fixtures : profile.thumb ? thumbFixtures : armFixtures;
+}

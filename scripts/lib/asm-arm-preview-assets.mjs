@@ -6,23 +6,25 @@ import {fileURLToPath} from 'node:url';
 import {armProfile} from './asm-arm-probe/contract.mjs';
 import {fixturesForProfile} from './asm-arm-probe/fixtures.mjs';
 import {pinnedLinker, prepareAssets, probeDirectory, singleAssetLimit} from './asm-browser-assets.mjs';
-import {asmArmEnvironment} from '../../src/practice/adapters/asm-arm/environment.ts';
+import {asmArmEnvironment, asmA64Environment} from '../../src/practice/adapters/asm-arm/environment.ts';
 
 export const armProbeDirectory = fileURLToPath(new URL('../../tmp/asm-arm-browser-probe/', import.meta.url));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
-export async function readArmProbeAssets({fetchMissing = false} = {}) {
-  const path = join(armProbeDirectory, 'assets');
+export async function readArmProbeAssets({fetchMissing = false, profile = 'armv6-a32'} = {}) {
+  const {a64} = armProfile(profile);
+  const path = join(armProbeDirectory, a64 ? 'assets-a64' : 'assets');
   const evidence = await readFile(join(path, 'toolchain.json'), 'utf8').catch(error => {
     if (error.code !== 'ENOENT') throw error;
     throw new Error('Faltan los binarios construidos de GNU as y Unicorn para el ensayo ARM');
   });
   const toolchain = JSON.parse(evidence);
   assert.deepEqual(toolchain.binutils, pinnedLinker);
-  assert.equal(toolchain.gasTarget, 'arm-none-eabi');
+  assert.equal(toolchain.gasTarget, a64 ? 'aarch64-none-elf' : 'arm-none-eabi');
   assert.equal(toolchain.unicornPort, 'fdfcc4fd5e7d4ceeebe6b4d65b19eea4aa655e5d');
   assert.equal(toolchain.unicornCore, '8028ec436f2d9376525352dd38ed9ed6b9f6be10');
-  assert.equal(toolchain.bridgeSha256, sha256(await readFile(new URL('./asm-arm-probe/cpu.c', import.meta.url))),
+  assert.equal(toolchain.bridgeSha256,
+    sha256(await readFile(new URL(a64 ? './asm-arm-probe/cpu-a64.c' : './asm-arm-probe/cpu.c', import.meta.url))),
     'El puente C cambió después de construir Unicorn');
   const shared = join(probeDirectory, 'assets');
   const blink = await prepareAssets(shared, {includeLinker: false, fetchMissing});
@@ -45,18 +47,19 @@ export async function readArmProbeAssets({fetchMissing = false} = {}) {
 
 export function assertArmPreviewEvidence(report, assets, id = 'armv6-a32') {
   const profile = armProfile(id);
-  const label = profile.thumb ? 'Thumb' : 'A32';
+  const label = profile.a64 ? 'A64' : profile.thumb ? 'Thumb' : 'A32';
   const fixtures = fixturesForProfile(id);
+  const matches = (outcome, expect) => Object.entries(expect).every(([field, value]) => outcome?.[field] === value);
   if (report.profile !== id || report.status !== profile.status
     || !['chromium', 'firefox', 'webkit'].every(name => report.browsers?.some(browser => browser.name === name
       && browser.samples?.length === 3 && browser.samples.every(sample => sample.passed === true
         && Object.entries(fixtures).every(([key, fixture]) => {
           const outcome = sample.cases?.[key]?.outcome;
-          return (fixture.expect.kind === 'assembly-error' || outcome?.model === profile.model)
+          return (['assembly-error', 'load-error'].includes(fixture.expect.kind) || outcome?.model === profile.model)
             && outcome?.sourceSha256 === sha256(fixture.source)
-            && Object.entries(fixture.expect).every(([field, value]) => outcome?.[field] === value);
+            && matches(outcome, fixture.expect);
         })
-        && sample.cancelled?.outcome?.kind === 'cancelled' && sample.recovered?.outcome?.r0 === 16)))) {
+        && sample.cancelled?.outcome?.kind === 'cancelled' && matches(sample.recovered?.outcome, fixtures.edited.expect))))) {
     throw new Error(`Falta el ensayo ${label} aprobado en Chromium, Firefox y WebKit`);
   }
   for (const [name, bytes] of assets) {
@@ -67,20 +70,24 @@ export function assertArmPreviewEvidence(report, assets, id = 'armv6-a32') {
   }
 }
 
-export async function publishAsmArmPreview(write) {
-  const {files, toolchain} = await readArmProbeAssets();
-  const profiles = ['armv6-a32', 'armv6m-thumb'];
+async function publishProfiles(write, profiles, scope, version) {
+  const {files, toolchain} = await readArmProbeAssets({profile: profiles[0]});
   for (const id of profiles) {
     const report = JSON.parse(await readFile(join(armProbeDirectory, armProfile(id).report), 'utf8'));
     assertArmPreviewEvidence(report, files, id);
     assert.equal(report.toolchain?.bridgeSha256, toolchain.bridgeSha256, `El informe ${id} corresponde a otro puente C`);
   }
   files.delete('frame.mjs');
-  const manifest = {version: asmArmEnvironment.version, profiles, preview: true, toolchain, files: {}};
+  const manifest = {version, profiles, preview: true, toolchain, files: {}};
   for (const [name, bytes] of files) {
     const sha = sha256(bytes);
     manifest.files[name] = {bytes: bytes.length, sha256: sha};
-    await write(`asm-arm/${sha}/${name}`, bytes);
+    await write(`${scope}/${sha}/${name}`, bytes);
   }
-  await write('asm-arm/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+  await write(scope + '/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+}
+
+export async function publishAsmArmPreview(write, {includeA64 = false} = {}) {
+  await publishProfiles(write, ['armv6-a32', 'armv6m-thumb'], 'asm-arm', asmArmEnvironment.version);
+  if (includeA64) await publishProfiles(write, ['armv8a-a64'], 'asm-arm-a64', asmA64Environment.version);
 }

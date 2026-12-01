@@ -1,5 +1,6 @@
 export const a32Source = (body: string) => '.syntax unified\n.arm\n.text\n' + body + '\n';
 export const thumbSource = (body: string) => '.syntax unified\n.thumb\n.text\n' + body + '\n';
+export const a64Source = (body: string) => '.arch armv8-a\n.text\n' + body + '\n';
 
 // La entrada conserva la dirección del entorno. La subrutina conserva r4
 // y mantiene SP alineado a ocho bytes cuando llama a otra función.
@@ -85,4 +86,19 @@ export const armPrograms = {
   thumbCall: thumbSource(nestedCall),
   a32Recursion: a32Source(recursion),
   thumbRecursion: thumbSource(recursion),
+  a64Add: a64Source('mov x0, #7\nadd x0, x0, #5\nret'),
+  a64Wide: a64Source('movz x0, #0x20, lsl #48\nadd x0, x0, #13\nmov x19, x0\nmov w19, #5\nret'),
+  a64Stack: a64Source([
+    '    movz x19, #0x1234, lsl #48',
+    '    movk x19, #77',
+    '    stp x19, x30, [sp, #-16]!',
+    '    mov x0, #7',
+    '    bl .Lsumar',
+    '    ldp x19, x30, [sp], #16',
+    '    ret',
+    '.Lsumar:',
+    '    mov x19, #5',
+    '    add x0, x0, x19',
+    '    ret',
+  ].join('\n')),
 };

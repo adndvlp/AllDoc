@@ -2,7 +2,7 @@ import type {Extension} from '@codemirror/state';
 import type {RuntimeSchema} from './contracts.ts';
 import type {CompletionSource} from '@codemirror/autocomplete';
 import {StreamLanguage} from '@codemirror/language';
-import {asmThumbLanguage, isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
+import {asmA64Language, asmThumbLanguage, isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
 
 export async function editorLanguage(languageId: string, schema: RuntimeSchema, semantic?: CompletionSource): Promise<Extension> {
   if (languageId === 'sql') {
@@ -34,6 +34,9 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     return [language, language.data.of({autocomplete: rustSuggestions})];
   }
   if (languageId === 'nasm') return (await import('./adapters/asm/language.ts')).nasmLanguage;
-  if (isAsmArmLanguage(languageId)) return (await import('./adapters/asm-arm/language.ts')).armLanguage(languageId === asmThumbLanguage);
+  if (isAsmArmLanguage(languageId)) {
+    const {armLanguage} = await import('./adapters/asm-arm/language.ts');
+    return armLanguage(languageId === asmA64Language ? 'a64' : languageId === asmThumbLanguage ? 'thumb' : 'a32');
+  }
   return [];
 }

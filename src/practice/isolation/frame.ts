@@ -3,6 +3,7 @@ import {trustedMessageOrigin} from './policy.ts';
 
 declare const __APP_ORIGIN__: string;
 declare const __ASM_ARM_PREVIEW__: boolean;
+declare const __ASM_ARM_A64_PREVIEW__: boolean;
 let connected = false;
 window.addEventListener('message', (event) => {
   const data = event.data;
@@ -12,9 +13,10 @@ window.addEventListener('message', (event) => {
   connected = true;
   const port = event.ports[0]; const session: string = data.session;
   const armThumb = location.pathname === '/asm-arm/thumb-frame.html';
-  if (__ASM_ARM_PREVIEW__ && (armThumb || location.pathname === '/asm-arm/frame.html')) {
+  const armA64 = __ASM_ARM_A64_PREVIEW__ && location.pathname === '/asm-arm-a64/frame.html';
+  if (__ASM_ARM_PREVIEW__ && (armA64 || armThumb || location.pathname === '/asm-arm/frame.html')) {
     void import('../adapters/asm-arm/bridge.ts').then(({connectAsmArmBridge}) =>
-      connectAsmArmBridge(port, session, armThumb ? 'armv6m-thumb' : 'armv6-a32'));
+      connectAsmArmBridge(port, session, armA64 ? 'armv8a-a64' : armThumb ? 'armv6m-thumb' : 'armv6-a32'));
     return;
   }
   if (location.pathname === '/asm/frame.html' || location.pathname === '/asm/frame') {

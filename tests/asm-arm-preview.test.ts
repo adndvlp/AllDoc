@@ -20,7 +20,7 @@ test('ASM ARM de prueba mantiene la ruta pública local y exige un origen de loo
   assert.throws(() => validateLocalPreview('http://127.0.0.1:4183', 'https://runtime.example'), /orígenes locales/);
 });
 
-test('A32 y Thumb validan el archivo completo y su par de lenguaje y runtime', () => {
+test('A32, Thumb y A64 validan el archivo completo y su par de lenguaje y runtime', () => {
   const context = {profile: asmArmProfile, environment: asmArmEnvironment,
     dataset: {reference: asmArmProfile.defaultDataset, bootstrap: '', files: [], schema: asmArmSchema}};
   assert.ok(isRuntimeContext(context));
@@ -31,15 +31,17 @@ test('A32 y Thumb validan el archivo completo y su par de lenguaje y runtime', (
   assert.equal(isRunRequest({...request, files: [source, {...source, path: 'otra.s'}]}), false);
   assert.equal(isRunRequest({...request, entryFile: 'otro.s', files: [{...source, path: 'otro.s'}]}), false);
   assert.equal(isRunRequest({...request, files: [{...source, content: 'á'.repeat(32_769)}]}), false);
-  const thumb = asmArmExercises.find(exercise => exercise.target === 'armv6m-thumb')!;
-  const target = asmArmTargets[thumb.target];
-  const thumbContext = {profile: thumb.profile, environment: target.environment,
-    dataset: {...context.dataset, reference: thumb.profile.defaultDataset}};
-  const thumbRequest = {...request, files: [{...source, languageId: target.language, content: thumb.example.code}]};
-  assert.ok(isRuntimeContext(thumbContext));
-  assert.equal(isRuntimeContext({...thumbContext, profile: {...thumb.profile, languageId: asmArmLanguage}}), false);
-  assert.ok(isRunRequest(thumbRequest));
-  assert.equal(isRunRequest({...thumbRequest, selection: {from: 0, to: 1}}), false);
+  for (const variant of ['armv6m-thumb', 'armv8a-a64'] as const) {
+    const exercise = asmArmExercises.find(exercise => exercise.target === variant)!;
+    const target = asmArmTargets[variant];
+    const variantContext = {profile: exercise.profile, environment: target.environment,
+      dataset: {...context.dataset, reference: exercise.profile.defaultDataset}};
+    const variantRequest = {...request, files: [{...source, languageId: target.language, content: exercise.example.code}]};
+    assert.ok(isRuntimeContext(variantContext));
+    assert.equal(isRuntimeContext({...variantContext, profile: {...exercise.profile, languageId: asmArmLanguage}}), false);
+    assert.ok(isRunRequest(variantRequest));
+    assert.equal(isRunRequest({...variantRequest, selection: {from: 0, to: 1}}), false);
+  }
 });
 
 test('A32 traduce el resultado real a registros y conserva revisión y ubicación del diagnóstico', () => {
@@ -67,4 +69,20 @@ test('A32 traduce el resultado real a registros y conserva revisión y ubicació
   assert.match(cpuError[0].message, /PC 0x00010018/);
   assert.equal(cpuError[0].line, undefined);
   assert.throws(() => armResultEvents(request, {kind: 'returned', r0: -1, pc: 0, nzcv: 0}), /Registros incompatibles/);
+});
+
+test('A64 conserva el registro exacto en decimal con y sin signo y en hexadecimal', () => {
+  const request64 = {...request, files: [{...source, languageId: 'arm-a64'}]};
+  const result = {kind: 'returned', x0: '9007199254741005', x19: '18446744073709551615',
+    sp: '200704', lr: '131072', pc: '131072', nzcv: 6};
+  const events = armResultEvents(request64, result);
+  assert.ok(events.every(event => isRuntimeEvent(event, request64)));
+  assert.equal(events[0].type, 'table');
+  assert.deepEqual(events[0].rows[0], ['x0', '9007199254741005', '9007199254741005', '0x002000000000000d']);
+  assert.deepEqual(events[0].rows[1], ['x19', '18446744073709551615', '-1', '0xffffffffffffffff']);
+  assert.throws(() => armResultEvents(request64, {...result, x0: Number(result.x0)}), /Registros incompatibles/);
+  assert.throws(() => armResultEvents(request64, {...result, x19: '18446744073709551616'}), /Registros incompatibles/);
+  const fault = armResultEvents(request64, {kind: 'cpu-error', errorCode: 6, pc: '9007199254741005'});
+  assert.equal(fault[0].type, 'error');
+  assert.match(fault[0].message, /PC 0x002000000000000d/);
 });

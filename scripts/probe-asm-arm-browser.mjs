@@ -13,7 +13,7 @@ import {a32Source, thumbSource} from '../src/practice/adapters/asm-arm/programs.
 import {readArmProbeAssets, armProbeDirectory} from './lib/asm-arm-preview-assets.mjs';
 
 const directory = armProbeDirectory;
-const profileId = process.argv.includes('--thumb') ? 'armv6m-thumb' : 'armv6-a32';
+const profileId = process.argv.includes('--a64') ? 'armv8a-a64' : process.argv.includes('--thumb') ? 'armv6m-thumb' : 'armv6-a32';
 const profile = armProfile(profileId);
 const fixtures = fixturesForProfile(profileId);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -32,9 +32,10 @@ function command(tool, args) {
 async function nativeReference() {
   // Clang deja R_ARM_CALL en llamadas locales A32. GNU as resuelve
   // estas etiquetas en el objeto autocontenido, igual que el Worker.
-  const assembler = process.env.ARM_REFERENCE_AS ?? (profile.thumb ? 'clang' : 'arm-none-eabi-as');
+  const assembler = process.env.ARM_REFERENCE_AS ?? (profile.thumb || profile.a64 ? 'clang' : 'arm-none-eabi-as');
   const argsFor = cpu => assembler === 'clang' ? ['--target=arm-none-eabi', `-mcpu=${cpu}`, '-c'] : [`-mcpu=${cpu}`, '-EL'];
-  const args = argsFor(profile.cpu);
+  const args = profile.a64 ? [...(assembler === 'clang' ? ['--target=aarch64-none-elf', '-c'] : ['-EL']),
+    '-march=armv8-a'] : argsFor(profile.cpu);
   const version = command(assembler, ['--version']);
   assert.equal(version.status, 0, version.stderr);
   const scratch = await mkdtemp(join(tmpdir(), 'alldoc-arm-native-'));
@@ -50,7 +51,14 @@ async function nativeReference() {
         cases[id] = {status: assembled.status, diagnostic: assembled.stderr.replaceAll(sourceFile, 'source.s').trim()};
       } else {
         assert.equal(assembled.status, 0, assembled.stderr);
-        const bytes = Buffer.from(armText(await readFile(objectFile), profileId));
+        const object = await readFile(objectFile);
+        if (expect.kind === 'load-error') {
+          assert.throws(() => armText(object, profileId), /reubicaciones/, id);
+          cases[id] = {rejected: true};
+          continue;
+        }
+        if (profile.a64) assert.throws(() => armText(object, 'armv6-a32'), /ELF32/);
+        const bytes = Buffer.from(armText(object, profileId));
         const disassembler = process.env.ARM_REFERENCE_OBJDUMP;
         const dump = disassembler ? command(disassembler, ['-d', objectFile]) : undefined;
         if (dump) assert.equal(dump.status, 0, dump.stderr);
@@ -59,12 +67,14 @@ async function nativeReference() {
       }
     }
     assert.notEqual(cases.baseline.sha256, cases.edited.sha256);
-    const opposite = profile.thumb ? a32Source('mov r0, #7\nbx lr') : thumbSource('movs r0, #7\nbx lr');
-    await writeFile(sourceFile, opposite);
-    const assembled = command(assembler, [...argsFor('arm1176jzf-s'), '-o', objectFile, sourceFile]);
-    assert.equal(assembled.status, 0, assembled.stderr);
-    const oppositeObject = await readFile(objectFile);
-    assert.throws(() => armText(oppositeObject, profileId), /contiene código/);
+    if (!profile.a64) {
+      const opposite = profile.thumb ? a32Source('mov r0, #7\nbx lr') : thumbSource('movs r0, #7\nbx lr');
+      await writeFile(sourceFile, opposite);
+      const assembled = command(assembler, [...argsFor('arm1176jzf-s'), '-o', objectFile, sourceFile]);
+      assert.equal(assembled.status, 0, assembled.stderr);
+      const oppositeObject = await readFile(objectFile);
+      assert.throws(() => armText(oppositeObject, profileId), /contiene código/);
+    }
     return {version: version.stdout.split('\n')[0], cases, oppositeObjectRejected: true};
   } finally {
     await rm(scratch, {recursive: true, force: true});
@@ -81,7 +91,7 @@ const pageHtml = `<!doctype html><html lang="es"><meta charset="utf-8">
 <script type="module" src="/frame.mjs"></script>`;
 
 async function prepare() {
-  const {files, toolchain} = await readArmProbeAssets({fetchMissing: true});
+  const {files, toolchain} = await readArmProbeAssets({fetchMissing: true, profile: profileId});
   report.toolchain = toolchain;
   files.set('', Buffer.from(pageHtml));
   const entries = [...files].map(([name, bytes]) => [name, {bytes, gzip: gzipSync(bytes)}]);
@@ -133,7 +143,7 @@ async function sampleBrowser(browser, origin, row) {
       assert.equal(observed.sourceSha256, sha(source), id);
       assert.equal(observed.imageHex, report.native.cases[id].hex, id);
       assert.equal(observed.imageSha256, report.native.cases[id].sha256, id);
-      if (expect.kind === 'assembly-error') assert.ok(observed.message, id);
+      if (expect.kind === 'assembly-error' || expect.kind === 'load-error') assert.ok(observed.message, id);
       else assert.equal(observed.model, profile.model, id);
     }
     await page.evaluate(() => {globalThis.armProbe.cancelOnCpu = true;});
@@ -141,8 +151,9 @@ async function sampleBrowser(browser, origin, row) {
     assert.equal(row.cancelled.outcome.kind, 'cancelled');
     await page.evaluate(() => {globalThis.armProbe.cancelOnCpu = false;});
     row.recovered = await run(fixtures.edited.source);
-    assert.equal(row.recovered.outcome.kind, 'returned');
-    assert.equal(row.recovered.outcome.r0, 16);
+    for (const [field, expected] of Object.entries(fixtures.edited.expect)) {
+      assert.equal(row.recovered.outcome[field], expected, 'recuperación: ' + field);
+    }
     assert.equal(row.recovered.networkAttempts, 0);
     assert.equal(requests.length, start, 'Solicitudes al editar, cancelar y recrear el Worker offline');
     row.passed = true;

@@ -43,6 +43,49 @@ test('la imagen M0 requiere una entrada Thumb y un perfil conocido', () => {
   assert.throws(() => armText(elf(), 'cortex-m3'), /Perfil ARM/);
 });
 
+test('A64 carga únicamente ELF64 autocontenido y conserva los offsets de 64 bits', () => {
+  const bytes = new Uint8Array(512);
+  const view = new DataView(bytes.buffer);
+  const write = (at, n) => view.setUint32(at, n, true);
+  const wide = (at, n) => view.setBigUint64(at, BigInt(n), true);
+  const word = (at, n) => view.setUint16(at, n, true);
+  bytes.set([0x7f, 69, 76, 70, 2, 1, 1]);
+  word(16, 1);
+  word(18, 183);
+  write(20, 1);
+  wide(40, 64);
+  word(52, 64);
+  word(58, 64);
+  word(60, 5);
+  word(62, 2);
+  const names = new TextEncoder().encode('\0.text\0.shstrtab\0.strtab\0.symtab\0');
+  for (const [at, name, type, flags, offset, length] of [
+    [128, 1, 1, 6, 384, 4], [192, 7, 3, 0, 388, names.length],
+    [256, 17, 3, 0, 424, 4], [320, 25, 2, 0, 432, 48],
+  ]) {
+    write(at, name);
+    write(at + 4, type);
+    wide(at + 8, flags);
+    wide(at + 24, offset);
+    wide(at + 32, length);
+  }
+  write(360, 3);
+  wide(376, 24);
+  bytes.set([0xc0, 0x03, 0x5f, 0xd6], 384);
+  bytes.set(names, 388);
+  bytes.set(new TextEncoder().encode('\0$x\0'), 424);
+  write(456, 1);
+  word(462, 1);
+  assert.deepEqual(armText(bytes, 'armv8a-a64'), bytes.subarray(384, 388));
+  assert.throws(() => armText(bytes, 'armv6-a32'), /ELF32/);
+  assert.throws(() => armText(elf(), 'armv8a-a64'), /ELF64/);
+  wide(152, 0x2000_0000_0000_0180n);
+  assert.throws(() => armText(bytes, 'armv8a-a64'), /truncad/);
+  wide(152, 384);
+  bytes[426] = 'd'.charCodeAt(0);
+  assert.throws(() => armText(bytes, 'armv8a-a64'), /entrada A64/);
+});
+
 test('la prueba del perfil distingue revisiones, diagnósticos y estado real de la CPU', () => {
   assert.notEqual(armFixtures.baseline.source, armFixtures.edited.source);
   assert.equal(asmArmExample.code, armFixtures.baseline.source);
@@ -56,11 +99,12 @@ test('la vista previa exige el mismo fuente, perfil y binarios aprobados en tres
   const bytes = Buffer.from('binario de prueba');
   const assets = new Map([['as.elf', bytes]]);
   const hash = input => createHash('sha256').update(input).digest('hex');
-  for (const profile of ['armv6-a32', 'armv6m-thumb']) {
-    const {model, status} = armProfile(profile);
-    const cases = Object.fromEntries(Object.entries(fixturesForProfile(profile)).map(([id, fixture]) =>
+  for (const profile of ['armv6-a32', 'armv6m-thumb', 'armv8a-a64']) {
+    const {model, status, a64} = armProfile(profile);
+    const fixtures = fixturesForProfile(profile);
+    const cases = Object.fromEntries(Object.entries(fixtures).map(([id, fixture]) =>
       [id, {outcome: {...fixture.expect, model, sourceSha256: hash(fixture.source)}}]));
-    const sample = {passed: true, cases, cancelled: {outcome: {kind: 'cancelled'}}, recovered: {outcome: {r0: 16}}};
+    const sample = {passed: true, cases, cancelled: {outcome: {kind: 'cancelled'}}, recovered: {outcome: fixtures.edited.expect}};
     const browsers = ['chromium', 'firefox', 'webkit'].map(name => ({name, samples: [sample, sample, sample]}));
     const report = {profile, status, browsers, assets: [{name: 'as.elf', bytes: bytes.length, sha256: hash(bytes)}]};
     const needProof = /Falta el ensayo/;
@@ -72,8 +116,13 @@ test('la vista previa exige el mismo fuente, perfil y binarios aprobados en tres
     tampered.browsers[0].samples[0].cases.baseline.outcome.model = 11;
     assert.throws(() => assertArmPreviewEvidence(tampered, assets, profile), needProof);
     const unbalanced = structuredClone(report);
-    unbalanced.browsers[0].samples[0].cases.nested.outcome.sp = 0x30ff8;
+    unbalanced.browsers[0].samples[0].cases[a64 ? 'stack' : 'nested'].outcome.sp = a64 ? '200696' : 0x30ff8;
     assert.throws(() => assertArmPreviewEvidence(unbalanced, assets, profile), needProof);
+    if (a64) {
+      const rounded = structuredClone(report);
+      rounded.browsers[0].samples[0].cases.wide.outcome.x0 = '9007199254741004';
+      assert.throws(() => assertArmPreviewEvidence(rounded, assets, profile), needProof);
+    }
     cases.baseline.outcome.sourceSha256 = hash('otro fuente');
     assert.throws(() => assertArmPreviewEvidence(report, assets, profile), needProof);
   }

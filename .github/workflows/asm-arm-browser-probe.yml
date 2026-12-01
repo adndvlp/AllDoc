@@ -14,6 +14,7 @@ on:
       - 'src/practice/adapters/asm-arm/**'
       - 'tests/asm-arm-probe.test.mjs'
       - 'tests/asm-arm-completion.test.ts'
+      - 'tests/asm-arm-preview.test.ts'
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
@@ -34,11 +35,11 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci
-      - run: node --test tests/asm-arm-probe.test.mjs tests/asm-arm-completion.test.ts tests/asm-browser-probe.test.mjs
+      - run: node --test tests/asm-arm-probe.test.mjs tests/asm-arm-completion.test.ts tests/asm-arm-preview.test.ts tests/asm-browser-probe.test.mjs
       - name: Instalar herramientas para la comparación y los builds
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends binutils-arm-none-eabi musl-tools bison flex cmake
+          sudo apt-get install -y -qq --no-install-recommends binutils-arm-none-eabi binutils-aarch64-linux-gnu musl-tools bison flex cmake
       - name: Obtener referencia nativa
         env:
           ARM_REFERENCE_AS: arm-none-eabi-as
@@ -46,6 +47,7 @@ jobs:
         run: |
           npm run probe:asm-arm:browser -- --native
           npm run probe:asm-arm:browser -- --native --thumb
+          ARM_REFERENCE_AS=aarch64-linux-gnu-as ARM_REFERENCE_OBJDUMP=aarch64-linux-gnu-objdump npm run probe:asm-arm:browser -- --native --a64
       - name: Construir GNU as estático y Unicorn WASM
         run: |
           mkdir -p tmp/asm-arm-browser-probe
@@ -55,7 +57,8 @@ jobs:
             "$RUNNER_TEMP/arm-emsdk/emsdk" install 3.1.74 &&
             "$RUNNER_TEMP/arm-emsdk/emsdk" activate 3.1.74 &&
             source "$RUNNER_TEMP/arm-emsdk/emsdk_env.sh" &&
-            bash scripts/lib/asm-arm-probe/build.sh
+            bash scripts/lib/asm-arm-probe/build.sh &&
+            bash scripts/lib/asm-arm-probe/build.sh --a64
           } >"$log" 2>&1; then
             echo 'Ensamblador y emulador preparados.'
           else
@@ -63,13 +66,14 @@ jobs:
             exit 1
           fi
       - run: npx playwright install --with-deps chromium firefox webkit
-      - name: Ejecutar los ensayos A32 y Thumb
+      - name: Ejecutar los ensayos A32, Thumb y A64
         env:
           ARM_REFERENCE_AS: arm-none-eabi-as
           ARM_REFERENCE_OBJDUMP: arm-none-eabi-objdump
         run: |
           npm run probe:asm-arm:browser
           npm run probe:asm-arm:browser -- --thumb
+          ARM_REFERENCE_AS=aarch64-linux-gnu-as ARM_REFERENCE_OBJDUMP=aarch64-linux-gnu-objdump npm run probe:asm-arm:browser -- --a64
       - name: Guardar mediciones y procedencia
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -80,6 +84,9 @@ jobs:
             tmp/asm-arm-browser-probe/build.log
             tmp/asm-arm-browser-probe/native.json
             tmp/asm-arm-browser-probe/native-thumb.json
+            tmp/asm-arm-browser-probe/native-a64.json
             tmp/asm-arm-browser-probe/report.json
             tmp/asm-arm-browser-probe/report-thumb.json
+            tmp/asm-arm-browser-probe/report-a64.json
             tmp/asm-arm-browser-probe/assets/toolchain.json
+            tmp/asm-arm-browser-probe/assets-a64/toolchain.json

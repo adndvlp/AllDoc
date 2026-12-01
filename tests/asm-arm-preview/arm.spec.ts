@@ -1,6 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import {practiceResults} from '../ui/practice-helpers';
-import {armPrograms, thumbSource} from '../../src/practice/adapters/asm-arm/programs';
+import {a64Source, armPrograms, thumbSource} from '../../src/practice/adapters/asm-arm/programs';
 
 const add = '/apuntes/lenguajes/asm-arm/aritmetica/add';
 const thumb = '/apuntes/lenguajes/asm-arm/sintaxis/estado-directivas';
@@ -249,4 +249,78 @@ test('sugerencias por CPU: teclado, operandos intactos y cancelación sin cerrar
   await editor(page).press('Control+Space');
   await expect(options.getByRole('option').getByText('movs', {exact: true})).toBeVisible();
   await expect(options.getByRole('option').getByText('movw', {exact: true})).toHaveCount(0);
+});
+
+test.describe('A64', () => {
+  test.skip(process.env.PRACTICE_ASM_ARM_A64_PREVIEW !== '1', 'La prueba requiere la vista previa A64 probada');
+  const registers = (page: Page, name: string) => practiceResults(page).getByRole('row').filter({
+    has: page.getByRole('cell', {name, exact: true}),
+  }).getByRole('cell');
+
+  test('conserva 64 bits exactos, limpia la mitad alta al escribir W y recompila sin red', async ({page, context}) => {
+    const path = '/apuntes/lenguajes/asm-arm/aarch64/registros-a64';
+    const requests: string[] = [];
+    context.on('request', request => {
+      if (new URL(request.url()).pathname.startsWith('/asm-arm-a64/')) requests.push(request.url());
+    });
+    await page.goto(path);
+    const example = page.getByRole('button', {name: 'Probar este ejemplo: Comparar las vistas X y W', exact: true});
+    await expect(example).toBeVisible();
+    expect(requests).toHaveLength(0);
+    const frame = page.waitForResponse(response => new URL(response.url()).pathname === '/asm-arm-a64/frame.html');
+    const manifest = page.waitForResponse(response => new URL(response.url()).pathname === '/asm-arm-a64/manifest.json');
+    await example.click();
+    await expect(run(page)).toBeEnabled({timeout: 15_000});
+    expect((await frame).headers()['content-security-policy']).toContain("worker-src blob:");
+    expect((await manifest).headers()['cache-control']).toBe('no-store');
+    await expect(panel(page).getByText('Cortex-A53 · A64 · CPU aislada', {exact: true})).toBeVisible();
+    await expect(practiceResults(page)).toHaveCount(0);
+    await run(page).click();
+    await expect(registers(page, 'x0')).toHaveText(['x0', '9007199254741005', '9007199254741005', '0x002000000000000d']);
+    await expect(registers(page, 'x19')).toHaveText(['x19', '5', '5', '0x0000000000000005']);
+    const count = requests.length;
+
+    await context.setOffline(true);
+    try {
+      await editor(page).fill(armPrograms.a64Wide.replace('#13', '#15'));
+      await editor(page).press('ControlOrMeta+Enter');
+      await expect(registers(page, 'x0')).toHaveText(['x0', '9007199254741007', '9007199254741007', '0x002000000000000f']);
+      await editor(page).fill(a64Source('mov x0, #-1\nret'));
+      await run(page).click();
+      await expect(registers(page, 'x0')).toHaveText(['x0', '18446744073709551615', '-1', '0xffffffffffffffff']);
+      await editor(page).fill(a64Source('add x0, x31, #5'));
+      await run(page).click();
+      await expect(practiceResults(page).getByRole('button', {name: 'Ir a main.s, línea 3'})).toBeVisible();
+      await expect(practiceResults(page).getByRole('table')).toHaveCount(0);
+      expect(requests).toHaveLength(count);
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+
+  test('restaura los registros de la pila y usa borradores separados de A32', async ({page}) => {
+    test.setTimeout(60_000);
+    const path = '/apuntes/lenguajes/asm-arm/aapcs64/pila-a64';
+    await openExample(page, add, 'Sumar en ARM1176');
+    await editor(page).fill(program('mov r0, #18\nbx lr'));
+    await expect(panel(page).getByText('Guardado local', {exact: true})).toBeVisible();
+    await openExample(page, path, 'Guardar una pareja de 64 bits en A64');
+    await expect(editor(page)).toContainText('stp x19, x30');
+    await run(page).click();
+    await expect(registers(page, 'x0')).toHaveText(['x0', '12', '12', '0x000000000000000c']);
+    await expect(registers(page, 'x19').last()).toHaveText('0x123400000000004d');
+    await expect(registers(page, 'sp').last()).toHaveText('0x0000000000031000');
+    await expect(registers(page, 'lr').last()).toHaveText('0x0000000000020000');
+    await editor(page).fill(armPrograms.a64Stack.replace('mov x19, #5', 'mov x19, #9'));
+    await expect(panel(page).getByText('Guardado local', {exact: true})).toBeVisible();
+    await run(page).click();
+    await expect(registers(page, 'x0')).toHaveText(['x0', '16', '16', '0x0000000000000010']);
+
+    await openExample(page, add, 'Sumar en ARM1176');
+    await expect(editor(page)).toContainText('mov r0, #18');
+    await run(page).click();
+    await result(page, 18);
+    await openExample(page, path, 'Guardar una pareja de 64 bits en A64');
+    await expect(editor(page)).toContainText('mov x19, #9');
+  });
 });

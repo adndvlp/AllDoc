@@ -21,13 +21,21 @@ async function hash(bytes) {
 }
 
 function runCpu(bytes) {
+  const {thumb, a64} = armProfile(selectedProfile);
   let code = 0, output = 0;
   try {
     code = cpu._malloc(bytes.length);
-    output = cpu._malloc(resultWords * Uint32Array.BYTES_PER_ELEMENT);
+    output = cpu._malloc(resultWords * (a64 ? BigUint64Array.BYTES_PER_ELEMENT : Uint32Array.BYTES_PER_ELEMENT));
     if (!code || !output) throw new Error('Sin memoria para preparar la CPU');
     cpu.HEAPU8.set(bytes, code);
-    cpu._arm_run(code, bytes.length, output, Number(armProfile(selectedProfile).thumb));
+    cpu._arm_run(code, bytes.length, output, Number(thumb));
+    if (a64) {
+      const [status, errorCode, x0, psr, pc, stackWord, model, version, x19, sp, lr] =
+        new BigUint64Array(cpu.HEAPU8.buffer, output, resultWords);
+      return {kind: kinds[Number(status)], errorCode: Number(errorCode), nzcv: Number(psr >> 28n),
+        model: Number(model), version: Number(version), x0: String(x0), x19: String(x19),
+        pc: String(pc), stackWord: String(stackWord), sp: String(sp), lr: String(lr)};
+    }
     const [status, errorCode, r0, cpsr, pc, stackWord, model, version, r4, sp, lr] =
       new Uint32Array(cpu.HEAPU8.buffer, output, resultWords);
     return {kind: kinds[status], errorCode, r0, nzcv: cpsr >>> 28, pc, stackWord, model, version, r4, sp, lr};

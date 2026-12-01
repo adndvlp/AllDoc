@@ -16,7 +16,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 
 export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN ?? 'http://127.0.0.1:3000',
   runtimeOrigin = process.env.PRACTICE_ORIGIN ?? 'http://localhost:3001', outDir = '.runtime-build',
-  armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1'} = {}) {
+  armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1',
+  armPreviewA64 = process.env.PRACTICE_ASM_ARM_A64_PREVIEW === '1'} = {}) {
   const location = validateRuntimeLocation(appOrigin, runtimeOrigin);
   if (armPreview) validateLocalPreview(location.appOrigin, location.runtimeOrigin);
   if (!compatiblePythonPin(require('pyodide/package.json').version, pythonPackages)) throw new Error('Cambió Pyodide. Ejecuta npm run prepare:python antes de compilar el runtime');
@@ -33,7 +34,7 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
         {test: /\.ts$/, exclude: /node_modules/, use: {loader: resolve(root, 'scripts/lib/runtime-typescript-loader.cjs')}},
       ]},
       plugins: [new webpack.DefinePlugin({__APP_ORIGIN__: JSON.stringify(location.appOrigin), __WEBR_REPO_PATH__: JSON.stringify(rRepository),
-        __ASM_ARM_PREVIEW__: JSON.stringify(armPreview)}), {
+        __ASM_ARM_PREVIEW__: JSON.stringify(armPreview), __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreview && armPreviewA64)}), {
         apply(compiler) {compiler.hooks.thisCompilation.tap('AllDocPythonPackages', (compilation) => {
           compilation.hooks.processAssets.tapPromise({name: 'AllDocPythonPackages', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL}, async () => {
             // La distribución ya está minificada. Volver a transformar el glue
@@ -79,8 +80,10 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   const framePolicies = {'asm/frame.html': asmRuntimeCSP(location)};
   if (armPreview) {
     const {publishAsmArmPreview} = await import('./lib/asm-arm-preview-assets.mjs');
-    await publishAsmArmPreview(publish);
-    for (const name of ['asm-arm/frame.html', 'asm-arm/thumb-frame.html']) {
+    await publishAsmArmPreview(publish, {includeA64: armPreviewA64});
+    const frames = ['asm-arm/frame.html', 'asm-arm/thumb-frame.html'];
+    if (armPreviewA64) frames.push('asm-arm-a64/frame.html');
+    for (const name of frames) {
       await publish(name, frame);
       framePolicies[name] = asmRuntimeCSP(location);
     }
