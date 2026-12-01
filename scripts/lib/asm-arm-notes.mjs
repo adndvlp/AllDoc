@@ -10,6 +10,37 @@ const profiles = new Map([
 const fences = new RegExp('^' + fence + '(asm|bash)\\n([\\s\\S]*?)\\n' + fence + '$', 'gm');
 const resultLabels = {estado: 'Ver estado esperado', salida: 'Ver salida esperada',
   'error-ensamblado': 'Ver diagnóstico de ensamblado esperado', 'error-ejecucion': 'Ver error de ejecución esperado'};
+const sourceModes = new Map([
+  ['armv6-a32', {cpu: 'arm1176jzf-s', state: 'arm', width: '32'}],
+  ['armv6m-thumb', {cpu: 'cortex-m0', state: 'thumb', width: '16'}],
+]);
+
+function validateSourceMode(code, profile, id) {
+  const mode = sourceModes.get(profile);
+  if (!mode) return;
+  const cpus = [...code.matchAll(/^\s*\.cpu[ \t]+([\w-]+)/gm)].map(match => match[1]);
+  const states = [...code.matchAll(/^\s*\.(?:(arm|thumb)\b|code[ \t]+(\d+))/gm)];
+  if (cpus.length !== 1 || cpus[0] !== mode.cpu || !states.length
+    || states.some(([, state, width]) => state ? state !== mode.state : width !== mode.width)) {
+    throw new Error('Directivas de ensamblado incompatibles con el perfil en ' + id);
+  }
+}
+
+function expectedLinuxResult(fields, environment, resultKind, id) {
+  const status = fields.get('Estado Linux');
+  const output = fields.get('Salida Linux');
+  const runsInLinux = environment.startsWith('linux-') && (resultKind === 'estado' || resultKind === 'salida');
+  if (!runsInLinux && status === undefined && output === undefined) return undefined;
+  if (!runsInLinux || !/^(?:0|[1-9]\d{0,2})$/.test(status ?? '') || Number(status) > 255) {
+    throw new Error('Estado Linux inválido o ausente en ' + id);
+  }
+  let stdout = '';
+  if (output !== undefined) {
+    try {stdout = JSON.parse(output);} catch {throw new Error('Salida Linux inválida en ' + id);}
+    if (typeof stdout !== 'string') throw new Error('Salida Linux inválida en ' + id);
+  }
+  return {status: Number(status), stdout};
+}
 
 function parseArmExample(part, generatedId) {
   const [heading, ...lines] = part.trimEnd().split('\n');
@@ -38,9 +69,11 @@ function parseArmExample(part, generatedId) {
     throw new Error('Ejemplo ARM incompleto o perfil incompatible en ' + generatedId);
   }
   const id = generatedId.slice(0, generatedId.lastIndexOf('/') + 1) + key;
+  validateSourceMode(source[2], profile, id);
+  const expectedLinux = expectedLinuxResult(fields, environment, resultKind, id);
   return {id, title, instructions, code: source[2], filename, commands: shell[2], language: 'asm',
     profile, environment, requirements: `${profile} · ${environment}. ${requirements}`,
-    resultKind, textOutput: output, resultLabel: resultLabels[resultKind], hint: evidence, external: true};
+    ...(expectedLinux && {expectedLinux}), resultKind, textOutput: output, resultLabel: resultLabels[resultKind], hint: evidence, external: true};
 }
 
 export function parseAsmArmSource(markdown) {

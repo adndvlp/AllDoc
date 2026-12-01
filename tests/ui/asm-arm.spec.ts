@@ -9,6 +9,9 @@ test('asm arm: catálogo, búsqueda de ADDS y receta A32 con estado esperado', a
   const topic = page.locator('[data-catalog="lenguajes"] [data-catalog-item="asm-arm"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
   await topic.getByLabel('ASM ARM', {exact: true}).click();
+  await expect(topic.locator('[data-asm-arm-group] > details > summary')).toHaveText([
+    /Arquitectura ARM/, /Representación de datos/, /Sintaxis y estructura/, /Registros y estado/, /Aritmética entera/,
+  ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
   await topic.getByRole('link', {name: 'ADD y ADDS', exact: true}).click();
@@ -19,11 +22,15 @@ test('asm arm: catálogo, búsqueda de ADDS y receta A32 con estado esperado', a
 
   const note = page.locator('[data-asm-arm-concept]');
   await expect(note.locator('pre').first()).toContainText('add r0, r0, #5');
-  await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
-  await expect(note.locator('pre').filter({hasText: 'qemu-arm -cpu arm1176'})).toBeVisible();
-  await note.getByText('Ver estado esperado', {exact: true}).click();
-  await expect(note.getByRole('region')).toContainText('estado 12');
-  await expect(note.getByRole('region')).toContainText('estado 16');
+  const a32 = note.locator('[data-asm-arm-example="Sumar dos enteros"]');
+  await a32.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(a32.locator('pre').filter({hasText: 'qemu-arm -cpu arm1176'})).toBeVisible();
+  await a32.getByText('Ver estado esperado', {exact: true}).click();
+  await expect(a32.getByRole('region')).toContainText('estado 12');
+  await expect(a32.getByRole('region')).toContainText('estado 16');
+  const thumb = note.locator('[data-asm-arm-example="Sumar dos enteros en Cortex-M0"]');
+  await thumb.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(thumb.locator('pre').filter({hasText: 'arm-none-eabi-as -mcpu=cortex-m0'})).toBeVisible();
   await expect(note.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 

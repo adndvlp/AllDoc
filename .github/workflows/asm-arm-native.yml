@@ -1,0 +1,55 @@
+name: Verificar ASM ARM con GNU y QEMU
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/asm-arm-native.yml'
+      - 'specs/asm-arm.md'
+      - 'scripts/prepare-asm-arm-notes.mjs'
+      - 'scripts/lib/asm-arm-notes.mjs'
+      - 'scripts/lib/course-notes.mjs'
+      - 'docs/lenguajes/asm-arm/**'
+      - 'src/content/asm-arm-*.ts'
+      - 'src/content/notes/asm-arm/**'
+      - 'tests/asm-arm-examples.native.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Instalar GNU Binutils para ARM y QEMU user-mode
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends binutils-arm-linux-gnueabi binutils-arm-none-eabi qemu-user
+      - run: npm ci
+      - run: npm run prepare:asm-arm -- --check
+      - name: Ensamblar los ejemplos, verificar las banderas y registrar versiones
+        run: |
+          if npm run test:asm-arm > asm-arm-native.log 2>&1; then
+            tail -n 14 asm-arm-native.log
+          else
+            tail -n 80 asm-arm-native.log >&2
+            exit 1
+          fi
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: asm-arm-native
+          path: asm-arm-native.log
+          if-no-files-found: ignore
