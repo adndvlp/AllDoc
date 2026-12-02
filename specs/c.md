@@ -2537,6 +2537,371 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 **Tipo de resultado** `salida`
 **Resultado esperado** {"stdout":"fin\n","stderr":"","status":2}
 
+## Funciones
+
+**Clave** `funciones`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una función reúne instrucciones que se pueden invocar por nombre. Su interfaz indica los tipos de los parámetros y del resultado.
+**Búsqueda** funciones, function, llamada, parámetros, modularidad, reutilizar
+**Para recordar** Nombra la función por lo que hace. Mantén los resultados y efectos visibles en su contrato.
+**Ver también** `funciones/prototipos`, `funciones/definicion-llamada`
+
+#### Reutilizar el cálculo de un subtotal
+
+**Clave** `calcular-subtotales`
+**Perfil** `c17-hosted`
+**Objetivo** Llama dos veces a la misma función con cantidades y precios distintos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+
+int main(void) {
+    printf("%d %d\n", subtotal(3, 5), subtotal(2, 7));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"15 14\n","stderr":"","status":0}
+
+### Prototipos
+
+**Clave** `prototipos`
+
+**Definición** Un prototipo declara una función con su tipo de retorno y los tipos de sus parámetros. Puede aparecer antes del cuerpo de la función.
+**Búsqueda** prototipo, prototype, declaración de función, firma, (void)
+**Para recordar** Escribe f(`void`) cuando la función no recibe argumentos. En C17, una declaración f() no especifica los tipos ni la cantidad de argumentos.
+
+#### Llamar mediante una declaración previa
+
+**Clave** `llamar-antes-de-definir`
+**Perfil** `c17-hosted`
+**Objetivo** Declara la función antes de main y conserva su definición después del punto de llamada.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int triplicar(int valor);
+
+int main(void) {
+    printf("%d\n", triplicar(6));
+    return 0;
+}
+
+static int triplicar(int valor) {
+    return valor * 3;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18\n","stderr":"","status":0}
+
+### Definición y llamada
+
+**Clave** `definicion-llamada`
+
+**Definición** La definición incluye el cuerpo de una función. En una llamada se evalúan los argumentos y cada parámetro recibe el valor correspondiente.
+**Búsqueda** definición de función, llamada, function call, argumentos, cuerpo
+**Para recordar** Coloca una declaración compatible antes de la primera llamada. El orden de evaluación de los argumentos no está fijado.
+
+#### Usar el resultado de una llamada en otra
+
+**Clave** `llamar-y-usar-resultado`
+**Perfil** `c17-hosted`
+**Objetivo** Calcula el precio final con dos llamadas y guarda cada paso.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int cobrar(int unidades, int precio) {
+    return unidades * precio;
+}
+
+static int descontar(int total, int descuento) {
+    return total - descuento;
+}
+
+int main(void) {
+    int bruto = cobrar(3, 5);
+    printf("%d\n", descontar(bruto, 3));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+### Parámetros por valor
+
+**Clave** `parametros-valor`
+
+**Definición** C pasa los argumentos por valor. Asignar un valor a un parámetro cambia la copia que pertenece a esa llamada.
+**Búsqueda** paso por valor, pass by value, parámetro, copia, argumento
+**Para recordar** Devuelve el valor calculado cuando el llamador deba guardarlo. Para modificar su objeto con un puntero, pasa su dirección.
+**Ver también** `punteros/parametros-puntero`
+
+#### Comparar un parámetro con el argumento original
+
+**Clave** `conservar-argumento`
+**Perfil** `c17-hosted`
+**Objetivo** Llama a sumar_uno e imprime el argumento junto con el valor devuelto.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int sumar_uno(int valor) {
+    ++valor;
+    return valor;
+}
+
+int main(void) {
+    int original = 5;
+    int actualizado = sumar_uno(original);
+    printf("%d %d\n", original, actualizado);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 6\n","stderr":"","status":0}
+
+### `return` y `void`
+
+**Clave** `return`
+
+**Definición** `return` termina la llamada actual. Una función con resultado devuelve un valor mediante `return` expresión. Una función `void` puede terminar con `return` sin expresión.
+**Búsqueda** return, void, retorno, valor devuelto, retorno temprano
+**Para recordar** Usa el retorno temprano para manejar un caso sencillo antes del cálculo principal.
+
+#### Salir de una función void antes de imprimir
+
+**Clave** `retorno-temprano`
+**Perfil** `c17-hosted`
+**Objetivo** Haz una llamada que no emite texto y otra que muestra un número positivo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static void mostrar_positivo(int valor) {
+    if (valor <= 0) {
+        return;
+    }
+    printf("%d\n", valor);
+}
+
+int main(void) {
+    mostrar_positivo(-3);
+    mostrar_positivo(4);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+### Recursión
+
+**Clave** `recursion`
+
+**Definición** Una función recursiva puede volver a llamarse antes de terminar. Cada llamada conserva su propio estado local.
+**Búsqueda** recursión, recursion, caso base, llamada recursiva, límite
+**Para recordar** Define un caso base y comprueba que cada llamada se acerque a él. Usa entradas acotadas para controlar profundidad y rango.
+**Ver también** `funciones/pila-llamadas`
+
+#### Sumar recursivamente del 1 al 4
+
+**Clave** `sumar-descendiendo`
+**Perfil** `c17-hosted`
+**Objetivo** La entrada es 4 y el caso base es 0. Cambia el argumento a 0 para probar el caso base.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static unsigned sumar_hasta(unsigned n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + sumar_hasta(n - 1);
+}
+
+int main(void) {
+    printf("%u\n", sumar_hasta(4));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"10\n","stderr":"","status":0}
+
+### `inline`
+
+**Clave** `inline`
+
+**Definición** `inline` permite que la implementación sustituya una llamada por el cuerpo de la función. La decisión concreta pertenece al compilador.
+**Búsqueda** inline, static inline, función pequeña, sustitución, optimización
+**Para recordar** Para una función auxiliar pequeña en un archivo usa `static` `inline` si corresponde. La salida del ejemplo es independiente de la decisión del compilador.
+
+#### Calcular con una función static inline
+
+**Clave** `usar-auxiliar-inline`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba el contrato de la función con el valor 6.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static inline int cuadrado(int valor) {
+    return valor * valor;
+}
+
+int main(void) {
+    printf("%d\n", cuadrado(6));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"36\n","stderr":"","status":0}
+
+### `main` con argumentos
+
+**Clave** `argc-argv`
+
+**Definición** En `int` `main`(`int` `argc`, `char` *`argv`[]), `argc` cuenta los argumentos disponibles y `argv` referencia cadenas. `argv`[`argc`] es un puntero nulo.
+**Búsqueda** argc, argv, argumentos de línea de comandos, main, argumentos posicionales
+**Para recordar** Comprueba `argc` antes de leer `argv`[1]. Las comillas de la terminal conservan espacios dentro de un argumento.
+**Ver también** `arrays/arrays-punteros-elementos`, `entrada-estandar/strtol-strtoul`
+
+#### Leer un nombre de la terminal
+
+**Clave** `leer-argumento`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa un nombre como argumento. Al omitirlo, el programa muestra la forma de uso y termina con estado 1.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Argumentos** ["cuaderno"]
+
+```c
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fputs("Uso: programa NOMBRE\n", stderr);
+        return 1;
+    }
+    printf("Nombre: %s\n", argv[1]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa cuaderno
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Nombre: cuaderno\n","stderr":"","status":0}
+
+### Pila de llamadas
+
+**Clave** `pila-llamadas`
+
+**Definición** La pila de llamadas es un modelo para seguir llamadas pendientes y retornos. Cada invocación activa tiene sus parámetros y objetos automáticos.
+**Búsqueda** pila de llamadas, call stack, marco, stack frame, retornos
+**Para recordar** Sigue las llamadas al entrar y deshaz el recorrido en orden inverso al retornar. La implementación puede optimizar la representación.
+
+#### Seguir el orden de llamada y retorno
+
+**Clave** `seguir-llamadas`
+**Perfil** `c17-hosted`
+**Objetivo** Observa cómo se alternan las marcas al entrar y salir de dos funciones.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static void interior(void) {
+    puts("interior");
+}
+
+static void exterior(void) {
+    puts("exterior entra");
+    interior();
+    puts("exterior sale");
+}
+
+int main(void) {
+    exterior();
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"exterior entra\ninterior\nexterior sale\n","stderr":"","status":0}
+
 ## Punteros
 
 **Clave** `punteros`
@@ -2577,6 +2942,43 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 **Tipo de resultado** `salida`
 **Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
 
+### Dirección `&`
+
+**Clave** `direccion`
+
+**Definición** El operador unario & obtiene la dirección de un objeto designado por su operando. Para un objeto `int` produce un puntero de tipo `int` *.
+**Búsqueda** &, operador dirección, dirección de memoria, address of
+**Para recordar** Compara punteros para verificar identidad. Al imprimir una dirección de objeto con %p, conviértela a `void` * y espera una representación propia del entorno.
+**Ver también** `punteros/indireccion`
+
+#### Identificar el mismo objeto
+
+**Clave** `comparar-direcciones`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba que dos expresiones de dirección designan el mismo entero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int primero = 5;
+    int segundo = 5;
+    int *referencia = &primero;
+    printf("%d %d\n", referencia == &primero, referencia == &segundo);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 0\n","stderr":"","status":0}
+
 ### Indirección `*`
 
 **Clave** `indireccion`
@@ -2615,9 +3017,1973 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 **Tipo de resultado** `salida`
 **Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
 
+### `NULL`
+
+**Clave** `null`
+
+**Definición** `NULL` expresa una constante de puntero nulo mediante una macro de la biblioteca estándar. Un puntero nulo se compara distinto de la dirección de cualquier objeto o función.
+**Búsqueda** NULL, null pointer, puntero nulo, comprobar puntero
+**Para recordar** Comprueba que el puntero designa un objeto antes de usar *. La prueba != `NULL` cubre el caso nulo y la validez depende también de la vida del objeto.
+**Ver también** `punteros/validez-puntero`
+
+#### Comprobar antes de leer
+
+**Clave** `comprobar-referencia`
+**Perfil** `c17-hosted`
+**Objetivo** La referencia empieza nula. Después apunta a un entero vivo y se puede desreferenciar.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int *referencia = NULL;
+    if (referencia == NULL) {
+        puts("sin dato");
+    }
+    int dato = 8;
+    referencia = &dato;
+    printf("%d\n", *referencia);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sin dato\n8\n","stderr":"","status":0}
+
+### `void *`
+
+**Clave** `void-pointer`
+
+**Definición** `void` * es un puntero genérico para objetos. Convertir un puntero a objeto a `void` * y regresarlo a su tipo original conserva la dirección.
+**Búsqueda** void *, void pointer, puntero genérico, conversiones de puntero
+**Para recordar** Recupera el tipo del objeto antes de leerlo. En C17, `void` * no ofrece un tamaño de elemento para hacer aritmética.
+
+#### Transportar una dirección genérica
+
+**Clave** `recuperar-tipo`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa la dirección de un int por un puntero genérico y recupera su tipo antes de acceder.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int dato = 19;
+    void *generico = &dato;
+    int *recuperado = generico;
+    printf("%d\n", *recuperado);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"19\n","stderr":"","status":0}
+
+### Punteros y `const`
+
+**Clave** `punteros-const`
+
+**Definición** `const` `int` * protege el objeto del acceso de escritura a través del puntero. `int` *`const` fija el valor de la propia variable puntero.
+**Búsqueda** punteros const, const int *, int *const, const pointer, pointer to const
+**Para recordar** Lee el declarador alrededor del nombre. `int` `const` * y `const` `int` * expresan lo mismo.
+
+#### Distinguir el objeto y la dirección
+
+**Clave** `distinguir-proteccion`
+**Perfil** `c17-hosted`
+**Objetivo** Reasigna la referencia de lectura y usa la dirección fija para actualizar el primer entero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int a = 3;
+    int b = 8;
+    const int *lectura = &a;
+    int *const fija = &a;
+    lectura = &b;
+    *fija = 5;
+    printf("%d %d\n", a, *lectura);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 8\n","stderr":"","status":0}
+
+### Punteros como argumentos
+
+**Clave** `parametros-puntero`
+
+**Definición** Un parámetro puntero recibe una copia de una dirección. La función puede operar sobre el objeto del llamador si la dirección es válida y el acceso está permitido.
+**Búsqueda** puntero como argumento, pasar dirección, modificar objeto, paso por referencia
+**Para recordar** Usa un puntero a `const` si la función solo lee el objeto. Documenta cuándo admite `NULL`.
+**Ver también** `funciones/parametros-valor`, `punteros/doble-puntero`
+
+#### Intercambiar dos valores del llamador
+
+**Clave** `intercambiar-enteros`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa ambas direcciones a una función y verifica que los objetos originales cambian de valor.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static void intercambiar(int *a, int *b) {
+    int temporal = *a;
+    *a = *b;
+    *b = temporal;
+}
+
+int main(void) {
+    int primero = 2;
+    int segundo = 9;
+    intercambiar(&primero, &segundo);
+    printf("%d %d\n", primero, segundo);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9 2\n","stderr":"","status":0}
+
+### Punteros como retorno
+
+**Clave** `retorno-puntero`
+
+**Definición** Una función puede devolver una dirección. El objeto designado debe seguir vivo cuando quien llama utilice esa dirección.
+**Búsqueda** retorno de puntero, devolver dirección, puntero a objeto, retorno seguro
+**Para recordar** Devuelve una dirección recibida del llamador cuando su vida útil sea suficiente. Un objeto automático de la función deja de existir al finalizar la llamada.
+**Ver también** `punteros/validez-puntero`
+
+#### Devolver una de dos direcciones vigentes
+
+**Clave** `elegir-referencia`
+**Perfil** `c17-hosted`
+**Objetivo** Elige el entero mayor y usa la dirección devuelta para modificar únicamente ese objeto.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int *elegir_mayor(int *a, int *b) {
+    return *a >= *b ? a : b;
+}
+
+int main(void) {
+    int primero = 4;
+    int segundo = 7;
+    int *elegido = elegir_mayor(&primero, &segundo);
+    ++*elegido;
+    printf("%d %d\n", primero, segundo);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 8\n","stderr":"","status":0}
+
+### Punteros a punteros
+
+**Clave** `doble-puntero`
+
+**Definición** Un puntero de tipo `int` ** puede designar una variable de tipo `int` *. Una desreferencia accede al puntero y dos acceden al entero designado.
+**Búsqueda** int **, doble puntero, puntero a puntero, pointer to pointer
+**Para recordar** Pasa &p a una función si esta debe cambiar la dirección guardada en p.
+
+#### Cambiar la dirección almacenada
+
+**Clave** `redireccionar-puntero`
+**Perfil** `c17-hosted`
+**Objetivo** Redirige el puntero original y lee el valor de su nuevo objeto.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static void redirigir(int **destino, int *nuevo) {
+    *destino = nuevo;
+}
+
+int main(void) {
+    int primero = 3;
+    int segundo = 12;
+    int *seleccion = &primero;
+    redirigir(&seleccion, &segundo);
+    printf("%d\n", *seleccion);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+### Punteros a funciones
+
+**Clave** `punteros-funciones`
+
+**Definición** Un puntero a función almacena una referencia a una función con firma compatible. Se puede usar para escoger qué operación invocar.
+**Búsqueda** puntero a función, function pointer, callback, función por parámetro
+**Para recordar** En `int` (*op)(`int`, `int`), los paréntesis agrupan *op como puntero a función. Llama con op(a, b).
+
+#### Invocar una función elegida por su firma
+
+**Clave** `elegir-operacion`
+**Perfil** `c17-hosted`
+**Objetivo** Selecciona una función de suma y úsala a través de un puntero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int sumar(int a, int b) {
+    return a + b;
+}
+
+int main(void) {
+    int (*operacion)(int, int) = sumar;
+    printf("%d\n", operacion(4, 5));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9\n","stderr":"","status":0}
+
+### `restrict`
+
+**Clave** `restrict`
+
+**Definición** `restrict` expresa un compromiso sobre el acceso a objetos a través de un puntero. Si se modifica un objeto bajo ese contrato, los accesos a ese objeto deben respetar las reglas de alias de `restrict`.
+**Búsqueda** restrict, alias, aliasing, punteros restringidos, contrato
+**Para recordar** Para esta función, utiliza una salida que no se superponga a los dos orígenes. El compilador puede aprovechar ese compromiso al optimizar.
+
+#### Sumar dos arrays en un destino separado
+
+**Clave** `sumar-buffers`
+**Perfil** `c17-hosted`
+**Objetivo** Las entradas y la salida son arrays distintos. Comprueba los tres resultados.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <stddef.h>
+
+static void sumar(size_t n, int *restrict salida, const int *a, const int *b) {
+    for (size_t i = 0; i < n; ++i) {
+        salida[i] = a[i] + b[i];
+    }
+}
+
+int main(void) {
+    const int a[] = {1, 2, 3};
+    const int b[] = {4, 5, 6};
+    int salida[3];
+    sumar(3, salida, a, b);
+    printf("%d %d %d\n", salida[0], salida[1], salida[2]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 7 9\n","stderr":"","status":0}
+
+### Validez y vida del objeto apuntado
+
+**Clave** `validez-puntero`
+
+**Definición** Un acceso mediante puntero requiere un objeto vivo, un tipo compatible y una dirección dentro del objeto. La posición justo después de un array sirve como límite de recorrido.
+**Búsqueda** vida útil, puntero válido, dangling pointer, puntero colgante, one past, límites
+**Para recordar** Usa el puntero antes de que termine la vida del objeto. Compara con el límite del array antes de desreferenciar.
+
+#### Recorrer hasta el límite sin leerlo
+
+**Clave** `recorrer-hasta-limite`
+**Perfil** `c17-hosted`
+**Objetivo** Reúne las dos lecturas válidas. El puntero de final se usa solo en la comparación.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int valores[] = {4, 6};
+    int total = 0;
+    for (int *p = valores; p != valores + 2; ++p) {
+        total += *p;
+    }
+    printf("%d\n", total);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"10\n","stderr":"","status":0}
+
+## Arrays
+
+**Clave** `arrays`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un array agrupa elementos contiguos de un mismo tipo. Un array declarado con longitud fija tiene un número determinado de elementos.
+**Búsqueda** array, arreglo, vector, elementos contiguos, longitud fija
+**Para recordar** Empieza en el índice 0 y conserva la longitud para recorrer el array con un límite explícito.
+
+#### Leer el primero y el último elemento
+
+**Clave** `leer-extremos`
+**Perfil** `c17-hosted`
+**Objetivo** Lee el primer elemento y calcula el índice del último a partir de la cantidad declarada.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int valores[] = {4, 7, 9};
+    size_t cantidad = sizeof valores / sizeof valores[0];
+    printf("%d %d\n", valores[0], valores[cantidad - 1]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 9\n","stderr":"","status":0}
+
+### Declaración e inicialización
+
+**Clave** `declaracion-inicializacion`
+
+**Definición** Una declaración de array combina el tipo de elemento y su número de elementos. Una lista inicializa los elementos en orden y los restantes reciben el valor cero del tipo.
+**Búsqueda** declaración de array, inicialización de arreglo, inicializador, lista, ceros
+**Para recordar** Puedes omitir la longitud cuando se infiere de la lista inicial. Para una longitud mayor, los elementos que queden sin inicializador explícito se inicializan a cero.
+
+#### Inicializar dos elementos de cuatro
+
+**Clave** `inicializar-parcialmente`
+**Perfil** `c17-hosted`
+**Objetivo** Muestra la longitud declarada y los dos ceros finales.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int datos[4] = {6, 8};
+    printf("%d %d %d %d\n", datos[0], datos[1], datos[2], datos[3]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6 8 0 0\n","stderr":"","status":0}
+
+### Índices y recorrido
+
+**Clave** `indices-recorrido`
+
+**Definición** El índice selecciona un elemento del array. Los índices válidos van de cero a uno menos que la longitud.
+**Búsqueda** índices, recorrido, índices válidos, bounds, índice fuera de rango, for
+**Para recordar** Usa i < longitud antes de leer. C deja a cargo del programa la verificación de los límites.
+**Ver también** `arrays/longitud`, `punteros/validez-puntero`
+
+#### Leer los elementos y detectar un índice fuera del array
+
+**Clave** `limitar-indice`
+**Perfil** `c17-hosted`
+**Objetivo** Recorre tres elementos y comprueba el índice 3 antes de intentar leerlo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int datos[] = {3, 5, 7};
+    size_t longitud = sizeof datos / sizeof datos[0];
+    for (size_t i = 0; i < longitud; ++i) {
+        printf("%d%c", datos[i], i + 1 == longitud ? '\n' : ' ');
+    }
+    size_t intento = 3;
+    if (intento < longitud) {
+        printf("%d\n", datos[intento]);
+    } else {
+        puts("índice fuera de rango");
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 5 7\níndice fuera de rango\n","stderr":"","status":0}
+
+### Longitud y `sizeof`
+
+**Clave** `longitud`
+
+**Definición** En el ámbito donde una expresión conserva el tipo de array, divide su tamaño en bytes por el tamaño de un elemento para obtener la cantidad.
+**Búsqueda** longitud de array, sizeof array, contar elementos, cantidad de elementos, size_t
+**Para recordar** La fórmula depende de que el operando sea un array. Un parámetro escrito como array se ajusta a puntero.
+**Ver también** `tipos-datos/sizeof`, `arrays/parametros-array`
+
+#### Contar elementos de un array local
+
+**Clave** `contar-con-sizeof`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba la cantidad sin depender del tamaño de int en tu plataforma.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int datos[] = {8, 4, 7, 2};
+    size_t longitud = sizeof datos / sizeof datos[0];
+    printf("%zu\n", longitud);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+### Arrays y punteros
+
+**Clave** `arrays-punteros`
+
+**Definición** En muchas expresiones, un array se convierte en un puntero a su primer elemento. `sizeof` y el operador unario & son excepciones habituales.
+**Búsqueda** arrays y punteros, array decay, conversión a puntero, primer elemento
+**Para recordar** Una vez convertido a puntero, el valor ya no contiene la longitud. Conserva la longitud si necesitas recorrerlo.
+**Ver también** `arrays/aritmetica-punteros`
+
+#### Comprobar la conversión a puntero
+
+**Clave** `comparar-primer-elemento`
+**Perfil** `c17-hosted`
+**Objetivo** Verifica que el puntero inicial designa el primer elemento y lee el segundo por índice.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int datos[] = {3, 6};
+    int *p = datos;
+    printf("%d %d\n", p == &datos[0], p[1]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 6\n","stderr":"","status":0}
+
+### Aritmética y comparación de punteros
+
+**Clave** `aritmetica-punteros`
+
+**Definición** La suma o resta de un entero a un puntero avanza por elementos del mismo array. El límite justo después del array también es válido para comparar o restar.
+**Búsqueda** aritmética de punteros, ptrdiff_t, %td, puntero final, comparación de punteros
+**Para recordar** Resta punteros al mismo array si la diferencia cabe en `ptrdiff_t`. Las comparaciones de orden del ejemplo se hacen dentro de ese mismo array.
+
+#### Calcular la distancia entre posiciones del array
+
+**Clave** `distancia-en-array`
+**Perfil** `c17-hosted`
+**Objetivo** Calcula la distancia desde el segundo elemento al límite y compara ambas posiciones.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <stddef.h>
+
+int main(void) {
+    int valores[] = {2, 4, 6, 8};
+    int *segundo = &valores[1];
+    int *fin = valores + 4;
+    ptrdiff_t distancia = fin - segundo;
+    printf("%td %d\n", distancia, segundo < fin);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 1\n","stderr":"","status":0}
+
+### Arrays como parámetros
+
+**Clave** `parametros-array`
+
+**Definición** Un parámetro escrito como `const` `int` datos[] se ajusta a un puntero a `const` `int`. La función necesita que el llamador indique cuántos elementos puede acceder.
+**Búsqueda** parámetro array, array parameter, pasar longitud, tamaño del array, const int[]
+**Para recordar** Pasa longitud y datos juntos. El valor cero permite representar un recorrido vacío.
+
+#### Sumar un array y un rango vacío
+
+**Clave** `sumar-con-longitud`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa la cantidad desde el llamador. Ejecuta una segunda llamada con longitud cero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int sumar(const int datos[], size_t cantidad) {
+    int total = 0;
+    for (size_t i = 0; i < cantidad; ++i) {
+        total += datos[i];
+    }
+    return total;
+}
+
+int main(void) {
+    int datos[] = {4, 5, 7};
+    size_t cantidad = sizeof datos / sizeof datos[0];
+    printf("%d %d\n", sumar(datos, cantidad), sumar(datos, 0));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"16 0\n","stderr":"","status":0}
+
+### Arrays multidimensionales
+
+**Clave** `multidimensionales`
+
+**Definición** Un array multidimensional es un array cuyos elementos también son arrays. En `int` datos[2][3], cada una de las dos filas contiene tres enteros.
+**Búsqueda** array multidimensional, matriz, filas, columnas, row-major, int [2][3]
+**Para recordar** Usa un límite por dimensión. En un parámetro de matriz con segunda dimensión fija, indica ese ancho para recorrer correctamente las filas.
+
+#### Sumar dos filas de tres columnas
+
+**Clave** `sumar-filas`
+**Perfil** `c17-hosted`
+**Objetivo** Recorre filas y columnas con índices independientes.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int datos[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    for (size_t fila = 0; fila < 2; ++fila) {
+        int total = 0;
+        for (size_t columna = 0; columna < 3; ++columna) {
+            total += datos[fila][columna];
+        }
+        printf("%d%c", total, fila == 1 ? '\n' : ' ');
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6 15\n","stderr":"","status":0}
+
+### Arrays de punteros
+
+**Clave** `arrays-punteros-elementos`
+
+**Definición** Un array de punteros contiene direcciones como elementos. Cada dirección puede designar un objeto distinto.
+**Búsqueda** array de punteros, pointer array, array de cadenas, punteros como elementos
+**Para recordar** En `const` `char` *nombres[], cada elemento designa el comienzo de una cadena. El tamaño de la cadena puede variar entre elementos.
+**Ver también** `funciones/argc-argv`
+
+#### Recorrer tres cadenas de longitudes distintas
+
+**Clave** `recorrer-nombres`
+**Perfil** `c17-hosted`
+**Objetivo** Usa un array de punteros y la longitud del array para mostrar sus nombres.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const char *nombres[] = {"sol", "luna", "estrella"};
+    size_t cantidad = sizeof nombres / sizeof nombres[0];
+    for (size_t i = 0; i < cantidad; ++i) {
+        puts(nombres[i]);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sol\nluna\nestrella\n","stderr":"","status":0}
+
+### VLA
+
+**Clave** `vla`
+
+**Definición** Un VLA es un array de longitud variable. Su longitud se evalúa durante la ejecución al pasar por su declaración. C17 permite implementaciones sin VLA.
+**Búsqueda** VLA, variable length array, longitud variable, __STDC_NO_VLA__, tamaño dinámico
+**Para recordar** Valida una longitud positiva y acotada. Comprueba `__STDC_NO_VLA__` para ofrecer un camino alternativo en compiladores que declaran carecer de soporte.
+
+#### Crear un array acotado y sumar sus valores
+
+**Clave** `crear-buffer-acotado`
+**Perfil** `c17-hosted`
+**Objetivo** El compilador con VLA reserva la longitud calculada. La rama alternativa usa un array fijo con la misma capacidad máxima.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    size_t n = 3;
+    if (n == 0 || n > 8) {
+        return 1;
+    }
+#if defined(__STDC_NO_VLA__) && __STDC_NO_VLA__
+    int datos[8];
+#else
+    int datos[n];
+#endif
+    int total = 0;
+    for (size_t i = 0; i < n; ++i) {
+        datos[i] = (int)i + 1;
+        total += datos[i];
+    }
+    printf("%d\n", total);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6\n","stderr":"","status":0}
+
+### Inicializadores designados
+
+**Clave** `inicializadores-designados`
+
+**Definición** Un inicializador de la forma [índice] = valor indica qué elemento se va a inicializar. C permite combinar posiciones explícitas y elementos en orden.
+**Búsqueda** inicializador designado, designated initializer, asignar índice, corchetes, estructura dispersa
+**Para recordar** Los índices designados deben ser expresiones constantes enteras. Las posiciones omitidas se inicializan a cero.
+
+#### Inicializar dos posiciones de un array
+
+**Clave** `inicializar-posiciones`
+**Perfil** `c17-hosted`
+**Objetivo** Coloca valores en los índices 1 y 3 y comprueba los huecos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int datos[4] = {[1] = 9, [3] = 4};
+    printf("%d %d %d %d\n", datos[0], datos[1], datos[2], datos[3]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0 9 0 4\n","stderr":"","status":0}
+
+## Cadenas de caracteres
+
+**Clave** `cadenas`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una cadena C es una secuencia de caracteres seguida por un carácter nulo. Puede almacenarse en un array de `char`.
+**Búsqueda** cadena, string, texto, char, terminador nulo, C string
+**Para recordar** Reserva un byte para el terminador y pásale a las funciones de cadena un buffer que lo contenga.
+**Ver también** `cadenas/terminador-capacidad`
+
+#### Escribir una cadena con terminación nula
+
+**Clave** `mostrar-cadena`
+**Perfil** `c17-hosted`
+**Objetivo** Declara el texto en un array y permite que puts lo recorra hasta el terminador.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    char palabra[] = {'s', 'o', 'l', '\0'};
+    puts(palabra);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sol\n","stderr":"","status":0}
+
+### Terminador `\0` y capacidad
+
+**Clave** `terminador-capacidad`
+
+**Definición** La longitud de una cadena cuenta bytes hasta el primer carácter nulo. La capacidad es el total de bytes disponibles en el array.
+**Búsqueda** \0, nulo, NUL, terminador, capacidad, null terminated, string length
+**Para recordar** Una capacidad de ocho permite hasta siete bytes de texto más el terminador. El contenido puede ser más corto que todo el array.
+**Ver también** `cadenas/strlen`
+
+#### Medir longitud y capacidad por separado
+
+**Clave** `medir-espacio-y-texto`
+**Perfil** `c17-hosted`
+**Objetivo** El array incluye un terminador en la tercera posición y bytes que quedan fuera de la cadena.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char texto[8] = {'s', 'i', '\0', 'x'};
+    printf("%zu %zu\n", strlen(texto), sizeof texto);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 8\n","stderr":"","status":0}
+
+### Literales y arrays de `char`
+
+**Clave** `literales-arrays`
+
+**Definición** Un literal como "luna" tiene duración estática e incluye un terminador. Usarlo para inicializar un array `char` crea un objeto modificable con una copia de sus bytes.
+**Búsqueda** literal de cadena, string literal, char[], const char *, copiar literal
+**Para recordar** Usa `const` `char` * para leer un literal mediante un puntero y `char`[] para hacer una copia que se pueda editar.
+
+#### Editar la copia de un literal
+
+**Clave** `editar-copia`
+**Perfil** `c17-hosted`
+**Objetivo** Cambia la letra inicial de la copia y muestra ambas cadenas.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    char copia[] = "luna";
+    const char *literal = "luna";
+    copia[0] = 'L';
+    printf("%s %s\n", copia, literal);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Luna luna\n","stderr":"","status":0}
+
+### `strlen`
+
+**Clave** `strlen`
+
+**Definición** `strlen` cuenta los bytes de una cadena hasta el primer terminador nulo. Devuelve `size_t`.
+**Búsqueda** strlen, longitud de cadena, %zu, bytes, UTF-8, string.h
+**Para recordar** `strlen` necesita una cadena terminada. En UTF-8 cuenta bytes, así que una letra acentuada puede ocupar más de uno.
+
+#### Contar los bytes de un texto UTF-8
+
+**Clave** `contar-bytes-utf8`
+**Perfil** `c17-hosted`
+**Objetivo** El literal contiene los bytes C3 A9 del carácter é y un terminador agregado por C.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    const char texto[] = "\xC3\xA9";
+    printf("%zu %zu\n", strlen(texto), sizeof texto);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 3\n","stderr":"","status":0}
+
+### `strcpy` y `strncpy`
+
+**Clave** `strcpy-strncpy`
+
+**Definición** `strcpy` copia una cadena con su terminador. `strncpy` escribe la cantidad indicada y rellena con ceros si el origen es más corto.
+**Búsqueda** strcpy, strncpy, copiar cadena, copia truncada, string.h, terminador
+**Para recordar** Para `strncpy`, escribe un terminador explícito si el origen puede llenar todo el rango de copia. Comprueba la capacidad del destino antes de copiar.
+**Ver también** `cadenas/terminador-capacidad`
+
+#### Copiar una cadena y construir un prefijo terminado
+
+**Clave** `copiar-con-limite`
+**Perfil** `c17-hosted`
+**Objetivo** Copia la cadena conocida a un buffer de tamaño suficiente y limita la segunda copia a cuatro bytes útiles.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char completo[12];
+    char prefijo[5];
+    const char origen[] = "luna luce";
+    strcpy(completo, origen);
+    strncpy(prefijo, origen, sizeof prefijo - 1);
+    prefijo[sizeof prefijo - 1] = '\0';
+    printf("%s %s\n", completo, prefijo);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"luna luce luna\n","stderr":"","status":0}
+
+### `strcat` y `strncat`
+
+**Clave** `strcat-strncat`
+
+**Definición** `strcat` añade una cadena completa al final del destino. `strncat` limita cuántos bytes toma del origen y añade un terminador.
+**Búsqueda** strcat, strncat, concatenar, concatenación segura, capacidad, string.h
+**Para recordar** La cuenta de `strncat` se refiere al origen. Calcula los bytes libres después del texto existente y reserva uno para el terminador.
+**Ver también** `cadenas/terminador-capacidad`
+
+#### Anexar texto hasta el espacio disponible
+
+**Clave** `anexar-con-capacidad`
+**Perfil** `c17-hosted`
+**Objetivo** El destino ya contiene cuatro bytes. Calcula cuánto falta para usar su capacidad y concatena solo los bytes que caben.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char texto[8] = "sol ";
+    size_t libres = sizeof texto - strlen(texto) - 1;
+    strncat(texto, "y luna", libres);
+    puts(texto);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sol y l\n","stderr":"","status":0}
+
+### `strcmp` y `strncmp`
+
+**Clave** `strcmp-strncmp`
+
+**Definición** `strcmp` compara dos cadenas por sus bytes interpretados como `unsigned char`. `strncmp` compara como máximo la cantidad indicada.
+**Búsqueda** strcmp, strncmp, comparar cadenas, prefijo, igualdad, orden lexicográfico
+**Para recordar** Usa el signo del valor devuelto y el cero para igualdad. La magnitud exacta del resultado depende de la biblioteca.
+
+#### Comparar igualdad completa y un prefijo
+
+**Clave** `comparar-prefijo`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba que solar comparte tres bytes con sol, aunque la cadena completa sea distinta.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    printf("%d %d\n", strcmp("solar", "sol") != 0, strncmp("solar", "sol", 3) == 0);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 1\n","stderr":"","status":0}
+
+### `strchr` y `strrchr`
+
+**Clave** `strchr-strrchr`
+
+**Definición** `strchr` busca la primera aparición de un carácter en una cadena y `strrchr` la última. Si no lo encuentran devuelven `NULL`.
+**Búsqueda** strchr, strrchr, buscar carácter, primera aparición, última aparición
+**Para recordar** Comprueba ambas referencias antes de restarlas del inicio. El terminador también se puede buscar.
+
+#### Encontrar la primera y la última letra repetida
+
+**Clave** `encontrar-posiciones`
+**Perfil** `c17-hosted`
+**Objetivo** Busca el carácter a en banana y muestra sus posiciones desde cero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    const char texto[] = "banana";
+    const char *primera = strchr(texto, 'a');
+    const char *ultima = strrchr(texto, 'a');
+    if (primera && ultima) {
+        printf("%td %td\n", primera - texto, ultima - texto);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 5\n","stderr":"","status":0}
+
+### `strstr`
+
+**Clave** `strstr`
+
+**Definición** `strstr` busca la primera aparición de una subcadena dentro de otra. Devuelve una dirección en el texto original o `NULL`.
+**Búsqueda** strstr, buscar subcadena, substring, buscar texto, coincidencia
+**Para recordar** Comprueba el resultado antes de usarlo. Una subcadena vacía coincide al principio.
+
+#### Buscar una palabra y tratar la ausencia
+
+**Clave** `buscar-ciudad`
+**Perfil** `c17-hosted`
+**Objetivo** Localiza sur en el texto y luego comprueba que norte no aparece.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    const char texto[] = "zona sur";
+    const char *hallazgo = strstr(texto, "sur");
+    if (hallazgo) {
+        printf("%td\n", hallazgo - texto);
+    }
+    if (!strstr(texto, "norte")) {
+        puts("no encontrada");
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5\nno encontrada\n","stderr":"","status":0}
+
+### `strtok`
+
+**Clave** `strtok`
+
+**Definición** `strtok` divide una cadena modificable en tokens. Sustituye algunos delimitadores por caracteres nulos y guarda el estado para la siguiente llamada.
+**Búsqueda** strtok, separar texto, tokenizar, delimitador, string.h
+**Para recordar** Pasa el buffer en la primera llamada y `NULL` en las siguientes. Los delimitadores consecutivos se saltan, por lo que no producen campos vacíos.
+
+#### Separar tres palabras de un buffer
+
+**Clave** `separar-palabras`
+**Perfil** `c17-hosted`
+**Objetivo** Observa que dos comas seguidas se tratan como separadores y solo salen tres tokens.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char texto[] = "sol,,luna,mar";
+    for (char *parte = strtok(texto, ","); parte; parte = strtok(NULL, ",")) {
+        puts(parte);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sol\nluna\nmar\n","stderr":"","status":0}
+
+### `snprintf` y `sprintf`
+
+**Clave** `snprintf-sprintf`
+
+**Definición** Las dos funciones escriben texto formateado en un buffer. `snprintf` recibe su capacidad y devuelve la longitud que habría escrito sin incluir el terminador.
+**Búsqueda** snprintf, sprintf, formato en memoria, truncamiento, tamaño del buffer
+**Para recordar** Comprueba primero si la función devolvió un valor negativo. Si el resultado es mayor o igual a la capacidad, hubo truncamiento.
+
+#### Comprobar formato limitado por la capacidad
+
+**Clave** `comprobar-truncamiento`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa Sol: 123 como un solo argumento. Sus ocho bytes requieren nueve con el terminador. Observa el prefijo guardado y prueba después con Sol.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Argumentos** ["Sol: 123"]
+
+```c
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        return 1;
+    }
+    char buffer[5];
+    int escritos = snprintf(buffer, sizeof buffer, "%s", argv[1]);
+    if (escritos < 0) {
+        return 1;
+    }
+    printf("%s · %d · %s\n", buffer, escritos,
+           (size_t)escritos >= sizeof buffer ? "truncado" : "completo");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa 'Sol: 123'
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sol: · 8 · truncado\n","stderr":"","status":0}
+
+### `memcpy`
+
+**Clave** `memcpy`
+
+**Definición** `memcpy` copia una cantidad de bytes entre regiones que no se superponen. La cuenta describe bytes y puede incluir terminadores.
+**Búsqueda** memcpy, copiar bytes, copy memory, sin solapamiento, string.h
+**Para recordar** Para copiar una cadena completa como bloque, incluye su terminador. En regiones superpuestas usa `memmove`.
+**Ver también** `cadenas/memmove`
+
+#### Copiar una cadena con su terminador
+
+**Clave** `copiar-bloque`
+**Perfil** `c17-hosted`
+**Objetivo** Usa el tamaño del array de origen para copiar exactamente todo el bloque.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    const char origen[] = "raíz";
+    char copia[sizeof origen];
+    memcpy(copia, origen, sizeof origen);
+    puts(copia);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"raíz\n","stderr":"","status":0}
+
+### `memmove`
+
+**Clave** `memmove`
+
+**Definición** `memmove` copia bytes y permite que origen y destino se superpongan. Su resultado se comporta como si hubiera usado almacenamiento temporal.
+**Búsqueda** memmove, copiar con solapamiento, mover bytes, mover regiones, string.h
+**Para recordar** Calcula los rangos antes de copiar, incluido el terminador si trasladas una cadena.
+
+#### Eliminar el primer byte desplazando la cadena
+
+**Clave** `mover-dentro-del-buffer`
+**Perfil** `c17-hosted`
+**Objetivo** Mueve el resto de la cadena hacia su inicio e incluye el terminador en la copia.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char texto[] = "sol";
+    memmove(texto, texto + 1, sizeof texto - 1);
+    puts(texto);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"ol\n","stderr":"","status":0}
+
+### `memset`
+
+**Clave** `memset`
+
+**Definición** `memset` escribe el mismo valor de byte en una región. Convierte ese valor a `unsigned char` antes de repetirlo.
+**Búsqueda** memset, rellenar bytes, inicializar buffer, set memory, string.h
+**Para recordar** Usa la longitud real de la región. Rellenar todos los bytes con un valor distinto de cero no equivale a asignar ese número a cada entero.
+
+#### Rellenar cuatro caracteres y conservar el terminador
+
+**Clave** `rellenar-prefijo`
+**Perfil** `c17-hosted`
+**Objetivo** Rellena el array salvo el último byte, que queda nulo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char texto[5] = {0};
+    memset(texto, '*', sizeof texto - 1);
+    puts(texto);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"****\n","stderr":"","status":0}
+
+### `memcmp`
+
+**Clave** `memcmp`
+
+**Definición** `memcmp` compara los primeros n bytes de dos regiones como `unsigned char`. Los bytes nulos también cuentan en la comparación.
+**Búsqueda** memcmp, comparar bytes, buffer binario, byte nulo, string.h
+**Para recordar** Usa una cuenta que sea válida para las dos regiones. Para igualdad comprueba si el resultado es cero.
+**Ver también** `cadenas/strcmp-strncmp`
+
+#### Comparar bloques que tienen un byte nulo en medio
+
+**Clave** `comparar-despues-de-nul`
+**Perfil** `c17-hosted`
+**Objetivo** Los dos primeros bytes coinciden. La comparación de los tres encuentra un byte distinto.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    const unsigned char a[] = {1, 0, 4};
+    const unsigned char b[] = {1, 0, 5};
+    printf("%d %d\n", memcmp(a, b, 2) == 0, memcmp(a, b, sizeof a) < 0);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 1\n","stderr":"","status":0}
+
+### `<ctype.h>`
+
+**Clave** `ctype`
+
+**Definición** ctype.h declara funciones para clasificar y convertir caracteres según la configuración regional. Su argumento debe ser `EOF` o un valor representable como `unsigned char`.
+**Búsqueda** ctype.h, isdigit, isalpha, toupper, tolower, clasificar caracteres
+**Para recordar** Convierte `char` a `unsigned char` antes de llamar. Una clasificación verdadera se reconoce por un resultado distinto de cero.
+
+#### Clasificar un dígito y convertir una letra
+
+**Clave** `clasificar-y-convertir`
+**Perfil** `c17-hosted`
+**Objetivo** Las entradas son caracteres básicos y el programa usa la configuración C inicial.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <ctype.h>
+
+int main(void) {
+    char digito = '7';
+    char letra = 'a';
+    printf("%d %c\n", isdigit((unsigned char)digito) != 0, toupper((unsigned char)letra));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 A\n","stderr":"","status":0}
+
+## Entrada y validación
+
+**Clave** `entrada-estandar`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** La entrada estándar es el flujo `stdin`. Un programa puede recibir texto de la terminal, un archivo redirigido o la salida de otro comando.
+**Búsqueda** entrada estándar, entrada y validación, stdin, lectura, input, tubería
+**Para recordar** Lee primero y comprueba el estado de la operación antes de utilizar el dato.
+**Ver también** `entrada-estandar/stdin-eof`, `entrada-estandar/validacion`
+
+#### Leer una opción de un carácter
+
+**Clave** `leer-opcion`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa una letra mediante la tubería. El programa comprueba que recibió un carácter antes de mostrarlo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "A\n"
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int opcion = getchar();
+    if (opcion == EOF) {
+        fputs("Falta una opción\n", stderr);
+        return 1;
+    }
+    printf("Opción: %c\n", opcion);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s\n' A | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Opción: A\n","stderr":"","status":0}
+
+### `stdin` y `EOF`
+
+**Clave** `stdin-eof`
+
+**Definición** `stdin` es el flujo de entrada predefinido. Las lecturas como `getchar` devuelven `EOF` para indicar fin de archivo o fallo de lectura.
+**Búsqueda** stdin, EOF, fin de archivo, end of file, feof, ferror, contar bytes
+**Para recordar** Guarda el resultado de `getchar` en `int`. Tras recibir `EOF`, usa `ferror` si necesitas distinguir un fallo del fin normal.
+
+#### Contar bytes hasta que termina la entrada
+
+**Clave** `contar-bytes`
+**Perfil** `c17-hosted`
+**Objetivo** La tubería envía abc sin salto de línea y después cierra el flujo. Prueba también con /dev/null para observar un total de cero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "abc"
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    size_t cantidad = 0;
+    while (getchar() != EOF) {
+        ++cantidad;
+    }
+    if (ferror(stdin)) {
+        fputs("Error de lectura\n", stderr);
+        return 1;
+    }
+    printf("Bytes: %zu\n", cantidad);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s' abc | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Bytes: 3\n","stderr":"","status":0}
+
+### `scanf`
+
+**Clave** `scanf`
+
+**Definición** `scanf` intenta leer de `stdin` los campos que describe un formato. Devuelve la cantidad de asignaciones hechas o `EOF` si falla la entrada antes de completar la primera conversión.
+**Búsqueda** scanf, leer con formato, entrada numérica, retorno scanf, %d, ancho de campo
+**Para recordar** Revisa cuántas asignaciones se realizaron. Para texto numérico arbitrario, lee una línea y convierte con `strtol` para comprobar rango y sobrantes.
+**Ver también** `entrada-estandar/validacion`
+
+#### Comprobar si se asignó un entero corto
+
+**Clave** `leer-cantidad-corta`
+**Perfil** `c17-hosted`
+**Objetivo** El ancho 3 acota el campo numérico de esta demostración. Cambia la entrada a abc o redirígela desde /dev/null para ver los dos estados de fallo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "27\n"
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int cantidad;
+    int asignadas = scanf("%3d", &cantidad);
+    if (asignadas != 1) {
+        fputs(asignadas == EOF ? "Entrada finalizada\n" : "Se esperaba un entero corto\n", stderr);
+        return 1;
+    }
+    printf("Cantidad: %d\n", cantidad);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s\n' 27 | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cantidad: 27\n","stderr":"","status":0}
+
+### `getchar`
+
+**Clave** `getchar`
+
+**Definición** `getchar` lee el siguiente carácter de `stdin`. Su retorno permite distinguir un valor de carácter de `EOF`.
+**Búsqueda** getchar, leer un carácter, leer byte, EOF, unsigned char, entrada estándar
+**Para recordar** Conserva el retorno en `int` hasta comprobar `EOF`. Después puedes analizar o imprimir el carácter.
+
+#### Leer el primer carácter y conservar su valor
+
+**Clave** `leer-primer-caracter`
+**Perfil** `c17-hosted`
+**Objetivo** La entrada empieza por z. La segunda letra queda pendiente de lectura.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "zq"
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int leido = getchar();
+    if (leido == EOF) {
+        fputs("No llegó un carácter\n", stderr);
+        return 1;
+    }
+    printf("Primero: %c\n", leido);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s' zq | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Primero: z\n","stderr":"","status":0}
+
+### `fgets`
+
+**Clave** `fgets`
+
+**Definición** `fgets` lee hasta capacidad menos uno, un salto de línea o el fin de archivo. Si leyó correctamente, termina el buffer con un byte nulo.
+**Búsqueda** fgets, leer línea, leer texto, capacidad, eliminar salto de línea, stdin
+**Para recordar** Comprueba el retorno antes de leer el buffer. Si el salto de línea cabe, `fgets` lo conserva. Para detectar líneas demasiado largas, comprueba el límite por separado.
+**Ver también** `entrada-estandar/entrada-truncada`
+
+#### Leer una línea corta y quitar su salto
+
+**Clave** `leer-linea`
+**Perfil** `c17-hosted`
+**Objetivo** Prueba con hola seguido de un salto, con hola seguido directamente de EOF y con un flujo vacío.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "hola\n"
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char texto[32];
+    if (!fgets(texto, sizeof texto, stdin)) {
+        fputs(ferror(stdin) ? "Error de lectura\n" : "Falta una línea\n", stderr);
+        return 1;
+    }
+    texto[strcspn(texto, "\n")] = '\0';
+    printf("Línea: %s\n", texto);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s\n' hola | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Línea: hola\n","stderr":"","status":0}
+
+### `sscanf`
+
+**Clave** `sscanf`
+
+**Definición** `sscanf` aplica un formato a una cadena que ya está en memoria. Devuelve el número de asignaciones efectivas.
+**Búsqueda** sscanf, analizar cadena, parsear texto con formato, campos de una cadena, retorno sscanf
+**Para recordar** Acota el ancho de los campos y comprueba sus asignaciones. Para números con rango arbitrario, usa conversiones que permitan detectar desbordamiento.
+
+#### Leer un número corto y comprobar que no sobren caracteres
+
+**Clave** `leer-campo-en-memoria`
+**Perfil** `c17-hosted`
+**Objetivo** Lee un entero corto ya almacenado como texto. La segunda conversión detecta si queda algún carácter distinto de espacio en blanco.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const char texto[] = "42";
+    int valor;
+    char extra;
+    if (sscanf(texto, "%3d %c", &valor, &extra) != 1) {
+        fputs("Campo inválido\n", stderr);
+        return 1;
+    }
+    printf("Valor: %d\n", valor);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Valor: 42\n","stderr":"","status":0}
+
+### `strtol` y `strtoul`
+
+**Clave** `strtol-strtoul`
+
+**Definición** `strtol` convierte texto a long y `strtoul` a unsigned long. `endptr` localiza el primer carácter que quedó sin convertir.
+**Búsqueda** strtol, strtoul, convertir a entero, endptr, errno, ERANGE, desbordamiento
+**Para recordar** Pon `errno` en cero antes de convertir y valida que se leyó algún dígito, que el resto de la entrada sea coherente y que el valor quepa. `strtoul` admite signo, así que rechaza el menos si buscas una cantidad no negativa.
+
+#### Convertir un argumento con signo y otro sin signo
+
+**Clave** `convertir-enteros`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta con -12 y 25. Prueba también caracteres sobrantes, un signo menos en el segundo argumento y números demasiado grandes.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Argumentos** ["-12","25"]
+
+```c
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+    if (argc != 3) {
+        fputs("Enteros inválidos\n", stderr);
+        return 1;
+    }
+
+    char *fin;
+    errno = 0;
+    long firmado = strtol(argv[1], &fin, 10);
+    if (fin == argv[1] || *fin != '\0' || errno == ERANGE ||
+        argv[2][0] < '0' || argv[2][0] > '9') {
+        fputs("Enteros inválidos\n", stderr);
+        return 1;
+    }
+
+    errno = 0;
+    unsigned long sin_signo = strtoul(argv[2], &fin, 10);
+    if (fin == argv[2] || *fin != '\0' || errno == ERANGE) {
+        fputs("Enteros inválidos\n", stderr);
+        return 1;
+    }
+    printf("%ld %lu\n", firmado, sin_signo);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa -12 25
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"-12 25\n","stderr":"","status":0}
+
+### `strtod`
+
+**Clave** `strtod`
+
+**Definición** `strtod` convierte texto a `double` y devuelve en `endptr` la posición donde terminó. Según la entrada puede reconocer exponentes, infinito y NaN.
+**Búsqueda** strtod, convertir decimal, double, NaN, infinito, isfinite, endptr, errno
+**Para recordar** Comprueba que consumió un número completo y verifica el rango. Si la aplicación exige medidas finitas, comprueba `isfinite`.
+
+#### Leer una medida finita
+
+**Clave** `leer-medida`
+**Perfil** `c17-hosted`
+**Objetivo** El programa acepta 2.5. Prueba nan o 1e99999 para observar el rechazo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Argumentos** ["2.5"]
+
+```c
+#include <errno.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        fputs("Medida inválida\n", stderr);
+        return 1;
+    }
+
+    char *fin;
+    errno = 0;
+    double valor = strtod(argv[1], &fin);
+    if (fin == argv[1] || *fin != '\0' || errno == ERANGE || !isfinite(valor)) {
+        fputs("Medida inválida\n", stderr);
+        return 1;
+    }
+    printf("Medida: %.1f\n", valor);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa 2.5
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Medida: 2.5\n","stderr":"","status":0}
+
+### `atoi` y limitaciones
+
+**Clave** `atoi`
+
+**Definición** `atoi` convierte una cadena a `int` sin ofrecer un puntero al final ni un mecanismo fiable para detectar errores.
+**Búsqueda** atoi, limitaciones de atoi, convertir cadenas, validación numérica, stdlib.h
+**Para recordar** Usa `atoi` solo con un valor conocido y representable. Para datos de usuario, usa `strtol` y comprueba que el resultado cabe en `int`.
+**Ver también** `entrada-estandar/strtol-strtoul`
+
+#### Convertir un literal decimal conocido
+
+**Clave** `convertir-constante`
+**Perfil** `c17-hosted`
+**Objetivo** La cadena contiene un entero válido que cabe en int.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#include <stdlib.h>
+
+int main(void) {
+    int valor = atoi("42");
+    printf("%d\n", valor);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"42\n","stderr":"","status":0}
+
+### Validar rangos y errores de lectura
+
+**Clave** `validacion`
+
+**Definición** Validar una cantidad implica comprobar la lectura, la sintaxis consumida y el rango permitido por la aplicación.
+**Búsqueda** validar rango, entrada inválida, comprobar datos, errno, ERANGE, endptr, ferror
+**Para recordar** Comprueba cada condición antes de usar el número. Maneja el fin de archivo y el error de lectura antes de convertir.
+**Ver también** `entrada-estandar/fgets`, `entrada-estandar/strtol-strtoul`
+
+#### Aceptar una cantidad entre 1 y 100
+
+**Clave** `validar-unidades`
+**Perfil** `c17-hosted`
+**Objetivo** Introduce un entero de una línea. Prueba 1 y 100 como límites válidos, luego 101 y 12x para comprobar el rechazo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "25\n"
+
+```c
+#include <stdio.h>
+
+#include <errno.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(void) {
+    char linea[32];
+    if (!fgets(linea, sizeof linea, stdin)) {
+        fputs(ferror(stdin) ? "Error de lectura\n" : "Falta una cantidad\n", stderr);
+        return 1;
+    }
+    char *salto = strchr(linea, '\n');
+    if (salto) {
+        *salto = '\0';
+    } else if (!feof(stdin)) {
+        fputs("Unidades inválidas\n", stderr);
+        return 1;
+    }
+
+    char *fin;
+    errno = 0;
+    long unidades = strtol(linea, &fin, 10);
+    if (fin == linea || *fin != '\0' || errno == ERANGE || unidades < 1 || unidades > 100) {
+        fputs("Unidades inválidas\n", stderr);
+        return 1;
+    }
+    printf("Unidades: %ld\n", unidades);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s\n' 25 | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Unidades: 25\n","stderr":"","status":0}
+
+### Entrada truncada y limpieza de línea
+
+**Clave** `entrada-truncada`
+
+**Definición** Cuando `fgets` llena el buffer sin guardar un salto, pueden quedar bytes de la misma línea en `stdin`. Leer el siguiente carácter distingue el salto pendiente, `EOF` y el inicio de un excedente.
+**Búsqueda** entrada truncada, limpiar línea, truncamiento, descartar sobrantes, capacidad, fgets
+**Para recordar** Descarta los bytes restantes hasta el salto o `EOF` antes de leer otra línea. Conserva el retorno de `getchar` en `int` para comprobar `EOF`.
+
+#### Descartar una línea larga sin perder la siguiente
+
+**Clave** `descartar-excedente`
+**Perfil** `c17-hosted`
+**Objetivo** El buffer guarda hasta siete bytes útiles. Prueba una primera línea de exactamente siete, con o sin salto final, y otra más larga seguida por ok.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "123456789\nok\n"
+
+```c
+#include <stdio.h>
+
+#include <string.h>
+
+int main(void) {
+    char texto[8];
+    if (!fgets(texto, sizeof texto, stdin)) {
+        fputs(ferror(stdin) ? "Error de lectura\n" : "Sin entrada\n", stderr);
+        return 1;
+    }
+
+    char *salto = strchr(texto, '\n');
+    int truncada = 0;
+    if (salto) {
+        *salto = '\0';
+    } else {
+        int siguiente = getchar();
+        truncada = siguiente != '\n' && siguiente != EOF;
+        while (siguiente != '\n' && siguiente != EOF) {
+            siguiente = getchar();
+        }
+        if (ferror(stdin)) {
+            fputs("Error de lectura\n", stderr);
+            return 1;
+        }
+    }
+
+    printf("Primera: %s\n", truncada ? "demasiado larga" : texto);
+    if (fgets(texto, sizeof texto, stdin)) {
+        texto[strcspn(texto, "\n")] = '\0';
+        printf("Segunda: %s\n", texto);
+    }
+    if (ferror(stdin)) {
+        fputs("Error de lectura\n", stderr);
+        return 1;
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s\n' 123456789 ok | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Primera: demasiado larga\nSegunda: ok\n","stderr":"","status":0}
+
+### `gets` (histórico)
+
+**Clave** `gets-historico`
+
+**Definición** `gets` fue una función de versiones antiguas de C que leía una línea sin recibir la capacidad del buffer. C11 retiró esa función de la biblioteca estándar.
+**Búsqueda** gets, gets histórico, obsoleto, reemplazo de gets, fgets, lectura acotada
+**Para recordar** Para leer texto en C17 usa `fgets` con la capacidad del buffer y comprueba su retorno. Si necesitas la línea completa, trata el posible truncamiento.
+**Ver también** `entrada-estandar/fgets`, `entrada-estandar/entrada-truncada`
+
+#### Leer con la alternativa acotada
+
+**Clave** `sustituir-lectura-historica`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa un texto corto a fgets. El código actual usa la capacidad real del buffer y distingue una lectura ausente.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Entrada** "sol\n"
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    char texto[8];
+    if (!fgets(texto, sizeof texto, stdin)) {
+        fputs("No se pudo leer texto\n", stderr);
+        return 1;
+    }
+    fputs(texto, stdout);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    printf '%s\n' sol | ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sol\n","stderr":"","status":0}
+
 ## Fuentes
 
 - Historia del lenguaje y su normalización inicial. [Dennis Ritchie, The Development of the C Language](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html)
 - Ediciones del estándar y notas de los borradores. [WG14, proyecto ISO/IEC 9899](https://www.open-std.org/jtc1/sc22/wg14/www/projects#9899)
 - Modelo de ejecución, tipos y ámbitos (§§ 5.1.2.2, 6.2 y 6.3), operadores, declaraciones y control (§§ 6.5, 6.7 y 6.8), encabezados y E/S (§§ 7.1 y 7.21). [WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
 - Opciones del compilador para seleccionar C17. [GCC, opciones del dialecto de C](https://gcc.gnu.org/onlinedocs/gcc/C-Dialect-Options.html)
+- Funciones, punteros, arrays y parámetros (§§ 6.3.2.1, 6.5.2, 6.5.3.2, 6.5.6 y 6.7.6). Entrada y conversiones (§§ 7.21 y 7.22.1), cadenas y memoria (§ 7.24) y clasificación de caracteres (§ 7.4). [WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)

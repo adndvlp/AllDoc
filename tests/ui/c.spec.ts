@@ -72,7 +72,7 @@ test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async
 test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución', async ({page}) => {
   await go(page, '/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="c"]');
-  await expect(topic.locator('[data-c-group]')).toHaveCount(7);
+  await expect(topic.locator('[data-c-group]')).toHaveCount(11);
   await topic.locator(':scope > details > summary').press('Enter');
   const introduction = topic.locator('[data-c-group="introduccion"]');
   await expect(introduction.locator('details')).not.toHaveAttribute('open');
@@ -89,5 +89,23 @@ test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución
   await expect(result).toContainText('no_declarada');
   await expect(result).not.toContainText('Código de salida');
   await expect(note.getByText('Ver salida esperada', {exact: true})).toBeVisible();
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('c: entrada del bloque B desde el catálogo y comandos reproducibles con stdin', async ({page}) => {
+  await go(page, '/apuntes/lenguajes');
+  const topic = page.locator('[data-catalog-item="c"]');
+  await topic.locator(':scope > details > summary').press('Enter');
+  const input = topic.locator('[data-c-group="entrada-estandar"]');
+  await input.getByLabel('Entrada y validación', {exact: true}).press('Space');
+  await expect(input.getByRole('link').first()).toHaveAccessibleName('Definición');
+  await input.getByRole('link', {name: 'fgets', exact: true}).click();
+  await expect(page).toHaveURL('/apuntes/lenguajes/c/entrada-estandar/fgets');
+  const note = page.locator('[data-c-concept]');
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(note.locator('pre').filter({hasText: '-std=c17'})).toContainText('hola | ./programa');
+  await note.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(note.getByRole('region', {name: /^Resultado de/})).toContainText('Línea: hola');
+  await expect(page.getByRole('button', {name: 'Practicar C'})).toHaveCount(0);
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

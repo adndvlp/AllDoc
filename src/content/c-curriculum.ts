@@ -377,6 +377,57 @@ export const cCurriculum = [
     ]
   },
   {
+    "key": "funciones",
+    "label": "Funciones",
+    "children": [
+      {
+        "id": "lenguajes/c/funciones/definicion",
+        "label": "Definición",
+        "description": "Una función reúne instrucciones que se pueden invocar por nombre. Su interfaz indica los tipos de los parámetros y del resultado."
+      },
+      {
+        "id": "lenguajes/c/funciones/prototipos",
+        "label": "Prototipos",
+        "description": "Un prototipo declara una función con su tipo de retorno y los tipos de sus parámetros. Puede aparecer antes del cuerpo de la función."
+      },
+      {
+        "id": "lenguajes/c/funciones/definicion-llamada",
+        "label": "Definición y llamada",
+        "description": "La definición incluye el cuerpo de una función. En una llamada se evalúan los argumentos y cada parámetro recibe el valor correspondiente."
+      },
+      {
+        "id": "lenguajes/c/funciones/parametros-valor",
+        "label": "Parámetros por valor",
+        "description": "C pasa los argumentos por valor. Asignar un valor a un parámetro cambia la copia que pertenece a esa llamada."
+      },
+      {
+        "id": "lenguajes/c/funciones/return",
+        "label": "return y void",
+        "description": "`return` termina la llamada actual. Una función con resultado devuelve un valor mediante `return` expresión. Una función `void` puede terminar con `return` sin expresión."
+      },
+      {
+        "id": "lenguajes/c/funciones/recursion",
+        "label": "Recursión",
+        "description": "Una función recursiva puede volver a llamarse antes de terminar. Cada llamada conserva su propio estado local."
+      },
+      {
+        "id": "lenguajes/c/funciones/inline",
+        "label": "inline",
+        "description": "`inline` permite que la implementación sustituya una llamada por el cuerpo de la función. La decisión concreta pertenece al compilador."
+      },
+      {
+        "id": "lenguajes/c/funciones/argc-argv",
+        "label": "main con argumentos",
+        "description": "En `int` `main`(`int` `argc`, `char` *`argv`[]), `argc` cuenta los argumentos disponibles y `argv` referencia cadenas. `argv`[`argc`] es un puntero nulo."
+      },
+      {
+        "id": "lenguajes/c/funciones/pila-llamadas",
+        "label": "Pila de llamadas",
+        "description": "La pila de llamadas es un modelo para seguir llamadas pendientes y retornos. Cada invocación activa tiene sus parámetros y objetos automáticos."
+      }
+    ]
+  },
+  {
     "key": "punteros",
     "label": "Punteros",
     "children": [
@@ -386,9 +437,272 @@ export const cCurriculum = [
         "description": "Un puntero tiene un tipo que indica qué clase de objeto o función puede designar. Un puntero nulo no designa ninguno."
       },
       {
+        "id": "lenguajes/c/punteros/direccion",
+        "label": "Dirección &",
+        "description": "El operador unario & obtiene la dirección de un objeto designado por su operando. Para un objeto `int` produce un puntero de tipo `int` *."
+      },
+      {
         "id": "lenguajes/c/punteros/indireccion",
         "label": "Indirección *",
         "description": "El operador unario `*` accede al objeto designado por un puntero válido. En una declaración como `int *p`, el asterisco indica que `p` es un puntero a `int`."
+      },
+      {
+        "id": "lenguajes/c/punteros/null",
+        "label": "NULL",
+        "description": "`NULL` expresa una constante de puntero nulo mediante una macro de la biblioteca estándar. Un puntero nulo se compara distinto de la dirección de cualquier objeto o función."
+      },
+      {
+        "id": "lenguajes/c/punteros/void-pointer",
+        "label": "void *",
+        "description": "`void` * es un puntero genérico para objetos. Convertir un puntero a objeto a `void` * y regresarlo a su tipo original conserva la dirección."
+      },
+      {
+        "id": "lenguajes/c/punteros/punteros-const",
+        "label": "Punteros y const",
+        "description": "`const` `int` * protege el objeto del acceso de escritura a través del puntero. `int` *`const` fija el valor de la propia variable puntero."
+      },
+      {
+        "id": "lenguajes/c/punteros/parametros-puntero",
+        "label": "Punteros como argumentos",
+        "description": "Un parámetro puntero recibe una copia de una dirección. La función puede operar sobre el objeto del llamador si la dirección es válida y el acceso está permitido."
+      },
+      {
+        "id": "lenguajes/c/punteros/retorno-puntero",
+        "label": "Punteros como retorno",
+        "description": "Una función puede devolver una dirección. El objeto designado debe seguir vivo cuando quien llama utilice esa dirección."
+      },
+      {
+        "id": "lenguajes/c/punteros/doble-puntero",
+        "label": "Punteros a punteros",
+        "description": "Un puntero de tipo `int` ** puede designar una variable de tipo `int` *. Una desreferencia accede al puntero y dos acceden al entero designado."
+      },
+      {
+        "id": "lenguajes/c/punteros/punteros-funciones",
+        "label": "Punteros a funciones",
+        "description": "Un puntero a función almacena una referencia a una función con firma compatible. Se puede usar para escoger qué operación invocar."
+      },
+      {
+        "id": "lenguajes/c/punteros/restrict",
+        "label": "restrict",
+        "description": "`restrict` expresa un compromiso sobre el acceso a objetos a través de un puntero. Si se modifica un objeto bajo ese contrato, los accesos a ese objeto deben respetar las reglas de alias de `restrict`."
+      },
+      {
+        "id": "lenguajes/c/punteros/validez-puntero",
+        "label": "Validez y vida del objeto apuntado",
+        "description": "Un acceso mediante puntero requiere un objeto vivo, un tipo compatible y una dirección dentro del objeto. La posición justo después de un array sirve como límite de recorrido."
+      }
+    ]
+  },
+  {
+    "key": "arrays",
+    "label": "Arrays",
+    "children": [
+      {
+        "id": "lenguajes/c/arrays/definicion",
+        "label": "Definición",
+        "description": "Un array agrupa elementos contiguos de un mismo tipo. Un array declarado con longitud fija tiene un número determinado de elementos."
+      },
+      {
+        "id": "lenguajes/c/arrays/declaracion-inicializacion",
+        "label": "Declaración e inicialización",
+        "description": "Una declaración de array combina el tipo de elemento y su número de elementos. Una lista inicializa los elementos en orden y los restantes reciben el valor cero del tipo."
+      },
+      {
+        "id": "lenguajes/c/arrays/indices-recorrido",
+        "label": "Índices y recorrido",
+        "description": "El índice selecciona un elemento del array. Los índices válidos van de cero a uno menos que la longitud."
+      },
+      {
+        "id": "lenguajes/c/arrays/longitud",
+        "label": "Longitud y sizeof",
+        "description": "En el ámbito donde una expresión conserva el tipo de array, divide su tamaño en bytes por el tamaño de un elemento para obtener la cantidad."
+      },
+      {
+        "id": "lenguajes/c/arrays/arrays-punteros",
+        "label": "Arrays y punteros",
+        "description": "En muchas expresiones, un array se convierte en un puntero a su primer elemento. `sizeof` y el operador unario & son excepciones habituales."
+      },
+      {
+        "id": "lenguajes/c/arrays/aritmetica-punteros",
+        "label": "Aritmética y comparación de punteros",
+        "description": "La suma o resta de un entero a un puntero avanza por elementos del mismo array. El límite justo después del array también es válido para comparar o restar."
+      },
+      {
+        "id": "lenguajes/c/arrays/parametros-array",
+        "label": "Arrays como parámetros",
+        "description": "Un parámetro escrito como `const` `int` datos[] se ajusta a un puntero a `const` `int`. La función necesita que el llamador indique cuántos elementos puede acceder."
+      },
+      {
+        "id": "lenguajes/c/arrays/multidimensionales",
+        "label": "Arrays multidimensionales",
+        "description": "Un array multidimensional es un array cuyos elementos también son arrays. En `int` datos[2][3], cada una de las dos filas contiene tres enteros."
+      },
+      {
+        "id": "lenguajes/c/arrays/arrays-punteros-elementos",
+        "label": "Arrays de punteros",
+        "description": "Un array de punteros contiene direcciones como elementos. Cada dirección puede designar un objeto distinto."
+      },
+      {
+        "id": "lenguajes/c/arrays/vla",
+        "label": "VLA",
+        "description": "Un VLA es un array de longitud variable. Su longitud se evalúa durante la ejecución al pasar por su declaración. C17 permite implementaciones sin VLA."
+      },
+      {
+        "id": "lenguajes/c/arrays/inicializadores-designados",
+        "label": "Inicializadores designados",
+        "description": "Un inicializador de la forma [índice] = valor indica qué elemento se va a inicializar. C permite combinar posiciones explícitas y elementos en orden."
+      }
+    ]
+  },
+  {
+    "key": "cadenas",
+    "label": "Cadenas de caracteres",
+    "children": [
+      {
+        "id": "lenguajes/c/cadenas/definicion",
+        "label": "Definición",
+        "description": "Una cadena C es una secuencia de caracteres seguida por un carácter nulo. Puede almacenarse en un array de `char`."
+      },
+      {
+        "id": "lenguajes/c/cadenas/terminador-capacidad",
+        "label": "Terminador \\0 y capacidad",
+        "description": "La longitud de una cadena cuenta bytes hasta el primer carácter nulo. La capacidad es el total de bytes disponibles en el array."
+      },
+      {
+        "id": "lenguajes/c/cadenas/literales-arrays",
+        "label": "Literales y arrays de char",
+        "description": "Un literal como \"luna\" tiene duración estática e incluye un terminador. Usarlo para inicializar un array `char` crea un objeto modificable con una copia de sus bytes."
+      },
+      {
+        "id": "lenguajes/c/cadenas/strlen",
+        "label": "strlen",
+        "description": "`strlen` cuenta los bytes de una cadena hasta el primer terminador nulo. Devuelve `size_t`."
+      },
+      {
+        "id": "lenguajes/c/cadenas/strcpy-strncpy",
+        "label": "strcpy y strncpy",
+        "description": "`strcpy` copia una cadena con su terminador. `strncpy` escribe la cantidad indicada y rellena con ceros si el origen es más corto."
+      },
+      {
+        "id": "lenguajes/c/cadenas/strcat-strncat",
+        "label": "strcat y strncat",
+        "description": "`strcat` añade una cadena completa al final del destino. `strncat` limita cuántos bytes toma del origen y añade un terminador."
+      },
+      {
+        "id": "lenguajes/c/cadenas/strcmp-strncmp",
+        "label": "strcmp y strncmp",
+        "description": "`strcmp` compara dos cadenas por sus bytes interpretados como `unsigned char`. `strncmp` compara como máximo la cantidad indicada."
+      },
+      {
+        "id": "lenguajes/c/cadenas/strchr-strrchr",
+        "label": "strchr y strrchr",
+        "description": "`strchr` busca la primera aparición de un carácter en una cadena y `strrchr` la última. Si no lo encuentran devuelven `NULL`."
+      },
+      {
+        "id": "lenguajes/c/cadenas/strstr",
+        "label": "strstr",
+        "description": "`strstr` busca la primera aparición de una subcadena dentro de otra. Devuelve una dirección en el texto original o `NULL`."
+      },
+      {
+        "id": "lenguajes/c/cadenas/strtok",
+        "label": "strtok",
+        "description": "`strtok` divide una cadena modificable en tokens. Sustituye algunos delimitadores por caracteres nulos y guarda el estado para la siguiente llamada."
+      },
+      {
+        "id": "lenguajes/c/cadenas/snprintf-sprintf",
+        "label": "snprintf y sprintf",
+        "description": "Las dos funciones escriben texto formateado en un buffer. `snprintf` recibe su capacidad y devuelve la longitud que habría escrito sin incluir el terminador."
+      },
+      {
+        "id": "lenguajes/c/cadenas/memcpy",
+        "label": "memcpy",
+        "description": "`memcpy` copia una cantidad de bytes entre regiones que no se superponen. La cuenta describe bytes y puede incluir terminadores."
+      },
+      {
+        "id": "lenguajes/c/cadenas/memmove",
+        "label": "memmove",
+        "description": "`memmove` copia bytes y permite que origen y destino se superpongan. Su resultado se comporta como si hubiera usado almacenamiento temporal."
+      },
+      {
+        "id": "lenguajes/c/cadenas/memset",
+        "label": "memset",
+        "description": "`memset` escribe el mismo valor de byte en una región. Convierte ese valor a `unsigned char` antes de repetirlo."
+      },
+      {
+        "id": "lenguajes/c/cadenas/memcmp",
+        "label": "memcmp",
+        "description": "`memcmp` compara los primeros n bytes de dos regiones como `unsigned char`. Los bytes nulos también cuentan en la comparación."
+      },
+      {
+        "id": "lenguajes/c/cadenas/ctype",
+        "label": "<ctype.h>",
+        "description": "ctype.h declara funciones para clasificar y convertir caracteres según la configuración regional. Su argumento debe ser `EOF` o un valor representable como `unsigned char`."
+      }
+    ]
+  },
+  {
+    "key": "entrada-estandar",
+    "label": "Entrada y validación",
+    "children": [
+      {
+        "id": "lenguajes/c/entrada-estandar/definicion",
+        "label": "Definición",
+        "description": "La entrada estándar es el flujo `stdin`. Un programa puede recibir texto de la terminal, un archivo redirigido o la salida de otro comando."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/stdin-eof",
+        "label": "stdin y EOF",
+        "description": "`stdin` es el flujo de entrada predefinido. Las lecturas como `getchar` devuelven `EOF` para indicar fin de archivo o fallo de lectura."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/scanf",
+        "label": "scanf",
+        "description": "`scanf` intenta leer de `stdin` los campos que describe un formato. Devuelve la cantidad de asignaciones hechas o `EOF` si falla la entrada antes de completar la primera conversión."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/getchar",
+        "label": "getchar",
+        "description": "`getchar` lee el siguiente carácter de `stdin`. Su retorno permite distinguir un valor de carácter de `EOF`."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/fgets",
+        "label": "fgets",
+        "description": "`fgets` lee hasta capacidad menos uno, un salto de línea o el fin de archivo. Si leyó correctamente, termina el buffer con un byte nulo."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/sscanf",
+        "label": "sscanf",
+        "description": "`sscanf` aplica un formato a una cadena que ya está en memoria. Devuelve el número de asignaciones efectivas."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/strtol-strtoul",
+        "label": "strtol y strtoul",
+        "description": "`strtol` convierte texto a long y `strtoul` a unsigned long. `endptr` localiza el primer carácter que quedó sin convertir."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/strtod",
+        "label": "strtod",
+        "description": "`strtod` convierte texto a `double` y devuelve en `endptr` la posición donde terminó. Según la entrada puede reconocer exponentes, infinito y NaN."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/atoi",
+        "label": "atoi y limitaciones",
+        "description": "`atoi` convierte una cadena a `int` sin ofrecer un puntero al final ni un mecanismo fiable para detectar errores."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/validacion",
+        "label": "Validar rangos y errores de lectura",
+        "description": "Validar una cantidad implica comprobar la lectura, la sintaxis consumida y el rango permitido por la aplicación."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/entrada-truncada",
+        "label": "Entrada truncada y limpieza de línea",
+        "description": "Cuando `fgets` llena el buffer sin guardar un salto, pueden quedar bytes de la misma línea en `stdin`. Leer el siguiente carácter distingue el salto pendiente, `EOF` y el inicio de un excedente."
+      },
+      {
+        "id": "lenguajes/c/entrada-estandar/gets-historico",
+        "label": "gets (histórico)",
+        "description": "`gets` fue una función de versiones antiguas de C que leía una línea sin recibir la capacidad del buffer. C11 retiró esa función de la biblioteca estándar."
       }
     ]
   }

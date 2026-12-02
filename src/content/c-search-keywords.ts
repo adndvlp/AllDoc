@@ -566,12 +566,82 @@ export const cKeywords: Readonly<Record<string, readonly string[]>> = {
     "salida común",
     "control de flujo"
   ],
+  "lenguajes/c/funciones/definicion": [
+    "funciones",
+    "function",
+    "llamada",
+    "parámetros",
+    "modularidad",
+    "reutilizar"
+  ],
+  "lenguajes/c/funciones/prototipos": [
+    "prototipo",
+    "prototype",
+    "declaración de función",
+    "firma",
+    "(void)"
+  ],
+  "lenguajes/c/funciones/definicion-llamada": [
+    "definición de función",
+    "llamada",
+    "function call",
+    "argumentos",
+    "cuerpo"
+  ],
+  "lenguajes/c/funciones/parametros-valor": [
+    "paso por valor",
+    "pass by value",
+    "parámetro",
+    "copia",
+    "argumento"
+  ],
+  "lenguajes/c/funciones/return": [
+    "return",
+    "void",
+    "retorno",
+    "valor devuelto",
+    "retorno temprano"
+  ],
+  "lenguajes/c/funciones/recursion": [
+    "recursión",
+    "recursion",
+    "caso base",
+    "llamada recursiva",
+    "límite"
+  ],
+  "lenguajes/c/funciones/inline": [
+    "inline",
+    "static inline",
+    "función pequeña",
+    "sustitución",
+    "optimización"
+  ],
+  "lenguajes/c/funciones/argc-argv": [
+    "argc",
+    "argv",
+    "argumentos de línea de comandos",
+    "main",
+    "argumentos posicionales"
+  ],
+  "lenguajes/c/funciones/pila-llamadas": [
+    "pila de llamadas",
+    "call stack",
+    "marco",
+    "stack frame",
+    "retornos"
+  ],
   "lenguajes/c/punteros/definicion": [
     "puntero",
     "apuntador",
     "pointer",
     "dirección de memoria",
     "NULL"
+  ],
+  "lenguajes/c/punteros/direccion": [
+    "&",
+    "operador dirección",
+    "dirección de memoria",
+    "address of"
   ],
   "lenguajes/c/punteros/indireccion": [
     "*",
@@ -580,5 +650,359 @@ export const cKeywords: Readonly<Record<string, readonly string[]>> = {
     "dereference",
     "puntero",
     "modificar el objeto apuntado"
+  ],
+  "lenguajes/c/punteros/null": [
+    "NULL",
+    "null pointer",
+    "puntero nulo",
+    "comprobar puntero"
+  ],
+  "lenguajes/c/punteros/void-pointer": [
+    "void *",
+    "void pointer",
+    "puntero genérico",
+    "conversiones de puntero"
+  ],
+  "lenguajes/c/punteros/punteros-const": [
+    "punteros const",
+    "const int *",
+    "int *const",
+    "const pointer",
+    "pointer to const"
+  ],
+  "lenguajes/c/punteros/parametros-puntero": [
+    "puntero como argumento",
+    "pasar dirección",
+    "modificar objeto",
+    "paso por referencia"
+  ],
+  "lenguajes/c/punteros/retorno-puntero": [
+    "retorno de puntero",
+    "devolver dirección",
+    "puntero a objeto",
+    "retorno seguro"
+  ],
+  "lenguajes/c/punteros/doble-puntero": [
+    "int **",
+    "doble puntero",
+    "puntero a puntero",
+    "pointer to pointer"
+  ],
+  "lenguajes/c/punteros/punteros-funciones": [
+    "puntero a función",
+    "function pointer",
+    "callback",
+    "función por parámetro"
+  ],
+  "lenguajes/c/punteros/restrict": [
+    "restrict",
+    "alias",
+    "aliasing",
+    "punteros restringidos",
+    "contrato"
+  ],
+  "lenguajes/c/punteros/validez-puntero": [
+    "vida útil",
+    "puntero válido",
+    "dangling pointer",
+    "puntero colgante",
+    "one past",
+    "límites"
+  ],
+  "lenguajes/c/arrays/definicion": [
+    "array",
+    "arreglo",
+    "vector",
+    "elementos contiguos",
+    "longitud fija"
+  ],
+  "lenguajes/c/arrays/declaracion-inicializacion": [
+    "declaración de array",
+    "inicialización de arreglo",
+    "inicializador",
+    "lista",
+    "ceros"
+  ],
+  "lenguajes/c/arrays/indices-recorrido": [
+    "índices",
+    "recorrido",
+    "índices válidos",
+    "bounds",
+    "índice fuera de rango",
+    "for"
+  ],
+  "lenguajes/c/arrays/longitud": [
+    "longitud de array",
+    "sizeof array",
+    "contar elementos",
+    "cantidad de elementos",
+    "size_t"
+  ],
+  "lenguajes/c/arrays/arrays-punteros": [
+    "arrays y punteros",
+    "array decay",
+    "conversión a puntero",
+    "primer elemento"
+  ],
+  "lenguajes/c/arrays/aritmetica-punteros": [
+    "aritmética de punteros",
+    "ptrdiff_t",
+    "%td",
+    "puntero final",
+    "comparación de punteros"
+  ],
+  "lenguajes/c/arrays/parametros-array": [
+    "parámetro array",
+    "array parameter",
+    "pasar longitud",
+    "tamaño del array",
+    "const int[]"
+  ],
+  "lenguajes/c/arrays/multidimensionales": [
+    "array multidimensional",
+    "matriz",
+    "filas",
+    "columnas",
+    "row-major",
+    "int [2][3]"
+  ],
+  "lenguajes/c/arrays/arrays-punteros-elementos": [
+    "array de punteros",
+    "pointer array",
+    "array de cadenas",
+    "punteros como elementos"
+  ],
+  "lenguajes/c/arrays/vla": [
+    "VLA",
+    "variable length array",
+    "longitud variable",
+    "__STDC_NO_VLA__",
+    "tamaño dinámico"
+  ],
+  "lenguajes/c/arrays/inicializadores-designados": [
+    "inicializador designado",
+    "designated initializer",
+    "asignar índice",
+    "corchetes",
+    "estructura dispersa"
+  ],
+  "lenguajes/c/cadenas/definicion": [
+    "cadena",
+    "string",
+    "texto",
+    "char",
+    "terminador nulo",
+    "C string"
+  ],
+  "lenguajes/c/cadenas/terminador-capacidad": [
+    "\\0",
+    "nulo",
+    "NUL",
+    "terminador",
+    "capacidad",
+    "null terminated",
+    "string length"
+  ],
+  "lenguajes/c/cadenas/literales-arrays": [
+    "literal de cadena",
+    "string literal",
+    "char[]",
+    "const char *",
+    "copiar literal"
+  ],
+  "lenguajes/c/cadenas/strlen": [
+    "strlen",
+    "longitud de cadena",
+    "%zu",
+    "bytes",
+    "UTF-8",
+    "string.h"
+  ],
+  "lenguajes/c/cadenas/strcpy-strncpy": [
+    "strcpy",
+    "strncpy",
+    "copiar cadena",
+    "copia truncada",
+    "string.h",
+    "terminador"
+  ],
+  "lenguajes/c/cadenas/strcat-strncat": [
+    "strcat",
+    "strncat",
+    "concatenar",
+    "concatenación segura",
+    "capacidad",
+    "string.h"
+  ],
+  "lenguajes/c/cadenas/strcmp-strncmp": [
+    "strcmp",
+    "strncmp",
+    "comparar cadenas",
+    "prefijo",
+    "igualdad",
+    "orden lexicográfico"
+  ],
+  "lenguajes/c/cadenas/strchr-strrchr": [
+    "strchr",
+    "strrchr",
+    "buscar carácter",
+    "primera aparición",
+    "última aparición"
+  ],
+  "lenguajes/c/cadenas/strstr": [
+    "strstr",
+    "buscar subcadena",
+    "substring",
+    "buscar texto",
+    "coincidencia"
+  ],
+  "lenguajes/c/cadenas/strtok": [
+    "strtok",
+    "separar texto",
+    "tokenizar",
+    "delimitador",
+    "string.h"
+  ],
+  "lenguajes/c/cadenas/snprintf-sprintf": [
+    "snprintf",
+    "sprintf",
+    "formato en memoria",
+    "truncamiento",
+    "tamaño del buffer"
+  ],
+  "lenguajes/c/cadenas/memcpy": [
+    "memcpy",
+    "copiar bytes",
+    "copy memory",
+    "sin solapamiento",
+    "string.h"
+  ],
+  "lenguajes/c/cadenas/memmove": [
+    "memmove",
+    "copiar con solapamiento",
+    "mover bytes",
+    "mover regiones",
+    "string.h"
+  ],
+  "lenguajes/c/cadenas/memset": [
+    "memset",
+    "rellenar bytes",
+    "inicializar buffer",
+    "set memory",
+    "string.h"
+  ],
+  "lenguajes/c/cadenas/memcmp": [
+    "memcmp",
+    "comparar bytes",
+    "buffer binario",
+    "byte nulo",
+    "string.h"
+  ],
+  "lenguajes/c/cadenas/ctype": [
+    "ctype.h",
+    "isdigit",
+    "isalpha",
+    "toupper",
+    "tolower",
+    "clasificar caracteres"
+  ],
+  "lenguajes/c/entrada-estandar/definicion": [
+    "entrada estándar",
+    "entrada y validación",
+    "stdin",
+    "lectura",
+    "input",
+    "tubería"
+  ],
+  "lenguajes/c/entrada-estandar/stdin-eof": [
+    "stdin",
+    "EOF",
+    "fin de archivo",
+    "end of file",
+    "feof",
+    "ferror",
+    "contar bytes"
+  ],
+  "lenguajes/c/entrada-estandar/scanf": [
+    "scanf",
+    "leer con formato",
+    "entrada numérica",
+    "retorno scanf",
+    "%d",
+    "ancho de campo"
+  ],
+  "lenguajes/c/entrada-estandar/getchar": [
+    "getchar",
+    "leer un carácter",
+    "leer byte",
+    "EOF",
+    "unsigned char",
+    "entrada estándar"
+  ],
+  "lenguajes/c/entrada-estandar/fgets": [
+    "fgets",
+    "leer línea",
+    "leer texto",
+    "capacidad",
+    "eliminar salto de línea",
+    "stdin"
+  ],
+  "lenguajes/c/entrada-estandar/sscanf": [
+    "sscanf",
+    "analizar cadena",
+    "parsear texto con formato",
+    "campos de una cadena",
+    "retorno sscanf"
+  ],
+  "lenguajes/c/entrada-estandar/strtol-strtoul": [
+    "strtol",
+    "strtoul",
+    "convertir a entero",
+    "endptr",
+    "errno",
+    "ERANGE",
+    "desbordamiento"
+  ],
+  "lenguajes/c/entrada-estandar/strtod": [
+    "strtod",
+    "convertir decimal",
+    "double",
+    "NaN",
+    "infinito",
+    "isfinite",
+    "endptr",
+    "errno"
+  ],
+  "lenguajes/c/entrada-estandar/atoi": [
+    "atoi",
+    "limitaciones de atoi",
+    "convertir cadenas",
+    "validación numérica",
+    "stdlib.h"
+  ],
+  "lenguajes/c/entrada-estandar/validacion": [
+    "validar rango",
+    "entrada inválida",
+    "comprobar datos",
+    "errno",
+    "ERANGE",
+    "endptr",
+    "ferror"
+  ],
+  "lenguajes/c/entrada-estandar/entrada-truncada": [
+    "entrada truncada",
+    "limpiar línea",
+    "truncamiento",
+    "descartar sobrantes",
+    "capacidad",
+    "fgets"
+  ],
+  "lenguajes/c/entrada-estandar/gets-historico": [
+    "gets",
+    "gets histórico",
+    "obsoleto",
+    "reemplazo de gets",
+    "fgets",
+    "lectura acotada"
   ]
 };
