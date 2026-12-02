@@ -24,7 +24,8 @@ const ExcelWorkbook = lazy(() => import(/* webpackChunkName: "practice-excel" */
 export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const practice = usePractice(); const {store: search} = useSearch(); const topics = useNavbarMobileSidebar();
   const spreadsheet = practice.context?.profile.runtimeId === 'ironcalc' ? practice.context.profile.defaultDataset.id : null;
-  const channelOutput = ['rust', 'nasm'].includes(practice.context?.profile.languageId ?? '');
+  const c = practice.context?.profile.languageId === 'c';
+  const channelOutput = ['rust', 'nasm', 'c'].includes(practice.context?.profile.languageId ?? '');
   const arm = isAsmArmLanguage(practice.context?.profile.languageId);
   const dialog = useRef<HTMLDialogElement>(null); const programmaticCloses = useRef(0); const suspended = useRef(false);
   const latest = useRef({practice, layout}); latest.current = {practice, layout};
@@ -177,7 +178,9 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
         }}>
           <summary role="button" aria-label="Opciones de código" title="Opciones de código"><span aria-hidden="true">⋯</span></summary>
           <div role="region" aria-label="Opciones de código" className={styles.codeMenuBody}>
-            <button type="button" disabled={!workspace || !practice.manager} onClick={() => codeAction(() => practice.manager?.restoreInitialCode())}>Restaurar código inicial</button>
+            <button type="button" disabled={!workspace || !practice.manager} onClick={() => codeAction(() => practice.manager?.restoreInitialCode(
+              c ? () => window.confirm('¿Restaurar el ejemplo inicial y reemplazar tu edición?') : undefined,
+            ))}>Restaurar código inicial</button>
             {practice.state.draft?.previous && <button type="button" onClick={() => codeAction(() => practice.manager?.restorePreviousCode())}>Recuperar código anterior</button>}
             {status === 'memory' && <button type="button" onClick={() => codeAction(() => practice.manager?.retrySave())}>Reintentar guardado</button>}
           </div>
@@ -204,14 +207,14 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
               return practice.manager!.complete(position, signal);
             }}
             onExecute={(selection) => {if (unavailable) setMessage('La ejecución aún no está disponible.'); else if (canExecute) void practice.manager?.execute(selection);}} />}</div>
-          <p id={id + '-help'} className={styles.help}>{arm ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
+          <p id={id + '-help'} className={styles.help}>{arm || c ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
         </div>
       </Region>
       {hasResults&&<div ref={result} data-practice-run={runId}><Region name="results" label="Resultado" open={opened.results} onToggle={()=>choose('results',!opened.results)}>
         <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults
           events={practice.state.events} revision={workspace?.revision??0} showChannels={channelOutput}
-          diagnosticFile={arm && workspace?.id === workspaceKey ? workspace.activeFile : undefined}
-          onDiagnostic={arm && workspace?.id === workspaceKey ? position => {
+          diagnosticFile={(arm || c) && workspace?.id === workspaceKey ? workspace.activeFile : undefined}
+          onDiagnostic={(arm || c) && workspace?.id === workspaceKey ? position => {
             choose('editor', true);
             setDiagnostic({...position, workspaceId: workspace.id, revision: workspace.revision});
           } : undefined}/>}</div>
@@ -221,6 +224,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       <div className={styles.status}>
         {unavailable && <p>La ejecución aún no está disponible.</p>}
         {practice.state.phase === 'loading' && <p role="status">Preparando {practice.context?.profile.label ?? 'entorno'}…</p>}
+        {c && practice.state.phase === 'loading' && <button type="button" onClick={practice.collapse}>Cancelar preparación</button>}
         <span>{saved}</span><span className={styles.scope}>{(practice.state.phase === 'running' ? practice.context?.profile.busyCompletionDescription : undefined)
           ?? practice.context?.profile.completionDescription ?? 'Sugerencias según el perfil'}</span>
         {(message || practice.state.notice) && <p role="status">{message ?? practice.state.notice}</p>}

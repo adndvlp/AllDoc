@@ -1,6 +1,8 @@
 import {createPracticeRegistry} from './registry.ts';
 import type {EnabledPracticeProfile, ProviderLoaders} from './contracts.ts';
 import {rustDataset, rustRuntimeId} from './adapters/rust/environment.ts';
+import {cDataset, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
+import {cPracticeExampleIds} from './adapters/c/examples.ts';
 import {asmDataset, asmHelloExample, asmRuntimeId, asmToolKey} from './adapters/asm/environment.ts';
 import {asmArmPreviewExercises, asmArmRuntimeId} from './adapters/asm-arm/environment.ts';
 
@@ -37,6 +39,17 @@ const spreadsheetLoaders = (label: string): ProviderLoaders => ({
 
 // Solo metadata. Ningún motor, editor, cuerpo o dataset de filas se importa aquí.
 export const practiceRegistry = createPracticeRegistry([
+  {profile: {
+    id: cRuntimeId, runtimeId: cRuntimeId, label: 'C', toolKey: cToolKey, languageId: 'c',
+    completionId: 'c17-keywords', completionDescription: 'Clang 20.1.2 · C17 · wasm32-unknown-wasi',
+    defaultExampleId: cPracticeExampleIds[0], defaultDataset: cDataset,
+    executionLocation: 'browser', availability: 'enabled', editorAvailability: 'enabled',
+    capabilities: {multipleFiles: false, tables: false, figures: false, preview: false, network: 'none'},
+  }, loaders: {
+    runtime: () => import('./adapters/c/browser.ts').then(module => module.createCRuntime),
+    completion: () => import('./adapters/c/browser.ts').then(module => module.createCCompletion),
+    dataset: () => import('./adapters/c/environment.ts').then(module => module.createCDataset),
+  }},
   ...asmArmPreviewExercises.map(({profile, target}) => ({profile, defaultForTool: profile.id === asmArmRuntimeId, loaders: {
     runtime: () => import('./adapters/asm-arm/browser.ts').then(module => () => module.createAsmArmRuntime(target)),
     completion: () => import('./adapters/asm/browser.ts').then(module => module.createAsmCompletion),

@@ -53,7 +53,8 @@ test('las rutas directas de C usan el mismo ID en el documento y la paginación'
     assert.equal(frontMatter.slug, '/' + id);
     assert.equal(frontMatter.pagination_prev, previous);
     assert.equal(frontMatter.pagination_next, next);
-    assert.equal(resolvePracticeEditorContext(route(id)), null);
+    assert.equal(resolvePracticeEditorContext(route(id))?.profile.runtimeId,
+      id === 'lenguajes/c/control-flujo/for' ? 'c-browsercc' : undefined);
   }
 });
 

@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {buildRuntime} from '../scripts/build-practice-runtime.mjs';
 import {pythonPackages} from '../src/practice/adapters/python/packages.ts';
 import {maxAssetBytes, readRLock, rContrib, rPackageFile, rRepoPath} from '../scripts/lib/r-assets.mjs';
+import {cAssetPath} from '../src/practice/adapters/c/environment.ts';
 
 test('runtime publicado: SDK/WASM/stdlib conservan los bytes de la distribución y los wheels cumplen el pin', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-runtime-integrity-'));
@@ -14,6 +15,18 @@ test('runtime publicado: SDK/WASM/stdlib conservan los bytes de la distribución
   try {
     const manifest = await buildRuntime({outDir: directory});
     assert.equal(manifest.files.some(name => name.startsWith('asm-arm/')), false);
+    const c = cAssetPath.slice(1);
+    assert.equal(manifest.framePolicies['c/frame.html'].includes("'unsafe-eval'"), false);
+    for (const worker of ['c-browser-compiler.mjs', 'c-browser-guest.mjs']) {
+      assert.match(manifest.framePolicies[c + worker], /connect-src 'none'/);
+    }
+    const assets = JSON.parse(await readFile(join(directory, c, 'manifest.json'), 'utf8')).assets;
+    const headers = await readFile(join(directory, '_headers'), 'utf8');
+    for (const part of assets.flatMap(asset => asset.parts)) {
+      assert.equal(manifest.integrity[c + part.path], part.sha256);
+      assert.ok(part.bytes <= 16 * 1024 ** 2);
+      assert.ok(headers.includes('/' + c + part.path + '\n  ! Content-Type\n  Content-Type: application/octet-stream'));
+    }
     const prefix = 'python/' + pythonPackages.runtimeVersion + '/';
     for (const name of ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_stdlib.zip']) {
       assert.equal(digest(await readFile(join(directory, prefix, name))),

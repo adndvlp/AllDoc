@@ -1,0 +1,134 @@
+import {readAsset, validateSource} from './c-browser-contract.mjs';
+
+function openWorker(url, waitsForReady = false) {
+  const worker = new Worker(url, {type: 'module'});
+  let active;
+  let closed = false;
+  function stop(phase, error) {
+    if (closed) return;
+    closed = true;
+    worker.terminate();
+    active?.finish({phase, error});
+  }
+  function exchange(message, timeout, progress) {
+    if (active || closed) throw new Error('Worker de C ocupado o detenido');
+    return new Promise(resolve => {
+      let timer;
+      function deadline(ms) {
+        clearTimeout(timer);
+        timer = setTimeout(() => stop('timeout'), ms);
+      }
+      active = {
+        finish(result) {clearTimeout(timer); active = undefined; resolve(result);},
+        deadline, progress,
+      };
+      deadline(timeout);
+      try {if (message) worker.postMessage(message);}
+      catch (error) {stop('infrastructure', error.message);}
+    });
+  }
+  worker.onmessage = ({data}) => {
+    if (data.phase === 'executing' || data.phase === 'linking') {
+      if (data.phase === 'executing') active?.deadline(2000);
+      active?.progress?.(data.phase);
+    } else active?.finish(data);
+  };
+  worker.onerror = event => {
+    event.preventDefault();
+    stop('infrastructure', event.message || 'No se pudo abrir el Worker de C');
+  };
+  return {stop, exchange, closed: () => closed, ready: waitsForReady ? exchange(undefined, 4000) : null};
+}
+
+export function createCEngine(base) {
+  let toolchain;
+  let compiler;
+  const guests = [];
+  let active;
+  let running;
+
+  async function checked(result) {
+    const value = await result;
+    if (value.phase !== 'ready') throw new Error(value.error ?? 'No se pudo preparar el motor C17');
+    return value;
+  }
+  async function startCompiler() {
+    if (!toolchain) throw new Error('Compilador C17 sin preparar');
+    compiler = openWorker(new URL('c-browser-compiler.mjs', base));
+    const ready = await checked(compiler.exchange({action: 'prepare', ...toolchain}, 15_000));
+    if (ready.version !== '20.1.2') throw new Error('Versión de Clang incompatible');
+  }
+  async function reserveGuest() {
+    const guest = openWorker(new URL('c-browser-guest.mjs', base), true);
+    guests.push(guest);
+    await checked(guest.ready);
+  }
+  function cancel() {
+    if (running) running.cancelled = true;
+    active?.stop('cancelled');
+  }
+  function dispose() {
+    cancel();
+    compiler?.stop('cancelled');
+    compiler = undefined;
+    for (const guest of guests.splice(0)) guest.stop('cancelled');
+    toolchain = undefined;
+  }
+  async function prepare(signal, guestCount = 1) {
+    const response = await fetch(new URL('manifest.json', base), {credentials: 'omit', redirect: 'error', signal});
+    if (!response.ok) throw new Error('HTTP ' + response.status + ' al preparar C');
+    const {assets, version, standard, clang, target} = await response.json();
+    if (version !== '0.1.1' || standard !== 'c17' || clang !== '20.1.2' || target !== 'wasm32-unknown-wasi'
+      || !Array.isArray(assets) || assets.map(asset => asset.name).join(',') !== 'clang,lld,sysroot') {
+      throw new Error('Manifiesto de C incompatible');
+    }
+    const bytes = {};
+    const fetchPart = path => fetch(new URL(path, base), {credentials: 'omit', redirect: 'error', signal});
+    for (const asset of assets) {
+      const source = await readAsset(asset, fetchPart);
+      bytes[asset.name] = asset.name === 'sysroot' ? source : await WebAssembly.compile(source);
+    }
+    signal.throwIfAborted();
+    toolchain = bytes;
+    const abort = () => dispose();
+    signal.addEventListener('abort', abort, {once: true});
+    try {
+      await Promise.all([startCompiler(), ...Array.from({length: guestCount}, () => reserveGuest())]);
+      signal.throwIfAborted();
+    } catch (error) {dispose(); throw error;}
+    finally {signal.removeEventListener('abort', abort);}
+  }
+  async function run(source, progress) {
+    validateSource(source);
+    if (running) throw new Error('El motor C17 está ocupado');
+    const job = {cancelled: false};
+    running = job;
+    try {
+      if (!compiler || compiler.closed()) {
+        const started = startCompiler();
+        active = compiler;
+        await started;
+      }
+      if (job.cancelled) return {phase: 'cancelled'};
+      active = compiler;
+      progress?.('compiling');
+      const {guest: wasm, ...compiled} = await compiler.exchange({action: 'compile', source}, 15_000, progress);
+      if (!wasm) return compiled;
+      while (guests[0]?.closed()) guests.shift();
+      if (!guests.length) {
+        const reserved = reserveGuest();
+        active = guests[0];
+        await reserved;
+      }
+      if (job.cancelled) return {phase: 'cancelled'};
+      const guest = guests[0];
+      active = guest;
+      const result = await guest.exchange({action: 'execute', guest: wasm}, 4000, progress);
+      return {...compiled, ...result};
+    } catch (error) {
+      if (job.cancelled) return {phase: 'cancelled'};
+      throw error;
+    } finally {active = undefined; running = undefined;}
+  }
+  return {prepare, run, reserveGuest, cancel, dispose};
+}

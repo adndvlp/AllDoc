@@ -33,6 +33,14 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     const language = StreamLanguage.define(rust);
     return [language, language.data.of({autocomplete: rustSuggestions})];
   }
+  if (languageId === 'c') {
+    const [{c}, {cSuggestions}] = await Promise.all([
+      import(/* webpackChunkName: "practice-c-language" */ '@codemirror/legacy-modes/mode/clike'),
+      import(/* webpackChunkName: "practice-c-language" */ './adapters/c/completion.ts'),
+    ]);
+    const language = StreamLanguage.define(c);
+    return [language, language.data.of({autocomplete: cSuggestions})];
+  }
   if (languageId === 'nasm') return (await import('./adapters/asm/language.ts')).nasmLanguage;
   if (isAsmArmLanguage(languageId)) {
     const {armLanguage} = await import('./adapters/asm-arm/language.ts');

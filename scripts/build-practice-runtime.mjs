@@ -3,13 +3,15 @@ import {mkdir, writeFile, readFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {validateRuntimeLocation, validateLocalPreview, runtimeCSP, asmRuntimeCSP} from '../src/practice/isolation/policy.ts';
+import {validateRuntimeLocation, validateLocalPreview, runtimeCSP, asmRuntimeCSP, cRuntimeCSP, cWorkerCSP} from '../src/practice/isolation/policy.ts';
+import {cAssetPath} from '../src/practice/adapters/c/environment.ts';
 import {asmEnvironment} from '../src/practice/adapters/asm/environment.ts';
 import {pythonPackages} from '../src/practice/adapters/python/packages.ts';
 import {compatiblePythonPin} from './lib/python-assets.ts';
 import {publishRAssets, readRLock, rRepoPath} from './lib/r-assets.mjs';
 import {publishRustAssets} from './lib/rust-browser-assets.mjs';
 import {publishAsmAssets} from './lib/asm-browser-assets.mjs';
+import {publishCAssets} from './lib/c-browser-assets.mjs';
 const require = createRequire(import.meta.url);
 const webpack = require('webpack');
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -75,9 +77,14 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   };
   await publishRAssets(root, rLock, publish);
   await publishRustAssets(publish);
+  const cPrefix = cAssetPath.slice(1);
+  const cParts = await publishCAssets(publish, cPrefix);
+  await publish('c/frame.html', frame);
   await publishAsmAssets(publish, asmEnvironment.version, {required: process.env.PRACTICE_REQUIRE_ASM === '1'});
   await publish('asm/frame.html', frame);
-  const framePolicies = {'asm/frame.html': asmRuntimeCSP(location)};
+  const cWorkers = ['c-browser-compiler.mjs', 'c-browser-guest.mjs'].map(name => cPrefix + name);
+  const framePolicies = {'asm/frame.html': asmRuntimeCSP(location), 'c/frame.html': cRuntimeCSP(location),
+    ...Object.fromEntries(cWorkers.map(name => [name, cWorkerCSP]))};
   if (armPreview) {
     const {publishAsmArmPreview} = await import('./lib/asm-arm-preview-assets.mjs');
     await publishAsmArmPreview(publish, {includeA64: armPreviewA64});
@@ -93,7 +100,11 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   const manifest = {...location, csp: runtimeCSP(location), framePolicies, files, integrity};
   await writeFile(resolve(output, 'runtime-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const headers = `/*\n  Content-Security-Policy: ${manifest.csp}\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n`
-    + `\n/asm/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${manifest.framePolicies['asm/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/:digest/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`;
+    + `\n/asm/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${manifest.framePolicies['asm/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/:digest/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`
+    + `\n/c/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${framePolicies['c/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n`
+    + cWorkers.map(name => `\n/${name}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${framePolicies[name]}\n`).join('')
+    + `\n/${cPrefix}manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n`
+    + cParts.map(name => `\n/${name}\n  ! Content-Type\n  Content-Type: application/octet-stream\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');
   await writeFile(resolve(output, '_headers'), headers);
   return manifest;
 }

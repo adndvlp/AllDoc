@@ -2,6 +2,7 @@ import type {CompletionRequest, RunRequest, RuntimeContext, RuntimeSchema} from 
 import {counter, datasetReference, identifier, record, text} from '../guards.ts';
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
+import {cFile, cRuntimeId, cSourceBytes} from '../adapters/c/environment.ts';
 import {asmFile, asmRuntimeId, asmSourceBytes} from '../adapters/asm/environment.ts';
 import {asmArmFile, asmArmLanguage, asmArmRuntimeId, asmThumbLanguage, asmThumbRuntimeId,
   asmA64Language, asmA64RuntimeId, isAsmArmLanguage} from '../adapters/asm-arm/environment.ts';
@@ -16,13 +17,15 @@ export function isRunRequest(v: unknown): v is RunRequest {
     || !Array.isArray(v.files) || !v.files.length || v.files.length > 64 || !path(v.entryFile)) return false;
   const files = Array.from(v.files);
   if (!files.every((f) => record(f) && path(f.path)
-    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
+    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm', 'c'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
     || new Set(files.map((f) => f.path)).size !== files.length
     || new Set(files.map((f) => f.languageId)).size !== 1
     || files.reduce((size, f) => size + new TextEncoder().encode(f.content).length, 0) > 1_048_576) return false;
   const file = files.find((f) => f.path === v.entryFile);
   if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= rustSourceBytes;
+  if (file?.languageId === 'c') return files.length === 1 && v.entryFile === cFile && v.selection === undefined
+    && new TextEncoder().encode(file.content).length <= cSourceBytes;
   if (file?.languageId === 'nasm' || isAsmArmLanguage(file?.languageId)) return file && files.length === 1
     && v.entryFile === (file.languageId === 'nasm' ? asmFile : asmArmFile) && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= asmSourceBytes;
@@ -47,7 +50,8 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
     || (p.runtimeId === 'pyodide' && p.languageId === 'python')
     || (p.runtimeId === 'ironcalc' && p.languageId === 'excel')
     || (p.runtimeId === 'webr' && p.languageId === 'r')
-    || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust') || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
+    || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust') || (p.runtimeId === cRuntimeId && p.languageId === 'c')
+      || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
       || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)
       || (p.runtimeId === asmThumbRuntimeId && p.languageId === asmThumbLanguage)
       || (p.runtimeId === asmA64RuntimeId && p.languageId === asmA64Language))

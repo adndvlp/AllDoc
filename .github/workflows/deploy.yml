@@ -43,6 +43,7 @@ jobs:
           npm run prepare:python
           npm run prepare:r
           npm run prepare:rust:runtime
+          npm run prepare:c:browser
 
       - name: Preparar ASM para ejecución en navegador
         run: |
@@ -63,10 +64,11 @@ jobs:
       - name: Instalar Firefox y WebKit
         run: npx playwright install --with-deps firefox webkit
 
-      - name: Probar SQL, pandas, R, Excel, Google Sheets, Rust y ASM en navegador
+      - name: Probar SQL, pandas, R, Excel, Google Sheets, Rust, ASM y C en navegador
         id: browser-smoke
         env:
           PRACTICE_REQUIRE_ASM: '1'
+          PRACTICE_REQUIRE_C: '1'
         run: npm run test:browser:smoke
 
       - name: Guardar el diagnóstico de las pruebas de navegador

@@ -85,6 +85,7 @@ jobs:
           npm run prepare:python
           npm run prepare:r
           npm run prepare:rust:runtime
+          npm run prepare:c:browser
       - name: Probar el panel de ASM y la regresión de SQL y Rust
         env:
           PRACTICE_REQUIRE_ASM: '1'

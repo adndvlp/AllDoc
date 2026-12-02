@@ -1,5 +1,6 @@
 import CodeBlock from '@theme/CodeBlock';
 import {getConcept} from '@site/src/content/concepts';
+import {cPracticeExample} from '@site/src/practice/adapters/c/examples';
 import {ConceptNote, type NoteContent} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import RelatedNotes from '../RelatedNotes';
@@ -26,7 +27,8 @@ export function CCourseCard({note}: {note?: CNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de C');
   const examples = note.examples.map(example => ({
-    ...example, hint: '', verbatimOutput: true, textOutput: formatExpected(example.expected, example.filename),
+    ...example, external: cPracticeExample(note.id) !== example.id,
+    hint: '', verbatimOutput: true, textOutput: formatExpected(example.expected, example.filename),
   }));
   return <ConceptNote concept={{...metadata, ...note, examples}} conceptId={note.id} kind="c" language="c"
     formatText={inlineCode} afterContent={note.related && <RelatedNotes ids={note.related} />}

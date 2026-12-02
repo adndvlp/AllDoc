@@ -9,12 +9,14 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {chromium, firefox, webkit} from '@playwright/test';
 import {validateRuntimeLocation} from '../src/practice/isolation/policy.ts';
 import {createRuntimeHandler} from './lib/runtime-http.mjs';
-import {directory, version} from './lib/c-browser-assets.mjs';
+import {cEngineFiles, directory, version} from './lib/c-browser-assets.mjs';
 import {memoryLimit, outputLimit, partLimit} from './lib/c-browser-contract.mjs';
 import {sha256} from './lib/rust-browser-assets.mjs';
+import {cPracticeExampleIds} from '../src/practice/adapters/c/examples.ts';
+import {parseCSource} from './lib/c-notes.mjs';
 
 const dist = join(directory, 'dist');
-const entryFiles = ['c-browser-frame.mjs', 'c-browser-compiler.mjs', 'c-browser-guest.mjs', 'c-browser-contract.mjs', 'asm-browser-limits.mjs'];
+const entryFiles = ['c-browser-frame.mjs', ...cEngineFiles];
 const html = '<!doctype html><meta charset="utf-8"><title>Prueba de C17</title>'
   + '<label for="source">Código C</label><textarea id="source"></textarea><button>Ejecutar</button>'
   + '<output></output><script type="module" src="c-browser-frame.mjs"></script>';
@@ -26,6 +28,17 @@ const scripts = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'";
 const workerCsp = scripts + "; connect-src 'none'";
 const frameCsp = origin => scripts + "; worker-src 'self'; connect-src 'self'; frame-ancestors " + origin;
 const bandwidth = process.argv.includes('--50mbps') ? 50 : null;
+const recipes = process.argv.includes('--recipes');
+
+async function editorialRecipes() {
+  const notes = parseCSource(await readFile(new URL('../specs/c.md', import.meta.url), 'utf8')).groups
+    .flatMap(group => group.children.flatMap(({body}) => body.examples));
+  return cPracticeExampleIds.map(id => {
+    const note = notes.find(example => example.id === id);
+    if (!note || note.filename !== 'main.c') throw new Error('Receta C17 no disponible: ' + id);
+    return note;
+  });
+}
 
 function listen(server, host) {
   return new Promise((resolve, reject) => {
@@ -167,6 +180,18 @@ async function exhaustive(frame) {
     'FILE *f = fopen("/etc/passwd", "r"); puts(f ? "abierto" : "inaccesible"); if (f) fclose(f); return 0;'));
   expectOutput(isolatedFile, 'inaccesible\n');
 
+  for (const {id, code, expected, resultKind} of recipes ? await editorialRecipes() : []) {
+    const outcome = await execute(frame, code);
+    if (resultKind === 'diagnostico') {
+      assert.equal(outcome.phase, 'compile', id);
+      assert.ok(outcome.diagnostic.stderr.split('\n').some(line => line.startsWith(`/main.c:${expected.line}:`)
+        && line.includes(expected.fragment)), id);
+    } else {
+      assert.equal(outcome.phase, 'execution', id);
+      assert.deepEqual({stdout: outcome.stdout, stderr: outcome.stderr, status: outcome.exit}, expected, id);
+    }
+  }
+
   const loop = 'int main(void) { volatile unsigned i = 0; for (;;) ++i; }\n';
   await startExecution(frame, loop);
   await frame.waitForFunction(() => globalThis.cProbe.phase() === 'executing');
@@ -177,7 +202,8 @@ async function exhaustive(frame) {
   expectOutput(await execute(frame, c42), 'C: 42\n');
   return {diagnostic: diagnostic.diagnostic.stderr, linker: linking.diagnostic.stderr,
     stdout: channels.stdout, stderr: channels.stderr, nonzeroExit: channels.exit, outputBytes: truncated.bytes,
-    cancelled: true, recovered: true, timedOut: true, guestMemoryBytes: allocating.memoryBytes, hostFileDenied: true};
+    cancelled: true, recovered: true, timedOut: true, guestMemoryBytes: allocating.memoryBytes, hostFileDenied: true,
+    ...(recipes && {recipes: cPracticeExampleIds})};
 }
 
 function chromeRss() {

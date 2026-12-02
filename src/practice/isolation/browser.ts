@@ -7,7 +7,7 @@ import {isCompletionResult} from '../protocol.ts';
 export type IsolatedRuntime = RuntimeAdapter & Pick<CompletionAdapter, 'complete'>;
 /** AllDoc recibe datos: los motores y el análisis se ejecutan en el otro origen. */
 export function createIsolatedRuntime(options: {label: string; hardReset?: boolean; startupTimeoutMs?: number;
-  framePath?: string; retainFrameOnCancel?: boolean}): IsolatedRuntime {
+  framePath?: string; retainFrameOnCancel?: boolean; runTimeoutMs?: number}): IsolatedRuntime {
   let frame: HTMLIFrameElement | null = null; let port: MessagePort | null = null;
   let session = ''; let sequence = 0; let context: RuntimeContext | null = null;
   let analysis: Promise<unknown> = Promise.resolve(); let latestAnalysis = 0;
@@ -21,7 +21,7 @@ export function createIsolatedRuntime(options: {label: string; hardReset?: boole
     const id = ++sequence; const request = {version: 1, session, id, command, ...(payload === undefined ? {} : {payload})};
     if (!port || !isBridgeRequest(request, session)) return Promise.reject(new Error('Solicitud de práctica incompatible'));
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {pending.delete(id); reject(new Error('El motor ' + options.label + ' no respondió')); if (command !== 'complete') dispose();}, command === 'run' ? 15_000 : command === 'complete' ? 10_000 : options.startupTimeoutMs ?? 30_000);
+      const timer = setTimeout(() => {pending.delete(id); reject(new Error('El motor ' + options.label + ' no respondió')); if (command !== 'complete') dispose();}, command === 'run' ? options.runTimeoutMs ?? 15_000 : command === 'complete' ? 10_000 : options.startupTimeoutMs ?? 30_000);
       pending.set(id, {resolve, reject, event, timer}); port!.postMessage(request);
     });
   }

@@ -1,6 +1,6 @@
 # C en el navegador · Punto 3
 
-La prueba técnica compila y enlaza el contenido actual de `main.c` en un Worker y ejecuta el programa en otro con WASI Preview 1. Chromium verificó el flujo completo. La aprobación para integrar el editor depende de la matriz de Firefox y WebKit, la medición por HTTP a 50 Mbps y la revisión del pico de memoria.
+La prueba técnica compila y enlaza el contenido actual de `main.c` en un Worker y ejecuta el programa en otro con WASI Preview 1. La matriz por HTTP aprobó en Chromium, Firefox y WebKit y permitió integrar un primer conjunto de ejemplos en el punto 5. [Corrida de GitHub Actions](https://github.com/adndvlp/AllDoc/actions/runs/46965055259) · [Punto 5](../c-point-5.md)
 
 ## Artefactos
 
@@ -37,6 +37,8 @@ Chromium 159.0.8154.6, macOS ARM64 en Apple M1 con 8 GiB de RAM. Se usaron cinco
 El navegador recibió aproximadamente 24.8 MiB de cuerpos de respuestas para preparar la prueba. Clang y LLD usaron 138.3 y 134.3 MiB de memoria lineal en la primera ejecución de escritorio. Los valores son por módulo e incluyen su memoria inicial. [Muestras y hashes](chromium-local.json)
 
 ## Reproducción y licencias
+
+GitHub Actions limitó la descarga de los binarios a 50 Mbps. Las cinco muestras por configuración dieron medianas de preparación de 4.73 s en Chromium de escritorio, 4.73 s en móvil emulado, 5.17 s en Firefox y 5.03 s en WebKit. Las medianas de recompilación fueron 81, 80, 51 y 62 ms, respectivamente. El artefacto de la corrida contiene las mediciones de procesos. [Informe de CI](https://github.com/adndvlp/AllDoc/actions/runs/46965055259/artifacts/15651662241)
 
 Ejecutar `npm run prepare:c:browser` y después `npm run probe:c:browser`. La preparación descarga el paquete fijado si falta y escribe los archivos en `tmp/c-browser-probe/`. El informe queda en `tmp/c-browser-probe/report.json`. El workflow **Medir C en navegador** ejecuta la matriz en GitHub Actions, con tráfico HTTP local a 50 Mbps y sin compilar el sitio.
 

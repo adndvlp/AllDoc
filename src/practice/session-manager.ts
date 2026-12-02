@@ -4,6 +4,8 @@ import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
 import {rustSourceBytes} from './adapters/rust/environment.ts';
+import {cRuntimeId, cSourceBytes} from './adapters/c/environment.ts';
+import {cPracticeExample} from './adapters/c/examples.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
@@ -30,7 +32,7 @@ export interface PracticeSessionManager {
   retry(): Promise<void>;
   edit(path: string, content: string): Workspace;
   useExample(example: PracticeExampleRequest): Promise<boolean>;
-  restoreInitialCode(): Promise<boolean>;
+  restoreInitialCode(confirm?: () => boolean): Promise<boolean>;
   restorePreviousCode(): void;
   retrySave(): Promise<void>;
   execute(selection?: RunRequest['selection']): Promise<void>;
@@ -175,7 +177,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       if (live(generation) && resource === target && !target.retired && !activeRun && sequence === runSequence) publish({schema});
     } catch {if (live(generation) && resource === target) publish({notice: 'No se pudo actualizar el esquema.'});}
   }
-  async function replaceCode(example?: PracticeExampleRequest): Promise<boolean> {
+  async function replaceCode(example?: PracticeExampleRequest, confirm?: () => boolean): Promise<boolean> {
     const ctx = state.context;
     if (disposed || !ctx) return false;
     if (example && (!identifier(example.id) || example.workspaceId !== ctx.workspaceKey
@@ -190,7 +192,10 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     const draft = await options.drafts.load(seed.workspace);
     if (!current()) return false;
     if (!state.draft) publish({draft});
-    const practiceSeed = ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
+    if (confirm && draft.workspace.files.some((file, index) => file.content !== seed.workspace.files[index]?.content)
+      && !confirm()) return false;
+    const practiceSeed = ctx.profile.languageId === 'c' ? cPracticeExample(ctx.conceptId)
+      : ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
       : isAsmArmLanguage(ctx.profile.languageId) ? ctx.profile.defaultExampleId : undefined;
     if (example && example.id === practiceSeed) {
       // El workspace del ejemplo conserva el borrador al abrirse desde la ficha.
@@ -259,7 +264,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       completionAbort?.abort(); return options.drafts.edit(state.draft.workspace.id, path, content);
     },
     useExample: (example) => replaceCode(example),
-    restoreInitialCode: () => replaceCode(),
+    restoreInitialCode: (confirm) => replaceCode(undefined, confirm),
     restorePreviousCode() {
       if (disposed || !state.draft) return;
       codeAction++; completionAbort?.abort();
@@ -276,9 +281,9 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       await prepare();
       if (!live(generation) || !resource?.ready || !state.draft || activeRun || !state.openRequested) return;
       const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
-      if (['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
+      if (['rust', 'nasm', 'c'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
         selection = undefined;
-        const limit = file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
+        const limit = file.languageId === 'c' ? cSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
         if (encoder.encode(file.content).byteLength > limit) {
           publish({notice: `${state.context.profile.label} admite hasta 64 KiB en ${file.path}.`});
           return;
@@ -292,7 +297,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         ...(selection ? {selection: Object.freeze({...selection})} : {})});
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,
-        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? 10_000)};
+        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (state.context.profile.runtimeId === cRuntimeId ? 21_000 : 10_000))};
       activeRun = run; publish({phase: 'running', events: [], notice: null, error: null});
       void (async () => {
         try {

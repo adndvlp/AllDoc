@@ -4,6 +4,7 @@ import {resolvePracticeEditorContext} from '@site/src/practice/context';
 import type {SessionSnapshot} from '@site/src/practice/session-manager';
 import type {createBrowserPracticeSession} from '@site/src/practice/browser-session';
 import {canUseRustPractice} from '@site/src/practice/adapters/rust/support';
+import {canUseCPractice} from '@site/src/practice/adapters/c/environment';
 import {canUseAsmPractice} from '@site/src/practice/adapters/asm/environment';
 import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
 
@@ -16,13 +17,15 @@ const getEmpty = () => empty; const subscribeEmpty = () => () => {};
 function usePracticeController() {
   const {pathname} = useLocation();
   const rustSupported = useSyncExternalStore(subscribeEmpty, canUseRustPractice, () => false);
+  const cSupported = useSyncExternalStore(subscribeEmpty, canUseCPractice, () => false);
   const asmSupported = useSyncExternalStore(subscribeEmpty, canUseAsmPractice, () => false);
   const context = useMemo(() => {
     const result = resolvePracticeEditorContext(pathname);
     const language = result?.profile.languageId;
-    if ((language === 'rust' && !rustSupported) || ((language === 'nasm' || isAsmArmLanguage(language)) && !asmSupported)) return null;
+    if ((language === 'rust' && !rustSupported) || (language === 'c' && !cSupported)
+      || ((language === 'nasm' || isAsmArmLanguage(language)) && !asmSupported)) return null;
     return result;
-  }, [pathname, rustSupported, asmSupported]);
+  }, [pathname, rustSupported, cSupported, asmSupported]);
   const [session, setSession] = useState<Session | null>(null);
   const [requested, setRequested] = useState(false); const [error, setError] = useState<string | null>(null);
   const current = useRef({context, requested}); current.current = {context, requested};

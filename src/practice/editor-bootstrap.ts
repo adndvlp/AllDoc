@@ -16,6 +16,17 @@ import {httpxOrdersManifest, httpxOrdersSchema} from './datasets/httpx-orders.ts
 import {sqliteEnvironment} from './adapters/sqlite/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {asmArmFile, asmArmPreviewExercise, asmArmSchema, asmArmTargets, isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
+import {cEnvironment, cFile, cSchema} from './adapters/c/environment.ts';
+import {cPracticeExample} from './adapters/c/examples.ts';
+
+const cNotes = [
+  ['introduccion', () => import('../content/notes/c/introduccion.ts')],
+  ['tipos-datos', () => import('../content/notes/c/tipos-datos.ts')],
+  ['variables-constantes', () => import('../content/notes/c/variables-constantes.ts')],
+  ['operadores', () => import('../content/notes/c/operadores.ts')],
+  ['salida-estandar', () => import('../content/notes/c/salida-estandar.ts')],
+  ['control-flujo', () => import('../content/notes/c/control-flujo.ts')],
+] as const;
 
 const asmNotes = [
   ['herramientas', () => import('../content/notes/asm/herramientas.ts')],
@@ -40,6 +51,17 @@ const courseExamples = new Map([
 
 /** Solo se importa al abrir práctica. No crea ni simula un motor. */
 export async function editorBootstrap(context: PracticeEditorContext) {
+  if (context.profile.languageId === 'c') {
+    const id = cPracticeExample(context.conceptId);
+    const load = cNotes.find(([group]) => group === id?.split('/')[1])?.[1];
+    const notes = load ? (await load()).notes : [];
+    const example = notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
+    if (!example || example.filename !== cFile) throw new Error('Ejemplo inicial de C no disponible');
+    const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
+      dataset: context.profile.defaultDataset, files: [{path: cFile, languageId: 'c', content: example.code}],
+      activeFile: cFile, revision: 0, environmentVersion: cEnvironment.version};
+    return {workspace, environment: cEnvironment, schema: cSchema};
+  }
   if (isAsmArmLanguage(context.profile.languageId)) {
     const exercise = asmArmPreviewExercise(context.conceptId);
     if (exercise?.profile.id !== context.profile.id) throw new Error('Ejemplo inicial de ASM ARM no disponible');

@@ -21,6 +21,10 @@ export function runtimeCSP(location: RuntimeLocation): string {
 export function asmRuntimeCSP(location: RuntimeLocation): string {
   return `default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; frame-src 'none'; frame-ancestors ${location.appOrigin}; form-action 'none'; base-uri 'none'; object-src 'none'`;
 }
+export function cRuntimeCSP(location: RuntimeLocation): string {
+  return `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; frame-ancestors ${location.appOrigin}; form-action 'none'; base-uri 'none'`;
+}
+export const cWorkerCSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'";
 export function trustedMessageOrigin(actual: string, expected: string): boolean {
   try {const a = new URL(actual); const b = new URL(expected); return a.origin !== 'null' && a.origin === b.origin;} catch {return false;}
 }

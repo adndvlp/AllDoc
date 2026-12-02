@@ -1,5 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
-import {caseTitle, includeAsmSmoke} from '../../scripts/lib/browser-cases';
+import {caseTitle, includeAsmSmoke, includeCSmoke} from '../../scripts/lib/browser-cases';
 import {asmFamilyCases, editAsmSource} from '../../scripts/lib/asm-family-cases';
 import {openPracticeRegion, practiceResults} from '../ui/practice-helpers';
 
@@ -82,6 +82,30 @@ test(caseTitle('RUST-01'), async ({page, context}) => {
   } finally {
     await context.setOffline(false);
   }
+});
+
+if (includeCSmoke) test(caseTitle('C-01'), async ({page, context}) => {
+  test.setTimeout(90_000);
+  await page.goto('/apuntes/lenguajes/c/introduccion/compilar-ejecutar');
+  const panel = page.getByRole('dialog', {name: 'Práctica C', exact: true});
+  const run = panel.getByRole('button', {name: 'Ejecutar', exact: true});
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Probar este ejemplo: Compilar un cambio de código', exact: true}).click();
+  await expect(run).toBeEnabled({timeout: 65_000});
+  const editor = panel.getByRole('textbox', {name: 'Código C', exact: true});
+  const result = practiceResults(page);
+  await expect(result).toHaveCount(0);
+  await context.setOffline(true);
+  try {
+    await editor.fill('#include <stdio.h>\nint main(void) { printf("%d\\n", 6 * 8); return 0; }');
+    await run.click();
+    await expect(result.getByRole('group', {name: 'stdout'}).locator('pre')).toHaveText('48');
+    await editor.fill('int main(void) { return no_declarada; }');
+    await run.click();
+    await expect(result.getByRole('alert')).toContainText('no_declarada');
+    await expect(result.getByRole('button', {name: 'Ir a main.c, línea 1'})).toBeVisible();
+    await expect(result.getByRole('group', {name: 'stdout'})).toHaveCount(0);
+  } finally {await context.setOffline(false);}
 });
 
 if (includeAsmSmoke) test(caseTitle('ASM-01'), async ({page, context}) => {

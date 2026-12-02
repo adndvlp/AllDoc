@@ -10,6 +10,8 @@ import {prepareBrowserWasiShim, revision, sha256} from './rust-browser-assets.mj
 
 export const directory = fileURLToPath(new URL('../../tmp/c-browser-probe/', import.meta.url));
 export const version = '0.1.1';
+export const cEngineFiles = ['c-browser-engine.mjs', 'c-browser-compiler.mjs', 'c-browser-guest.mjs',
+  'c-browser-contract.mjs', 'asm-browser-limits.mjs'];
 const archiveName = 'browsercc-' + version + '.tgz';
 const toolMemory = 224 * 1024 ** 2;
 
@@ -129,6 +131,38 @@ export async function prepareCAssets() {
   } finally {
     await rm(temporary, {recursive: true, force: true});
   }
+}
+
+export async function publishCAssets(write, prefix) {
+  const dist = join(directory, 'dist');
+  const manifest = JSON.parse(await readFile(join(dist, 'manifest.json'), 'utf8').catch(error => {
+    if (error.code === 'ENOENT') throw new Error('Falta preparar C. Ejecuta npm run prepare:c:browser');
+    throw error;
+  }));
+  if (manifest.version !== version || manifest.integrity !== await lockDigest() || manifest.standard !== 'c17'
+    || manifest.clang !== '20.1.2' || manifest.target !== 'wasm32-unknown-wasi' || manifest.shimRevision !== revision) {
+    throw new Error('Manifiesto del compilador C17 incompatible');
+  }
+  const binaries = manifest.assets.flatMap(asset => asset.parts);
+  const code = [...manifest.scripts, ...manifest.shim];
+  for (const item of [...binaries, ...code, manifest.license]) {
+    if (!/^(?:[\w-]+\/)*[\w.-]+$/.test(item.path) || item.path.split('/').some(segment => segment === '.' || segment === '..')) {
+      throw new Error('Ruta de recurso C17 incompatible');
+    }
+    const bytes = await readFile(join(dist, item.path));
+    if (bytes.length !== item.bytes || sha256(bytes) !== item.sha256 || bytes.length > partLimit) {
+      throw new Error('Integridad incorrecta en ' + item.path);
+    }
+    if (item === manifest.license) {
+      const notices = await readFile(new URL('../../specs/c/browser-licenses.txt', import.meta.url));
+      await write(prefix + item.path, Buffer.concat([bytes, Buffer.from('\n\n'), notices]));
+    } else await write(prefix + item.path, bytes);
+  }
+  for (const file of cEngineFiles) await write(prefix + file, await readFile(new URL('./' + file, import.meta.url)));
+  await write(prefix + 'manifest.json', JSON.stringify({
+    version: manifest.version, clang: manifest.clang, standard: manifest.standard, target: manifest.target, assets: manifest.assets,
+  }) + '\n');
+  return binaries.map(asset => prefix + asset.path);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
