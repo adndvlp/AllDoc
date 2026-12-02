@@ -14,6 +14,7 @@ on:
       - 'src/content/notes/asm-arm/**'
       - 'static/practice/asm-arm/**'
       - 'tests/asm-arm-examples.native.mjs'
+      - 'tests/fixtures/asm-arm-exclusive.c'
       - 'tests/asm-arm-qtarmsim.native.py'
       - 'package.json'
       - 'package-lock.json'
@@ -39,7 +40,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             binutils-arm-linux-gnueabi binutils-arm-none-eabi gcc-arm-linux-gnueabi libc6-dev-armel-cross \
-            binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu qemu-user qemu-system-arm gdb-multiarch
+            binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user qemu-system-arm gdb-multiarch
       - run: npm ci
       - run: npm run prepare:asm-arm -- --check
       - name: Descargar QtARMSim 2.0.4

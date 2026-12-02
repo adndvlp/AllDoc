@@ -1473,5 +1473,75 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "systick",
     "d7 d13",
     "due.bin"
+  ],
+  "lenguajes/asm-arm/extensiones/definicion": [
+    "extensiones ARM",
+    "rendimiento",
+    "VFP",
+    "punto flotante",
+    "NEON",
+    "SIMD",
+    "atomics",
+    "barreras"
+  ],
+  "lenguajes/asm-arm/extensiones/vfp": [
+    "vfpv2",
+    "ARM1176JZF-S",
+    "vadd.f64",
+    "vcmp",
+    "vmrs",
+    "fpscr",
+    "coma flotante"
+  ],
+  "lenguajes/asm-arm/extensiones/fp-a64": [
+    "FP escalar",
+    "fmul",
+    "fmov",
+    "fcmp",
+    "FPCR",
+    "FPSR",
+    "aarch64",
+    "precisión simple"
+  ],
+  "lenguajes/asm-arm/extensiones/neon": [
+    "simd neon carriles",
+    "advanced simd",
+    "v0.4s",
+    "vector de cuatro elementos",
+    "aarch64"
+  ],
+  "lenguajes/asm-arm/extensiones/exclusivos": [
+    "ldaxr stlxr",
+    "ldxr stxr",
+    "clrex",
+    "atómicos",
+    "monitor exclusivo",
+    "read modify write",
+    "concurrencia"
+  ],
+  "lenguajes/asm-arm/extensiones/barreras": [
+    "dmb dsb isb",
+    "memory barrier",
+    "dmb ish",
+    "inner shareable",
+    "orden de memoria",
+    "sincronización"
+  ],
+  "lenguajes/asm-arm/extensiones/acceso-eficiente": [
+    "alineación",
+    "balign",
+    "ldp",
+    "acceso eficiente",
+    "layout",
+    "dirección alineada",
+    "memoria normal"
+  ],
+  "lenguajes/asm-arm/extensiones/rendimiento": [
+    "ciclos simulador qemu",
+    "instrucción",
+    "benchmark",
+    "perf stat",
+    "rendimiento",
+    "medir en hardware"
   ]
 };

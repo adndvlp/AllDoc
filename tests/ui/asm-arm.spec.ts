@@ -18,7 +18,7 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
     /Subrutinas/, /Pila y marcos/, /ABI de 32 bits e interoperabilidad/, /Herramientas y depuración/, /Organización de proyectos/,
     /QtARMSim/, /Linux ARM EABI/,
     /AArch64: registros e instrucciones/, /AArch64: memoria y ABI/, /Linux AArch64/, /Bare metal y Cortex-M3/, /Raspberry Pi BCM2835/,
-    /Arduino Due ATSAM3X8E/,
+    /Arduino Due ATSAM3X8E/, /Extensiones y rendimiento/,
   ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
@@ -169,6 +169,26 @@ test('asm arm: Arduino Due conecta IRQ13 con el firmware y descarga sus seis arc
   await project.getByText('Ver estado esperado', {exact: true}).click();
   await expect(project.getByRole('region')).toContainText('pausa y apaga el LED');
   await expect(project.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('asm arm: NEON muestra cuatro carriles comprobados y enlaza la medición local', async ({page}) => {
+  const root = '/apuntes/lenguajes/asm-arm/extensiones';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('simd neon carriles');
+  await search.locator(`a[href="${root}/neon"]`).click();
+  const example = page.locator('[data-asm-arm-example]');
+  await expect(example.locator('pre').first()).toContainText('add v2.4s, v0.4s, v1.4s');
+  await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(example.locator('pre').filter({hasText: 'qemu-aarch64 -cpu cortex-a53'})).toBeVisible();
+  await example.getByText('Ver estado esperado', {exact: true}).click();
+  await expect(example.getByRole('region')).toContainText('[11, 22, 33, 44]');
+  await expect(example.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+  await page.getByRole('navigation', {name: 'Apuntes relacionados'}).getByRole('link', {name: 'Medición y límites del simulador'}).click();
+  await expect(page).toHaveURL(root + '/rendimiento');
+  await expect(page.locator('[data-asm-arm-concept]')).toContainText('ciclos de un procesador físico');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
 

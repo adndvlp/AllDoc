@@ -642,8 +642,36 @@ test(clang ? 'Clang ensambla B4, LLD enlaza los ELF de syscalls y detecta la dep
   });
 });
 
-test(clang ? 'Clang y LLD generan los ELF64 exactos de B5'
-  : 'GNU y QEMU comprueban los programas AArch64, el entero exacto y el proyecto ASM+C', async t => {
+const extensionExamples = groups.find(group => group.key === 'extensiones')
+  ?.children.flatMap(note => note.body.examples) ?? [];
+
+test('VFPv2 en ARM1176: suma exacta y rechazo de NEON por el ensamblador', async t => {
+  const recipe = extensionExamples.find(item => item.profile === 'armv6-a32');
+  assert.ok(recipe, 'Falta la receta VFPv2 de G23');
+  const directory = await mkdtemp(join(tmpdir(), 'alldoc-arm-vfp-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const assembler = clang ? 'clang' : a32.assembler;
+  const args = assemblyArgs(a32, recipe.filename);
+  const source = join(directory, recipe.filename);
+  assert.match(recipe.code, /vadd\.f64 d2, d0, d1/);
+  for (const [code, status] of [[recipe.code, 0], [recipe.code.replace('vadd.f64', 'vsub.f64'), 1]]) {
+    await writeFile(source, code + '\n');
+    checked(assembler, args, directory);
+    assertArmElf(await readFile(join(directory, 'example.o')), 1);
+    checked(armLinker(), ['-e', '_start', 'example.o', '-o', 'main'], directory);
+    if (!clang) {
+      const observed = run('qemu-arm', ['-cpu', 'arm1176', './main'], directory);
+      assert.deepEqual([observed.status, observed.stdout, observed.stderr], [status, '', '']);
+    }
+  }
+  await writeFile(source, recipe.code.replace('vadd.f64 d2, d0, d1', 'vadd.i32 q0, q1, q2') + '\n');
+  const rejected = run(assembler, args, directory);
+  assert.notEqual(rejected.status, 0, 'ARM1176 debe rechazar la instrucción NEON');
+  assert.match(rejected.stderr, /vadd\.i32/);
+});
+
+test(clang ? 'Clang y LLD generan los ELF64 de B5 y B7'
+  : 'GNU y QEMU comprueban AArch64, ASM+C y las extensiones de B7', async t => {
   const recipes = groups.filter(group => ['aarch64', 'aapcs64', 'linux-aarch64'].includes(group.key))
     .flatMap(group => group.children.flatMap(note => note.body.examples));
   assert.equal(recipes.length, 29);
@@ -690,6 +718,52 @@ test(clang ? 'Clang y LLD generan los ELF64 exactos de B5'
     const observed = run('qemu-aarch64', ['-cpu', 'cortex-a53', './' + file], directory, input);
     assert.deepEqual({status: observed.status, stdout: observed.stdout, stderr: observed.stderr}, {status, stdout, stderr: ''});
   }
+
+  await t.test('G23: FP y NEON, monitor exclusivo, barrera, alineación y suma equivalente', async t => {
+    const a64Extensions = extensionExamples.filter(item => item.profile === 'armv8a-a64');
+    assert.equal(a64Extensions.length, 7);
+    for (const recipe of a64Extensions) await t.test(recipe.id, async () => {
+      const directory = await mkdtemp(join(parent, 'extension-'));
+      const {file, result} = await build(recipe, directory);
+      assert.equal(result.status, 0, result.stderr);
+      assertElf(await readFile(join(directory, file)), 2);
+      if (!clang) execute(directory, file, recipe.expectedLinux);
+    });
+    await t.test('las ediciones cambian el resultado y A64 sin SIMD rechaza el opcode NEON', async () => {
+      for (const [leaf, before, after, status] of [
+        ['fp-a64', 'fmul s2, s0, s1', 'fadd s2, s0, s1', 1],
+        ['neon', '.word 11, 22, 33, 44', '.word 11, 22, 33, 45', 1],
+        ['exclusivos', '    clrex\n', '', 1],
+        ['barreras', 'mov w2, #42', 'mov w2, #41', 1],
+        ['acceso-eficiente', 'adr x1, par', 'adr x1, par\n    add x1, x1, #1', 1],
+        ['rendimiento', 'add w0, w0, w3', 'sub w0, w0, w3', 1],
+      ]) {
+        const recipe = a64Extensions.find(item => item.id.split('/')[2] === leaf);
+        assert.ok(recipe?.code.includes(before), leaf);
+        const directory = await mkdtemp(join(parent, 'extension-mutation-'));
+        const {file, result} = await build({...recipe, code: recipe.code.replace(before, after)}, directory);
+        assert.equal(result.status, 0, result.stderr);
+        if (!clang) execute(directory, file, {status, stdout: ''});
+      }
+      const neon = a64Extensions.find(item => item.id.split('/')[2] === 'neon');
+      const directory = await mkdtemp(join(parent, 'extension-nosimd-'));
+      await writeFile(join(directory, neon.filename), neon.code.replace('.arch armv8-a', '.arch armv8-a+nosimd') + '\n');
+      const result = run(assembler, [...target, ...flags, ...(clang ? ['-c'] : []), neon.filename, '-o', 'no-simd.o'], directory);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /add\s+v2\.4s/);
+    });
+    await t.test('dos hilos llaman a la misma rutina exclusiva y conservan los 40000 incrementos',
+      {skip: clang && 'Requiere Linux AArch64 con libc y pthread'}, async () => {
+        const recipe = a64Extensions.find(item => item.id.split('/')[2] === 'exclusivos');
+        const functionFile = recipe.files.find(item => item.filename === 'incrementar.s');
+        const directory = await mkdtemp(join(parent, 'extension-threads-'));
+        await writeFile(join(directory, functionFile.filename), functionFile.code + '\n');
+        const harness = fileURLToPath(new URL('./fixtures/asm-arm-exclusive.c', import.meta.url));
+        checked(compiler, ['-march=armv8-a', '-O2', '-static', '-pthread',
+          harness, functionFile.filename, '-o', 'incrementos'], directory);
+        execute(directory, 'incrementos', {status: 0, stdout: ''});
+      });
+  });
 
   for (const recipe of recipes) await t.test(recipe.id, async () => {
     const directory = await mkdtemp(join(parent, 'recipe-'));

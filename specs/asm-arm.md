@@ -13065,6 +13065,478 @@ arm-none-eabi-objdump -hf due.elf
 **Evidencia** El procedimiento de observación y el puerto de programación están en README.md.
 
 
+## Extensiones y rendimiento
+
+**Clave** `extensiones`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** VFP y FP escalar operan con valores de coma flotante. Advanced SIMD (NEON) opera en varios carriles de un vector. Los accesos exclusivos y las barreras controlan aspectos distintos de la concurrencia. La ISA y las extensiones de la CPU determinan qué instrucciones admite cada perfil.
+**Búsqueda** extensiones ARM, rendimiento, VFP, punto flotante, NEON, SIMD, atomics, barreras
+**Para recordar** Declara la CPU, las extensiones y el entorno antes de ensamblar. Comprueba los resultados antes de medir el rendimiento.
+**Ver también** `extensiones/vfp`, `extensiones/neon`, `extensiones/exclusivos`, `extensiones/rendimiento`
+
+#### Identificar los bits de un valor FP
+
+**Clave** `identificar-bits-fp`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Mover 1.0 de un registro FP a uno entero sin convertir su valor numérico.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode con CPU Cortex-A53 y FP.
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    fmov s0, #1.0
+    fmov w1, s0
+    mov w2, #0x3f800000
+    cmp w1, w2
+    cset w0, ne
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** W1 contiene 0x3f800000, la representación de 1.0 en precisión simple. El estado es 0.
+**Estado Linux** 0
+**Evidencia** El estado comprueba la representación copiada por FMOV. Una conversión a entero daría 1.
+
+### VFP y coma flotante
+
+**Clave** `vfp`
+**Definición** En A32, VFPv2 ofrece operaciones escalares de precisión simple y doble. ARM1176JZF-S incorpora VFPv2. Sus registros S tienen 32 bits y sus registros D, 64 bits. En este perfil, D0–D15 comparten almacenamiento con S0–S31.
+**Búsqueda** vfpv2, ARM1176JZF-S, vadd.f64, vcmp, vmrs, fpscr, coma flotante
+**Para recordar** VCMP escribe sus indicadores en FPSCR. VMRS los copia a APSR para que una condición A32 pueda usarlos.
+**Nota** VFPv2 requiere que el entorno habilite la unidad. En Linux la prepara el kernel. El ejemplo es A32 escalar. Cortex-M0 y Cortex-M3 carecen de esta FPU. La convención de llamada para argumentos FP depende de la ABI.
+**Ver también** `aapcs32/abi-float`, `extensiones/fp-a64`
+
+#### Sumar dos dobles en ARM1176
+
+**Clave** `sumar-dobles`
+**Perfil** `armv6-a32`
+**Entorno** `linux-eabi`
+**Objetivo** Sumar 1.5 y 2.25 en D2 y comparar el resultado con 3.75.
+**Requisitos** GNU Binutils para Linux ARM EABI y QEMU user-mode con CPU ARM1176 y VFPv2.
+**Archivo** `main.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.fpu vfpv2
+.arm
+.text
+.global _start
+_start:
+    vldr d0, uno
+    vldr d1, dos
+    vldr d3, referencia
+    vadd.f64 d2, d0, d1
+    vcmp.f64 d2, d3
+    vmrs APSR_nzcv, FPSCR
+    mov r0, #0
+    movne r0, #1
+    mov r7, #1
+    svc #0
+
+.balign 8
+uno:        .double 1.5
+dos:        .double 2.25
+referencia: .double 3.75
+```
+
+```bash
+arm-linux-gnueabi-as -mcpu=arm1176jzf-s -mfpu=vfpv2 -o main.o main.s &&
+  arm-linux-gnueabi-ld -e _start -o main main.o &&
+  { qemu-arm -cpu arm1176 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** D2 contiene 3.75 y el proceso termina con estado 0. Con VSUB en lugar de VADD, D2 contiene −0.75 y el estado es 1.
+**Estado Linux** 0
+**Evidencia** Los tres valores son fracciones binarias exactas. La comparación y el código de salida comprueban el resultado del programa enlazado.
+
+### FP escalar A64
+
+**Clave** `fp-a64`
+**Definición** En A64, una operación FP escalar puede usar S para 32 bits o D para 64 bits. Son vistas bajas de los registros V de 128 bits. FADD, FSUB, FMUL y FDIV especifican su precisión mediante los operandos.
+**Búsqueda** FP escalar, fmul, fmov, fcmp, FPCR, FPSR, aarch64, precisión simple
+**Para recordar** FCMP actualiza NZCV directamente. Una comparación con NaN es no ordenada y requiere que se interpreten las condiciones de coma flotante.
+**Nota** El ejemplo presupone FP habilitado. FPCR controla, entre otros comportamientos, el modo de redondeo. FPSR registra estados de excepción.
+**Ver también** `extensiones/vfp`, `extensiones/neon`, `aarch64/nzcv-a64`
+
+#### Multiplicar en precisión simple
+
+**Clave** `multiplicar-escalares`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Calcular 1.5 × 2.25 en S2 y compararlo con 3.375.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode con CPU Cortex-A53 y FP.
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    fmov s0, #1.5
+    fmov s1, #2.25
+    fmul s2, s0, s1
+    fmov s3, #3.375
+    fcmp s2, s3
+    cset w0, ne
+    mov x8, #93
+    svc #0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** S2 contiene 3.375. El estado es 0. Cambiar FMUL por FADD da 3.75 y el estado es 1.
+**Estado Linux** 0
+**Evidencia** El programa comprueba un caso exacto de precisión simple con FCMP y el estado de salida.
+
+### Advanced SIMD (NEON)
+
+**Clave** `neon`
+**Definición** Advanced SIMD aplica una operación a varios carriles en una instrucción. En A64, V0.4S representa cuatro carriles de 32 bits del registro V0. ADD con esta forma suma enteros por carril con resultado modular. FADD interpreta los carriles como números de coma flotante.
+**Búsqueda** simd neon carriles, advanced simd, v0.4s, vector de cuatro elementos, aarch64
+**Para recordar** Comprueba todos los carriles. El ancho del vector y el tamaño de cada elemento son parte de la instrucción.
+**Nota** La receta requiere Advanced SIMD. La disponibilidad de VFPv2 en el ARM1176 solo permite las operaciones de coma flotante de ese perfil. En AArch64, Linux expone FP y ASIMD mediante HWCAP para detectar capacidades en tiempo de ejecución.
+**Ver también** `extensiones/fp-a64`, `extensiones/acceso-eficiente`, `extensiones/rendimiento`
+
+#### Sumar y verificar cuatro carriles
+
+**Clave** `sumar-cuatro-carriles`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Sumar dos vectores de cuatro palabras y comprobar los cuatro elementos de la salida.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode con CPU Cortex-A53 y Advanced SIMD.
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adr x1, a
+    adr x2, b
+    ldr q0, [x1]
+    ldr q1, [x2]
+    add v2.4s, v0.4s, v1.4s
+
+    adr x1, referencia
+    ldr q3, [x1]
+    cmeq v3.4s, v2.4s, v3.4s
+    uminv s3, v3.4s
+    fmov w3, s3
+    cmn w3, #1
+    cset w0, ne
+    mov x8, #93
+    svc #0
+
+.section .rodata
+.balign 16
+a:          .word 1, 2, 3, 4
+b:          .word 10, 20, 30, 40
+referencia: .word 11, 22, 33, 44
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** V2.4S contiene [11, 22, 33, 44]. CMEQ genera cuatro máscaras y UMINV comprueba que todas sean 0xffffffff. El estado es 0. Cambiar la referencia de un solo carril hace que el estado sea 1.
+**Estado Linux** 0
+**Evidencia** El oráculo revisa cada elemento antes de convertir las máscaras en un estado de salida.
+
+### Cargas y almacenes exclusivos
+
+**Clave** `exclusivos`
+**Definición** En A64, LDAXR carga un dato y establece una reserva de acceso exclusivo con semántica acquire. STLXR intenta el almacén con semántica release y escribe 0 si tuvo éxito o 1 si falló. Con una operación de lectura, modificación y escritura, se vuelve a cargar y calcular al reintentar.
+**Búsqueda** ldaxr stlxr, ldxr stxr, clrex, atómicos, monitor exclusivo, read modify write, concurrencia
+**Para recordar** Comprueba el registro de estado del almacén. Una reserva puede perderse y el reintento empieza con otra carga exclusiva.
+**Nota** Usa memoria normal compartida y alineada al ancho del acceso. CLREX abandona la reserva del contexto que ejecuta la instrucción. El perfil de esta receta usa el par exclusivo de Armv8-A, sin depender de las instrucciones atómicas LSE de Armv8.1-A.
+**Ver también** `extensiones/barreras`, `extensiones/acceso-eficiente`, `aapcs64/argumentos-a64`
+
+#### Forzar un fallo y volver a incrementar
+
+**Clave** `reintentar-incremento`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Observar que STLXR falla tras CLREX, comprobar que respetó el valor anterior y llamar a una rutina que reintenta hasta actualizarlo.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode con CPU Cortex-A53.
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adr x0, contador
+    ldaxr w1, [x0]
+    add w1, w1, #1
+    clrex
+    stlxr w2, w1, [x0]
+    cmp w2, #1
+    b.ne .Lerror
+    ldr w1, [x0]
+    cmp w1, #41
+    b.ne .Lerror
+
+    bl incrementar
+    adr x0, contador
+    ldr w1, [x0]
+    cmp w1, #42
+    cset w0, ne
+    b .Lsalir
+.Lerror:
+    mov w0, #1
+.Lsalir:
+    mov x8, #93
+    svc #0
+
+.data
+.balign 4
+contador: .word 41
+```
+
+```asm incrementar.s
+.arch armv8-a
+.text
+.global incrementar
+.type incrementar, %function
+incrementar:
+.Lreintentar:
+    ldaxr w1, [x0]
+    add w1, w1, #1
+    stlxr w2, w1, [x0]
+    cbnz w2, .Lreintentar
+    ret
+.size incrementar, .-incrementar
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-as -march=armv8-a -o incrementar.o incrementar.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o incrementar.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El primer STLXR devuelve 1 y el contador sigue en 41. La rutina hace un almacén exclusivo exitoso y el contador queda en 42. El proceso termina con estado 0.
+**Estado Linux** 0
+**Evidencia** CLREX vuelve reproducible el caso de reserva perdida en un solo hilo. La rutina también puede vincularse con hilos POSIX para comprobar el total de incrementos bajo concurrencia.
+
+### Barreras DMB, DSB e ISB
+
+**Clave** `barreras`
+**Definición** DMB ordena accesos a memoria según el dominio y tipo de acceso especificados. DSB exige además que los accesos pertinentes hayan completado antes de continuar. ISB sincroniza la ejecución de instrucciones posteriores con el contexto actualizado de la CPU.
+**Búsqueda** dmb dsb isb, memory barrier, dmb ish, inner shareable, orden de memoria, sincronización
+**Para recordar** Elige la barrera según qué debe observarse y en qué dominio. ISH indica el dominio interno compartido.
+**Nota** Para publicar hacia otro núcleo en memoria normal compartida, un emisor puede escribir el dato, ejecutar DMB ISH y publicar la marca. Un receptor que lee la marca publicada ejecuta DMB ISH antes de leer el dato. LDAR y STLR permiten expresar el acquire y release de la marca en A64. Una barrera por sí sola no convierte una actualización de varios pasos en atómica.
+**Ver también** `extensiones/exclusivos`, `bare-metal/mmio`
+
+#### Recorrer el patrón de publicación
+
+**Clave** `publicar-con-dmb`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Escribir el dato antes de publicar una marca y leerlo después de comprobar la marca.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode con CPU Cortex-A53.
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adr x1, datos
+    mov w2, #42
+    str w2, [x1]
+    dmb ish
+    mov w2, #1
+    str w2, [x1, #4]
+
+    ldr w2, [x1, #4]
+    cmp w2, #1
+    b.ne .Lerror
+    dmb ish
+    ldr w2, [x1]
+    cmp w2, #42
+    cset w0, ne
+    b .Lsalir
+.Lerror:
+    mov w0, #1
+.Lsalir:
+    mov x8, #93
+    svc #0
+
+.data
+.balign 4
+datos: .word 0, 0
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** La marca vale 1, el dato leído vale 42 y el estado es 0.
+**Estado Linux** 0
+**Evidencia** Ambos papeles se ejecutan en un solo hilo para comprobar el resultado del ejemplo. La observación del orden entre núcleos requiere un experimento concurrente y un análisis del modelo de memoria.
+
+### Alineación y acceso eficiente
+
+**Clave** `acceso-eficiente`
+**Definición** Una dirección se alinea a N bytes cuando es múltiplo de N. En A64, LDP carga dos elementos consecutivos. El ancho de los registros seleccionados determina el ancho de cada elemento.
+**Búsqueda** alineación, balign, ldp, acceso eficiente, layout, dirección alineada, memoria normal
+**Para recordar** Respeta los requisitos de la instrucción y del tipo de memoria. Diseña el acceso alrededor del tamaño y la disposición de los datos.
+**Nota** A64 admite muchos accesos desalineados a memoria normal según su configuración. Los accesos exclusivos necesitan alineación natural y los accesos a memoria de dispositivo pueden fallar si están desalineados. Una alineación mayor elegida por el programa puede ayudar a controlar qué límites atraviesa el dato. Su efecto en el tiempo depende del procesador y del patrón de acceso.
+**Ver también** `direccionamiento/alineacion`, `aapcs64/pares`, `extensiones/rendimiento`
+
+#### Alinear y cargar dos palabras
+
+**Clave** `cargar-par-alineado`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Comprobar una dirección alineada a 16 bytes y cargar de ella las dos palabras con LDP.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode con CPU Cortex-A53.
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adr x1, par
+    tst x1, #15
+    b.ne .Lerror
+    ldp w2, w3, [x1]
+    add w2, w2, w3
+    cmp w2, #42
+    cset w0, ne
+    b .Lsalir
+.Lerror:
+    mov w0, #1
+.Lsalir:
+    mov x8, #93
+    svc #0
+
+.section .rodata
+.byte 0
+.balign 16
+par: .word 17, 25
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** LDP carga 17 y 25, cuya suma es 42. El estado es 0. Si desplazas X1 un byte, el programa devuelve 1 antes de LDP.
+**Estado Linux** 0
+**Evidencia** La prueba comprueba tanto la condición de alineación elegida como el contenido cargado. Los 16 bytes son una decisión de este ejemplo.
+
+### Medición y límites del simulador
+
+**Clave** `rendimiento`
+**Definición** El recuento de instrucciones y el tiempo medido responden a preguntas distintas. El primero describe el recorrido ejecutado. El segundo depende, entre otros factores, de la implementación de la CPU, la memoria, el sistema y las entradas.
+**Búsqueda** ciclos simulador qemu, instrucción, benchmark, perf stat, rendimiento, medir en hardware
+**Para recordar** Comprueba la equivalencia primero. Compara el tiempo o los ciclos con repeticiones sobre el sistema que se quiere caracterizar.
+**Nota** QEMU sirve para reproducir el resultado y examinar el flujo. Sus tiempos, y los de la vista previa de AllDoc, no representan los ciclos de un procesador físico. En hardware, mide cada variante por separado con la misma entrada y los mismos ajustes de compilación. Registra el modelo de CPU, el tamaño del vector y la variabilidad entre repeticiones. Usa el PMU para ciclos e instrucciones si el sistema ofrece los contadores. Las cuatro palabras de esta receta sirven para comprobar el algoritmo. Para medir, usa un trabajo que se distinga del coste de iniciar el proceso.
+**Ver también** `extensiones/acceso-eficiente`, `extensiones/neon`, `linux-aarch64/qemu-a64`
+
+#### Comparar dos recorridos con la misma suma
+
+**Clave** `comparar-recorridos`
+**Perfil** `armv8a-a64`
+**Entorno** `linux-aarch64`
+**Objetivo** Sumar cuatro palabras de una en una y luego por pares. Comparar ambos resultados e inspeccionar cómo cambia el cuerpo de cada bucle.
+**Requisitos** GNU Binutils para Linux AArch64 y QEMU user-mode con CPU Cortex-A53.
+**Archivo** `main.s`
+
+```asm
+.arch armv8-a
+.text
+.global _start
+_start:
+    adr x1, datos
+    mov w2, #4
+    bl sumar_escalar
+    mov w19, w0
+
+    adr x1, datos
+    mov w2, #2
+    bl sumar_pares
+    cmp w0, w19
+    b.ne .Lerror
+    cmp w0, #10
+    cset w0, ne
+    b .Lsalir
+.Lerror:
+    mov w0, #1
+.Lsalir:
+    mov x8, #93
+    svc #0
+
+sumar_escalar:
+    mov w0, #0
+.Luno:
+    ldr w3, [x1], #4
+    add w0, w0, w3
+    subs w2, w2, #1
+    b.ne .Luno
+    ret
+
+sumar_pares:
+    mov w0, #0
+.Ldos:
+    ldp w3, w4, [x1], #8
+    add w0, w0, w3
+    add w0, w0, w4
+    subs w2, w2, #1
+    b.ne .Ldos
+    ret
+
+.section .rodata
+.balign 16
+datos: .word 1, 2, 3, 4
+```
+
+```bash
+aarch64-linux-gnu-as -march=armv8-a -o main.o main.s &&
+  aarch64-linux-gnu-ld -e _start -o main main.o &&
+  aarch64-linux-gnu-objdump -d main &&
+  { qemu-aarch64 -cpu cortex-a53 ./main; printf 'Estado: %s\n' "$?"; }
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** Ambos recorridos suman 10 y el estado es 0. En el desensamblado se ven 4 instrucciones por vuelta escalar (4 vueltas) y 5 por vuelta por pares (2 vueltas). El recuento de 16 y 10 corresponde solo al cuerpo de cada bucle.
+**Estado Linux** 0
+**Evidencia** El programa compara ambos resultados con una referencia. El recuento se deduce del desensamblado y del número de iteraciones de esta entrada fija.
+
+
 ## Fuentes
 
 - [Arm Instruction Set Reference Guide, ADD](https://documentation-service.arm.com/static/6245c734b059dc5ff9a8bdab#page=172)
@@ -13099,3 +13571,10 @@ arm-none-eabi-objdump -hf due.elf
 - [Microchip SAM3X/SAM3A, Atmel-11057C](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf). Mapa de memoria, PMC, PIO, TC, RTC y DMAC del SAM3X8E.
 - [Arduino Due, pinout oficial](https://docs.arduino.cc/resources/pinouts/A000056-full-pinout.pdf). D7/PC23 y D13/PB27.
 - [ArduinoCore-sam, carga BOSSA](https://github.com/arduino/ArduinoCore-sam/blob/master/platform.txt#L512-L526). Parámetros de escritura y reinicio.
+
+- [Arm, Cortex-A53 Technical Reference Manual](https://developer.arm.com/documentation/ddi0500/latest/). Perfil Armv8-A de referencia y unidades de coma flotante y Advanced SIMD.
+- [Arm, ARM1176JZF-S Technical Reference Manual](https://developer.arm.com/documentation/ddi0301/latest/). VFPv2 en el ARM1176JZF-S.
+- [Arm, referencia rápida de NEON](https://developer.arm.com/community/arm-community-blogs/b/operating-systems-blog/posts/arm-neon-programming-quick-reference). Carriles y sintaxis vectorial A64.
+- [Arm, modelo de memoria Armv8-A](https://developer.arm.com/documentation/102376/latest/). Orden, dominios, barreras y accesos exclusivos.
+- [Linux, HWCAP en AArch64](https://docs.kernel.org/arch/arm64/elf_hwcaps.html). Detección de FP y ASIMD en espacio de usuario.
+- [QEMU, recuento de instrucciones en TCG](https://www.qemu.org/docs/master/devel/tcg-icount.html). Diferencia entre recuento de instrucciones y ciclos físicos.

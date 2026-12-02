@@ -43,6 +43,42 @@ const aarch64Groups = [
 
 const m3Lessons = 'definicion arranque linker-script vectores-excepcion mmio polling thumb-2 control-thumb2 movw-movt division-thumb2 excepciones'.split(' ');
 
+test('G23 publica ocho fichas con perfiles explícitos y resultados comprobables en el entorno local', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const {groups} = parseAsmArmSource(source);
+  const group = groups.at(-1);
+  assert.equal(group.key, 'extensiones');
+  assert.equal(groups.at(-2).key, 'arduino-due');
+  const keys = ['definicion', 'vfp', 'fp-a64', 'neon', 'exclusivos', 'barreras', 'acceso-eficiente', 'rendimiento'];
+  assert.deepEqual(group.children.map(({meta}) => meta.id.split('/').at(-1)), keys);
+  assert.deepEqual(getTopics('lenguajes').find(topic => topic.id === 'asm-arm').sections.at(-1).concepts
+    .map(concept => concept.id.split('/').at(-1)), keys);
+  for (const {meta, body} of group.children) {
+    const route = '/apuntes/' + meta.id;
+    assert.ok(entries.some(entry => entry.href === route), route);
+    assert.equal(resolvePracticeContext(route), null);
+    assert.ok(body.related?.length >= 2, route);
+    if (meta.id.endsWith('/neon')) assert.ok(body.related.includes('lenguajes/asm-arm/extensiones/rendimiento'));
+    assert.equal(body.examples.length, 1, route);
+    const [example] = body.examples;
+    const isVfp = meta.id.endsWith('/vfp');
+    assert.equal(example.profile, isVfp ? 'armv6-a32' : 'armv8a-a64');
+    assert.equal(example.environment, isVfp ? 'linux-eabi' : 'linux-aarch64');
+    assert.equal(example.external, true);
+    assert.deepEqual(example.expectedLinux, {status: 0, stdout: ''});
+  }
+  for (const [query, key] of [['vfpv2', 'vfp'], ['simd neon carriles', 'neon'], ['ldaxr stlxr', 'exclusivos'],
+    ['ciclos simulador qemu', 'rendimiento']]) {
+    const route = '/apuntes/lenguajes/asm-arm/extensiones/' + key;
+    assert.ok(searchEntries(entries, query).some(entry => entry.href === route), query);
+  }
+  assert.throws(() => parseAsmArmSource(source.replace(
+    '.cpu arm1176jzf-s\n.fpu vfpv2', '.cpu cortex-m0\n.fpu vfpv2')), /directivas.*perfil/i);
+  assert.throws(() => parseAsmArmSource(source.replace(
+    /\.arch armv8-a\n(?=\.text\n\.global _start\n_start:\n    fmov s0)/,
+    '.arch armv8-a+nofp\n')), /directivas.*perfil/i);
+});
+
 test('G19 publica diez fichas de Arduino Due con Cortex-M3 y práctica local', async () => {
   const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
   const {groups} = parseAsmArmSource(source);

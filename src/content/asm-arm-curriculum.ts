@@ -1216,5 +1216,51 @@ export const asmArmCurriculum = [
         "description": "En Arduino Due, la IRQ de PC23 inicia el antirrebote. SysTick valida la pulsación y alterna el LED integrado en PB27 mientras el parpadeo está habilitado."
       }
     ]
+  },
+  {
+    "key": "extensiones",
+    "label": "Extensiones y rendimiento",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/extensiones/definicion",
+        "label": "Definición",
+        "description": "VFP y FP escalar operan con valores de coma flotante. Advanced SIMD (NEON) opera en varios carriles de un vector. Los accesos exclusivos y las barreras controlan aspectos distintos de la concurrencia. La ISA y las extensiones de la CPU determinan qué instrucciones admite cada perfil."
+      },
+      {
+        "id": "lenguajes/asm-arm/extensiones/vfp",
+        "label": "VFP y coma flotante",
+        "description": "En A32, VFPv2 ofrece operaciones escalares de precisión simple y doble. ARM1176JZF-S incorpora VFPv2. Sus registros S tienen 32 bits y sus registros D, 64 bits. En este perfil, D0–D15 comparten almacenamiento con S0–S31."
+      },
+      {
+        "id": "lenguajes/asm-arm/extensiones/fp-a64",
+        "label": "FP escalar A64",
+        "description": "En A64, una operación FP escalar puede usar S para 32 bits o D para 64 bits. Son vistas bajas de los registros V de 128 bits. FADD, FSUB, FMUL y FDIV especifican su precisión mediante los operandos."
+      },
+      {
+        "id": "lenguajes/asm-arm/extensiones/neon",
+        "label": "Advanced SIMD (NEON)",
+        "description": "Advanced SIMD aplica una operación a varios carriles en una instrucción. En A64, V0.4S representa cuatro carriles de 32 bits del registro V0. ADD con esta forma suma enteros por carril con resultado modular. FADD interpreta los carriles como números de coma flotante."
+      },
+      {
+        "id": "lenguajes/asm-arm/extensiones/exclusivos",
+        "label": "Cargas y almacenes exclusivos",
+        "description": "En A64, LDAXR carga un dato y establece una reserva de acceso exclusivo con semántica acquire. STLXR intenta el almacén con semántica release y escribe 0 si tuvo éxito o 1 si falló. Con una operación de lectura, modificación y escritura, se vuelve a cargar y calcular al reintentar."
+      },
+      {
+        "id": "lenguajes/asm-arm/extensiones/barreras",
+        "label": "Barreras DMB, DSB e ISB",
+        "description": "DMB ordena accesos a memoria según el dominio y tipo de acceso especificados. DSB exige además que los accesos pertinentes hayan completado antes de continuar. ISB sincroniza la ejecución de instrucciones posteriores con el contexto actualizado de la CPU."
+      },
+      {
+        "id": "lenguajes/asm-arm/extensiones/acceso-eficiente",
+        "label": "Alineación y acceso eficiente",
+        "description": "Una dirección se alinea a N bytes cuando es múltiplo de N. En A64, LDP carga dos elementos consecutivos. El ancho de los registros seleccionados determina el ancho de cada elemento."
+      },
+      {
+        "id": "lenguajes/asm-arm/extensiones/rendimiento",
+        "label": "Medición y límites del simulador",
+        "description": "El recuento de instrucciones y el tiempo medido responden a preguntas distintas. El primero describe el recorrido ejecutado. El segundo depende, entre otros factores, de la implementación de la CPU, la memoria, el sistema y las entradas."
+      }
+    ]
   }
 ];
