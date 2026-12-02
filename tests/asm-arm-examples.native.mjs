@@ -545,18 +545,27 @@ test(clang ? 'Clang y LLD verifican las unidades de B3 y enlazan el proyecto ASM
     const example = projectExamples.find(item => item.id.endsWith('/estadisticas-a32'));
     assert.ok(example, 'Falta la biblioteca de estadísticas');
     const library = example.files.find(file => file.filename === 'estadisticas.s');
+    // El llamador de C presupone la ABI. Las mutaciones de registros y SP entran por el arnés que los vigila y repara.
+    const mainABI = [
+      'extern int verificar_abi(const int *v, unsigned n);',
+      'int main(void) {',
+      '    static const int v[] = {7, 5};',
+      '    return verificar_abi(v, 2) ? 2 : 0;',
+      '}',
+    ].join('\n');
     const cases = [
       ['receta publicada', '', '', 0],
-      ['r4 modificado', 'pop {r4, lr}', 'pop {r3, lr}', 2],
-      ['SP desplazado', 'pop {r4, lr}', 'pop {r4, lr}\n    add sp, sp, #4', 2],
+      ['r4 modificado', 'pop {r4, lr}', 'pop {r3, lr}', 2, true],
+      ['SP desplazado', 'pop {r4, lr}', 'pop {r4, lr}\n    add sp, sp, #4', 2, true],
       ['símbolo ausente', 'suma_vector', 'suma_desconocida', null],
       ['resultado no nulo con vector vacío', 'cmp r1, #0\n    beq .Lfin_suma', 'cmp r1, #0\n    moveq r4, #1\n    beq .Lfin_suma', 1],
     ];
-    for (const [name, from, to, expectedStatus] of cases) await t.test(name, async () => {
+    for (const [name, from, to, expectedStatus, abiOnly] of cases) await t.test(name, async () => {
       const directory = await mkdtemp(join(parent, 'project-'));
       assert.ok(library.code.includes(from), name);
       for (const file of [example, ...example.files]) {
-        const code = file === library && from ? file.code.replaceAll(from, to) : file.code;
+        const code = file === library && from ? file.code.replaceAll(from, to)
+          : abiOnly && file.filename === 'main.c' ? mainABI : file.code;
         await writeFile(join(directory, file.filename), code + '\n');
       }
       const build = await buildProject(directory);

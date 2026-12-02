@@ -495,6 +495,8 @@ Cada punto se ejecuta únicamente cuando se solicite. Los identificadores P son 
 
 P5 puede adelantarse respecto de P3/P4 para resolver riesgo técnico; si falla, P6/P10/P12–P15 pueden continuar en local, y P7–P9/P11 permanecen pendientes. En cada cierre adjuntar comando exacto, versiones, plataforma, fecha, código de salida, logs de rojo/verde con el mismo criterio funcional y alcance. Las rutas propuestas `verification/asm-arm-point-<n>.md` y nombres de scripts deberán ajustarse a convenciones del repositorio. Para pruebas web utilizar el runner de UI existente si lo hay; no imponer un framework adicional antes de inspeccionar. Debe existir un test que impida publicar la acción integrada si falta evidencia real del ejemplo/perfil/motor.
 
+La auditoría reúne la cobertura de los 280 ejemplos del temario y de la vista previa. El flujo de despliegue coteja el HTML y el runtime antes de publicar. [Auditoría final](verification/asm-arm-point-16.md) · [Inventario por ejemplo y entorno](verification/asm-arm-coverage.tsv)
+
 ## 8. Decisiones pendientes y referencias
 
 ### 8.1 Decisiones y evidencia requerida

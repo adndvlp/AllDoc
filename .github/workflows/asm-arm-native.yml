@@ -6,7 +6,9 @@ on:
     paths:
       - '.github/workflows/asm-arm-native.yml'
       - 'specs/asm-arm.md'
+      - 'specs/verification/asm-arm-coverage.tsv'
       - 'scripts/prepare-asm-arm-notes.mjs'
+      - 'scripts/verify-asm-arm-publication.mjs'
       - 'scripts/lib/asm-arm-notes.mjs'
       - 'scripts/lib/course-notes.mjs'
       - 'docs/lenguajes/asm-arm/**'
@@ -14,6 +16,7 @@ on:
       - 'src/content/notes/asm-arm/**'
       - 'static/practice/asm-arm/**'
       - 'tests/asm-arm-examples.native.mjs'
+      - 'tests/asm-arm-publication.test.mjs'
       - 'tests/fixtures/asm-arm-exclusive.c'
       - 'tests/asm-arm-qtarmsim.native.py'
       - 'package.json'
@@ -43,6 +46,7 @@ jobs:
             binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu libc6-dev-arm64-cross qemu-user qemu-system-arm gdb-multiarch
       - run: npm ci
       - run: npm run prepare:asm-arm -- --check
+      - run: node --test tests/asm-arm-publication.test.mjs
       - name: Descargar QtARMSim 2.0.4
         run: python3 -m pip download --disable-pip-version-check --no-deps -q --dest "$RUNNER_TEMP" 'qtarmsim==2.0.4'
       - name: Verificar GNU, QEMU, GDB y el simulador de QtARMSim
