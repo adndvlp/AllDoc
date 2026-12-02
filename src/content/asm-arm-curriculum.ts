@@ -1160,5 +1160,61 @@ export const asmArmCurriculum = [
         "description": "La imagen configura GPIO17 y GPIO27, programa el canal 1 del System Timer y cambia el LED en el manejador IRQ. Se carga en Raspberry Pi Zero v1.3."
       }
     ]
+  },
+  {
+    "key": "arduino-due",
+    "label": "Arduino Due ATSAM3X8E",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/arduino-due/definicion",
+        "label": "Definición",
+        "description": "Arduino Due integra ATSAM3X8E con CPU Cortex-M3. Los programas usan Thumb y pueden acceder a los periféricos de la placa mediante MMIO."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/entorno",
+        "label": "Cortex-M3 y entorno Arduino",
+        "description": "Arduino Due usa 84 MHz en el entorno Arduino. Este proyecto inicializa el cristal de 12 MHz y define sus propios vectores y su propio arranque. Arduino Uno clásico usa ATmega328P y código AVR."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/pio",
+        "label": "PIO",
+        "description": "Cada puerto PIO controla un grupo de pines. PIOB conduce PB27 para el LED L y PIOC consulta PC23 para el pulsador activo en bajo."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/systick",
+        "label": "SysTick",
+        "description": "SysTick es un contador descendente de 24 bits del Cortex-M3. El proyecto lo configura desde el reloj principal de 12 MHz y pide una interrupción cada milisegundo."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/nvic",
+        "label": "NVIC y prioridades",
+        "description": "PIOC usa la IRQ externa 13. El NVIC habilita esa línea y compara prioridades. Las excepciones del sistema tienen sus propios registros de prioridad."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/contexto-m",
+        "label": "MSP/PSP, xPSR y EXC_RETURN",
+        "description": "Thread puede usar MSP o PSP. Handler usa MSP. Al entrar en una excepción el hardware guarda un marco básico y carga EXC_RETURN en LR."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/handler",
+        "label": "Rutina de excepción",
+        "description": "El PIOC registra flancos del pulsador en ISR. El manejador reconoce el evento al leer ISR y comprueba la máscara de PC23 antes de iniciar el antirrebote."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/temporizadores",
+        "label": "Temporizadores y RTC",
+        "description": "El Timer Counter sirve para medir intervalos y capturar o comparar señales. El RTC conserva los campos de hora y calendario con el reloj lento."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/dma",
+        "label": "DMA introductorio",
+        "description": "El controlador DMAC mueve datos entre direcciones sin una instrucción de la CPU por cada palabra. La CPU define el ancho, el incremento, la cantidad y la señal de finalización."
+      },
+      {
+        "id": "lenguajes/asm-arm/arduino-due/proyecto-due",
+        "label": "Proyecto pulsador y LED",
+        "description": "En Arduino Due, la IRQ de PC23 inicia el antirrebote. SysTick valida la pulsación y alterna el LED integrado en PB27 mientras el parpadeo está habilitado."
+      }
+    ]
   }
 ];

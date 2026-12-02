@@ -12263,6 +12263,808 @@ arm-none-eabi-objdump -hf kernel.elf
 **Resultado esperado** El LED alterna cada medio segundo con el pulsador suelto. Al pulsar queda encendido en el siguiente tick y al soltar vuelve a alternar.
 **Evidencia** Compara GPIO17 y GPIO27 en la placa. El depurador también permite seguir ticks y led_estado en el emulador.
 
+## Arduino Due ATSAM3X8E
+
+**Clave** `arduino-due`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Arduino Due integra ATSAM3X8E con CPU Cortex-M3. Los programas usan Thumb y pueden acceder a los periféricos de la placa mediante MMIO.
+**Búsqueda** arduino due, atsam3x8e, armv7-m, thumb-2, sam3x
+**Para recordar** Identifica la placa y el microcontrolador antes de usar un mapa de pines.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Ensamblar una función para Cortex-M3
+
+**Clave** `comprobar-definicion`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Ensamblar una función para Cortex-M3.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.global ejemplo
+.type ejemplo, %function
+.thumb_func
+ejemplo:
+    movs r0, #12
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -dr fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El objeto contiene MOVS y BX LR en Thumb.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### Cortex-M3 y entorno Arduino
+
+**Clave** `entorno`
+**Definición** Arduino Due usa 84 MHz en el entorno Arduino. Este proyecto inicializa el cristal de 12 MHz y define sus propios vectores y su propio arranque. Arduino Uno clásico usa ATmega328P y código AVR.
+**Búsqueda** arduino due uno, entorno arduino, sam-ba, startup, flash 0x80000, programación usb
+**Para recordar** El ELF ubica símbolos y vectores. BOSSA escribe la imagen plana en la flash del SAM3X8E.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Inspeccionar las bases de flash y SRAM0
+
+**Clave** `comprobar-entorno`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Inspeccionar las bases de flash y SRAM0.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.section .rodata
+.word 0x00080000, 0x20070000
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -s -j .rodata fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El objeto contiene las palabras 0x00080000 y 0x20070000 para flash y SRAM0.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### PIO
+
+**Clave** `pio`
+**Definición** Cada puerto PIO controla un grupo de pines. PIOB conduce PB27 para el LED L y PIOC consulta PC23 para el pulsador activo en bajo.
+**Búsqueda** piob, pioc, pb27, pc23, gpio, d7 d13, per, pdsr, sodr, codr
+**Para recordar** Configura salida con OER, entrada con ODR y escribe SODR/CODR con una máscara.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Inspeccionar una lectura de PC23
+
+**Clave** `comprobar-pio`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Inspeccionar una lectura de PC23.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.thumb_func
+pin_pulsado:
+    ldr r1, =0x400e1200
+    ldr r0, [r1, #0x3c]
+    tst r0, #(1 << 23)
+    ite eq
+    moveq r0, #1
+    movne r0, #0
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -dr fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El fragmento lee PDSR de PIOC. Devuelve 1 cuando PC23 vale cero.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### SysTick
+
+**Clave** `systick`
+**Definición** SysTick es un contador descendente de 24 bits del Cortex-M3. El proyecto lo configura desde el reloj principal de 12 MHz y pide una interrupción cada milisegundo.
+**Búsqueda** systick, reload, 11999, cortex-m3, tick, e000e010, timer core
+**Para recordar** Con el reloj de la CPU seleccionado, LOAD vale frecuencia dividida por ticks por segundo menos uno.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Programar un tick de un milisegundo
+
+**Clave** `comprobar-systick`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Programar un tick de un milisegundo.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.thumb_func
+preparar:
+    ldr r0, =0xe000e010
+    movs r1, #0
+    str r1, [r0]
+    movw r2, #11999
+    str r2, [r0, #4]
+    str r1, [r0, #8]
+    movs r1, #7
+    str r1, [r0]
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -dr fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El objeto configura LOAD con 11999 y CTRL con 7.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### NVIC y prioridades
+
+**Clave** `nvic`
+**Definición** PIOC usa la IRQ externa 13. El NVIC habilita esa línea y compara prioridades. Las excepciones del sistema tienen sus propios registros de prioridad.
+**Búsqueda** nvic, irq13, pioc, iser, ipr, prioridades, shpr3, cortex-m3
+**Para recordar** El firmware asigna 0x80 a PIOC y a SysTick para que ninguno interrumpa al otro.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Habilitar IRQ13 en el NVIC
+
+**Clave** `comprobar-nvic`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Habilitar IRQ13 en el NVIC.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.thumb_func
+habilitar_pioc:
+    ldr r0, =0xe000e40d
+    movs r1, #0x80
+    strb r1, [r0]
+    ldr r0, =0xe000e100
+    mov.w r1, #(1 << 13)
+    str r1, [r0]
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -dr fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El código escribe un byte de prioridad y habilita IRQ13 con la máscara 0x2000.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### MSP/PSP, xPSR y EXC_RETURN
+
+**Clave** `contexto-m`
+**Definición** Thread puede usar MSP o PSP. Handler usa MSP. Al entrar en una excepción el hardware guarda un marco básico y carga EXC_RETURN en LR.
+**Búsqueda** msp psp xpsr, exc_return, ipsr, frame, exception, cortex-m
+**Para recordar** Conserva LR antes de BL. IPSR identifica la excepción activa.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Inspeccionar registros del núcleo
+
+**Clave** `comprobar-contexto-m`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Inspeccionar registros del núcleo.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.thumb_func
+estado_nucleo:
+    mrs r0, msp
+    mrs r1, psp
+    mrs r2, ipsr
+    mov r3, lr
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -dr fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El objeto contiene lecturas separadas de MSP, PSP e IPSR.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### Rutina de excepción
+
+**Clave** `handler`
+**Definición** El PIOC registra flancos del pulsador en ISR. El manejador reconoce el evento al leer ISR y comprueba la máscara de PC23 antes de iniciar el antirrebote.
+**Búsqueda** pioc_handler, isr, antirrebote, reconocimiento, flanco, pc23, bx lr
+**Para recordar** Una bandera de otro pin no constituye una pulsación en D7.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Separar el evento de PC23 de otros eventos PIO
+
+**Clave** `comprobar-handler`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Separar el evento de PC23 de otros eventos PIO.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.text
+.thumb_func
+reconocer_pioc:
+    ldr r0, =0x400e1200
+    ldr r0, [r0, #0x4c]
+    tst r0, #(1 << 23)
+    ite ne
+    movne r0, #1
+    moveq r0, #0
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -dr fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El fragmento lee ISR y calcula el indicador correspondiente a PC23.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### Temporizadores y RTC
+
+**Clave** `temporizadores`
+**Definición** El Timer Counter sirve para medir intervalos y capturar o comparar señales. El RTC conserva los campos de hora y calendario con el reloj lento.
+**Búsqueda** tc0 rtc, timer counter, captura comparación, hora fecha, sam3x, 40080000
+**Para recordar** Para intervalos del proyecto usa SysTick. Para hora de calendario consulta el RTC.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Inspeccionar las bases de TC0 y RTC
+
+**Clave** `comprobar-temporizadores`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Inspeccionar las bases de TC0 y RTC.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.section .rodata
+.word 0x40080000, 0x400e1a60
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -s -j .rodata fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** Aparecen las bases del bloque TC0 y del RTC.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### DMA introductorio
+
+**Clave** `dma`
+**Definición** El controlador DMAC mueve datos entre direcciones sin una instrucción de la CPU por cada palabra. La CPU define el ancho, el incremento, la cantidad y la señal de finalización.
+**Búsqueda** dma dmac, sam3x, irq39, descriptor, origen destino, transferencias
+**Para recordar** Separa los búferes, la configuración del canal y la comprobación de fin.
+**Ver también** `arduino-due/proyecto-due`
+
+#### Preparar los búferes de una transferencia
+
+**Clave** `comprobar-dma`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Preparar los búferes de una transferencia.
+**Requisitos** GNU Arm para Cortex-M3
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.section .rodata
+.balign 4
+origen: .word 12, 9, 7, 5
+.bss
+.balign 4
+destino: .space 16
+```
+
+```bash
+arm-none-eabi-as -mcpu=cortex-m3 -mthumb -o fragmento.o fragmento.s
+arm-none-eabi-objdump -h -s -j .rodata fragmento.o
+arm-none-eabi-objdump -h -j .bss fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El objeto declara cuatro palabras alineadas y reserva 16 bytes para un futuro destino.
+**Evidencia** Inspecciona el objeto ensamblado. El proyecto enlazado muestra el uso de estos registros en la placa.
+
+
+### Proyecto pulsador y LED
+
+**Clave** `proyecto-due`
+**Definición** En Arduino Due, la IRQ de PC23 inicia el antirrebote. SysTick valida la pulsación y alterna el LED integrado en PB27 mientras el parpadeo está habilitado.
+**Búsqueda** atsam3x8e pulsador pc23, arduino due, proyecto led, pioc irq13, systick, d7 d13, due.bin
+**Para recordar** Consulta README.md para la carga. El pulsador inicia una sola transición aunque se mantenga presionado.
+
+#### Construir el proyecto de Arduino Due
+
+**Clave** `comprobar-proyecto-due`
+**Perfil** `armv7m-thumb`
+**Entorno** `arduino-due`
+**Objetivo** Construir el proyecto de Arduino Due.
+**Requisitos** GNU Arm para Cortex-M3 y GNU Make. Arduino Due para observar el resultado físico
+**Archivo** `start.s`
+**Paquete** `arduino-due.zip`
+
+```asm
+.syntax unified
+.cpu cortex-m3
+.thumb
+.section .isr_vector, "a", %progbits
+.balign 256
+.word __stack_top, Reset_Handler, Default_Handler, Default_Handler
+.word Default_Handler, Default_Handler, Default_Handler, 0
+.word 0, 0, 0, Default_Handler
+.word Default_Handler, 0, Default_Handler, SysTick_Handler
+.rept 13
+.word Default_Handler
+.endr
+.word PIOC_Handler
+.rept 31
+.word Default_Handler
+.endr
+
+.section .text.reset, "ax", %progbits
+.global Reset_Handler
+.type Reset_Handler, %function
+.thumb_func
+Reset_Handler:
+    cpsid i
+    ldr r0, =0x400e1a54       @ WDT_MR
+    movs r1, #1
+    lsls r1, r1, #15
+    str r1, [r0]
+
+    ldr r0, =0xe000ed08       @ SCB_VTOR
+    ldr r1, =0x00080000       @ tabla en flash
+    str r1, [r0]
+    dsb
+    isb
+    ldr r0, =__data_load
+    ldr r1, =__data_start
+    ldr r2, =__data_end
+.Lcopiar:
+    cmp r1, r2
+    bhs .Ldatos
+    ldr r3, [r0], #4
+    str r3, [r1], #4
+    b .Lcopiar
+
+.Ldatos:
+    ldr r0, =__bss_start
+    ldr r1, =__bss_end
+    movs r2, #0
+.Lborrar:
+    cmp r0, r1
+    bhs .Liniciar
+    str r2, [r0], #4
+    b .Lborrar
+.Liniciar:
+    bl reloj_iniciar
+    bl pio_iniciar
+    bl systick_iniciar
+    dsb
+    cpsie i
+.global en_espera
+en_espera:
+    wfi
+    b en_espera
+.size Reset_Handler, .-Reset_Handler
+
+.type reloj_iniciar, %function
+.thumb_func
+reloj_iniciar:
+    ldr r0, =0x400e0600       @ PMC
+    ldr r1, [r0, #0x20]       @ CKGR_MOR: conservar el RC y la selección actual
+    bic r1, r1, #0x00ff0000
+    bic r1, r1, #0x0000ff00
+    ldr r3, =0x00370801       @ KEY, MOSCXTST y MOSCXTEN
+    orrs r1, r1, r3
+    str r1, [r0, #0x20]
+.Lxtal:
+    ldr r2, [r0, #0x68]       @ PMC_SR
+    tst r2, #1                 @ MOSCXTS
+    beq .Lxtal
+
+    ldr r3, [r0, #0x30]       @ PMC_MCKR
+    bic r3, r3, #3
+    orr r3, r3, #1            @ CSS = MAIN_CLK, conservar divisores
+    str r3, [r0, #0x30]
+.Lmain:
+    ldr r2, [r0, #0x68]
+    tst r2, #8                 @ MCKRDY
+    beq .Lmain
+
+    orr r1, r1, #0x01000000   @ MOSCSEL: cristal de la placa
+    str r1, [r0, #0x20]
+.Lseleccion:
+    ldr r2, [r0, #0x68]
+    tst r2, #0x00010000        @ MOSCSELS
+    beq .Lseleccion
+.Lsin_divisor:
+    tst r2, #8
+    bne .Laplicar
+    ldr r2, [r0, #0x68]
+    b .Lsin_divisor
+.Laplicar:
+    movs r1, #1
+    str r1, [r0, #0x30]       @ MAIN_CLK / 1, 12 MHz
+.Llisto:
+    ldr r2, [r0, #0x68]
+    tst r2, #8
+    beq .Llisto
+    bx lr
+.size reloj_iniciar, .-reloj_iniciar
+
+.type Default_Handler, %function
+.thumb_func
+Default_Handler:
+    b Default_Handler
+.ltorg
+```
+
+```asm pio.s
+.syntax unified
+.cpu cortex-m3
+.thumb
+.equ PIOB_BASE, 0x400e1000
+.equ PIOC_BASE, 0x400e1200
+.equ LED, 1 << 27              @ D13 / PB27
+.equ BOTON, 1 << 23            @ D7 / PC23
+.equ IRQ_PIOC, 1 << 13
+.equ ESTABLE_MS, 30
+
+.text
+.global pio_iniciar
+.type pio_iniciar, %function
+.thumb_func
+pio_iniciar:
+    ldr r0, =0x400e0610        @ PMC_PCER0
+    movw r1, #0x3000          @ PIOB y PIOC
+    str r1, [r0]
+
+    ldr r0, =PIOB_BASE
+    mov.w r1, #LED
+    str r1, [r0]              @ PER
+    str r1, [r0, #0x34]       @ CODR: nivel inicial bajo
+    str r1, [r0, #0x10]       @ OER
+
+    ldr r0, =PIOC_BASE
+    mov.w r1, #BOTON
+    str r1, [r0, #0x44]       @ IDR
+    str r1, [r0]              @ PER
+    str r1, [r0, #0x14]       @ ODR: entrada
+    str r1, [r0, #0x64]       @ PUER
+    str r1, [r0, #0xb0]       @ AIMER
+    str r1, [r0, #0xc0]       @ ESR
+    str r1, [r0, #0xd0]       @ FELLSR
+
+    ldr r0, =0xe000e40d       @ prioridad NVIC IRQ13
+    movs r1, #0x80
+    strb r1, [r0]
+    ldr r0, =0xe000e100       @ NVIC_ISER0
+    mov.w r1, #IRQ_PIOC
+    str r1, [r0]
+
+    ldr r0, =activo
+    movs r1, #1
+    str r1, [r0]
+    b boton_armar
+
+.global PIOC_Handler
+.type PIOC_Handler, %function
+.thumb_func
+PIOC_Handler:
+    ldr r0, =PIOC_BASE
+    ldr r1, [r0, #0x4c]       @ ISR: lectura reconoce las fuentes
+    tst r1, #BOTON
+    beq .Lirq_ret
+    mov.w r1, #BOTON
+    str r1, [r0, #0x44]       @ deshabilitar el pin durante el antirrebote
+    ldr r0, =fase_boton
+    movs r1, #1
+    str r1, [r0]
+    ldr r0, =muestras
+    movs r1, #0
+    str r1, [r0]
+.Lirq_ret:
+    dsb
+    bx lr
+.size PIOC_Handler, .-PIOC_Handler
+
+.type boton_armar, %function
+.thumb_func
+boton_armar:
+    ldr r0, =fase_boton
+    movs r1, #0
+    str r1, [r0]
+    ldr r0, =muestras
+    str r1, [r0]
+    ldr r0, =PIOC_BASE
+    ldr r2, [r0, #0x4c]       @ limpiar eventos acumulados mientras estaba desarmado
+    ldr r2, =0xe000e280       @ NVIC_ICPR0
+    mov.w r1, #IRQ_PIOC
+    str r1, [r2]
+    mov.w r1, #BOTON
+    str r1, [r0, #0x40]       @ IER
+    bx lr
+
+.global boton_muestrear
+.type boton_muestrear, %function
+.thumb_func
+boton_muestrear:
+    ldr r0, =fase_boton
+    ldr r1, [r0]              @ 0 armado, 1 validar pulsación, 2 aguardar liberación
+    cbz r1, .Lsalir
+    ldr r2, =PIOC_BASE
+    ldr r2, [r2, #0x3c]       @ PDSR
+    tst r2, #BOTON
+    beq .Lbajo
+    cmp r1, #1
+    beq boton_armar            @ pulso demasiado breve
+    b .Lcontar
+.Lbajo:
+    cmp r1, #1
+    beq .Lcontar
+    ldr r2, =muestras
+    movs r3, #0
+    str r3, [r2]              @ mantener pulsado reinicia la cuenta de liberación
+    bx lr
+.Lcontar:
+    ldr r2, =muestras
+    ldr r3, [r2]
+    adds r3, #1
+    str r3, [r2]
+    cmp r3, #ESTABLE_MS
+    blo .Lsalir
+    cmp r1, #2
+    beq boton_armar
+
+    movs r1, #2
+    str r1, [r0]
+    movs r3, #0
+    str r3, [r2]
+    ldr r0, =activo
+    ldr r1, [r0]
+    eor r1, r1, #1
+    str r1, [r0]
+    cbnz r1, .Lsalir
+    ldr r0, =PIOB_BASE
+    mov.w r1, #LED
+    str r1, [r0, #0x34]       @ al pausar, apagar también un LED que estaba alto
+.Lsalir:
+    bx lr
+.size boton_muestrear, .-boton_muestrear
+.ltorg
+
+.bss
+.balign 4
+.global activo, fase_boton
+activo: .space 4
+fase_boton: .space 4
+muestras: .space 4
+```
+
+```asm systick.s
+.syntax unified
+.cpu cortex-m3
+.thumb
+.equ SYSTICK, 0xe000e010
+.equ PIOB_BASE, 0x400e1000
+.equ LED, 1 << 27
+.equ TIEMPO_LED_MS, 250
+
+.text
+.global systick_iniciar
+.type systick_iniciar, %function
+.thumb_func
+systick_iniciar:
+    ldr r0, =0xe000ed23       @ prioridad de SysTick (SHPR3)
+    movs r1, #0x80           @ igual a PIOC: no se interrumpen mutuamente
+    strb r1, [r0]
+    ldr r0, =SYSTICK
+    movs r1, #0
+    str r1, [r0]             @ detener mientras se programa
+    movw r2, #11999          @ 12 MHz / 1000 - 1
+    str r2, [r0, #4]         @ LOAD
+    str r1, [r0, #8]         @ VAL
+    movs r1, #7              @ CLKSOURCE | TICKINT | ENABLE
+    str r1, [r0]
+    bx lr
+
+.global SysTick_Handler
+.type SysTick_Handler, %function
+.thumb_func
+SysTick_Handler:
+    push {r4, lr}            @ LR contiene EXC_RETURN
+    ldr r0, =milis
+    ldr r1, [r0]
+    adds r1, #1
+    str r1, [r0]
+    bl boton_muestrear
+    ldr r0, =activo
+    ldr r0, [r0]
+    cbz r0, .Lret
+
+    ldr r0, =cuenta_led
+    ldr r1, [r0]
+    adds r1, #1
+    cmp r1, #TIEMPO_LED_MS
+    blo .Lguardar
+    movs r1, #0
+    ldr r2, =PIOB_BASE
+    ldr r3, [r2, #0x38]      @ ODSR: latch de salida de PB27
+    mov.w r4, #LED
+    tst r3, r4
+    ite eq
+    streq r4, [r2, #0x30]    @ SODR
+    strne r4, [r2, #0x34]    @ CODR
+.Lguardar:
+    str r1, [r0]
+.Lret:
+    dsb
+    pop {r4, pc}
+.size SysTick_Handler, .-SysTick_Handler
+.ltorg
+
+.bss
+.balign 4
+.global milis
+milis: .space 4
+cuenta_led: .space 4
+```
+
+```ld memory.ld
+ENTRY(Reset_Handler)
+MEMORY
+{
+    FLASH (rx)  : ORIGIN = 0x00080000, LENGTH = 512K
+    SRAM0 (rwx) : ORIGIN = 0x20070000, LENGTH = 64K
+}
+__stack_top = ORIGIN(SRAM0) + LENGTH(SRAM0);
+
+SECTIONS
+{
+    .isr_vector ORIGIN(FLASH) : { KEEP(*(.isr_vector)) } > FLASH
+    .text : { *(.text.reset) *(.text*) *(.rodata*) . = ALIGN(4); } > FLASH
+    .data : {
+        __data_start = .;
+        *(.data*)
+        . = ALIGN(4);
+        __data_end = .;
+    } > SRAM0 AT> FLASH
+    __data_load = LOADADDR(.data);
+    .bss (NOLOAD) : {
+        __bss_start = .;
+        *(.bss*) *(COMMON)
+        . = ALIGN(4);
+        __bss_end = .;
+    } > SRAM0
+}
+ASSERT(SIZEOF(.isr_vector) == 244, "Se requieren 61 entradas de vector")
+ASSERT(__bss_end <= __stack_top - 2048, "SRAM insuficiente para la pila")
+```
+
+```makefile Makefile
+ARM_AS ?= arm-none-eabi-as
+ARM_LD ?= arm-none-eabi-ld
+ARM_OBJCOPY ?= arm-none-eabi-objcopy
+ASFLAGS := -g -mcpu=cortex-m3 -mthumb
+OBJECTS := start.o pio.o systick.o
+
+.PHONY: build clean
+build: due.bin
+
+due.elf: $(OBJECTS) memory.ld
+	$(ARM_LD) -T memory.ld -Map due.map -o $@ $(OBJECTS)
+
+due.bin: due.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+
+%.o: %.s
+	$(ARM_AS) $(ASFLAGS) -o $@ $<
+
+clean:
+	rm -f $(OBJECTS) due.elf due.bin due.map
+```
+
+```markdown README.md
+# Pulsador y LED en Arduino Due
+
+La referencia es Arduino Due con ATSAM3X8E. Este firmware arranca en Thumb desde la flash en 0x00080000, usa SRAM0 a partir de 0x20070000 y configura el cristal de 12 MHz como reloj principal. El LED integrado **L** está en D13 / PB27. D7 / PC23 recibe el pulsador activo en bajo.
+
+## Compilar y cargar
+
+1. Con Arm GNU Toolchain 13.3.Rel1 en PATH y GNU Make ejecuta `make build`. Obtendrás `due.elf` para depurar y `due.bin` para grabar. `arm-none-eabi-objdump -hf due.elf` permite revisar las secciones. [Toolchain de Arm](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads)
+2. Usa el puerto USB de programación. Instala Arduino SAM Boards 1.6.12, que trae BOSSA `1.6.1-arduino`. Cierra el monitor serie e identifica el puerto asignado a la placa antes de grabar. La grabación sustituye su programa. [Índice oficial de paquetes](https://downloads.arduino.cc/packages/package_index.json)
+3. Abre y cierra el puerto a 1200 baudios para entrar a SAM-BA. En Linux, con el puerto ya identificado en la variable `puerto`, ejecuta `stty -F "$puerto" 1200 hupcl`. En macOS, el equivalente usa `stty -f "$puerto" 1200 hupcl`. Espera a que el puerto esté disponible y confirma de nuevo su nombre.
+4. Con el `bossac` de Arduino en PATH, ejecuta `bossac --port="${puerto##*/}" -U false -e -w -v -b due.bin -R`. El programador verifica la escritura, selecciona arranque desde flash y reinicia la placa. [Receta de carga oficial](https://github.com/arduino/ArduinoCore-sam/blob/master/platform.txt#L512-L526)
+
+## Conexión
+
+Con la placa apagada, conecta un pulsador normalmente abierto entre D7 / PC23 y GND. El firmware habilita el pull-up de PC23. La entrada trabaja a 3.3 V. Usa el LED integrado D13 / PB27 como salida. [Pinout oficial](https://docs.arduino.cc/resources/pinouts/A000056-full-pinout.pdf)
+
+## Resultado esperado
+
+Al arrancar, el LED cambia de estado cada 250 ms con el cristal de 12 MHz. Pulsa D7 durante más de 30 ms para pausar y apagar el LED. Mantener el botón presionado conserva el estado. Después de una liberación estable, la siguiente pulsación reanuda el parpadeo.
+
+Para documentar la prueba física, registra la versión de placa, el hash de `due.bin`, un ciclo inicial de parpadeo y dos pulsaciones largas separadas por más de 30 ms de liberación. Con un depurador conectado al puerto SWD/JTAG puedes observar `milis`, `fase_boton`, `activo` y los manejadores `SysTick_Handler` y `PIOC_Handler`.
+```
+
+```bash
+make build
+arm-none-eabi-objdump -hf due.elf
+# Carga due.bin según el README.md del proyecto.
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** D13 alterna cada 250 ms. Una pulsación estable pausa y apaga el LED. La siguiente pulsación tras soltar reanuda el parpadeo.
+**Evidencia** El procedimiento de observación y el puerto de programación están en README.md.
+
+
 ## Fuentes
 
 - [Arm Instruction Set Reference Guide, ADD](https://documentation-service.arm.com/static/6245c734b059dc5ff9a8bdab#page=172)
@@ -12293,3 +13095,7 @@ arm-none-eabi-objdump -hf kernel.elf
 - [Raspberry Pi Zero, esquema oficial v1.3](https://pip-assets.raspberrypi.com/categories/579-raspberry-pi-zero/documents/RP-008366-DS-1-raspberry-pi-zero-reduced-schematics.pdf). Conector J8 y GPIO.
 - [Raspberry Pi, archivos y configuración de arranque](https://www.raspberrypi.com/documentation/computers/config_txt.html). Nombre de kernel y firmware para Zero.
 - [ARM1176JZF-S, descripción de VBAR](https://documentation-service.arm.com/static/5e8e294efd977155116a6ca3#page=230). Selección de base de vectores mediante CP15.
+
+- [Microchip SAM3X/SAM3A, Atmel-11057C](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-11057-32-bit-Cortex-M3-Microcontroller-SAM3X-SAM3A_Datasheet.pdf). Mapa de memoria, PMC, PIO, TC, RTC y DMAC del SAM3X8E.
+- [Arduino Due, pinout oficial](https://docs.arduino.cc/resources/pinouts/A000056-full-pinout.pdf). D7/PC23 y D13/PB27.
+- [ArduinoCore-sam, carga BOSSA](https://github.com/arduino/ArduinoCore-sam/blob/master/platform.txt#L512-L526). Parámetros de escritura y reinicio.

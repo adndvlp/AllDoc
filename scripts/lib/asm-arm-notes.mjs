@@ -19,7 +19,7 @@ const auxiliaryNames = {
   text: /^config\.txt$/,
   makefile: /^Makefile$/,
 };
-const linkerFiles = {'stellaris-lm3s6965': 'memoria.ld', 'raspi-bcm2835': 'memory.ld'};
+const linkerFiles = {'stellaris-lm3s6965': 'memoria.ld', 'raspi-bcm2835': 'memory.ld', 'arduino-due': 'memory.ld'};
 const sourceModes = new Map([
   ['armv6-a32', {cpu: 'arm1176jzf-s', state: 'arm', width: '32'}],
   ['armv6m-thumb', {cpu: 'cortex-m0', state: 'thumb', width: '16'}],

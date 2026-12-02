@@ -43,6 +43,52 @@ const aarch64Groups = [
 
 const m3Lessons = 'definicion arranque linker-script vectores-excepcion mmio polling thumb-2 control-thumb2 movw-movt division-thumb2 excepciones'.split(' ');
 
+test('G19 publica diez fichas de Arduino Due con Cortex-M3 y práctica local', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const {groups} = parseAsmArmSource(source);
+  const index = groups.findIndex(group => group.key === 'arduino-due');
+  assert.ok(index > 0, 'Falta el grupo Arduino Due');
+  assert.equal(groups[index - 1].key, 'raspberry-pi');
+  assert.deepEqual(groups[index].children.map(({meta}) => meta.id.split('/').at(-1)),
+    'definicion entorno pio systick nvic contexto-m handler temporizadores dma proyecto-due'.split(' '));
+  for (const {meta, body} of groups[index].children) {
+    const path = '/apuntes/' + meta.id;
+    assert.ok(entries.some(entry => entry.href === path), path);
+    assert.equal(resolvePracticeContext(path), null);
+    assert.equal(body.examples.length, 1);
+    const [example] = body.examples;
+    assert.equal(example.profile, 'armv7m-thumb');
+    assert.equal(example.environment, 'arduino-due');
+    assert.equal(example.external, true);
+    assert.equal(example.expectedLinux, undefined);
+  }
+  assert.ok(searchEntries(entries, 'atsam3x8e pulsador pc23')
+    .some(entry => entry.href === '/apuntes/lenguajes/asm-arm/arduino-due/proyecto-due'));
+});
+
+test('el proyecto Arduino Due conserva el mapa, los vectores y los seis archivos del ZIP', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const example = parseAsmArmSource(source).groups.find(group => group.key === 'arduino-due')
+    ?.children.find(({meta}) => meta.id.endsWith('/proyecto-due'))?.body.examples[0];
+  assert.equal(example?.archive, 'arduino-due.zip');
+  const files = [example, ...example.files];
+  const archive = await JSZip.loadAsync(await readFile(new URL('../static/practice/asm-arm/' + example.archive, import.meta.url)));
+  assert.deepEqual(files.map(file => file.filename).sort(), ['Makefile', 'README.md', 'memory.ld', 'pio.s', 'start.s', 'systick.s']);
+  assert.deepEqual(Object.keys(archive.files).sort(), files.map(file => 'arduino-due/' + file.filename).sort());
+  for (const file of files) assert.equal(await archive.file('arduino-due/' + file.filename).async('string'), file.code + '\n');
+  const readme = files.find(file => file.filename === 'README.md').code;
+  assert.match(readme, /ATSAM3X8E/);
+  assert.match(readme, /D13[^\n]*PB27/);
+  assert.match(readme, /D7[^\n]*PC23/);
+  assert.match(readme, /1200/);
+  assert.match(readme, /bossac.*-U false -e -w -v -b due\.bin -R/);
+  assert.match(files.find(file => file.filename === 'memory.ld').code, /0x00080000/);
+  const divider = source.indexOf('## Arduino Due ATSAM3X8E');
+  const project = source.slice(divider);
+  assert.throws(() => parseAsmArmSource(source.slice(0, divider) + project.replace(/\n```ld memory\.ld\n[\s\S]*?\n```\n/, '\n')), /memory\.ld/);
+  assert.throws(() => parseAsmArmSource(source.slice(0, divider) + project.replace('.cpu cortex-m3', '.cpu cortex-m0')), /directivas.*perfil/i);
+});
+
 test('G18 publica las diez fichas de Raspberry Pi Zero como práctica local BCM2835', async () => {
   const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
   const {groups} = parseAsmArmSource(source);

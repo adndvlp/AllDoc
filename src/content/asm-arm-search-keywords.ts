@@ -1385,5 +1385,93 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "raspberry pi zero",
     "kernel.img",
     "irq timer"
+  ],
+  "lenguajes/asm-arm/arduino-due/definicion": [
+    "arduino due",
+    "atsam3x8e",
+    "armv7-m",
+    "thumb-2",
+    "sam3x"
+  ],
+  "lenguajes/asm-arm/arduino-due/entorno": [
+    "arduino due uno",
+    "entorno arduino",
+    "sam-ba",
+    "startup",
+    "flash 0x80000",
+    "programación usb"
+  ],
+  "lenguajes/asm-arm/arduino-due/pio": [
+    "piob",
+    "pioc",
+    "pb27",
+    "pc23",
+    "gpio",
+    "d7 d13",
+    "per",
+    "pdsr",
+    "sodr",
+    "codr"
+  ],
+  "lenguajes/asm-arm/arduino-due/systick": [
+    "systick",
+    "reload",
+    "11999",
+    "cortex-m3",
+    "tick",
+    "e000e010",
+    "timer core"
+  ],
+  "lenguajes/asm-arm/arduino-due/nvic": [
+    "nvic",
+    "irq13",
+    "pioc",
+    "iser",
+    "ipr",
+    "prioridades",
+    "shpr3",
+    "cortex-m3"
+  ],
+  "lenguajes/asm-arm/arduino-due/contexto-m": [
+    "msp psp xpsr",
+    "exc_return",
+    "ipsr",
+    "frame",
+    "exception",
+    "cortex-m"
+  ],
+  "lenguajes/asm-arm/arduino-due/handler": [
+    "pioc_handler",
+    "isr",
+    "antirrebote",
+    "reconocimiento",
+    "flanco",
+    "pc23",
+    "bx lr"
+  ],
+  "lenguajes/asm-arm/arduino-due/temporizadores": [
+    "tc0 rtc",
+    "timer counter",
+    "captura comparación",
+    "hora fecha",
+    "sam3x",
+    "40080000"
+  ],
+  "lenguajes/asm-arm/arduino-due/dma": [
+    "dma dmac",
+    "sam3x",
+    "irq39",
+    "descriptor",
+    "origen destino",
+    "transferencias"
+  ],
+  "lenguajes/asm-arm/arduino-due/proyecto-due": [
+    "atsam3x8e pulsador pc23",
+    "arduino due",
+    "proyecto led",
+    "pioc irq13",
+    "systick",
+    "d7 d13",
+    "due.bin"
   ]
 };

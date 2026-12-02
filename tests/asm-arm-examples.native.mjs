@@ -163,6 +163,20 @@ function armLinker() {
   return join(sysroot, 'lib', 'rustlib', host, 'bin', 'gcc-ld', 'ld.lld');
 }
 
+function readArmSections(elf) {
+  const sectionHeader = elf.readUInt32LE(32);
+  const sectionSize = elf.readUInt16LE(46);
+  const namesHeader = sectionHeader + elf.readUInt16LE(50) * sectionSize;
+  const names = elf.readUInt32LE(namesHeader + 16);
+  return new Map(Array.from({length: elf.readUInt16LE(48)}, (_, index) => {
+    const section = sectionHeader + sectionSize * index;
+    const nameAt = names + elf.readUInt32LE(section);
+    const name = elf.toString('utf8', nameAt, elf.indexOf(0, nameAt));
+    return [name, {kind: elf.readUInt32LE(section + 4), address: elf.readUInt32LE(section + 12),
+      offset: elf.readUInt32LE(section + 16), size: elf.readUInt32LE(section + 20)}];
+  }));
+}
+
 function checkM3Image(bytes) {
   assertArmElf(bytes, 2);
   const entry = bytes.readUInt32LE(24);
@@ -318,17 +332,7 @@ test(clang ? 'BCM2835: Clang y LLD generan el ELF y la imagen plana del proyecto
   const image = await readFile(join(directory, 'kernel.img'));
   assertArmElf(elf, 2);
   assert.equal(elf.readUInt32LE(24), 0x8000);
-  const sectionHeader = elf.readUInt32LE(32);
-  const sectionSize = elf.readUInt16LE(46);
-  const namesHeader = sectionHeader + elf.readUInt16LE(50) * sectionSize;
-  const names = elf.readUInt32LE(namesHeader + 16);
-  const sections = new Map(Array.from({length: elf.readUInt16LE(48)}, (_, index) => {
-    const section = sectionHeader + sectionSize * index;
-    const nameAt = names + elf.readUInt32LE(section);
-    const name = elf.toString('utf8', nameAt, elf.indexOf(0, nameAt));
-    return [name, {kind: elf.readUInt32LE(section + 4), address: elf.readUInt32LE(section + 12),
-      offset: elf.readUInt32LE(section + 16), size: elf.readUInt32LE(section + 20)}];
-  }));
+  const sections = readArmSections(elf);
   for (const name of ['.text.boot', '.vectors', '.text']) {
     const {address, offset, size} = sections.get(name);
     assert.deepEqual(image.subarray(address - 0x8000, address - 0x8000 + size), elf.subarray(offset, offset + size));
@@ -363,6 +367,61 @@ test(clang ? 'BCM2835: Clang y LLD generan el ELF y la imagen plana del proyecto
     assert.match(transcript, /^bss=0$/m);
     assert.match(transcript, /^irq=18 tick=1\n[\s\S]*^contexto=1\n[\s\S]*^irq=18 tick=2$/m);
   }
+});
+
+test('Arduino Due: compila G19 y verifica los vectores de reset, SysTick y PIOC', async t => {
+  const lessons = groups.find(group => group.key === 'arduino-due')?.children;
+  assert.equal(lessons?.length, 10);
+  const project = lessons.at(-1).body.examples[0];
+  const assembler = clang ? 'clang' : thumb.assembler;
+  const linker = clang ? armLinker() : 'arm-none-eabi-ld';
+  const objcopy = clang ? process.env.ARM_OBJCOPY ??
+    (spawnSync('llvm-objcopy', ['--version']).status === 0 ? 'llvm-objcopy' : undefined) : 'arm-none-eabi-objcopy';
+  for (const tool of [assembler, linker, objcopy].filter(Boolean)) t.diagnostic(checked(tool, ['--version']).split('\n')[0]);
+  const directory = await mkdtemp(join(tmpdir(), 'alldoc-due-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const m3 = {...thumb, cpu: 'cortex-m3'};
+  for (const {meta, body} of lessons.slice(0, -1)) await t.test(meta.id, async () => {
+    const fragment = body.examples[0];
+    await writeFile(join(directory, fragment.filename), fragment.code + '\n');
+    checked(assembler, assemblyArgs(m3, fragment.filename), directory);
+    assertArmElf(await readFile(join(directory, 'example.o')), 1);
+  });
+  for (const file of [project, ...project.files]) await writeFile(join(directory, file.filename), file.code + '\n');
+  const overrides = clang ? ['ARM_AS=clang --target=arm-none-eabi -c', 'ARM_LD=' + linker] : [];
+  checked('make', ['-s', objcopy ? 'build' : 'due.elf', ...overrides, ...(objcopy ? ['ARM_OBJCOPY=' + objcopy] : [])], directory);
+
+  const elf = await readFile(join(directory, 'due.elf'));
+  assertArmElf(elf, 2);
+  const sections = readArmSections(elf);
+  const vectors = sections.get('.isr_vector');
+  assert.equal(vectors.address, 0x80000);
+  assert.equal(vectors.size, 61 * 4);
+  const vector = slot => elf.readUInt32LE(vectors.offset + slot * 4);
+  assert.equal(vector(0), 0x20080000);
+  assert.equal(vector(1), elf.readUInt32LE(24));
+  const symbols = sections.get('.symtab'), strings = sections.get('.strtab');
+  const addresses = new Map();
+  for (let offset = symbols.offset; offset < symbols.offset + symbols.size; offset += 16) {
+    const name = strings.offset + elf.readUInt32LE(offset);
+    addresses.set(elf.toString('utf8', name, elf.indexOf(0, name)), elf.readUInt32LE(offset + 4));
+  }
+  for (const [slot, name] of [[1, 'Reset_Handler'], [15, 'SysTick_Handler'], [16 + 13, 'PIOC_Handler']]) {
+    assert.equal(vector(slot) & 1, 1, name + ' en Thumb');
+    assert.equal(vector(slot) & ~1, addresses.get(name) & ~1, name);
+  }
+  assert.equal(new Set([vector(1), vector(15), vector(29)]).size, 3);
+  assert.equal(sections.get('.bss').address, 0x20070000);
+  assert.equal(sections.get('.bss').kind, 8);
+  if (objcopy) {
+    const image = await readFile(join(directory, 'due.bin'));
+    for (const name of ['.isr_vector', '.text']) {
+      const {address, offset, size} = sections.get(name);
+      assert.deepEqual(image.subarray(address - 0x80000, address - 0x80000 + size), elf.subarray(offset, offset + size));
+    }
+    const {address, size} = sections.get('.text');
+    assert.equal(image.length, address - 0x80000 + size, 'La imagen plana termina en flash');
+  } else t.diagnostic('ARM_OBJCOPY permite verificar también la imagen plana con Clang.');
 });
 
 async function debugElf(directory) {
