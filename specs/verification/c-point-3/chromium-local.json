@@ -1,0 +1,223 @@
+{
+  "host": {
+    "platform": "darwin",
+    "release": "27.0.0",
+    "arch": "arm64",
+    "cpu": "Apple M1",
+    "ram": 8589934592
+  },
+  "delivery": "intercepted",
+  "browser": {
+    "name": "chromium",
+    "version": "159.0.8154.6"
+  },
+  "assets": [
+    {
+      "name": "clang",
+      "bytes": 42553879,
+      "sha256": "a2b0ab7371840b7c8e1230434aebf78a7b6634662c49526a1245b666e9f82be0",
+      "compressedBytes": 15053112,
+      "parts": [
+        {
+          "path": "clang-0005666d9d0b7b2e0f46171515368273eafeb1a50dccc717cf1214f02f88a5ab.gz.part-0",
+          "bytes": 15053112,
+          "sha256": "0005666d9d0b7b2e0f46171515368273eafeb1a50dccc717cf1214f02f88a5ab"
+        }
+      ],
+      "upstreamSha256": "d574339640a9764544f405d4b5ae79ef7d05e49725b416fba74f5b15c00f8ee5"
+    },
+    {
+      "name": "lld",
+      "bytes": 23202571,
+      "sha256": "e659d2573921c8e9aabd4587b55a6920093b969f76246c833e6e5a6eb1a737c3",
+      "compressedBytes": 8722985,
+      "parts": [
+        {
+          "path": "lld-fcf9cf38745d5ffac84a3b30b17532548fe301db660f9a27e83954a90da60b9d.gz.part-0",
+          "bytes": 8722985,
+          "sha256": "fcf9cf38745d5ffac84a3b30b17532548fe301db660f9a27e83954a90da60b9d"
+        }
+      ],
+      "upstreamSha256": "810bb3be4eec8ad6bae60ceb7355c07bf7de8a54b5c8acb4d7a80613bd43c4bf"
+    },
+    {
+      "name": "sysroot",
+      "bytes": 11598170,
+      "sha256": "cfe89d99ac8aae652c078229ec6cfc5179e3e46c01a7694106584faf68fbc3d6",
+      "compressedBytes": 2026345,
+      "parts": [
+        {
+          "path": "sysroot-578b4c90eecc1f4ba509bfb80ab2d56ac341bce290af731a7a87899db1dc83f7.gz.part-0",
+          "bytes": 2026345,
+          "sha256": "578b4c90eecc1f4ba509bfb80ab2d56ac341bce290af731a7a87899db1dc83f7"
+        }
+      ],
+      "upstreamSha256": "dbed83f93f0fa695f36041b82a95a8cd78f106a3f49d9cd860e57ae1ac823318"
+    }
+  ],
+  "transferred": {
+    "frame.html": 234,
+    "c-browser-frame.mjs": 3706,
+    "c-browser-contract.mjs": 4664,
+    "manifest.json": 4272,
+    "clang-0005666d9d0b7b2e0f46171515368273eafeb1a50dccc717cf1214f02f88a5ab.gz.part-0": 15053112,
+    "lld-fcf9cf38745d5ffac84a3b30b17532548fe301db660f9a27e83954a90da60b9d.gz.part-0": 8722985,
+    "sysroot-578b4c90eecc1f4ba509bfb80ab2d56ac341bce290af731a7a87899db1dc83f7.gz.part-0": 2026345,
+    "c-browser-compiler.mjs": 4635,
+    "c-browser-guest.mjs": 2230,
+    "vendor/browser_wasi_shim/fd.js": 1911,
+    "vendor/browser_wasi_shim/fs_mem.js": 12839,
+    "vendor/browser_wasi_shim/wasi.js": 16430,
+    "clang.js": 74193,
+    "lld.js": 71604,
+    "asm-browser-limits.mjs": 5747,
+    "vendor/browser_wasi_shim/debug.js": 423,
+    "vendor/browser_wasi_shim/wasi_defs.js": 9177
+  },
+  "offlineRequests": 0,
+  "limits": {
+    "diagnostic": "/main.c:3:14: error: use of undeclared identifier 'no_declarada'\n    3 | printf(\"%d\", no_declarada); return 0;\n      |              ^\n1 error generated.\n",
+    "linker": "wasm-ld: error: /tmp/main-736439.o: undefined symbol: ausente\n",
+    "stdout": "salida\n",
+    "stderr": "error\n",
+    "nonzeroExit": 7,
+    "outputBytes": 65536,
+    "cancelled": true,
+    "recovered": true,
+    "timedOut": true,
+    "guestMemoryBytes": 131072,
+    "hostFileDenied": true
+  },
+  "measurements": [
+    {
+      "viewport": "escritorio",
+      "columns": [
+        "prepareMs",
+        "firstCompileMs",
+        "firstLinkMs",
+        "firstExecMs",
+        "editCompileMs",
+        "editLinkMs",
+        "editExecMs"
+      ],
+      "values": [
+        [
+          849.9,
+          269.8,
+          68.7,
+          3.2,
+          87.7,
+          41.9,
+          1.5
+        ],
+        [
+          879.4,
+          206.5,
+          57,
+          0.9,
+          43.3,
+          30,
+          1.7
+        ],
+        [
+          707.2,
+          196.8,
+          54.9,
+          1.2,
+          43.2,
+          37.8,
+          1.5
+        ],
+        [
+          681.3,
+          196.1,
+          56.7,
+          0.8,
+          40.2,
+          30.3,
+          1.5
+        ],
+        [
+          665,
+          198.1,
+          50.9,
+          0.9,
+          43.4,
+          28.1,
+          1.5
+        ]
+      ],
+      "linearMemoryBytes": {
+        "clang": 145031168,
+        "lld": 140771328
+      }
+    },
+    {
+      "viewport": "celular emulado",
+      "columns": [
+        "prepareMs",
+        "firstCompileMs",
+        "firstLinkMs",
+        "firstExecMs",
+        "editCompileMs",
+        "editLinkMs",
+        "editExecMs"
+      ],
+      "values": [
+        [
+          647.5,
+          189.6,
+          58.3,
+          0.8,
+          41.2,
+          34.9,
+          1.4
+        ],
+        [
+          649.6,
+          188,
+          49.8,
+          1,
+          39.7,
+          28.5,
+          0.7
+        ],
+        [
+          653.9,
+          189.2,
+          51.9,
+          0.9,
+          43,
+          34.7,
+          0.8
+        ],
+        [
+          663.3,
+          191.9,
+          47.6,
+          0.9,
+          46.3,
+          26.6,
+          2.2
+        ],
+        [
+          646.7,
+          194.4,
+          52.6,
+          1.1,
+          47.4,
+          39.2,
+          1.4
+        ]
+      ],
+      "linearMemoryBytes": {
+        "clang": 145031168,
+        "lld": 140771328
+      }
+    }
+  ],
+  "matrixPending": [
+    "firefox",
+    "webkit"
+  ]
+}

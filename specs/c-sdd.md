@@ -323,6 +323,8 @@ Medir en Chrome/Chromium, Firefox y Safari/WebKit, incluyendo un móvil real rep
 
 Presupuestos iniciales propuestos para decidir si se publica: ningún asset >25 MiB (fragmentos ≤16 MiB); preferir ≤50 MiB transferidos en preparación fría de C-only; preparación ≤20 s en escritorio de referencia (con red de 50 Mbps y caché vacía), recompilación mínima caliente ≤3 s; no provocar cierres por memoria; objetivo ≤512 MiB de pico para el conjunto del compilador cuando sea medible. Son umbrales de evaluación, no resultados ni garantías en todo dispositivo. Si no se cumplen, documentar el cuello de botella, aplicar mejoras o restringir dispositivos/familias; el contenido local puede seguir avanzando.
 
+La [evidencia del punto 3](verification/c-point-3/README.md) registra el candidato preparado, las pruebas ejecutadas y los criterios pendientes de comprobar antes de P5.
+
 ## 6. Integración con el editor de AllDoc
 
 ### Arquitectura y experiencia de usuario

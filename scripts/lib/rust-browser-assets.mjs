@@ -50,6 +50,27 @@ export async function splitAsset(directory, name, bytes, partBytes = 16 * 1024 *
   return {name, bytes: bytes.length, sha256: sha256(bytes), parts};
 }
 
+export async function prepareBrowserWasiShim(destination) {
+  const shim = [];
+  for (const file of ['debug.js', 'fd.js', 'fs_mem.js', 'wasi.js', 'wasi_defs.js']) {
+    const name = 'vendor/browser_wasi_shim/' + file;
+    const blob = workerFiles[name];
+    const upstream = 'https://raw.githubusercontent.com/AngelOnFira/weblings/' + revision + '/app/public/' + name;
+    const rustCache = join(evidenceDirectory, 'dist', 'weblings', name);
+    const cached = await readFile(rustCache).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    const path = join(destination, name);
+    if (cached && gitHash(cached) === blob) {
+      await mkdir(dirname(path), {recursive: true});
+      await writeFile(path, cached);
+    }
+    const bytes = await cachedDownload(upstream, path, data => gitHash(data) === blob);
+    shim.push({path: name, bytes: bytes.length, sha256: sha256(bytes), gitBlob: blob});
+  }
+  return shim;
+}
+
 async function cachedDownload(url, path, verify) {
   const cached = await readFile(path).catch(error => {
     if (error.code !== 'ENOENT') throw error;

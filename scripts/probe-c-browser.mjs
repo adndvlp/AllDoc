@@ -1,0 +1,337 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {execFileSync} from 'node:child_process';
+import {createReadStream} from 'node:fs';
+import {copyFile, readFile, writeFile} from 'node:fs/promises';
+import {arch, cpus, platform, release, totalmem} from 'node:os';
+import {join} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {chromium, firefox, webkit} from '@playwright/test';
+import {validateRuntimeLocation} from '../src/practice/isolation/policy.ts';
+import {createRuntimeHandler} from './lib/runtime-http.mjs';
+import {directory, version} from './lib/c-browser-assets.mjs';
+import {memoryLimit, outputLimit, partLimit} from './lib/c-browser-contract.mjs';
+import {sha256} from './lib/rust-browser-assets.mjs';
+
+const dist = join(directory, 'dist');
+const entryFiles = ['c-browser-frame.mjs', 'c-browser-compiler.mjs', 'c-browser-guest.mjs', 'c-browser-contract.mjs', 'asm-browser-limits.mjs'];
+const html = '<!doctype html><meta charset="utf-8"><title>Prueba de C17</title>'
+  + '<label for="source">Código C</label><textarea id="source"></textarea><button>Ejecutar</button>'
+  + '<output></output><script type="module" src="c-browser-frame.mjs"></script>';
+const source = text => ['#include <stdio.h>', 'int main(void) {', text, '}', ''].join('\n');
+const c42 = source('printf("C: %d\\n", 6 * 7); return 0;');
+const c48 = c42.replace('6 * 7', '6 * 8');
+const workers = ['c-browser-compiler.mjs', 'c-browser-guest.mjs'];
+const scripts = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'";
+const workerCsp = scripts + "; connect-src 'none'";
+const frameCsp = origin => scripts + "; worker-src 'self'; connect-src 'self'; frame-ancestors " + origin;
+const bandwidth = process.argv.includes('--50mbps') ? 50 : null;
+
+function listen(server, host) {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, host, () => resolve(`http://${host}:${server.address().port}`));
+  });
+}
+
+async function origins(manifest) {
+  let appOrigin;
+  let origin;
+  let handler;
+  const app = createServer((request, response) => {
+    if (request.method !== 'GET' || request.url !== '/') return response.writeHead(404).end();
+    response.writeHead(200, {'Content-Type': 'text/html', 'Content-Security-Policy': "default-src 'none'; frame-src " + origin});
+    response.end(frameMarkup(origin));
+  });
+  const parts = new Map(manifest.parts.map(part => ['/' + part.path, part.bytes]));
+  const runtime = createServer((request, response) => {
+    const bytes = parts.get(request.url);
+    if (!bandwidth || !bytes || request.method !== 'GET') return handler(request, response);
+    serveThrottledPart(request, response, bytes, frameCsp(appOrigin))
+      .catch(() => response.destroy());
+  });
+  const close = () => {app.close(); runtime.close();};
+  try {
+    appOrigin = await listen(app, '127.0.0.1');
+    origin = await listen(runtime, 'localhost');
+    const locations = validateRuntimeLocation(appOrigin, origin);
+    handler = createRuntimeHandler({directory: dist, manifest: {...manifest, ...locations, csp: frameCsp(appOrigin),
+      framePolicies: Object.fromEntries(workers.map(path => [path, workerCsp]))}});
+    return {...locations, mode: 'http', close};
+  } catch (error) {
+    close();
+    if (!['EPERM', 'EACCES'].includes(error.code)) throw error;
+    const locations = validateRuntimeLocation('http://127.0.0.1:4173', 'http://localhost:4174');
+    return {...locations, mode: 'intercepted', close};
+  }
+}
+
+async function serveThrottledPart(request, response, bytes, csp) {
+  response.writeHead(200, {'Content-Type': 'application/octet-stream', 'Content-Length': bytes,
+    'Cache-Control': 'public, max-age=31536000, immutable', 'Content-Security-Policy': csp,
+    'X-Content-Type-Options': 'nosniff', 'Connection': 'close'});
+  const start = performance.now();
+  let delivered = 0;
+  for await (const chunk of createReadStream(join(dist, request.url.slice(1)), {highWaterMark: 256 * 1024})) {
+    delivered += chunk.length;
+    await delay(Math.max(0, delivered / (bandwidth * 125) - (performance.now() - start)));
+    if (response.destroyed) return;
+    await new Promise((resolve, reject) => response.write(chunk, error => error ? reject(error) : resolve()));
+  }
+  response.end();
+}
+
+function frameMarkup(runtimeOrigin) {
+  return '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<iframe title="C17" sandbox="allow-scripts allow-same-origin" src="' + runtimeOrigin + '/frame.html"></iframe>';
+}
+
+async function intercept(context, origins, files) {
+  await context.route('**/*', async route => {
+    const {origin, pathname} = new URL(route.request().url());
+    if (origin === origins.appOrigin && pathname === '/') {
+      return route.fulfill({body: frameMarkup(origins.runtimeOrigin), contentType: 'text/html',
+        headers: {'Content-Security-Policy': "default-src 'none'; frame-src " + origins.runtimeOrigin}});
+    }
+    const path = pathname.slice(1);
+    if (origin !== origins.runtimeOrigin || !files.includes(path)) return route.abort();
+    const contentType = path.endsWith('.html') ? 'text/html' : path.endsWith('.json') ? 'application/json'
+      : /\.[cm]?js$/.test(path) ? 'text/javascript' : 'application/octet-stream';
+    return route.fulfill({path: join(dist, path), contentType, headers: {
+      'Content-Security-Policy': workers.includes(path) ? workerCsp : frameCsp(origins.appOrigin),
+      'X-Content-Type-Options': 'nosniff',
+    }});
+  });
+}
+
+async function inspect() {
+  const manifest = JSON.parse(await readFile(join(dist, 'manifest.json'), 'utf8'));
+  assert.equal(manifest.version, version);
+  const files = [];
+  for (const item of [...manifest.assets.flatMap(asset => asset.parts), ...manifest.scripts, ...manifest.shim, manifest.license]) {
+    const bytes = await readFile(join(dist, item.path));
+    assert.equal(bytes.length, item.bytes, item.path);
+    assert.equal(sha256(bytes), item.sha256, item.path);
+    assert.ok(bytes.length <= partLimit, item.path);
+    files.push(item.path);
+  }
+  for (const path of [...entryFiles, 'frame.html', 'manifest.json']) files.push(path);
+  return {manifest, files};
+}
+
+async function startExecution(frame, text) {
+  await frame.locator('textarea').fill(text);
+  await frame.getByRole('button', {name: 'Ejecutar'}).click();
+}
+
+const result = frame => frame.evaluate(() => globalThis.cProbe.result());
+async function execute(frame, text) {
+  await startExecution(frame, text);
+  const outcome = await result(frame);
+  if (outcome.phase === 'infrastructure') throw new Error(outcome.error);
+  return outcome;
+}
+
+function expectOutput(outcome, stdout) {
+  assert.equal(outcome.phase, 'execution', JSON.stringify(outcome));
+  assert.equal(outcome.exit, 0, JSON.stringify(outcome));
+  assert.equal(outcome.stdout, stdout);
+  assert.ok(outcome.memoryBytes <= memoryLimit);
+}
+
+async function exhaustive(frame) {
+  const diagnostic = await execute(frame, source('printf("%d", no_declarada); return 0;'));
+  assert.equal(diagnostic.phase, 'compile');
+  assert.match(diagnostic.diagnostic.stderr, /main\.c:3:\d+: error:.*no_declarada/);
+  expectOutput(await execute(frame, c48), 'C: 48\n');
+
+  const linking = await execute(frame, 'int ausente(void); int main(void) { return ausente(); }\n');
+  assert.equal(linking.phase, 'link');
+  assert.match(linking.diagnostic.stderr, /undefined symbol: ausente/);
+
+  const channels = await execute(frame, source('puts("salida"); fputs("error\\n", stderr); return 7;'));
+  assert.equal(channels.phase, 'execution');
+  assert.equal(channels.stdout, 'salida\n');
+  assert.equal(channels.stderr, 'error\n');
+  assert.equal(channels.exit, 7);
+
+  const truncated = await execute(frame, source('for (int i = 0; i < 70000; ++i) putchar(120); return 0;'));
+  assert.equal(truncated.phase, 'execution');
+  assert.equal(truncated.bytes, outputLimit);
+  assert.equal(truncated.truncated, true);
+
+  const allocating = await execute(frame, '#include <stdlib.h>\n' + source(
+    'void *p = malloc(65u * 1024u * 1024u); puts(p ? "reserva" : "límite"); free(p); return 0;'));
+  expectOutput(allocating, 'límite\n');
+  const isolatedFile = await execute(frame, source(
+    'FILE *f = fopen("/etc/passwd", "r"); puts(f ? "abierto" : "inaccesible"); if (f) fclose(f); return 0;'));
+  expectOutput(isolatedFile, 'inaccesible\n');
+
+  const loop = 'int main(void) { volatile unsigned i = 0; for (;;) ++i; }\n';
+  await startExecution(frame, loop);
+  await frame.waitForFunction(() => globalThis.cProbe.phase() === 'executing');
+  await frame.evaluate(() => globalThis.cProbe.stop());
+  assert.equal((await result(frame)).phase, 'cancelled');
+  expectOutput(await execute(frame, c48), 'C: 48\n');
+  assert.equal((await execute(frame, loop)).phase, 'timeout');
+  expectOutput(await execute(frame, c42), 'C: 42\n');
+  return {diagnostic: diagnostic.diagnostic.stderr, linker: linking.diagnostic.stderr,
+    stdout: channels.stdout, stderr: channels.stderr, nonzeroExit: channels.exit, outputBytes: truncated.bytes,
+    cancelled: true, recovered: true, timedOut: true, guestMemoryBytes: allocating.memoryBytes, hostFileDenied: true};
+}
+
+function chromeRss() {
+  try {
+    const rows = execFileSync('ps', ['-axo', 'ppid=,pid=,rss='], {encoding: 'utf8'}).trim().split('\n')
+      .map(line => line.trim().split(/\s+/).map(Number));
+    const size = pid => rows.filter(([parent]) => parent === pid)
+      .reduce((total, [, child, rss]) => total + rss * 1024 + size(child), 0);
+    return size(process.pid) || null;
+  } catch {return null;}
+}
+
+async function sample(browser, locations, files, size, full) {
+  const baselineRss = chromeRss();
+  const context = await browser.newContext({...size, serviceWorkers: 'block'});
+  let peakRss = baselineRss;
+  const observe = () => {if (peakRss != null) peakRss = Math.max(peakRss, chromeRss() ?? 0);};
+  const sampler = setInterval(observe, 125);
+  try {
+    if (locations.mode === 'intercepted') await intercept(context, locations, files);
+    const page = await context.newPage();
+    const issues = [];
+    const requests = [];
+    const transferred = {};
+    const policies = {};
+    context.on('request', request => requests.push([request.method(), request.url()]));
+    context.on('response', response => {
+      const {origin, pathname} = new URL(response.url());
+      if (origin === locations.runtimeOrigin) {
+        const headers = response.headers();
+        transferred[pathname.slice(1)] = Number(headers['content-length']) || null;
+        if (pathname.includes('.gz.part-')) {
+          if (headers['content-type'] !== 'application/octet-stream' || headers['access-control-allow-origin']) {
+            issues.push('Cabeceras de binario incorrectas para ' + pathname);
+          }
+        }
+        if (workers.includes(pathname.slice(1))) policies[pathname.slice(1)] = headers['content-security-policy'];
+      }
+    });
+    page.on('pageerror', error => issues.push(error.message));
+    await page.goto(locations.appOrigin);
+    const frame = page.frames().find(candidate => candidate.url().startsWith(locations.runtimeOrigin + '/'));
+    assert.ok(frame);
+    const isolated = await frame.evaluate(() => {
+      try { void parent.document; return false; } catch {return isSecureContext;}
+    });
+    assert.equal(isolated, true);
+    await frame.waitForFunction(() => Boolean(globalThis.cProbe));
+    const prepareMs = await frame.evaluate(() => globalThis.cProbe.prepare());
+    if (full) {
+      await frame.evaluate(() => globalThis.cProbe.reserveGuest());
+      await frame.evaluate(() => globalThis.cProbe.reserveGuest());
+    }
+    const first = await execute(frame, c42);
+    expectOutput(first, 'C: 42\n');
+    const before = requests.length;
+    await context.setOffline(true);
+    if (locations.mode === 'intercepted') await context.route('**/*', route => route.abort());
+    const warm = await execute(frame, c48);
+    expectOutput(warm, 'C: 48\n');
+    const standard = await execute(frame, source('printf("%ld\\n", __STDC_VERSION__); return 0;'));
+    expectOutput(standard, '201710\n');
+    const limits = full ? await exhaustive(frame) : undefined;
+    observe();
+    assert.equal(requests.length - before, 0);
+    assert.ok(requests.every(([method, address]) => method === 'GET'
+      && [locations.appOrigin, locations.runtimeOrigin].includes(new URL(address).origin)));
+    assert.deepEqual(issues, []);
+    assert.deepEqual(policies, Object.fromEntries(workers.map(path => [path, workerCsp])));
+    const timing = ({compileMs, linkMs, execMs, clangMemoryBytes, lldMemoryBytes}) =>
+      ({compileMs, linkMs, execMs, clangMemoryBytes, lldMemoryBytes});
+    return {prepareMs, first: timing(first), warm: timing(warm), peakRssBytes: peakRss,
+      peakAddedRssBytes: peakRss == null ? null : peakRss - baselineRss, offlineRequests: 0, transferred, limits};
+  } finally {
+    clearInterval(sampler);
+    await context.close();
+  }
+}
+
+function statistics(rows, select) {
+  const values = rows.map(select).sort((a, b) => a - b);
+  return {median: Math.round(values[Math.floor(values.length / 2)]), max: Math.round(values.at(-1))};
+}
+
+async function main() {
+  const {manifest, files} = await inspect();
+  for (const path of entryFiles) await copyFile(new URL('./lib/' + path, import.meta.url), join(dist, path));
+  await writeFile(join(dist, 'frame.html'), html);
+  const locations = await origins({files, parts: manifest.assets.flatMap(asset => asset.parts)});
+  const host = {platform: platform(), release: release(), arch: arch(), cpu: cpus()[0]?.model, ram: totalmem()};
+  const report = {manifest, host, delivery: locations.mode,
+    memoryMetric: 'RSS acumulado de procesos descendientes, incluye navegador y puede contar memoria compartida más de una vez.',
+    connection: bandwidth && locations.mode === 'http' ? 'Loopback con descarga de binarios a 50 Mbps'
+      : 'Loopback sin limitación de ancho de banda', runs: []};
+  const one = process.argv.includes('--smoke');
+  const testSizes = [{name: 'escritorio', viewport: {width: 1280, height: 800}},
+    {name: 'celular emulado', viewport: {width: 390, height: 844}, hasTouch: true}];
+  try {
+    for (const engine of one ? [chromium] : [chromium, firefox, webkit]) {
+      const browserName = engine.name();
+      for (const {name, ...size} of one || browserName !== 'chromium' ? testSizes.slice(0, 1) : testSizes) {
+        let browser;
+        const row = {browser: browserName, viewport: name, samples: []};
+        report.runs.push(row);
+        try {
+          browser = await engine.launch({timeout: 15_000,
+            args: locations.mode === 'intercepted' && browserName === 'chromium' ? ['--single-process'] : []});
+          row.version = browser.version();
+        } catch (error) {
+          row.status = 'unavailable';
+          row.reason = error.message.split('\n')[0];
+          console.log(browserName + ': sin medir (' + error.message.split('\n')[0] + ')');
+          continue;
+        }
+        try {
+          for (let index = 0; index < (one ? 1 : 5); index++) {
+            // Chromium en single-process se cierra al cerrar el único contexto.
+            if (index > 0 && locations.mode === 'intercepted' && browserName === 'chromium') {
+              await browser.close();
+              browser = await engine.launch({args: ['--single-process']});
+            }
+            row.samples.push(await sample(browser, locations, files, size, index === 0 && name === 'escritorio'));
+          }
+          row.status = 'measured';
+          row.prepare = statistics(row.samples, entry => entry.prepareMs);
+          row.warm = statistics(row.samples, entry => entry.warm.compileMs + entry.warm.linkMs + entry.warm.execMs);
+          row.peakAddedRssBytes = row.samples[0].peakAddedRssBytes == null ? null
+            : Math.max(...row.samples.map(entry => entry.peakAddedRssBytes));
+          console.log(`${browserName} ${name} · ${row.samples.length} muestras · preparar ${row.prepare.median} ms · editar ${row.warm.median} ms`);
+        } catch (error) {
+          row.status = 'failed';
+          row.reason = error.message;
+          console.error(browserName + ' ' + name + ': ' + error.message);
+        } finally {
+          await browser.close();
+        }
+      }
+    }
+    const strict = process.argv.includes('--require-matrix');
+    const measured = report.runs.filter(row => row.status === 'measured');
+    const shippedBytes = manifest.assets.reduce((bytes, asset) => bytes + asset.compressedBytes, 0);
+    report.budget = {shippedBytes, bandwidthMeasured: bandwidth === 50 && locations.mode === 'http',
+      matrixComplete: !one && measured.length === report.runs.length,
+      timingMet: measured.every(row => row.prepare.max <= 20_000 && row.warm.max <= 3000)};
+    if (measured.length === 0 || report.runs.some(row => row.status === 'failed')
+      || (strict && (one || !report.budget.matrixComplete || !report.budget.bandwidthMeasured
+        || !report.budget.timingMet || shippedBytes > 50 * 1024 ** 2))) process.exitCode = 1;
+  } finally {
+    locations.close();
+    const reportPath = join(directory, one ? 'report-smoke.json' : 'report.json');
+    await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n');
+    console.log('Informe: ' + reportPath);
+  }
+}
+
+try {await main();}
+catch (error) {console.error(error.message); process.exitCode = 1;}
