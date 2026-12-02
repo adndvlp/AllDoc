@@ -57,11 +57,12 @@ export const nasmSuggestions: CompletionSource = context => {
     if (symbol) globals.add(symbol);
     if (index === line.number) cursorScope = scope;
   }
+  const symbols = Array.from(globals).concat(Array.from(locals.get(cursorScope) ?? []));
   const options = [
     ...instructions.map(label => ({label, type: 'keyword'})),
     ...registers.map(label => ({label, type: 'variable', detail: 'registro'})),
     ...directives.map(label => ({label, type: 'keyword', detail: 'NASM'})),
-    ...[...globals, ...(locals.get(cursorScope) ?? [])].map(label => ({label, type: 'variable', detail: 'símbolo'})),
+    ...symbols.map(label => ({label, type: 'variable', detail: 'símbolo'})),
   ];
   return {from: pos - prefix.length, options, validFor: /^[\w.%$?]*$/};
 };

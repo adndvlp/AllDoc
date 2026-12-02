@@ -36,7 +36,7 @@ function declareSymbols(code: string) {
     const constant = /^\s*\.(?:equ|set)\s+([a-z_.$][\w.$]*)\s*,/i.exec(line);
     if (constant) constants.add(constant[1]);
   }
-  return {labels: [...labels], constants: [...constants]};
+  return {labels: Array.from(labels), constants: Array.from(constants)};
 }
 
 function armRegisters(thumb: boolean, opcode: string, memory: boolean) {

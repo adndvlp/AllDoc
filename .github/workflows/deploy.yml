@@ -64,9 +64,22 @@ jobs:
         run: npx playwright install --with-deps firefox webkit
 
       - name: Probar SQL, pandas, R, Excel, Google Sheets, Rust y ASM en navegador
+        id: browser-smoke
         env:
           PRACTICE_REQUIRE_ASM: '1'
         run: npm run test:browser:smoke
+
+      - name: Guardar el diagnóstico de las pruebas de navegador
+        if: failure() && steps.browser-smoke.outcome == 'failure'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: deploy-browser-smoke
+          if-no-files-found: ignore
+          path: |
+            benchmarks/browser-verifications/**/03-casos.log
+            benchmarks/browser-verifications/**/results.json
+            benchmarks/browser-verifications/**/verification.json
+            benchmarks/browser-verifications/**/error-context.md
 
       - name: Compilar AllDoc y el entorno de práctica
         env:
