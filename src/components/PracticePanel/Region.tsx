@@ -2,7 +2,7 @@ import {useId,type ReactNode} from 'react';
 import styles from './styles.module.css';
 
 export default function PracticeRegion({name,label,open,onToggle,tools,children}:{
- name:'data'|'editor'|'results';label:string;open:boolean;onToggle():void;tools?:ReactNode;children:ReactNode;
+ name:'data'|'input'|'editor'|'results';label:string;open:boolean;onToggle():void;tools?:ReactNode;children:ReactNode;
 }){
  const id=useId();
  return <section className={styles.region} data-practice-region={name} aria-labelledby={id+'-title'}>

@@ -5,7 +5,7 @@ import {cEvents, cIdentity, cPhases, type COutcome} from './events.ts';
 
 type Engine = {
   prepare(signal: AbortSignal, guests: number): Promise<void>;
-  run(source: string, progress: (phase: string) => void): Promise<COutcome>;
+  run(source: string, progress: (phase: string) => void, input?: RunRequest['input']): Promise<COutcome>;
   cancel(): void;
   dispose(): void;
 };
@@ -68,7 +68,7 @@ export function connectCBridge(port: MessagePort, session: string) {
             if (!run.stop && Object.hasOwn(cPhases, phase)) send(id, {kind: 'event', event: {
               ...identity, type: 'progress', phase: cPhases[phase],
             }});
-          });
+          }, request.input);
           if (!run.stop) for (const event of cEvents(request, result)) send(id, {kind: 'event', event});
         } catch (error) {if (!run.stop) throw error;}
         finally {active = undefined;}

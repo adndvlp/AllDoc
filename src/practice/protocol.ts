@@ -71,10 +71,13 @@ export function isRuntimeEvent(value: unknown, expected?: RunIdentity): value is
   switch (value.type) {
     case 'progress': return identifier(value.phase);
     case 'stream': return (value.channel === 'stdout' || value.channel === 'stderr') && text(value.text);
+    case 'warning':
     case 'error': return text(value.message)
       && (value.file === undefined || identifier(value.file))
       && (value.line === undefined || (counter(value.line) && value.line > 0))
-      && (value.column === undefined || (counter(value.column) && value.column > 0));
+      && (value.column === undefined || (counter(value.column) && value.column > 0))
+      && (value.endColumn === undefined || (identifier(value.file) && counter(value.line) && value.line > 0
+        && counter(value.column) && counter(value.endColumn) && value.endColumn > value.column));
     case 'end': return ['success', 'error', 'cancelled', 'timeout'].includes(value.status as string) && typeof value.environmentReset === 'boolean';
     case 'file': return isArtifactFile(value.path, value.bytes);
     case 'figure': return identifier(value.title) && value.bytes instanceof Uint8Array

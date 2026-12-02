@@ -3,6 +3,7 @@ import {counter, datasetReference, identifier, record, text} from '../guards.ts'
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
 import {cFile, cRuntimeId, cSourceBytes} from '../adapters/c/environment.ts';
+import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
 import {asmFile, asmRuntimeId, asmSourceBytes} from '../adapters/asm/environment.ts';
 import {asmArmFile, asmArmLanguage, asmArmRuntimeId, asmThumbLanguage, asmThumbRuntimeId,
   asmA64Language, asmA64RuntimeId, isAsmArmLanguage} from '../adapters/asm-arm/environment.ts';
@@ -22,6 +23,10 @@ export function isRunRequest(v: unknown): v is RunRequest {
     || new Set(files.map((f) => f.languageId)).size !== 1
     || files.reduce((size, f) => size + new TextEncoder().encode(f.content).length, 0) > 1_048_576) return false;
   const file = files.find((f) => f.path === v.entryFile);
+  if (v.input !== undefined) {
+    if (file?.languageId !== 'c') return false;
+    try {readCInput(v.input);} catch {return false;}
+  }
   if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= rustSourceBytes;
   if (file?.languageId === 'c') return files.length === 1 && v.entryFile === cFile && v.selection === undefined

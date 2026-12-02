@@ -1,4 +1,5 @@
 import {fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
+import {validCArgs, validCStdin} from './c-browser-input.mjs';
 
 const blocks = new RegExp('^' + fence + '(c|bash)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 
@@ -10,15 +11,14 @@ function parseInput(fields, id) {
   const input = {};
   if (fields.has('Entrada')) {
     const stdin = jsonField(fields, 'Entrada');
-    if (typeof stdin !== 'string' || Buffer.byteLength(stdin) > 32 * 1024) {
+    if (!validCStdin(stdin)) {
       throw new Error('Entrada estándar inválida en ' + id);
     }
     input.stdin = stdin;
   }
   if (fields.has('Argumentos')) {
     const args = jsonField(fields, 'Argumentos');
-    if (!Array.isArray(args) || args.length > 32 || !args.every(arg => typeof arg === 'string' && !arg.includes('\0'))
-      || args.reduce((bytes, arg) => bytes + Buffer.byteLength(arg) + 1, 0) > 8 * 1024) {
+    if (!validCArgs(args)) {
       throw new Error('Argumentos inválidos en ' + id);
     }
     input.args = args;

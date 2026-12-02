@@ -12,9 +12,8 @@ export const cPhases: Readonly<Record<string, string>> = {
 export const cIdentity = ({runId, generation, revision}: RunRequest) =>
   ({protocolVersion: 1 as const, runId, generation, revision});
 
-function editorColumn(source: string, line: number, byte: number) {
-  const text = source.split('\n')[line - 1];
-  if (text === undefined) return undefined;
+function editorColumn(text: string, byte: number) {
+  if (byte < 1) return undefined;
   const encoder = new TextEncoder();
   let position = 1;
   let offset = 1;
@@ -23,7 +22,30 @@ function editorColumn(source: string, line: number, byte: number) {
     if (offset > byte) break;
     position += character.length;
   }
-  return position;
+  return byte <= offset ? position : undefined;
+}
+
+function compilerDiagnostics(request: RunRequest, log: string): RuntimeEvent[] {
+  const identity = cIdentity(request);
+  const lines = request.files[0].content.split('\n');
+  return log.split('\n').flatMap(diagnostic => {
+    const match = /^(?:\/)?main\.c:(\d+):(\d+):((?:\{[^}]*\})+:)? (warning|(?:fatal )?error): (.+)$/.exec(diagnostic);
+    if (!match) return [];
+    const [, row, byte, ranges, severity, detail] = match;
+    const type = severity === 'warning' ? 'warning' as const : 'error' as const;
+    const message = (type === 'warning' ? 'Advertencia de compilación. ' : 'Error de compilación. ') + detail;
+    const line = Number(row);
+    const text = lines[line - 1];
+    if (text === undefined) return [{...identity, type, message}];
+    const column = editorColumn(text, Number(byte));
+    if (column === undefined) return [{...identity, type, message}];
+    const sameLine = [...(ranges ?? '').matchAll(/\{(\d+):(\d+)-(\d+):(\d+)\}/g)]
+      .find(([, start, from, end, to]) => start === row && end === row && Number(from) <= Number(byte) && Number(byte) < Number(to));
+    const rangeStart = sameLine && editorColumn(text, Number(sameLine[2]));
+    const endColumn = sameLine ? editorColumn(text, Number(sameLine[4])) : undefined;
+    return [{...identity, type, message, file: cFile, line, column: rangeStart ?? column,
+      ...(endColumn !== undefined && endColumn > (rangeStart ?? column) && {endColumn})}];
+  });
 }
 
 export function cEvents(request: RunRequest, result: COutcome): RuntimeEvent[] {
@@ -31,24 +53,12 @@ export function cEvents(request: RunRequest, result: COutcome): RuntimeEvent[] {
   const events: RuntimeEvent[] = [];
   const progress = (phase: string) => events.push({...identity, type: 'progress', phase});
   const failure = (message: string) => events.push({...identity, type: 'error', message});
+  if (result.diagnostic?.stderr) events.push(...compilerDiagnostics(request, result.diagnostic.stderr));
   if (result.phase === 'compile') {
-    const source = request.files[0].content;
-    const diagnostics = (result.diagnostic?.stderr ?? '').split('\n');
-    for (const diagnostic of diagnostics) {
-      const location = /^(?:\/)?main\.c:(\d+):(\d+): (?:fatal )?error: (.+)$/.exec(diagnostic);
-      if (location) {
-        const line = Number(location[1]);
-        events.push({...identity, type: 'error', file: cFile, line, column: editorColumn(source, line, Number(location[2])),
-          message: 'Error de compilación. ' + location[3]});
-      }
-    }
-    if (!events.length) failure('Error de compilación. ' + (result.diagnostic?.stderr || 'Clang no generó un objeto.'));
+    if (!events.some(event => event.type === 'error')) failure('Error de compilación. ' + (result.diagnostic?.stderr || 'Clang no generó un objeto.'));
   } else if (result.phase === 'link') {
     failure('Error de enlace. ' + (result.diagnostic?.stderr || 'LLD no generó un módulo.'));
   } else if (result.phase === 'execution') {
-    for (const warning of (result.diagnostic?.stderr ?? '').split('\n').filter(line => line.includes('warning:'))) {
-      progress(('Advertencia de compilación. ' + warning).slice(0, 256));
-    }
     for (const channel of ['stdout', 'stderr'] as const) {
       const text = result[channel];
       if (text) events.push({...identity, type: 'stream', channel, text});

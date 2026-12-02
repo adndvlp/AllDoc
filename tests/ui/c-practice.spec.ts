@@ -91,3 +91,72 @@ test('c práctica: detener código y fallos de enlace recuperan el mismo editor'
     await expect(result.getByRole('group', {name: 'stdout'}).locator('pre')).toHaveText('recuperado');
   } finally {await context.setOffline(false);}
 });
+
+test('c práctica: stdin finito acepta UTF-8, EOF y guarda la entrada al recargar', async ({page}) => {
+  test.setTimeout(100_000);
+  await page.goto('/apuntes/lenguajes/c/entrada-estandar/stdin-eof');
+  const practice = page.getByRole('button', {name: 'Practicar C'});
+  await expect(practice).toBeVisible();
+  await practice.click();
+  const panel = page.getByRole('dialog', {name: 'Práctica C', exact: true});
+  const input = panel.getByRole('textbox', {name: 'Entrada estándar'});
+  const run = panel.getByRole('button', {name: 'Ejecutar', exact: true});
+  const stdout = practiceResults(page).getByRole('group', {name: 'stdout'});
+  await expect(input).toHaveValue('abc');
+  await input.fill('á😀');
+  await expect(run).toBeEnabled({timeout: 65_000});
+  await run.press('Enter');
+  await expect(stdout).toHaveText(/Bytes: 6/);
+  await input.fill('');
+  await expect(practiceResults(page)).toContainText('versión anterior');
+  await run.press('Enter');
+  await expect(stdout).toHaveText(/Bytes: 0/);
+  await expect(panel.getByText('Guardado local', {exact: true})).toBeVisible();
+  await panel.getByRole('button', {name: 'Volver al apunte'}).click();
+  await page.reload();
+  await page.getByRole('button', {name: 'Practicar C'}).click();
+  await expect(input).toHaveValue('');
+  await expect(practiceResults(page)).toHaveCount(0);
+});
+
+test('c práctica: argumentos completos, autocompletado dentro del token y rango real de advertencia', async ({page}) => {
+  test.setTimeout(100_000);
+  await page.goto('/apuntes/lenguajes/c/funciones/argc-argv');
+  await page.getByRole('button', {name: 'Practicar C'}).click();
+  const panel = page.getByRole('dialog', {name: 'Práctica C', exact: true});
+  const arg = panel.getByRole('textbox', {name: 'Argumento 1', exact: true});
+  const run = panel.getByRole('button', {name: 'Ejecutar', exact: true});
+  const editor = (await openPracticeRegion(page, 'editor')).getByRole('textbox', {name: 'Código C'});
+  const result = practiceResults(page);
+  await expect(arg).toHaveValue('cuaderno');
+  await arg.fill('café 😀 con espacios');
+  await panel.getByRole('button', {name: 'Añadir argumento'}).press('Enter');
+  await expect(panel.getByRole('textbox', {name: 'Argumento 2', exact: true})).toBeFocused();
+  await panel.getByRole('button', {name: 'Quitar argumento 2'}).press('Enter');
+  await expect(panel.getByRole('button', {name: 'Añadir argumento'})).toBeFocused();
+  await expect(run).toBeEnabled({timeout: 65_000});
+  await run.click();
+  await expect(result.getByRole('group', {name: 'stdout'})).toHaveText(/Nombre: café 😀 con espacios/);
+  await editor.fill('strl_borrador(texto)');
+  await editor.press('Home');
+  await editor.press('ArrowRight');
+  await editor.press('ArrowRight');
+  await editor.press('ArrowRight');
+  await editor.press('ArrowRight');
+  await editor.press('Control+Space');
+  await expect(panel.getByRole('option').filter({hasText: 'strlen'})).toBeVisible();
+  // CodeMirror ignora Enter durante los primeros 75 ms de apertura de la lista.
+  await page.waitForTimeout(100);
+  await editor.press('Enter');
+  await expect(editor).toHaveText('strlen(texto)');
+  await expect(panel.getByRole('listbox')).toHaveCount(0);
+  await editor.fill('int main(void) {\n\t/*😀*/ int value = 1;\n\treturn 0;\n}');
+  await editor.press('ControlOrMeta+Enter');
+  await expect(result.getByRole('status').filter({hasText: 'Advertencia de compilación'})).toContainText('value');
+  await expect(result).toContainText('Ejecución completada');
+  await result.getByRole('button', {name: 'Ir a main.c, línea 2'}).press('Enter');
+  await expect(editor).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('value');
+  await editor.press('Tab');
+  await expect(editor).not.toBeFocused();
+});

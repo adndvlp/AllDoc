@@ -1,4 +1,5 @@
 import {readAsset, validateSource} from './c-browser-contract.mjs';
+import {readCInput} from './c-browser-input.mjs';
 
 function openWorker(url, waitsForReady = false) {
   const worker = new Worker(url, {type: 'module'});
@@ -98,8 +99,9 @@ export function createCEngine(base) {
     } catch (error) {dispose(); throw error;}
     finally {signal.removeEventListener('abort', abort);}
   }
-  async function run(source, progress) {
+  async function run(source, progress, value = {}) {
     validateSource(source);
+    const input = readCInput(value);
     if (running) throw new Error('El motor C17 está ocupado');
     const job = {cancelled: false};
     running = job;
@@ -123,7 +125,7 @@ export function createCEngine(base) {
       if (job.cancelled) return {phase: 'cancelled'};
       const guest = guests[0];
       active = guest;
-      const result = await guest.exchange({action: 'execute', guest: wasm}, 4000, progress);
+      const result = await guest.exchange({action: 'execute', guest: wasm, input}, 4000, progress);
       return {...compiled, ...result};
     } catch (error) {
       if (job.cancelled) return {phase: 'cancelled'};

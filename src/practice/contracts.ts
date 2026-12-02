@@ -1,3 +1,5 @@
+import type {CInput} from '../../scripts/lib/c-browser-input.mjs';
+
 /** Protocolo independiente del editor y de las librerías de ejecución. */
 export const PRACTICE_PROTOCOL_VERSION = 1;
 
@@ -38,6 +40,7 @@ export type Workspace = Readonly<{
   activeFile: string;
   revision: number;
   environmentVersion: string;
+  input?: CInput;
 }>;
 
 export type ColumnType = 'text' | 'integer' | 'number' | 'boolean' | 'bigint' | 'decimal' | 'date' | 'datetime';
@@ -79,15 +82,18 @@ export type RunRequest = Readonly<{
   files: readonly VirtualFile[];
   entryFile: string;
   selection?: Readonly<{from: number; to: number}>;
+  input?: CInput;
 }>;
 export type RunIdentity = Readonly<{runId: string; generation: number; revision: number}>;
+type Diagnostic = Readonly<{message: string; file?: string; line?: number; column?: number; endColumn?: number}>;
 export type RuntimeEvent = RunIdentity & {readonly protocolVersion: 1} & (
   | {readonly type: 'progress'; readonly phase: string}
   | {readonly type: 'stream'; readonly channel: 'stdout' | 'stderr'; readonly text: string}
   | {readonly type: 'table'; readonly columns: readonly DataColumn[]; readonly rows: readonly (readonly Cell[])[]; readonly truncated: boolean}
   | {readonly type: 'figure'; readonly title: string; readonly bytes: Uint8Array}
   | {readonly type: 'file'; readonly path: string; readonly bytes: Uint8Array}
-  | {readonly type: 'error'; readonly message: string; readonly file?: string; readonly line?: number; readonly column?: number}
+  | ({readonly type: 'error'} & Diagnostic)
+  | ({readonly type: 'warning'} & Diagnostic)
   | {readonly type: 'end'; readonly status: 'success' | 'error' | 'cancelled' | 'timeout'; readonly environmentReset: boolean}
 );
 export interface RuntimeAdapter {

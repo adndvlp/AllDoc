@@ -106,6 +106,6 @@ test('c: entrada del bloque B desde el catálogo y comandos reproducibles con st
   await expect(note.locator('pre').filter({hasText: '-std=c17'})).toContainText('hola | ./programa');
   await note.getByText('Ver salida esperada', {exact: true}).click();
   await expect(note.getByRole('region', {name: /^Resultado de/})).toContainText('Línea: hola');
-  await expect(page.getByRole('button', {name: 'Practicar C'})).toHaveCount(0);
+  await expect(page.getByRole('button', {name: 'Practicar C'})).toBeVisible();
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

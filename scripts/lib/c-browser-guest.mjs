@@ -2,13 +2,14 @@ import {Fd} from './vendor/browser_wasi_shim/fd.js';
 import {File, OpenFile} from './vendor/browser_wasi_shim/fs_mem.js';
 import WASI from './vendor/browser_wasi_shim/wasi.js';
 import {boundedOutput, memoryLimit} from './c-browser-contract.mjs';
+import {readCInput} from './c-browser-input.mjs';
 
 const permitted = new Set(['args_get', 'args_sizes_get', 'clock_time_get', 'environ_get', 'environ_sizes_get',
   'fd_close', 'fd_fdstat_get', 'fd_fdstat_set_flags', 'fd_filestat_get', 'fd_prestat_get', 'fd_prestat_dir_name', 'fd_read', 'fd_seek',
   'fd_write', 'path_open', 'proc_exit', 'random_get']);
 
 // Sin preopen directory y con stdin finito. Todos los descriptores son memoria del Worker.
-function run(guest) {
+function run(guest, value) {
   const start = performance.now();
   const output = boundedOutput();
   class Output extends Fd {
@@ -22,8 +23,18 @@ function run(guest) {
     }
   }
   try {
-    const descriptors = [new OpenFile(new File(new Uint8Array(0))), new Output('stdout'), new Output('stderr')];
-    const wasi = new WASI(['main.wasm'], [], descriptors, {debug: false});
+    const {stdin = '', args = []} = readCInput(value);
+    const encoder = new TextEncoder();
+    const argv = ['main.wasm', ...args];
+    const descriptors = [new OpenFile(new File(encoder.encode(stdin), {readonly: true})), new Output('stdout'), new Output('stderr')];
+    const wasi = new WASI(argv, [], descriptors, {debug: false});
+    // El shim escribe los argumentos en UTF-8, pero calcula su tamaño en UTF-16.
+    wasi.wasiImport.args_sizes_get = (argc, size) => {
+      const memory = new DataView(wasi.inst.exports.memory.buffer);
+      memory.setUint32(argc, argv.length, true);
+      memory.setUint32(size, argv.reduce((bytes, arg) => bytes + encoder.encode(arg).length + 1, 0), true);
+      return 0;
+    };
     const imports = Object.create(null);
     for (const {module, name, kind} of WebAssembly.Module.imports(guest)) {
       if (module !== 'wasi_snapshot_preview1' || kind !== 'function' || !permitted.has(name)) {
@@ -43,6 +54,6 @@ function run(guest) {
 }
 
 self.onmessage = ({data}) => {
-  if (data.action === 'execute') self.postMessage(run(data.guest));
+  if (data.action === 'execute') self.postMessage(run(data.guest, data.input));
 };
 self.postMessage({phase: 'ready'});

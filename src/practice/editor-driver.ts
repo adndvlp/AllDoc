@@ -9,7 +9,7 @@ import {isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
 import {createEditorCompletionSource, type SemanticCompletion} from './editor-completion.ts';
 import type {RunRequest, RuntimeSchema, Workspace} from './contracts.ts';
 
-export type EditorLocation = {workspaceId: string; revision: number; file: string; line: number; column?: number};
+export type EditorLocation = {workspaceId: string; revision: number; file: string; line: number; column?: number; endColumn?: number};
 export type EditorHandle = {
   update(workspace: Workspace, schema: RuntimeSchema): Promise<void>;
   reveal(location: EditorLocation): boolean;
@@ -101,8 +101,9 @@ export async function mountPracticeEditor(parent: HTMLElement, options: Options)
       const line = doc.line(location.line);
       const column = location.column && Number.isInteger(location.column) ? location.column : 1;
       const anchor = Math.max(line.from, Math.min(line.to, line.from + column - 1));
+      const head = location.endColumn ? Math.max(anchor, Math.min(line.to, line.from + location.endColumn - 1)) : anchor;
       view.focus();
-      view.dispatch({selection: {anchor}, effects: EditorView.scrollIntoView(anchor, {y: 'center'})});
+      view.dispatch({selection: {anchor, head}, effects: EditorView.scrollIntoView(anchor, {y: 'center'})});
       return true;
     },
     measure(){if(!destroyed)view.requestMeasure();},

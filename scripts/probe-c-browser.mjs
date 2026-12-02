@@ -138,7 +138,8 @@ async function startExecution(frame, text) {
 }
 
 const result = frame => frame.evaluate(() => globalThis.cProbe.result());
-async function execute(frame, text) {
+async function execute(frame, text, input = {}) {
+  await frame.evaluate(value => globalThis.cProbe.setInput(value), input);
   await startExecution(frame, text);
   const outcome = await result(frame);
   if (outcome.phase === 'infrastructure') throw new Error(outcome.error);
@@ -155,7 +156,7 @@ function expectOutput(outcome, stdout) {
 async function exhaustive(frame) {
   const diagnostic = await execute(frame, source('printf("%d", no_declarada); return 0;'));
   assert.equal(diagnostic.phase, 'compile');
-  assert.match(diagnostic.diagnostic.stderr, /main\.c:3:\d+: error:.*no_declarada/);
+  assert.match(diagnostic.diagnostic.stderr, /main\.c:3:\d+:(?:(?:\{[^}]*\})+:)? error:.*no_declarada/);
   expectOutput(await execute(frame, c48), 'C: 48\n');
 
   const linking = await execute(frame, 'int ausente(void); int main(void) { return ausente(); }\n');
@@ -180,8 +181,22 @@ async function exhaustive(frame) {
     'FILE *f = fopen("/etc/passwd", "r"); puts(f ? "abierto" : "inaccesible"); if (f) fclose(f); return 0;'));
   expectOutput(isolatedFile, 'inaccesible\n');
 
-  for (const {id, code, expected, resultKind} of recipes ? await editorialRecipes() : []) {
-    const outcome = await execute(frame, code);
+  const countInput = source('size_t count = 0; while (getchar() != EOF) ++count; printf("%zu\\n", count); return 0;');
+  expectOutput(await execute(frame, countInput, {stdin: 'á😀\n'}), '7\n');
+  expectOutput(await execute(frame, countInput), '0\n');
+  const printArgs = '#include <stdio.h>\n#include <string.h>\nint main(int argc, char **argv) {\n'
+    + 'for (int i = 1; i < argc; ++i) printf("[%s] %zu\\n", argv[i], strlen(argv[i])); return 0;\n}';
+  expectOutput(await execute(frame, printArgs, {args: ['dos palabras', '', 'lápiz 😀']}), '[dos palabras] 12\n[] 0\n[lápiz 😀] 11\n');
+  const warning = await execute(frame, source('/*😀*/ int value = 1; puts("después"); return 0;'));
+  assert.equal(warning.exit, 0, JSON.stringify(warning));
+  assert.match(warning.diagnostic.stderr, /main\.c:3:\d+:\{3:\d+-3:\d+\}.*warning:/);
+  assert.equal(warning.stdout, 'después\n');
+  const badType = await execute(frame, '#line 100 "virtual.c"\n' + source('int *p = 1; (void)p; return 0;'));
+  assert.equal(badType.phase, 'compile');
+  assert.match(badType.diagnostic.stderr, /main\.c:4:\d+:\{4:\d+-4:\d+\}: error:.*integer to pointer/);
+  const selected = recipes ? await editorialRecipes() : [];
+  for (const {id, code, expected, resultKind, stdin, args} of selected) {
+    const outcome = await execute(frame, code, {stdin, args});
     if (resultKind === 'diagnostico') {
       assert.equal(outcome.phase, 'compile', id);
       assert.ok(outcome.diagnostic.stderr.split('\n').some(line => line.startsWith(`/main.c:${expected.line}:`)
@@ -190,6 +205,16 @@ async function exhaustive(frame) {
       assert.equal(outcome.phase, 'execution', id);
       assert.deepEqual({stdout: outcome.stdout, stderr: outcome.stderr, status: outcome.exit}, expected, id);
     }
+  }
+  if (recipes) {
+    const validation = selected.find(recipe => recipe.id === 'c/entrada-estandar/validacion/validar-unidades');
+    const invalid = await execute(frame, validation.code, {stdin: 'demasiado\n'});
+    assert.deepEqual([invalid.phase, invalid.exit, invalid.stdout, invalid.stderr],
+      ['execution', 1, '', 'Unidades inválidas\n']);
+    const args = selected.find(recipe => recipe.id === 'c/funciones/argc-argv/leer-argumento');
+    const missing = await execute(frame, args.code);
+    assert.deepEqual([missing.phase, missing.exit, missing.stdout, missing.stderr],
+      ['execution', 1, '', 'Uso: programa NOMBRE\n']);
   }
 
   const loop = 'int main(void) { volatile unsigned i = 0; for (;;) ++i; }\n';

@@ -30,7 +30,7 @@ function PlotResult({title, bytes, number}: Extract<RuntimeEvent, {type: 'figure
   </figure>;
 }
 
-type DiagnosticPosition = {file: string; line: number; column?: number};
+type DiagnosticPosition = {file: string; line: number; column?: number; endColumn?: number};
 export default function PracticeResults({events, revision, showChannels, diagnosticFile, onDiagnostic}: {
   events: readonly RuntimeEvent[];
   revision: number;
@@ -48,13 +48,13 @@ export default function PracticeResults({events, revision, showChannels, diagnos
         ? <div key={index} role="group" aria-label={event.channel}><p>{event.channel}</p><pre>{event.text}</pre></div>
         : <pre key={index}>{event.text}</pre>;
       if (event.type === 'progress' && showChannels) return <p key={index} role="status">{event.phase}</p>;
-      if (event.type === 'error') {
-        const {file, line, column} = event;
+      if (event.type === 'error' || event.type === 'warning') {
+        const {file, line, column, endColumn} = event;
         const position = file && (file + (line ? ':' + line : '') + (column ? ':' + column : ''));
-        return <p key={index} role="alert">
+        return <p key={index} role={event.type === 'warning' ? 'status' : 'alert'}>
           {file && line && file === diagnosticFile && event.revision === revision && onDiagnostic
             ? <><button type="button" className={styles.diagnostic} aria-label={`Ir a ${file}, línea ${line}`}
-              onClick={() => onDiagnostic({file, line, column})}>{position}</button>{': '}</>
+              onClick={() => onDiagnostic({file, line, column, endColumn})}>{position}</button>{': '}</>
             : position && <strong>{position}: </strong>}
           {event.message}
         </p>;

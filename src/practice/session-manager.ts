@@ -1,5 +1,5 @@
 import type {CompletionAdapter, CompletionResult, EnvironmentManifest, PracticeEditorContext, PracticeRegistry, RunRequest, RuntimeAdapter, RuntimeEvent, RuntimeSchema, Workspace} from './contracts.ts';
-import {copyWorkspace, MAX_CODE_BYTES, type DraftState, type DraftStore} from './drafts.ts';
+import {copyWorkspace, MAX_CODE_BYTES, samePracticeInput, type DraftState, type DraftStore} from './drafts.ts';
 import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
@@ -31,6 +31,7 @@ export interface PracticeSessionManager {
   collapse(): Promise<void>;
   retry(): Promise<void>;
   edit(path: string, content: string): Workspace;
+  editInput(input: NonNullable<Workspace['input']>): Workspace;
   useExample(example: PracticeExampleRequest): Promise<boolean>;
   restoreInitialCode(confirm?: () => boolean): Promise<boolean>;
   restorePreviousCode(): void;
@@ -192,7 +193,8 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     const draft = await options.drafts.load(seed.workspace);
     if (!current()) return false;
     if (!state.draft) publish({draft});
-    if (confirm && draft.workspace.files.some((file, index) => file.content !== seed.workspace.files[index]?.content)
+    if (confirm && (!samePracticeInput(draft.workspace.input, seed.workspace.input)
+      || draft.workspace.files.some((file, index) => file.content !== seed.workspace.files[index]?.content))
       && !confirm()) return false;
     const practiceSeed = ctx.profile.languageId === 'c' ? cPracticeExample(ctx.conceptId)
       : ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
@@ -215,7 +217,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     const files = content !== undefined ? seed.workspace.files.map(file => file.path === seed.workspace.activeFile ? {...file, content} : file) : seed.workspace.files;
     const validated = copyWorkspace({...seed.workspace, files});
     completionAbort?.abort();
-    options.drafts.replace(ctx.workspaceKey, {files: validated.files, activeFile: validated.activeFile});
+    options.drafts.replace(ctx.workspaceKey, validated);
     const recovered = options.drafts.get(ctx.workspaceKey)?.previous;
     const notice = ctx.profile.runtimeId === 'ironcalc'
       ? recovered ? 'Libro preparado. Puedes recuperar el libro anterior.' : 'Libro preparado.'
@@ -263,6 +265,11 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       if (!state.draft || disposed) throw new Error('No hay borrador activo');
       completionAbort?.abort(); return options.drafts.edit(state.draft.workspace.id, path, content);
     },
+    editInput(input) {
+      if (!state.draft?.workspace.input || disposed) throw new Error('No hay entrada editable para esta ficha');
+      completionAbort?.abort();
+      return options.drafts.editInput(state.draft.workspace.id, input);
+    },
     useExample: (example) => replaceCode(example),
     restoreInitialCode: (confirm) => replaceCode(undefined, confirm),
     restorePreviousCode() {
@@ -294,6 +301,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       completionAbort?.abort(); const target = resource;
       const request: RunRequest = Object.freeze({runId: `run-${++sequence}`, generation: state.generation,
         workspaceId: value.id, revision: value.revision, files: value.files, entryFile: value.activeFile,
+        ...(value.input && {input: value.input}),
         ...(selection ? {selection: Object.freeze({...selection})} : {})});
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,

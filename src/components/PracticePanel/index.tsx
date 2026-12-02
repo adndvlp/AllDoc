@@ -14,6 +14,7 @@ import type Editor from '../PracticeEditor';
 import PracticeResults from '../PracticeResults';
 import Region from './Region';
 import DataInspector from './DataInspector';
+import CInputs from './CInputs';
 import styles from './styles.module.css';
 
 let editorPromise: Promise<{default: typeof Editor}> | undefined;
@@ -36,10 +37,11 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const [EditorComponent, setEditor] = useState<ComponentType<Parameters<typeof Editor>[0]> | null>(null);
   const body=useRef<HTMLDivElement>(null),result=useRef<HTMLDivElement>(null);
   const [surface,setSurface]=useState<'stacked'|'compact'>('compact');
-  const [choices,setChoices]=useState<Record<string,Partial<Record<'data'|'editor'|'results',boolean>>>>({});
+  const [choices,setChoices]=useState<Record<string,Partial<Record<'data'|'input'|'editor'|'results',boolean>>>>({});
   const workspaceKey=practice.context?.workspaceKey??'';
-  const opened={data:choices[workspaceKey]?.data??surface==='stacked',editor:choices[workspaceKey]?.editor??true,results:choices[workspaceKey]?.results??true};
-  const choose=(region:'data'|'editor'|'results',open:boolean)=>setChoices(previous=>({...previous,[workspaceKey]:{...previous[workspaceKey],[region]:open}}));
+  const opened={data:choices[workspaceKey]?.data??surface==='stacked',input:choices[workspaceKey]?.input??true,
+    editor:choices[workspaceKey]?.editor??true,results:choices[workspaceKey]?.results??true};
+  const choose=(region:'data'|'input'|'editor'|'results',open:boolean)=>setChoices(previous=>({...previous,[workspaceKey]:{...previous[workspaceKey],[region]:open}}));
   const toggleData=useCallback(()=>choose('data',!opened.data),[workspaceKey,opened.data]);
   const runId=practice.state.events[0]?.runId;const lastRun=useRef('');
   const running=practice.state.phase==='running';const hasResults=running||practice.state.events.length>0;
@@ -160,6 +162,20 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       <div ref={body} className={styles.body} data-practice-scroll>
       {spreadsheet ? practice.visible && <Suspense fallback={<p className={styles.message} role="status">Cargando el libro…</p>}><ExcelWorkbook key={workspaceKey} datasetId={spreadsheet} /></Suspense> : <>
       {!channelOutput && !arm && <DataInspector schema={schema} workspaceKey={workspaceKey} open={opened.data} onToggle={toggleData} loading={practice.state.phase==='loading'}/>}
+      {c && workspace?.id === workspaceKey && workspace.input && <Region name="input" label="Entrada del programa"
+        open={opened.input} onToggle={() => choose('input', !opened.input)}>
+        <CInputs input={workspace.input} onChange={input => {
+          if (practice.manager?.getSnapshot().context?.workspaceKey !== workspace.id) return false;
+          try {
+            practice.manager.editInput(input);
+            setMessage(null);
+            return true;
+          } catch (reason) {
+            setMessage(reason instanceof Error ? reason.message : String(reason));
+            return false;
+          }
+        }} />
+      </Region>}
       <Region name="editor" label="Editor" open={opened.editor} onToggle={()=>choose('editor',!opened.editor)}>
       <div className={styles.toolbar}>
         <span className={styles.file}>{workspace?.activeFile ?? 'Preparando código…'}</span>

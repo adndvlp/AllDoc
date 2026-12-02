@@ -26,6 +26,11 @@ const cNotes = [
   ['operadores', () => import('../content/notes/c/operadores.ts')],
   ['salida-estandar', () => import('../content/notes/c/salida-estandar.ts')],
   ['control-flujo', () => import('../content/notes/c/control-flujo.ts')],
+  ['funciones', () => import('../content/notes/c/funciones.ts')],
+  ['punteros', () => import('../content/notes/c/punteros.ts')],
+  ['arrays', () => import('../content/notes/c/arrays.ts')],
+  ['cadenas', () => import('../content/notes/c/cadenas.ts')],
+  ['entrada-estandar', () => import('../content/notes/c/entrada-estandar.ts')],
 ] as const;
 
 const asmNotes = [
@@ -55,11 +60,16 @@ export async function editorBootstrap(context: PracticeEditorContext) {
     const id = cPracticeExample(context.conceptId);
     const load = cNotes.find(([group]) => group === id?.split('/')[1])?.[1];
     const notes = load ? (await load()).notes : [];
-    const example = notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
+    const example: {filename: string; code: string; stdin?: string; args?: readonly string[]} | undefined =
+      notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
     if (!example || example.filename !== cFile) throw new Error('Ejemplo inicial de C no disponible');
+    const {stdin, args} = example;
     const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
       dataset: context.profile.defaultDataset, files: [{path: cFile, languageId: 'c', content: example.code}],
-      activeFile: cFile, revision: 0, environmentVersion: cEnvironment.version};
+      activeFile: cFile, revision: 0, environmentVersion: cEnvironment.version,
+      ...((stdin !== undefined || args !== undefined) && {input: {
+        ...(stdin !== undefined && {stdin}), ...(args !== undefined && {args}),
+      }})};
     return {workspace, environment: cEnvironment, schema: cSchema};
   }
   if (isAsmArmLanguage(context.profile.languageId)) {

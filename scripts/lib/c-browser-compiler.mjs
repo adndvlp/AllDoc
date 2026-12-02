@@ -5,7 +5,9 @@ import {capLinearMemory, wasmPageBytes} from './asm-browser-limits.mjs';
 
 const encode = new TextEncoder();
 const flags = ['--target=wasm32-unknown-wasi', '--sysroot=/', '-std=c17', '-Wall', '-Wextra', '-pedantic-errors',
-  '-Wno-newline-eof', '-fno-color-diagnostics', '-ferror-limit=8', '-Wl,--max-memory=' + memoryLimit, '-o', '/main.wasm'];
+  '-Wno-newline-eof', '-fno-color-diagnostics', '-fdiagnostics-print-source-range-info', '-ferror-limit=8',
+  '-Xclang', '-fno-diagnostics-use-presumed-location',
+  '-Wl,--max-memory=' + memoryLimit, '-o', '/main.wasm'];
 let toolchain;
 
 async function createTool(factory, module, name, log) {

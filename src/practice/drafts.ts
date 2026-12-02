@@ -1,6 +1,8 @@
 import type {Workspace} from './contracts.ts';
 import {counter, datasetReference, identifier, record, text} from './guards.ts';
 import {isWorkspaceKey} from './workspace-key.ts';
+import {cFile, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
+import {readCInput} from '../../scripts/lib/c-browser-input.mjs';
 
 export const MAX_CODE_BYTES = 1_048_576;
 export type StoredDraft = Readonly<{formatVersion: 1; storageRevision: number; savedAt: number; workspace: Workspace; previous?: Workspace | null}>;
@@ -17,8 +19,9 @@ export interface DraftStore {
   load(seed: Workspace): Promise<DraftState>;
   get(id: string): DraftState | undefined;
   edit(id: string, path: string, content: string): Workspace;
+  editInput(id: string, input: NonNullable<Workspace['input']>): Workspace;
   activate(id: string, path: string): Workspace;
-  replace(id: string, code: Pick<Workspace, 'files' | 'activeFile'>): Workspace;
+  replace(id: string, code: Pick<Workspace, 'files' | 'activeFile' | 'input'>): Workspace;
   restorePrevious(id: string): Workspace;
   retryPersistence(id: string): Promise<void>;
   flush(id?: string): Promise<void>;
@@ -44,10 +47,15 @@ export function copyWorkspace(value: unknown): Workspace {
     return Object.freeze({path: file.path, languageId: file.languageId, content: file.content});
   });
   if (!paths.has(value.activeFile)) throw new Error('Archivo activo inexistente');
+  if (value.input !== undefined && (value.profileId !== cRuntimeId || value.toolKey !== cToolKey
+    || files.length !== 1 || files[0].languageId !== 'c' || value.activeFile !== cFile)) throw new Error('Entrada incompatible');
+  const input = value.input === undefined ? undefined : readCInput(value.input);
   return Object.freeze({id: value.id, toolKey: value.toolKey, profileId: value.profileId,
     dataset: Object.freeze({id: dataset.id, version: dataset.version}), files: Object.freeze(files),
-    activeFile: value.activeFile, revision: value.revision, environmentVersion: value.environmentVersion});
+    activeFile: value.activeFile, revision: value.revision, environmentVersion: value.environmentVersion, ...(input && {input})});
 }
+export const samePracticeInput = (a: Workspace['input'], b: Workspace['input']) =>
+  a?.stdin === b?.stdin && JSON.stringify(a?.args) === JSON.stringify(b?.args);
 export function readDraft(value: unknown, id: string): StoredDraft | null {
   if (!record(value) || value.formatVersion !== 1 || !counter(value.storageRevision) || value.storageRevision === 0
     || !counter(value.savedAt)) return null;
@@ -140,21 +148,29 @@ export function createDraftStore(repository: () => DraftRepository, options: {de
       return change(entry, copyWorkspace({...old, revision: old.revision + 1,
         files: old.files.map((file) => file.path === path ? {...file, content} : file)}));
     },
+    editInput(id, input) {
+      const entry = requireEntry(id);
+      const old = entry.state.workspace;
+      const next = copyWorkspace({...old, input, revision: old.revision + 1});
+      return samePracticeInput(old.input, next.input) ? old : change(entry, next);
+    },
     activate(id, path) {
       const entry = requireEntry(id); const old = entry.state.workspace;
       return old.activeFile === path ? old : change(entry, copyWorkspace({...old, activeFile: path, revision: old.revision + 1}));
     },
     replace(id, code) {
       const entry = requireEntry(id); const old = entry.state.workspace;
-      const next = copyWorkspace({...old, files: code.files, activeFile: code.activeFile, revision: old.revision + 1});
-      if (old.activeFile === next.activeFile && JSON.stringify(old.files) === JSON.stringify(next.files)) return old;
+      const next = copyWorkspace({...old, files: code.files, activeFile: code.activeFile, input: code.input, revision: old.revision + 1});
+      if (old.activeFile === next.activeFile && JSON.stringify(old.files) === JSON.stringify(next.files)
+        && samePracticeInput(old.input, next.input)) return old;
       return change(entry, next, old);
     },
     restorePrevious(id) {
       const entry = requireEntry(id); const previous = entry.state.previous;
       if (!previous) return entry.state.workspace;
       const old = entry.state.workspace;
-      return change(entry, copyWorkspace({...old, files: previous.files, activeFile: previous.activeFile, revision: old.revision + 1}), null);
+      return change(entry, copyWorkspace({...old, files: previous.files, activeFile: previous.activeFile,
+        input: previous.input, revision: old.revision + 1}), null);
     },
     async retryPersistence(id) {
       const entry = requireEntry(id); await entry.writing;

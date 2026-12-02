@@ -8,6 +8,8 @@ import {isRuntimeEvent} from '../src/practice/protocol.ts';
 import {CompletionContext} from '@codemirror/autocomplete';
 import {EditorState} from '@codemirror/state';
 import {cSuggestions} from '../src/practice/adapters/c/completion.ts';
+import {copyWorkspace, createDraftStore} from '../src/practice/drafts.ts';
+import {memoryRepository} from './fixtures/practice-session.ts';
 
 const root = '/apuntes/lenguajes/c/';
 const compilation = root + 'introduccion/compilar-ejecutar';
@@ -20,7 +22,8 @@ test('C17 abre workspaces independientes solo en fichas acreditadas', async () =
   assert.equal(first?.profile.runtimeId, 'c-browsercc');
   assert.equal(second?.profile.runtimeId, 'c-browsercc');
   assert.notEqual(first?.workspaceKey, second?.workspaceKey);
-  assert.equal(resolvePracticeEditorContext(root + 'punteros/indireccion'), null);
+  assert.ok(resolvePracticeEditorContext(root + 'punteros/indireccion'));
+  assert.equal(resolvePracticeEditorContext(root + 'entrada-estandar/gets-historico'), null);
   assert.equal(resolvePracticeEditorContext(root + 'tipos-datos/cast'), null);
   const {workspace, environment} = await editorBootstrap(first!);
   assert.equal(workspace.activeFile, 'main.c');
@@ -28,6 +31,31 @@ test('C17 abre workspaces independientes solo en fichas acreditadas', async () =
   assert.ok(isRuntimeContext({profile: first!.profile, environment, dataset: {
     reference: first!.profile.defaultDataset, bootstrap: '', files: [], schema: {version: 0, entities: []},
   }}));
+});
+
+test('C acredita la entrada por ficha y conserva ediciones y recuperación al guardar', async () => {
+  const seed = async (path: string) => (await editorBootstrap(resolvePracticeEditorContext(root + path)!)).workspace;
+  const line = await seed('entrada-estandar/fgets');
+  const args = await seed('funciones/argc-argv');
+  assert.deepEqual(line.input, {stdin: 'hola\n'});
+  assert.deepEqual(args.input, {args: ['cuaderno']});
+  assert.equal(copyWorkspace(await seed('control-flujo/for')).input, undefined);
+  const {repository} = memoryRepository();
+  const store = createDraftStore(() => repository);
+  await store.load(line);
+  await store.load(args);
+  const edited = store.editInput(line.id, {stdin: ''});
+  assert.equal(edited.revision, 1);
+  assert.equal(store.editInput(line.id, {stdin: ''}), edited);
+  assert.deepEqual(store.get(args.id)?.workspace.input, {args: ['cuaderno']});
+  await store.flush(line.id);
+  const reopened = createDraftStore(() => repository);
+  assert.deepEqual((await reopened.load(line)).workspace.input, {stdin: ''});
+  reopened.replace(line.id, line);
+  assert.deepEqual(reopened.restorePrevious(line.id).input, {stdin: ''});
+  assert.throws(() => copyWorkspace({...line, input: {args: ['a\0b']}}), /Argumentos/);
+  await reopened.close();
+  await store.close();
 });
 
 test('el puente de C acepta solo main.c completo y aplica 64 KiB de fuente UTF-8', () => {
@@ -38,6 +66,12 @@ test('el puente de C acepta solo main.c completo y aplica 64 KiB de fuente UTF-8
   assert.ok(!isRunRequest({...request, entryFile: 'otra.c', files: [{...file, path: 'otra.c'}]}));
   assert.ok(!isRunRequest({...request, files: [file, {...file, path: 'aux.c'}]}));
   assert.ok(!isRunRequest({...request, files: [{...file, content: 'é'.repeat(32 * 1024 + 1)}]}));
+  assert.ok(isRunRequest({...request, input: {stdin: '', args: ['', 'más de uno']}}));
+  for (const input of [null, [], {stdin: 'é'.repeat(16 * 1024 + 1)}, {args: ['é'.repeat(4096)]},
+    {args: Array(33).fill('')}, {args: ['a\0b']}, {args: Array(1)}, {ruta: 'externa'}]) {
+    assert.equal(isRunRequest({...request, input}), false, JSON.stringify(input));
+  }
+  assert.ok(!isRunRequest({...request, files: [{...file, languageId: 'sql'}], input: {stdin: 'texto'}}));
 });
 
 test('C transforma la columna UTF-8 del compilador y conserva las fases y los canales', () => {
@@ -55,15 +89,32 @@ test('C transforma la columna UTF-8 del compilador y conserva las fases y los ca
     [['stdout', 'dato'], ['stderr', 'aviso']]);
   assert.ok(execution.some(event => event.type === 'error' && event.message.includes('7')));
   assert.ok([...diagnostic, ...execution].every(event => isRuntimeEvent(event, request)));
+  const warning = cEvents(request, {phase: 'execution', exit: 0,
+    diagnostic: {stderr: '/main.c:1:10:{1:10-1:17}: warning: prueba'}});
+  assert.deepEqual(warning.find(event => event.type === 'warning'), {
+    protocolVersion: 1, runId: 'uno', generation: 2, revision: 1,
+    type: 'warning', message: 'Advertencia de compilación. prueba', file: 'main.c', line: 1, column: 8, endColumn: 15,
+  });
+  assert.ok(warning.every(event => isRuntimeEvent(event, request)));
+  const end = warning.at(-1);
+  assert.equal(end?.type === 'end' && end.status, 'success');
 });
 
 test('las sugerencias de C17 completan el token y distinguen la cabecera de una llamada', async () => {
-  const suggestions = (doc: string) => cSuggestions(new CompletionContext(EditorState.create({doc}), doc.length, true));
+  const suggestions = (doc: string, at = doc.length) => cSuggestions(new CompletionContext(EditorState.create({doc}), at, true));
   const call = await suggestions('    pri');
   assert.equal(call?.from, 4);
   assert.ok(call?.options.some(option => option.label === 'printf' && option.detail?.includes('<stdio.h>')));
   assert.ok(!call?.options.some(option => ['class', 'namespace', 'std::'].includes(option.label)));
   const header = await suggestions('#include <st');
   assert.equal(header?.from, 9);
-  assert.deepEqual(header?.options.map(option => option.label), ['<stdio.h>']);
+  assert.ok(header?.options.some(option => option.label === '<string.h>'));
+  const middle = await suggestions('  strl_borrador(texto)', 6);
+  assert.equal(middle?.from, 2);
+  assert.equal(middle?.to, 15);
+  assert.equal(middle?.filter, false);
+  assert.ok(middle?.options.every(option => option.label.startsWith('strl')));
+  assert.ok(middle?.options.some(option => option.label === 'strlen' && option.detail?.includes('<string.h>')));
+  const completeHeader = await suggestions('#include <string.h> // cabecera', 12);
+  assert.equal(completeHeader?.to, 19);
 });
