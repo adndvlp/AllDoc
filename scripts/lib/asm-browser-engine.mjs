@@ -18,12 +18,13 @@ export function captureOutput(limit = limits.outputBytes) {
   let truncated = false;
   return {
     write(channel, byte) {
-      if (!Number.isInteger(byte) || byte < 0 || byte > 255) return;
+      // Emscripten entrega los bytes de la escritura desde HEAP8 (Int8Array).
+      if (!Number.isInteger(byte) || byte < -128 || byte > 255) return;
       if (bytes === limit) {
         truncated = true;
         return;
       }
-      channels[channel].push(byte);
+      channels[channel].push(byte & 0xff);
       bytes++;
     },
     result() {

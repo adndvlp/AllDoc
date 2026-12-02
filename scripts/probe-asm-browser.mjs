@@ -105,9 +105,9 @@ async function runNode(report, hello) {
   report.elf64ObjectBytes = assembled.bytes.length;
 
   const before = await run(hello);
-  const after = await run(hello.replace('Hola, ASM', 'Adios, ASM'));
+  const after = await run(hello.replace('Hola, ASM', 'Edición real'));
   expectOutput(before, 'Hola, ASM\n');
-  expectOutput(after, 'Adios, ASM\n');
+  expectOutput(after, 'Edición real\n');
   assert.notEqual(before.elfHash, after.elfHash);
   const {result: invalid, bytes} = await engine.assemble(fixture.invalid);
   assert.equal(bytes, null);
@@ -207,8 +207,8 @@ async function measure(browser, appOrigin, runtimeOrigin, inventory, {hello, fam
       const rejected = (await execute(frame, fixture.invalid)).result;
       assert.equal(rejected.phase, 'assembly');
       expectDiagnostic(rejected);
-      const third = await execute(frame, hello.replace('Hola, ASM', 'Sin red, ASM'));
-      expectOutput(third.result, 'Sin red, ASM\n');
+      const third = await execute(frame, hello.replace('Hola, ASM', 'Edición real'));
+      expectOutput(third.result, 'Edición real\n');
       const recreated = await frame.evaluate(() => globalThis.asmProbe.createWorker());
       assert.equal(recreated.result.deniesMemoryGrowth, true);
       const recovered = await execute(frame, hello.replace('Hola, ASM', 'Worker nuevo'));

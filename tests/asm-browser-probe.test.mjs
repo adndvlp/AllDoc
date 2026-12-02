@@ -19,6 +19,13 @@ test('stdout y stderr comparten un límite de bytes durante la ejecución', () =
   assert.deepEqual(capture.result(), {stdout: 'ABC', stderr: 'D', bytes: 4, truncated: true});
 });
 
+test('la salida conserva UTF-8 cuando Blink entrega bytes con signo', () => {
+  const capture = captureOutput(5);
+  for (const byte of [0x41, -61, -77]) capture.write('stdout', byte);
+  for (const byte of [null, -129, 256, -61, -79, 0x42]) capture.write('stderr', byte);
+  assert.deepEqual(capture.result(), {stdout: 'Aó', stderr: 'ñ', bytes: 5, truncated: true});
+});
+
 test('el diagnóstico conserva la línea publicada por NASM y el estado lee registros de 64 bits', () => {
   assert.deepEqual(nasmDiagnostic('/main.asm:8: error: invalid combination of opcode and operands'),
     {file: 'main.asm', line: 8, message: 'invalid combination of opcode and operands'});
