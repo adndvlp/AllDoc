@@ -322,14 +322,15 @@ test('NASM, GNU ld, GCC y GDB verifican los ejemplos de ASM en Linux x86-64',
       {id: 'pila/definicion/recuperar-orden-lifo', title: 'la pila recupera sus valores en orden inverso y vuelve a la cima original',
         expressions: ['p/x $rbx', 'p/x $rax', 'p/x ($rsp - $r12)'], expected: [11n, 7n, 0n]},
       {id: 'pila/push/medir-y-leer-cima', title: 'PUSH reserva ocho bytes y escribe el qword 42',
-        expressions: ['p/x ($r12 - $rsp)', 'x/gx $rsp'], expected: [8n],
+        expressions: ['p/x ((unsigned long long)$r12 - (unsigned long long)$rsp)', 'x/gx $rsp'], expected: [8n],
         bytes: /0x[0-9a-f]+:\s+0x0*2a\b/i},
       {id: 'pila/pop/retirar-qword', title: 'POP devuelve el valor y restaura la cima',
         expressions: ['p/x $rax', 'p/x ($rsp - $r12)'], expected: [7n, 0n]},
       {id: 'pila/call/llamadas-anidadas', title: 'las llamadas anidadas mantienen la alineación y devuelven RSP',
         expressions: ['p/x $rax', 'p/x ($rsp - $r12)', 'p/x $r11'], expected: [42n, 0n, 8n]},
       {id: 'pila/ret/volver-al-sitio-de-llamada', title: 'RET vuelve a la dirección guardada en la pila',
-        expressions: ['p/x $rax', 'p/x ($rsp - $r12)', 'p/x ($r10 - $rip)'], expected: [42n, 0n, 0n]},
+        expressions: ['p/x $rax', 'p/x ((unsigned long long)$rsp - (unsigned long long)$r12)',
+          'p/x ((unsigned long long)$r10 - (unsigned long long)$rip)'], expected: [42n, 0n, 0n]},
       {id: 'pila/stack-frame/sumar-dwords-locales', title: 'el marco explícito aloja los dwords y restaura RSP y RBP',
         expressions: ['p/x $rax', 'p/x ($rsp - $r12)', 'p/x ($rbp - $r13)'], expected: [42n, 0n, 0n]},
       {id: 'pila/enter-leave/marco-con-enter', title: 'ENTER y LEAVE guardan y restauran el marco',
@@ -726,7 +727,7 @@ test('Linux x86-64 verifica dialectos, objetos, C++ y diagnóstico de ISA y sist
       const invalid = await make('dialectos/linux-i386/rechazar-r8d');
       const rejected = run('nasm', ['-f', 'elf32', 'main.asm', '-o', 'main.o'], invalid);
       assert.ok(rejected.status > 0);
-      assert.match(rejected.stderr, /main\.asm:3:.*(?:not supported|invalid).*32.bit/i);
+      assert.match(rejected.stderr, /^main\.asm:3: error: (?:invalid operands in non-64-bit mode|.*(?:not supported|invalid).*32-bit)/im);
       const cwd = await make('dialectos/linux-i386/probar-elf32');
       checked('nasm', ['-f', 'elf32', 'main.asm', '-o', 'main.o'], cwd);
       checked('ld', ['-m', 'elf_i386', '-o', 'main', 'main.o'], cwd);

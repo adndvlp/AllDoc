@@ -394,9 +394,11 @@ test('control y pila comprueban ramas, límites, retorno y preservación de esta
   const nested = findExample('pila/call/llamadas-anidadas');
   assert.match(nested.code, /call exterior[\s\S]*sub rsp, 8\n    call interior\n    add rsp, 8[\s\S]*ret/);
   assert.match(nested.commands, /\$rsp - \$r12/);
+  const pushed = findExample('pila/push/medir-y-leer-cima');
+  assert.match(pushed.commands, /\(unsigned long long\)\$r12 - \(unsigned long long\)\$rsp/);
   const returned = findExample('pila/ret/volver-al-sitio-de-llamada');
   assert.match(returned.code, /mov r10, \[rsp\][\s\S]*ret/);
-  assert.match(returned.commands, /\$r10 - \$rip/);
+  assert.match(returned.commands, /\(unsigned long long\)\$r10 - \(unsigned long long\)\$rip/);
   const preserved = findExample('pila/guardar-registros/conservar-rbx');
   assert.match(preserved.code, /push rbx[\s\S]*pop rbx\n    ret/);
   const factorial = findExample('pila/recursion/factorial-acotado');

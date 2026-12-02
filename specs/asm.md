@@ -4164,7 +4164,7 @@ observar:
 nasm -f elf64 -g -F dwarf main.asm -o main.o &&
   ld -m elf_x86_64 -o main main.o &&
   gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
-    -ex 'p/d ($r12 - $rsp)' \
+    -ex 'p/d ((unsigned long long)$r12 - (unsigned long long)$rsp)' \
     -ex 'x/gx $rsp' ./main
 ```
 
@@ -4304,8 +4304,8 @@ nasm -f elf64 -g -F dwarf main.asm -o main.o &&
   ld -m elf_x86_64 -o main main.o &&
   gdb -q -nx -batch -ex 'set disable-randomization off' -ex 'break observar' -ex run \
     -ex 'p/x $rax' \
-    -ex 'p/x ($rsp - $r12)' \
-    -ex 'p/x ($r10 - $rip)' ./main
+    -ex 'p/x ((unsigned long long)$rsp - (unsigned long long)$r12)' \
+    -ex 'p/x ((unsigned long long)$r10 - (unsigned long long)$rip)' ./main
 ```
 
 **Tipo de resultado** `salida`
