@@ -143,12 +143,14 @@ export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\
   return {groups, bootstrap};
 }
 
-export async function emitCourse({tool, component, dataset, parse, check, dataExtension = 'py'}) {
+export async function emitCourse({
+  tool, component, dataset, parse, check, dataExtension = 'py', outputRoot = new URL('../../', import.meta.url),
+}) {
   const {groups, bootstrap, download = bootstrap, downloads = {}} = await parse(await readFile(new URL('../../specs/' + tool + '.md', import.meta.url), 'utf8'));
   const generated = `// Generado desde specs/${tool}.md por scripts/prepare-${tool}-notes.mjs.\n`;
   const identifier = value => value.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
   async function emit(name, content) {
-    const path = new URL('../../' + name, import.meta.url);
+    const path = new URL(name, outputRoot);
     if (check) {
       if (!(await readFile(path)).equals(Buffer.from(content))) throw new Error(`Archivo desactualizado: ${name}`);
       return;

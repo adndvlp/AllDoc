@@ -1,0 +1,54 @@
+import {fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
+
+const blocks = new RegExp('^' + fence + '(c|bash)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+
+function parseCExample(part, numberedId) {
+  const [heading, ...lines] = part.trimEnd().split('\n');
+  const content = lines.join('\n');
+  const [[, language, code] = [], [, shell, commands] = [], ...extra] = content.matchAll(blocks);
+  const fields = new Map();
+  const prose = content.replace(blocks, '').replace(/^\*\*([^*]+)\*\* ([^\n]+)$/gm, (_, name, value) => {
+    if (fields.has(name)) throw new Error('Campo repetido ' + name + ' en ' + numberedId);
+    fields.set(name, value.trim());
+    return '';
+  });
+  const key = /^`([a-z0-9]+(?:-[a-z0-9]+)*)`$/.exec(fields.get('Clave') ?? '')?.[1];
+  const filename = /^`([a-z0-9][a-z0-9_-]*\.c)`$/.exec(fields.get('Archivo') ?? '')?.[1];
+  const title = heading.slice(5).trim();
+  const instructions = fields.get('Objetivo');
+  const requirements = fields.get('Requisitos');
+  if (!key || !filename || !title || !instructions || !requirements || prose.trim() || extra.length
+    || language !== 'c' || shell !== 'bash' || !code?.trim() || !commands?.trim()
+    || fields.get('Perfil') !== '`c17-hosted`' || fields.get('Tipo de resultado') !== '`salida`') {
+    throw new Error('Receta C17 incompleta en ' + numberedId);
+  }
+  const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
+  let expected;
+  try {expected = JSON.parse(fields.get('Resultado esperado') ?? '');} catch {}
+  if (!expected || Object.keys(expected).length !== 3 || typeof expected.stdout !== 'string'
+    || typeof expected.stderr !== 'string' || !Number.isInteger(expected.status) || expected.status < 0 || expected.status > 255) {
+    throw new Error('Resultado esperado inválido en ' + id);
+  }
+  return {id, title, language, code, filename, commands, instructions, requirements, profile: 'c17-hosted', external: true,
+    resultKind: 'salida', expected, textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
+}
+
+export function parseCSource(markdown) {
+  const course = parseCourse(markdown, 'c', parseCExample, undefined, () => undefined,
+    {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes});
+  if (!course.groups.length) throw new Error('Faltan fichas de C');
+  const notes = course.groups.flatMap(group => group.children.map(({body}) => body));
+  const ids = new Set(notes.map(({id}) => id));
+  for (const group of course.groups) {
+    if (group.children[0].meta.id !== `lenguajes/c/${group.key}/definicion`) {
+      throw new Error('Clave de Definición inválida en ' + group.key);
+    }
+  }
+  for (const {id, examples, related = []} of notes) {
+    if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Receta de C duplicada en ' + id);
+    for (const target of related) {
+      if (target === id || !ids.has(target)) throw new Error('Enlace de C sin destino distinto en ' + id + ': ' + target);
+    }
+  }
+  return course;
+}
