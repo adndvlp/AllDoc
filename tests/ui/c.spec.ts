@@ -68,3 +68,26 @@ test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async
     await expect(links).toHaveAttribute('href', indirection);
   }
 });
+
+test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución', async ({page}) => {
+  await go(page, '/apuntes/lenguajes');
+  const topic = page.locator('[data-catalog-item="c"]');
+  await expect(topic.locator('[data-c-group]')).toHaveCount(7);
+  await topic.locator(':scope > details > summary').press('Enter');
+  const introduction = topic.locator('[data-c-group="introduccion"]');
+  await expect(introduction.locator('details')).not.toHaveAttribute('open');
+  await introduction.getByLabel('Introducción', {exact: true}).press('Space');
+  await expect(introduction.getByRole('link').first()).toHaveAccessibleName('Definición');
+  await introduction.getByRole('link', {name: 'Identificadores y palabras clave', exact: true}).click();
+  await expect(page).toHaveURL('/apuntes/lenguajes/c/introduccion/identificadores');
+
+  const note = page.locator('[data-c-concept]');
+  await note.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  const result = note.getByRole('region', {name: 'Resultado de Identificadores y palabras clave: Detectar un identificador sin declarar'});
+  await expect(result).toContainText('Error de compilación');
+  await expect(result).toContainText('main.c, línea 2');
+  await expect(result).toContainText('no_declarada');
+  await expect(result).not.toContainText('Código de salida');
+  await expect(note.getByText('Ver salida esperada', {exact: true})).toBeVisible();
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});

@@ -11,7 +11,7 @@ import {emitCourse} from '../scripts/lib/course-notes.mjs';
 const sdd = await readFile(new URL('../specs/c-sdd.md', import.meta.url), 'utf8');
 const source = await readFile(new URL('../specs/c.md', import.meta.url), 'utf8');
 
-test('C fija el árbol y genera las dos fichas de la primera muestra con identidades canónicas', async t => {
+test('C genera las 68 fichas del bloque A y conserva la muestra de Punteros', async t => {
   const table = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato')[0];
   const rows = [...table.matchAll(/^\| (.+?) \(`([a-z0-9-]+)`\) \| ([A-F]) · ([^|]+?) \| (.+) \|$/gm)];
   const seen = new Set();
@@ -33,8 +33,15 @@ test('C fija el árbol y genera las dos fichas de la primera muestra con identid
   assert.equal(curriculum.reduce((count, {notes}) => count + notes.length, 0), 261);
 
   const {groups} = parseCSource(source);
-  assert.deepEqual(groups.map(({key}) => key), ['punteros']);
-  const [group] = groups;
+  const blockA = curriculum.filter(group => group.block === 'A');
+  assert.deepEqual(groups.map(({key}) => key), [...blockA.map(({key}) => key), 'punteros']);
+  for (const [index, declared] of blockA.entries()) {
+    const published = groups[index];
+    assert.equal(published.label, declared.label);
+    assert.deepEqual(published.children.map(({meta}) => meta.id),
+      declared.notes.map(leaf => `lenguajes/c/${declared.key}/${leaf}`));
+  }
+  const group = groups.at(-1);
   const declared = curriculum.find(({key}) => key === group.key);
   assert.equal(group.label, declared.label);
   assert.deepEqual(group.children.map(({meta}) => meta.id), ['definicion', 'indireccion'].map(leaf => `lenguajes/c/punteros/${leaf}`));
@@ -50,14 +57,16 @@ test('C fija el árbol y genera las dos fichas de la primera muestra con identid
   const stage = await mkdtemp(join(tmpdir(), 'alldoc-c-notes-'));
   t.after(() => rm(stage, {recursive: true, force: true}));
   const options = {tool: 'c', component: 'C', parse: parseCSource, outputRoot: pathToFileURL(stage + sep)};
-  assert.equal(await emitCourse(options), 2);
+  assert.equal(await emitCourse(options), 70);
   const folder = join(stage, 'docs/lenguajes/c/punteros');
   assert.deepEqual((await readdir(folder)).sort(), ['definicion.mdx', 'indireccion.mdx']);
-  for (const {meta} of group.children) {
-    const mdx = await readFile(join(stage, 'docs', meta.id + '.mdx'), 'utf8');
-    assert.ok(mdx.includes(JSON.stringify(meta.id)), meta.id);
+  for (const {children} of groups) {
+    for (const {meta} of children) {
+      const mdx = await readFile(join(stage, 'docs', meta.id + '.mdx'), 'utf8');
+      assert.ok(mdx.includes(JSON.stringify(meta.id)), meta.id);
+    }
   }
-  assert.equal(await emitCourse({...options, check: true}), 2);
+  assert.equal(await emitCourse({...options, check: true}), 70);
 });
 
 test('el contrato de C rechaza claves, enlaces y recetas locales inválidas', () => {
@@ -71,30 +80,60 @@ test('el contrato de C rechaza claves, enlaces y recetas locales inválidas', ()
   ]) assert.throws(() => parseCSource(text), error);
 });
 
-test('el C17 original y editado producen la salida declarada en un compilador nativo', async t => {
+test('C separa diagnóstico de compilación y salida, y exige una ubicación verificable', () => {
+  const fixture = source.replace('**Tipo de resultado** `salida`', '**Tipo de resultado** `diagnostico`')
+    .replace(/\*\*Resultado esperado\*\* [^\n]+/, '**Resultado esperado** {"line":3,"fragment":"no_declarada"}');
+  const example = parseCSource(fixture).groups[0].children[0].body.examples[0];
+  assert.equal(example.resultKind, 'diagnostico');
+  assert.equal(example.resultLabel, 'Ver diagnóstico esperado');
+  assert.deepEqual(example.expected, {line: 3, fragment: 'no_declarada'});
+  assert.throws(() => parseCSource(fixture.replace('"line":3', '"line":0')), /Diagnóstico esperado inválido/);
+  assert.throws(() => parseCSource(fixture.replace('"no_declarada"', '""')), /Diagnóstico esperado inválido/);
+});
+
+test('las recetas C17 publicadas producen la salida o el diagnóstico declarado', async t => {
   const compilers = new Map();
-  for (const command of ['clang', 'gcc', 'cc']) {
+  for (const command of new Set([process.env.CC, 'clang', 'gcc', 'cc'].filter(Boolean))) {
     const probe = spawnSync(command, ['--version'], {encoding: 'utf8', timeout: 5_000});
     if (probe.status === 0 && !compilers.has(probe.stdout)) compilers.set(probe.stdout, command);
   }
   if (!compilers.size) {t.skip('Requiere un compilador con soporte C17'); return;}
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-c-native-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
-  const native = parseCSource(source).groups[0].children.flatMap(({body}) => body.examples);
-  const modified = native[1].code.replace('*p += 3;', '*p += 5;');
-  assert.notEqual(modified, native[1].code);
-  const cases = [...native, {...native[1], code: modified, expected: {...native[1].expected, stdout: '9\n'}}];
+  const native = parseCSource(source).groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
+  assert.ok(native.length >= 70);
+  assert.deepEqual(native.filter(example => example.resultKind === 'diagnostico').map(({id}) => id), [
+    'c/introduccion/identificadores/detectar-identificador-no-declarado',
+    'c/variables-constantes/const/rechazar-asignacion-a-const',
+  ]);
+  const indirection = native.find(({id}) => id === 'c/punteros/indireccion/modificar-entero');
+  const modified = indirection.code.replace('*p += 3;', '*p += 5;');
+  assert.notEqual(modified, indirection.code);
+  const cases = [...native, {...indirection, code: modified, expected: {...indirection.expected, stdout: '9\n'}}];
   for (const [version, compiler] of compilers) {
     t.diagnostic(version.split('\n', 1)[0]);
-    for (const [index, {filename, code, expected}] of cases.entries()) {
-      const output = join(directory, compiler + '-' + index);
+    for (const [index, {id, filename, code, resultKind, expected}] of cases.entries()) {
+      const output = join(directory, 'programa-' + index);
       await writeFile(join(directory, filename), code + '\n');
-      const compiled = spawnSync(compiler, ['-std=c17', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors', filename, '-o', output],
-        {cwd: directory, encoding: 'utf8', timeout: 10_000});
-      assert.equal(compiled.status, 0, compiled.error?.message ?? compiled.stderr);
-      assert.equal(compiled.stderr, '');
+      const flags = ['-std=c17', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
+      const diagnostics = resultKind === 'diagnostico';
+      const args = diagnostics ? [...flags, '-fsyntax-only', filename] : [...flags, filename, '-o', output];
+      const compiled = spawnSync(compiler, args, {
+        cwd: directory, encoding: 'utf8', timeout: 10_000, env: {...process.env, LC_ALL: 'C'},
+      });
+      assert.equal(compiled.error, undefined, id);
+      assert.equal(compiled.signal, null, id);
+      if (diagnostics) {
+        assert.ok(compiled.status > 0, id);
+        const errors = compiled.stderr.split('\n').filter(line => line.includes('error:'));
+        assert.ok(errors.some(line => line.startsWith(`${filename}:${expected.line}:`) && line.includes(expected.fragment)),
+          id + '\n' + compiled.stderr);
+        continue;
+      }
+      assert.equal(compiled.status, 0, id + '\n' + compiled.stderr);
+      assert.equal(compiled.stderr, '', id);
       const {stdout, stderr, status, signal} = spawnSync(output, [], {cwd: directory, encoding: 'utf8', timeout: 5_000});
-      assert.deepEqual({stdout, stderr, status, signal}, {...expected, signal: null});
+      assert.deepEqual({stdout, stderr, status, signal}, {...expected, signal: null}, id);
     }
   }
 });

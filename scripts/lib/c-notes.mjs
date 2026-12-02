@@ -17,20 +17,30 @@ function parseCExample(part, numberedId) {
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
+  const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
   if (!key || !filename || !title || !instructions || !requirements || prose.trim() || extra.length
     || language !== 'c' || shell !== 'bash' || !code?.trim() || !commands?.trim()
-    || fields.get('Perfil') !== '`c17-hosted`' || fields.get('Tipo de resultado') !== '`salida`') {
+    || fields.get('Perfil') !== '`c17-hosted`' || !resultKind) {
     throw new Error('Receta C17 incompleta en ' + numberedId);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
   let expected;
   try {expected = JSON.parse(fields.get('Resultado esperado') ?? '');} catch {}
+  const metadata = {id, title, language, code, filename, commands, instructions, requirements, profile: 'c17-hosted',
+    external: true, resultKind, expected};
+  if (resultKind === 'diagnostico') {
+    if (!expected || Object.keys(expected).length !== 2 || !Number.isInteger(expected.line)
+      || expected.line < 1 || expected.line > code.split('\n').length || typeof expected.fragment !== 'string'
+      || !expected.fragment.trim() || /[\r\n]/.test(expected.fragment)) {
+      throw new Error('Diagnóstico esperado inválido en ' + id);
+    }
+    return {...metadata, textOutput: expected.fragment, resultLabel: 'Ver diagnóstico esperado'};
+  }
   if (!expected || Object.keys(expected).length !== 3 || typeof expected.stdout !== 'string'
     || typeof expected.stderr !== 'string' || !Number.isInteger(expected.status) || expected.status < 0 || expected.status > 255) {
     throw new Error('Resultado esperado inválido en ' + id);
   }
-  return {id, title, language, code, filename, commands, instructions, requirements, profile: 'c17-hosted', external: true,
-    resultKind: 'salida', expected, textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
+  return {...metadata, textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
 }
 
 export function parseCSource(markdown) {

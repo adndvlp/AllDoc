@@ -9,11 +9,15 @@ type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: strin
   filename: string;
   commands: string;
   requirements: string;
-  expected: {stdout: string; stderr: string; status: number};
+  expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string};
 };
 type CNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]};
 
-function formatExpected({stdout, stderr, status}: CExample['expected']): string {
+function formatExpected(expected: CExample['expected'], filename: string): string {
+  if ('line' in expected) {
+    return ['Error de compilación', `${filename}, línea ${expected.line}`, `El mensaje menciona ${expected.fragment}`].join('\n');
+  }
+  const {stdout, stderr, status} = expected;
   const channel = (value: string) => value ? JSON.stringify(value) : 'vacío';
   return [`stdout ${channel(stdout)}`, `stderr ${channel(stderr)}`, `Código de salida ${status}`].join('\n');
 }
@@ -22,7 +26,7 @@ export function CCourseCard({note}: {note?: CNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de C');
   const examples = note.examples.map(example => ({
-    ...example, hint: '', verbatimOutput: true, textOutput: formatExpected(example.expected),
+    ...example, hint: '', verbatimOutput: true, textOutput: formatExpected(example.expected, example.filename),
   }));
   return <ConceptNote concept={{...metadata, ...note, examples}} conceptId={note.id} kind="c" language="c"
     formatText={inlineCode} afterContent={note.related && <RelatedNotes ids={note.related} />}

@@ -19,7 +19,7 @@ export function normalizeSearch(value: string): string {
 const auxiliaryWords = new Set(['como', 'que', 'es', 'el', 'la', 'los', 'las', 'un', 'una', 'de', 'del', 'en', 'para', 'con', 'al', 'y']);
 
 export function searchTerms(query: string): string[] {
-  return normalizeSearch(query).replace(/[¿?¡!]/g, ' ').split(/\s+/)
+  return normalizeSearch(query).replace(/[¿¡]|\?(?!:)|(?<=[\p{L}\p{N}])!+(?=\s|$)/gu, ' ').split(/\s+/)
     .filter((term) => term.length > 0 && !auxiliaryWords.has(term));
 }
 
