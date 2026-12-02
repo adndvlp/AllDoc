@@ -42,6 +42,15 @@ function compile<T>(path: string, imports: Record<string, unknown> = {}): T {
   return module.exports as T;
 }
 
+function compileAsmWorkspace() {
+  const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
+  const asmExamples = compile<typeof import('../src/practice/adapters/asm/examples.ts')>('../src/practice/adapters/asm/examples.ts',
+    {'./environment.ts': asm});
+  const keys = compile<typeof import('../src/practice/workspace-key.ts')>('../src/practice/workspace-key.ts',
+    {'./adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples});
+  return {asm, asmExamples, keys};
+}
+
 function regionModules() {
   const region=compile<typeof import('../src/components/PracticePanel/Region.tsx')>('../src/components/PracticePanel/Region.tsx',{'./styles.module.css':{}});
   const inspector=compile<typeof import('../src/components/PracticePanel/DataInspector.tsx')>('../src/components/PracticePanel/DataInspector.tsx',{'./styles.module.css':{},'./Region':region});
@@ -134,16 +143,15 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   const guards = compile<typeof import('../src/practice/guards.ts')>('../src/practice/guards.ts');
   const registryModule = compile<typeof import('../src/practice/registry.ts')>('../src/practice/registry.ts', {'./guards.ts': guards});
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
-  const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
+  const {asm, asmExamples, keys} = compileAsmWorkspace();
   const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts',
     {'./programs.ts': compile('../src/practice/adapters/asm-arm/programs.ts')});
-  const asmExamples = compile<typeof import('../src/practice/adapters/asm/examples.ts')>('../src/practice/adapters/asm/examples.ts');
   const profiles = compile<typeof import('../src/practice/profiles.ts')>('../src/practice/profiles.ts',
     {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm,
       './adapters/asm-arm/environment.ts': arm});
   const context = compile<typeof import('../src/practice/context.ts')>('../src/practice/context.ts', {
     '../content/concepts.ts': {concepts, docsBasePath: '/apuntes'}, './guards.ts': guards, './profiles.ts': profiles,
-    './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples,
+    './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples, './workspace-key.ts': keys,
   });
   const fixture = registration();
   const registry = registryModule.createPracticeRegistry([fixture.entry]);
@@ -157,6 +165,7 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   assert.equal(hello?.profile.id, asm.asmRuntimeId);
   assert.equal(write?.profile.id, asm.asmRuntimeId);
   assert.notEqual(hello?.workspaceKey, write?.workspaceKey);
+  assert.ok(keys.isWorkspaceKey(write?.workspaceKey, asm.asmToolKey, asm.asmRuntimeId, asm.asmDataset));
 });
 
 test('preset cliente: resuelve los manifiestos de Python por ID y versión', () => {
@@ -185,16 +194,17 @@ test('preset cliente: resuelve los manifiestos de Python por ID y versión', () 
 
 test('preset cliente: el gestor y los borradores conservan SQL/pandas y guardan todas las entradas del Map', async () => {
   const guards = compile<typeof import('../src/practice/guards.ts')>('../src/practice/guards.ts');
-  const drafts = compile<typeof import('../src/practice/drafts.ts')>('../src/practice/drafts.ts', {'./guards.ts': guards});
+  const {asm, asmExamples, keys} = compileAsmWorkspace();
+  const drafts = compile<typeof import('../src/practice/drafts.ts')>('../src/practice/drafts.ts', {'./guards.ts': guards, './workspace-key.ts': keys});
   const protocol = compile<typeof import('../src/practice/protocol.ts')>('../src/practice/protocol.ts', {'./guards.ts': guards, './contracts.ts': {PRACTICE_PROTOCOL_VERSION: 1}});
   const timing = compile<typeof import('../src/practice/timing.ts')>('../src/practice/timing.ts');
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
-  const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
   const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts',
     {'./programs.ts': compile('../src/practice/adapters/asm-arm/programs.ts')});
   const sessions = compile<typeof import('../src/practice/session-manager.ts')>('../src/practice/session-manager.ts',
     {'./protocol.ts': protocol, './drafts.ts': drafts, './guards.ts': guards, './timing.ts': timing,
-      './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm, './adapters/asm-arm/environment.ts': arm});
+      './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples,
+      './adapters/asm-arm/environment.ts': arm});
   const repo = memoryRepository(); const store = drafts.createDraftStore(() => repo.repository); const engines = engineFixture();
   const manager = sessions.createPracticeSessionManager({registry: engines.registry, drafts: store,
     bootstrap: async (ctx) => ({workspace: workspace(ctx), environment})});

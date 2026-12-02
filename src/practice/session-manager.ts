@@ -5,6 +5,7 @@ import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
 import {rustSourceBytes} from './adapters/rust/environment.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
+import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
 
 export type SessionSnapshot = Readonly<{
@@ -189,7 +190,9 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     const draft = await options.drafts.load(seed.workspace);
     if (!current()) return false;
     if (!state.draft) publish({draft});
-    if ((ctx.profile.languageId === 'nasm' || isAsmArmLanguage(ctx.profile.languageId)) && example?.id === ctx.profile.defaultExampleId) {
+    const practiceSeed = ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
+      : isAsmArmLanguage(ctx.profile.languageId) ? ctx.profile.defaultExampleId : undefined;
+    if (example && example.id === practiceSeed) {
       // El workspace del ejemplo conserva el borrador al abrirse desde la ficha.
       publish({codeAction: (state.codeAction ?? 0) + 1});
       void prepare();

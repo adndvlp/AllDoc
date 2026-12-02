@@ -172,23 +172,25 @@ if (includeAsmSmoke) test(caseTitle('ASM-02'), async ({page, context}) => {
   }
 
   for (const {note, example, edits, before, after} of asmFamilyCases) {
-    await page.goto(base + note);
-    await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
-    const opener = page.locator(`button[data-practice-example="asm/${note}/${example}"]`);
-    const recipe = page.locator('[data-asm-example]').filter({has: opener});
-    await expect(opener).toBeVisible();
-    const seed = await recipe.locator('.language-nasm code').innerText();
-    await opener.click();
-    await expect(run).toBeEnabled({timeout: 25_000});
-    await expect(result).toHaveCount(0);
-    await checkExit(before);
-    await context.setOffline(true);
-    try {
-      await editor.fill(editAsmSource(seed, edits));
-      await checkExit(after);
-    } finally {
-      await context.setOffline(false);
-    }
+    await test.step(`Receta ELF64 · ${note}/${example}`, async () => {
+      await page.goto(base + note);
+      await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+      const opener = page.locator(`button[data-practice-example="asm/${note}/${example}"]`);
+      const recipe = page.locator('[data-asm-example]').filter({has: opener});
+      await expect(opener).toBeVisible();
+      const seed = await recipe.locator('.language-nasm code').innerText();
+      await opener.click();
+      await expect(run).toBeEnabled({timeout: 25_000});
+      await expect(result).toHaveCount(0);
+      await checkExit(before);
+      await context.setOffline(true);
+      try {
+        await editor.fill(editAsmSource(seed, edits));
+        await checkExit(after);
+      } finally {
+        await context.setOffline(false);
+      }
+    });
   }
 
   await page.goto(base + 'entrada-salida/int-80');

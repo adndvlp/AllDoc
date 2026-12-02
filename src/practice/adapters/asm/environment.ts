@@ -1,6 +1,7 @@
 import type {DatasetAdapter, EnvironmentManifest, RuntimeSchema} from '../../contracts.ts';
 
 export const asmRuntimeId = 'asm-blink-x64';
+export const asmToolKey = 'lenguajes/asm';
 export const asmHelloExample = 'asm/herramientas/primer-programa/hola-asm-elf64';
 export const asmFile = 'main.asm';
 export const asmSourceBytes = 64 * 1024;

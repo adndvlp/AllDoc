@@ -1,7 +1,7 @@
 import {createPracticeRegistry} from './registry.ts';
 import type {EnabledPracticeProfile, ProviderLoaders} from './contracts.ts';
 import {rustDataset, rustRuntimeId} from './adapters/rust/environment.ts';
-import {asmDataset, asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
+import {asmDataset, asmHelloExample, asmRuntimeId, asmToolKey} from './adapters/asm/environment.ts';
 import {asmArmPreviewExercises, asmArmRuntimeId} from './adapters/asm-arm/environment.ts';
 
 const pythonProfile: EnabledPracticeProfile = {
@@ -54,7 +54,7 @@ export const practiceRegistry = createPracticeRegistry([
     dataset: () => import('./adapters/rust/environment.ts').then(module => module.createRustDataset),
   }},
   {profile: {
-    id: asmRuntimeId, label: 'ASM', toolKey: 'lenguajes/asm', languageId: 'nasm', runtimeId: asmRuntimeId,
+    id: asmRuntimeId, label: 'ASM', toolKey: asmToolKey, languageId: 'nasm', runtimeId: asmRuntimeId,
     completionId: 'nasm-x64', completionDescription: 'NASM 3.00 · GNU ld 2.43.1 · ELF64',
     defaultExampleId: asmHelloExample, defaultDataset: asmDataset,
     executionLocation: 'browser', availability: 'enabled', editorAvailability: 'enabled',

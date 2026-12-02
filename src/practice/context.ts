@@ -4,14 +4,13 @@ import {datasetReference, identifier} from './guards.ts';
 import {practiceRegistry} from './profiles.ts';
 import {asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
+import {encodeWorkspaceKey} from './workspace-key.ts';
 
 export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
   if (!identifier(profile.id) || !identifier(profile.toolKey) || !datasetReference(profile.defaultDataset)) throw new Error('Perfil de workspace inválido');
-  const key = [profile.toolKey, profile.id, profile.defaultDataset.id, profile.defaultDataset.version];
   // Se conserva la clave de los borradores existentes de Hello64.
   const example = profile.runtimeId === asmRuntimeId && conceptId ? asmPracticeExample(conceptId) : undefined;
-  if (example && example !== asmHelloExample) key.push(example);
-  return JSON.stringify(key);
+  return encodeWorkspaceKey(profile.toolKey, profile.id, profile.defaultDataset, example === asmHelloExample ? undefined : example);
 }
 
 function createResolver({registry, entries = concepts}: {registry: PracticeRegistry; entries?: readonly ConceptMeta[]}, editing: boolean) {

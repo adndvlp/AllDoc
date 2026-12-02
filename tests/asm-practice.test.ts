@@ -3,11 +3,15 @@ import {test} from 'node:test';
 import {CompletionContext, type CompletionResult} from '@codemirror/autocomplete';
 import {EditorState} from '@codemirror/state';
 import {resolvePracticeContext} from '../src/practice/context.ts';
+import {copyWorkspace, createDraftStore} from '../src/practice/drafts.ts';
 import {editorBootstrap} from '../src/practice/editor-bootstrap.ts';
 import {isRunRequest, isRuntimeContext} from '../src/practice/isolation/messages.ts';
 import {asmEvents} from '../src/practice/adapters/asm/events.ts';
 import {nasmSuggestions} from '../src/practice/adapters/asm/language.ts';
 import {practiceRegistry} from '../src/practice/profiles.ts';
+import {createPracticeRegistry} from '../src/practice/registry.ts';
+import {createPracticeSessionManager} from '../src/practice/session-manager.ts';
+import {engineFixture, memoryRepository, until} from './fixtures/practice-session.ts';
 
 const hello = '/apuntes/lenguajes/asm/herramientas/primer-programa';
 const request = {runId: 'asm-1', workspaceId: 'hello64', generation: 1, revision: 2,
@@ -35,6 +39,13 @@ test('las cuatro recetas ELF64 tienen semilla propia y borradores independientes
     ['ejercicios/estadisticas', 'informe-elf64', /%define CASO 0/],
   ] as const;
   const keys = new Set([resolvePracticeContext(hello)!.workspaceKey]);
+  const profile = resolvePracticeContext(hello)!.profile;
+  const {factories} = engineFixture();
+  const registry = createPracticeRegistry([{profile, loaders: {
+    runtime: async () => factories.createRuntime, completion: async () => factories.createCompletion,
+    dataset: async () => factories.createDataset,
+  }}]);
+  const {repository} = memoryRepository();
   for (const [path, example, seed] of paths) {
     const context = resolvePracticeContext('/apuntes/lenguajes/asm/' + path);
     assert.equal(context?.profile.runtimeId, 'asm-blink-x64', path);
@@ -43,10 +54,42 @@ test('las cuatro recetas ELF64 tienen semilla propia y borradores independientes
     assert.match(workspace.files[0].content, seed);
     assert.equal(keys.has(workspace.id), false, example);
     keys.add(workspace.id);
+    const drafts = createDraftStore(() => repository);
+    const manager = createPracticeSessionManager({registry, drafts, bootstrap: editorBootstrap});
+    const code = workspace.files[0].content;
+    const request = {id: `asm/${path}/${example}`, workspaceId: workspace.id, languageId: 'nasm', code};
+    try {
+      await manager.setContext(context!);
+      assert.equal(await manager.useExample(request), true, path);
+      await until(() => manager.getSnapshot().phase === 'ready');
+      manager.edit('main.asm', code + '\n; Edición de ' + example);
+      await manager.collapse();
+      assert.equal(await manager.useExample(request), true, path);
+      assert.equal(manager.getSnapshot().draft?.workspace.files[0].content, code + '\n; Edición de ' + example);
+      await drafts.flush(workspace.id);
+    } finally {
+      await manager.dispose();
+      await drafts.close();
+    }
+    const reloaded = createDraftStore(() => repository);
+    try {
+      assert.equal((await reloaded.load(workspace)).workspace.files[0].content, code + '\n; Edición de ' + example);
+    } finally {await reloaded.close();}
   }
   assert.equal(resolvePracticeContext('/apuntes/lenguajes/asm/ejercicios/comparacion'), null);
   assert.equal(resolvePracticeContext('/apuntes/lenguajes/asm/entrada-salida/read'), null);
   assert.equal(resolvePracticeContext('/apuntes/lenguajes/asm/simd/despacho-avx2'), null);
+});
+
+test('una clave de receta ELF64 solo es válida para los ejemplos y el entorno publicados', async () => {
+  const context = resolvePracticeContext('/apuntes/lenguajes/asm/entrada-salida/write')!;
+  const {workspace} = await editorBootstrap(context);
+  const [toolKey, profileId, datasetId, version, example] = JSON.parse(workspace.id);
+  assert.throws(() => copyWorkspace({...workspace, id: JSON.stringify([toolKey, profileId, datasetId, version, 'asm/otro'])}), /Clave de borrador inválida/);
+  assert.throws(() => copyWorkspace({...workspace, toolKey: 'lenguajes/rust',
+    id: JSON.stringify(['lenguajes/rust', profileId, datasetId, version, example])}), /Clave de borrador inválida/);
+  assert.throws(() => copyWorkspace({...workspace, dataset: {...workspace.dataset, version: version + 1},
+    id: JSON.stringify([toolKey, profileId, datasetId, version + 1, example])}), /Clave de borrador inválida/);
 });
 
 test('la salida y los diagnósticos de ASM pertenecen a la revisión ejecutada', () => {

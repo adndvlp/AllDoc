@@ -1,5 +1,6 @@
 import type {Workspace} from './contracts.ts';
 import {counter, datasetReference, identifier, record, text} from './guards.ts';
+import {isWorkspaceKey} from './workspace-key.ts';
 
 export const MAX_CODE_BYTES = 1_048_576;
 export type StoredDraft = Readonly<{formatVersion: 1; storageRevision: number; savedAt: number; workspace: Workspace; previous?: Workspace | null}>;
@@ -34,7 +35,7 @@ export function copyWorkspace(value: unknown): Workspace {
     || !counter(value.revision) || !identifier(value.environmentVersion) || !validPath(value.activeFile)
     || !Array.isArray(value.files) || !value.files.length || value.files.length > 64) throw new Error('Borrador inválido');
   const dataset = value.dataset as Workspace['dataset'];
-  if (value.id !== JSON.stringify([value.toolKey, value.profileId, dataset.id, dataset.version])) throw new Error('Clave de borrador inválida');
+  if (!isWorkspaceKey(value.id, value.toolKey, value.profileId, dataset)) throw new Error('Clave de borrador inválida');
   const paths = new Set<string>(); let bytes = 0;
   const files = Array.from(value.files, (file: unknown) => {
     if (!record(file) || !validPath(file.path) || !identifier(file.languageId) || !text(file.content) || paths.has(file.path)) throw new Error('Archivo de borrador inválido');
@@ -43,7 +44,7 @@ export function copyWorkspace(value: unknown): Workspace {
     return Object.freeze({path: file.path, languageId: file.languageId, content: file.content});
   });
   if (!paths.has(value.activeFile)) throw new Error('Archivo activo inexistente');
-  return Object.freeze({id: value.id as string, toolKey: value.toolKey, profileId: value.profileId,
+  return Object.freeze({id: value.id, toolKey: value.toolKey, profileId: value.profileId,
     dataset: Object.freeze({id: dataset.id, version: dataset.version}), files: Object.freeze(files),
     activeFile: value.activeFile, revision: value.revision, environmentVersion: value.environmentVersion});
 }
