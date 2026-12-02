@@ -7,12 +7,13 @@ type SidebarCategory = Extract<SidebarItemConfig, {type: 'category'}>;
 
 function sidebarItem(node: CatalogNode): SidebarCategory {
   const isSql = node.kind === 'topic' && node.id === 'sql';
+  const isC = node.kind === 'topic' && node.id === 'c';
   const items: SidebarItemConfig[] = node.kind === 'group'
     ? node.items.map(sidebarItem)
     : node.sections?.length
       ? node.sections.map(group => ({
         type: 'category', label: group.label, collapsed: true, collapsible: true,
-        ...(isSql ? {className: 'sidebar-sql-group'} : {}),
+        ...(isSql ? {className: 'sidebar-sql-group'} : isC ? {className: 'sidebar-open-active'} : {}),
         items: group.concepts.map(concept => node.sharedFrom && !isSql
           ? {type: 'link', label: concept.label, href: concept.slug}
           : {type: 'doc', label: concept.label,
@@ -23,7 +24,8 @@ function sidebarItem(node: CatalogNode): SidebarCategory {
       : [{type: 'html', value: '<span class="sidebar-empty-note">Sin apuntes todavía</span>', defaultStyle: false}];
   return {
     type: 'category', label: node.label, collapsed: true, collapsible: true,
-    ...(node.kind === 'group' ? {className: 'sidebar-topic-group'} : isSql && node.sections?.length ? {className: 'sidebar-sql-topic'} : {}),
+    ...(node.kind === 'group' ? {className: 'sidebar-topic-group'}
+      : isSql && node.sections?.length ? {className: 'sidebar-sql-topic'} : isC ? {className: 'sidebar-open-active'} : {}),
     items,
   };
 }

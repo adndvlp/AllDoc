@@ -9,7 +9,7 @@ import {useEffect,useRef} from 'react';
 
 function ToggleCategory({item, activePath, onItemClick, level, tabIndex}: Props) {
   const isActive = isActiveSidebarItem(item, activePath);
-  const openActive=isActive&&['sidebar-sql-topic','sidebar-sql-group'].includes(item.className??'');
+  const openActive=isActive&&['sidebar-sql-topic','sidebar-sql-group','sidebar-open-active'].includes(item.className??'');
   const {collapsed, setCollapsed} = useCollapsible({
     initialState: openActive?false:item.collapsed,
   });

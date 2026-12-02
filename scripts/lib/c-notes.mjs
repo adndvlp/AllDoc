@@ -37,14 +37,15 @@ export function parseCSource(markdown) {
   const course = parseCourse(markdown, 'c', parseCExample, undefined, () => undefined,
     {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes});
   if (!course.groups.length) throw new Error('Faltan fichas de C');
-  const notes = course.groups.flatMap(group => group.children.map(({body}) => body));
-  const ids = new Set(notes.map(({id}) => id));
+  const notes = course.groups.flatMap(group => group.children);
+  const ids = new Set(notes.map(({meta}) => meta.id));
   for (const group of course.groups) {
     if (group.children[0].meta.id !== `lenguajes/c/${group.key}/definicion`) {
       throw new Error('Clave de Definición inválida en ' + group.key);
     }
   }
-  for (const {id, examples, related = []} of notes) {
+  for (const {meta, body: {id, examples, related = []}} of notes) {
+    meta.label = meta.label.replace(/`([^`]+)`/g, '$1');
     if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Receta de C duplicada en ' + id);
     for (const target of related) {
       if (target === id || !ids.has(target)) throw new Error('Enlace de C sin destino distinto en ' + id + ': ' + target);

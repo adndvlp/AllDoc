@@ -1,0 +1,70 @@
+import {expect, test, type Page} from '@playwright/test';
+import {expectSelectedHeaderArea, goHome} from './header-helpers';
+
+const definition = '/apuntes/lenguajes/c/punteros/definicion';
+const indirection = '/apuntes/lenguajes/c/punteros/indireccion';
+
+async function go(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+}
+
+test('c: catálogo cerrado, ruta directa y receta local de Indirección', async ({page}) => {
+  await go(page, '/apuntes/lenguajes');
+  const topic = page.locator('[data-catalog-item="c"]');
+  const group = topic.locator('[data-c-group="punteros"]');
+  await expect(topic.locator('details[open]')).toHaveCount(0);
+  await topic.locator(':scope > details > summary').press('Enter');
+  await expect(group.locator('details')).not.toHaveAttribute('open');
+  await group.getByLabel('Punteros', {exact: true}).press('Space');
+  await expect(group.getByRole('link').first()).toHaveAccessibleName('Definición');
+  await group.getByRole('link', {name: 'Indirección *', exact: true}).click();
+  await expect(page).toHaveURL(indirection);
+  await go(page, indirection);
+  await expectSelectedHeaderArea(page, 'Lenguajes');
+  await expect(page.getByRole('heading', {level: 1, name: 'Indirección *', exact: true})).toBeVisible();
+
+  const toggle = page.locator('.navbar__toggle');
+  const compact = await toggle.isVisible();
+  if (compact) await toggle.click();
+  const sidebar = page.locator(compact ? '.navbar-sidebar .theme-doc-sidebar-menu' : '.theme-doc-sidebar-container .theme-doc-sidebar-menu');
+  await expect(sidebar.getByRole('button', {name: 'C', exact: true})).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar.getByRole('button', {name: 'Punteros', exact: true})).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar.getByRole('button', {name: 'Rust', exact: true})).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar.getByRole('link', {name: 'Indirección *', exact: true})).toHaveAttribute('aria-current', 'page');
+  if (compact) await page.keyboard.press('Escape');
+
+  const note = page.locator('[data-c-concept]');
+  await expect(note.locator('.theme-code-block').getByText('main.c', {exact: true})).toBeVisible();
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(note.locator('pre').filter({hasText: '-std=c17'})).toBeVisible();
+  await note.getByText('Ver salida esperada', {exact: true}).click();
+  const result = note.getByRole('region', {name: /^Resultado de/});
+  await expect(result).toContainText('Código de salida 0');
+  await expect(result.locator('pre')).toContainText('7');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  await note.getByRole('navigation', {name: 'Apuntes relacionados'}).getByRole('link', {name: 'Punteros', exact: true}).click();
+  await expect(page).toHaveURL(definition);
+});
+
+test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async ({page}) => {
+  await go(page, '/');
+  const search = page.locator('[data-search-surface="inline"]');
+  const input = search.getByRole('searchbox');
+  for (const query of ['desreferencia', '*']) {
+    await input.fill(query);
+    await expect(search.getByRole('link').first()).toHaveAttribute('href', indirection);
+    await expect(search.locator(`a[href="${indirection}"]`)).toHaveCount(1);
+  }
+  await search.getByRole('link').first().click();
+  await expect(page).toHaveURL(indirection);
+  await page.getByRole('button', {name: 'Guardar en favoritos', exact: true}).click();
+  await page.reload();
+  await expect(page.getByRole('button', {name: 'Quitar de favoritos', exact: true})).toHaveAttribute('aria-pressed', 'true');
+  await goHome(page);
+  for (const name of ['Favoritos', 'Recientes']) {
+    const links = page.getByRole('region', {name, exact: true}).getByRole('link');
+    await expect(links).toHaveCount(1);
+    await expect(links).toHaveAttribute('href', indirection);
+  }
+});

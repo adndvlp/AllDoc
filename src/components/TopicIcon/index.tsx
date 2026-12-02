@@ -16,6 +16,7 @@ import {
 import {
   SiApacheairflow,
   SiApachespark,
+  SiC,
   SiDatabricks,
   SiJson,
   SiMysql,
@@ -65,6 +66,7 @@ export const topicIcons: Record<string, TopicIconDefinition> = {
   json: {icon: SiJson, kind: 'brand'},
   R: {icon: SiR, kind: 'brand'},
   Rust: {icon: SiRust, kind: 'brand'},
+  C: {icon: SiC, kind: 'brand'},
   'ASM x86/x64': {icon: LuCpu, kind: 'generic'},
   'ASM ARM': {icon: LuCpu, kind: 'generic'},
   'Power BI': {src: '/img/topics/power-bi.svg', kind: 'brand'},

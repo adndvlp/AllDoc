@@ -29,6 +29,7 @@ import {tableauCurriculum} from './tableau-curriculum.ts';
 import {rustCurriculum} from './rust-curriculum.ts';
 import {asmCurriculum} from './asm-curriculum.ts';
 import {asmArmCurriculum} from './asm-arm-curriculum.ts';
+import {cCurriculum} from './c-curriculum.ts';
 import {asmRuntimeId} from '../practice/adapters/asm/environment.ts';
 import {asmPracticeExample} from '../practice/adapters/asm/examples.ts';
 import {asmArmPreviewExercise} from '../practice/adapters/asm-arm/environment.ts';
@@ -107,6 +108,7 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
   })),
   ...courseMetadata('asm-arm', asmArmCurriculum, 'lenguajes').map(concept => ({...concept,
     practiceProfileId: asmArmPreviewExercise(concept.id)?.profile.id ?? (false as const)})),
+  ...courseMetadata('c', cCurriculum, 'lenguajes').map(concept => ({...concept, practiceProfileId: false as const})),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];

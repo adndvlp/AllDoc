@@ -1,9 +1,9 @@
 import CodeBlock from '@theme/CodeBlock';
-import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {getConcept} from '@site/src/content/concepts';
 import {ConceptNote, type NoteContent} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
+import RelatedNotes from '../RelatedNotes';
 import styles from '../SqlNotes/styles.module.css';
 
 type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}> & {
@@ -20,17 +20,6 @@ export type AsmNote = Omit<CourseNote, 'examples'> & {
   examples: readonly AsmExample[];
   related?: readonly string[];
 };
-
-function RelatedNotes({ids}: {ids: readonly string[]}) {
-  return <nav aria-label="Apuntes relacionados">
-    <p>Ver también</p>
-    <ul>{ids.map(id => {
-      const concept = getConcept(id);
-      if (!concept) throw new Error('Ficha relacionada de ASM desconocida: ' + id);
-      return <li key={id}><Link to={concept.slug}>{concept.title}</Link></li>;
-    })}</ul>
-  </nav>;
-}
 
 function AsmExampleCode({example, kind}: {example: AsmExample; kind: string}) {
   const archiveUrl = useBaseUrl(example.archive ? `/practice/${kind}/${example.archive}` : '');
