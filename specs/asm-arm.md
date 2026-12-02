@@ -11588,6 +11588,681 @@ make build && make debug
 **Resultado esperado** `resultado` contiene 11, el número de excepción SVC. `BX LR` en el manejador restaura el marco y reanuda la instrucción siguiente al SVC.
 **Evidencia** En GDB, conecta al emulador, detente en `observar` e inspecciona `resultado` con `x/1dw &resultado`.
 
+## Raspberry Pi BCM2835
+
+**Clave** `raspberry-pi`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Este laboratorio usa Raspberry Pi Zero v1.3 y arranca código A32 directamente tras el firmware de la placa. El programa configura pila, vectores y periféricos del BCM2835.
+**Búsqueda** raspberry pi zero, bcm2835, arm1176 bare metal, kernel.img
+**Para recordar** La imagen se ejecuta a partir de la dirección de carga configurada para la placa.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Desensamblar un arranque mínimo
+
+**Clave** `inspeccionar-definicion`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Ver el bucle de espera que puede usar un programa bare metal.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+.global inicio
+inicio:
+    mov r0, #12
+esperar:
+    b esperar
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -d -r fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El desensamblador muestra MOV y un B sobre esperar.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### Modelo de placa y direcciones
+
+**Clave** `placa`
+**Definición** Raspberry Pi Zero v1.3 usa BCM2835. Las direcciones físicas ARM de GPIO, System Timer y controlador de interrupciones son 0x20200000, 0x20003000 y 0x2000B200.
+**Búsqueda** raspberry pi zero v1.3, mapa bcm2835, 0x20200000, 0x20003000, 0x2000b200
+**Para recordar** Para MMIO usa las direcciones físicas de la CPU de la placa seleccionada.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Inspeccionar las bases MMIO
+
+**Clave** `inspeccionar-placa`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Comprobar tres direcciones físicas del BCM2835 en el objeto.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.section .rodata
+.global bases_arm
+bases_arm:
+    .word 0x20200000, 0x20003000, 0x2000b200
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -s -j .rodata fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** Las tres palabras little-endian son 00 00 20 20, 00 30 00 20 y 00 b2 00 20.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### Imagen y carga
+
+**Clave** `imagen`
+**Definición** El binario plano contiene bytes de carga. El ELF conserva símbolos y direcciones para depurar. El proyecto fija 0x8000 tanto en el enlazador como en config.txt.
+**Búsqueda** kernel.img, kernel.elf, 0x8000, objcopy, bootcode.bin, start.elf, fixup.dat, microsd
+**Para recordar** Conserva el ELF junto a la imagen y usa el firmware de la misma revisión.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Extraer los bytes de arranque
+
+**Clave** `inspeccionar-imagen`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Convertir una sección de un objeto mínimo en bytes planos.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.section .text.boot, "ax", %progbits
+.global _start
+_start:
+    cpsid if
+    b .
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objcopy -O binary -j .text.boot fragmento.o fragmento.bin
+wc -c < fragmento.bin
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El objeto contiene símbolos y la salida plana contiene dos instrucciones A32 de cuatro bytes.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### GPIO y selección de función
+
+**Clave** `gpio`
+**Definición** Cada GPIO tiene un campo de tres bits en el registro GPFSEL correspondiente. GPIO17 está en GPFSEL1 y su valor 001 selecciona salida.
+**Búsqueda** gpio, gpfsel1, gpio17, bits 23:21, máscara gpio
+**Para recordar** Limpia los tres bits del campo y preserva los pines vecinos.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Seleccionar GPIO17 como salida
+
+**Clave** `inspeccionar-gpio`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Ver la secuencia de lectura, máscara y escritura de GPFSEL1.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+configurar_gpio17:
+    ldr r0, =0x20200000
+    ldr r1, [r0, #4]
+    bic r1, r1, #(7 << 21)
+    orr r1, r1, #(1 << 21)
+    str r1, [r0, #4]
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -d -r fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El desensamblado mantiene los accesos a GPFSEL1 con desplazamiento 4.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### LED y pulsador
+
+**Clave** `led-pulsador`
+**Definición** GPIO17 en el pin 11 gobierna el LED externo. GPIO27 en el pin 13 lee el pulsador activo en bajo. GPSET0 y GPCLR0 modifican salidas por máscara.
+**Búsqueda** gpio17 gpio27, pin 11, pin 13, led, pulsador, pull-up, gplev0, gpset0, gpclr0
+**Para recordar** El cableado y el muestreo completo están en el proyecto LED temporizado.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Leer el pulsador activo en bajo
+
+**Clave** `inspeccionar-led-pulsador`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Reconocer que el nivel cero corresponde al botón pulsado.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+leer_gpio27:
+    ldr r1, =0x20200000
+    ldr r0, [r1, #0x34]
+    tst r0, #(1 << 27)
+    moveq r0, #1
+    movne r0, #0
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -d -r fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El fragmento convierte el nivel bajo a 1 y el nivel alto a 0.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### System Timer
+
+**Clave** `timer`
+**Definición** CLO es la mitad baja del contador de microsegundos. El canal C1 compara con CLO. Al coincidir, el System Timer levanta la interrupción del canal.
+**Búsqueda** system timer, clo, c1, compare, cs, irq 1, 500000, bcm2835
+**Para recordar** Rearma C1 con el tiempo actual más el intervalo y reconoce el evento escribiendo un uno en CS.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Programar un compare a medio segundo
+
+**Clave** `inspeccionar-timer`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Inspeccionar el reconocimiento del match y la programación del siguiente.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+rearmar_c1:
+    ldr r0, =0x20003000
+    mov r1, #2
+    str r1, [r0]
+    ldr r1, [r0, #4]
+    ldr r2, =500000
+    add r1, r1, r2
+    str r1, [r0, #0x10]
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -d -r fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El objeto contiene la base del System Timer y el intervalo de 500000 µs. La suma conserva los 32 bits de CLO.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### IRQ y FIQ
+
+**Clave** `irq-fiq`
+**Definición** IRQ y FIQ son rutas distintas de excepción. Las máscaras I y F del CPSR controlan su admisión. El controlador BCM2835 habilita fuentes concretas de IRQ.
+**Búsqueda** irq, fiq, cpsid, cpsie, irq_pending_1, enable irqs 1, bcm2835
+**Para recordar** Habilita la fuente del timer en el controlador y después libera solo la máscara I.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Habilitar solo la IRQ del canal 1
+
+**Clave** `inspeccionar-irq-fiq`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Identificar la máscara de IRQ1 y la apertura de I.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+habilitar_irq1:
+    cpsid if
+    ldr r0, =0x2000b200
+    mov r1, #2
+    str r1, [r0, #0x10]
+    mcr p15, 0, r0, c7, c10, 4
+    cpsie i
+    bx lr
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -d -r fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** La secuencia escribe la máscara 2 en Enable IRQs 1 y ejecuta CPSIE I.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### CPSR/SPSR y contexto
+
+**Clave** `contexto`
+**Definición** Al entrar en IRQ, ARM1176 guarda CPSR en SPSR_irq y usa los registros bancados SP_irq y LR_irq. El manejador guarda los registros compartidos que modifica.
+**Búsqueda** cpsr, spsr_irq, sp_irq, lr_irq, contexto, push, pop
+**Para recordar** Guarda LR antes de cualquier BL y devuelve la CPU al estado anterior por el retorno de excepción.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Guardar el contexto de una IRQ
+
+**Clave** `inspeccionar-contexto`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Identificar el marco IRQ y la lectura de SPSR.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.text
+marco_irq:
+    push {r0-r3, r12, lr}
+    mrs r0, spsr
+    nop
+    pop {r0-r3, r12, lr}
+    subs pc, lr, #4
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -d -r fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** El marco ocupa 24 bytes, y SUBS PC aplica el retorno de excepción.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### Vector de interrupción y retorno
+
+**Clave** `vector-retorno`
+**Definición** La entrada IRQ está a 0x18 de la base de vectores. En ARM1176, VBAR selecciona la tabla cuando SCTLR.V está a cero. SUBS PC, LR, #4 recupera CPSR desde SPSR_irq.
+**Búsqueda** vector irq, vbar, 0x18, subs pc lr, arm1176, retorno de interrupción
+**Para recordar** Cada LDR PC de la tabla carga el destino asociado sin mover el resto de registros.
+**Ver también** `raspberry-pi/proyecto-led`
+
+#### Inspeccionar la tabla y el retorno IRQ
+
+**Clave** `inspeccionar-vector-retorno`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Encontrar el vector IRQ y su puntero a manejar_irq.
+**Requisitos** GNU binutils para ARM bare metal
+**Archivo** `fragmento.s`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.section .vectors, "ax", %progbits
+.balign 32
+tabla_vectores:
+    .rept 8
+    ldr pc, [pc, #24]
+    .endr
+    .word detener, detener, detener, detener
+    .word detener, detener, manejar_irq, detener
+
+.text
+detener:
+    b detener
+manejar_irq:
+    subs pc, lr, #4
+```
+
+```bash
+arm-none-eabi-as -mcpu=arm1176jzf-s -o fragmento.o fragmento.s
+arm-none-eabi-objdump -d -r fragmento.o
+```
+
+**Tipo de resultado** `inspeccion`
+**Resultado esperado** La séptima instrucción y el séptimo puntero corresponden a IRQ. El objeto registra los símbolos a resolver al enlazar.
+**Evidencia** La inspección se hace sobre el objeto ensamblado.
+
+### Proyecto LED temporizado
+
+**Clave** `proyecto-led`
+**Definición** La imagen configura GPIO17 y GPIO27, programa el canal 1 del System Timer y cambia el LED en el manejador IRQ. Se carga en Raspberry Pi Zero v1.3.
+**Búsqueda** gpio17 gpio27 bcm2835, proyecto led temporizado, raspberry pi zero, kernel.img, irq timer
+**Para recordar** Consulta README.md para el cableado y la preparación de la microSD.
+
+#### Construir el proyecto Raspberry Pi Zero
+
+**Clave** `construir-y-probar`
+**Perfil** `armv6-a32`
+**Entorno** `raspi-bcm2835`
+**Objetivo** Construir el firmware y observar la respuesta del LED al timer y al pulsador.
+**Requisitos** GNU binutils para ARM bare metal, GNU Make y una Raspberry Pi Zero v1.3 para la observación física
+**Archivo** `start.s`
+**Paquete** `raspi-bcm2835.zip`
+
+```asm
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.section .text.boot, "ax", %progbits
+.global _start
+.type _start, %function
+_start:
+    cpsid if
+    cps #0x12
+    ldr sp, =__irq_stack_top
+    cps #0x13
+    ldr sp, =__svc_stack_top
+
+    @ Seleccionar la tabla de excepciones de esta imagen.
+    ldr r0, =tabla_vectores
+    mcr p15, 0, r0, c12, c0, 0
+    mrc p15, 0, r0, c1, c0, 0
+    bic r0, r0, #0x2000
+    mcr p15, 0, r0, c1, c0, 0
+    mcr p15, 0, r0, c7, c5, 4
+
+    ldr r0, =__bss_start
+    ldr r1, =__bss_end
+    mov r2, #0
+.Lborrar:
+    cmp r0, r1
+    strlo r2, [r0], #4
+    blo .Lborrar
+
+    bl gpio_iniciar
+    bl timer_iniciar
+    cpsie i
+.global en_espera
+en_espera:
+    @ CP15 Wait For Interrupt en ARM1176.
+    mcr p15, 0, r0, c7, c0, 4
+    b en_espera
+.size _start, .-_start
+.ltorg
+
+.section .vectors, "ax", %progbits
+.balign 32
+.global tabla_vectores
+tabla_vectores:
+    .rept 8
+    ldr pc, [pc, #24]
+    .endr
+    .word _start, detener, detener, detener
+    .word detener, detener, manejar_irq, detener
+
+.text
+detener:
+    b detener
+
+.global manejar_irq
+.type manejar_irq, %function
+manejar_irq:
+    push {r0-r3, r12, lr}
+    ldr r0, =0x2000b204     @ IRQ_PENDING_1
+    ldr r0, [r0]
+    tst r0, #2
+    beq irq_retorno
+
+    bl timer_programar
+    ldr r0, =ticks
+    ldr r1, [r0]
+    add r1, r1, #1
+    str r1, [r0]
+    bl gpio_actualizar
+
+.global tick_actualizado
+tick_actualizado:
+.global irq_retorno
+irq_retorno:
+    pop {r0-r3, r12, lr}
+    subs pc, lr, #4
+.size manejar_irq, .-manejar_irq
+.ltorg
+
+.bss
+.balign 4
+.global ticks
+ticks:
+    .space 4
+```
+
+```asm gpio.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.equ GPIO_BASE, 0x20200000
+.equ LED_MASK, 1 << 17
+.equ BOTON_MASK, 1 << 27
+
+.text
+.global gpio_iniciar
+.type gpio_iniciar, %function
+gpio_iniciar:
+    ldr r0, =GPIO_BASE
+    mov r1, #LED_MASK
+    str r1, [r0, #0x28]    @ GPCLR0: nivel bajo inicial
+    ldr r1, [r0, #4]       @ GPFSEL1: GPIO17 ocupa los bits 23:21
+    bic r1, r1, #(7 << 21)
+    orr r1, r1, #(1 << 21)
+    str r1, [r0, #4]
+    ldr r1, [r0, #8]       @ GPFSEL2: GPIO27 ocupa los bits 23:21
+    bic r1, r1, #(7 << 21)
+    str r1, [r0, #8]
+    mcr p15, 0, r0, c7, c10, 4
+    bx lr
+.size gpio_iniciar, .-gpio_iniciar
+
+.global gpio_actualizar
+.type gpio_actualizar, %function
+gpio_actualizar:
+    ldr r0, =GPIO_BASE
+    ldr r1, [r0, #0x34]    @ GPLEV0
+    tst r1, #BOTON_MASK
+    ldr r2, =led_estado
+    ldr r1, [r2]
+    moveq r1, #1           @ Pulsado: el pull-up cae a GND
+    eorne r1, r1, #1       @ Suelto: alternar el estado
+    str r1, [r2]
+
+    mov r2, #LED_MASK
+    cmp r1, #0
+    streq r2, [r0, #0x28]  @ GPCLR0
+    strne r2, [r0, #0x1c]  @ GPSET0
+    mcr p15, 0, r0, c7, c10, 4
+    bx lr
+.size gpio_actualizar, .-gpio_actualizar
+.ltorg
+
+.bss
+.balign 4
+.global led_estado
+led_estado:
+    .space 4
+```
+
+```asm timer.s
+.syntax unified
+.cpu arm1176jzf-s
+.arm
+.equ IRQ_BASE, 0x2000b200
+.equ TIMER_BASE, 0x20003000
+.equ INTERVALO_US, 500000
+.equ MATCH_1, 1 << 1
+
+.text
+.global timer_iniciar
+.type timer_iniciar, %function
+timer_iniciar:
+    push {r4, lr}
+    ldr r4, =IRQ_BASE
+    mov r0, #0
+    str r0, [r4, #0x0c]    @ FIQ_CONTROL
+    mvn r0, #0
+    str r0, [r4, #0x1c]    @ Disable IRQs 1
+    str r0, [r4, #0x20]    @ Disable IRQs 2
+    str r0, [r4, #0x24]    @ Disable Basic IRQs
+    mcr p15, 0, r0, c7, c10, 4
+    bl timer_programar
+    mov r0, #MATCH_1
+    str r0, [r4, #0x10]    @ Enable IRQs 1
+    mcr p15, 0, r0, c7, c10, 4
+    pop {r4, pc}
+.size timer_iniciar, .-timer_iniciar
+
+.global timer_programar
+.type timer_programar, %function
+timer_programar:
+    ldr r0, =TIMER_BASE
+    mov r1, #MATCH_1
+    str r1, [r0]           @ CS: escribir 1 limpia el match de C1
+    ldr r1, [r0, #4]       @ CLO
+    ldr r2, =INTERVALO_US
+    add r1, r1, r2
+    str r1, [r0, #0x10]    @ C1: suma módulo 2^32
+    mcr p15, 0, r0, c7, c10, 4
+    bx lr
+.size timer_programar, .-timer_programar
+.ltorg
+```
+
+```ld memory.ld
+ENTRY(_start)
+
+SECTIONS
+{
+    . = 0x00008000;
+    .text.boot : { KEEP(*(.text.boot)) }
+    .vectors ALIGN(32) : { KEEP(*(.vectors)) }
+    .text : { *(.text*) *(.rodata*) }
+    .data : { *(.data*) }
+    .bss ALIGN(8) (NOLOAD) : {
+        __bss_start = .;
+        *(.bss*) *(COMMON)
+        . = ALIGN(8);
+        __bss_end = .;
+    }
+    .stacks ALIGN(8) (NOLOAD) : {
+        . += 1024;
+        __irq_stack_top = .;
+        . += 4096;
+        __svc_stack_top = .;
+    }
+}
+ASSERT(_start == 0x8000, "El firmware debe arrancar en 0x8000")
+ASSERT(SIZEOF(.vectors) == 64, "Se requieren ocho vectores y ocho destinos")
+```
+
+```makefile Makefile
+ARM_AS ?= arm-none-eabi-as
+ARM_LD ?= arm-none-eabi-ld
+ARM_OBJCOPY ?= arm-none-eabi-objcopy
+QEMU ?= qemu-system-arm
+GDB_PORT ?= 3333
+ASFLAGS := -g -mcpu=arm1176jzf-s
+OBJECTS := start.o gpio.o timer.o
+
+.PHONY: build debug clean
+build: kernel.img
+
+kernel.elf: $(OBJECTS) memory.ld
+	$(ARM_LD) -T memory.ld -Map kernel.map -o $@ $(OBJECTS)
+
+kernel.img: kernel.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+
+%.o: %.s
+	$(ARM_AS) $(ASFLAGS) -o $@ $<
+
+debug: kernel.img
+	$(QEMU) -M raspi0 -display none -serial none -monitor none \
+	  -device loader,file=kernel.img,addr=0x8000,cpu-num=0,force-raw=on \
+	  -S -gdb tcp:127.0.0.1:$(GDB_PORT)
+
+clean:
+	rm -f $(OBJECTS) kernel.elf kernel.img kernel.map
+```
+
+```text config.txt
+kernel=kernel.img
+kernel_address=0x8000
+device_tree=
+gpio=27=ip,np
+```
+
+```markdown README.md
+# LED temporizado en Raspberry Pi Zero v1.3
+
+La referencia es Raspberry Pi Zero v1.3 con BCM2835 y conector J8 de 40 pines montado. El programa usa ARM1176JZF-S en estado A32. El mapa físico de la CPU es GPIO 0x20200000, System Timer 0x20003000 y controlador de IRQ 0x2000B200.
+
+## Construcción y carga
+
+1. Instala GNU Make y binutils para ARM bare metal. En Debian o Ubuntu, el paquete se llama binutils-arm-none-eabi.
+2. Ejecuta `make build`. Inspecciona `kernel.elf` con `arm-none-eabi-objdump -hf kernel.elf` y guarda `kernel.img` para la placa. La entrada está en `0x8000`.
+3. Usa una microSD dedicada con una partición de arranque FAT32. Copia `bootcode.bin`, `start.elf` y `fixup.dat` de una misma revisión. Esta receta fija la [revisión 1.20230405 del firmware oficial](https://github.com/raspberrypi/firmware/tree/1.20230405/boot).
+4. Copia también `config.txt` y `kernel.img` a la raíz de esa partición. Inserta la microSD con la placa apagada.
+
+## Cableado en J8
+
+Con la placa apagada, localiza el pin 1 en el esquema oficial y monta el circuito a 3.3 V. El LED y el pulsador comparten la tierra de la placa.
+
+- GPIO17, pin 11. Lleva el pin a una resistencia de 1 kΩ en serie con el ánodo del LED. Conecta el cátodo a GND, pin 6.
+- GPIO27, pin 13. Conecta ese nodo a 3.3 V, pin 1, por medio de una resistencia de 10 kΩ. Conecta el pulsador normalmente abierto entre el nodo y GND, pin 6. El botón suelto vale 1 y el botón pulsado vale 0.
+
+Al encender, el LED externo inicia apagado. Cada coincidencia del canal 1 del System Timer produce una IRQ, incrementa `ticks` y consulta el pulsador. Suelto, el LED alterna cada medio segundo. Al pulsar, queda encendido en el siguiente tick. Al soltar, vuelve a alternar. Se espera un ciclo de aproximadamente un segundo con el pulsador suelto.
+
+## Observación en placa
+
+Registra la revisión de la placa y del firmware y el SHA-256 de `kernel.img`. Observa en GPIO17 al menos tres ciclos con el pulsador suelto y luego un ciclo de pulsación y liberación. Una sonda de 3.3 V en GPIO17 y GPIO27 permite guardar ambas señales. Los cambios de nivel esperados son la comprobación funcional del timer y del muestreo de botón.
+
+## Depuración con QEMU
+
+Ejecuta `make debug` en una terminal y `gdb-multiarch -q kernel.elf` en otra. En GDB, usa `target remote 127.0.0.1:3333`, `hbreak tick_actualizado` y `continue`. Lee `ticks` y `led_estado` con `x/1uw &ticks` y `x/1uw &led_estado`. El loader de QEMU carga la imagen directamente a `0x8000`. La prueba de cableado y niveles se realiza en la placa.
+
+- [Esquema de Raspberry Pi Zero v1.3](https://pip-assets.raspberrypi.com/categories/579-raspberry-pi-zero/documents/RP-008366-DS-1-raspberry-pi-zero-reduced-schematics.pdf)
+- [Manual de periféricos BCM2835](https://datasheets.raspberrypi.com/bcm2835/bcm2835-peripherals.pdf)
+```
+
+```bash
+make build
+arm-none-eabi-objdump -hf kernel.elf
+# Copia los archivos de arranque según README.md.
+# Para inspeccionar la imagen con GDB local, usa make debug.
+```
+
+**Tipo de resultado** `estado`
+**Resultado esperado** El LED alterna cada medio segundo con el pulsador suelto. Al pulsar queda encendido en el siguiente tick y al soltar vuelve a alternar.
+**Evidencia** Compara GPIO17 y GPIO27 en la placa. El depurador también permite seguir ticks y led_estado en el emulador.
+
 ## Fuentes
 
 - [Arm Instruction Set Reference Guide, ADD](https://documentation-service.arm.com/static/6245c734b059dc5ff9a8bdab#page=172)
@@ -11613,3 +12288,8 @@ make build && make debug
 - [Arm, Cortex-M3 Devices Generic User Guide](https://developer.arm.com/documentation/dui0552/latest/). Reset, tabla de vectores, SysTick, excepciones y Thumb-2.
 - [Texas Instruments, memoria del LM3S6965](https://www.ti.com/lit/ds/symlink/lm3s6965.pdf#page=72). Mapa de flash y SRAM aplicado al laboratorio.
 - [QEMU, Stellaris LM3S6965EVB](https://www.qemu.org/docs/master/system/arm/stellaris.html). Máquina para observar el arranque y el resultado.
+
+- [BCM2835 ARM Peripherals](https://datasheets.raspberrypi.com/bcm2835/bcm2835-peripherals.pdf). Mapa ARM de GPIO, IRQ y System Timer.
+- [Raspberry Pi Zero, esquema oficial v1.3](https://pip-assets.raspberrypi.com/categories/579-raspberry-pi-zero/documents/RP-008366-DS-1-raspberry-pi-zero-reduced-schematics.pdf). Conector J8 y GPIO.
+- [Raspberry Pi, archivos y configuración de arranque](https://www.raspberrypi.com/documentation/computers/config_txt.html). Nombre de kernel y firmware para Zero.
+- [ARM1176JZF-S, descripción de VBAR](https://documentation-service.arm.com/static/5e8e294efd977155116a6ca3#page=230). Selección de base de vectores mediante CP15.

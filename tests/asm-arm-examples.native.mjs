@@ -184,10 +184,10 @@ function checkM3Image(bytes) {
     customSvc: svc !== bytes.readUInt32LE(vectors.fileOffset + 12)};
 }
 
-async function bootM3(directory, hasSeed, expected) {
-  const socket = join(directory, 'm3.sock');
-  const emulator = spawn('qemu-system-arm', ['-M', 'lm3s6965evb', '-display', 'none', '-serial', 'none',
-    '-monitor', 'none', '-kernel', 'firmware.elf', '-S',
+async function debugSystemFirmware(directory, machineArgs, elf, commands) {
+  const socket = join(directory, 'arm.sock');
+  const emulator = spawn('qemu-system-arm', [...machineArgs, '-display', 'none', '-serial', 'none',
+    '-monitor', 'none', '-S',
     '-chardev', 'socket,id=debugger,path=' + socket + ',server=on,wait=off', '-gdb', 'chardev:debugger'],
     {cwd: directory, stdio: ['ignore', 'ignore', 'pipe'], timeout: 15_000});
   const closed = once(emulator, 'close');
@@ -201,8 +201,16 @@ async function bootM3(directory, hasSeed, expected) {
         assert.ok(existsSync(socket), 'QEMU publica el socket de depuración');
       })(),
     ]);
-    const commands = [
-      'target remote ' + socket,
+    return checked('gdb-multiarch', ['-nx', '-batch', elf,
+      ...['target remote ' + socket, ...commands].flatMap(command => ['-ex', command])], directory);
+  } finally {
+    emulator.kill();
+    await closed;
+  }
+}
+
+async function bootM3(directory, hasSeed, expected) {
+  const transcript = await debugSystemFirmware(directory, ['-M', 'lm3s6965evb', '-kernel', 'firmware.elf'], 'firmware.elf', [
       'printf "msp=%#x\\n", $sp',
       'set *(unsigned int *)&resultado = 0xfeedbeef',
       ...(hasSeed ? ['set *(unsigned int *)&semilla = 0xffffffff'] : []),
@@ -211,16 +219,11 @@ async function bootM3(directory, hasSeed, expected) {
       ...(hasSeed ? ['printf "semilla=%u\\n", *(unsigned int *)&semilla'] : []),
       'hbreak *&observar', 'continue',
       'printf "resultado=%d\\n", *(int *)&resultado',
-    ];
-    const transcript = checked('gdb-multiarch', ['-nx', '-batch', 'firmware.elf', ...commands.flatMap(command => ['-ex', command])], directory);
-    assert.match(transcript, /^msp=0x20010000$/m);
-    assert.match(transcript, /^bss=0$/m);
-    if (hasSeed) assert.match(transcript, new RegExp('^semilla=' + hasSeed + '$', 'm'));
-    assert.match(transcript, new RegExp('^resultado=' + expected + '$', 'm'));
-  } finally {
-    emulator.kill();
-    await closed;
-  }
+  ]);
+  assert.match(transcript, /^msp=0x20010000$/m);
+  assert.match(transcript, /^bss=0$/m);
+  if (hasSeed) assert.match(transcript, new RegExp('^semilla=' + hasSeed + '$', 'm'));
+  assert.match(transcript, new RegExp('^resultado=' + expected + '$', 'm'));
 }
 
 test(clang ? 'Cortex-M3: Clang y LLD enlazan el firmware de G17 y verifican su imagen de arranque'
@@ -280,6 +283,86 @@ test(clang ? 'Cortex-M3: Clang y LLD enlazan el firmware de G17 y verifican su i
     assert.notEqual(compiled.status, 0);
     assert.match(compiled.stderr, /division\.s:5/);
   });
+});
+
+test(clang ? 'BCM2835: Clang y LLD generan el ELF y la imagen plana del proyecto'
+  : 'BCM2835: GNU genera kernel.img y QEMU raspi0 ejecuta la IRQ del timer', async t => {
+  const lessons = groups.find(group => group.key === 'raspberry-pi')?.children;
+  assert.equal(lessons?.length, 10);
+  const project = lessons.at(-1).body.examples[0];
+  const linker = clang ? armLinker() : 'arm-none-eabi-ld';
+  const assembler = clang ? 'clang' : 'arm-none-eabi-as';
+  for (const tool of clang ? [assembler, linker] : [assembler, linker, 'arm-none-eabi-objcopy', 'qemu-system-arm', 'gdb-multiarch']) {
+    t.diagnostic(checked(tool, ['--version']).split('\n')[0]);
+  }
+  const directory = await mkdtemp(join(tmpdir(), 'alldoc-raspi-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const assemble = (filename, object) => checked(assembler, [
+    ...(clang ? ['--target=arm-none-eabi', '-c'] : []), '-mcpu=arm1176jzf-s', '-o', object, filename,
+  ], directory);
+  for (const {meta, body} of lessons.slice(0, -1)) await t.test(meta.id, async () => {
+    const fragment = body.examples[0];
+    await writeFile(join(directory, fragment.filename), fragment.code + '\n');
+    assemble(fragment.filename, 'fragmento.o');
+    assertArmElf(await readFile(join(directory, 'fragmento.o')), 1);
+  });
+
+  for (const file of [project, ...project.files]) await writeFile(join(directory, file.filename), file.code + '\n');
+  if (clang) {
+    checked('make', ['-s', 'kernel.elf', 'ARM_AS=clang --target=arm-none-eabi -c', 'ARM_LD=' + linker], directory);
+    // LLD produce la imagen plana cuando no hay GNU objcopy en el host.
+    checked(linker, ['--oformat=binary', '-T', 'memory.ld', '-o', 'kernel.img', 'start.o', 'gpio.o', 'timer.o'], directory);
+  } else checked('make', ['-s', 'build'], directory);
+
+  const elf = await readFile(join(directory, 'kernel.elf'));
+  const image = await readFile(join(directory, 'kernel.img'));
+  assertArmElf(elf, 2);
+  assert.equal(elf.readUInt32LE(24), 0x8000);
+  const sectionHeader = elf.readUInt32LE(32);
+  const sectionSize = elf.readUInt16LE(46);
+  const namesHeader = sectionHeader + elf.readUInt16LE(50) * sectionSize;
+  const names = elf.readUInt32LE(namesHeader + 16);
+  const sections = new Map(Array.from({length: elf.readUInt16LE(48)}, (_, index) => {
+    const section = sectionHeader + sectionSize * index;
+    const nameAt = names + elf.readUInt32LE(section);
+    const name = elf.toString('utf8', nameAt, elf.indexOf(0, nameAt));
+    return [name, {kind: elf.readUInt32LE(section + 4), address: elf.readUInt32LE(section + 12),
+      offset: elf.readUInt32LE(section + 16), size: elf.readUInt32LE(section + 20)}];
+  }));
+  for (const name of ['.text.boot', '.vectors', '.text']) {
+    const {address, offset, size} = sections.get(name);
+    assert.deepEqual(image.subarray(address - 0x8000, address - 0x8000 + size), elf.subarray(offset, offset + size));
+  }
+  const table = sections.get('.vectors');
+  assert.equal(table.address % 32, 0);
+  assert.equal(table.size, 64);
+  for (let i = 0; i < 8; i++) assert.equal(elf.readUInt32LE(table.offset + i * 4), 0xe59ff018);
+  const irq = elf.readUInt32LE(table.offset + 0x38);
+  assert.notEqual(irq, elf.readUInt32LE(table.offset + 0x3c));
+  const text = sections.get('.text');
+  assert.ok(irq >= text.address && irq < text.address + text.size);
+  assert.equal(sections.get('.stacks').kind, 8, 'NOLOAD');
+  assert.equal(sections.get('.stacks').size, 5120);
+  assert.ok(image.length <= sections.get('.bss').address - 0x8000);
+
+  if (!clang) {
+    const transcript = await debugSystemFirmware(directory, ['-M', 'raspi0',
+      '-device', 'loader,file=kernel.img,addr=0x8000,cpu-num=0,force-raw=on'], 'kernel.elf', [
+      'printf "entrada=%#x\\n", $pc', 'set *(unsigned int *)&ticks = 0xfeedbeef',
+      'hbreak *&en_espera', 'continue',
+      'printf "bss=%u\\n", *(unsigned int *)&ticks',
+      'set $original_sp = $sp', 'set $original_cpsr = $cpsr',
+      'delete 1', 'hbreak *&tick_actualizado', 'continue',
+      'printf "irq=%u tick=%u\\n", $cpsr & 31, *(unsigned int *)&ticks',
+      'delete 2', 'hbreak *&en_espera', 'continue',
+      'printf "contexto=%u\\n", ($sp == $original_sp) && ($cpsr == $original_cpsr)',
+      'delete 3', 'hbreak *&tick_actualizado', 'continue',
+      'printf "irq=%u tick=%u\\n", $cpsr & 31, *(unsigned int *)&ticks',
+    ]);
+    assert.match(transcript, /^entrada=0x8000$/m);
+    assert.match(transcript, /^bss=0$/m);
+    assert.match(transcript, /^irq=18 tick=1\n[\s\S]*^contexto=1\n[\s\S]*^irq=18 tick=2$/m);
+  }
 });
 
 async function debugElf(directory) {

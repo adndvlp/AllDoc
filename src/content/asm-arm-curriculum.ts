@@ -1104,5 +1104,61 @@ export const asmArmCurriculum = [
         "description": "ARM1176 usa vectores de instrucciones, modos de excepción y SPSR. Cortex-M3 usa una tabla de punteros, guarda un marco en la pila y coloca EXC_RETURN en LR al entrar al manejador."
       }
     ]
+  },
+  {
+    "key": "raspberry-pi",
+    "label": "Raspberry Pi BCM2835",
+    "children": [
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/definicion",
+        "label": "Definición",
+        "description": "Este laboratorio usa Raspberry Pi Zero v1.3 y arranca código A32 directamente tras el firmware de la placa. El programa configura pila, vectores y periféricos del BCM2835."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/placa",
+        "label": "Modelo de placa y direcciones",
+        "description": "Raspberry Pi Zero v1.3 usa BCM2835. Las direcciones físicas ARM de GPIO, System Timer y controlador de interrupciones son 0x20200000, 0x20003000 y 0x2000B200."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/imagen",
+        "label": "Imagen y carga",
+        "description": "El binario plano contiene bytes de carga. El ELF conserva símbolos y direcciones para depurar. El proyecto fija 0x8000 tanto en el enlazador como en config.txt."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/gpio",
+        "label": "GPIO y selección de función",
+        "description": "Cada GPIO tiene un campo de tres bits en el registro GPFSEL correspondiente. GPIO17 está en GPFSEL1 y su valor 001 selecciona salida."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/led-pulsador",
+        "label": "LED y pulsador",
+        "description": "GPIO17 en el pin 11 gobierna el LED externo. GPIO27 en el pin 13 lee el pulsador activo en bajo. GPSET0 y GPCLR0 modifican salidas por máscara."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/timer",
+        "label": "System Timer",
+        "description": "CLO es la mitad baja del contador de microsegundos. El canal C1 compara con CLO. Al coincidir, el System Timer levanta la interrupción del canal."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/irq-fiq",
+        "label": "IRQ y FIQ",
+        "description": "IRQ y FIQ son rutas distintas de excepción. Las máscaras I y F del CPSR controlan su admisión. El controlador BCM2835 habilita fuentes concretas de IRQ."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/contexto",
+        "label": "CPSR/SPSR y contexto",
+        "description": "Al entrar en IRQ, ARM1176 guarda CPSR en SPSR_irq y usa los registros bancados SP_irq y LR_irq. El manejador guarda los registros compartidos que modifica."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/vector-retorno",
+        "label": "Vector de interrupción y retorno",
+        "description": "La entrada IRQ está a 0x18 de la base de vectores. En ARM1176, VBAR selecciona la tabla cuando SCTLR.V está a cero. SUBS PC, LR, #4 recupera CPSR desde SPSR_irq."
+      },
+      {
+        "id": "lenguajes/asm-arm/raspberry-pi/proyecto-led",
+        "label": "Proyecto LED temporizado",
+        "description": "La imagen configura GPIO17 y GPIO27, programa el canal 1 del System Timer y cambia el LED en el manejador IRQ. Se carga en Raspberry Pi Zero v1.3."
+      }
+    ]
   }
 ];

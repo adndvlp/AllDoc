@@ -43,6 +43,50 @@ const aarch64Groups = [
 
 const m3Lessons = 'definicion arranque linker-script vectores-excepcion mmio polling thumb-2 control-thumb2 movw-movt division-thumb2 excepciones'.split(' ');
 
+test('G18 publica las diez fichas de Raspberry Pi Zero como práctica local BCM2835', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const {groups} = parseAsmArmSource(source);
+  const index = groups.findIndex(group => group.key === 'raspberry-pi');
+  assert.ok(index > 0, 'Falta el grupo Raspberry Pi BCM2835');
+  assert.equal(groups[index - 1].key, 'bare-metal');
+  assert.deepEqual(groups[index].children.map(({meta}) => meta.id.split('/').at(-1)),
+    'definicion placa imagen gpio led-pulsador timer irq-fiq contexto vector-retorno proyecto-led'.split(' '));
+  for (const {meta, body} of groups[index].children) {
+    const path = '/apuntes/' + meta.id;
+    assert.ok(entries.some(entry => entry.href === path), path);
+    assert.equal(resolvePracticeContext(path), null);
+    assert.equal(body.examples.length, 1);
+    const [example] = body.examples;
+    assert.equal(example.external, true);
+    assert.equal(example.profile, 'armv6-a32');
+    assert.equal(example.environment, 'raspi-bcm2835');
+    assert.equal(example.expectedLinux, undefined);
+  }
+  const path = '/apuntes/lenguajes/asm-arm/raspberry-pi/proyecto-led';
+  assert.ok(searchEntries(entries, 'gpio17 gpio27 bcm2835').some(entry => entry.href === path));
+});
+
+test('el proyecto BCM2835 identifica la placa y sus pines y descarga los siete archivos exactos', async () => {
+  const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
+  const example = parseAsmArmSource(source).groups.find(group => group.key === 'raspberry-pi')
+    ?.children.find(({meta}) => meta.id.endsWith('/proyecto-led'))?.body.examples[0];
+  assert.equal(example?.archive, 'raspi-bcm2835.zip');
+  const files = [example, ...example.files];
+  const archive = await JSZip.loadAsync(await readFile(new URL('../static/practice/asm-arm/' + example.archive, import.meta.url)));
+  assert.deepEqual(files.map(file => file.filename).sort(),
+    ['Makefile', 'README.md', 'config.txt', 'gpio.s', 'memory.ld', 'start.s', 'timer.s']);
+  assert.deepEqual(Object.keys(archive.files).sort(), files.map(file => 'raspi-bcm2835/' + file.filename).sort());
+  for (const file of files) assert.equal(await archive.file('raspi-bcm2835/' + file.filename).async('string'), file.code + '\n');
+  const readme = files.find(file => file.filename === 'README.md').code;
+  assert.match(readme, /Raspberry Pi Zero v1\.3/);
+  assert.match(readme, /GPIO17[^\n]*pin 11/);
+  assert.match(readme, /GPIO27[^\n]*pin 13/);
+  assert.match(readme, /0x20200000[^\n]*0x20003000[^\n]*0x2000B200/);
+  assert.match(files.find(file => file.filename === 'config.txt').code, /^kernel_address=0x8000$/m);
+  assert.match(files.find(file => file.filename === 'memory.ld').code, /0x00008000/);
+  assert.throws(() => parseAsmArmSource(source.replace(/\n```ld memory\.ld\n[\s\S]*?\n```\n/, '\n')), /memory\.ld/);
+});
+
 test('G17 publica Cortex-M3 y mantiene la práctica de Stellaris en su entorno', async () => {
   const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
   const {groups} = parseAsmArmSource(source);

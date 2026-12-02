@@ -17,7 +17,7 @@ test('asm arm: catálogo, receta A32 y búsqueda de la pseudoinstrucción ldr ='
     /Lógica y bits/, /Memoria y direccionamiento/, /Datos y estructuras/, /Control de flujo/,
     /Subrutinas/, /Pila y marcos/, /ABI de 32 bits e interoperabilidad/, /Herramientas y depuración/, /Organización de proyectos/,
     /QtARMSim/, /Linux ARM EABI/,
-    /AArch64: registros e instrucciones/, /AArch64: memoria y ABI/, /Linux AArch64/, /Bare metal y Cortex-M3/,
+    /AArch64: registros e instrucciones/, /AArch64: memoria y ABI/, /Linux AArch64/, /Bare metal y Cortex-M3/, /Raspberry Pi BCM2835/,
   ]);
   await topic.getByLabel('Aritmética entera', {exact: true}).click();
   await expect(topic.getByRole('link').first()).toHaveAccessibleName('Definición');
@@ -119,6 +119,30 @@ test('asm arm: Cortex-M3 conecta el mapa de memoria con el proyecto descargable'
   await project.getByText('Ver estado esperado', {exact: true}).click();
   await expect(project.getByRole('region')).toContainText('0x20010000');
   await expect(project.getByRole('region')).toContainText('resultado=12');
+  await expect(project.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('asm arm: Raspberry Pi Zero enlaza el mapa y descarga el proyecto con cableado e imagen', async ({page}) => {
+  const root = '/apuntes/lenguajes/asm-arm/raspberry-pi';
+  await page.goto(root + '/placa');
+  await expect(page.getByRole('heading', {name: 'Modelo de placa y direcciones', exact: true})).toBeVisible();
+  await expect(page.locator('[data-asm-arm-example] pre').first()).toContainText('0x20200000, 0x20003000, 0x2000b200');
+  await page.getByRole('navigation', {name: 'Apuntes relacionados'}).getByRole('link', {name: 'Proyecto LED temporizado'}).click();
+  await expect(page).toHaveURL(root + '/proyecto-led');
+  const project = page.locator('[data-asm-arm-example="Construir el proyecto Raspberry Pi Zero"]');
+  for (const filename of ['start.s', 'gpio.s', 'timer.s', 'memory.ld', 'Makefile', 'config.txt', 'README.md']) {
+    await expect(project.getByText(filename, {exact: true})).toBeVisible();
+  }
+  await expect(project.locator('pre').filter({hasText: 'pin 11'})).toContainText('GPIO27, pin 13');
+  await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const [archive] = await Promise.all([
+    page.waitForEvent('download'), project.getByRole('link', {name: 'Descargar proyecto ZIP'}).click(),
+  ]);
+  expect(archive.suggestedFilename()).toBe('raspi-bcm2835.zip');
+  expect((await readFile(await archive.path())).subarray(0, 4).toString('hex')).toBe('504b0304');
+  await project.getByText('Ver estado esperado', {exact: true}).click();
+  await expect(project.getByRole('region')).toContainText('en el siguiente tick');
   await expect(project.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

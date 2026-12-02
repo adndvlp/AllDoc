@@ -1301,5 +1301,89 @@ export const asmArmKeywords: Readonly<Record<string, readonly string[]>> = {
     "ipsr",
     "exc_return",
     "marco de excepción"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/definicion": [
+    "raspberry pi zero",
+    "bcm2835",
+    "arm1176 bare metal",
+    "kernel.img"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/placa": [
+    "raspberry pi zero v1.3",
+    "mapa bcm2835",
+    "0x20200000",
+    "0x20003000",
+    "0x2000b200"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/imagen": [
+    "kernel.img",
+    "kernel.elf",
+    "0x8000",
+    "objcopy",
+    "bootcode.bin",
+    "start.elf",
+    "fixup.dat",
+    "microsd"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/gpio": [
+    "gpio",
+    "gpfsel1",
+    "gpio17",
+    "bits 23:21",
+    "máscara gpio"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/led-pulsador": [
+    "gpio17 gpio27",
+    "pin 11",
+    "pin 13",
+    "led",
+    "pulsador",
+    "pull-up",
+    "gplev0",
+    "gpset0",
+    "gpclr0"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/timer": [
+    "system timer",
+    "clo",
+    "c1",
+    "compare",
+    "cs",
+    "irq 1",
+    "500000",
+    "bcm2835"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/irq-fiq": [
+    "irq",
+    "fiq",
+    "cpsid",
+    "cpsie",
+    "irq_pending_1",
+    "enable irqs 1",
+    "bcm2835"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/contexto": [
+    "cpsr",
+    "spsr_irq",
+    "sp_irq",
+    "lr_irq",
+    "contexto",
+    "push",
+    "pop"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/vector-retorno": [
+    "vector irq",
+    "vbar",
+    "0x18",
+    "subs pc lr",
+    "arm1176",
+    "retorno de interrupción"
+  ],
+  "lenguajes/asm-arm/raspberry-pi/proyecto-led": [
+    "gpio17 gpio27 bcm2835",
+    "proyecto led temporizado",
+    "raspberry pi zero",
+    "kernel.img",
+    "irq timer"
   ]
 };

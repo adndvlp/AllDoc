@@ -8,15 +8,18 @@ const profiles = new Map([
   ['armv7a-a32', ['cpu', 'linux-eabi']],
 ]);
 const fences = new RegExp('^' + fence + '([\\w+-]+)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '$', 'gm');
-const resultLabels = {estado: 'Ver estado esperado', salida: 'Ver salida esperada',
+const resultLabels = {estado: 'Ver estado esperado', salida: 'Ver salida esperada', inspeccion: 'Ver resultado esperado',
   'error-ensamblado': 'Ver diagnóstico de ensamblado esperado', 'error-enlace': 'Ver diagnóstico de enlace esperado',
   'error-ejecucion': 'Ver error de ejecución esperado'};
 const auxiliaryNames = {
   asm: /^[a-z][a-z0-9_.-]*\.(?:[sS]|inc)$/,
   c: /^[a-z][a-z0-9_.-]*\.c$/,
   ld: /^[a-z][a-z0-9_.-]*\.ld$/,
+  markdown: /^README\.md$/,
+  text: /^config\.txt$/,
   makefile: /^Makefile$/,
 };
+const linkerFiles = {'stellaris-lm3s6965': 'memoria.ld', 'raspi-bcm2835': 'memory.ld'};
 const sourceModes = new Map([
   ['armv6-a32', {cpu: 'arm1176jzf-s', state: 'arm', width: '32'}],
   ['armv6m-thumb', {cpu: 'cortex-m0', state: 'thumb', width: '16'}],
@@ -111,8 +114,9 @@ function parseArmExample(part, generatedId) {
   if (fields.has('Paquete') && (!files.length || !/^[a-z0-9]+(?:-[a-z0-9]+)*\.zip$/.test(archive ?? ''))) {
     throw new Error('Paquete inválido en ' + id);
   }
-  if (archive && environment === 'stellaris-lm3s6965' && !files.some(file => file.filename === 'memoria.ld')) {
-    throw new Error('Falta memoria.ld en ' + id);
+  const linker = linkerFiles[environment];
+  if (archive && linker && !files.some(file => file.filename === linker)) {
+    throw new Error('Falta ' + linker + ' en ' + id);
   }
   const expectedLinux = expectedLinuxResult(fields, environment, resultKind, id);
   return {id, title, instructions, code: source[3], filename, commands: shell[3], language: 'asm',
