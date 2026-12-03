@@ -18,11 +18,12 @@ const route = (id: string) => '/apuntes/' + id;
 const firstGroups = ['introduccion', 'tipos-datos', 'variables-constantes', 'operadores', 'salida-estandar', 'control-flujo'];
 const secondGroups = ['funciones', 'punteros', 'arrays', 'cadenas', 'entrada-estandar'];
 const thirdGroups = ['tipos-agregados', 'memoria-dinamica', 'archivos', 'biblioteca-estandar'];
+const fourthGroups = ['preprocesador', 'compilacion-proyectos', 'depuracion'];
 
 test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'c');
   assert.ok(topic, 'C debe aparecer en Lenguajes');
-  assert.deepEqual(topic.sections?.map(section => section.id), [...firstGroups, ...secondGroups, ...thirdGroups]);
+  assert.deepEqual(topic.sections?.map(section => section.id), [...firstGroups, ...secondGroups, ...thirdGroups, ...fourthGroups]);
   assert.ok(topic.sections?.every(section => section.collapsed && section.concepts[0]?.id.endsWith('/definicion')));
   assert.deepEqual(topic.sections?.find(section => section.id === 'punteros')?.concepts.slice(0, 3).map(note => note.id),
     [definition, group + '/direccion', indirection]);
@@ -33,7 +34,7 @@ test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', (
   assert.equal(sidebar?.className, 'sidebar-open-active');
   const groups = sidebar?.items;
   assert.ok(Array.isArray(groups));
-  assert.equal(groups.length, 15);
+  assert.equal(groups.length, 18);
   const pointers = groups.find(item => typeof item !== 'string' && item.type === 'category' && item.label === 'Punteros');
   assert.ok(pointers && typeof pointers !== 'string' && pointers.type === 'category' && Array.isArray(pointers.items));
   assert.equal(pointers.collapsed, true);
@@ -53,6 +54,9 @@ test('las rutas directas de C usan el mismo ID en el documento y la paginación'
     ['lenguajes/c/memoria-dinamica/realloc', 'lenguajes/c/memoria-dinamica/calloc', 'lenguajes/c/memoria-dinamica/free'],
     ['lenguajes/c/archivos/fread-fwrite', 'lenguajes/c/archivos/archivo-formato', 'lenguajes/c/archivos/estado-flujo'],
     ['lenguajes/c/biblioteca-estandar/qsort', 'lenguajes/c/biblioteca-estandar/exit', 'lenguajes/c/biblioteca-estandar/bsearch'],
+    ['lenguajes/c/preprocesador/definicion', 'lenguajes/c/biblioteca-estandar/indice-cabeceras', 'lenguajes/c/preprocesador/include'],
+    ['lenguajes/c/compilacion-proyectos/make', 'lenguajes/c/compilacion-proyectos/bibliotecas-dinamicas', 'lenguajes/c/compilacion-proyectos/tipos-opacos'],
+    ['lenguajes/c/depuracion/sanitizers', 'lenguajes/c/depuracion/depuradores', 'lenguajes/c/depuracion/pruebas-assert'],
   ] as const) {
     const doc = getConceptByDocId(id);
     assert.equal(doc?.slug, route(id));
@@ -88,6 +92,8 @@ test('la búsqueda de C indexa palabras clave, formatos y signos completos', () 
     ['restrict', 'punteros/restrict'], ['argv', 'funciones/argc-argv'],
     ['offsetof', 'tipos-agregados/offsetof-alignof'], ['realloc', 'memoria-dinamica/realloc'],
     ['fread', 'archivos/fread-fwrite'], ['qsort', 'biblioteca-estandar/qsort'],
+    ['guardas de inclusión', 'preprocesador/include-guards'], ['Makefile', 'compilacion-proyectos/make'],
+    ['AddressSanitizer', 'depuracion/sanitizers'],
   ]) {
     const results = searchEntries(entries, query).filter(result => result.context.endsWith(' / C'));
     assert.equal(results[0]?.id, 'lenguajes/c/' + id, query);

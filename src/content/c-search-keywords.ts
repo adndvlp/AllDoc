@@ -1358,5 +1358,253 @@ export const cKeywords: Readonly<Record<string, readonly string[]>> = {
     "string.h",
     "math.h",
     "stddef.h"
+  ],
+  "lenguajes/c/preprocesador/definicion": [
+    "preprocesador C",
+    "preprocesamiento",
+    "directivas",
+    "expansión de macros",
+    "cc -E"
+  ],
+  "lenguajes/c/preprocesador/include": [
+    "#include",
+    "include path",
+    "cabecera local",
+    "header",
+    "comillas",
+    "-I"
+  ],
+  "lenguajes/c/preprocesador/define": [
+    "#define",
+    "macro de objeto",
+    "macro constante",
+    "reemplazo de tokens"
+  ],
+  "lenguajes/c/preprocesador/macros-argumentos": [
+    "macro de función",
+    "macro con parámetros",
+    "precedencia",
+    "efectos laterales",
+    "paréntesis"
+  ],
+  "lenguajes/c/preprocesador/macros-variadicas": [
+    "macro variádica",
+    "__VA_ARGS__",
+    "preprocesador",
+    "registro"
+  ],
+  "lenguajes/c/preprocesador/stringify-concat": [
+    "stringification",
+    "token pasting",
+    "stringify",
+    "concatenación de tokens",
+    "operador ##"
+  ],
+  "lenguajes/c/preprocesador/undef": [
+    "#undef",
+    "redefinir macro",
+    "quitar definición",
+    "redefinición"
+  ],
+  "lenguajes/c/preprocesador/condicional": [
+    "#if",
+    "#ifdef",
+    "#ifndef",
+    "#elif",
+    "#else",
+    "#endif",
+    "defined",
+    "compilación condicional",
+    "-D"
+  ],
+  "lenguajes/c/preprocesador/include-guards": [
+    "guardas de inclusión",
+    "include guard",
+    "#ifndef",
+    "doble inclusión",
+    "header guard"
+  ],
+  "lenguajes/c/preprocesador/macros-predefinidas": [
+    "__STDC_VERSION__",
+    "__FILE__",
+    "__LINE__",
+    "macros estándar",
+    "C17"
+  ],
+  "lenguajes/c/preprocesador/otras-directivas": [
+    "#error",
+    "#line",
+    "#pragma",
+    "diagnóstico de preprocesador",
+    "extensión de compilador"
+  ],
+  "lenguajes/c/compilacion-proyectos/definicion": [
+    "proyecto C",
+    "toolchain",
+    "compilador",
+    "enlazador",
+    "archivo objeto"
+  ],
+  "lenguajes/c/compilacion-proyectos/fases-traduccion": [
+    "fases de traducción C",
+    "-E",
+    "-S",
+    "-c",
+    ".i",
+    ".s",
+    ".o",
+    "preprocesar",
+    "ensamblar",
+    "enlazar"
+  ],
+  "lenguajes/c/compilacion-proyectos/unidades-traduccion": [
+    "unidad de traducción",
+    "translation unit",
+    "enlace interno",
+    "static",
+    "archivo fuente"
+  ],
+  "lenguajes/c/compilacion-proyectos/headers-fuentes": [
+    "cabeceras",
+    "fuentes",
+    ".h",
+    ".c",
+    "prototipo",
+    "declarar",
+    "definir",
+    "API"
+  ],
+  "lenguajes/c/compilacion-proyectos/compilacion-separada": [
+    "compilación separada",
+    "enlace",
+    "linking",
+    "objeto .o",
+    "símbolo externo"
+  ],
+  "lenguajes/c/compilacion-proyectos/bibliotecas-estaticas": [
+    "biblioteca estática",
+    "libsubtotal.a",
+    "ar",
+    "archive",
+    "ranlib",
+    "enlazado estático"
+  ],
+  "lenguajes/c/compilacion-proyectos/bibliotecas-dinamicas": [
+    "biblioteca dinámica",
+    "biblioteca compartida",
+    ".so",
+    ".dylib",
+    "rpath",
+    "PIC",
+    "cargador dinámico"
+  ],
+  "lenguajes/c/compilacion-proyectos/make": [
+    "Make",
+    "Makefile",
+    "objetivos",
+    "requisitos",
+    "dependencias",
+    "make test",
+    "make clean"
+  ],
+  "lenguajes/c/compilacion-proyectos/tipos-opacos": [
+    "tipo opaco",
+    "API pública",
+    "encapsulación",
+    "tipo incompleto",
+    "struct opaca"
+  ],
+  "lenguajes/c/compilacion-proyectos/interop-cpp": [
+    "C++",
+    "C y C++",
+    "extern C",
+    "__cplusplus",
+    "interop",
+    "enlace de lenguaje"
+  ],
+  "lenguajes/c/depuracion/definicion": [
+    "depurar",
+    "reproducción mínima",
+    "fallo",
+    "diagnóstico",
+    "depuración C"
+  ],
+  "lenguajes/c/depuracion/errores-compilacion": [
+    "error de compilación",
+    "diagnóstico C",
+    "identificador no declarado",
+    "-fsyntax-only",
+    "sintaxis"
+  ],
+  "lenguajes/c/depuracion/errores-enlace": [
+    "error de enlace",
+    "undefined reference",
+    "undefined symbol",
+    "símbolo no definido",
+    "linker"
+  ],
+  "lenguajes/c/depuracion/advertencias": [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wunused-variable",
+    "warning",
+    "advertencia de compilación"
+  ],
+  "lenguajes/c/depuracion/codigos-salida": [
+    "código de salida",
+    "estado",
+    "exit status",
+    "$?",
+    "stderr",
+    "EXIT_FAILURE"
+  ],
+  "lenguajes/c/depuracion/ub": [
+    "comportamiento indefinido",
+    "undefined behavior",
+    "UB",
+    "signed overflow",
+    "INT_MAX"
+  ],
+  "lenguajes/c/depuracion/comportamientos": [
+    "unspecified behavior",
+    "implementation-defined",
+    "comportamiento no especificado",
+    "char con signo",
+    "orden de argumentos"
+  ],
+  "lenguajes/c/depuracion/depuradores": [
+    "GDB",
+    "LLDB",
+    "breakpoint",
+    "break",
+    "backtrace",
+    "frame variable",
+    "-g",
+    "-O0"
+  ],
+  "lenguajes/c/depuracion/sanitizers": [
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer",
+    "ASan",
+    "UBSan",
+    "heap-buffer-overflow",
+    "signed integer overflow"
+  ],
+  "lenguajes/c/depuracion/pruebas-assert": [
+    "assert",
+    "assert.h",
+    "NDEBUG",
+    "invariantes",
+    "prueba C"
+  ],
+  "lenguajes/c/depuracion/portabilidad-abi": [
+    "ABI C",
+    "portabilidad",
+    "tamaños",
+    "calling convention",
+    "alineación",
+    "padding",
+    "endianness"
   ]
 };

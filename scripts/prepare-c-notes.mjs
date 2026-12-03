@@ -1,11 +1,11 @@
-import {parseCSource} from './lib/c-notes.mjs';
+import {prepareCSource} from './lib/c-notes.mjs';
 import {emitCourse} from './lib/course-notes.mjs';
 import {readFile, writeFile} from 'node:fs/promises';
 
 const check = process.argv.includes('--check');
 let fixtures;
-const count = await emitCourse({tool: 'c', component: 'C', check, parse(markdown) {
-  const course = parseCSource(markdown);
+const count = await emitCourse({tool: 'c', component: 'C', check, async parse(markdown) {
+  const course = await prepareCSource(markdown);
   fixtures = course.bootstrap ?? {};
   return course;
 }});

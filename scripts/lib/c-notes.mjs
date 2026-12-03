@@ -1,7 +1,7 @@
-import {fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
+import {createCourseArchive, fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 import {validCArgs, validCStdin} from './c-browser-input.mjs';
 
-const blocks = new RegExp('^' + fence + '(c|bash)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+const blocks = new RegExp('^' + fence + '(c|cpp|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
 const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
 
@@ -58,10 +58,25 @@ function parseInput(fields, id) {
   return input;
 }
 
+function parseSources(blocks, main, id) {
+  const used = new Set([main]);
+  return blocks.map(([, language, path, code]) => {
+    const expected = path === 'Makefile' ? 'makefile' : /\.cpp$/.test(path) ? 'cpp' : 'c';
+    if (!path || used.has(path) || !code.trim() || language !== expected
+      || (path !== 'Makefile' && !/^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cpp)$/.test(path))) {
+      throw new Error('Archivo de proyecto inválido en ' + id);
+    }
+    used.add(path);
+    return {path, language, code};
+  });
+}
+
 function parseCExample(part, numberedId) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const content = lines.join('\n');
-  const [[, language, code] = [], [, shell, commands] = [], ...extra] = content.matchAll(blocks);
+  const fenced = [...content.matchAll(blocks)];
+  const [, language, mainInfo, code] = fenced.shift() ?? [];
+  const [, shell, shellInfo, commands] = fenced.pop() ?? [];
   const fields = new Map();
   const prose = content.replace(blocks, '').replace(/^\*\*([^*]+)\*\* ([^\n]+)$/gm, (_, name, value) => {
     if (fields.has(name)) throw new Error('Campo repetido ' + name + ' en ' + numberedId);
@@ -74,25 +89,28 @@ function parseCExample(part, numberedId) {
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
   const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
-  if (!key || !filename || !title || !instructions || !requirements || prose.trim() || extra.length
+  if (!key || !filename || !title || !instructions || !requirements || prose.trim() || mainInfo || shellInfo
     || language !== 'c' || shell !== 'bash' || !code?.trim() || !commands?.trim()
     || fields.get('Perfil') !== '`c17-hosted`' || !resultKind) {
     throw new Error('Receta C17 incompleta en ' + numberedId);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
+  const sourceFiles = parseSources(fenced, filename, id);
+  const archive = 'proyectos/' + id.slice(2) + '.zip';
   const expected = jsonField(fields, 'Resultado esperado');
   const libraries = fields.has('Bibliotecas') ? jsonField(fields, 'Bibliotecas') : [];
   if (!Array.isArray(libraries) || libraries.length > 1 || !libraries.every(name => name === 'm')) {
     throw new Error('Bibliotecas inválidas en ' + id);
   }
   const metadata = {id, title, language, code, filename, commands, instructions, requirements, profile: 'c17-hosted',
-    external: true, resultKind, expected, ...(libraries.length && {libraries})};
+    external: true, resultKind, expected, ...(libraries.length && {libraries}), ...(sourceFiles.length && {sourceFiles, archive})};
   if (resultKind === 'diagnostico') {
     if (['Entrada', 'Argumentos', 'Archivos de entrada', 'Archivos esperados'].some(key => fields.has(key))) {
       throw new Error('Un diagnóstico de compilación no recibe datos: ' + id);
     }
-    if (!expected || Object.keys(expected).length !== 2 || !Number.isInteger(expected.line)
-      || expected.line < 1 || expected.line > code.split('\n').length || typeof expected.fragment !== 'string'
+    const location = Number.isInteger(expected?.line) && expected.line >= 1 && expected.line <= code.split('\n').length;
+    const phase = ['enlace', 'advertencia', 'ejecucion'].includes(expected?.phase);
+    if (!expected || Object.keys(expected).length !== 2 || (!location && !phase) || typeof expected.fragment !== 'string'
       || !expected.fragment.trim() || /[\r\n]/.test(expected.fragment)) {
       throw new Error('Diagnóstico esperado inválido en ' + id);
     }
@@ -131,4 +149,19 @@ export function parseCSource(markdown) {
   }
   const downloads = Object.fromEntries(Object.entries(course.bootstrap ?? {}).map(([path, bytes]) => [path, Buffer.from(bytes)]));
   return {...course, downloads};
+}
+
+export async function prepareCSource(markdown) {
+  const course = parseCSource(markdown);
+  for (const {children} of course.groups) {
+    for (const {body} of children) {
+      for (const example of body.examples) {
+        if (!example.archive) continue;
+        const files = Object.fromEntries([[example.filename, example.code],
+          ...example.sourceFiles.map(({path, code}) => [path, code])]);
+        course.downloads[example.archive] = await createCourseArchive(example.id.split('/').at(-1), files);
+      }
+    }
+  }
+  return course;
 }

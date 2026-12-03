@@ -12,14 +12,22 @@ type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: strin
   commands: string;
   requirements: string;
   inputFiles?: readonly string[];
+  sourceFiles?: readonly {path: string; language: string; code: string}[];
+  archive?: string;
   expectedFiles?: Readonly<Record<string, string | readonly number[] | null>>;
-  expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string};
+  expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string}
+    | {phase: string; fragment: string};
 };
 type CNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]};
 
 function formatExpected({expected, filename, expectedFiles}: CExample): string {
   if ('line' in expected) {
     return ['Error de compilación', `${filename}, línea ${expected.line}`, `El mensaje menciona ${expected.fragment}`].join('\n');
+  }
+  if ('phase' in expected) {
+    const labels: Readonly<Record<string, string>> = {enlace: 'Error de enlace', advertencia: 'Advertencia de compilación',
+      ejecucion: 'Diagnóstico de ejecución'};
+    return [labels[expected.phase], `El mensaje menciona ${expected.fragment}`].join('\n');
   }
   const {stdout, stderr, status} = expected;
   const channel = (value: string) => value ? JSON.stringify(value) : 'vacío';
@@ -47,7 +55,14 @@ export function CCourseCard({note}: {note?: CNote}) {
       <details className={styles.more}>
         <summary>Ejecutar en tu entorno</summary>
         <p>{example.requirements}</p>
-        <p>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</p>
+        {example.archive ? <>
+          <p><a href={fixtureBase + example.archive} download>Descargar proyecto ZIP</a></p>
+          <p>Descomprime el ZIP y abre una terminal en la carpeta del proyecto.</p>
+          {example.sourceFiles?.map(file => <details key={file.path} className={styles.more}>
+            <summary>{file.path}</summary>
+            <CodeBlock language={file.language} title={file.path}>{file.code}</CodeBlock>
+          </details>)}
+        </> : <p>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</p>}
         {example.inputFiles && <p>Guarda los datos con la ruta indicada junto al código.</p>}
         {example.inputFiles && <ul>{example.inputFiles.map(path => <li key={path}>
           <a href={fixtureBase + path} download>Descargar {path}</a>

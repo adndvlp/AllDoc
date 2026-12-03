@@ -984,5 +984,183 @@ export const cCurriculum = [
         "description": "Consulta la cabecera según la operación. `<stdio.h>` agrupa flujos, `<stdlib.h>` utilidades y memoria, `<string.h>` cadenas y bytes, y `<math.h>` matemáticas."
       }
     ]
+  },
+  {
+    "key": "preprocesador",
+    "label": "Preprocesador",
+    "children": [
+      {
+        "id": "lenguajes/c/preprocesador/definicion",
+        "label": "Definición",
+        "description": "El preprocesador transforma el texto fuente antes de que el compilador analice sus declaraciones y expresiones. Incluye cabeceras, expande macros y selecciona secciones según directivas."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/include",
+        "label": "#include",
+        "description": "La directiva incorpora el contenido de una cabecera a la unidad de traducción. Las formas con comillas y con ángulos usan reglas de búsqueda que dependen del compilador."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/define",
+        "label": "#define",
+        "description": "Un #define de objeto asocia un nombre con los tokens que lo sustituyen al preprocesar."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/macros-argumentos",
+        "label": "Macros con argumentos",
+        "description": "Una macro de función recibe argumentos en forma de tokens. Una expansión puede insertar un argumento varias veces."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/macros-variadicas",
+        "label": "Macros variádicas",
+        "description": "Una macro cuyo parámetro final se escribe con puntos suspensivos puede reenviar sus argumentos con __VA_ARGS__."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/stringify-concat",
+        "label": "# y ##",
+        "description": "Dentro de una macro de función, # convierte los tokens de un argumento en un literal de cadena y ## pega tokens para formar uno nuevo."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/undef",
+        "label": "#undef",
+        "description": "La directiva #undef borra la definición de una macro a partir del punto en que aparece."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/condicional",
+        "label": "#if, #ifdef, #ifndef, #elif, #else, #endif",
+        "description": "Estas directivas eligen qué partes del archivo llegan al compilador. #if evalúa una expresión entera del preprocesador y #ifdef comprueba si existe una macro."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/include-guards",
+        "label": "Guardas de inclusión",
+        "description": "Una guarda usa una macro para procesar el cuerpo de la cabecera una sola vez por unidad de traducción."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/macros-predefinidas",
+        "label": "Macros predefinidas",
+        "description": "El compilador define macros estándar para consultar datos como la edición del lenguaje, el archivo de origen o la línea actual."
+      },
+      {
+        "id": "lenguajes/c/preprocesador/otras-directivas",
+        "label": "#error, #line, #pragma",
+        "description": "#error solicita un diagnóstico, #line reasigna la línea o el nombre de archivo que se informa y #pragma comunica directivas estándar o específicas de la implementación."
+      }
+    ]
+  },
+  {
+    "key": "compilacion-proyectos",
+    "label": "Compilación y proyectos",
+    "children": [
+      {
+        "id": "lenguajes/c/compilacion-proyectos/definicion",
+        "label": "Definición",
+        "description": "Un proyecto C reúne fuentes, cabeceras y comandos de construcción. El compilador produce objetos y el enlazador reúne los objetos y las bibliotecas en el producto final."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/fases-traduccion",
+        "label": "Fases de traducción",
+        "description": "El estándar describe fases conceptuales de traducción. En GCC y Clang, el controlador permite conservar intermediarios del preprocesamiento, la generación de ensamblador y el ensamblado en un objeto."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/unidades-traduccion",
+        "label": "Unidades de traducción",
+        "description": "Una unidad de traducción comprende un archivo fuente después de procesar sus inclusiones y directivas."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/headers-fuentes",
+        "label": "Archivos .h y .c",
+        "description": "La cabecera .h publica declaraciones que necesitan otras unidades. El archivo .c contiene las definiciones que se compilan."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/compilacion-separada",
+        "label": "Compilación separada y enlazado",
+        "description": "Compilar por separado produce un objeto por fuente. El paso de enlace resuelve los símbolos que unas unidades usan y otras definen."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/bibliotecas-estaticas",
+        "label": "Bibliotecas estáticas",
+        "description": "Una biblioteca estática agrupa objetos en un archivo, normalmente con extensión .a. El enlazador selecciona los miembros necesarios al construir el ejecutable."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/bibliotecas-dinamicas",
+        "label": "Bibliotecas dinámicas",
+        "description": "Una biblioteca compartida conserva código en un archivo que el cargador dinámico localiza al iniciar el programa. El formato y las opciones dependen del sistema."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/make",
+        "label": "Make y Makefile",
+        "description": "Make calcula qué objetivos reconstruir a partir de sus dependencias y fechas de modificación. Un Makefile declara esas relaciones y los comandos."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/tipos-opacos",
+        "label": "API pública y tipos opacos",
+        "description": "Una API puede declarar un tipo de estructura incompleto en la cabecera y reservar sus miembros para la implementación."
+      },
+      {
+        "id": "lenguajes/c/compilacion-proyectos/interop-cpp",
+        "label": "Integración con C++",
+        "description": "Una cabecera compartida puede aplicar extern \"C\" al compilarse como C++ para declarar funciones con enlace de lenguaje C."
+      }
+    ]
+  },
+  {
+    "key": "depuracion",
+    "label": "Errores y depuración",
+    "children": [
+      {
+        "id": "lenguajes/c/depuracion/definicion",
+        "label": "Definición",
+        "description": "Depurar consiste en reproducir un problema, localizar la etapa que falla y comprobar la corrección con el mismo caso."
+      },
+      {
+        "id": "lenguajes/c/depuracion/errores-compilacion",
+        "label": "Errores de sintaxis y restricciones",
+        "description": "El compilador diagnostica errores de sintaxis y violaciones de restricciones como usar un identificador sin declarar. El archivo y la línea orientan la revisión."
+      },
+      {
+        "id": "lenguajes/c/depuracion/errores-enlace",
+        "label": "Errores de enlace",
+        "description": "El enlace puede fallar cuando una referencia externa carece de definición o cuando hay definiciones incompatibles con las reglas del enlazador."
+      },
+      {
+        "id": "lenguajes/c/depuracion/advertencias",
+        "label": "Advertencias",
+        "description": "Las advertencias señalan construcciones que merecen revisión. Algunas permiten finalizar la compilación con éxito."
+      },
+      {
+        "id": "lenguajes/c/depuracion/codigos-salida",
+        "label": "Códigos de salida",
+        "description": "El código de salida indica si un programa tuvo éxito. Una terminal POSIX permite consultarlo con $?. Las funciones de biblioteca pueden usar otras convenciones para indicar errores."
+      },
+      {
+        "id": "lenguajes/c/depuracion/ub",
+        "label": "Comportamiento indefinido",
+        "description": "El estándar deja de imponer requisitos sobre una ejecución que incurre en comportamiento indefinido. El desbordamiento de un entero con signo es un caso."
+      },
+      {
+        "id": "lenguajes/c/depuracion/comportamientos",
+        "label": "Comportamiento no especificado y definido por implementación",
+        "description": "El comportamiento no especificado admite varias opciones sin exigir que se documente cuál se toma. El comportamiento definido por implementación exige que la opción elegida se documente."
+      },
+      {
+        "id": "lenguajes/c/depuracion/depuradores",
+        "label": "GDB y LLDB",
+        "description": "Un depurador permite detener el programa en un punto de ruptura, examinar variables y consultar la pila de llamadas."
+      },
+      {
+        "id": "lenguajes/c/depuracion/sanitizers",
+        "label": "AddressSanitizer y UndefinedBehaviorSanitizer",
+        "description": "ASan instrumenta comprobaciones de errores de memoria como accesos fuera de los límites de una reserva. UBSan comprueba operaciones seleccionadas como el desbordamiento de enteros con signo."
+      },
+      {
+        "id": "lenguajes/c/depuracion/pruebas-assert",
+        "label": "Pruebas con assert",
+        "description": "La macro assert de assert.h comprueba invariantes durante las pruebas y el desarrollo. Con NDEBUG definido, elimina la comprobación."
+      },
+      {
+        "id": "lenguajes/c/depuracion/portabilidad-abi",
+        "label": "Portabilidad y ABI",
+        "description": "Una ABI fija convenciones binarias como la llamada a funciones, el tamaño y la alineación de tipos y la representación de ciertos datos en una plataforma."
+      }
+    ]
   }
 ];

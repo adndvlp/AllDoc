@@ -1,5 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import JSZip from 'jszip';
 import {expectSelectedHeaderArea, goHome} from './header-helpers';
 
 const definition = '/apuntes/lenguajes/c/punteros/definicion';
@@ -73,7 +74,7 @@ test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async
 test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución', async ({page}) => {
   await go(page, '/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="c"]');
-  await expect(topic.locator('[data-c-group]')).toHaveCount(15);
+  await expect(topic.locator('[data-c-group]')).toHaveCount(18);
   await topic.locator(':scope > details > summary').press('Enter');
   const introduction = topic.locator('[data-c-group="introduccion"]');
   await expect(introduction.locator('details')).not.toHaveAttribute('open');
@@ -124,5 +125,29 @@ test('c: archivo binario descargable y bytes esperados con práctica diferida', 
   await expect(result).toContainText('Copiados: 4');
   await expect(result).toContainText('copia.bin → 00 0f 01 2c');
   await expect(page.getByRole('button', {name: 'Practicar C'})).toBeVisible();
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('c: proyecto Make descargable y error de enlace en el lector', async ({page}) => {
+  await go(page, '/apuntes/lenguajes/c/compilacion-proyectos/make');
+  const note = page.locator('[data-c-concept]');
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).press('Enter');
+  await note.locator('summary').filter({hasText: /^Makefile$/}).press('Enter');
+  await expect(note.locator('pre').filter({hasText: '%.o: %.c subtotal.h'})).toContainText('test: programa');
+  const [download] = await Promise.all([page.waitForEvent('download'),
+    note.getByRole('link', {name: 'Descargar proyecto ZIP'}).click()]);
+  expect(download.suggestedFilename()).toBe('probar-proyecto-con-make.zip');
+  const archive = await JSZip.loadAsync(await readFile(await download.path()));
+  const directory = 'probar-proyecto-con-make/';
+  expect(archive.file(directory + 'subtotal.h')).toBeTruthy();
+  expect(archive.file(directory + 'subtotal.c')).toBeTruthy();
+  expect(await archive.file(directory + 'Makefile')?.async('string')).toContain('%.o: %.c subtotal.h');
+
+  await go(page, '/apuntes/lenguajes/c/depuracion/errores-enlace');
+  const failing = page.locator('[data-c-example="Reproducir un símbolo ausente al enlazar"]');
+  await failing.getByText('Ver diagnóstico esperado', {exact: true}).press('Enter');
+  const result = failing.getByRole('region', {name: /^Resultado de/});
+  await expect(result).toContainText('Error de enlace');
+  await expect(result).toContainText('subtotal');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

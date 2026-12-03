@@ -7436,6 +7436,1489 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 **Tipo de resultado** `salida`
 **Resultado esperado** {"stdout":"Bytes escritos: 5\n","stderr":"","status":0}
 
+## Preprocesador
+
+**Clave** `preprocesador`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** El preprocesador transforma el texto fuente antes de que el compilador analice sus declaraciones y expresiones. Incluye cabeceras, expande macros y selecciona secciones según directivas.
+**Búsqueda** preprocesador C, preprocesamiento, directivas, expansión de macros, cc -E
+**Para recordar** Una macro reemplaza secuencias de tokens. El resultado de esa sustitución pasa al compilador.
+**Ver también** `preprocesador/define`, `compilacion-proyectos/fases-traduccion`
+
+#### Expandir una constante de inventario
+
+**Clave** `expandir-unidades`
+**Perfil** `c17-hosted`
+**Objetivo** Usa una macro para representar la cantidad por caja. El programa calcula cuántas unidades hay en tres cajas.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#define POR_CAJA 8
+
+int main(void) {
+    printf("Unidades: %d\n", 3 * POR_CAJA);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Unidades: 24\n","stderr":"","status":0}
+
+### #include
+
+**Clave** `include`
+
+**Definición** La directiva incorpora el contenido de una cabecera a la unidad de traducción. Las formas con comillas y con ángulos usan reglas de búsqueda que dependen del compilador.
+**Búsqueda** #include, include path, cabecera local, header, comillas, -I
+**Para recordar** Las comillas se usan habitualmente para cabeceras del proyecto y los ángulos para las del sistema.
+**Ver también** `preprocesador/include-guards`, `compilacion-proyectos/headers-fuentes`
+
+#### Leer un ajuste desde una cabecera
+
+**Clave** `leer-cabecera-local`
+**Perfil** `c17-hosted`
+**Objetivo** Cambia UNIDADES_POR_PAQUETE en ajustes.h y vuelve a compilar para cambiar la cantidad calculada.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "ajustes.h"
+
+int main(void) {
+    printf("Unidades: %d\n", 4 * UNIDADES_POR_PAQUETE);
+    return 0;
+}
+```
+
+```c ajustes.h
+#ifndef AJUSTES_H
+#define AJUSTES_H
+
+#define UNIDADES_POR_PAQUETE 5
+
+#endif
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Unidades: 20\n","stderr":"","status":0}
+
+### #define
+
+**Clave** `define`
+
+**Definición** Un #define de objeto asocia un nombre con los tokens que lo sustituyen al preprocesar.
+**Búsqueda** #define, macro de objeto, macro constante, reemplazo de tokens
+**Para recordar** La definición se escribe sin signo de igualdad. El tipo de la expresión resultante se comprueba después de expandirla.
+**Ver también** `preprocesador/macros-argumentos`, `variables-constantes/const`
+
+#### Sumar la reserva configurada
+
+**Clave** `aplicar-reserva`
+**Perfil** `c17-hosted`
+**Objetivo** Cambia RESERVA y recompila. Observa que se puede usar la macro dentro de una expresión.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#define RESERVA 3
+
+int main(void) {
+    printf("%d\n", 7 + RESERVA);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"10\n","stderr":"","status":0}
+
+### Macros con argumentos
+
+**Clave** `macros-argumentos`
+
+**Definición** Una macro de función recibe argumentos en forma de tokens. Una expansión puede insertar un argumento varias veces.
+**Búsqueda** macro de función, macro con parámetros, precedencia, efectos laterales, paréntesis
+**Para recordar** Protege los argumentos y el resultado con paréntesis. Usa una función cuando los argumentos deban evaluarse una sola vez.
+**Ver también** `preprocesador/define`, `operadores/incremento-decremento`
+
+#### Elevar al cuadrado una expresión
+
+**Clave** `elevar-expresion`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa una suma a CUADRADO. Los paréntesis conservan la suma como operando de cada multiplicación.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#define CUADRADO(x) ((x) * (x))
+
+int main(void) {
+    printf("%d\n", CUADRADO(2 + 3));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"25\n","stderr":"","status":0}
+
+### Macros variádicas
+
+**Clave** `macros-variadicas`
+
+**Definición** Una macro cuyo parámetro final se escribe con puntos suspensivos puede reenviar sus argumentos con __VA_ARGS__.
+**Búsqueda** macro variádica, __VA_ARGS__, preprocesador, registro
+**Para recordar** Incluir el formato en los argumentos reenviados permite usar la misma macro con un mensaje simple o con valores adicionales.
+**Ver también** `preprocesador/macros-argumentos`, `biblioteca-estandar/stdarg`
+
+#### Reenviar un formato y sus argumentos
+
+**Clave** `registrar-dos-mensajes`
+**Perfil** `c17-hosted`
+**Objetivo** Usa REGISTRO con una cadena sola y con un formato que recibe un entero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#define REGISTRO(...) fprintf(stdout, __VA_ARGS__)
+
+int main(void) {
+    REGISTRO("Inventario\n");
+    REGISTRO("Unidades: %d\n", 12);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Inventario\nUnidades: 12\n","stderr":"","status":0}
+
+### # y ##
+
+**Clave** `stringify-concat`
+
+**Definición** Dentro de una macro de función, # convierte los tokens de un argumento en un literal de cadena y ## pega tokens para formar uno nuevo.
+**Búsqueda** stringification, token pasting, stringify, concatenación de tokens, operador ##
+**Para recordar** Un argumento junto a # o ## se usa sin expandir primero. Una macro envolvente permite expandirlo antes de convertirlo o pegarlo.
+**Ver también** `preprocesador/macros-argumentos`, `cadenas/definicion`
+
+#### Convertir y combinar el nombre de una columna
+
+**Clave** `nombrar-columna`
+**Perfil** `c17-hosted`
+**Objetivo** Usa la misma macro NOMBRE para construir el nombre de una variable y su etiqueta.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#define NOMBRE unidades
+#define TEXTO_LITERAL(x) #x
+#define TEXTO(x) TEXTO_LITERAL(x)
+#define PEGAR(a, b) a ## b
+#define UNIR(a, b) PEGAR(a, b)
+
+int main(void) {
+    int UNIR(col_, NOMBRE) = 12;
+    printf("%s: %d\n", TEXTO(NOMBRE), col_unidades);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"unidades: 12\n","stderr":"","status":0}
+
+### #undef
+
+**Clave** `undef`
+
+**Definición** La directiva #undef borra la definición de una macro a partir del punto en que aparece.
+**Búsqueda** #undef, redefinir macro, quitar definición, redefinición
+**Para recordar** El preprocesador trabaja en orden. Las expansiones anteriores conservan los tokens que ya produjeron.
+**Ver también** `preprocesador/define`, `preprocesador/condicional`
+
+#### Cambiar una macro después de usarla
+
+**Clave** `cambiar-configuracion`
+**Perfil** `c17-hosted`
+**Objetivo** Declara dos valores a partir de la misma macro, antes y después de redefinirla.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#define LIMITE 4
+static int anterior = LIMITE;
+#undef LIMITE
+#define LIMITE 9
+static int nuevo = LIMITE;
+
+int main(void) {
+    printf("%d -> %d\n", anterior, nuevo);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 -> 9\n","stderr":"","status":0}
+
+### #if, #ifdef, #ifndef, #elif, #else, #endif
+
+**Clave** `condicional`
+
+**Definición** Estas directivas eligen qué partes del archivo llegan al compilador. #if evalúa una expresión entera del preprocesador y #ifdef comprueba si existe una macro.
+**Búsqueda** #if, #ifdef, #ifndef, #elif, #else, #endif, defined, compilación condicional, -D
+**Para recordar** Usa defined o #ifdef para distinguir una macro ausente de una definida con valor cero.
+**Ver también** `preprocesador/otras-directivas`, `preprocesador/macros-predefinidas`
+
+#### Seleccionar la configuración desde el compilador
+
+**Clave** `seleccionar-perfil`
+**Perfil** `c17-hosted`
+**Objetivo** Compila con NIVEL igual a 2. Repite con NIVEL igual a 1 para seleccionar la ruta de resumen.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#if defined(NIVEL) && NIVEL == 2
+#define MODO "detalle"
+#elif defined(NIVEL) && NIVEL == 1
+#define MODO "resumen"
+#else
+#define MODO "normal"
+#endif
+
+int main(void) {
+    puts(MODO);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -DNIVEL=2 main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"detalle\n","stderr":"","status":0}
+
+### Guardas de inclusión
+
+**Clave** `include-guards`
+
+**Definición** Una guarda usa una macro para procesar el cuerpo de la cabecera una sola vez por unidad de traducción.
+**Búsqueda** guardas de inclusión, include guard, #ifndef, doble inclusión, header guard
+**Para recordar** Escoge un nombre de guarda propio del proyecto para evitar colisiones entre cabeceras.
+**Ver también** `preprocesador/include`, `compilacion-proyectos/unidades-traduccion`
+
+#### Incluir la misma estructura dos veces
+
+**Clave** `incluir-dos-veces`
+**Perfil** `c17-hosted`
+**Objetivo** Incluye linea.h por duplicado. La guarda hace que se analice una única definición del tipo Linea.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "linea.h"
+#include "linea.h"
+
+int main(void) {
+    Linea fila = {8};
+    printf("%d\n", fila.cantidad);
+    return 0;
+}
+```
+
+```c linea.h
+#ifndef INVENTARIO_LINEA_H
+#define INVENTARIO_LINEA_H
+
+typedef struct { int cantidad; } Linea;
+
+#endif
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\n","stderr":"","status":0}
+
+### Macros predefinidas
+
+**Clave** `macros-predefinidas`
+
+**Definición** El compilador define macros estándar para consultar datos como la edición del lenguaje, el archivo de origen o la línea actual.
+**Búsqueda** __STDC_VERSION__, __FILE__, __LINE__, macros estándar, C17
+**Para recordar** __STDC_VERSION__ vale 201710L en C17. La grafía de __FILE__ puede cambiar si se pasa otra ruta al compilador.
+**Ver también** `introduccion/estandares`, `preprocesador/otras-directivas`
+
+#### Consultar la edición y el archivo
+
+**Clave** `mostrar-contexto`
+**Perfil** `c17-hosted`
+**Objetivo** Compila pasando main.c como nombre relativo para reproducir el nombre mostrado.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("Edición: %ld\nArchivo: %s\n", __STDC_VERSION__, __FILE__);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Edición: 201710\nArchivo: main.c\n","stderr":"","status":0}
+
+### #error, #line, #pragma
+
+**Clave** `otras-directivas`
+
+**Definición** #error solicita un diagnóstico, #line reasigna la línea o el nombre de archivo que se informa y #pragma comunica directivas estándar o específicas de la implementación.
+**Búsqueda** #error, #line, #pragma, diagnóstico de preprocesador, extensión de compilador
+**Para recordar** Reserva #error para configuraciones incompatibles. Consulta el compilador para saber qué pragmas reconoce.
+**Ver también** `preprocesador/condicional`, `depuracion/errores-compilacion`
+
+#### Detener una configuración incompleta
+
+**Clave** `exigir-configuracion`
+**Perfil** `c17-hosted`
+**Objetivo** Compila sin APP_CONFIG. El diagnóstico aparece en la línea de #error. Repite con -DAPP_CONFIG=1 para permitir la compilación.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#ifndef APP_CONFIG
+#error Falta APP_CONFIG
+#endif
+int main(void) { return 0; }
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.c
+```
+
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":2,"fragment":"Falta APP_CONFIG"}
+
+## Compilación y proyectos
+
+**Clave** `compilacion-proyectos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un proyecto C reúne fuentes, cabeceras y comandos de construcción. El compilador produce objetos y el enlazador reúne los objetos y las bibliotecas en el producto final.
+**Búsqueda** proyecto C, toolchain, compilador, enlazador, archivo objeto
+**Para recordar** Una declaración permite llamar a una función. Para completar el enlace debe existir una definición compatible.
+**Ver también** `compilacion-proyectos/headers-fuentes`, `compilacion-proyectos/compilacion-separada`
+
+#### Construir un proyecto de tres archivos
+
+**Clave** `construir-subtotal`
+**Perfil** `c17-hosted`
+**Objetivo** Compila main.c y subtotal.c juntos. La cabecera compartida declara la interfaz que usa main.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c subtotal.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### Fases de traducción
+
+**Clave** `fases-traduccion`
+
+**Definición** El estándar describe fases conceptuales de traducción. En GCC y Clang, el controlador permite conservar intermediarios del preprocesamiento, la generación de ensamblador y el ensamblado en un objeto.
+**Búsqueda** fases de traducción C, -E, -S, -c, .i, .s, .o, preprocesar, ensamblar, enlazar
+**Para recordar** Usa -E para obtener texto preprocesado, -S para obtener ensamblador y -c para producir un objeto. El controlador también puede invocar el enlace.
+**Ver también** `preprocesador/definicion`, `compilacion-proyectos/compilacion-separada`
+
+#### Generar los archivos intermedios
+
+**Clave** `conservar-intermedios`
+**Perfil** `c17-hosted`
+**Objetivo** Conserva el texto preprocesado, el ensamblador y el objeto antes de enlazar el ejecutable.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    puts("Programa enlazado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -E main.c -o main.i &&
+    cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -S main.i -o main.s &&
+    cc -c main.s -o main.o &&
+    cc main.o -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Programa enlazado\n","stderr":"","status":0}
+
+### Unidades de traducción
+
+**Clave** `unidades-traduccion`
+
+**Definición** Una unidad de traducción comprende un archivo fuente después de procesar sus inclusiones y directivas.
+**Búsqueda** unidad de traducción, translation unit, enlace interno, static, archivo fuente
+**Para recordar** Un nombre con enlace interno puede repetirse en unidades distintas. Cada unidad conserva su propia entidad.
+**Ver también** `compilacion-proyectos/headers-fuentes`, `variables-constantes/ambito`
+
+#### Reutilizar un nombre con enlace interno
+
+**Clave** `separar-nombres-internos`
+**Perfil** `c17-hosted`
+**Objetivo** Cada fuente guarda su propia variable static base. El programa suma ambos valores mediante la interfaz pública.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "ajuste.h"
+
+static int base = 10;
+
+int main(void) {
+    printf("%d\n", ajuste(base));
+    return 0;
+}
+```
+
+```c ajuste.h
+int ajuste(int cantidad);
+```
+
+```c ajuste.c
+#include "ajuste.h"
+
+static int base = 3;
+
+int ajuste(int cantidad) {
+    return cantidad + base;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c ajuste.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"13\n","stderr":"","status":0}
+
+### Archivos .h y .c
+
+**Clave** `headers-fuentes`
+
+**Definición** La cabecera .h publica declaraciones que necesitan otras unidades. El archivo .c contiene las definiciones que se compilan.
+**Búsqueda** cabeceras, fuentes, .h, .c, prototipo, declarar, definir, API
+**Para recordar** Incluye la cabecera en la implementación y en el código que la usa para que el compilador pueda comprobar la compatibilidad.
+**Ver también** `compilacion-proyectos/unidades-traduccion`, `preprocesador/include-guards`
+
+#### Compartir un prototipo entre dos fuentes
+
+**Clave** `compartir-prototipo`
+**Perfil** `c17-hosted`
+**Objetivo** Identifica la declaración de subtotal en subtotal.h y su implementación en subtotal.c.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c subtotal.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### Compilación separada y enlazado
+
+**Clave** `compilacion-separada`
+
+**Definición** Compilar por separado produce un objeto por fuente. El paso de enlace resuelve los símbolos que unas unidades usan y otras definen.
+**Búsqueda** compilación separada, enlace, linking, objeto .o, símbolo externo
+**Para recordar** Recompila los objetos afectados por un cambio de fuente o cabecera y vuelve a enlazar el programa.
+**Ver también** `compilacion-proyectos/fases-traduccion`, `depuracion/errores-enlace`
+
+#### Compilar dos objetos y enlazarlos
+
+**Clave** `enlazar-dos-objetos`
+**Perfil** `c17-hosted`
+**Objetivo** Cambia el cálculo en subtotal.c, recompila subtotal.o y vuelve a enlazarlo con main.o.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -c main.c -o main.o &&
+    cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -c subtotal.c -o subtotal.o &&
+    cc main.o subtotal.o -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### Bibliotecas estáticas
+
+**Clave** `bibliotecas-estaticas`
+
+**Definición** Una biblioteca estática agrupa objetos en un archivo, normalmente con extensión .a. El enlazador selecciona los miembros necesarios al construir el ejecutable.
+**Búsqueda** biblioteca estática, libsubtotal.a, ar, archive, ranlib, enlazado estático
+**Para recordar** Presenta el archivo de biblioteca después del objeto que necesita sus símbolos. ar rcs crea el archivo y actualiza su índice.
+**Ver también** `compilacion-proyectos/compilacion-separada`, `compilacion-proyectos/bibliotecas-dinamicas`
+
+#### Crear y usar una biblioteca estática propia
+
+**Clave** `crear-archivo-estatico`
+**Perfil** `c17-hosted`
+**Objetivo** Compila la implementación, archívala con ar y enlaza la biblioteca con el programa principal.
+**Requisitos** Compilador C17, ar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -c subtotal.c -o subtotal.o &&
+    ar rcs libsubtotal.a subtotal.o &&
+    cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c libsubtotal.a -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### Bibliotecas dinámicas
+
+**Clave** `bibliotecas-dinamicas`
+
+**Definición** Una biblioteca compartida conserva código en un archivo que el cargador dinámico localiza al iniciar el programa. El formato y las opciones dependen del sistema.
+**Búsqueda** biblioteca dinámica, biblioteca compartida, .so, .dylib, rpath, PIC, cargador dinámico
+**Para recordar** El enlazador y el cargador resuelven rutas en momentos distintos. En este proyecto de prueba el ejecutable busca la biblioteca en su propia carpeta.
+**Ver también** `compilacion-proyectos/bibliotecas-estaticas`, `depuracion/portabilidad-abi`
+
+#### Compartir una biblioteca desde la carpeta del ejecutable
+
+**Clave** `cargar-biblioteca-vecina`
+**Perfil** `c17-hosted`
+**Objetivo** Construye la biblioteca que corresponde a tu plataforma y ejecuta el programa junto a ella.
+**Requisitos** GCC o Clang con soporte C17, en Linux o macOS con una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -fPIC -c subtotal.c -o subtotal.o || exit 1
+case "$(uname -s)" in
+    Linux) cc -shared -o libsubtotal.so subtotal.o &&
+        cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -L. -lsubtotal -Wl,-rpath,'$ORIGIN' -o programa ;;
+    Darwin) cc -dynamiclib -Wl,-install_name,@executable_path/libsubtotal.dylib -o libsubtotal.dylib subtotal.o &&
+        cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -L. -lsubtotal -o programa ;;
+    *) echo "Este ejemplo requiere Linux o macOS" >&2; exit 1 ;;
+esac && ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### Make y Makefile
+
+**Clave** `make`
+
+**Definición** Make calcula qué objetivos reconstruir a partir de sus dependencias y fechas de modificación. Un Makefile declara esas relaciones y los comandos.
+**Búsqueda** Make, Makefile, objetivos, requisitos, dependencias, make test, make clean
+**Para recordar** Una cabecera compartida debe figurar como dependencia de los objetos que la incluyen. Las recetas de este Makefile empiezan con tabulación.
+**Ver también** `compilacion-proyectos/headers-fuentes`, `compilacion-proyectos/compilacion-separada`
+
+#### Construir el proyecto y ejecutar su prueba
+
+**Clave** `probar-proyecto-con-make`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta el objetivo test. Si cambias subtotal.h, Make volverá a compilar ambos objetos antes de enlazar.
+**Requisitos** Compilador C17, GNU Make y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```makefile Makefile
+CFLAGS += -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors
+
+programa: main.o subtotal.o
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+%.o: %.c subtotal.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+.PHONY: test clean
+test: programa
+	@resultado=$$(./programa) && test "$$resultado" = "Subtotal: 24" && printf "%s\n" "$$resultado"
+
+clean:
+	rm -f main.o subtotal.o programa
+```
+
+```bash
+make -s test
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### API pública y tipos opacos
+
+**Clave** `tipos-opacos`
+
+**Definición** Una API puede declarar un tipo de estructura incompleto en la cabecera y reservar sus miembros para la implementación.
+**Búsqueda** tipo opaco, API pública, encapsulación, tipo incompleto, struct opaca
+**Para recordar** El cliente maneja un puntero y llama a las funciones públicas. Documenta quién crea y quién libera el objeto.
+**Ver también** `tipos-agregados/tipos-incompletos`, `memoria-dinamica/propiedad`
+
+#### Usar un contador sin conocer sus miembros
+
+**Clave** `usar-contador-opaco`
+**Perfil** `c17-hosted`
+**Objetivo** Crea el contador con la API, añade una unidad y libera el objeto después de consultarlo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "contador.h"
+
+int main(void) {
+    Contador *contador = contador_nuevo();
+    if (contador == NULL) return 1;
+    contador_sumar(contador);
+    printf("%d\n", contador_valor(contador));
+    contador_liberar(contador);
+    return 0;
+}
+```
+
+```c contador.h
+#ifndef CONTADOR_H
+#define CONTADOR_H
+
+typedef struct Contador Contador;
+Contador *contador_nuevo(void);
+void contador_sumar(Contador *contador);
+int contador_valor(const Contador *contador);
+void contador_liberar(Contador *contador);
+
+#endif
+```
+
+```c contador.c
+#include <limits.h>
+#include <stdlib.h>
+#include "contador.h"
+
+struct Contador { int valor; };
+
+Contador *contador_nuevo(void) {
+    Contador *contador = malloc(sizeof *contador);
+    if (contador != NULL) contador->valor = 0;
+    return contador;
+}
+
+void contador_sumar(Contador *contador) {
+    if (contador->valor < INT_MAX) ++contador->valor;
+}
+
+int contador_valor(const Contador *contador) { return contador->valor; }
+void contador_liberar(Contador *contador) { free(contador); }
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c contador.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1\n","stderr":"","status":0}
+
+### Integración con C++
+
+**Clave** `interop-cpp`
+
+**Definición** Una cabecera compartida puede aplicar extern "C" al compilarse como C++ para declarar funciones con enlace de lenguaje C.
+**Búsqueda** C++, C y C++, extern C, __cplusplus, interop, enlace de lenguaje
+**Para recordar** Compila los archivos .c como C. Usa el controlador C++ para construir el ejecutable que contiene código C++ y enlazar su biblioteca estándar.
+**Ver también** `compilacion-proyectos/headers-fuentes`, `depuracion/portabilidad-abi`
+
+#### Llamar a una función C desde C++
+
+**Clave** `llamar-c-desde-cpp`
+**Perfil** `c17-hosted`
+**Objetivo** Compila la implementación en modo C17 y enlázala con un cliente C++17.
+**Requisitos** Compiladores C17 y C++17 compatibles con el mismo target y una terminal POSIX.
+**Archivo** `subtotal.c`
+
+```c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int subtotal(int cantidad, int precio);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+```
+
+```cpp cliente.cpp
+#include <iostream>
+#include "subtotal.h"
+
+int main() {
+    std::cout << "Subtotal: " << subtotal(3, 8) << '\n';
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -c subtotal.c -o subtotal.o &&
+    c++ -std=c++17 -Wall -Wextra -pedantic-errors cliente.cpp subtotal.o -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+## Errores y depuración
+
+**Clave** `depuracion`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Depurar consiste en reproducir un problema, localizar la etapa que falla y comprobar la corrección con el mismo caso.
+**Búsqueda** depurar, reproducción mínima, fallo, diagnóstico, depuración C
+**Para recordar** Conserva el comando, la entrada, la versión del compilador y las opciones que reprodujeron el problema.
+**Ver también** `depuracion/errores-compilacion`, `depuracion/errores-enlace`, `depuracion/sanitizers`
+
+#### Reproducir una división entera
+
+**Clave** `reproducir-division`
+**Perfil** `c17-hosted`
+**Objetivo** Reduce el caso a 7 dividido entre 2 y registra el cociente y el resto antes de modificar el programa original.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    printf("Cociente: %d · resto: %d\n", 7 / 2, 7 % 2);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cociente: 3 · resto: 1\n","stderr":"","status":0}
+
+### Errores de sintaxis y restricciones
+
+**Clave** `errores-compilacion`
+
+**Definición** El compilador diagnostica errores de sintaxis y violaciones de restricciones como usar un identificador sin declarar. El archivo y la línea orientan la revisión.
+**Búsqueda** error de compilación, diagnóstico C, identificador no declarado, -fsyntax-only, sintaxis
+**Para recordar** Empieza por el primer diagnóstico. Varios mensajes pueden provenir de un solo error inicial.
+**Ver también** `introduccion/identificadores`, `depuracion/errores-enlace`
+
+#### Detectar una variable sin declarar
+
+**Clave** `detectar-nombre-invalido`
+**Perfil** `c17-hosted`
+**Objetivo** Usa -fsyntax-only para ubicar el fallo antes del enlace. Declara cantidad o corrige el nombre para volver a comprobar el archivo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+int main(void) {
+    return cantidad;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.c
+```
+
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":2,"fragment":"cantidad"}
+
+### Errores de enlace
+
+**Clave** `errores-enlace`
+
+**Definición** El enlace puede fallar cuando una referencia externa carece de definición o cuando hay definiciones incompatibles con las reglas del enlazador.
+**Búsqueda** error de enlace, undefined reference, undefined symbol, símbolo no definido, linker
+**Para recordar** Si los objetos se construyen pero el enlace falla, comprueba qué archivo o biblioteca aporta el símbolo y si aparece en el comando final.
+**Ver también** `compilacion-proyectos/compilacion-separada`, `compilacion-proyectos/bibliotecas-estaticas`
+
+#### Reproducir un símbolo ausente al enlazar
+
+**Clave** `simbolo-ausente`
+**Perfil** `c17-hosted`
+**Objetivo** Compila main.c con su prototipo válido. Intenta enlazar solo main.o para que el enlazador señale la definición ausente.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -c main.c -o main.o &&
+    cc main.o -o programa
+```
+
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"phase":"enlace","fragment":"subtotal"}
+
+#### Incluir el objeto que define la función
+
+**Clave** `resolver-simbolo`
+**Perfil** `c17-hosted`
+**Objetivo** Compila el mismo main.c, agrega el objeto subtotal.o y vuelve a enlazar.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include "subtotal.h"
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```c subtotal.h
+#ifndef SUBTOTAL_H
+#define SUBTOTAL_H
+
+int subtotal(int cantidad, int precio);
+
+#endif
+```
+
+```c subtotal.c
+#include "subtotal.h"
+
+int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -c main.c -o main.o &&
+    cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -c subtotal.c -o subtotal.o &&
+    cc main.o subtotal.o -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### Advertencias
+
+**Clave** `advertencias`
+
+**Definición** Las advertencias señalan construcciones que merecen revisión. Algunas permiten finalizar la compilación con éxito.
+**Búsqueda** -Wall, -Wextra, -Werror, -Wunused-variable, warning, advertencia de compilación
+**Para recordar** Lee la opción que acompaña al aviso. Puedes elevar avisos concretos a errores cuando quieras convertirlos en una condición de construcción.
+**Ver también** `depuracion/errores-compilacion`, `depuracion/pruebas-assert`
+
+#### Detectar una variable local sin uso
+
+**Clave** `variable-sin-uso`
+**Perfil** `c17-hosted`
+**Objetivo** Compila con -Wall y -Wextra. La advertencia identifica sin_usar y el compilador devuelve éxito.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+int main(void) {
+    int sin_usar = 7;
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.c
+```
+
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"phase":"advertencia","fragment":"sin_usar"}
+
+### Códigos de salida
+
+**Clave** `codigos-salida`
+
+**Definición** El código de salida indica si un programa tuvo éxito. Una terminal POSIX permite consultarlo con $?. Las funciones de biblioteca pueden usar otras convenciones para indicar errores.
+**Búsqueda** código de salida, estado, exit status, $?, stderr, EXIT_FAILURE
+**Para recordar** Guarda $? justo después del comando que quieres examinar. El código 7 de esta receta es una convención del programa.
+**Ver también** `introduccion/main`, `biblioteca-estandar/exit`, `salida-estandar/fprintf-stderr`
+
+#### Comprobar un estado distinto de cero
+
+**Clave** `comprobar-estado-propio`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta un programa que informa por stderr y termina con código 7. Consulta el estado en la terminal con `echo $?` inmediatamente después.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    fputs("Registro inválido\n", stderr);
+    return 7;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"","stderr":"Registro inválido\n","status":7}
+
+### Comportamiento indefinido
+
+**Clave** `ub`
+
+**Definición** El estándar deja de imponer requisitos sobre una ejecución que incurre en comportamiento indefinido. El desbordamiento de un entero con signo es un caso.
+**Búsqueda** comportamiento indefinido, undefined behavior, UB, signed overflow, INT_MAX
+**Para recordar** Comprueba el rango antes de la operación. El depurador y los sanitizadores ayudan a investigar casos concretos.
+**Ver también** `depuracion/comportamientos`, `depuracion/sanitizers`
+
+#### Comprobar el límite antes de sumar
+
+**Clave** `evitar-desborde-firmado`
+**Perfil** `c17-hosted`
+**Objetivo** Prueba el caso extremo INT_MAX. El programa detecta el límite antes de evaluar valor + 1.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <limits.h>
+#include <stdio.h>
+
+int main(void) {
+    int valor = INT_MAX;
+    if (valor == INT_MAX) {
+        puts("Incremento fuera de rango");
+        return 0;
+    }
+    printf("%d\n", valor + 1);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Incremento fuera de rango\n","stderr":"","status":0}
+
+### Comportamiento no especificado y definido por implementación
+
+**Clave** `comportamientos`
+
+**Definición** El comportamiento no especificado admite varias opciones sin exigir que se documente cuál se toma. El comportamiento definido por implementación exige que la opción elegida se documente.
+**Búsqueda** unspecified behavior, implementation-defined, comportamiento no especificado, char con signo, orden de argumentos
+**Para recordar** El orden de evaluación de los argumentos puede variar. El signo de char simple depende de la implementación.
+**Ver también** `operadores/orden-evaluacion`, `depuracion/ub`, `depuracion/portabilidad-abi`
+
+#### Calcular el mismo resultado con cualquier orden
+
+**Clave** `evitar-dependencia-del-orden`
+**Perfil** `c17-hosted`
+**Objetivo** Las funciones dos y tres carecen de efectos laterales. Su orden de evaluación puede variar y la suma sigue dando cinco.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int dos(void) { return 2; }
+static int tres(void) { return 3; }
+static int sumar(int a, int b) { return a + b; }
+
+int main(void) {
+    printf("%d\n", sumar(dos(), tres()));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5\n","stderr":"","status":0}
+
+### GDB y LLDB
+
+**Clave** `depuradores`
+
+**Definición** Un depurador permite detener el programa en un punto de ruptura, examinar variables y consultar la pila de llamadas.
+**Búsqueda** GDB, LLDB, breakpoint, break, backtrace, frame variable, -g, -O0
+**Para recordar** Compila con -g para conservar información de depuración. Empieza con -O0 cuando quieras seguir con facilidad el código fuente.
+**Ver también** `depuracion/definicion`, `depuracion/sanitizers`
+
+#### Inspeccionar los argumentos de subtotal
+
+**Clave** `inspeccionar-argumentos`
+**Perfil** `c17-hosted`
+**Objetivo** Detén el programa dentro de subtotal con el comando de tu depurador. En ese punto puedes leer cantidad igual a 3 y precio igual a 8.
+**Requisitos** Compilador C17 y GDB o LLDB con permisos para iniciar el programa local.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static int subtotal(int cantidad, int precio) {
+    return cantidad * precio;
+}
+
+int main(void) {
+    printf("Subtotal: %d\n", subtotal(3, 8));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -g -O0 main.c -o programa &&
+    ./programa
+
+# Elige uno de los dos depuradores.
+# GDB
+# gdb -q --batch -ex 'break subtotal' -ex run -ex 'info args' -ex bt -ex continue ./programa
+
+# LLDB
+# lldb --batch -o 'breakpoint set --name subtotal' -o run -o 'frame variable' -o bt -o continue ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 24\n","stderr":"","status":0}
+
+### AddressSanitizer y UndefinedBehaviorSanitizer
+
+**Clave** `sanitizers`
+
+**Definición** ASan instrumenta comprobaciones de errores de memoria como accesos fuera de los límites de una reserva. UBSan comprueba operaciones seleccionadas como el desbordamiento de enteros con signo.
+**Búsqueda** AddressSanitizer, UndefinedBehaviorSanitizer, ASan, UBSan, heap-buffer-overflow, signed integer overflow
+**Para recordar** Usa las opciones del sanitizador al compilar y enlazar. Verifica el tipo de diagnóstico en lugar de comparar direcciones o toda la traza.
+**Ver también** `depuracion/ub`, `memoria-dinamica/errores-memoria`
+
+#### Observar un acceso de escritura fuera del bloque
+
+**Clave** `detectar-desborde-heap`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta únicamente el binario instrumentado. El desplazamiento 4 queda justo después de una reserva de cuatro bytes.
+**Requisitos** Clang o GCC con el runtime de AddressSanitizer disponible.
+**Archivo** `main.c`
+
+```c
+#include <stdlib.h>
+
+int main(void) {
+    volatile size_t indice = 4;
+    volatile unsigned char *datos = malloc(4);
+    if (datos == NULL) return 2;
+    datos[indice] = 1;
+    free((void *)datos);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -g -O1 -fno-omit-frame-pointer -fno-sanitize-recover=all -fsanitize=address main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"phase":"ejecucion","fragment":"heap-buffer-overflow"}
+
+#### Observar un desbordamiento de int
+
+**Clave** `detectar-desborde-int`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta el programa instrumentado con UBSan. El valor volatile mantiene la lectura en tiempo de ejecución para provocar el caso límite.
+**Requisitos** Clang o GCC con el runtime de UndefinedBehaviorSanitizer disponible.
+**Archivo** `main.c`
+
+```c
+#include <limits.h>
+
+int main(void) {
+    volatile int limite = INT_MAX;
+    return limite + 1;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -g -O1 -fno-omit-frame-pointer -fno-sanitize-recover=all -fsanitize=undefined main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"phase":"ejecucion","fragment":"signed integer overflow"}
+
+### Pruebas con assert
+
+**Clave** `pruebas-assert`
+
+**Definición** La macro assert de assert.h comprueba invariantes durante las pruebas y el desarrollo. Con NDEBUG definido, elimina la comprobación.
+**Búsqueda** assert, assert.h, NDEBUG, invariantes, prueba C
+**Para recordar** Deja los efectos laterales fuera de assert y valida las entradas externas mediante código que se ejecute en cualquier configuración.
+**Ver también** `biblioteca-estandar/assert`, `entrada-estandar/validacion`
+
+#### Comprobar un subtotal y el caso cero
+
+**Clave** `comprobar-casos-limite`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba dos casos con assert. Si ambos se cumplen, el programa muestra un único mensaje.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <assert.h>
+#include <stdio.h>
+
+static int subtotal(int cantidad, int precio) { return cantidad * precio; }
+
+int main(void) {
+    assert(subtotal(3, 8) == 24);
+    assert(subtotal(0, 8) == 0);
+    puts("Pruebas correctas");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Pruebas correctas\n","stderr":"","status":0}
+
+### Portabilidad y ABI
+
+**Clave** `portabilidad-abi`
+
+**Definición** Una ABI fija convenciones binarias como la llamada a funciones, el tamaño y la alineación de tipos y la representación de ciertos datos en una plataforma.
+**Búsqueda** ABI C, portabilidad, tamaños, calling convention, alineación, padding, endianness
+**Para recordar** Los objetos que se enlazan deben ser compatibles con el mismo target y ABI. Para intercambiar datos, define la representación externa por separado.
+**Ver también** `tipos-agregados/alineacion-padding`, `archivos/serializacion`, `compilacion-proyectos/interop-cpp`
+
+#### Codificar un valor en orden explícito
+
+**Clave** `codificar-campo-portable`
+**Perfil** `c17-hosted`
+**Objetivo** Extrae los dos bytes en orden big endian con desplazamiento y máscara. La salida es la misma con independencia del orden de bytes del equipo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+
+int main(void) {
+    uint16_t valor = 0x012c;
+    unsigned alto = (unsigned)(valor >> 8);
+    unsigned bajo = (unsigned)(valor & 0xffu);
+    printf("%02x %02x\n", alto, bajo);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"01 2c\n","stderr":"","status":0}
+
 ## Fuentes
 
 - Historia del lenguaje y su normalización inicial. [Dennis Ritchie, The Development of the C Language](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html)
@@ -7446,3 +8929,9 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 - Tipos agregados y alineación (§§ 6.2.8, 6.7.2 y 6.5.3.4), memoria (§ 7.22.3), flujos (§ 7.21), utilidades (§ 7.22) y macros variádicas (§ 7.16). [WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
 - Comportamiento de `realloc` con tamaño cero y corrección en C17. [WG14, problema 0400](https://open-std.org/JTC1/SC22/WG14/issues/c11c17/issue0400.html)
 - Representación de `time_t` como segundos desde la época en POSIX. [The Open Group, <time.h>](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/time.h.html)
+- Intermediarios de compilación y enlace. [GCC, Overall Options](https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html)
+- Directivas, expansión y macros. [GCC, The C Preprocessor](https://gcc.gnu.org/onlinedocs/cpp/)
+- Objetivos, requisitos y reconstrucción de objetos. [GNU Make, manual](https://www.gnu.org/software/make/manual/make.html)
+- Búsqueda de bibliotecas compartidas junto al ejecutable. [GNU ld, opciones](https://sourceware.org/binutils/docs/ld/Options.html) · [Apple, guía de bibliotecas dinámicas](https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/DynamicLibraryDesignGuidelines.html)
+- Puntos de ruptura, variables y pila. [LLVM, equivalencias entre GDB y LLDB](https://lldb.llvm.org/use/map.html)
+- Instrumentación de errores de memoria y operaciones indefinidas. [Clang, AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) · [Clang, UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html)

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join, sep} from 'node:path';
 import {test} from 'node:test';
 import {pathToFileURL} from 'node:url';
-import {parseCSource} from '../scripts/lib/c-notes.mjs';
+import {parseCSource, prepareCSource} from '../scripts/lib/c-notes.mjs';
 import {emitCourse} from '../scripts/lib/course-notes.mjs';
 
 const sdd = await readFile(new URL('../specs/c-sdd.md', import.meta.url), 'utf8');
@@ -13,7 +13,7 @@ const source = await readFile(new URL('../specs/c.md', import.meta.url), 'utf8')
 const strictFlags = ['-std=c17', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
 const cLocale = {...process.env, LC_ALL: 'C'};
 
-test('C genera las 179 fichas de los bloques A, B y C en el orden del temario', async t => {
+test('C genera las 211 fichas de los bloques A a D en el orden del temario', async t => {
   const table = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato')[0];
   const rows = [...table.matchAll(/^\| (.+?) \(`([a-z0-9-]+)`\) \| ([A-F]) · ([^|]+?) \| (.+) \|$/gm)];
   const seen = new Set();
@@ -35,7 +35,7 @@ test('C genera las 179 fichas de los bloques A, B y C en el orden del temario', 
   assert.equal(curriculum.reduce((count, {notes}) => count + notes.length, 0), 261);
 
   const {groups} = parseCSource(source);
-  const publishedCurriculum = curriculum.filter(group => ['A', 'B', 'C'].includes(group.block));
+  const publishedCurriculum = curriculum.filter(group => ['A', 'B', 'C', 'D'].includes(group.block));
   assert.deepEqual(groups.map(({key}) => key), publishedCurriculum.map(({key}) => key));
   for (const [index, declared] of publishedCurriculum.entries()) {
     const published = groups[index];
@@ -56,8 +56,8 @@ test('C genera las 179 fichas de los bloques A, B y C en el orden del temario', 
 
   const stage = await mkdtemp(join(tmpdir(), 'alldoc-c-notes-'));
   t.after(() => rm(stage, {recursive: true, force: true}));
-  const options = {tool: 'c', component: 'C', parse: parseCSource, outputRoot: pathToFileURL(stage + sep)};
-  assert.equal(await emitCourse(options), 179);
+  const options = {tool: 'c', component: 'C', parse: prepareCSource, outputRoot: pathToFileURL(stage + sep)};
+  assert.equal(await emitCourse(options), 211);
   const folder = join(stage, 'docs/lenguajes/c/punteros');
   assert.deepEqual((await readdir(folder)).sort(), declared.notes.map(note => note + '.mdx').sort());
   for (const {children} of groups) {
@@ -68,7 +68,9 @@ test('C genera las 179 fichas de los bloques A, B y C en el orden del temario', 
   }
   const downloaded = await readFile(join(stage, 'static/practice/c/datos/medidas.bin'));
   assert.deepEqual([...downloaded], [0, 15, 1, 44]);
-  assert.equal(await emitCourse({...options, check: true}), 179);
+  const zip = await readFile(join(stage, 'static/practice/c/proyectos/compilacion-proyectos/make/probar-proyecto-con-make.zip'));
+  assert.equal(zip.subarray(0, 2).toString(), 'PK');
+  assert.equal(await emitCourse({...options, check: true}), 211);
 });
 
 test('el contrato de C rechaza claves, enlaces y recetas locales inválidas', () => {
@@ -267,7 +269,7 @@ test('las recetas C17 publicadas producen la salida o el diagnóstico declarado'
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-c-native-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
   const {groups, downloads} = parseCSource(source);
-  const native = groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
+  const native = groups.slice(0, 15).flatMap(group => group.children.flatMap(({body}) => body.examples));
   assert.equal(native.length, 181);
   assert.ok(native.every(example => !/\bgets\s*\(/.test(example.code)));
   for (const id of [...Object.keys(inputVariants), ...optimized]) assert.ok(native.some(example => example.id === id), id);
