@@ -17,7 +17,8 @@ import {sqliteEnvironment} from './adapters/sqlite/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {asmArmFile, asmArmPreviewExercise, asmArmSchema, asmArmTargets, isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
 import {cEnvironment, cFile, cSchema, isCFileDataset} from './adapters/c/environment.ts';
-import {cPracticeExample} from './adapters/c/examples.ts';
+import {cPracticeExample, isCProjectExample} from './adapters/c/examples.ts';
+import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
 
 const cNotes = [
   ['introduccion', () => import('../content/notes/c/introduccion.ts')],
@@ -35,6 +36,9 @@ const cNotes = [
   ['memoria-dinamica', () => import('../content/notes/c/memoria-dinamica.ts')],
   ['biblioteca-estandar', () => import('../content/notes/c/biblioteca-estandar.ts')],
   ['archivos', () => import('../content/notes/c/archivos.ts')],
+  ['preprocesador', () => import('../content/notes/c/preprocesador.ts')],
+  ['compilacion-proyectos', () => import('../content/notes/c/compilacion-proyectos.ts')],
+  ['depuracion', () => import('../content/notes/c/depuracion.ts')],
 ] as const;
 
 const asmNotes = [
@@ -65,15 +69,23 @@ export async function editorBootstrap(context: PracticeEditorContext) {
     const load = cNotes.find(([group]) => group === id?.split('/')[1])?.[1];
     const notes = load ? (await load()).notes : [];
     const example: {filename: string; code: string; stdin?: string; args?: readonly string[];
-      inputFiles?: readonly string[]; expectedFiles?: object} | undefined =
+      inputFiles?: readonly string[]; expectedFiles?: object;
+      sourceFiles?: readonly {path: string; language: string; code: string}[]} | undefined =
       notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
     if (!example || example.filename !== cFile
       || ((example.inputFiles || example.expectedFiles) && !isCFileDataset(context.profile.defaultDataset))) {
       throw new Error('Ejemplo inicial de C no disponible');
     }
     const {stdin, args} = example;
+    const auxiliary = example.sourceFiles ?? [];
+    const files = [{path: cFile, languageId: 'c', content: example.code},
+      ...auxiliary.map(({path, code}) => ({path, languageId: 'c', content: code}))];
+    if (Boolean(auxiliary.length) !== isCProjectExample(id)
+      || auxiliary.some(file => file.language !== 'c') || !isCProject(files)) {
+      throw new Error('Proyecto inicial de C no disponible');
+    }
     const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
-      dataset: context.profile.defaultDataset, files: [{path: cFile, languageId: 'c', content: example.code}],
+      dataset: context.profile.defaultDataset, files,
       activeFile: cFile, revision: 0, environmentVersion: cEnvironment.version,
       ...((stdin !== undefined || args !== undefined) && {input: {
         ...(stdin !== undefined && {stdin}), ...(args !== undefined && {args}),

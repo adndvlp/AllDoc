@@ -156,7 +156,9 @@ export function createDraftStore(repository: () => DraftRepository, options: {de
     },
     activate(id, path) {
       const entry = requireEntry(id); const old = entry.state.workspace;
-      return old.activeFile === path ? old : change(entry, copyWorkspace({...old, activeFile: path, revision: old.revision + 1}));
+      if (old.activeFile === path) return old;
+      const revision = old.profileId === cRuntimeId ? old.revision : old.revision + 1;
+      return change(entry, copyWorkspace({...old, activeFile: path, revision}));
     },
     replace(id, code) {
       const entry = requireEntry(id); const old = entry.state.workspace;

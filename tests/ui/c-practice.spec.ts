@@ -1,5 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {checkCProjectPanel} from '../fixtures/c-project-ui';
 import {openPracticeRegion, practiceResults} from './practice-helpers';
 
 const route = '/apuntes/lenguajes/c/introduccion/compilar-ejecutar';
@@ -197,4 +198,9 @@ test('c práctica: Datos muestra la semilla, descarga la salida binaria y conser
   await expect(editor).toContainText('recuperado');
   await expect(output).toHaveCount(0);
   await expect(seed).toHaveText('00 0f 01 2c');
+});
+
+test('c práctica: ejecuta el proyecto desde una cabecera y lleva el diagnóstico a su archivo', async ({page}) => {
+  test.setTimeout(100_000);
+  await checkCProjectPanel(page);
 });

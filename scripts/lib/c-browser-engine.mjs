@@ -1,6 +1,7 @@
 import {readAsset, validateSource} from './c-browser-contract.mjs';
 import {readCInput} from './c-browser-input.mjs';
 import {isCFileSeed} from './c-browser-files.mjs';
+import {cEntryFile, isCProject} from './c-browser-project.mjs';
 
 function openWorker(url, waitsForReady = false) {
   const worker = new Worker(url, {type: 'module'});
@@ -101,7 +102,9 @@ export function createCEngine(base) {
     finally {signal.removeEventListener('abort', abort);}
   }
   async function run(source, progress, value = {}, files) {
-    validateSource(source);
+    if (typeof source === 'string') validateSource(source);
+    const project = typeof source === 'string' ? [{path: cEntryFile, content: source}] : source;
+    if (!isCProject(project)) throw new Error('Ruta, archivo o tamaño de proyecto C inválido');
     const input = readCInput(value);
     if (files !== undefined && !isCFileSeed(files)) throw new Error('Datos de C inválidos');
     if (running) throw new Error('El motor C17 está ocupado');
@@ -116,7 +119,7 @@ export function createCEngine(base) {
       if (job.cancelled) return {phase: 'cancelled'};
       active = compiler;
       progress?.('compiling');
-      const {guest: wasm, ...compiled} = await compiler.exchange({action: 'compile', source}, 15_000, progress);
+      const {guest: wasm, ...compiled} = await compiler.exchange({action: 'compile', project}, 15_000, progress);
       if (!wasm) return compiled;
       while (guests[0]?.closed()) guests.shift();
       if (!guests.length) {

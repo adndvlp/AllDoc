@@ -1,12 +1,13 @@
 import type {DatasetAdapter, DatasetReference, EnvironmentManifest, RuntimeSchema} from '../../contracts.ts';
 import {cFilePracticeExampleIds} from './examples.ts';
 import {isCFileSeed} from '../../../../scripts/lib/c-browser-files.mjs';
+import {cEntryFile} from '../../../../scripts/lib/c-browser-project.mjs';
 
 export const cRuntimeId = 'c-browsercc';
 export const cToolKey = 'lenguajes/c';
-export const cFile = 'main.c';
+export const cFile = cEntryFile;
 export const cSourceBytes = 64 * 1024;
-export const cAssetPath = '/c/browsercc-0.1.1-v2/';
+export const cAssetPath = '/c/browsercc-0.1.1-v3/';
 export const cDataset = {id: 'c-main', version: 1};
 const cFileDatasets = new Map<string, string>(cFilePracticeExampleIds.map(example => ['c-vfs/' + example, example]));
 

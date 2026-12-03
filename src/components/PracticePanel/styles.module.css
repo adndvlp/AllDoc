@@ -16,6 +16,9 @@
 .panel button:disabled { color: var(--text-muted); cursor: default; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .25rem .75rem; }
 .toolbar button { padding: .3rem .75rem; border-color: var(--border-subtle); font-size: .8rem; }
+.projectFiles { display: flex; flex-wrap: wrap; gap: .25rem; padding: .25rem .75rem; }
+.projectFiles button { max-width: 100%; padding: .3rem .6rem; border-color: var(--border-subtle); overflow-wrap: anywhere; font: inherit; font-size: .8rem; }
+.projectFiles button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .codeMenu { flex: 0 0 auto; }
 .codeMenu > summary { display: grid; place-items: center; width: 44px; min-height: 44px; border: 1px solid var(--border-subtle); border-radius: .4rem; cursor: pointer; list-style: none; }
 .codeMenu > summary::-webkit-details-marker { display: none; }

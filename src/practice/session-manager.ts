@@ -4,8 +4,9 @@ import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
 import {rustSourceBytes} from './adapters/rust/environment.ts';
-import {cRuntimeId, cSourceBytes, isCFileDataset} from './adapters/c/environment.ts';
+import {cFile, cRuntimeId, cSourceBytes, isCFileDataset} from './adapters/c/environment.ts';
 import {cFileBytesLimit, type CFileSeed} from '../../scripts/lib/c-browser-files.mjs';
+import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
 import {cPracticeExample} from './adapters/c/examples.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
@@ -33,6 +34,7 @@ export interface PracticeSessionManager {
   collapse(): Promise<void>;
   retry(): Promise<void>;
   edit(path: string, content: string): Workspace;
+  selectFile(path: string): Workspace | undefined;
   editInput(input: NonNullable<Workspace['input']>): Workspace;
   useExample(example: PracticeExampleRequest): Promise<boolean>;
   restoreInitialCode(confirm?: () => boolean): Promise<boolean>;
@@ -269,6 +271,12 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       if (!state.draft || disposed) throw new Error('No hay borrador activo');
       completionAbort?.abort(); return options.drafts.edit(state.draft.workspace.id, path, content);
     },
+    selectFile(path) {
+      const value = state.draft?.workspace;
+      if (disposed || !value || value.id !== state.context?.workspaceKey || !value.files.some(file => file.path === path)) return;
+      completionAbort?.abort();
+      return options.drafts.activate(value.id, path);
+    },
     editInput(input) {
       if (!state.draft?.workspace.input || disposed) throw new Error('No hay entrada editable para esta ficha');
       completionAbort?.abort();
@@ -292,11 +300,18 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       await prepare();
       if (!live(generation) || !resource?.ready || !state.draft || activeRun || !state.openRequested) return;
       const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
-      if (['rust', 'nasm', 'c'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
+      const c = state.context?.profile.runtimeId === cRuntimeId;
+      if (c || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
         selection = undefined;
-        const limit = file.languageId === 'c' ? cSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
-        if (encoder.encode(file.content).byteLength > limit) {
-          publish({notice: `${state.context.profile.label} admite hasta 64 KiB en ${file.path}.`});
+        const limit = c ? cSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
+        const oversized = (c ? value.files : [file]).find(source => encoder.encode(source.content).byteLength > limit);
+        if (oversized) {
+          publish({notice: `${state.context.profile.label} admite hasta 64 KiB en ${oversized.path}.`});
+          return;
+        }
+        if (c && (!isCProject(value.files) || value.files.some(source => source.languageId !== 'c')
+          || (value.files.length > 1 && !state.context.profile.capabilities.multipleFiles))) {
+          publish({notice: 'Revisa los archivos de C y el límite de 256 KiB para el proyecto.'});
           return;
         }
       }
@@ -304,7 +319,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         || selection.from < 0 || selection.to <= selection.from || selection.to > file.content.length)) throw new Error('Selección inválida');
       completionAbort?.abort(); const target = resource;
       const request: RunRequest = Object.freeze({runId: `run-${++sequence}`, generation: state.generation,
-        workspaceId: value.id, revision: value.revision, files: value.files, entryFile: value.activeFile,
+        workspaceId: value.id, revision: value.revision, files: value.files, entryFile: c ? cFile : value.activeFile,
         ...(value.input && {input: value.input}),
         ...(selection ? {selection: Object.freeze({...selection})} : {})});
       const filePractice = state.context.profile.runtimeId === cRuntimeId && isCFileDataset(value.dataset);

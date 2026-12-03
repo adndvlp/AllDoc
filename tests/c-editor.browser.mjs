@@ -36,7 +36,7 @@ function bundleEditor(directory) {
   });
 }
 
-test('CodeMirror C17 completa el token bajo el cursor y permite salir con Tab', async () => {
+test('CodeMirror C17 completa el token y conserva un historial por archivo del proyecto', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-c-editor-'));
   let browser;
   try {
@@ -46,7 +46,7 @@ test('CodeMirror C17 completa el token bajo el cursor y permite salir con Tab', 
     await page.setContent('<main><div id="editor"></div><button>Siguiente control</button></main>');
     await page.addScriptTag({path: script});
     await page.evaluate(async () => {
-      await window.AllDocEditor.mountPracticeEditor(document.querySelector('#editor'), {
+      window.cEditor = await window.AllDocEditor.mountPracticeEditor(document.querySelector('#editor'), {
         workspace: {
           id: 'c-editor',
           toolKey: 'lenguajes/c',
@@ -85,6 +85,45 @@ test('CodeMirror C17 completa el token bajo el cursor y permite salir con Tab', 
 
     await editor.press('Tab');
     await expect(page.getByRole('button', {name: 'Siguiente control'})).toBeFocused();
+
+    await page.evaluate(async () => {
+      window.cEditor.destroy();
+      const schema = {version: 0, entities: []};
+      let workspace = {
+        id: 'c-project', toolKey: 'lenguajes/c', profileId: 'c-browsercc', dataset: {id: 'c-main', version: 1},
+        files: [{path: 'main.c', languageId: 'c', content: 'int main(void) { return 0; }'},
+          {path: 'aux.c', languageId: 'c', content: 'int aux(void) { return 0; }'}],
+        activeFile: 'main.c', revision: 0, environmentVersion: 'test',
+      };
+      window.cEditor = await window.AllDocEditor.mountPracticeEditor(document.querySelector('#editor'), {
+        workspace, schema, helpId: '', onExecute() {},
+        onChange(_id, path, content) {
+          workspace = {...workspace, files: workspace.files.map(file => file.path === path ? {...file, content} : file),
+            revision: workspace.revision + 1};
+        },
+      });
+      window.selectCFile = async path => {
+        workspace = {...workspace, activeFile: path};
+        await window.cEditor.update(workspace, schema);
+      };
+      window.revealCError = () => window.cEditor.reveal({workspaceId: workspace.id, file: 'aux.c',
+        revision: workspace.revision, line: 1, column: 5, endColumn: 8});
+    });
+    const select = path => page.evaluate(path => window.selectCFile(path), path);
+    await editor.fill('int main(void) { return 7; }');
+    await select('aux.c');
+    await editor.fill('int aux(void) { return 8; }');
+    await select('main.c');
+    await expect(editor).toHaveText('int main(void) { return 7; }');
+    await editor.press('ControlOrMeta+z');
+    await expect(editor).toHaveText('int main(void) { return 0; }');
+    await select('aux.c');
+    await expect(editor).toHaveText('int aux(void) { return 8; }');
+    await editor.press('ControlOrMeta+z');
+    await expect(editor).toHaveText('int aux(void) { return 0; }');
+    await select('aux.c');
+    await expect.poll(() => page.evaluate(() => window.revealCError())).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('aux');
   } finally {
     await browser?.close();
     await rm(directory, {recursive: true, force: true});

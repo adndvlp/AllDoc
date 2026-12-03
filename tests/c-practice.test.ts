@@ -164,13 +164,27 @@ test('la sesión C conserva la edición al reiniciar y descarta archivos al camb
   }
 });
 
-test('el puente de C acepta solo main.c completo y aplica 64 KiB de fuente UTF-8', () => {
+test('el puente de C valida unidades completas, rutas y cuotas UTF-8 del proyecto', () => {
   const file = {path: 'main.c', languageId: 'c', content: 'int main(void) {return 0;}'};
   const request = {runId: 'uno', generation: 0, workspaceId: 'c-demo', revision: 0, entryFile: 'main.c', files: [file]};
   assert.ok(isRunRequest(request));
   assert.ok(!isRunRequest({...request, selection: {from: 0, to: 5}}));
   assert.ok(!isRunRequest({...request, entryFile: 'otra.c', files: [{...file, path: 'otra.c'}]}));
-  assert.ok(!isRunRequest({...request, files: [file, {...file, path: 'aux.c'}]}));
+  const header = {...file, path: 'datos/ajuste.h', content: '#define AJUSTE 3'};
+  const implementation = {...file, path: 'src/aux.c', content: 'int ajuste(void) {return 3;}'};
+  const project = [file, header, implementation];
+  assert.ok(isRunRequest({...request, files: project}));
+  for (const path of ['../aux.c', 'x/../aux.c', '/aux.c', 'src\\aux.c', '@ajuste.c', 'aux.cpp', 'Makefile', 'bin.o']) {
+    assert.ok(!isRunRequest({...request, files: [file, {...implementation, path}]}), path);
+  }
+  assert.ok(!isRunRequest({...request, files: project, entryFile: header.path}));
+  assert.ok(!isRunRequest({...request, files: [file, header, header]}));
+  assert.ok(!isRunRequest({...request, files: [file, {...header, content: 'é'.repeat(32 * 1024 + 1)}]}));
+  const full = Array.from({length: 4}, (_, index) => ({...file,
+    path: index === 0 ? 'main.c' : 'extra' + index + '.h', content: 'x'.repeat(64 * 1024)}));
+  assert.ok(isRunRequest({...request, files: full}));
+  assert.ok(!isRunRequest({...request, files: [...full, header]}));
+  assert.ok(!isRunRequest({...request, files: [file, ...Array.from({length: 4}, (_, i) => ({...file, path: 'unit' + i + '.c'}))]}));
   assert.ok(!isRunRequest({...request, files: [{...file, content: 'é'.repeat(32 * 1024 + 1)}]}));
   assert.ok(isRunRequest({...request, input: {stdin: '', args: ['', 'más de uno']}}));
   for (const input of [null, [], {stdin: 'é'.repeat(16 * 1024 + 1)}, {args: ['é'.repeat(4096)]},
@@ -178,6 +192,65 @@ test('el puente de C acepta solo main.c completo y aplica 64 KiB de fuente UTF-8
     assert.equal(isRunRequest({...request, input}), false, JSON.stringify(input));
   }
   assert.ok(!isRunRequest({...request, files: [{...file, languageId: 'sql'}], input: {stdin: 'texto'}}));
+});
+
+test('el editor de C carga sus cabeceras y conserva las revisiones al cambiar de archivo', async () => {
+  const context = resolvePracticeEditorContext(root + 'compilacion-proyectos/compilacion-separada');
+  assert.ok(context?.profile.availability === 'enabled' && context.profile.capabilities.multipleFiles);
+  const {workspace, environment} = await editorBootstrap(context);
+  assert.deepEqual(workspace.files.map(file => file.path), ['main.c', 'subtotal.h', 'subtotal.c']);
+  assert.equal(workspace.activeFile, 'main.c');
+  const drafts = createDraftStore(() => memoryRepository().repository);
+  const engine = engineFixture();
+  const registry = createPracticeRegistry([{profile: context.profile, loaders: {
+    runtime: async () => engine.factories.createRuntime,
+    completion: async () => engine.factories.createCompletion,
+    dataset: async () => createCDataset,
+  }}]);
+  const manager = createPracticeSessionManager({registry, drafts, bootstrap: editorBootstrap});
+  try {
+    await manager.setContext(context);
+    await manager.open();
+    const edited = manager.edit('subtotal.c', 'int subtotal(int a, int b) { return a * b + 1; }');
+    const selected = manager.selectFile('subtotal.h');
+    assert.ok(selected);
+    assert.notEqual(edited.revision, workspace.revision);
+    assert.equal(selected.revision, edited.revision);
+    assert.equal(selected.activeFile, 'subtotal.h');
+    assert.equal(selected.files[2].content, edited.files[2].content);
+    const run = manager.execute({from: 0, to: 2});
+    await until(() => engine.calls.runs.length === 1);
+    const request = engine.calls.runs[0];
+    engine.emit(0, {type: 'end', status: 'success', environmentReset: false});
+    await run;
+    assert.equal(request.entryFile, 'main.c');
+    assert.equal(request.selection, undefined);
+    assert.deepEqual(request.files, edited.files);
+    const dataset = await createCDataset().materialize(context.profile.defaultDataset, 'c-browsercc', AbortSignal.timeout(2_000));
+    assert.ok(isRuntimeContext({profile: context.profile, dataset, environment}));
+    const legacy = resolvePracticeEditorContext(compilation)!;
+    const {workspace: single} = await editorBootstrap(legacy);
+    assert.deepEqual(copyWorkspace(single).files.map(file => file.path), ['main.c']);
+    assert.equal(legacy.profile.capabilities.multipleFiles, false);
+    assert.equal(isRuntimeContext({profile: {...legacy.profile, capabilities: {...legacy.profile.capabilities, multipleFiles: true}},
+      dataset, environment}), false);
+  } finally {
+    await manager.dispose();
+    await drafts.close();
+  }
+});
+
+test('los diagnósticos de C se ubican en el archivo real de la unidad o de la cabecera', () => {
+  const request = {runId: 'proyecto', generation: 1, revision: 2, workspaceId: 'c-demo', entryFile: 'main.c',
+    files: [{path: 'main.c', languageId: 'c', content: 'int main(void) {return 0;}'},
+      {path: 'src/subtotal.c', languageId: 'c', content: '/*😀*/ ausente'},
+      {path: 'subtotal.h', languageId: 'c', content: '#error Cabecera incorrecta'}]};
+  const log = '/project/src/subtotal.c:1:10:{1:10-1:17}: error: ausente\n'
+    + '/project/subtotal.h:1:2: error: Cabecera incorrecta\n/include/subtotal.h:1:2: error: otro';
+  const events = cEvents(request, {phase: 'compile', diagnostic: {stderr: log}});
+  assert.deepEqual(events.flatMap(event => event.type === 'error' ? [[event.file, event.column]] : []),
+    [['src/subtotal.c', 8], ['subtotal.h', 2]]);
+  assert.ok(events.every(event => isRuntimeEvent(event, request)));
 });
 
 test('C transforma la columna UTF-8 del compilador y conserva las fases y los canales', () => {

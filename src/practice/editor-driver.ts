@@ -48,6 +48,7 @@ export async function mountPracticeEditor(parent: HTMLElement, options: Options)
   const language = new Compartment(); const attributes = new Compartment();
   const states = new Map<string, EditorState>(); let current = options.workspace;
   let schema = options.schema; let version = 0; let destroyed = false;
+  const stateKey = (workspace: Workspace) => JSON.stringify([workspace.id, workspace.activeFile]);
   const name = (workspace: Workspace) => workspace.files.find((file) => file.path === workspace.activeFile)!;
   const attrs = (workspace: Workspace) => EditorView.contentAttributes.of({role: 'textbox', 'aria-multiline': 'true',
     'aria-label': `Código ${workspace.toolKey === 'analisis-de-datos/sql' ? 'SQL' : workspace.toolKey === 'analisis-de-datos/pandas' ? 'pandas' : name(workspace).languageId === 'r' ? 'R' : name(workspace).languageId === 'c' ? 'C' : name(workspace).languageId === 'rust' ? 'Rust' : name(workspace).languageId === 'nasm' ? 'ASM' : isAsmArmLanguage(name(workspace).languageId) ? 'ASM ARM' : name(workspace).languageId}`, 'aria-describedby': options.helpId,
@@ -82,8 +83,8 @@ export async function mountPracticeEditor(parent: HTMLElement, options: Options)
       const support = await editorLanguage(name(workspace).languageId, nextSchema, semantic);
       if (destroyed || token !== version) return;
       if (!same) {
-        states.set(current.id, view.state); current = workspace;
-        const saved = states.get(workspace.id);
+        states.set(stateKey(current), view.state); current = workspace;
+        const saved = states.get(stateKey(workspace));
         view.setState(saved ?? createState(workspace, support));
       } else current = workspace;
       schema = nextSchema;

@@ -1,6 +1,7 @@
 import {expect, test, type Page} from '@playwright/test';
 import {caseTitle, includeAsmSmoke, includeCSmoke} from '../../scripts/lib/browser-cases';
 import {asmFamilyCases, editAsmSource} from '../../scripts/lib/asm-family-cases';
+import {checkCProjectPanel} from '../fixtures/c-project-ui';
 import {openPracticeRegion, practiceResults} from '../ui/practice-helpers';
 
 async function openExample(page: Page, route: string, tool: string, example: string) {
@@ -106,6 +107,11 @@ if (includeCSmoke) test(caseTitle('C-01'), async ({page, context}) => {
     await expect(result.getByRole('button', {name: 'Ir a main.c, línea 1'})).toBeVisible();
     await expect(result.getByRole('group', {name: 'stdout'})).toHaveCount(0);
   } finally {await context.setOffline(false);}
+});
+
+if (includeCSmoke) test(caseTitle('C-02'), async ({page}) => {
+  test.setTimeout(100_000);
+  await checkCProjectPanel(page);
 });
 
 if (includeAsmSmoke) test(caseTitle('ASM-01'), async ({page, context}) => {

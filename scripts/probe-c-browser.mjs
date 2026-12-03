@@ -13,9 +13,10 @@ import {cEngineFiles, directory, version} from './lib/c-browser-assets.mjs';
 import {memoryLimit, outputLimit, partLimit} from './lib/c-browser-contract.mjs';
 import {wasmPageBytes} from './lib/asm-browser-limits.mjs';
 import {sha256} from './lib/rust-browser-assets.mjs';
-import {cFilePracticeExampleIds, cPracticeExampleIds} from '../src/practice/adapters/c/examples.ts';
+import {cFilePracticeExampleIds, cPracticeExampleIds, isCProjectExample} from '../src/practice/adapters/c/examples.ts';
 import {parseCSource} from './lib/c-notes.mjs';
 import {cFileBytesLimit, cFileCountLimit} from './lib/c-browser-files.mjs';
+import {isCProject} from './lib/c-browser-project.mjs';
 
 const dist = join(directory, 'dist');
 const entryFiles = ['c-browser-frame.mjs', ...cEngineFiles];
@@ -41,7 +42,12 @@ async function editorialRecipes() {
     if (!note || note.filename !== 'main.c' || (!useFiles && (note.inputFiles || note.expectedFiles))) {
       throw new Error('Receta C17 no autocontenida: ' + id);
     }
-    return {...note, files: useFiles ? (note.inputFiles ?? []).map(path => ({path, bytes: downloads[path]})) : undefined};
+    const project = note.sourceFiles && [{path: note.filename, content: note.code},
+      ...note.sourceFiles.map(({path, code}) => ({path, content: code}))];
+    if (Boolean(project) !== isCProjectExample(id) || (project && !isCProject(project))) {
+      throw new Error('Receta de proyecto C17 inválida: ' + id);
+    }
+    return {...note, project, files: useFiles ? (note.inputFiles ?? []).map(path => ({path, bytes: downloads[path]})) : undefined};
   });
 }
 
@@ -143,10 +149,10 @@ async function startExecution(frame, text) {
 }
 
 const result = frame => frame.evaluate(() => globalThis.cProbe.result());
-async function execute(frame, text, input = {}, files) {
-  await frame.evaluate(({input, files}) => globalThis.cProbe.setInput(input,
-    files?.map(({path, bytes}) => ({path, bytes: Uint8Array.from(bytes)}))),
-  {input, files: files?.map(({path, bytes}) => ({path, bytes: [...bytes]}))});
+async function execute(frame, text, input = {}, files, project) {
+  await frame.evaluate(({input, files, project}) => globalThis.cProbe.setInput(input,
+    files?.map(({path, bytes}) => ({path, bytes: Uint8Array.from(bytes)})), project),
+  {input, files: files?.map(({path, bytes}) => ({path, bytes: [...bytes]})), project});
   await startExecution(frame, text);
   const outcome = await result(frame);
   if (outcome.phase === 'infrastructure') throw new Error(outcome.error);
@@ -160,6 +166,40 @@ function expectOutput(outcome, stdout, label = 'Salida C17') {
   assert.equal(outcome.exit, 0, detail);
   assert.equal(outcome.stdout, stdout, label);
   assert.ok(outcome.memoryBytes <= memoryLimit, label);
+}
+
+async function checkProject(frame) {
+  const entry = {path: 'main.c', content: '#include "subtotal.h"\n' + source('printf("%d\\n", subtotal(3)); return 0;')};
+  const header = {path: 'subtotal.h', content: '#ifndef SUBTOTAL_H\n#define SUBTOTAL_H\n#define PRECIO 8\nint subtotal(int cantidad);\n#endif\n'};
+  const implementation = {path: 'src/subtotal.c', content: '#include "subtotal.h"\nint subtotal(int cantidad) { return cantidad * PRECIO; }\n'};
+  const run = project => execute(frame, entry.content, {}, undefined, project);
+  const first = await run([entry, header, implementation]);
+  expectOutput(first, '24\n', 'Proyecto · dos unidades enlazadas');
+  const edited = await run([entry, header, {...implementation, content: implementation.content.replace('PRECIO', '(PRECIO + 2)')}]);
+  expectOutput(edited, '30\n', 'Proyecto · editar la segunda unidad cambia el resultado');
+  expectOutput(await run([entry, {...header, content: header.content.replace('8', '5')}, implementation]), '15\n', 'Proyecto · editar cabecera');
+
+  const missing = await run([entry, header]);
+  assert.equal(missing.phase, 'link', JSON.stringify(missing));
+  assert.match(missing.diagnostic.stderr, /undefined symbol: subtotal/);
+  const duplicated = await run([entry, header, implementation, {...implementation, path: 'duplicado.c'}]);
+  assert.equal(duplicated.phase, 'link', JSON.stringify(duplicated));
+  assert.match(duplicated.diagnostic.stderr, /duplicate symbol: subtotal/);
+  const invalid = await run([entry, header, {...implementation, content: implementation.content.replace('PRECIO', 'ausente')}]);
+  assert.equal(invalid.phase, 'compile');
+  assert.match(invalid.diagnostic.stderr, /src\/subtotal\.c:2:\d+:.*error:.*ausente/);
+  const incorrectHeader = await run([entry, {...header, content: '#error Cabecera incorrecta\n'}, implementation]);
+  assert.equal(incorrectHeader.phase, 'compile');
+  assert.match(incorrectHeader.diagnostic.stderr, /subtotal\.h:1:\d+:.*error:.*Cabecera incorrecta/);
+  const clean = await run([entry, implementation]);
+  assert.equal(clean.phase, 'compile');
+  assert.match(clean.diagnostic.stderr, /subtotal\.h.*file not found/);
+  const host = await run([{...entry, content: '#include "/etc/passwd"\n' + entry.content}, header, implementation]);
+  assert.equal(host.phase, 'compile');
+  assert.match(host.diagnostic.stderr, /\/etc\/passwd.*file not found/);
+  await assert.rejects(run([entry, {...implementation, path: '../fuera.c'}]), /ruta/i);
+  expectOutput(await run([entry, header, implementation]), '24\n', 'Proyecto · recuperación después de errores');
+  return {first: timing(first), edited: timing(edited), diagnostics: true, isolated: true};
 }
 
 function checkFileChanges(outcome, expected, label) {
@@ -389,8 +429,8 @@ async function exhaustive(frame) {
   assert.match(badType.diagnostic.stderr, /main\.c:4:\d+:\{4:\d+-4:\d+\}: error:.*integer to pointer/);
   const selected = recipes ? await editorialRecipes() : [];
   const recipeTimings = [];
-  for (const {id, code, expected, resultKind, stdin, args, files, expectedFiles} of selected) {
-    const outcome = await execute(frame, code, {stdin, args}, files);
+  for (const {id, code, expected, resultKind, stdin, args, files, expectedFiles, project} of selected) {
+    const outcome = await execute(frame, code, {stdin, args}, files, project);
     if (resultKind === 'diagnostico') {
       assert.equal(outcome.phase, 'compile', id);
       assert.ok(outcome.diagnostic.stderr.split('\n').some(line => line.startsWith(`/main.c:${expected.line}:`)
@@ -417,6 +457,7 @@ async function exhaustive(frame) {
   }
   const heap = await checkHeap(frame);
   const vfs = await checkVfs(frame);
+  const project = await checkProject(frame);
 
   const loop = 'int main(void) { volatile unsigned i = 0; for (;;) ++i; }\n';
   await startExecution(frame, loop);
@@ -429,7 +470,7 @@ async function exhaustive(frame) {
   return {diagnostic: diagnostic.diagnostic.stderr, linker: linking.diagnostic.stderr,
     stdout: channels.stdout, stderr: channels.stderr, nonzeroExit: channels.exit, outputBytes: truncated.bytes,
     cancelled: true, recovered: true, timedOut: true, guestMemoryBytes: allocating.memoryBytes, hostFileDenied: true,
-    heap, vfs, ...(recipes && {recipes: cPracticeExampleIds, recipeTimings, library})};
+    heap, vfs, project, ...(recipes && {recipes: cPracticeExampleIds, recipeTimings, library})};
 }
 
 function chromeRss() {

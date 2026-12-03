@@ -12,6 +12,20 @@ export const cFilePracticeExampleIds = [
   'c/archivos/serializacion/codificar-dos-medidas',
 ] as const;
 
+export const cProjectExampleIds = [
+  'c/preprocesador/include/leer-cabecera-local',
+  'c/preprocesador/include-guards/incluir-dos-veces',
+  'c/compilacion-proyectos/definicion/construir-subtotal',
+  'c/compilacion-proyectos/unidades-traduccion/separar-nombres-internos',
+  'c/compilacion-proyectos/headers-fuentes/compartir-prototipo',
+  'c/compilacion-proyectos/compilacion-separada/enlazar-dos-objetos',
+  'c/compilacion-proyectos/tipos-opacos/usar-contador-opaco',
+  'c/depuracion/errores-enlace/resolver-simbolo',
+] as const;
+
+const projects = new Set<string>(cProjectExampleIds);
+export const isCProjectExample = (example: unknown) => typeof example === 'string' && projects.has(example);
+
 export const cPracticeExampleIds = [
   'c/introduccion/compilar-ejecutar/traducir-y-ejecutar',
   'c/introduccion/identificadores/detectar-identificador-no-declarado',
@@ -57,6 +71,7 @@ export const cPracticeExampleIds = [
   'c/biblioteca-estandar/bsearch/buscar-id-ordenado',
   'c/biblioteca-estandar/stdarg/sumar-argumentos-reales',
   ...cFilePracticeExampleIds,
+  ...cProjectExampleIds,
 ] as const;
 
 const byConcept = new Map(cPracticeExampleIds.map(id => ['lenguajes/' + id.slice(0, id.lastIndexOf('/')), id]));

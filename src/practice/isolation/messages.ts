@@ -2,9 +2,11 @@ import type {CompletionRequest, RunRequest, RuntimeContext, RuntimeSchema} from 
 import {counter, datasetReference, identifier, record, text} from '../guards.ts';
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
-import {cFile, cRuntimeId, cSourceBytes, isCDataset, isCFileDataset} from '../adapters/c/environment.ts';
+import {cFile, cRuntimeId, isCDataset, isCFileDataset} from '../adapters/c/environment.ts';
+import {isCProjectExample} from '../adapters/c/examples.ts';
 import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
 import {isCFileSeed} from '../../../scripts/lib/c-browser-files.mjs';
+import {isCProject} from '../../../scripts/lib/c-browser-project.mjs';
 import {asmFile, asmRuntimeId, asmSourceBytes} from '../adapters/asm/environment.ts';
 import {asmArmFile, asmArmLanguage, asmArmRuntimeId, asmThumbLanguage, asmThumbRuntimeId,
   asmA64Language, asmA64RuntimeId, isAsmArmLanguage} from '../adapters/asm-arm/environment.ts';
@@ -30,8 +32,7 @@ export function isRunRequest(v: unknown): v is RunRequest {
   }
   if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= rustSourceBytes;
-  if (file?.languageId === 'c') return files.length === 1 && v.entryFile === cFile && v.selection === undefined
-    && new TextEncoder().encode(file.content).length <= cSourceBytes;
+  if (file?.languageId === 'c') return v.entryFile === cFile && v.selection === undefined && isCProject(files);
   if (file?.languageId === 'nasm' || isAsmArmLanguage(file?.languageId)) return file && files.length === 1
     && v.entryFile === (file.languageId === 'nasm' ? asmFile : asmArmFile) && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= asmSourceBytes;
@@ -59,7 +60,8 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
     || (p.runtimeId === 'ironcalc' && p.languageId === 'excel')
     || (p.runtimeId === 'webr' && p.languageId === 'r')
     || (p.runtimeId === cRuntimeId && p.languageId === 'c' && d.bootstrap === '' && reference !== undefined
-      && isCDataset(reference) && isCFileSeed(d.files) && (isCFileDataset(reference) || !d.files.length))
+      && isCDataset(reference) && isCFileSeed(d.files) && (isCFileDataset(reference) || !d.files.length)
+      && record(p.capabilities) && p.capabilities.multipleFiles === isCProjectExample(p.defaultExampleId))
     || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust')
       || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
       || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)

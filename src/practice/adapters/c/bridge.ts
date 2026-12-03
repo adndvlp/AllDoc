@@ -3,10 +3,11 @@ import {isBridgeRequest, type BridgeReply} from '../../isolation/messages.ts';
 import {cAssetPath, cEnvironment, cRuntimeId, cSchema, isCFileDataset} from './environment.ts';
 import {cEvents, cIdentity, cPhases, type COutcome} from './events.ts';
 import type {CFileSeed} from '../../../../scripts/lib/c-browser-files.mjs';
+import type {CSourceFile} from '../../../../scripts/lib/c-browser-project.mjs';
 
 type Engine = {
   prepare(signal: AbortSignal, guests: number): Promise<void>;
-  run(source: string, progress: (phase: string) => void, input?: RunRequest['input'], files?: readonly CFileSeed[]): Promise<COutcome>;
+  run(source: readonly CSourceFile[], progress: (phase: string) => void, input?: RunRequest['input'], files?: readonly CFileSeed[]): Promise<COutcome>;
   cancel(): void;
   dispose(): void;
 };
@@ -15,6 +16,7 @@ type Payload<T = BridgeReply> = T extends BridgeReply ? Omit<T, 'version' | 'ses
 export function connectCBridge(port: MessagePort, session: string) {
   let engine: Engine | undefined;
   let seed: readonly CFileSeed[] | undefined;
+  let supportsProject = false;
   let preparation: AbortController | undefined;
   let active: {runId: string; stop: boolean} | undefined;
   const send = (id: number, response: Payload) => port.postMessage({version: 1, session, id, ...response});
@@ -50,8 +52,9 @@ export function connectCBridge(port: MessagePort, session: string) {
           throw new Error('Contexto C17 incompatible');
         }
         seed = isCFileDataset(dataset.reference) ? dataset.files : undefined;
+        supportsProject = profile.capabilities.multipleFiles;
         await prepare();
-      } else if (command === 'dispose') {dispose(); seed = undefined;}
+      } else if (command === 'dispose') {dispose(); seed = undefined; supportsProject = false;}
       else if (!engine || preparation) throw new Error('Motor C17 sin preparar');
       else if (command === 'inspect') {send(id, {kind: 'result', value: cSchema}); return;}
       else if (command === 'cancel') {
@@ -62,12 +65,14 @@ export function connectCBridge(port: MessagePort, session: string) {
         await prepare();
       } else if (command === 'run') {
         const request = payload as RunRequest;
-        if (active || request.files[0].languageId !== 'c') throw new Error('Ejecución C17 incompatible');
+        if (active || request.files[0].languageId !== 'c' || (!supportsProject && request.files.length > 1)) {
+          throw new Error('Ejecución C17 incompatible');
+        }
         const run = {runId: request.runId, stop: false};
         const identity = cIdentity(request);
         active = run;
         try {
-          const result = await engine.run(request.files[0].content, phase => {
+          const result = await engine.run(request.files, phase => {
             if (!run.stop && Object.hasOwn(cPhases, phase)) send(id, {kind: 'event', event: {
               ...identity, type: 'progress', phase: cPhases[phase],
             }});

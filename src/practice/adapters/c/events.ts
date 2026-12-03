@@ -1,5 +1,4 @@
 import type {RunRequest, RuntimeEvent} from '../../contracts.ts';
-import {cFile} from './environment.ts';
 import type {CFileChange} from '../../../../scripts/lib/c-browser-files.mjs';
 
 type CompilerLog = {stderr?: string; truncated?: boolean};
@@ -29,15 +28,18 @@ function editorColumn(text: string, byte: number) {
 
 function compilerDiagnostics(request: RunRequest, log: string): RuntimeEvent[] {
   const identity = cIdentity(request);
-  const lines = request.files[0].content.split('\n');
+  const prefix = request.files.length > 1 ? '/project/' : '/';
+  const sources = new Map(request.files.map(file => [prefix + file.path, file]));
   return log.split('\n').flatMap(diagnostic => {
-    const match = /^(?:\/)?main\.c:(\d+):(\d+):((?:\{[^}]*\})+:)? (warning|(?:fatal )?error): (.+)$/.exec(diagnostic);
+    const match = /^([^:]+):(\d+):(\d+):((?:\{[^}]*\})+:)? (warning|(?:fatal )?error): (.+)$/.exec(diagnostic);
     if (!match) return [];
-    const [, row, byte, ranges, severity, detail] = match;
+    const [, path, row, byte, ranges, severity, detail] = match;
+    const file = sources.get(path.startsWith('/') ? path : '/' + path);
+    if (!file) return [];
     const type = severity === 'warning' ? 'warning' as const : 'error' as const;
     const message = (type === 'warning' ? 'Advertencia de compilación. ' : 'Error de compilación. ') + detail;
     const line = Number(row);
-    const text = lines[line - 1];
+    const text = file.content.split('\n')[line - 1];
     if (text === undefined) return [{...identity, type, message}];
     const column = editorColumn(text, Number(byte));
     if (column === undefined) return [{...identity, type, message}];
@@ -45,7 +47,7 @@ function compilerDiagnostics(request: RunRequest, log: string): RuntimeEvent[] {
       .find(([, start, from, end, to]) => start === row && end === row && Number(from) <= Number(byte) && Number(byte) < Number(to));
     const rangeStart = sameLine && editorColumn(text, Number(sameLine[2]));
     const endColumn = sameLine ? editorColumn(text, Number(sameLine[4])) : undefined;
-    return [{...identity, type, message, file: cFile, line, column: rangeStart ?? column,
+    return [{...identity, type, message, file: file.path, line, column: rangeStart ?? column,
       ...(endColumn !== undefined && endColumn > (rangeStart ?? column) && {endColumn})}];
   });
 }

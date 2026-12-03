@@ -1,9 +1,12 @@
 import Clang from './clang.js';
 import Lld from './lld.js';
-import {boundedOutput, memoryLimit, readSysroot, validateSource} from './c-browser-contract.mjs';
+import {boundedOutput, memoryLimit, readSysroot} from './c-browser-contract.mjs';
+import {cEntryFile, isCProject} from './c-browser-project.mjs';
 import {capLinearMemory, wasmPageBytes} from './asm-browser-limits.mjs';
 
 const encode = new TextEncoder();
+const entryPath = '/' + cEntryFile;
+const projectDirectory = '/project';
 const flags = ['--target=wasm32-unknown-wasi', '--sysroot=/', '-std=c17', '-Wall', '-Wextra', '-pedantic-errors',
   '-Wno-newline-eof', '-fno-color-diagnostics', '-fdiagnostics-print-source-range-info', '-ferror-limit=8',
   '-Xclang', '-fno-diagnostics-use-presumed-location',
@@ -29,7 +32,7 @@ async function createTool(factory, module, name, log) {
 function installFiles(fs, files) {
   const directories = new Set();
   for (const [name, bytes] of files) {
-    const parent = '/' + name.slice(0, name.lastIndexOf('/'));
+    const parent = '/' + name.slice(0, Math.max(0, name.lastIndexOf('/')));
     if (!directories.has(parent)) {
       fs.mkdirTree(parent);
       directories.add(parent);
@@ -57,53 +60,76 @@ async function prepare({clang, lld, sysroot}) {
   const log = boundedOutput();
   const {tool: driver} = await createTool(Clang, clang, '/bin/clang', log);
   installFiles(driver.FS, libraries);
-  driver.FS.writeFile('/main.c', '');
-  const exit = driver.callMain(['/main.c', ...flags, '-###']);
+  driver.FS.writeFile(entryPath, '');
+  const exit = driver.callMain([entryPath, ...flags, '-###']);
   const {stderr} = log.read();
   if (exit !== 0) throw new Error('Falló el driver de Clang\n' + stderr);
   const version = stderr.match(/clang version ([\d.]+)/)?.[1];
   if (!version) throw new Error('Clang no informó su versión');
-  toolchain = {clang, lld, headers, libraries, compile: invocation(stderr, 'clang'), link: invocation(stderr, 'lld')};
+  const compile = invocation(stderr, 'clang');
+  const link = invocation(stderr, 'lld');
+  if (!compile.args.includes(entryPath) || !link.args.includes(compile.file)) {
+    throw new Error('Invocaciones de compilación y enlace de Clang incompatibles');
+  }
+  toolchain = {clang, lld, headers, libraries, compile, link};
   return version;
 }
 
-async function compileObject(source) {
-  const start = performance.now();
-  const log = boundedOutput();
+async function compileObject(sources, unit, file, log, multiple) {
   const {tool, memoryBytes} = await createTool(Clang, toolchain.clang, '/bin/clang', log);
   installFiles(tool.FS, toolchain.headers);
-  tool.FS.writeFile('/main.c', validateSource(source));
-  const {args, file} = toolchain.compile;
-  const exit = tool.callMain([...args]);
-  const compileMs = performance.now() - start;
-  return {exit, compileMs, clangMemoryBytes: memoryBytes(), diagnostic: log.read(),
-    object: exit === 0 ? tool.FS.readFile(file) : null};
+  installFiles(tool.FS, sources);
+  tool.FS.mkdirTree(file.slice(0, file.lastIndexOf('/')) || '/');
+  const args = toolchain.compile.args.map(arg => {
+    if (arg === entryPath) return '/' + unit;
+    if (arg === cEntryFile) return unit.split('/').at(-1);
+    if (arg === toolchain.compile.file) return file;
+    return arg;
+  });
+  if (multiple) args.push('-iquote', projectDirectory);
+  const exit = tool.callMain(args);
+  return {exit, memoryBytes: memoryBytes(), object: exit === 0 ? tool.FS.readFile(file) : null};
 }
 
-async function build(source) {
-  const {object, ...compiled} = await compileObject(source);
-  if (!object) return {...compiled, phase: 'compile'};
+async function build(project) {
+  if (!isCProject(project)) throw new Error('Ruta, archivo o tamaño de proyecto C inválido');
+  const compileStarted = performance.now();
+  const diagnostics = boundedOutput();
+  const multiple = project.length > 1;
+  const prefix = multiple ? projectDirectory.slice(1) + '/' : '';
+  const sources = project.map(({path, content}) => [prefix + path, encode.encode(content)]);
+  const objects = [];
+  let clangMemoryBytes = 0;
+  for (const {path} of project) {
+    if (!path.endsWith('.c')) continue;
+    const file = multiple ? '/tmp/project/' + path.slice(0, -2) + '.o' : toolchain.compile.file;
+    const compiled = await compileObject(sources, prefix + path, file, diagnostics, multiple);
+    clangMemoryBytes = Math.max(clangMemoryBytes, compiled.memoryBytes ?? 0);
+    if (!compiled.object) return {phase: 'compile', exit: compiled.exit,
+      compileMs: performance.now() - compileStarted, clangMemoryBytes, diagnostic: diagnostics.read()};
+    objects.push([file, compiled.object]);
+  }
+  const compileMs = performance.now() - compileStarted;
   self.postMessage({phase: 'linking'});
   const start = performance.now();
   const log = boundedOutput();
   const {tool, memoryBytes} = await createTool(Lld, toolchain.lld, 'wasm-ld', log);
   installFiles(tool.FS, toolchain.libraries);
-  tool.FS.writeFile(toolchain.compile.file, object);
+  installFiles(tool.FS, objects.map(([path, bytes]) => [path.slice(1), bytes]));
   const {args, file} = toolchain.link;
-  const exit = tool.callMain([...args]);
-  const metrics = {compileMs: compiled.compileMs, linkMs: performance.now() - start,
-    clangMemoryBytes: compiled.clangMemoryBytes, lldMemoryBytes: memoryBytes()};
+  const exit = tool.callMain(args.flatMap(arg => arg === toolchain.compile.file ? objects.map(([path]) => path) : [arg]));
+  const metrics = {compileMs, linkMs: performance.now() - start, clangMemoryBytes, lldMemoryBytes: memoryBytes()};
   if (exit !== 0) return {...metrics, phase: 'link', exit, diagnostic: log.read()};
   const binary = tool.FS.readFile(file);
   const bounded = capLinearMemory(binary, memoryLimit / wasmPageBytes);
-  return {...metrics, phase: 'linked', diagnostic: compiled.diagnostic, guest: await WebAssembly.compile(bounded)};
+  return {...metrics, phase: 'linked', diagnostic: diagnostics.read(), guest: await WebAssembly.compile(bounded)};
 }
 
 self.onmessage = async ({data}) => {
   try {
     if (data.action === 'prepare') {
       self.postMessage({phase: 'ready', version: await prepare(data)});
-    } else if (data.action === 'compile' && toolchain) self.postMessage(await build(data.source));
+    } else if (data.action === 'compile' && toolchain) self.postMessage(await build(data.project));
   } catch (error) {
     self.postMessage({phase: 'infrastructure', error: error.message});
   }

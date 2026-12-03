@@ -39,6 +39,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const selection = useRef<{id: string; path: string; range: RunRequest['selection']} | null>(null);
   if (practice.state.draft) previousWorkspace.current = practice.state.draft.workspace;
   const workspace = practice.state.draft?.workspace ?? previousWorkspace.current;
+  const cProject = c && !!workspace && workspace.id === practice.context?.workspaceKey && workspace.files.length > 1;
   const [EditorComponent, setEditor] = useState<ComponentType<Parameters<typeof Editor>[0]> | null>(null);
   const body=useRef<HTMLDivElement>(null),result=useRef<HTMLDivElement>(null);
   const [surface,setSurface]=useState<'stacked'|'compact'>('compact');
@@ -197,7 +198,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       </Region>}
       <Region name="editor" label="Editor" open={opened.editor} onToggle={()=>choose('editor',!opened.editor)}>
       <div className={styles.toolbar}>
-        <span className={styles.file}>{workspace?.activeFile ?? 'Preparando código…'}</span>
+        {!cProject && <span className={styles.file}>{workspace?.activeFile ?? 'Preparando código…'}</span>}
         {practice.state.phase === 'running'
           ? <button type="button" onClick={() => {void practice.manager?.stop();}}>Detener</button>
           : <button type="button" disabled={!canExecute} onClick={() => {
@@ -222,6 +223,10 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
         </details>
         {hasResults&&<button type="button" onClick={goToResult}>Ir al resultado</button>}
       </div>
+        {cProject && <div role="group" aria-label="Archivos del proyecto" className={styles.projectFiles}>
+          {workspace.files.map(({path}) => <button key={path} type="button" aria-pressed={workspace.activeFile === path}
+            onClick={() => practice.manager?.selectFile(path)}>{path}</button>)}
+        </div>}
         <div className={styles.code}>
           {(error || editorError) && <div className={styles.message} role="alert">No se pudo preparar la práctica.
             {error && <p>{error}</p>}
@@ -242,14 +247,18 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
               return practice.manager!.complete(position, signal);
             }}
             onExecute={(selection) => {if (unavailable) setMessage('La ejecución aún no está disponible.'); else if (canExecute) void practice.manager?.execute(selection);}} />}</div>
-          <p id={id + '-help'} className={styles.help}>{arm || c ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
+          <p id={id + '-help'} className={styles.help}>{cProject ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el proyecto'
+            : arm || c ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
         </div>
       </Region>
       {hasResults&&<div ref={result} data-practice-run={runId}><Region name="results" label="Resultado" open={opened.results} onToggle={()=>choose('results',!opened.results)}>
         <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults
           events={practice.state.events} revision={workspace?.revision??0} showChannels={channelOutput}
-          diagnosticFile={(arm || c) && workspace?.id === workspaceKey ? workspace.activeFile : undefined}
+          diagnosticFiles={workspace?.id === workspaceKey
+            ? c ? workspace.files.map(file => file.path) : arm ? [workspace.activeFile] : undefined
+            : undefined}
           onDiagnostic={(arm || c) && workspace?.id === workspaceKey ? position => {
+            if (c && position.file !== workspace.activeFile && !practice.manager?.selectFile(position.file)) return;
             choose('editor', true);
             setDiagnostic({...position, workspaceId: workspace.id, revision: workspace.revision});
           } : undefined}/>}

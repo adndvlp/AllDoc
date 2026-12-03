@@ -31,11 +31,11 @@ function PlotResult({title, bytes, number}: Extract<RuntimeEvent, {type: 'figure
 }
 
 type DiagnosticPosition = {file: string; line: number; column?: number; endColumn?: number};
-export default function PracticeResults({events, revision, showChannels, diagnosticFile, onDiagnostic}: {
+export default function PracticeResults({events, revision, showChannels, diagnosticFiles, onDiagnostic}: {
   events: readonly RuntimeEvent[];
   revision: number;
   showChannels?: boolean;
-  diagnosticFile?: string;
+  diagnosticFiles?: readonly string[];
   onDiagnostic?: (position: DiagnosticPosition) => void;
 }) {
   if (!events.length) return <p>Todavía no has ejecutado código.</p>;
@@ -52,7 +52,7 @@ export default function PracticeResults({events, revision, showChannels, diagnos
         const {file, line, column, endColumn} = event;
         const position = file && (file + (line ? ':' + line : '') + (column ? ':' + column : ''));
         return <p key={index} role={event.type === 'warning' ? 'status' : 'alert'}>
-          {file && line && file === diagnosticFile && event.revision === revision && onDiagnostic
+          {file && line && diagnosticFiles?.includes(file) && event.revision === revision && onDiagnostic
             ? <><button type="button" className={styles.diagnostic} aria-label={`Ir a ${file}, línea ${line}`}
               onClick={() => onDiagnostic({file, line, column, endColumn})}>{position}</button>{': '}</>
             : position && <strong>{position}: </strong>}

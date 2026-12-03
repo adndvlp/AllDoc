@@ -44,7 +44,7 @@ test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', (
 
 test('las rutas directas de C usan el mismo ID en el documento y la paginación', async () => {
   const practiceRoutes = [indirection, 'lenguajes/c/control-flujo/for', 'lenguajes/c/memoria-dinamica/realloc',
-    'lenguajes/c/archivos/fread-fwrite', 'lenguajes/c/biblioteca-estandar/qsort'];
+    'lenguajes/c/archivos/fread-fwrite', 'lenguajes/c/biblioteca-estandar/qsort', 'lenguajes/c/compilacion-proyectos/compilacion-separada'];
   for (const [id, previous, next] of [
     ['lenguajes/c/introduccion/definicion', null, 'lenguajes/c/introduccion/estandares'],
     ['lenguajes/c/control-flujo/for', 'lenguajes/c/control-flujo/do-while', 'lenguajes/c/control-flujo/break'],
@@ -56,6 +56,7 @@ test('las rutas directas de C usan el mismo ID en el documento y la paginación'
     ['lenguajes/c/biblioteca-estandar/qsort', 'lenguajes/c/biblioteca-estandar/exit', 'lenguajes/c/biblioteca-estandar/bsearch'],
     ['lenguajes/c/preprocesador/definicion', 'lenguajes/c/biblioteca-estandar/indice-cabeceras', 'lenguajes/c/preprocesador/include'],
     ['lenguajes/c/compilacion-proyectos/make', 'lenguajes/c/compilacion-proyectos/bibliotecas-dinamicas', 'lenguajes/c/compilacion-proyectos/tipos-opacos'],
+    ['lenguajes/c/compilacion-proyectos/compilacion-separada', 'lenguajes/c/compilacion-proyectos/headers-fuentes', 'lenguajes/c/compilacion-proyectos/bibliotecas-estaticas'],
     ['lenguajes/c/depuracion/sanitizers', 'lenguajes/c/depuracion/depuradores', 'lenguajes/c/depuracion/pruebas-assert'],
   ] as const) {
     const doc = getConceptByDocId(id);
