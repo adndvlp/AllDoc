@@ -117,4 +117,12 @@ test('las sugerencias de C17 completan el token y distinguen la cabecera de una 
   assert.ok(middle?.options.some(option => option.label === 'strlen' && option.detail?.includes('<string.h>')));
   const completeHeader = await suggestions('#include <string.h> // cabecera', 12);
   assert.equal(completeHeader?.to, 19);
+
+  const prefix = '#include <stri';
+  const source = prefix + '_borrador.h> // cabecera';
+  const partialHeader = await suggestions(source, prefix.length);
+  const match = partialHeader?.options.find(option => option.label === '<string.h>');
+  assert.ok(partialHeader && match);
+  assert.equal(source.slice(0, partialHeader.from) + match.label + source.slice(partialHeader.to),
+    '#include <string.h> // cabecera');
 });

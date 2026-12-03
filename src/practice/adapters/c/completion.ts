@@ -31,8 +31,8 @@ export const cSuggestions: CompletionSource = context => {
   const line = context.state.doc.lineAt(context.pos);
   const offset = context.pos - line.from;
   const suffix = line.text.slice(offset);
-  const include = /^\s*#\s*include\s*(<[a-z.]*)$/.exec(line.text.slice(0, offset));
-  if (include) return completeToken(context, context.pos - include[1].length, /^[a-z.]*>?/.exec(suffix)![0], headers, /^<[a-z.]*$/);
+  const include = /^\s*#\s*include\s*(<[\w./-]*)$/.exec(line.text.slice(0, offset));
+  if (include) return completeToken(context, context.pos - include[1].length, /^[\w./-]*>?/.exec(suffix)![0], headers, /^<[\w./-]*$/);
   const token = context.matchBefore(/[a-zA-Z_]\w*/);
   if (!token && !context.explicit) return null;
   return completeToken(context, token?.from ?? context.pos, /^\w*/.exec(suffix)![0],
