@@ -31,6 +31,9 @@ const cNotes = [
   ['arrays', () => import('../content/notes/c/arrays.ts')],
   ['cadenas', () => import('../content/notes/c/cadenas.ts')],
   ['entrada-estandar', () => import('../content/notes/c/entrada-estandar.ts')],
+  ['tipos-agregados', () => import('../content/notes/c/tipos-agregados.ts')],
+  ['memoria-dinamica', () => import('../content/notes/c/memoria-dinamica.ts')],
+  ['biblioteca-estandar', () => import('../content/notes/c/biblioteca-estandar.ts')],
 ] as const;
 
 const asmNotes = [
@@ -60,9 +63,12 @@ export async function editorBootstrap(context: PracticeEditorContext) {
     const id = cPracticeExample(context.conceptId);
     const load = cNotes.find(([group]) => group === id?.split('/')[1])?.[1];
     const notes = load ? (await load()).notes : [];
-    const example: {filename: string; code: string; stdin?: string; args?: readonly string[]} | undefined =
+    const example: {filename: string; code: string; stdin?: string; args?: readonly string[];
+      inputFiles?: readonly string[]; expectedFiles?: object} | undefined =
       notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
-    if (!example || example.filename !== cFile) throw new Error('Ejemplo inicial de C no disponible');
+    if (!example || example.filename !== cFile || example.inputFiles || example.expectedFiles) {
+      throw new Error('Ejemplo inicial de C no disponible');
+    }
     const {stdin, args} = example;
     const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
       dataset: context.profile.defaultDataset, files: [{path: cFile, languageId: 'c', content: example.code}],

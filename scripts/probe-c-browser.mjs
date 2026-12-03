@@ -11,6 +11,7 @@ import {validateRuntimeLocation} from '../src/practice/isolation/policy.ts';
 import {createRuntimeHandler} from './lib/runtime-http.mjs';
 import {cEngineFiles, directory, version} from './lib/c-browser-assets.mjs';
 import {memoryLimit, outputLimit, partLimit} from './lib/c-browser-contract.mjs';
+import {wasmPageBytes} from './lib/asm-browser-limits.mjs';
 import {sha256} from './lib/rust-browser-assets.mjs';
 import {cPracticeExampleIds} from '../src/practice/adapters/c/examples.ts';
 import {parseCSource} from './lib/c-notes.mjs';
@@ -35,7 +36,9 @@ async function editorialRecipes() {
     .flatMap(group => group.children.flatMap(({body}) => body.examples));
   return cPracticeExampleIds.map(id => {
     const note = notes.find(example => example.id === id);
-    if (!note || note.filename !== 'main.c') throw new Error('Receta C17 no disponible: ' + id);
+    if (!note || note.filename !== 'main.c' || note.inputFiles || note.expectedFiles) {
+      throw new Error('Receta C17 no autocontenida: ' + id);
+    }
     return note;
   });
 }
@@ -146,11 +149,119 @@ async function execute(frame, text, input = {}) {
   return outcome;
 }
 
-function expectOutput(outcome, stdout) {
-  assert.equal(outcome.phase, 'execution', JSON.stringify(outcome));
-  assert.equal(outcome.exit, 0, JSON.stringify(outcome));
-  assert.equal(outcome.stdout, stdout);
-  assert.ok(outcome.memoryBytes <= memoryLimit);
+function expectOutput(outcome, stdout, label = 'Salida C17') {
+  const detail = label + ' · ' + JSON.stringify(outcome);
+  assert.equal(outcome.phase, 'execution', detail);
+  assert.equal(outcome.exit, 0, detail);
+  assert.equal(outcome.stdout, stdout, label);
+  assert.ok(outcome.memoryBytes <= memoryLimit, label);
+}
+
+function timing({compileMs, linkMs, execMs, memoryBytes, clangMemoryBytes, lldMemoryBytes}) {
+  return {compileMs, linkMs, execMs, memoryBytes, clangMemoryBytes, lldMemoryBytes};
+}
+
+async function checkHeap(frame) {
+  const program = String.raw`
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MIB (1024u * 1024u)
+
+int main(void) {
+    unsigned char *original = malloc(8u * MIB);
+    if (!original) return 1;
+    original[0] = 17;
+    original[8u * MIB - 1u] = 29;
+    unsigned char *bloque = realloc(original, 16u * MIB);
+    if (!bloque) {
+        free(original);
+        return 2;
+    }
+    if (bloque[0] != 17 || bloque[8u * MIB - 1u] != 29) {
+        free(bloque);
+        return 3;
+    }
+    bloque[16u * MIB - 1u] = 53;
+
+    unsigned char *ceros = calloc(16u * MIB, 1);
+    if (!ceros || ceros[0] != 0 || ceros[16u * MIB - 1u] != 0) {
+        free(ceros);
+        free(bloque);
+        return 4;
+    }
+    void *extra = malloc(40u * MIB);
+    if (extra) {
+        free(extra);
+        free(ceros);
+        free(bloque);
+        return 5;
+    }
+    unsigned char *nuevo = realloc(bloque, 64u * MIB);
+    if (nuevo) {
+        free(nuevo);
+        free(ceros);
+        return 6;
+    }
+    int intacto = bloque[0] == 17 && bloque[8u * MIB - 1u] == 29
+        && bloque[16u * MIB - 1u] == 53;
+    free(ceros);
+    free(bloque);
+    if (!intacto) return 7;
+    puts("calloc a cero; malloc rechazado; realloc conserva el bloque");
+    return 0;
+}
+`;
+  const heap = await execute(frame, program);
+  expectOutput(heap, 'calloc a cero; malloc rechazado; realloc conserva el bloque\n', 'cuota acumulada y realloc');
+  assert.ok(heap.memoryBytes >= 32 * 1024 ** 2, 'La ejecución realmente reservó los dos bloques');
+
+  const pages = memoryLimit / wasmPageBytes;
+  const ceiling = await execute(frame, String.raw`
+#include <stdio.h>
+
+int main(void) {
+    size_t faltan = ${pages}u - __builtin_wasm_memory_size(0);
+    if (__builtin_wasm_memory_grow(0, faltan) == (size_t)-1) return 1;
+    if (__builtin_wasm_memory_grow(0, 1) != (size_t)-1) return 2;
+    printf("Páginas: %zu\n", __builtin_wasm_memory_size(0));
+    return 0;
+}
+`);
+  expectOutput(ceiling, `Páginas: ${pages}\n`, 'límite de memoria lineal');
+  assert.equal(ceiling.memoryBytes, memoryLimit);
+  const fresh = await execute(frame, c42);
+  expectOutput(fresh, 'C: 42\n', 'sesión nueva después del límite');
+  assert.ok(fresh.memoryBytes < memoryLimit);
+  return {bytesAtCeiling: ceiling.memoryBytes, freshBytes: fresh.memoryBytes, ...timing(heap)};
+}
+
+async function checkLibraryEdges(frame, selected) {
+  for (const [id, args, stdout, stderr, status] of [
+    ['c/memoria-dinamica/realloc/crecer-con-puntero-temporal', ['fallo'], '', 'Se conserva 7\n', 1],
+    ['c/memoria-dinamica/arrays-dinamicos/copiar-texto-dinamico', [''], '[] 1 bytes\n', '', 0],
+    ['c/biblioteca-estandar/qsort/ordenar-inventario', ['vacio'], 'Sin productos\n', '', 0],
+  ]) {
+    const recipe = selected.find(item => item.id === id);
+    assert.ok(recipe, id);
+    const actual = await execute(frame, recipe.code, {args});
+    assert.deepEqual([actual.phase, actual.stdout, actual.stderr, actual.exit], ['execution', stdout, stderr, status],
+      id + ' ' + JSON.stringify(args));
+  }
+  const math = await execute(frame, String.raw`
+#include <math.h>
+#include <stdio.h>
+
+int main(void) {
+    volatile double valor = 2.0;
+    const double esperado = 1.4142135623730951;
+    if (!(fabs(sqrt(valor) - esperado) < 1e-12 && fabs(pow(valor, 0.5) - esperado) < 1e-12)) return 1;
+    puts("Dentro de tolerancia");
+    return 0;
+}
+`);
+  expectOutput(math, 'Dentro de tolerancia\n', 'sqrt y pow con error absoluto menor que 1e-12');
+  return timing(math);
 }
 
 async function exhaustive(frame) {
@@ -195,6 +306,7 @@ async function exhaustive(frame) {
   assert.equal(badType.phase, 'compile');
   assert.match(badType.diagnostic.stderr, /main\.c:4:\d+:\{4:\d+-4:\d+\}: error:.*integer to pointer/);
   const selected = recipes ? await editorialRecipes() : [];
+  const recipeTimings = [];
   for (const {id, code, expected, resultKind, stdin, args} of selected) {
     const outcome = await execute(frame, code, {stdin, args});
     if (resultKind === 'diagnostico') {
@@ -205,7 +317,9 @@ async function exhaustive(frame) {
       assert.equal(outcome.phase, 'execution', id);
       assert.deepEqual({stdout: outcome.stdout, stderr: outcome.stderr, status: outcome.exit}, expected, id);
     }
+    recipeTimings.push({id, ...timing(outcome)});
   }
+  let library;
   if (recipes) {
     const validation = selected.find(recipe => recipe.id === 'c/entrada-estandar/validacion/validar-unidades');
     const invalid = await execute(frame, validation.code, {stdin: 'demasiado\n'});
@@ -215,7 +329,9 @@ async function exhaustive(frame) {
     const missing = await execute(frame, args.code);
     assert.deepEqual([missing.phase, missing.exit, missing.stdout, missing.stderr],
       ['execution', 1, '', 'Uso: programa NOMBRE\n']);
+    library = await checkLibraryEdges(frame, selected);
   }
+  const heap = await checkHeap(frame);
 
   const loop = 'int main(void) { volatile unsigned i = 0; for (;;) ++i; }\n';
   await startExecution(frame, loop);
@@ -228,7 +344,7 @@ async function exhaustive(frame) {
   return {diagnostic: diagnostic.diagnostic.stderr, linker: linking.diagnostic.stderr,
     stdout: channels.stdout, stderr: channels.stderr, nonzeroExit: channels.exit, outputBytes: truncated.bytes,
     cancelled: true, recovered: true, timedOut: true, guestMemoryBytes: allocating.memoryBytes, hostFileDenied: true,
-    ...(recipes && {recipes: cPracticeExampleIds})};
+    heap, ...(recipes && {recipes: cPracticeExampleIds, recipeTimings, library})};
 }
 
 function chromeRss() {
@@ -283,14 +399,14 @@ async function sample(browser, locations, files, size, full) {
       await frame.evaluate(() => globalThis.cProbe.reserveGuest());
     }
     const first = await execute(frame, c42);
-    expectOutput(first, 'C: 42\n');
+    expectOutput(first, 'C: 42\n', 'primera ejecución');
     const before = requests.length;
     await context.setOffline(true);
     if (locations.mode === 'intercepted') await context.route('**/*', route => route.abort());
     const warm = await execute(frame, c48);
-    expectOutput(warm, 'C: 48\n');
+    expectOutput(warm, 'C: 48\n', 'edición sin red');
     const standard = await execute(frame, source('printf("%ld\\n", __STDC_VERSION__); return 0;'));
-    expectOutput(standard, '201710\n');
+    expectOutput(standard, '201710\n', 'edición C17');
     const limits = full ? await exhaustive(frame) : undefined;
     observe();
     assert.equal(requests.length - before, 0);
@@ -298,8 +414,6 @@ async function sample(browser, locations, files, size, full) {
       && [locations.appOrigin, locations.runtimeOrigin].includes(new URL(address).origin)));
     assert.deepEqual(issues, []);
     assert.deepEqual(policies, Object.fromEntries(workers.map(path => [path, workerCsp])));
-    const timing = ({compileMs, linkMs, execMs, clangMemoryBytes, lldMemoryBytes}) =>
-      ({compileMs, linkMs, execMs, clangMemoryBytes, lldMemoryBytes});
     return {prepareMs, first: timing(first), warm: timing(warm), peakRssBytes: peakRss,
       peakAddedRssBytes: peakRss == null ? null : peakRss - baselineRss, offlineRequests: 0, transferred, limits};
   } finally {

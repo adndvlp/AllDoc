@@ -14,9 +14,37 @@ const functions = [
   {label: 'memmove', type: 'function', detail: 'void *memmove(void *dest, const void *src, size_t count) · <string.h>'},
   {label: 'strtol', type: 'function', detail: 'long strtol(const char *text, char **end, int base) · <stdlib.h>'},
   {label: 'strtoul', type: 'function', detail: 'unsigned long strtoul(const char *text, char **end, int base) · <stdlib.h>'},
+  {label: 'malloc', type: 'function', detail: 'void *malloc(size_t bytes) · <stdlib.h>'},
+  {label: 'calloc', type: 'function', detail: 'void *calloc(size_t count, size_t size) · <stdlib.h>'},
+  {label: 'realloc', type: 'function', detail: 'void *realloc(void *ptr, size_t bytes) · <stdlib.h>'},
+  {label: 'free', type: 'function', detail: 'void free(void *ptr) · <stdlib.h>'},
+  {label: 'qsort', type: 'function', detail: 'void qsort(void *base, size_t count, size_t size, int (*cmp)(const void *, const void *)) · <stdlib.h>'},
+  {label: 'bsearch', type: 'function', detail: 'void *bsearch(const void *key, const void *base, size_t count, size_t size, int (*cmp)(const void *, const void *)) · <stdlib.h>'},
+  {label: 'rand', type: 'function', detail: 'int rand(void) · <stdlib.h>'},
+  {label: 'srand', type: 'function', detail: 'void srand(unsigned int seed) · <stdlib.h>'},
+  {label: 'abs', type: 'function', detail: 'int abs(int x) · <stdlib.h>'},
+  {label: 'labs', type: 'function', detail: 'long labs(long x) · <stdlib.h>'},
+  {label: 'sqrt', type: 'function', detail: 'double sqrt(double x) · <math.h>'},
+  {label: 'pow', type: 'function', detail: 'double pow(double base, double exponent) · <math.h>'},
+  {label: 'floor', type: 'function', detail: 'double floor(double x) · <math.h>'},
+  {label: 'ceil', type: 'function', detail: 'double ceil(double x) · <math.h>'},
+  {label: 'fabs', type: 'function', detail: 'double fabs(double x) · <math.h>'},
+  {label: 'difftime', type: 'function', detail: 'double difftime(time_t end, time_t start) · <time.h>'},
+  {label: 'offsetof', type: 'function', detail: 'offsetof(type, member) · <stddef.h>'},
+  {label: 'va_start', type: 'function', detail: 'va_start(va_list args, last) · <stdarg.h>'},
+  {label: 'va_arg', type: 'function', detail: 'va_arg(va_list args, type) · <stdarg.h>'},
+  {label: 'va_end', type: 'function', detail: 'va_end(va_list args) · <stdarg.h>'},
 ];
-const headers = ['stdio.h', 'stdlib.h', 'string.h'].map(name => ({label: '<' + name + '>', type: 'namespace'}));
+const headers = ['math.h', 'stdarg.h', 'stddef.h', 'stdint.h', 'stdio.h', 'stdlib.h', 'string.h', 'time.h']
+  .map(name => ({label: '<' + name + '>', type: 'namespace'}));
 const stdio = ['stdin', 'stdout', 'stderr', 'EOF'].map(label => ({label, type: 'constant', detail: '<stdio.h>'}));
+const symbols = [...stdio,
+  {label: 'size_t', type: 'type', detail: '<stddef.h>'},
+  {label: 'SIZE_MAX', type: 'constant', detail: '<stdint.h>'},
+  {label: 'RAND_MAX', type: 'constant', detail: '<stdlib.h>'},
+  {label: 'va_list', type: 'type', detail: '<stdarg.h>'},
+  {label: 'time_t', type: 'type', detail: '<time.h>'},
+];
 
 function completeToken(context: CompletionContext, from: number, suffix: string, options: Completion[], validFor: RegExp) {
   const {pos, state} = context;
@@ -36,5 +64,5 @@ export const cSuggestions: CompletionSource = context => {
   const token = context.matchBefore(/[a-zA-Z_]\w*/);
   if (!token && !context.explicit) return null;
   return completeToken(context, token?.from ?? context.pos, /^\w*/.exec(suffix)![0],
-    [...keywords, ...functions, ...stdio], /^\w*$/);
+    [...keywords, ...functions, ...symbols], /^\w*$/);
 };

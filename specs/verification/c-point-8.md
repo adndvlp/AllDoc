@@ -16,7 +16,7 @@ Las fichas de archivo enlazan los datos descargables y muestran el contenido esp
 - Rojo. Faltaban los cuatro grupos y el contrato todavía no producía un archivo binario descargable. Fallaron las pruebas de catálogo, del temario y de archivos.
 - Verde. Pasaron 28 pruebas dirigidas. GCC 15.2.0 y Apple Clang 21.0.0 comprobaron las 181 recetas con C17 estricto. Se verificaron también archivos ausentes, vacíos y truncados, destinos ocupados y una colección vacía al ordenar.
 - Apple Clang 21.0.0 ejecutó seis recetas con ASan y UBSan, incluidas las variantes de fallo. En macOS se desactivó el detector de fugas. El SDK local carece de `<uchar.h>`. La receta de texto usa la ruta de caracteres anchos y el verificador prueba además `char16_t` cuando el compilador ofrece esa cabecera.
-- El generador coincide con los apuntes publicados. El workflow de apuntes selecciona 14 casos entre la descarga y el catálogo de Lenguajes, y guarda siete capturas candidatas. Su primera corrida queda pendiente. [Workflow de apuntes](../../.github/workflows/c-docs.yml)
+- El generador coincide con los apuntes publicados. GitHub Actions aprobó la descarga binaria y el catálogo de Lenguajes en los siete tamaños, con 14 pruebas aprobadas. Las capturas candidatas están en el artefacto `capturas-lenguajes-c`. [Corrida y artefacto](https://github.com/adndvlp/AllDoc/actions/runs/47195040715)
 
 ```sh
 npm run prepare:c -- --check

@@ -42,6 +42,8 @@ test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', (
 });
 
 test('las rutas directas de C usan el mismo ID en el documento y la paginación', async () => {
+  const practiceRoutes = [indirection, 'lenguajes/c/control-flujo/for', 'lenguajes/c/memoria-dinamica/realloc',
+    'lenguajes/c/biblioteca-estandar/qsort'];
   for (const [id, previous, next] of [
     ['lenguajes/c/introduccion/definicion', null, 'lenguajes/c/introduccion/estandares'],
     ['lenguajes/c/control-flujo/for', 'lenguajes/c/control-flujo/do-while', 'lenguajes/c/control-flujo/break'],
@@ -63,7 +65,7 @@ test('las rutas directas de C usan el mismo ID en el documento y la paginación'
     assert.equal(frontMatter.pagination_prev, previous);
     assert.equal(frontMatter.pagination_next, next);
     assert.equal(resolvePracticeEditorContext(route(id))?.profile.runtimeId,
-      id === indirection || id === 'lenguajes/c/control-flujo/for' ? 'c-browsercc' : undefined);
+      practiceRoutes.includes(id) ? 'c-browsercc' : undefined);
   }
 });
 

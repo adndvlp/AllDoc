@@ -58,6 +58,32 @@ test('C acredita la entrada por ficha y conserva ediciones y recuperación al gu
   await store.close();
 });
 
+test('C17 habilita ejemplos autocontenidos de estructuras, memoria y biblioteca estándar', async () => {
+  for (const [path, code] of [
+    ['tipos-agregados/arrays-struct', 'total_centavos'],
+    ['tipos-agregados/tipos-incompletos', 'sizeof *lote'],
+    ['memoria-dinamica/malloc', 'malloc(sizeof *producto)'],
+    ['memoria-dinamica/realloc', '? rechazar : realloc'],
+    ['memoria-dinamica/matrices-dinamicas', 'fila * columnas'],
+    ['biblioteca-estandar/math', 'pow(valor, 2.0)'],
+    ['biblioteca-estandar/qsort', 'qsort(datos, cantidad'],
+    ['biblioteca-estandar/bsearch', 'bsearch(&consultas'],
+  ]) {
+    const context = resolvePracticeEditorContext(root + path);
+    assert.ok(context, path);
+    const {workspace} = await editorBootstrap(context);
+    assert.equal(workspace.activeFile, 'main.c', path);
+    assert.ok(workspace.files[0].content.includes(code), path);
+    assert.equal(workspace.input, undefined, path);
+  }
+  const copy = await editorBootstrap(resolvePracticeEditorContext(root + 'memoria-dinamica/arrays-dinamicos')!);
+  assert.deepEqual(copy.workspace.input, {args: ['dos cajas']});
+  for (const path of ['archivos/fread-fwrite', 'biblioteca-estandar/indice-cabeceras',
+    'biblioteca-estandar/complex-tgmath', 'biblioteca-estandar/texto-localizacion']) {
+    assert.equal(resolvePracticeEditorContext(root + path), null, path);
+  }
+});
+
 test('el puente de C acepta solo main.c completo y aplica 64 KiB de fuente UTF-8', () => {
   const file = {path: 'main.c', languageId: 'c', content: 'int main(void) {return 0;}'};
   const request = {runId: 'uno', generation: 0, workspaceId: 'c-demo', revision: 0, entryFile: 'main.c', files: [file]};
@@ -125,4 +151,18 @@ test('las sugerencias de C17 completan el token y distinguen la cabecera de una 
   assert.ok(partialHeader && match);
   assert.equal(source.slice(0, partialHeader.from) + match.label + source.slice(partialHeader.to),
     '#include <string.h> // cabecera');
+});
+
+test('C17 sugiere cabeceras y firmas comprobadas del bloque C', async () => {
+  const suggestions = (doc: string) => cSuggestions(new CompletionContext(EditorState.create({doc}), doc.length, true));
+  const functions = await suggestions('');
+  for (const [label, header] of [['realloc', 'stdlib.h'], ['qsort', 'stdlib.h'], ['bsearch', 'stdlib.h'],
+    ['sqrt', 'math.h'], ['offsetof', 'stddef.h'], ['SIZE_MAX', 'stdint.h'], ['va_arg', 'stdarg.h']]) {
+    assert.ok(functions?.options.some(option => option.label === label && option.detail?.includes(`<${header}>`)), label);
+  }
+  assert.ok(!functions?.options.some(option => ['fopen', 'tmpfile', 'csqrt'].includes(option.label)));
+  const headers = await suggestions('#include <');
+  for (const label of ['<math.h>', '<stddef.h>', '<stdint.h>', '<stdarg.h>']) {
+    assert.ok(headers?.options.some(option => option.label === label), label);
+  }
 });

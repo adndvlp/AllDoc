@@ -68,6 +68,8 @@ test('CodeMirror C17 completa el token bajo el cursor y permite salir con Tab', 
     for (const {prefix, suffix, label, expected} of [
       {prefix: 'strl', suffix: '_borrador(texto)', label: 'strlen', expected: 'strlen(texto)'},
       {prefix: '#include <stri', suffix: '_borrador.h>', label: '<string.h>', expected: '#include <string.h>'},
+      {prefix: 'real', suffix: '_borrador(datos, bytes)', label: 'realloc', expected: 'realloc(datos, bytes)'},
+      {prefix: '#include <mat', suffix: '_borrador.h>', label: '<math.h>', expected: '#include <math.h>'},
     ]) {
       await editor.fill(prefix + suffix);
       await editor.press('Home');
