@@ -1,10 +1,12 @@
 import type {RunRequest, RuntimeEvent} from '../../contracts.ts';
 import {cFile} from './environment.ts';
+import type {CFileChange} from '../../../../scripts/lib/c-browser-files.mjs';
 
 type CompilerLog = {stderr?: string; truncated?: boolean};
 export type COutcome = {
   phase: string; stdout?: string; stderr?: string; exit?: number | null; error?: string;
   diagnostic?: CompilerLog; truncated?: boolean; compileMs?: number; linkMs?: number; execMs?: number;
+  files?: readonly CFileChange[];
 };
 export const cPhases: Readonly<Record<string, string>> = {
   compiling: 'Compilando C17…', linking: 'Enlazando con LLD…', executing: 'Ejecutando en WASI…',
@@ -63,6 +65,7 @@ export function cEvents(request: RunRequest, result: COutcome): RuntimeEvent[] {
       const text = result[channel];
       if (text) events.push({...identity, type: 'stream', channel, text});
     }
+    if (result.files?.length) events.push({...identity, type: 'c-files', files: result.files});
     if (result.error) failure('Error de ejecución. ' + result.error);
     if (typeof result.exit === 'number') {
       if (result.exit !== 0) failure('El programa terminó con código ' + result.exit + '.');

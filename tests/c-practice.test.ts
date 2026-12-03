@@ -4,12 +4,15 @@ import {resolvePracticeEditorContext} from '../src/practice/context.ts';
 import {editorBootstrap} from '../src/practice/editor-bootstrap.ts';
 import {isRunRequest, isRuntimeContext} from '../src/practice/isolation/messages.ts';
 import {cEvents} from '../src/practice/adapters/c/events.ts';
-import {isRuntimeEvent} from '../src/practice/protocol.ts';
+import {eventBytes, isRuntimeEvent} from '../src/practice/protocol.ts';
 import {CompletionContext} from '@codemirror/autocomplete';
 import {EditorState} from '@codemirror/state';
 import {cSuggestions} from '../src/practice/adapters/c/completion.ts';
 import {copyWorkspace, createDraftStore} from '../src/practice/drafts.ts';
-import {memoryRepository} from './fixtures/practice-session.ts';
+import {engineFixture, memoryRepository, until} from './fixtures/practice-session.ts';
+import {createCDataset} from '../src/practice/adapters/c/environment.ts';
+import {createPracticeRegistry} from '../src/practice/registry.ts';
+import {createPracticeSessionManager} from '../src/practice/session-manager.ts';
 
 const root = '/apuntes/lenguajes/c/';
 const compilation = root + 'introduccion/compilar-ejecutar';
@@ -78,9 +81,86 @@ test('C17 habilita ejemplos autocontenidos de estructuras, memoria y biblioteca 
   }
   const copy = await editorBootstrap(resolvePracticeEditorContext(root + 'memoria-dinamica/arrays-dinamicos')!);
   assert.deepEqual(copy.workspace.input, {args: ['dos cajas']});
-  for (const path of ['archivos/fread-fwrite', 'biblioteca-estandar/indice-cabeceras',
+  for (const path of ['archivos/archivo-formato', 'biblioteca-estandar/indice-cabeceras',
     'biblioteca-estandar/complex-tgmath', 'biblioteca-estandar/texto-localizacion']) {
     assert.equal(resolvePracticeEditorContext(root + path), null, path);
+  }
+});
+
+test('cada práctica de archivos abre su semilla de C, separada del código y del resto de fichas', async () => {
+  const binary = resolvePracticeEditorContext(root + 'archivos/fread-fwrite');
+  const text = resolvePracticeEditorContext(root + 'archivos/texto-lineas');
+  assert.ok(binary && text);
+  assert.notEqual(binary.profile.defaultDataset.id, text.profile.defaultDataset.id);
+  const {workspace, environment} = await editorBootstrap(binary);
+  assert.deepEqual(workspace.files.map(({path}) => path), ['main.c']);
+  assert.deepEqual(copyWorkspace(workspace).dataset, binary.profile.defaultDataset);
+  const adapter = createCDataset();
+  const materialize = () => adapter.materialize(binary.profile.defaultDataset, 'c-browsercc', new AbortController().signal);
+  const dataset = await materialize();
+  assert.deepEqual(dataset.files, [{path: 'datos/medidas.bin', bytes: Uint8Array.of(0, 15, 1, 44)}]);
+  assert.ok(isRuntimeContext({profile: binary.profile, environment, dataset}));
+  dataset.files[0].bytes[0] = 255;
+  assert.equal((await materialize()).files[0].bytes[0], 0);
+  assert.equal(isRuntimeContext({profile: binary.profile, environment,
+    dataset: {...dataset, files: [{path: '../medidas.bin', bytes: Uint8Array.of(1)}]}}), false);
+});
+
+test('C17 comunica resultados binarios y eliminaciones con la identidad de la ejecución', () => {
+  const request = {runId: 'archivos', generation: 4, workspaceId: 'c-demo', revision: 6, entryFile: 'main.c',
+    files: [{path: 'main.c', languageId: 'c', content: 'int main(void) {return 0;}'}]};
+  const files = [{path: 'copia.bin', bytes: Uint8Array.of(0, 15, 1, 44)}, {path: 'datos/origen.bin', bytes: null}];
+  const events = cEvents(request, {phase: 'execution', exit: 0, files});
+  const event = events.find(item => item.type === 'c-files');
+  assert.ok(event);
+  assert.deepEqual(event.files, files);
+  assert.ok(isRuntimeEvent(event, request));
+  assert.ok(!isRuntimeEvent({...event, revision: 5}, request));
+  for (const invalid of [[...files, files[0]], [{path: '/datos/a', bytes: null}], [{path: 'datos/../a', bytes: null}],
+    [{path: 'copia.bin', bytes: new Uint8Array(1_048_577)}], [{path: 'foo', bytes: [1, 2]}]]) {
+    assert.ok(!isRuntimeEvent({...event, files: invalid}, request));
+  }
+  assert.ok(eventBytes({...event, files: [{path: 'dato.bin', bytes: new Uint8Array(1_048_576)}]}, new TextEncoder()) < 1_049_600);
+});
+
+test('la sesión C conserva la edición al reiniciar y descarta archivos al cambiar de ficha', async () => {
+  const binary = resolvePracticeEditorContext(root + 'archivos/fread-fwrite')!;
+  const lines = resolvePracticeEditorContext(root + 'archivos/texto-lineas')!;
+  assert.ok(binary.profile.availability === 'enabled');
+  const engine = engineFixture();
+  const drafts = createDraftStore(() => memoryRepository().repository);
+  const registry = createPracticeRegistry([{profile: binary.profile, loaders: {
+    runtime: async () => engine.factories.createRuntime,
+    completion: async () => engine.factories.createCompletion,
+    dataset: async () => createCDataset,
+  }}]);
+  const manager = createPracticeSessionManager({registry, drafts, bootstrap: editorBootstrap});
+  try {
+    await manager.setContext(binary);
+    await manager.open();
+    const seed = manager.getSnapshot().dataFiles;
+    assert.deepEqual(seed?.map(file => file.path), ['datos/medidas.bin']);
+    const run = manager.execute();
+    await until(() => engine.calls.runs.length === 1);
+    engine.emit(0, {type: 'c-files', files: [{path: 'copia.bin', bytes: Uint8Array.of(0, 15, 1, 44)}]});
+    engine.emit(0, {type: 'end', status: 'success', environmentReset: false});
+    await run;
+    assert.ok(manager.getSnapshot().events.some(event => event.type === 'c-files'));
+    const edited = 'int main(void) { return 5; }';
+    manager.edit('main.c', edited);
+    await manager.resetEnvironment();
+    assert.equal(manager.getSnapshot().draft?.workspace.files[0].content, edited);
+    assert.deepEqual(manager.getSnapshot().dataFiles, seed);
+    assert.deepEqual(manager.getSnapshot().events, []);
+    await manager.setContext(lines);
+    assert.deepEqual(manager.getSnapshot().dataFiles?.map(file => file.path), ['datos/palabras.txt']);
+    assert.deepEqual(manager.getSnapshot().events, []);
+    await manager.setContext(binary);
+    assert.equal(manager.getSnapshot().draft?.workspace.files[0].content, edited);
+    assert.deepEqual(manager.getSnapshot().dataFiles, seed);
+  } finally {
+    await manager.dispose();
+    await drafts.close();
   }
 });
 

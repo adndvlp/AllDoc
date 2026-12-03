@@ -1,3 +1,17 @@
+export const cFilePracticeExampleIds = [
+  'c/archivos/definicion/contar-lineas-de-archivo',
+  'c/archivos/file/leer-con-flujo',
+  'c/archivos/fopen/crear-sin-sobrescribir',
+  'c/archivos/fclose/comprobar-cierre',
+  'c/archivos/fgetc-fputc/copiar-caracteres',
+  'c/archivos/texto-lineas/copiar-fragmentos-de-texto',
+  'c/archivos/fread-fwrite/copiar-medidas',
+  'c/archivos/posicionamiento/mover-posicion-binaria',
+  'c/archivos/fflush/vaciar-buffer',
+  'c/archivos/remove-rename/renombrar-y-limpiar',
+  'c/archivos/serializacion/codificar-dos-medidas',
+] as const;
+
 export const cPracticeExampleIds = [
   'c/introduccion/compilar-ejecutar/traducir-y-ejecutar',
   'c/introduccion/identificadores/detectar-identificador-no-declarado',
@@ -42,6 +56,7 @@ export const cPracticeExampleIds = [
   'c/biblioteca-estandar/qsort/ordenar-inventario',
   'c/biblioteca-estandar/bsearch/buscar-id-ordenado',
   'c/biblioteca-estandar/stdarg/sumar-argumentos-reales',
+  ...cFilePracticeExampleIds,
 ] as const;
 
 const byConcept = new Map(cPracticeExampleIds.map(id => ['lenguajes/' + id.slice(0, id.lastIndexOf('/')), id]));

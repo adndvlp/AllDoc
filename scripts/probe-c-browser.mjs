@@ -13,8 +13,9 @@ import {cEngineFiles, directory, version} from './lib/c-browser-assets.mjs';
 import {memoryLimit, outputLimit, partLimit} from './lib/c-browser-contract.mjs';
 import {wasmPageBytes} from './lib/asm-browser-limits.mjs';
 import {sha256} from './lib/rust-browser-assets.mjs';
-import {cPracticeExampleIds} from '../src/practice/adapters/c/examples.ts';
+import {cFilePracticeExampleIds, cPracticeExampleIds} from '../src/practice/adapters/c/examples.ts';
 import {parseCSource} from './lib/c-notes.mjs';
+import {cFileBytesLimit, cFileCountLimit} from './lib/c-browser-files.mjs';
 
 const dist = join(directory, 'dist');
 const entryFiles = ['c-browser-frame.mjs', ...cEngineFiles];
@@ -32,14 +33,15 @@ const bandwidth = process.argv.includes('--50mbps') ? 50 : null;
 const recipes = process.argv.includes('--recipes');
 
 async function editorialRecipes() {
-  const notes = parseCSource(await readFile(new URL('../specs/c.md', import.meta.url), 'utf8')).groups
-    .flatMap(group => group.children.flatMap(({body}) => body.examples));
+  const {groups, downloads} = parseCSource(await readFile(new URL('../specs/c.md', import.meta.url), 'utf8'));
+  const notes = groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
   return cPracticeExampleIds.map(id => {
     const note = notes.find(example => example.id === id);
-    if (!note || note.filename !== 'main.c' || note.inputFiles || note.expectedFiles) {
+    const useFiles = cFilePracticeExampleIds.includes(id);
+    if (!note || note.filename !== 'main.c' || (!useFiles && (note.inputFiles || note.expectedFiles))) {
       throw new Error('Receta C17 no autocontenida: ' + id);
     }
-    return note;
+    return {...note, files: useFiles ? (note.inputFiles ?? []).map(path => ({path, bytes: downloads[path]})) : undefined};
   });
 }
 
@@ -141,8 +143,10 @@ async function startExecution(frame, text) {
 }
 
 const result = frame => frame.evaluate(() => globalThis.cProbe.result());
-async function execute(frame, text, input = {}) {
-  await frame.evaluate(value => globalThis.cProbe.setInput(value), input);
+async function execute(frame, text, input = {}, files) {
+  await frame.evaluate(({input, files}) => globalThis.cProbe.setInput(input,
+    files?.map(({path, bytes}) => ({path, bytes: Uint8Array.from(bytes)}))),
+  {input, files: files?.map(({path, bytes}) => ({path, bytes: [...bytes]}))});
   await startExecution(frame, text);
   const outcome = await result(frame);
   if (outcome.phase === 'infrastructure') throw new Error(outcome.error);
@@ -150,11 +154,89 @@ async function execute(frame, text, input = {}) {
 }
 
 function expectOutput(outcome, stdout, label = 'Salida C17') {
-  const detail = label + ' · ' + JSON.stringify(outcome);
+  const {files, ...result} = outcome;
+  const detail = label + ' · ' + JSON.stringify(result);
   assert.equal(outcome.phase, 'execution', detail);
   assert.equal(outcome.exit, 0, detail);
   assert.equal(outcome.stdout, stdout, label);
   assert.ok(outcome.memoryBytes <= memoryLimit, label);
+}
+
+function checkFileChanges(outcome, expected, label) {
+  const actual = Object.fromEntries((outcome.files ?? []).map(({path, bytes}) => [path, bytes === null ? null : [...bytes]]));
+  const formatted = Object.fromEntries(Object.entries(expected).map(([path, bytes]) =>
+    [path, typeof bytes === 'string' ? [...new TextEncoder().encode(bytes)] : bytes]));
+  assert.deepEqual(actual, formatted, label);
+}
+
+async function checkVfs(frame) {
+  const seed = [{path: 'datos/medidas.bin', bytes: [0, 15, 1, 44]}];
+  const alter = await execute(frame, '#include <wasi/api.h>\n' + source(String.raw`
+    FILE *f = fopen("datos/./medidas.bin", "r+b");
+    if (!f || fseek(f, 0, SEEK_END) || ftell(f) != 4) return 1;
+    rewind(f);
+    if (fputc(7, f) == EOF || fclose(f)) return 2;
+    __wasi_fd_t fd;
+    if (__wasi_path_open(3, 0, "../fuera.txt", __WASI_OFLAGS_CREAT, __WASI_RIGHTS_FD_WRITE, 0, 0, &fd)
+        != __WASI_ERRNO_NOTCAPABLE) return 3;
+    if (__wasi_path_open(3, 0, "/fuera.txt", __WASI_OFLAGS_CREAT, __WASI_RIGHTS_FD_WRITE, 0, 0, &fd)
+        != __WASI_ERRNO_NOTCAPABLE) return 4;
+    if (__wasi_path_rename(3, "datos/medidas.bin", 3, "../fuera.bin") != __WASI_ERRNO_NOTCAPABLE
+        || fopen("/etc/passwd", "rb")) return 5;
+    if (__wasi_fd_filestat_set_size(0, 4096) != __WASI_ERRNO_BADF) return 6;
+    puts("Modificado en memoria");
+    return 0;
+  `), {}, seed);
+  expectOutput(alter, 'Modificado en memoria\n', 'VFS · escritura y rutas aisladas');
+  checkFileChanges(alter, {'datos/medidas.bin': [7, 15, 1, 44]}, 'VFS · solo cambió el archivo permitido');
+
+  const fresh = await execute(frame, source(String.raw`
+    FILE *f = fopen("datos/medidas.bin", "rb");
+    if (!f || fgetc(f) != 0 || fseek(f, 0, SEEK_END) || fgetc(f) != EOF || !feof(f) || ferror(f)) return 1;
+    if (fclose(f) || rename("datos/medidas.bin", "copia.bin")) return 2;
+    puts("Semilla restaurada");
+    return 0;
+  `), {}, seed);
+  expectOutput(fresh, 'Semilla restaurada\n', 'VFS · semilla nueva y EOF');
+  checkFileChanges(fresh, {'datos/medidas.bin': null, 'copia.bin': [0, 15, 1, 44]}, 'VFS · movimiento atómico');
+
+  const empty = await execute(frame, source(String.raw`
+    if (fopen("copia.bin", "rb") || fopen("datos/medidas.bin", "rb")) return 1;
+    puts("Sin archivos anteriores");
+    return 0;
+  `), {}, []);
+  expectOutput(empty, 'Sin archivos anteriores\n', 'VFS · aislamiento entre semillas');
+
+  const limited = await execute(frame, '#include <errno.h>\n' + source(String.raw`
+    FILE *f = fopen("grande.bin", "wb");
+    if (!f || fseek(f, ${cFileBytesLimit - 1}L, SEEK_SET) || fputc('Z', f) == EOF || fflush(f)) return 1;
+    int ret = fputc('X', f);
+    if (ret != EOF) ret = fflush(f);
+    if (ret == 0 || !ferror(f) || errno != ENOSPC) return 2;
+    (void)fclose(f);
+    puts("Cuota de bytes aplicada");
+    return 0;
+  `), {}, []);
+  expectOutput(limited, 'Cuota de bytes aplicada\n', 'VFS · cuota de bytes');
+  assert.equal(limited.files.length, 1);
+  assert.equal(limited.files[0].path, 'grande.bin');
+  assert.equal(limited.files[0].bytes.byteLength, cFileBytesLimit);
+  assert.equal(limited.files[0].bytes.at(-1), 90);
+
+  const counted = await execute(frame, '#include <errno.h>\n' + source(String.raw`
+    for (int i = 0; i < ${cFileCountLimit}; ++i) {
+      char name[16];
+      snprintf(name, sizeof name, "a%d.txt", i);
+      FILE *f = fopen(name, "wb");
+      if (!f || fclose(f)) return 1;
+    }
+    if (fopen("extra.txt", "wb") || errno != ENOSPC) return 2;
+    puts("Cuota de archivos aplicada");
+    return 0;
+  `), {}, []);
+  expectOutput(counted, 'Cuota de archivos aplicada\n', 'VFS · número de archivos');
+  assert.equal(counted.files.length, cFileCountLimit);
+  return {byteLimit: limited.files[0].bytes.byteLength, fileLimit: counted.files.length, fresh: true};
 }
 
 function timing({compileMs, linkMs, execMs, memoryBytes, clangMemoryBytes, lldMemoryBytes}) {
@@ -307,15 +389,17 @@ async function exhaustive(frame) {
   assert.match(badType.diagnostic.stderr, /main\.c:4:\d+:\{4:\d+-4:\d+\}: error:.*integer to pointer/);
   const selected = recipes ? await editorialRecipes() : [];
   const recipeTimings = [];
-  for (const {id, code, expected, resultKind, stdin, args} of selected) {
-    const outcome = await execute(frame, code, {stdin, args});
+  for (const {id, code, expected, resultKind, stdin, args, files, expectedFiles} of selected) {
+    const outcome = await execute(frame, code, {stdin, args}, files);
     if (resultKind === 'diagnostico') {
       assert.equal(outcome.phase, 'compile', id);
       assert.ok(outcome.diagnostic.stderr.split('\n').some(line => line.startsWith(`/main.c:${expected.line}:`)
         && line.includes(expected.fragment)), id);
     } else {
-      assert.equal(outcome.phase, 'execution', id);
+      assert.equal(outcome.phase, 'execution', id + ' · ' + (outcome.error ?? outcome.diagnostic?.stderr ?? ''));
       assert.deepEqual({stdout: outcome.stdout, stderr: outcome.stderr, status: outcome.exit}, expected, id);
+      if (files) checkFileChanges(outcome, Object.fromEntries(Object.entries(expectedFiles ?? {})
+        .filter(([path, bytes]) => bytes !== null || files.some(file => file.path === path))), id);
     }
     recipeTimings.push({id, ...timing(outcome)});
   }
@@ -332,6 +416,7 @@ async function exhaustive(frame) {
     library = await checkLibraryEdges(frame, selected);
   }
   const heap = await checkHeap(frame);
+  const vfs = await checkVfs(frame);
 
   const loop = 'int main(void) { volatile unsigned i = 0; for (;;) ++i; }\n';
   await startExecution(frame, loop);
@@ -344,7 +429,7 @@ async function exhaustive(frame) {
   return {diagnostic: diagnostic.diagnostic.stderr, linker: linking.diagnostic.stderr,
     stdout: channels.stdout, stderr: channels.stderr, nonzeroExit: channels.exit, outputBytes: truncated.bytes,
     cancelled: true, recovered: true, timedOut: true, guestMemoryBytes: allocating.memoryBytes, hostFileDenied: true,
-    heap, ...(recipes && {recipes: cPracticeExampleIds, recipeTimings, library})};
+    heap, vfs, ...(recipes && {recipes: cPracticeExampleIds, recipeTimings, library})};
 }
 
 function chromeRss() {

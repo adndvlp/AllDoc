@@ -43,7 +43,7 @@ test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', (
 
 test('las rutas directas de C usan el mismo ID en el documento y la paginación', async () => {
   const practiceRoutes = [indirection, 'lenguajes/c/control-flujo/for', 'lenguajes/c/memoria-dinamica/realloc',
-    'lenguajes/c/biblioteca-estandar/qsort'];
+    'lenguajes/c/archivos/fread-fwrite', 'lenguajes/c/biblioteca-estandar/qsort'];
   for (const [id, previous, next] of [
     ['lenguajes/c/introduccion/definicion', null, 'lenguajes/c/introduccion/estandares'],
     ['lenguajes/c/control-flujo/for', 'lenguajes/c/control-flujo/do-while', 'lenguajes/c/control-flujo/break'],

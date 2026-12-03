@@ -2,8 +2,9 @@ import type {CompletionRequest, RunRequest, RuntimeContext, RuntimeSchema} from 
 import {counter, datasetReference, identifier, record, text} from '../guards.ts';
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
-import {cFile, cRuntimeId, cSourceBytes} from '../adapters/c/environment.ts';
+import {cFile, cRuntimeId, cSourceBytes, isCDataset, isCFileDataset} from '../adapters/c/environment.ts';
 import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
+import {isCFileSeed} from '../../../scripts/lib/c-browser-files.mjs';
 import {asmFile, asmRuntimeId, asmSourceBytes} from '../adapters/asm/environment.ts';
 import {asmArmFile, asmArmLanguage, asmArmRuntimeId, asmThumbLanguage, asmThumbRuntimeId,
   asmA64Language, asmA64RuntimeId, isAsmArmLanguage} from '../adapters/asm-arm/environment.ts';
@@ -51,11 +52,15 @@ export function isRuntimeSchema(v: unknown): v is RuntimeSchema {
 export function isRuntimeContext(v: unknown): v is RuntimeContext {
   if (!record(v) || !record(v.profile) || !record(v.environment) || !record(v.dataset)) return false;
   const p = v.profile, e = v.environment, d = v.dataset;
+  const reference = record(d.reference) && identifier(d.reference.id) && counter(d.reference.version)
+    ? {id: d.reference.id, version: d.reference.version} : undefined;
   return p.availability === 'enabled' && ((p.runtimeId === 'sqlite-wasm' && p.languageId === 'sql')
     || (p.runtimeId === 'pyodide' && p.languageId === 'python')
     || (p.runtimeId === 'ironcalc' && p.languageId === 'excel')
     || (p.runtimeId === 'webr' && p.languageId === 'r')
-    || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust') || (p.runtimeId === cRuntimeId && p.languageId === 'c')
+    || (p.runtimeId === cRuntimeId && p.languageId === 'c' && d.bootstrap === '' && reference !== undefined
+      && isCDataset(reference) && isCFileSeed(d.files) && (isCFileDataset(reference) || !d.files.length))
+    || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust')
       || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
       || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)
       || (p.runtimeId === asmThumbRuntimeId && p.languageId === asmThumbLanguage)

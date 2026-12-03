@@ -4,13 +4,16 @@ const engine = createCEngine(new URL('./', location.href));
 let pending;
 let phase;
 let inputForRun;
+let filesForRun;
 const input = document.querySelector('textarea');
 const output = document.querySelector('output');
 document.querySelector('button').addEventListener('click', () => {
   if (['compiling', 'linking', 'executing'].includes(phase)) return;
   const value = inputForRun;
+  const files = filesForRun;
   inputForRun = undefined;
-  pending = engine.run(input.value, current => {phase = current;}, value)
+  filesForRun = undefined;
+  pending = engine.run(input.value, current => {phase = current;}, value, files)
     .catch(error => ({phase: 'infrastructure', error: error.message})).then(result => {
       phase = result.phase;
       output.textContent = result.stdout ?? result.error ?? result.diagnostic?.stderr ?? '';
@@ -25,6 +28,6 @@ globalThis.cProbe = {
     return performance.now() - start;
   },
   result: () => pending, phase: () => phase,
-  setInput: value => {inputForRun = value;},
+  setInput: (value, files) => {inputForRun = value; filesForRun = files;},
   reserveGuest: engine.reserveGuest, stop: engine.cancel,
 };

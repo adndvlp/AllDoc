@@ -111,7 +111,7 @@ test('c: entrada del bloque B desde el catálogo y comandos reproducibles con st
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
 
-test('c: archivo binario descargable y bytes esperados en una receta local', async ({page}) => {
+test('c: archivo binario descargable y bytes esperados con práctica diferida', async ({page}) => {
   await go(page, '/apuntes/lenguajes/c/archivos/fread-fwrite');
   const note = page.locator('[data-c-concept]');
   await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
@@ -123,6 +123,6 @@ test('c: archivo binario descargable y bytes esperados en una receta local', asy
   const result = note.getByRole('region', {name: /^Resultado de/});
   await expect(result).toContainText('Copiados: 4');
   await expect(result).toContainText('copia.bin → 00 0f 01 2c');
-  await expect(page.getByRole('button', {name: 'Practicar C'})).toHaveCount(0);
+  await expect(page.getByRole('button', {name: 'Practicar C'})).toBeVisible();
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

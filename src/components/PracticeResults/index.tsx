@@ -12,9 +12,9 @@ function useArtifactUrl(bytes: Uint8Array, type: string) {
   return url;
 }
 
-function ArtifactDownload({path, bytes}: Extract<RuntimeEvent, {type: 'file'}>) {
+export function ArtifactDownload({path, bytes, binary}: Pick<Extract<RuntimeEvent, {type: 'file'}>, 'path' | 'bytes'> & {binary?: boolean}) {
   const extension = path.toLowerCase().split('.').at(-1);
-  const type = extension === 'xlsx' || extension === 'xltx'
+  const type = !binary && (extension === 'xlsx' || extension === 'xltx')
     ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.' + (extension === 'xlsx' ? 'sheet' : 'template')
     : 'application/octet-stream';
   const url = useArtifactUrl(bytes, type);

@@ -1,11 +1,12 @@
 import type {RunRequest, RuntimeContext} from '../../contracts.ts';
 import {isBridgeRequest, type BridgeReply} from '../../isolation/messages.ts';
-import {cAssetPath, cEnvironment, cRuntimeId, cSchema} from './environment.ts';
+import {cAssetPath, cEnvironment, cRuntimeId, cSchema, isCFileDataset} from './environment.ts';
 import {cEvents, cIdentity, cPhases, type COutcome} from './events.ts';
+import type {CFileSeed} from '../../../../scripts/lib/c-browser-files.mjs';
 
 type Engine = {
   prepare(signal: AbortSignal, guests: number): Promise<void>;
-  run(source: string, progress: (phase: string) => void, input?: RunRequest['input']): Promise<COutcome>;
+  run(source: string, progress: (phase: string) => void, input?: RunRequest['input'], files?: readonly CFileSeed[]): Promise<COutcome>;
   cancel(): void;
   dispose(): void;
 };
@@ -13,6 +14,7 @@ type Payload<T = BridgeReply> = T extends BridgeReply ? Omit<T, 'version' | 'ses
 
 export function connectCBridge(port: MessagePort, session: string) {
   let engine: Engine | undefined;
+  let seed: readonly CFileSeed[] | undefined;
   let preparation: AbortController | undefined;
   let active: {runId: string; stop: boolean} | undefined;
   const send = (id: number, response: Payload) => port.postMessage({version: 1, session, id, ...response});
@@ -43,12 +45,13 @@ export function connectCBridge(port: MessagePort, session: string) {
     const {id, command, payload} = data;
     void (async () => {
       if (command === 'init') {
-        const {profile, environment} = payload as RuntimeContext;
+        const {profile, environment, dataset} = payload as RuntimeContext;
         if (engine || profile.runtimeId !== cRuntimeId || environment.version !== cEnvironment.version) {
           throw new Error('Contexto C17 incompatible');
         }
+        seed = isCFileDataset(dataset.reference) ? dataset.files : undefined;
         await prepare();
-      } else if (command === 'dispose') dispose();
+      } else if (command === 'dispose') {dispose(); seed = undefined;}
       else if (!engine || preparation) throw new Error('Motor C17 sin preparar');
       else if (command === 'inspect') {send(id, {kind: 'result', value: cSchema}); return;}
       else if (command === 'cancel') {
@@ -68,7 +71,7 @@ export function connectCBridge(port: MessagePort, session: string) {
             if (!run.stop && Object.hasOwn(cPhases, phase)) send(id, {kind: 'event', event: {
               ...identity, type: 'progress', phase: cPhases[phase],
             }});
-          }, request.input);
+          }, request.input, seed);
           if (!run.stop) for (const event of cEvents(request, result)) send(id, {kind: 'event', event});
         } catch (error) {if (!run.stop) throw error;}
         finally {active = undefined;}

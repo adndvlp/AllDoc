@@ -16,7 +16,7 @@ import {httpxOrdersManifest, httpxOrdersSchema} from './datasets/httpx-orders.ts
 import {sqliteEnvironment} from './adapters/sqlite/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {asmArmFile, asmArmPreviewExercise, asmArmSchema, asmArmTargets, isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
-import {cEnvironment, cFile, cSchema} from './adapters/c/environment.ts';
+import {cEnvironment, cFile, cSchema, isCFileDataset} from './adapters/c/environment.ts';
 import {cPracticeExample} from './adapters/c/examples.ts';
 
 const cNotes = [
@@ -34,6 +34,7 @@ const cNotes = [
   ['tipos-agregados', () => import('../content/notes/c/tipos-agregados.ts')],
   ['memoria-dinamica', () => import('../content/notes/c/memoria-dinamica.ts')],
   ['biblioteca-estandar', () => import('../content/notes/c/biblioteca-estandar.ts')],
+  ['archivos', () => import('../content/notes/c/archivos.ts')],
 ] as const;
 
 const asmNotes = [
@@ -66,7 +67,8 @@ export async function editorBootstrap(context: PracticeEditorContext) {
     const example: {filename: string; code: string; stdin?: string; args?: readonly string[];
       inputFiles?: readonly string[]; expectedFiles?: object} | undefined =
       notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
-    if (!example || example.filename !== cFile || example.inputFiles || example.expectedFiles) {
+    if (!example || example.filename !== cFile
+      || ((example.inputFiles || example.expectedFiles) && !isCFileDataset(context.profile.defaultDataset))) {
       throw new Error('Ejemplo inicial de C no disponible');
     }
     const {stdin, args} = example;

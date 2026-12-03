@@ -1,5 +1,6 @@
 import {PRACTICE_PROTOCOL_VERSION, type ColumnType, type CompletionRequest, type CompletionResult, type RunIdentity, type RuntimeEvent} from './contracts.ts';
 import {record, counter, identifier, text} from './guards.ts';
+import {isCFileChanges} from '../../scripts/lib/c-browser-files.mjs';
 
 const columnTypes = new Set<ColumnType>(['text', 'integer', 'number', 'boolean', 'bigint', 'decimal', 'date', 'datetime']);
 const MAX_ROWS = 200;
@@ -46,6 +47,11 @@ export function isArtifactFile(path: unknown, bytes: unknown): boolean {
 }
 
 export function eventBytes(event: RuntimeEvent, encoder: TextEncoder): number {
+  if (event.type === 'c-files') {
+    const files = event.files.map(({path, bytes}) => ({path, length: bytes?.byteLength ?? null}));
+    return files.reduce((sum, file) => sum + (file.length ?? 0), 0)
+      + encoder.encode(JSON.stringify({...event, files})).byteLength;
+  }
   if (event.type !== 'file' && event.type !== 'figure') return encoder.encode(JSON.stringify(event)).byteLength;
   const {bytes, ...metadata} = event;
   return bytes.byteLength + encoder.encode(JSON.stringify(metadata)).byteLength;
@@ -80,6 +86,7 @@ export function isRuntimeEvent(value: unknown, expected?: RunIdentity): value is
         && counter(value.column) && counter(value.endColumn) && value.endColumn > value.column));
     case 'end': return ['success', 'error', 'cancelled', 'timeout'].includes(value.status as string) && typeof value.environmentReset === 'boolean';
     case 'file': return isArtifactFile(value.path, value.bytes);
+    case 'c-files': return isCFileChanges(value.files);
     case 'figure': return identifier(value.title) && value.bytes instanceof Uint8Array
       && value.bytes.byteLength <= MAX_ARTIFACT_BYTES && isFigure(value.bytes);
     case 'table': {

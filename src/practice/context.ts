@@ -4,7 +4,7 @@ import {datasetReference, identifier} from './guards.ts';
 import {practiceRegistry} from './profiles.ts';
 import {asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
-import {cRuntimeId} from './adapters/c/environment.ts';
+import {cDatasetForExample, cRuntimeId, isCFileDataset} from './adapters/c/environment.ts';
 import {cPracticeExample} from './adapters/c/examples.ts';
 import {encodeWorkspaceKey} from './workspace-key.ts';
 
@@ -37,8 +37,12 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     const entry = byPath.get(path);
     if (!entry || entry.practiceProfileId === false) return null;
     const toolKey = entry.areaId + '/' + entry.topicId;
-    const profile = entry.practiceProfileId ? registry.get(entry.practiceProfileId) : registry.defaultForTool(toolKey);
-    if (!profile || profile.toolKey !== toolKey || (editing ? profile.editorAvailability ?? profile.availability : profile.availability) !== 'enabled') return null;
+    const registered = entry.practiceProfileId ? registry.get(entry.practiceProfileId) : registry.defaultForTool(toolKey);
+    if (!registered || registered.toolKey !== toolKey
+      || (editing ? registered.editorAvailability ?? registered.availability : registered.availability) !== 'enabled') return null;
+    const cReference = registered.runtimeId === cRuntimeId ? cDatasetForExample(cPracticeExample(entry.id)) : undefined;
+    const profile = cReference && isCFileDataset(cReference)
+      ? Object.freeze({...registered, defaultDataset: cReference}) : registered;
     return Object.freeze({conceptId: entry.id, conceptSlug: entry.slug, toolKey, profile,
       workspaceKey: workspaceKey(profile, entry.id)});
   };

@@ -1,4 +1,5 @@
 import type {CInput} from '../../scripts/lib/c-browser-input.mjs';
+import type {CFileChange} from '../../scripts/lib/c-browser-files.mjs';
 
 /** Protocolo independiente del editor y de las librerías de ejecución. */
 export const PRACTICE_PROTOCOL_VERSION = 1;
@@ -92,6 +93,7 @@ export type RuntimeEvent = RunIdentity & {readonly protocolVersion: 1} & (
   | {readonly type: 'table'; readonly columns: readonly DataColumn[]; readonly rows: readonly (readonly Cell[])[]; readonly truncated: boolean}
   | {readonly type: 'figure'; readonly title: string; readonly bytes: Uint8Array}
   | {readonly type: 'file'; readonly path: string; readonly bytes: Uint8Array}
+  | {readonly type: 'c-files'; readonly files: readonly CFileChange[]}
   | ({readonly type: 'error'} & Diagnostic)
   | ({readonly type: 'warning'} & Diagnostic)
   | {readonly type: 'end'; readonly status: 'success' | 'error' | 'cancelled' | 'timeout'; readonly environmentReset: boolean}

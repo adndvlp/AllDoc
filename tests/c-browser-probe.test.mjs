@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {packFiles, splitCompressedAsset} from '../scripts/lib/c-browser-assets.mjs';
 import {boundedOutput, readAsset, readSysroot, sourceLimit, validateSource} from '../scripts/lib/c-browser-contract.mjs';
+import {cFileBytesLimit, cFileCountLimit, cFilePath, isCFileChanges, isCFileSeed} from '../scripts/lib/c-browser-files.mjs';
 
 test('C: un sysroot binario mantiene datos y rechaza rutas ambiguas', () => {
   const header = Buffer.from('#define example 1\n');
@@ -48,4 +49,23 @@ test('C: el tamaño de fuente se comprueba con bytes UTF-8', () => {
   assert.equal(validateSource('x'.repeat(sourceLimit)).byteLength, sourceLimit);
   assert.throws(() => validateSource('é'.repeat(sourceLimit)), /64 KiB/);
   assert.throws(() => validateSource(null), /fuente/i);
+});
+
+test('C: la carpeta virtual acepta rutas relativas y verifica las cuotas antes de usar la semilla', () => {
+  const file = {path: 'datos/medición.bin', bytes: Uint8Array.of(0, 255)};
+  assert.equal(cFilePath('./datos//medición.bin'), file.path);
+  for (const path of ['/datos/medición.bin', 'datos/../fuera.bin', 'datos\\fuera.bin']) {
+    assert.equal(cFilePath(path), null);
+  }
+  assert.equal(isCFileSeed([file]), true);
+  assert.equal(isCFileSeed([file, file]), false);
+  assert.equal(isCFileSeed([file, {path: 'datos', bytes: file.bytes}]), false);
+  assert.equal(isCFileSeed([file, {path: 'grande.bin', bytes: new Uint8Array(cFileBytesLimit)}]), false);
+  const added = Array.from({length: cFileCountLimit}, (_, i) => ({...file, path: `nuevo${i}.bin`}));
+  const removed = added.map((_, i) => ({path: `previo${i}.bin`, bytes: null}));
+  assert.equal(isCFileSeed(added), true);
+  assert.equal(isCFileSeed([...added, file]), false);
+  assert.equal(isCFileSeed(removed), false);
+  assert.equal(isCFileChanges([...added, ...removed]), true);
+  assert.equal(isCFileChanges([...added, ...removed, file]), false);
 });

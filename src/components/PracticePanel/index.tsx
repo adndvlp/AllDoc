@@ -6,6 +6,7 @@ import Icon from '../Icon';
 import {practiceSurface,type PracticeLayout} from '@site/src/practice/layout';
 import {canExecutePractice} from '@site/src/practice/interaction';
 import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
+import {isCFileDataset} from '@site/src/practice/adapters/c/environment';
 import type {RunRequest, Workspace} from '@site/src/practice/contracts';
 import type {EditorLocation} from '@site/src/practice/editor-driver';
 import type {PracticeDataset} from '@site/src/practice/datasets/types';
@@ -15,6 +16,7 @@ import PracticeResults from '../PracticeResults';
 import Region from './Region';
 import DataInspector from './DataInspector';
 import CInputs from './CInputs';
+import CFileInspector from './CFileInspector';
 import styles from './styles.module.css';
 
 let editorPromise: Promise<{default: typeof Editor}> | undefined;
@@ -26,6 +28,9 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const practice = usePractice(); const {store: search} = useSearch(); const topics = useNavbarMobileSidebar();
   const spreadsheet = practice.context?.profile.runtimeId === 'ironcalc' ? practice.context.profile.defaultDataset.id : null;
   const c = practice.context?.profile.languageId === 'c';
+  const reference = practice.context?.profile.defaultDataset;
+  const cFiles = c && reference && isCFileDataset(reference);
+  const fileResult = practice.state.events.find(event => event.type === 'c-files');
   const channelOutput = ['rust', 'nasm', 'c'].includes(practice.context?.profile.languageId ?? '');
   const arm = isAsmArmLanguage(practice.context?.profile.languageId);
   const dialog = useRef<HTMLDialogElement>(null); const programmaticCloses = useRef(0); const suspended = useRef(false);
@@ -39,7 +44,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const [surface,setSurface]=useState<'stacked'|'compact'>('compact');
   const [choices,setChoices]=useState<Record<string,Partial<Record<'data'|'input'|'editor'|'results',boolean>>>>({});
   const workspaceKey=practice.context?.workspaceKey??'';
-  const opened={data:choices[workspaceKey]?.data??surface==='stacked',input:choices[workspaceKey]?.input??true,
+  const opened={data:choices[workspaceKey]?.data??(cFiles || surface==='stacked'),input:choices[workspaceKey]?.input??true,
     editor:choices[workspaceKey]?.editor??true,results:choices[workspaceKey]?.results??true};
   const choose=(region:'data'|'input'|'editor'|'results',open:boolean)=>setChoices(previous=>({...previous,[workspaceKey]:{...previous[workspaceKey],[region]:open}}));
   const toggleData=useCallback(()=>choose('data',!opened.data),[workspaceKey,opened.data]);
@@ -141,6 +146,17 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
     choose('results',true);
     requestAnimationFrame(()=>{if(body.current&&result.current)body.current.scrollTo({top:body.current.scrollTop+result.current.getBoundingClientRect().top-body.current.getBoundingClientRect().top,behavior:'instant'});});
   }
+  function goToFiles() {
+    choose('data', true);
+    requestAnimationFrame(() => {
+      const container = body.current;
+      const files = container?.querySelector('[data-practice-region="data"]');
+      if (!container || !files) return;
+      files.querySelector('button')?.focus({preventScroll: true});
+      container.scrollTo({top: container.scrollTop + files.getBoundingClientRect().top - container.getBoundingClientRect().top,
+        behavior: 'instant'});
+    });
+  }
   function codeAction(action: () => void | Promise<unknown>) {
     if (codeMenu.current) codeMenu.current.open = false;
     void Promise.resolve().then(action).catch(reason => setMessage(reason instanceof Error ? reason.message : String(reason)));
@@ -162,6 +178,9 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       <div ref={body} className={styles.body} data-practice-scroll>
       {spreadsheet ? practice.visible && <Suspense fallback={<p className={styles.message} role="status">Cargando el libro…</p>}><ExcelWorkbook key={workspaceKey} datasetId={spreadsheet} /></Suspense> : <>
       {!channelOutput && !arm && <DataInspector schema={schema} workspaceKey={workspaceKey} open={opened.data} onToggle={toggleData} loading={practice.state.phase==='loading'}/>}
+      {cFiles && <CFileInspector key={workspaceKey} seed={practice.state.dataFiles} changes={fileResult?.files}
+        previous={!!fileResult && fileResult.revision !== workspace?.revision} loading={practice.state.phase === 'loading'}
+        open={opened.data} onToggle={toggleData} />}
       {c && workspace?.id === workspaceKey && workspace.input && <Region name="input" label="Entrada del programa"
         open={opened.input} onToggle={() => choose('input', !opened.input)}>
         <CInputs input={workspace.input} onChange={input => {
@@ -233,7 +252,9 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
           onDiagnostic={(arm || c) && workspace?.id === workspaceKey ? position => {
             choose('editor', true);
             setDiagnostic({...position, workspaceId: workspace.id, revision: workspace.revision});
-          } : undefined}/>}</div>
+          } : undefined}/>}
+          {cFiles && !!fileResult?.files.length && <button type="button" onClick={goToFiles}>Ver archivos en Datos</button>}
+        </div>
       </Region></div>}
       </>}
       </div>

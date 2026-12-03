@@ -4,7 +4,8 @@ import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
 import {rustSourceBytes} from './adapters/rust/environment.ts';
-import {cRuntimeId, cSourceBytes} from './adapters/c/environment.ts';
+import {cRuntimeId, cSourceBytes, isCFileDataset} from './adapters/c/environment.ts';
+import {cFileBytesLimit, type CFileSeed} from '../../scripts/lib/c-browser-files.mjs';
 import {cPracticeExample} from './adapters/c/examples.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
@@ -15,6 +16,7 @@ export type SessionSnapshot = Readonly<{
   phase: 'hidden' | 'collapsed' | 'loading' | 'ready' | 'running' | 'error';
   generation: number; draft: DraftState | null; schema: RuntimeSchema;
   events: readonly RuntimeEvent[]; notice: string | null; error: string | null;
+  dataFiles?: readonly CFileSeed[];
   codeAction?: number;
 }>;
 export type PracticeExampleRequest = Readonly<{id: string; workspaceId: string; languageId: string; code: string}>;
@@ -146,6 +148,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         if (!live(generation) || abort.signal.aborted) return;
         if (retirementError) throw retirementError;
         if (dataset.reference.id !== ctx.profile.defaultDataset.id || dataset.reference.version !== ctx.profile.defaultDataset.version) throw new Error('Dataset incompatible');
+        if (ctx.profile.runtimeId === cRuntimeId && isCFileDataset(dataset.reference)) publish({dataFiles: dataset.files});
         // Publicar el recurso antes de await init permite disponer una inicialización cancelada.
         allocatedRuntime = factories.createRuntime();
         allocatedCompletion = factories.createCompletion(allocatedRuntime);
@@ -235,7 +238,8 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const previous = state.context?.workspaceKey;
       // El borrador validado en memoria no depende de destruir o arrancar una VM.
       // La ejecución permanece bloqueada hasta preparar el motor del contexto nuevo.
-      invalidate({context, draft: context ? options.drafts.get(context.workspaceKey) ?? null : null, events: [], schema: {version: 0, entities: []}, error: null, notice: null,
+      invalidate({context, draft: context ? options.drafts.get(context.workspaceKey) ?? null : null, events: [], dataFiles: undefined,
+        schema: {version: 0, entities: []}, error: null, notice: null,
         visible: context !== null && state.openRequested, phase: !context ? 'hidden' : state.openRequested ? 'loading' : 'collapsed'});
       // Encolar el último texto no bloquea publicar el contexto nuevo.
       if (previous && options.drafts.get(previous)) void options.drafts.flush(previous);
@@ -303,6 +307,8 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         workspaceId: value.id, revision: value.revision, files: value.files, entryFile: value.activeFile,
         ...(value.input && {input: value.input}),
         ...(selection ? {selection: Object.freeze({...selection})} : {})});
+      const filePractice = state.context.profile.runtimeId === cRuntimeId && isCFileDataset(value.dataset);
+      const maxOutputBytes = options.maxOutputBytes ?? 1_048_576 + (filePractice ? cFileBytesLimit : 0);
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,
         timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (state.context.profile.runtimeId === cRuntimeId ? 21_000 : 10_000))};
@@ -313,7 +319,9 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
             if (!run.accepting || !live(request.generation)) break;
             // Identidades ajenas se descartan; payload inválido del run actual es un error.
             if (event && (event.runId !== request.runId || event.generation !== request.generation || event.revision !== request.revision)) continue;
-            if (!isRuntimeEvent(event, request)) {publish({notice: 'Respuesta inválida del protocolo.'}); await stopRun(run, 'error'); return;}
+            if (!isRuntimeEvent(event, request) || (event.type === 'c-files' && !filePractice)) {
+              publish({notice: 'Respuesta inválida del protocolo.'}); await stopRun(run, 'error'); return;
+            }
             if (event.type === 'end') {
               run.accepting = false; clearTimeout(run.timer);
               run.stopping = (async () => {
@@ -325,7 +333,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
               return;
             }
             const bytes = eventBytes(event, encoder);
-            if (run.bytes + bytes > (options.maxOutputBytes ?? 1_048_576)) {
+            if (run.bytes + bytes > maxOutputBytes) {
               await stopRun(run, 'cancelled');
               if (live(request.generation)) publish({notice: 'Salida truncada: se alcanzó el límite de la ejecución.'}); return;
             }

@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import {openPracticeRegion, practiceResults} from './practice-helpers';
 
 const route = '/apuntes/lenguajes/c/introduccion/compilar-ejecutar';
@@ -159,4 +160,41 @@ test('c práctica: argumentos completos, autocompletado dentro del token y rango
   await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('value');
   await editor.press('Tab');
   await expect(editor).not.toBeFocused();
+});
+
+test('c práctica: Datos muestra la semilla, descarga la salida binaria y conserva el borrador al reiniciar', async ({page}) => {
+  test.setTimeout(100_000);
+  await page.goto('/apuntes/lenguajes/c/archivos/fread-fwrite');
+  await page.getByRole('button', {name: 'Practicar C'}).click();
+  const panel = page.getByRole('dialog', {name: 'Práctica C', exact: true});
+  const run = panel.getByRole('button', {name: 'Ejecutar', exact: true});
+  const data = await openPracticeRegion(page, 'data');
+  const seed = data.getByLabel('Vista previa de datos/medidas.bin', {exact: true});
+  await data.locator('summary').filter({hasText: 'datos/medidas.bin'}).click();
+  await expect(seed).toHaveText('00 0f 01 2c');
+  await expect(seed).toBeVisible();
+  await expect(data.getByText('Archivos de la última ejecución', {exact: true})).toHaveCount(0);
+  await expect(run).toBeEnabled({timeout: 65_000});
+  const stdout = practiceResults(page).getByRole('group', {name: 'stdout'});
+  await run.click();
+  await expect(stdout).toContainText('Copiados: 4');
+  await practiceResults(page).getByRole('button', {name: 'Ver archivos en Datos'}).press('Enter');
+  await expect(data.getByRole('button', {name: 'Datos', exact: true})).toBeFocused();
+  await data.locator('summary').filter({hasText: 'copia.bin'}).click();
+  const output = data.getByLabel('Vista previa de copia.bin', {exact: true});
+  await expect(output).toHaveText('00 0f 01 2c');
+  const [download] = await Promise.all([page.waitForEvent('download'),
+    data.getByRole('link', {name: 'Descargar copia.bin', exact: true}).click()]);
+  expect(download.suggestedFilename()).toBe('copia.bin');
+  expect([...await readFile(await download.path())]).toEqual([0, 15, 1, 44]);
+  await run.click();
+  await expect(stdout).toContainText('Copiados: 4');
+  const editor = (await openPracticeRegion(page, 'editor')).getByRole('textbox', {name: 'Código C'});
+  await editor.fill(short);
+  await expect(data.getByRole('status')).toContainText('versión anterior');
+  await panel.getByRole('button', {name: 'Reiniciar entorno'}).click();
+  await expect(run).toBeEnabled({timeout: 65_000});
+  await expect(editor).toContainText('recuperado');
+  await expect(output).toHaveCount(0);
+  await expect(seed).toHaveText('00 0f 01 2c');
 });
