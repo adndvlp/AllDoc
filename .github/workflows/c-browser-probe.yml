@@ -10,11 +10,15 @@ on:
       - 'scripts/lib/asm-browser-limits.mjs'
       - 'scripts/lib/rust-browser-assets.mjs'
       - 'scripts/lib/runtime-http.mjs'
+      - 'scripts/lib/runtime-typescript-loader.cjs'
+      - 'src/practice/editor-driver.ts'
+      - 'src/practice/editor-language.ts'
       - 'src/practice/isolation/policy.ts'
       - 'src/practice/adapters/c/**'
       - 'specs/c.md'
       - 'specs/verification/c-point-3/**'
       - 'tests/c-browser-probe.test.mjs'
+      - 'tests/c-editor.browser.mjs'
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
@@ -38,6 +42,8 @@ jobs:
       - run: node --test tests/c-browser-probe.test.mjs
       - run: npm run prepare:c:browser
       - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Probar el autocompletado de C con teclado
+        run: node --test tests/c-editor.browser.mjs
       - run: npm run probe:c:browser -- --50mbps --require-matrix --recipes
       - uses: actions/upload-artifact@v7.0.2
         if: always()
