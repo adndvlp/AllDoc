@@ -2,6 +2,23 @@
 
 C17 es la edición de referencia de estas fichas. Cada receta indica cómo compilar su código y qué observar al ejecutarlo.
 
+## Datos compartidos
+
+Los ejemplos de archivos comparten dos textos UTF-8 con LF y cuatro bytes que representan 15 y 300 en orden big endian.
+
+```json
+{
+  "datos/inventario.txt": "103;Lapiz;12;500\n101;Cuaderno;4;2500\n105;Goma;0;300\n102;Regla;7;1200\n104;Lapiz color;12;800\n",
+  "datos/palabras.txt": "c memoria c\narray memoria\n",
+  "datos/medidas.bin": [
+    0,
+    15,
+    1,
+    44
+  ]
+}
+```
+
 ## Introducción
 
 **Clave** `introduccion`
@@ -4980,6 +4997,2445 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 **Tipo de resultado** `salida`
 **Resultado esperado** {"stdout":"sol\n","stderr":"","status":0}
 
+## Tipos agregados
+
+**Clave** `tipos-agregados`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un tipo agregado reúne varios valores en un objeto. Las estructuras agrupan miembros con nombre y los arrays agrupan elementos del mismo tipo.
+**Búsqueda** tipos agregados, registros, datos compuestos, producto
+**Para recordar** Una estructura puede contener un array. Define un registro por producto y usa un array de registros cuando tengas varios productos.
+**Ver también** `tipos-agregados/struct`, `tipos-agregados/arrays-struct`
+
+#### Sumar las unidades de dos registros
+
+**Clave** `sumar-existencias`
+**Perfil** `c17-hosted`
+**Objetivo** Cada registro conserva su ID y cantidad.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Producto {
+    int id;
+    int unidades;
+};
+
+int main(void) {
+    struct Producto inventario[] = {{103, 12}, {101, 4}};
+    printf("Unidades: %d\n", inventario[0].unidades + inventario[1].unidades);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Unidades: 16\n","stderr":"","status":0}
+
+### `struct`
+
+**Clave** `struct`
+
+**Definición** Una declaración de `struct` define miembros con nombre y tipo. Cada objeto de ese tipo almacena sus propios miembros.
+**Búsqueda** struct, registros, miembros, inicializadores designados
+**Para recordar** Los inicializadores designados permiten indicar cada miembro por nombre. Los miembros omitidos reciben la inicialización a cero correspondiente a su tipo.
+**Ver también** `tipos-agregados/acceso-miembros`, `arrays/inicializadores-designados`
+
+#### Crear un producto con inicialización designada
+
+**Clave** `crear-producto`
+**Perfil** `c17-hosted`
+**Objetivo** Omite las unidades en el inicializador y observa su valor.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Producto {
+    int id;
+    char nombre[32];
+    int unidades;
+};
+
+int main(void) {
+    struct Producto producto = {.nombre = "Goma", .id = 105};
+    printf("%d %s %d\n", producto.id, producto.nombre, producto.unidades);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"105 Goma 0\n","stderr":"","status":0}
+
+### Acceso `.` y `->`
+
+**Clave** `acceso-miembros`
+
+**Definición** `.` accede a un miembro desde un objeto. `->` accede al mismo miembro desde un puntero válido a ese objeto.
+**Búsqueda** acceso a miembros, ., ->, selector, puntero a estructura
+**Para recordar** `p->unidades` equivale a `(*p).unidades`. Escribir en el miembro a través del puntero modifica el objeto original.
+**Ver también** `tipos-agregados/struct`, `punteros/indireccion`
+
+#### Actualizar el registro original
+
+**Clave** `actualizar-unidades`
+**Perfil** `c17-hosted`
+**Objetivo** La función recibe la dirección del producto y cambia sus unidades.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Producto { int id; int unidades; };
+
+static void agregar(struct Producto *producto) {
+    producto->unidades += 3;
+}
+
+int main(void) {
+    struct Producto producto = {102, 7};
+    agregar(&producto);
+    printf("%d: %d\n", producto.id, producto.unidades);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"102: 10\n","stderr":"","status":0}
+
+### Arrays de estructuras
+
+**Clave** `arrays-struct`
+
+**Definición** Un array de estructuras contiene registros consecutivos del mismo tipo y permite recorrerlos por posición.
+**Búsqueda** array de estructuras, registros, inventario, recorrido
+**Para recordar** Calcula la longitud donde el array está declarado y pásala junto con el puntero si delegas el recorrido.
+**Ver también** `arrays/longitud`, `tipos-agregados/struct`
+
+#### Resumir el inventario de cinco productos
+
+**Clave** `resumir-inventario`
+**Perfil** `c17-hosted`
+**Objetivo** Cuenta unidades, valor en centavos y registros agotados.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Producto { int id; int unidades; long precio_centavos; };
+
+int main(void) {
+    const struct Producto productos[] = {
+        {103, 12, 500}, {101, 4, 2500}, {105, 0, 300},
+        {102, 7, 1200}, {104, 12, 800}
+    };
+    int unidades = 0;
+    long long total = 0;
+    size_t agotados = 0;
+    for (size_t i = 0; i < sizeof productos / sizeof productos[0]; ++i) {
+        unidades += productos[i].unidades;
+        total += (long long)productos[i].unidades * productos[i].precio_centavos;
+        agotados += productos[i].unidades == 0;
+    }
+    printf("unidades=%d\ntotal_centavos=%lld\nagotados=%zu\n", unidades, total, agotados);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"unidades=35\ntotal_centavos=34000\nagotados=1\n","stderr":"","status":0}
+
+### Estructuras anidadas
+
+**Clave** `struct-anidadas`
+
+**Definición** Una estructura puede guardar otra estructura como miembro. El objeto interior forma parte del registro exterior.
+**Búsqueda** estructura anidada, struct anidado, miembros compuestos
+**Para recordar** Encadena los accesos de izquierda a derecha. `producto.ubicacion.fila` selecciona primero la ubicación y después su fila.
+**Ver también** `tipos-agregados/acceso-miembros`
+
+#### Consultar una ubicación anidada
+
+**Clave** `ubicar-producto`
+**Perfil** `c17-hosted`
+**Objetivo** El campo de ubicación guarda fila y estante.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Ubicacion { int fila; int estante; };
+struct Producto { int id; struct Ubicacion ubicacion; };
+
+int main(void) {
+    struct Producto producto = {.id = 101, .ubicacion = {.fila = 2, .estante = 4}};
+    printf("Ubicación: %d-%d\n", producto.ubicacion.fila, producto.ubicacion.estante);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ubicación: 2-4\n","stderr":"","status":0}
+
+### Copia y paso de estructuras
+
+**Clave** `copia-struct`
+
+**Definición** Asignar una estructura copia los valores de sus miembros, incluidos los elementos de un array miembro. Pasarla a una función por valor crea un parámetro independiente.
+**Búsqueda** copiar struct, paso por valor, copia superficial, miembro puntero
+**Para recordar** Un miembro puntero copia la dirección. Si dos copias apuntan al mismo objeto, ambas siguen compartiendo ese objeto.
+**Ver también** `funciones/parametros-valor`, `memoria-dinamica/propiedad`
+
+#### Cambiar una copia del registro
+
+**Clave** `editar-copia`
+**Perfil** `c17-hosted`
+**Objetivo** La función devuelve otro registro y conserva el original.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Producto { char nombre[8]; int unidades; };
+
+static struct Producto reservar_una(struct Producto copia) {
+    --copia.unidades;
+    copia.nombre[0] = 'B';
+    return copia;
+}
+
+int main(void) {
+    struct Producto original = {"Lote", 4};
+    struct Producto copia = reservar_una(original);
+    printf("%s %d / %s %d\n", original.nombre, original.unidades, copia.nombre, copia.unidades);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lote 4 / Bote 3\n","stderr":"","status":0}
+
+### `enum`
+
+**Clave** `enum`
+
+**Definición** Una enumeración da nombres a constantes enteras relacionadas. Se pueden asignar sus valores explícitamente.
+**Búsqueda** enum, enumeración, enumeradores, estados
+**Para recordar** Usa `switch` para definir una acción por estado y trata los valores inesperados al leer datos externos.
+**Ver también** `control-flujo/switch`
+
+#### Interpretar el estado del inventario
+
+**Clave** `describir-estado`
+**Perfil** `c17-hosted`
+**Objetivo** Elige un texto a partir de un enumerador.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+enum Estado { AGOTADO, DISPONIBLE, EN_REPOSICION };
+
+static const char *nombre(enum Estado estado) {
+    switch (estado) {
+        case AGOTADO: return "agotado";
+        case DISPONIBLE: return "disponible";
+        case EN_REPOSICION: return "en reposición";
+    }
+    return "estado desconocido";
+}
+
+int main(void) {
+    puts(nombre(EN_REPOSICION));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"en reposición\n","stderr":"","status":0}
+
+### `union`
+
+**Clave** `union`
+
+**Definición** Los miembros de una unión comparten espacio. Una etiqueta separada permite saber qué miembro se escribió y debe consultarse.
+**Búsqueda** union, unión etiquetada, tagged union, miembro activo
+**Para recordar** Actualiza la etiqueta junto con el dato. Interpretar el mismo almacenamiento como otro tipo depende de su representación y puede producir valores inválidos.
+**Ver también** `tipos-agregados/enum`, `tipos-agregados/struct`
+
+#### Leer una unión según su etiqueta
+
+**Clave** `representar-medida`
+**Perfil** `c17-hosted`
+**Objetivo** El registro identifica si guarda un entero o un valor real.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Medida {
+    enum { UNIDADES, PESO } tipo;
+    union { int unidades; double kg; } dato;
+};
+
+static void mostrar(struct Medida medida) {
+    if (medida.tipo == UNIDADES) {
+        printf("%d unidades\n", medida.dato.unidades);
+    } else {
+        printf("%.2f kg\n", medida.dato.kg);
+    }
+}
+
+int main(void) {
+    mostrar((struct Medida){.tipo = UNIDADES, .dato.unidades = 7});
+    mostrar((struct Medida){.tipo = PESO, .dato.kg = 1.25});
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 unidades\n1.25 kg\n","stderr":"","status":0}
+
+### `typedef`
+
+**Clave** `typedef`
+
+**Definición** `typedef` declara otro nombre para un tipo existente. Permite usar ese nombre en declaraciones de variables y parámetros.
+**Búsqueda** typedef, alias de tipo, nombre de tipo, struct
+**Para recordar** Un alias mantiene las reglas y el comportamiento del tipo original. Conviene nombrar el concepto que representa.
+**Ver también** `tipos-agregados/struct`
+
+#### Nombrar el tipo de un registro
+
+**Clave** `nombrar-registro`
+**Perfil** `c17-hosted`
+**Objetivo** Usa Producto como alias de struct Producto.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+typedef struct Producto { int id; int unidades; } Producto;
+
+int main(void) {
+    Producto producto = {103, 12};
+    printf("ID %d\n", producto.id);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"ID 103\n","stderr":"","status":0}
+
+### Campos de bits
+
+**Clave** `campos-bits`
+
+**Definición** Un miembro con ancho en bits limita los valores que se pueden representar en él. El orden de los bits y su distribución en memoria dependen de la implementación.
+**Búsqueda** campos de bits, bit field, ancho en bits, unsigned
+**Para recordar** Usa un tipo explícito como `unsigned int`. Para guardar el valor en un archivo define un formato de bytes aparte.
+**Ver también** `operadores/bit-a-bit`, `archivos/serializacion`
+
+#### Guardar indicadores y una prioridad
+
+**Clave** `guardar-indicadores`
+**Perfil** `c17-hosted`
+**Objetivo** Reserva un bit para activo y dos para prioridad.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Estado {
+    unsigned int activo : 1;
+    unsigned int prioridad : 2;
+};
+
+int main(void) {
+    struct Estado estado = {.activo = 1, .prioridad = 3};
+    printf("%u %u\n", (unsigned int)estado.activo, (unsigned int)estado.prioridad);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 3\n","stderr":"","status":0}
+
+### Alineación y padding
+
+**Clave** `alineacion-padding`
+
+**Definición** La alineación restringe las direcciones válidas de un objeto. Una estructura puede incluir bytes de relleno entre sus miembros y al final.
+**Búsqueda** alineación, padding, relleno, ABI, alineamiento
+**Para recordar** Usa `sizeof` para reservar el registro completo. Compara valores miembro a miembro y define un formato portable al guardar.
+**Ver también** `tipos-agregados/offsetof-alignof`, `archivos/serializacion`
+
+#### Comprobar la disposición sin fijar tamaños
+
+**Clave** `comprobar-disposicion`
+**Perfil** `c17-hosted`
+**Objetivo** Verifica que el miembro está alineado y cabe dentro de la estructura.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+struct Registro { char etiqueta; long valor; };
+
+int main(void) {
+    size_t inicio = offsetof(struct Registro, valor);
+    int cabe = inicio + sizeof(long) <= sizeof(struct Registro);
+    int alineado = inicio % _Alignof(long) == 0;
+    puts(cabe && alineado ? "disposición válida" : "disposición inesperada");
+    return !(cabe && alineado);
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"disposición válida\n","stderr":"","status":0}
+
+### `offsetof` y `_Alignof`
+
+**Clave** `offsetof-alignof`
+
+**Definición** `offsetof` de `<stddef.h>` mide el desplazamiento de un miembro en bytes. `_Alignof(T)` indica la alineación requerida por el tipo completo `T`.
+**Búsqueda** offsetof, _Alignof, stddef.h, desplazamiento de miembro, alineación
+**Para recordar** Ambos resultados tienen tipo `size_t`. Con `offsetof` elige un miembro direccionable y evita asumir un desplazamiento concreto entre plataformas.
+**Ver también** `tipos-agregados/alineacion-padding`, `tipos-datos/sizeof`
+
+#### Verificar el primer miembro y la alineación
+
+**Clave** `medir-desplazamiento`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba dos propiedades portables del registro.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+struct Medida { char unidad; double valor; };
+
+int main(void) {
+    printf("primero=%zu\n", offsetof(struct Medida, unidad));
+    puts(_Alignof(struct Medida) >= _Alignof(double) ? "alineación suficiente" : "error");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"primero=0\nalineación suficiente\n","stderr":"","status":0}
+
+### Tipos incompletos y miembros flexibles
+
+**Clave** `tipos-incompletos`
+
+**Definición** Una declaración adelantada permite usar un puntero a una estructura antes de conocer sus miembros. Un miembro de array flexible va al final de una estructura con otro miembro con nombre.
+**Búsqueda** tipo incompleto, forward declaration, flexible array member, miembro flexible
+**Para recordar** El tamaño de la estructura cubre su parte fija. Suma la capacidad adicional con un cálculo verificado y libera con el puntero que devolvió la reserva.
+**Ver también** `memoria-dinamica/fallo-reserva`, `tipos-agregados/struct`
+
+#### Reservar un lote con capacidad variable
+
+**Clave** `reservar-lote-flexible`
+**Perfil** `c17-hosted`
+**Objetivo** La reserva combina la parte fija y tres enteros.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Lote;
+static struct Lote *crear(size_t cantidad);
+
+struct Lote {
+    size_t cantidad;
+    int datos[];
+};
+
+static struct Lote *crear(size_t cantidad) {
+    if (cantidad > (SIZE_MAX - sizeof(struct Lote)) / sizeof(int)) {
+        return NULL;
+    }
+    struct Lote *lote = malloc(sizeof *lote + cantidad * sizeof lote->datos[0]);
+    if (lote) {
+        lote->cantidad = cantidad;
+    }
+    return lote;
+}
+
+int main(void) {
+    struct Lote *lote = crear(3);
+    if (!lote) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    for (size_t i = 0; i < lote->cantidad; ++i) {
+        lote->datos[i] = (int)i + 1;
+    }
+    printf("%zu elementos, último %d\n", lote->cantidad, lote->datos[2]);
+    free(lote);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 elementos, último 3\n","stderr":"","status":0}
+
+## Memoria dinámica
+
+**Clave** `memoria-dinamica`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** La memoria dinámica permite elegir en ejecución el espacio necesario para un objeto. La duración de ese espacio termina al liberarlo.
+**Búsqueda** memoria dinámica, heap, asignación dinámica, reserva
+**Para recordar** Comprueba la reserva antes de usarla. Identifica quién debe liberar el bloque y qué referencias dejarán de ser válidas.
+**Ver también** `memoria-dinamica/malloc`, `memoria-dinamica/propiedad`
+
+#### Reservar una cantidad elegida al ejecutar
+
+**Clave** `reservar-segun-tamano`
+**Perfil** `c17-hosted`
+**Objetivo** Se guardan tres valores en el bloque reservado.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+static int mostrar(size_t cantidad) {
+    int *datos = calloc(cantidad, sizeof *datos);
+    if (!datos) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    datos[cantidad - 1] = 12;
+    printf("Último: %d\n", datos[cantidad - 1]);
+    free(datos);
+    return 0;
+}
+
+int main(void) {
+    return mostrar(3);
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Último: 12\n","stderr":"","status":0}
+
+### Almacenamiento automático, estático y asignado
+
+**Clave** `almacenamiento`
+
+**Definición** La duración automática suele corresponder al bloque que declara una variable. La estática abarca todo el programa. La asignada empieza al reservar el objeto y termina al liberarlo.
+**Búsqueda** almacenamiento automático, estático, asignado, duración, vida del objeto
+**Para recordar** Una variable local puede guardar el puntero a un bloque que sigue vivo tras salir de la función. Pasar ese puntero transfiere o presta el acceso según el contrato.
+**Ver también** `variables-constantes/duracion`, `punteros/retorno-puntero`
+
+#### Observar las tres duraciones
+
+**Clave** `contrastar-duraciones`
+**Perfil** `c17-hosted`
+**Objetivo** La variable local se reinicia mientras el contador y el bloque conservan su valor.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+static void actualizar(int *asignado) {
+    int automatico = 1;
+    static int acumulado;
+    printf("%d %d %d\n", automatico, ++acumulado, ++*asignado);
+}
+
+int main(void) {
+    int *asignado = malloc(sizeof *asignado);
+    if (!asignado) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    *asignado = 5;
+    actualizar(asignado);
+    actualizar(asignado);
+    free(asignado);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 1 6\n1 2 7\n","stderr":"","status":0}
+
+### `malloc`
+
+**Clave** `malloc`
+
+**Definición** `malloc(bytes)` devuelve un puntero al espacio reservado o `NULL` si falla. El contenido inicial es indeterminado.
+**Búsqueda** malloc, reservar memoria, stdlib.h, inicialización
+**Para recordar** Expresa el tamaño con `sizeof *puntero`, escribe los miembros o elementos antes de leerlos y libera cuando termine su uso.
+**Ver también** `memoria-dinamica/free`, `memoria-dinamica/fallo-reserva`
+
+#### Inicializar un registro reservado
+
+**Clave** `reservar-registro`
+**Perfil** `c17-hosted`
+**Objetivo** Asigna el registro completo antes de consultarlo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Producto { int id; int unidades; };
+
+int main(void) {
+    struct Producto *producto = malloc(sizeof *producto);
+    if (producto == NULL) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    *producto = (struct Producto){102, 7};
+    printf("%d %d\n", producto->id, producto->unidades);
+    free(producto);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"102 7\n","stderr":"","status":0}
+
+### `calloc`
+
+**Clave** `calloc`
+
+**Definición** `calloc(cantidad, tamaño)` reserva espacio para los elementos y establece todos sus bits a cero. El puntero nulo indica un fallo de la reserva.
+**Búsqueda** calloc, inicialización a cero, bits a cero, contadores
+**Para recordar** Ese patrón de bits representa cero para los enteros. Las representaciones de punteros y números en coma flotante merecen su propia inicialización de tipo.
+**Ver también** `memoria-dinamica/malloc`, `memoria-dinamica/fallo-reserva`
+
+#### Crear tres contadores desde cero
+
+**Clave** `contar-por-categoria`
+**Perfil** `c17-hosted`
+**Objetivo** Dos incrementos en la misma posición dejan los otros contadores en cero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    unsigned int *conteos = calloc(3, sizeof *conteos);
+    if (conteos == NULL) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    ++conteos[1];
+    ++conteos[1];
+    printf("%u %u %u\n", conteos[0], conteos[1], conteos[2]);
+    free(conteos);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0 2 0\n","stderr":"","status":0}
+
+### `realloc`
+
+**Clave** `realloc`
+
+**Definición** `realloc` cambia el tamaño del objeto reservado y puede moverlo. Si falla con un tamaño positivo, el bloque anterior sigue válido.
+**Búsqueda** realloc, redimensionar, crecer, puntero temporal, asignación fallida
+**Para recordar** Guarda el retorno en un puntero temporal. Tras el éxito usa el nuevo puntero, aunque la dirección coincida, e inicializa los elementos añadidos. Libera explícitamente para reducir a cero.
+**Ver también** `memoria-dinamica/fallo-reserva`, `memoria-dinamica/propiedad`
+
+#### Ampliar un bloque y conservarlo ante un fallo
+
+**Clave** `crecer-con-puntero-temporal`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta con el argumento fallo para probar la recuperación sin agotar la memoria.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static void *rechazar(void *anterior, size_t bytes) {
+    (void)anterior;
+    (void)bytes;
+    return NULL;
+}
+
+static int ampliar(int **datos, size_t capacidad, void *(*reserva)(void *, size_t)) {
+    if (!capacidad || capacidad > SIZE_MAX / sizeof **datos) {
+        return 0;
+    }
+    int *nuevo = reserva(*datos, capacidad * sizeof **datos);
+    if (!nuevo) {
+        return 0;
+    }
+    *datos = nuevo;
+    return 1;
+}
+
+int main(int argc, char **argv) {
+    int *datos = malloc(sizeof *datos);
+    if (!datos) {
+        fputs("Reserva inicial fallida\n", stderr);
+        return 1;
+    }
+    datos[0] = 7;
+    void *(*reserva)(void *, size_t) = argc == 2 && strcmp(argv[1], "fallo") == 0 ? rechazar : realloc;
+    if (!ampliar(&datos, 2, reserva)) {
+        fprintf(stderr, "Se conserva %d\n", datos[0]);
+        free(datos);
+        return 1;
+    }
+    datos[1] = 12;
+    printf("%d %d\n", datos[0], datos[1]);
+    free(datos);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 12\n","stderr":"","status":0}
+
+### `free`
+
+**Clave** `free`
+
+**Definición** `free` termina la vida de un bloque reservado al recibir el puntero original. Llamarla con `NULL` es válido.
+**Búsqueda** free, liberar memoria, liberar NULL, limpieza
+**Para recordar** Al vaciar un propietario reutilizable puedes dejar su puntero en `NULL`. Las copias de la dirección requieren su propio control de vida.
+**Ver también** `memoria-dinamica/propiedad`, `memoria-dinamica/errores-memoria`
+
+#### Vaciar dos veces un propietario
+
+**Clave** `vaciar-propietario`
+**Perfil** `c17-hosted`
+**Objetivo** La segunda llamada recibe el puntero nulo que dejó la primera.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+static void vaciar(int **datos) {
+    free(*datos);
+    *datos = NULL;
+}
+
+int main(void) {
+    int *datos = malloc(sizeof *datos);
+    if (!datos) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    vaciar(&datos);
+    vaciar(&datos);
+    puts(datos == NULL ? "vacío" : "ocupado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"vacío\n","stderr":"","status":0}
+
+### Propiedad y responsabilidad de liberar
+
+**Clave** `propiedad`
+
+**Definición** La propiedad es un contrato del programa que asigna a una parte del código la obligación de liberar un bloque. Un préstamo permite acceder al objeto mientras vive.
+**Búsqueda** propiedad, dueño, préstamo, transferencia, ownership
+**Para recordar** Declara en la interfaz si el retorno entrega la propiedad. Un puntero prestado debe dejar de usarse antes de que su dueño libere o redimensione el bloque.
+**Ver también** `punteros/retorno-puntero`, `memoria-dinamica/free`
+
+#### Recibir, prestar y liberar un entero
+
+**Clave** `transferir-propiedad`
+**Perfil** `c17-hosted`
+**Objetivo** crear devuelve la propiedad a main y mostrar recibe un préstamo de solo lectura.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+static int *crear(int valor) {
+    int *dato = malloc(sizeof *dato);
+    if (dato) {
+        *dato = valor;
+    }
+    return dato;
+}
+
+static void mostrar(const int *prestado) {
+    printf("Valor: %d\n", *prestado);
+}
+
+int main(void) {
+    int *dueno = crear(101);
+    if (!dueno) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    mostrar(dueno);
+    free(dueno);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Valor: 101\n","stderr":"","status":0}
+
+### Fallos de reserva y cálculo de tamaño
+
+**Clave** `fallo-reserva`
+
+**Definición** Multiplicar elementos por tamaño puede desbordar `size_t` antes de reservar. Un bloque demasiado pequeño deja el recorrido fuera de sus límites.
+**Búsqueda** SIZE_MAX, desbordamiento de tamaño, overflow, fallo de malloc, tamaño de reserva
+**Para recordar** Comprueba `cantidad <= SIZE_MAX / tamaño` con tamaño positivo y valida después el retorno de la reserva.
+**Ver también** `memoria-dinamica/malloc`, `memoria-dinamica/realloc`
+
+#### Detectar un tamaño excesivo antes de reservar
+
+**Clave** `rechazar-desbordamiento`
+**Perfil** `c17-hosted`
+**Objetivo** La segunda llamada usa un tamaño que desbordaría sin el control.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+
+static int bytes_necesarios(size_t cantidad, size_t tamano, size_t *bytes) {
+    if (!tamano || cantidad > SIZE_MAX / tamano) {
+        return 0;
+    }
+    *bytes = cantidad * tamano;
+    return 1;
+}
+
+int main(void) {
+    size_t bytes;
+    if (bytes_necesarios(3, 2, &bytes)) {
+        printf("Válido: %zu\n", bytes);
+    }
+    if (!bytes_necesarios(SIZE_MAX, 2, &bytes)) {
+        puts("Tamaño rechazado");
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Válido: 6\nTamaño rechazado\n","stderr":"","status":0}
+
+### Arrays y cadenas dinámicos
+
+**Clave** `arrays-dinamicos`
+
+**Definición** Un bloque puede alojar un array cuyo tamaño se decide durante la ejecución. Para copiar una cadena reserva también el byte nulo final.
+**Búsqueda** array dinámico, cadena dinámica, malloc, duplicar cadena
+**Para recordar** Mantén la longitud y la capacidad separadas. Si copias una cadena C completa con `memcpy`, incluye su terminador.
+**Ver también** `cadenas/terminador-capacidad`, `cadenas/memcpy`
+
+#### Copiar el texto de un argumento
+
+**Clave** `copiar-texto-dinamico`
+**Perfil** `c17-hosted`
+**Objetivo** La copia mantiene los espacios y funciona con un argumento vacío.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Argumentos** ["dos cajas"]
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(int argc, char **argv) {
+    if (argc != 2) {
+        fputs("Falta un texto\n", stderr);
+        return 1;
+    }
+    size_t bytes = strlen(argv[1]) + 1;
+    char *copia = malloc(bytes);
+    if (!copia) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    memcpy(copia, argv[1], bytes);
+    printf("[%s] %zu bytes\n", copia, bytes);
+    free(copia);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa 'dos cajas'
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"[dos cajas] 10 bytes\n","stderr":"","status":0}
+
+### Matrices dinámicas
+
+**Clave** `matrices-dinamicas`
+
+**Definición** Un bloque contiguo puede representar filas y columnas con el índice `fila * columnas + columna`. Su capacidad total depende de ambos tamaños.
+**Búsqueda** matriz dinámica, almacenamiento contiguo, row major, filas, columnas
+**Para recordar** Valida el producto antes de usarlo para reservar. Comprueba ambos índices antes de acceder y libera el bloque una vez.
+**Ver también** `arrays/multidimensionales`, `memoria-dinamica/fallo-reserva`
+
+#### Recorrer una matriz contigua por filas
+
+**Clave** `sumar-matriz-contigua`
+**Perfil** `c17-hosted`
+**Objetivo** La memoria contiene primero las tres celdas de la primera fila y luego las de la segunda.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+static int mostrar(size_t filas, size_t columnas) {
+    if (!columnas || !filas || filas > SIZE_MAX / sizeof(int) / columnas) {
+        fputs("Dimensiones inválidas\n", stderr);
+        return 1;
+    }
+    size_t cantidad = filas * columnas;
+    int *datos = calloc(cantidad, sizeof *datos);
+    if (!datos) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    for (size_t i = 0; i < cantidad; ++i) {
+        datos[i] = (int)(i % 10) + 1;
+    }
+    for (size_t fila = 0; fila < filas; ++fila) {
+        unsigned long long suma = 0;
+        for (size_t columna = 0; columna < columnas; ++columna) {
+            suma += (unsigned int)datos[fila * columnas + columna];
+        }
+        printf("Fila %zu: %llu\n", fila, suma);
+    }
+    free(datos);
+    return 0;
+}
+
+int main(void) {
+    return mostrar(2, 3);
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Fila 0: 6\nFila 1: 15\n","stderr":"","status":0}
+
+### Fugas, doble liberación y punteros colgantes
+
+**Clave** `errores-memoria`
+
+**Definición** Una fuga deja memoria reservada sin posibilidad de liberarla. Una segunda liberación del mismo bloque o usarlo tras liberarlo produce comportamiento indefinido.
+**Búsqueda** fuga de memoria, double free, use-after-free, puntero colgante, ASan
+**Para recordar** Organiza una sola ruta de limpieza y comprueba el ejemplo con sanitizadores cuando el compilador los ofrezca.
+**Ver también** `memoria-dinamica/free`, `punteros/validez-puntero`
+
+#### Liberar el bloque también cuando se rechaza un valor
+
+**Clave** `limpiar-tras-validar`
+**Perfil** `c17-hosted`
+**Objetivo** Prueba el argumento error para activar la ruta de limpieza tras el rechazo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int procesar(int valor) {
+    int *dato = malloc(sizeof *dato);
+    if (!dato) {
+        fputs("Reserva fallida\n", stderr);
+        return 1;
+    }
+    int estado = 0;
+    if (valor < 0) {
+        fputs("Valor inválido\n", stderr);
+        estado = 1;
+    } else {
+        *dato = valor;
+        printf("%d\n", *dato);
+    }
+    free(dato);
+    return estado;
+}
+
+int main(int argc, char **argv) {
+    return procesar(argc == 2 && strcmp(argv[1], "error") == 0 ? -1 : 12);
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+## Archivos
+
+**Clave** `archivos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un archivo permite guardar datos fuera de la memoria del programa. La biblioteca de C ofrece flujos para leerlos o escribirlos.
+**Búsqueda** archivos, ficheros, persistencia, lectura, escritura
+**Para recordar** Abre el archivo en el modo adecuado, procesa los datos mientras la lectura tenga éxito y comprueba el cierre.
+**Ver también** `archivos/fopen`, `archivos/estado-flujo`
+
+#### Contar los saltos de línea de un archivo
+
+**Clave** `contar-lineas-de-archivo`
+**Perfil** `c17-hosted`
+**Objetivo** El archivo de palabras tiene dos líneas acabadas en LF.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/palabras.txt"]
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = fopen("datos/palabras.txt", "r");
+    if (!archivo) {
+        fputs("No se pudo abrir palabras.txt\n", stderr);
+        return 1;
+    }
+    size_t saltos = 0;
+    int byte;
+    while ((byte = fgetc(archivo)) != EOF) {
+        saltos += byte == '\n';
+    }
+    int correcto = !ferror(archivo);
+    if (fclose(archivo) != 0 || !correcto) {
+        fputs("Lectura o cierre fallido\n", stderr);
+        return 1;
+    }
+    printf("Saltos: %zu\n", saltos);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Saltos: 2\n","stderr":"","status":0}
+
+### `FILE *`
+
+**Clave** `file`
+
+**Definición** `FILE *` identifica un flujo administrado por `<stdio.h>` con su posición e indicadores de error y fin.
+**Búsqueda** FILE *, stdio.h, flujo de archivo, stream
+**Para recordar** Pasa el puntero a funciones que trabajan sobre el mismo flujo. Después de cerrarlo, deja de usarlo.
+**Ver también** `archivos/fopen`, `archivos/fclose`
+
+#### Pasar un flujo abierto a una función
+
+**Clave** `leer-con-flujo`
+**Perfil** `c17-hosted`
+**Objetivo** La función toma prestado el flujo y main lo cierra.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/inventario.txt"]
+
+```c
+#include <stdio.h>
+
+static int mostrar_primera(FILE *archivo) {
+    char linea[64];
+    return fgets(linea, sizeof linea, archivo) != NULL && fputs(linea, stdout) != EOF;
+}
+
+int main(void) {
+    FILE *archivo = fopen("datos/inventario.txt", "r");
+    if (!archivo) {
+        fputs("Inventario inaccesible\n", stderr);
+        return 1;
+    }
+    int correcto = mostrar_primera(archivo);
+    if (fclose(archivo) != 0 || !correcto) {
+        fputs("Lectura o cierre fallido\n", stderr);
+        return 1;
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"103;Lapiz;12;500\n","stderr":"","status":0}
+
+### `fopen` y modos
+
+**Clave** `fopen`
+
+**Definición** `fopen` devuelve el flujo abierto o `NULL`. `r` abre para lectura, `w` crea o trunca, `a` agrega, `+` habilita actualización y `b` pide modo binario.
+**Búsqueda** fopen, modos de archivo, r, w, a, rb, wx, creación exclusiva
+**Para recordar** Desde C11, el sufijo `x` sobre un modo de escritura pide creación exclusiva. Para conservar un archivo existente evita abrirlo con `w`.
+**Ver también** `archivos/definicion`, `archivos/serializacion`
+
+#### Crear un archivo exclusivamente
+
+**Clave** `crear-sin-sobrescribir`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta dos veces en la misma carpeta para comprobar que la segunda conserva el archivo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos esperados** {"nuevo.txt":"inventario\n"}
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = fopen("nuevo.txt", "wx");
+    if (!archivo) {
+        fputs("No se pudo crear nuevo.txt\n", stderr);
+        return 1;
+    }
+    int correcto = fputs("inventario\n", archivo) != EOF;
+    if (fclose(archivo) != 0 || !correcto) {
+        fputs("Escritura o cierre fallido\n", stderr);
+        return 1;
+    }
+    puts("Archivo creado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Archivo creado\n","stderr":"","status":0}
+
+### `fclose`
+
+**Clave** `fclose`
+
+**Definición** `fclose` vacía los datos pendientes de escritura y cierra el flujo. Devuelve cero si tiene éxito y `EOF` si detecta un error.
+**Búsqueda** fclose, cerrar archivo, escritura diferida, error de cierre
+**Para recordar** Comprueba el cierre incluso después de una escritura exitosa. La llamada termina el uso del flujo, también si informa un error.
+**Ver también** `archivos/fflush`, `archivos/file`
+
+#### Confirmar escritura y cierre
+
+**Clave** `comprobar-cierre`
+**Perfil** `c17-hosted`
+**Objetivo** El archivo contiene un registro y el mensaje aparece después de comprobar ambos retornos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos esperados** {"registro.txt":"ID 102\n"}
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = fopen("registro.txt", "wx");
+    if (!archivo) {
+        fputs("Registro inaccesible\n", stderr);
+        return 1;
+    }
+    int escrito = fprintf(archivo, "ID %d\n", 102);
+    int cerrado = fclose(archivo);
+    if (escrito < 0 || cerrado != 0) {
+        fputs("Registro incompleto\n", stderr);
+        return 1;
+    }
+    puts("Registro cerrado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Registro cerrado\n","stderr":"","status":0}
+
+### `fgetc` y `fputc`
+
+**Clave** `fgetc-fputc`
+
+**Definición** `fgetc` entrega el siguiente carácter como `unsigned char` convertido a `int` o devuelve `EOF`. `fputc` escribe el carácter o devuelve `EOF` si falla.
+**Búsqueda** fgetc, fputc, copiar archivo, carácter, EOF
+**Para recordar** Conserva el retorno de `fgetc` en un `int` y distingue fin de archivo de error con `ferror`.
+**Ver también** `entrada-estandar/stdin-eof`, `archivos/estado-flujo`
+
+#### Copiar caracteres sin perder EOF
+
+**Clave** `copiar-caracteres`
+**Perfil** `c17-hosted`
+**Objetivo** El resultado es un archivo idéntico al de entrada.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/palabras.txt"]
+**Archivos esperados** {"copia.txt":"c memoria c\narray memoria\n"}
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *entrada = fopen("datos/palabras.txt", "rb");
+    if (!entrada) {
+        fputs("Entrada inaccesible\n", stderr);
+        return 1;
+    }
+    FILE *salida = fopen("copia.txt", "wbx");
+    int correcto = salida != NULL;
+    if (salida) {
+        int c;
+        while ((c = fgetc(entrada)) != EOF) {
+            if (fputc(c, salida) == EOF) {
+                correcto = 0;
+                break;
+            }
+        }
+        correcto = correcto && !ferror(entrada);
+        if (fclose(salida) != 0) correcto = 0;
+    }
+    if (fclose(entrada) != 0 || !correcto) {
+        fputs("Copia incompleta\n", stderr);
+        return 1;
+    }
+    puts("Copia completa");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Copia completa\n","stderr":"","status":0}
+
+### `fgets` y `fputs` en archivos
+
+**Clave** `texto-lineas`
+
+**Definición** `fgets` lee un fragmento terminado en nulo y puede incluir el salto de línea. `fputs` envía la cadena sin añadir un salto extra.
+**Búsqueda** fgets archivo, fputs archivo, copiar líneas, texto, buffer
+**Para recordar** Si la línea supera el buffer, sigue leyendo el fragmento siguiente o detecta el truncamiento cuando tu formato exija una línea completa.
+**Ver también** `entrada-estandar/fgets`, `entrada-estandar/entrada-truncada`
+
+#### Copiar texto en fragmentos pequeños
+
+**Clave** `copiar-fragmentos-de-texto`
+**Perfil** `c17-hosted`
+**Objetivo** Un buffer de ocho bytes divide las líneas y conserva su contenido al reunir los fragmentos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/palabras.txt"]
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *entrada = fopen("datos/palabras.txt", "r");
+    if (!entrada) {
+        fputs("Entrada inaccesible\n", stderr);
+        return 1;
+    }
+    char fragmento[8];
+    int correcto = 1;
+    while (fgets(fragmento, sizeof fragmento, entrada)) {
+        if (fputs(fragmento, stdout) == EOF) {
+            correcto = 0;
+            break;
+        }
+    }
+    correcto = correcto && !ferror(entrada);
+    if (fclose(entrada) != 0 || !correcto) {
+        fputs("Lectura o escritura fallida\n", stderr);
+        return 1;
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"c memoria c\narray memoria\n","stderr":"","status":0}
+
+### `fprintf` y `fscanf`
+
+**Clave** `archivo-formato`
+
+**Definición** `fprintf` escribe texto con formato en un flujo. `fscanf` convierte datos del flujo y devuelve la cantidad de asignaciones realizadas o `EOF` ante un fallo de entrada temprano.
+**Búsqueda** fprintf archivo, fscanf, archivo con formato, número de asignaciones
+**Para recordar** Limita la anchura de los campos de texto y comprueba todas las conversiones. Para enteros de entrada arbitraria conviene una cadena acotada y `strtol` con validación.
+**Ver también** `entrada-estandar/validacion`, `archivos/posicionamiento`
+
+#### Escribir y leer un registro en un flujo temporal
+
+**Clave** `leer-registro-de-texto`
+**Perfil** `c17-hosted`
+**Objetivo** La lectura usa límites coherentes con cada buffer.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = tmpfile();
+    if (!archivo) {
+        fputs("Temporal inaccesible\n", stderr);
+        return 1;
+    }
+    char nombre[16];
+    char unidades[6];
+    int correcto = fprintf(archivo, "%s %d\n", "Regla", 7) >= 0
+        && fseek(archivo, 0, SEEK_SET) == 0
+        && fscanf(archivo, "%15s %5[0-9]", nombre, unidades) == 2;
+    if (fclose(archivo) != 0 || !correcto) {
+        fputs("Registro inválido\n", stderr);
+        return 1;
+    }
+    printf("%s %s\n", nombre, unidades);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Regla 7\n","stderr":"","status":0}
+
+### `fread` y `fwrite`
+
+**Clave** `fread-fwrite`
+
+**Definición** `fread` y `fwrite` transfieren grupos de bytes y devuelven cuántos elementos completos procesaron.
+**Búsqueda** fread, fwrite, lectura binaria, escritura binaria, lectura corta
+**Para recordar** Usa elementos de un byte cuando quieras contar bytes. Una lectura corta requiere tratar el fin o error antes de interpretar los datos.
+**Ver también** `archivos/estado-flujo`, `archivos/serializacion`
+
+#### Copiar un registro binario de cuatro bytes
+
+**Clave** `copiar-medidas`
+**Perfil** `c17-hosted`
+**Objetivo** Se acepta el archivo de cuatro bytes exactos. Un archivo corto jamás abre el destino.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/medidas.bin"]
+**Archivos esperados** {"copia.bin":[0,15,1,44]}
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *entrada = fopen("datos/medidas.bin", "rb");
+    if (!entrada) {
+        fputs("Medidas inaccesibles\n", stderr);
+        return 1;
+    }
+    unsigned char bytes[4];
+    size_t leidos = fread(bytes, 1, sizeof bytes, entrada);
+    int correcto = leidos == sizeof bytes && fgetc(entrada) == EOF && !ferror(entrada);
+    if (fclose(entrada) != 0 || !correcto) {
+        fputs("Se requieren cuatro bytes\n", stderr);
+        return 1;
+    }
+    FILE *salida = fopen("copia.bin", "wbx");
+    if (!salida) {
+        fputs("Destino inaccesible\n", stderr);
+        return 1;
+    }
+    size_t escritos = fwrite(bytes, 1, leidos, salida);
+    if (fclose(salida) != 0 || escritos != leidos) {
+        fputs("Copia binaria incompleta\n", stderr);
+        return 1;
+    }
+    printf("Copiados: %zu\n", escritos);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Copiados: 4\n","stderr":"","status":0}
+
+### `feof`, `ferror`, `clearerr`
+
+**Clave** `estado-flujo`
+
+**Definición** `feof` y `ferror` consultan indicadores del flujo tras una operación. `clearerr` borra ambos indicadores.
+**Búsqueda** feof, ferror, clearerr, indicador de error, fin de archivo
+**Para recordar** Prueba el retorno de la lectura primero. Borrar los indicadores mantiene la posición y la siguiente lectura puede volver a marcar el fin.
+**Ver también** `archivos/fgetc-fputc`, `entrada-estandar/validacion`
+
+#### Observar EOF y limpiar los indicadores
+
+**Clave** `consultar-indicadores-de-flujo`
+**Perfil** `c17-hosted`
+**Objetivo** Lee un archivo temporal vacío y observa cuándo se enciende EOF.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = tmpfile();
+    if (!archivo) {
+        fputs("Temporal inaccesible\n", stderr);
+        return 1;
+    }
+    int lectura = fgetc(archivo);
+    int fin = feof(archivo) != 0;
+    int error = ferror(archivo) != 0;
+    clearerr(archivo);
+    int limpio = !feof(archivo) && !ferror(archivo);
+    if (fclose(archivo) != 0 || lectura != EOF || error) {
+        fputs("Lectura o cierre fallido\n", stderr);
+        return 1;
+    }
+    printf("EOF=%d error=%d limpio=%d\n", fin, error, limpio);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"EOF=1 error=0 limpio=1\n","stderr":"","status":0}
+
+### `fseek`, `ftell`, `rewind`
+
+**Clave** `posicionamiento`
+
+**Definición** `fseek` cambia la posición, `ftell` la consulta y `rewind` vuelve al inicio y borra el indicador de error.
+**Búsqueda** fseek, ftell, rewind, SEEK_SET, posición de archivo
+**Para recordar** En texto usa desplazamiento cero o la posición devuelta por `ftell` con `SEEK_SET`. Para saltos de bytes explícitos abre un flujo binario.
+**Ver también** `archivos/fopen`, `archivos/estado-flujo`
+
+#### Saltar al tercer byte y volver al inicio
+
+**Clave** `mover-posicion-binaria`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba la posición del flujo antes y después de volver al comienzo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/medidas.bin"]
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = fopen("datos/medidas.bin", "rb");
+    if (!archivo) {
+        fputs("Medidas inaccesibles\n", stderr);
+        return 1;
+    }
+    int tercero = fseek(archivo, 2, SEEK_SET) == 0 ? fgetc(archivo) : EOF;
+    long posicion = ftell(archivo);
+    rewind(archivo);
+    long inicio = ftell(archivo);
+    int primero = fgetc(archivo);
+    if (fclose(archivo) != 0 || tercero == EOF || primero == EOF || posicion < 0 || inicio != 0) {
+        fputs("Posición o lectura inválida\n", stderr);
+        return 1;
+    }
+    printf("Tercero: %d, posición: %ld, primero: %d\n", tercero, posicion, primero);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Tercero: 1, posición: 3, primero: 0\n","stderr":"","status":0}
+
+### `fflush`
+
+**Clave** `fflush`
+
+**Definición** `fflush` entrega al entorno los datos pendientes de un flujo de salida. Su retorno permite detectar un error antes de cerrar.
+**Búsqueda** fflush, buffer de salida, vaciar buffer, sincronización
+**Para recordar** Distingue vaciar el buffer de C de sincronizar un disco. En C17 usa `fflush` para flujos de salida o de actualización cuya última operación fue de salida.
+**Ver también** `archivos/fclose`, `salida-estandar/flujos-salida`
+
+#### Vaciar el buffer tras escribir una línea
+
+**Clave** `vaciar-buffer`
+**Perfil** `c17-hosted`
+**Objetivo** Se comprueban escritura, vaciado y cierre.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos esperados** {"avance.txt":"listo\n"}
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = fopen("avance.txt", "wx");
+    if (!archivo) {
+        fputs("Avance inaccesible\n", stderr);
+        return 1;
+    }
+    int escrito = fputs("listo\n", archivo);
+    int vaciado = fflush(archivo);
+    int cerrado = fclose(archivo);
+    if (escrito == EOF || vaciado != 0 || cerrado != 0) {
+        fputs("Avance incompleto\n", stderr);
+        return 1;
+    }
+    puts("Buffer vaciado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Buffer vaciado\n","stderr":"","status":0}
+
+### `remove` y `rename`
+
+**Clave** `remove-rename`
+
+**Definición** `remove` elimina un nombre de archivo y `rename` cambia el nombre. C17 deja detalles de archivos abiertos y destinos existentes a la implementación.
+**Búsqueda** remove, rename, borrar archivo, renombrar, mover archivo
+**Para recordar** Trabaja en una carpeta de prueba y comprueba los retornos. Cierra el flujo antes de cambiar el nombre.
+**Ver también** `archivos/fclose`, `biblioteca-estandar/errno-perror`
+
+#### Renombrar y eliminar un archivo de prueba
+
+**Clave** `renombrar-y-limpiar`
+**Perfil** `c17-hosted`
+**Objetivo** En POSIX, reserva ambos nombres con modo exclusivo antes de renombrar. Un nombre ocupado se conserva.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos esperados** {"c-temporal.txt":null,"c-renombrado.txt":null}
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    FILE *archivo = fopen("c-temporal.txt", "wx");
+    if (!archivo) {
+        fputs("Temporal inaccesible\n", stderr);
+        return 1;
+    }
+    int cerrado = fclose(archivo);
+    if (cerrado != 0) {
+        fputs("Cierre fallido\n", stderr);
+        return 1;
+    }
+    FILE *destino = fopen("c-renombrado.txt", "wx");
+    if (!destino) {
+        if (remove("c-temporal.txt") != 0) {
+            fputs("Limpieza fallida\n", stderr);
+            return 1;
+        }
+        fputs("Destino inaccesible\n", stderr);
+        return 1;
+    }
+    if (fclose(destino) != 0 || rename("c-temporal.txt", "c-renombrado.txt") != 0) {
+        fputs("Cambio de nombre fallido\n", stderr);
+        return 1;
+    }
+    if (remove("c-renombrado.txt") != 0) {
+        fputs("Limpieza fallida\n", stderr);
+        return 1;
+    }
+    puts("Temporal eliminado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Temporal eliminado\n","stderr":"","status":0}
+
+### Texto, binario y serialización portable
+
+**Clave** `serializacion`
+
+**Definición** Un formato portable define el orden de los bytes, el ancho de cada dato y cómo reconocer registros incompletos. El formato de texto define una codificación y delimitadores.
+**Búsqueda** serialización portable, endian, big endian, binario, formato de archivo
+**Para recordar** Codifica campo por campo. Un volcado de una estructura puede incluir padding y el orden de bytes de la máquina.
+**Ver también** `archivos/fread-fwrite`, `tipos-agregados/alineacion-padding`
+
+#### Escribir dos enteros como bytes big endian
+
+**Clave** `codificar-dos-medidas`
+**Perfil** `c17-hosted`
+**Objetivo** La salida guarda primero el byte alto de cada entero de 16 bits.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos esperados** {"medidas-codificadas.bin":[0,15,1,44]}
+
+```c
+#include <limits.h>
+#include <stdio.h>
+
+_Static_assert(CHAR_BIT == 8, "La receta requiere octetos");
+
+static void codificar(unsigned int valor, unsigned char bytes[2]) {
+    bytes[0] = (unsigned char)(valor / 256u);
+    bytes[1] = (unsigned char)(valor % 256u);
+}
+
+int main(void) {
+    unsigned char bytes[4];
+    codificar(15, bytes);
+    codificar(300, bytes + 2);
+    FILE *archivo = fopen("medidas-codificadas.bin", "wbx");
+    if (!archivo) {
+        fputs("Salida inaccesible\n", stderr);
+        return 1;
+    }
+    size_t escritos = fwrite(bytes, 1, sizeof bytes, archivo);
+    if (fclose(archivo) != 0 || escritos != sizeof bytes) {
+        fputs("Salida binaria incompleta\n", stderr);
+        return 1;
+    }
+    printf("Medidas: %zu\n", escritos / 2);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Medidas: 2\n","stderr":"","status":0}
+
+## Biblioteca estándar
+
+**Clave** `biblioteca-estandar`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** La biblioteca estándar de C ofrece interfaces para entrada y salida, memoria, cadenas, matemáticas y otras operaciones comunes.
+**Búsqueda** biblioteca estándar, libc, cabeceras, funciones estándar
+**Para recordar** Incluye la cabecera que declara cada interfaz y consulta el contrato de sus argumentos, retorno y errores.
+**Ver también** `introduccion/cabeceras-biblioteca`, `biblioteca-estandar/indice-cabeceras`
+
+#### Combinar cadenas y salida de texto
+
+**Clave** `combinar-cabeceras`
+**Perfil** `c17-hosted`
+**Objetivo** Usa strlen de string.h y printf de stdio.h.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    const char nombre[] = "Regla";
+    printf("%s: %zu bytes\n", nombre, strlen(nombre));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Regla: 5 bytes\n","stderr":"","status":0}
+
+### `<math.h>` y `sqrt`, `pow`, `floor`, `ceil`
+
+**Clave** `math`
+
+**Definición** `<math.h>` declara funciones matemáticas. `sqrt` calcula la raíz, `pow` eleva a una potencia, `floor` redondea hacia abajo y `ceil` hacia arriba.
+**Búsqueda** math.h, sqrt, pow, floor, ceil, -lm, raíz, redondeo
+**Para recordar** Comprueba el dominio de tus entradas. En compiladores y sistemas que separan la biblioteca matemática, enlaza con `-lm` después de la fuente.
+**Ver también** `biblioteca-estandar/valor-absoluto`, `biblioteca-estandar/errno-perror`
+
+#### Calcular raíces, potencias y dos redondeos
+
+**Clave** `calcular-y-redondear`
+**Perfil** `c17-hosted`
+**Objetivo** Compara floor y ceil para un valor negativo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Bibliotecas** ["m"]
+
+```c
+#include <math.h>
+#include <stdio.h>
+
+int main(void) {
+    volatile double valor = 9.0;
+    volatile double negativo = -2.25;
+    printf("Raíz: %.0f, cuadrado: %.0f\n", sqrt(valor), pow(valor, 2.0));
+    printf("Piso: %.0f, techo: %.0f\n", floor(negativo), ceil(negativo));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -lm -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Raíz: 3, cuadrado: 81\nPiso: -3, techo: -2\n","stderr":"","status":0}
+
+### `abs`, `labs`, `fabs`
+
+**Clave** `valor-absoluto`
+
+**Definición** `abs` y `labs` operan sobre `int` y `long` en `<stdlib.h>`. Para `double` usa `fabs` de `<math.h>`.
+**Búsqueda** abs, labs, fabs, valor absoluto, INT_MIN, LONG_MIN
+**Para recordar** Para enteros, comprueba que el valor positivo sea representable. En plataformas con rango asimétrico, el mínimo del tipo no cumple esa condición.
+**Ver también** `tipos-datos/limites`, `biblioteca-estandar/math`
+
+#### Elegir un valor absoluto por tipo
+
+**Clave** `comparar-valores-absolutos`
+**Perfil** `c17-hosted`
+**Objetivo** Usa un entero corto, un entero largo y un número real.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Bibliotecas** ["m"]
+
+```c
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    printf("%d %ld %.2f\n", abs(-7), labs(-25L), fabs(-2.5));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -lm -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 25 2.50\n","stderr":"","status":0}
+
+### `rand` y `srand`
+
+**Clave** `rand-srand`
+
+**Definición** `rand` devuelve un entero seudoaleatorio entre cero y `RAND_MAX`. Volver a inicializar `srand` con la misma semilla reproduce la secuencia de esa implementación.
+**Búsqueda** rand, srand, semilla, RAND_MAX, seudoaleatorio
+**Para recordar** Comprueba propiedades de la secuencia, como el rango. Para seguridad criptográfica elige un generador diseñado para ello.
+**Ver también** `biblioteca-estandar/time`, `biblioteca-estandar/indice-cabeceras`
+
+#### Verificar rango y repetición con la misma semilla
+
+**Clave** `comprobar-semilla-y-rango`
+**Perfil** `c17-hosted`
+**Objetivo** El resultado comprueba propiedades y evita fijar un valor concreto de libc.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    srand(7u);
+    int primero = rand();
+    srand(7u);
+    int repetido = rand();
+    int valido = primero >= 0 && primero <= RAND_MAX && primero == repetido;
+    puts(valido ? "Rango y semilla verificados" : "Comprobación fallida");
+    return !valido;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Rango y semilla verificados\n","stderr":"","status":0}
+
+### `<time.h>`
+
+**Clave** `time`
+
+**Definición** `<time.h>` incluye `time` para la hora de calendario, `difftime` para la diferencia en segundos y `clock` para el tiempo de procesador consumido.
+**Búsqueda** time.h, time, time_t, difftime, clock, segundos
+**Para recordar** Usa `difftime(fin, inicio)` con valores de calendario válidos. Comprueba el retorno de cada función que pueda indicar indisponibilidad.
+**Ver también** `biblioteca-estandar/indice-cabeceras`
+
+#### Calcular un intervalo de calendario
+
+**Clave** `medir-intervalo`
+**Perfil** `c17-hosted`
+**Objetivo** En POSIX, time_t representa segundos desde la época. El resultado usa dos instantes fijos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <time.h>
+
+int main(void) {
+    time_t inicio = 15;
+    time_t fin = 75;
+    printf("Intervalo: %.0f s\n", difftime(fin, inicio));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Intervalo: 60 s\n","stderr":"","status":0}
+
+### `errno` y `perror`
+
+**Clave** `errno-perror`
+
+**Definición** `errno` conserva un código de error para operaciones que documentan su uso. `perror` escribe en `stderr` una descripción dependiente del entorno.
+**Búsqueda** errno, perror, ERANGE, strerror, error de biblioteca
+**Para recordar** Comprueba primero el resultado de la función. Antes de una conversión con `strtol` inicializa `errno` a cero y valida el puntero final.
+**Ver también** `entrada-estandar/strtol-strtoul`, `archivos/estado-flujo`
+
+#### Detectar una conversión fuera de rango
+
+**Clave** `detectar-entero-fuera-de-rango`
+**Perfil** `c17-hosted`
+**Objetivo** Añade un cero a LONG_MAX. Con el argumento detalle también se imprime la descripción del sistema en stderr.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(int argc, char **argv) {
+    char texto[sizeof(long) * CHAR_BIT + 3];
+    int escritos = snprintf(texto, sizeof texto, "%ld0", LONG_MAX);
+    if (escritos < 0 || (size_t)escritos >= sizeof texto) {
+        fputs("Texto fuera del buffer\n", stderr);
+        return 1;
+    }
+    errno = 0;
+    char *fin;
+    long valor = strtol(texto, &fin, 10);
+    if (valor != LONG_MAX || fin == texto || *fin != '\0' || errno != ERANGE) {
+        fputs("Conversión inesperada\n", stderr);
+        return 1;
+    }
+    if (argc == 2 && strcmp(argv[1], "detalle") == 0) {
+        perror("strtol");
+    }
+    puts("ERANGE confirmado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"ERANGE confirmado\n","stderr":"","status":0}
+
+### `assert`
+
+**Clave** `assert`
+
+**Definición** `assert` comprueba una condición durante el desarrollo. Si está activa y falla, escribe un diagnóstico y llama a `abort`.
+**Búsqueda** assert, assert.h, NDEBUG, aserción, precondición
+**Para recordar** Una compilación con `NDEBUG` elimina la comprobación. Mantén los efectos del programa y la validación de entrada fuera de la aserción.
+**Ver también** `entrada-estandar/validacion`, `biblioteca-estandar/exit`
+
+#### Comprobar una condición interna
+
+**Clave** `comprobar-invariante`
+**Perfil** `c17-hosted`
+**Objetivo** La escritura de datos y su validación se conservan aunque se compile con NDEBUG.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <assert.h>
+#include <stdio.h>
+
+int main(void) {
+    int existencias = 7;
+    if (existencias < 0) {
+        fputs("Existencias inválidas\n", stderr);
+        return 1;
+    }
+    int nueva_cantidad = existencias + 1;
+    assert(nueva_cantidad > existencias);
+    printf("Inventario válido: %d\n", nueva_cantidad);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Inventario válido: 8\n","stderr":"","status":0}
+
+### `exit`, `EXIT_SUCCESS`, `EXIT_FAILURE`, `atexit`
+
+**Clave** `exit`
+
+**Definición** `exit` termina normalmente el programa. `EXIT_SUCCESS` y `EXIT_FAILURE` comunican su estado al entorno y `atexit` registra funciones de finalización.
+**Búsqueda** exit, EXIT_SUCCESS, EXIT_FAILURE, atexit, terminación, orden inverso
+**Para recordar** Las funciones registradas se ejecutan en orden inverso. Comprueba cada registro y conserva la responsabilidad sobre los errores de cierre de los archivos propios.
+**Ver también** `introduccion/main`, `archivos/fclose`
+
+#### Observar el orden de las tareas de finalización
+
+**Clave** `observar-finalizacion`
+**Perfil** `c17-hosted`
+**Objetivo** La última función registrada se ejecuta primero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+static void despedir(void) {
+    puts("Fin");
+}
+
+static void cerrar(void) {
+    puts("Cierre");
+}
+
+int main(void) {
+    if (atexit(despedir) != 0 || atexit(cerrar) != 0) {
+        fputs("No se pudo registrar la finalización\n", stderr);
+        return EXIT_FAILURE;
+    }
+    puts("Proceso");
+    exit(EXIT_SUCCESS);
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Proceso\nCierre\nFin\n","stderr":"","status":0}
+
+### `qsort`
+
+**Clave** `qsort`
+
+**Definición** `qsort` ordena un array en el lugar usando un comparador que devuelve un valor negativo, cero o positivo según el orden de dos elementos.
+**Búsqueda** qsort, ordenar en C, comparador, callback, orden estable, desempate
+**Para recordar** Compara con relaciones cuando restar podría desbordar. Agrega un criterio de desempate si necesitas un orden reproducible, ya que `qsort` no garantiza estabilidad.
+**Ver también** `punteros/punteros-funciones`, `biblioteca-estandar/bsearch`
+
+#### Ordenar por unidades y desempatar por ID
+
+**Clave** `ordenar-inventario`
+**Perfil** `c17-hosted`
+**Objetivo** Los productos 103 y 104 tienen las mismas unidades. Con el argumento vacio se procesa una colección de longitud cero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Producto { int id; int unidades; };
+
+static int comparar(const void *izquierda, const void *derecha) {
+    const struct Producto *a = izquierda;
+    const struct Producto *b = derecha;
+    if (a->unidades != b->unidades) {
+        return (a->unidades > b->unidades) - (a->unidades < b->unidades);
+    }
+    return (a->id > b->id) - (a->id < b->id);
+}
+
+int main(int argc, char **argv) {
+    struct Producto datos[] = {{103, 12}, {101, 4}, {105, 0}, {102, 7}, {104, 12}};
+    size_t cantidad = argc == 2 && strcmp(argv[1], "vacio") == 0 ? 0 : sizeof datos / sizeof datos[0];
+    qsort(datos, cantidad, sizeof datos[0], comparar);
+    if (!cantidad) {
+        puts("Sin productos");
+    }
+    for (size_t i = 0; i < cantidad; ++i) {
+        printf("%d %d\n", datos[i].id, datos[i].unidades);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"105 0\n101 4\n102 7\n103 12\n104 12\n","stderr":"","status":0}
+
+### `bsearch`
+
+**Clave** `bsearch`
+
+**Definición** `bsearch` busca una clave en un array ordenado. El comparador recibe primero la clave y después un elemento.
+**Búsqueda** bsearch, búsqueda binaria, clave, arreglo ordenado, encontrado
+**Para recordar** Usa el mismo criterio con el que ordenaste el array. Comprueba el retorno nulo antes de usar el elemento encontrado.
+**Ver también** `biblioteca-estandar/qsort`, `arrays/longitud`
+
+#### Encontrar un ID y reconocer uno ausente
+
+**Clave** `buscar-id-ordenado`
+**Perfil** `c17-hosted`
+**Objetivo** Busca 102 y 999 en un array ordenado por ID.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Producto { int id; const char *nombre; };
+
+static int comparar_id(const void *clave, const void *elemento) {
+    int id = *(const int *)clave;
+    int candidato = ((const struct Producto *)elemento)->id;
+    return (id > candidato) - (id < candidato);
+}
+
+int main(void) {
+    const struct Producto datos[] = {{101, "Cuaderno"}, {102, "Regla"}, {103, "Lapiz"}};
+    const int consultas[] = {102, 999};
+    for (size_t i = 0; i < sizeof consultas / sizeof consultas[0]; ++i) {
+        const struct Producto *hallado = bsearch(&consultas[i], datos,
+            sizeof datos / sizeof datos[0], sizeof datos[0], comparar_id);
+        printf("%d: %s\n", consultas[i], hallado ? hallado->nombre : "ausente");
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"102: Regla\n999: ausente\n","stderr":"","status":0}
+
+### `<stdarg.h>` y funciones variádicas
+
+**Clave** `stdarg`
+
+**Definición** `va_list` permite recorrer los argumentos variádicos con `va_start`, `va_arg` y `va_end`. El contrato de la función indica el número y tipo de argumentos.
+**Búsqueda** stdarg.h, va_list, va_arg, va_start, va_end, va_copy, variádica
+**Para recordar** Respeta las promociones por defecto, como `float` a `double`. Para recorrer una lista en paralelo usa `va_copy` y finaliza las dos listas.
+**Ver también** `funciones/prototipos`, `salida-estandar/printf`
+
+#### Sumar un número declarado de argumentos
+
+**Clave** `sumar-argumentos-reales`
+**Perfil** `c17-hosted`
+**Objetivo** El argumento float llega a la parte variádica como double.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdarg.h>
+#include <stdio.h>
+
+static double sumar(int cantidad, ...) {
+    double total = 0.0;
+    va_list argumentos;
+    va_start(argumentos, cantidad);
+    for (int i = 0; i < cantidad; ++i) {
+        total += va_arg(argumentos, double);
+    }
+    va_end(argumentos);
+    return total;
+}
+
+int main(void) {
+    printf("Total: %.2f\n", sumar(3, 1.5f, 2.0, 3.25));
+    printf("Vacío: %.2f\n", sumar(0));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Total: 6.75\nVacío: 0.00\n","stderr":"","status":0}
+
+### `<complex.h>` y `<tgmath.h>`
+
+**Clave** `complex-tgmath`
+
+**Definición** `<complex.h>` define interfaces para números complejos. Las macros de `<tgmath.h>` eligen una función matemática según el tipo de los argumentos.
+**Búsqueda** complex.h, tgmath.h, complex, I, creal, cimag, sqrt complejo
+**Para recordar** Consulta el soporte de complejos del compilador C17. La macro `sqrt` deriva al caso complejo cuando su argumento es complejo.
+**Ver también** `biblioteca-estandar/math`
+
+#### Calcular la raíz real y la compleja
+
+**Clave** `calcular-raiz-compleja`
+**Perfil** `c17-hosted`
+**Objetivo** Requiere soporte de complejos de C17. La parte real e imaginaria del resultado se muestran por separado.
+**Requisitos** Compilador C17 con soporte de números complejos, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Bibliotecas** ["m"]
+
+```c
+#include <complex.h>
+#include <stdio.h>
+#include <tgmath.h>
+
+int main(void) {
+    double complex z = -7.0 + 24.0 * I;
+    double complex raiz = sqrt(z);
+    printf("Real: %.2f\n", sqrt(9.0));
+    printf("Compleja: %.2f + %.2fi\n", creal(raiz), cimag(raiz));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -lm -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Real: 3.00\nCompleja: 3.00 + 4.00i\n","stderr":"","status":0}
+
+### `<locale.h>`, `<wchar.h>`, `<uchar.h>`
+
+**Clave** `texto-localizacion`
+
+**Definición** `<locale.h>` selecciona convenciones de localización. `<wchar.h>` y `<uchar.h>` ofrecen conversiones multibyte y tipos adecuados para representar unidades de texto.
+**Búsqueda** locale.h, wchar.h, uchar.h, setlocale, mbstate_t, mbrtowc, mbrtoc16
+**Para recordar** Una conversión puede fallar o necesitar más bytes. Conserva el estado `mbstate_t` por flujo y fija la configuración regional de los ejemplos reproducibles.
+**Ver también** `cadenas/strlen`, `cadenas/ctype`
+
+#### Convertir un carácter en configuración regional C
+
+**Clave** `convertir-caracter-en-locale-c`
+**Perfil** `c17-hosted`
+**Objetivo** Convierte A a carácter ancho. Si tu biblioteca ofrece `<uchar.h>`, añade `-DCON_UCHAR` al comando para verificar también la unidad `char16_t`.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <locale.h>
+#include <stdio.h>
+#include <wchar.h>
+
+#ifdef CON_UCHAR
+#include <uchar.h>
+#endif
+
+int main(void) {
+    if (!setlocale(LC_CTYPE, "C")) {
+        fputs("Configuración regional indisponible\n", stderr);
+        return 1;
+    }
+    mbstate_t estado_ancho = {0};
+    wchar_t ancho;
+    if (mbrtowc(&ancho, "A", 1, &estado_ancho) != 1 || ancho != L'A') {
+        fputs("Conversión ancha fallida\n", stderr);
+        return 1;
+    }
+#ifdef CON_UCHAR
+    mbstate_t estado_16 = {0};
+    char16_t unidad;
+    if (mbrtoc16(&unidad, "A", 1, &estado_16) != 1 || unidad != u'A') {
+        fputs("Conversión a char16_t fallida\n", stderr);
+        return 1;
+    }
+#endif
+    puts("Conversión válida");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Conversión válida\n","stderr":"","status":0}
+
+### Índice de cabeceras
+
+**Clave** `indice-cabeceras`
+
+**Definición** Consulta la cabecera según la operación. `<stdio.h>` agrupa flujos, `<stdlib.h>` utilidades y memoria, `<string.h>` cadenas y bytes, y `<math.h>` matemáticas.
+**Búsqueda** índice de cabeceras, headers, stdlib.h, stdio.h, string.h, math.h, stddef.h
+**Para recordar** `<stddef.h>` declara tipos como `size_t` y macros como `offsetof`. Las fichas relacionadas muestran la cabecera y el contrato de cada interfaz.
+**Ver también** `archivos/file`, `memoria-dinamica/malloc`, `cadenas/strlen`, `biblioteca-estandar/math`, `tipos-agregados/offsetof-alignof`
+
+#### Elegir las cabeceras para abrir y leer texto
+
+**Clave** `elegir-cabeceras`
+**Perfil** `c17-hosted`
+**Objetivo** stdio.h aporta FILE y las funciones de flujo, y string.h mide la cadena puesta en el flujo.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    const char texto[] = "datos";
+    FILE *archivo = tmpfile();
+    if (!archivo) {
+        fputs("Temporal inaccesible\n", stderr);
+        return 1;
+    }
+    size_t bytes = strlen(texto);
+    size_t escritos = fwrite(texto, 1, bytes, archivo);
+    if (fclose(archivo) != 0 || escritos != bytes) {
+        fputs("Escritura incompleta\n", stderr);
+        return 1;
+    }
+    printf("Bytes escritos: %zu\n", escritos);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Bytes escritos: 5\n","stderr":"","status":0}
+
 ## Fuentes
 
 - Historia del lenguaje y su normalización inicial. [Dennis Ritchie, The Development of the C Language](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html)
@@ -4987,3 +7443,6 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 - Modelo de ejecución, tipos y ámbitos (§§ 5.1.2.2, 6.2 y 6.3), operadores, declaraciones y control (§§ 6.5, 6.7 y 6.8), encabezados y E/S (§§ 7.1 y 7.21). [WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
 - Opciones del compilador para seleccionar C17. [GCC, opciones del dialecto de C](https://gcc.gnu.org/onlinedocs/gcc/C-Dialect-Options.html)
 - Funciones, punteros, arrays y parámetros (§§ 6.3.2.1, 6.5.2, 6.5.3.2, 6.5.6 y 6.7.6). Entrada y conversiones (§§ 7.21 y 7.22.1), cadenas y memoria (§ 7.24) y clasificación de caracteres (§ 7.4). [WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
+- Tipos agregados y alineación (§§ 6.2.8, 6.7.2 y 6.5.3.4), memoria (§ 7.22.3), flujos (§ 7.21), utilidades (§ 7.22) y macros variádicas (§ 7.16). [WG14 N1570](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
+- Comportamiento de `realloc` con tamaño cero y corrección en C17. [WG14, problema 0400](https://open-std.org/JTC1/SC22/WG14/issues/c11c17/issue0400.html)
+- Representación de `time_t` como segundos desde la época en POSIX. [The Open Group, <time.h>](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/time.h.html)

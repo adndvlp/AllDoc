@@ -1004,5 +1004,359 @@ export const cKeywords: Readonly<Record<string, readonly string[]>> = {
     "reemplazo de gets",
     "fgets",
     "lectura acotada"
+  ],
+  "lenguajes/c/tipos-agregados/definicion": [
+    "tipos agregados",
+    "registros",
+    "datos compuestos",
+    "producto"
+  ],
+  "lenguajes/c/tipos-agregados/struct": [
+    "struct",
+    "registros",
+    "miembros",
+    "inicializadores designados"
+  ],
+  "lenguajes/c/tipos-agregados/acceso-miembros": [
+    "acceso a miembros",
+    ".",
+    "->",
+    "selector",
+    "puntero a estructura"
+  ],
+  "lenguajes/c/tipos-agregados/arrays-struct": [
+    "array de estructuras",
+    "registros",
+    "inventario",
+    "recorrido"
+  ],
+  "lenguajes/c/tipos-agregados/struct-anidadas": [
+    "estructura anidada",
+    "struct anidado",
+    "miembros compuestos"
+  ],
+  "lenguajes/c/tipos-agregados/copia-struct": [
+    "copiar struct",
+    "paso por valor",
+    "copia superficial",
+    "miembro puntero"
+  ],
+  "lenguajes/c/tipos-agregados/enum": [
+    "enum",
+    "enumeración",
+    "enumeradores",
+    "estados"
+  ],
+  "lenguajes/c/tipos-agregados/union": [
+    "union",
+    "unión etiquetada",
+    "tagged union",
+    "miembro activo"
+  ],
+  "lenguajes/c/tipos-agregados/typedef": [
+    "typedef",
+    "alias de tipo",
+    "nombre de tipo",
+    "struct"
+  ],
+  "lenguajes/c/tipos-agregados/campos-bits": [
+    "campos de bits",
+    "bit field",
+    "ancho en bits",
+    "unsigned"
+  ],
+  "lenguajes/c/tipos-agregados/alineacion-padding": [
+    "alineación",
+    "padding",
+    "relleno",
+    "ABI",
+    "alineamiento"
+  ],
+  "lenguajes/c/tipos-agregados/offsetof-alignof": [
+    "offsetof",
+    "_Alignof",
+    "stddef.h",
+    "desplazamiento de miembro",
+    "alineación"
+  ],
+  "lenguajes/c/tipos-agregados/tipos-incompletos": [
+    "tipo incompleto",
+    "forward declaration",
+    "flexible array member",
+    "miembro flexible"
+  ],
+  "lenguajes/c/memoria-dinamica/definicion": [
+    "memoria dinámica",
+    "heap",
+    "asignación dinámica",
+    "reserva"
+  ],
+  "lenguajes/c/memoria-dinamica/almacenamiento": [
+    "almacenamiento automático",
+    "estático",
+    "asignado",
+    "duración",
+    "vida del objeto"
+  ],
+  "lenguajes/c/memoria-dinamica/malloc": [
+    "malloc",
+    "reservar memoria",
+    "stdlib.h",
+    "inicialización"
+  ],
+  "lenguajes/c/memoria-dinamica/calloc": [
+    "calloc",
+    "inicialización a cero",
+    "bits a cero",
+    "contadores"
+  ],
+  "lenguajes/c/memoria-dinamica/realloc": [
+    "realloc",
+    "redimensionar",
+    "crecer",
+    "puntero temporal",
+    "asignación fallida"
+  ],
+  "lenguajes/c/memoria-dinamica/free": [
+    "free",
+    "liberar memoria",
+    "liberar NULL",
+    "limpieza"
+  ],
+  "lenguajes/c/memoria-dinamica/propiedad": [
+    "propiedad",
+    "dueño",
+    "préstamo",
+    "transferencia",
+    "ownership"
+  ],
+  "lenguajes/c/memoria-dinamica/fallo-reserva": [
+    "SIZE_MAX",
+    "desbordamiento de tamaño",
+    "overflow",
+    "fallo de malloc",
+    "tamaño de reserva"
+  ],
+  "lenguajes/c/memoria-dinamica/arrays-dinamicos": [
+    "array dinámico",
+    "cadena dinámica",
+    "malloc",
+    "duplicar cadena"
+  ],
+  "lenguajes/c/memoria-dinamica/matrices-dinamicas": [
+    "matriz dinámica",
+    "almacenamiento contiguo",
+    "row major",
+    "filas",
+    "columnas"
+  ],
+  "lenguajes/c/memoria-dinamica/errores-memoria": [
+    "fuga de memoria",
+    "double free",
+    "use-after-free",
+    "puntero colgante",
+    "ASan"
+  ],
+  "lenguajes/c/archivos/definicion": [
+    "archivos",
+    "ficheros",
+    "persistencia",
+    "lectura",
+    "escritura"
+  ],
+  "lenguajes/c/archivos/file": [
+    "FILE *",
+    "stdio.h",
+    "flujo de archivo",
+    "stream"
+  ],
+  "lenguajes/c/archivos/fopen": [
+    "fopen",
+    "modos de archivo",
+    "r",
+    "w",
+    "a",
+    "rb",
+    "wx",
+    "creación exclusiva"
+  ],
+  "lenguajes/c/archivos/fclose": [
+    "fclose",
+    "cerrar archivo",
+    "escritura diferida",
+    "error de cierre"
+  ],
+  "lenguajes/c/archivos/fgetc-fputc": [
+    "fgetc",
+    "fputc",
+    "copiar archivo",
+    "carácter",
+    "EOF"
+  ],
+  "lenguajes/c/archivos/texto-lineas": [
+    "fgets archivo",
+    "fputs archivo",
+    "copiar líneas",
+    "texto",
+    "buffer"
+  ],
+  "lenguajes/c/archivos/archivo-formato": [
+    "fprintf archivo",
+    "fscanf",
+    "archivo con formato",
+    "número de asignaciones"
+  ],
+  "lenguajes/c/archivos/fread-fwrite": [
+    "fread",
+    "fwrite",
+    "lectura binaria",
+    "escritura binaria",
+    "lectura corta"
+  ],
+  "lenguajes/c/archivos/estado-flujo": [
+    "feof",
+    "ferror",
+    "clearerr",
+    "indicador de error",
+    "fin de archivo"
+  ],
+  "lenguajes/c/archivos/posicionamiento": [
+    "fseek",
+    "ftell",
+    "rewind",
+    "SEEK_SET",
+    "posición de archivo"
+  ],
+  "lenguajes/c/archivos/fflush": [
+    "fflush",
+    "buffer de salida",
+    "vaciar buffer",
+    "sincronización"
+  ],
+  "lenguajes/c/archivos/remove-rename": [
+    "remove",
+    "rename",
+    "borrar archivo",
+    "renombrar",
+    "mover archivo"
+  ],
+  "lenguajes/c/archivos/serializacion": [
+    "serialización portable",
+    "endian",
+    "big endian",
+    "binario",
+    "formato de archivo"
+  ],
+  "lenguajes/c/biblioteca-estandar/definicion": [
+    "biblioteca estándar",
+    "libc",
+    "cabeceras",
+    "funciones estándar"
+  ],
+  "lenguajes/c/biblioteca-estandar/math": [
+    "math.h",
+    "sqrt",
+    "pow",
+    "floor",
+    "ceil",
+    "-lm",
+    "raíz",
+    "redondeo"
+  ],
+  "lenguajes/c/biblioteca-estandar/valor-absoluto": [
+    "abs",
+    "labs",
+    "fabs",
+    "valor absoluto",
+    "INT_MIN",
+    "LONG_MIN"
+  ],
+  "lenguajes/c/biblioteca-estandar/rand-srand": [
+    "rand",
+    "srand",
+    "semilla",
+    "RAND_MAX",
+    "seudoaleatorio"
+  ],
+  "lenguajes/c/biblioteca-estandar/time": [
+    "time.h",
+    "time",
+    "time_t",
+    "difftime",
+    "clock",
+    "segundos"
+  ],
+  "lenguajes/c/biblioteca-estandar/errno-perror": [
+    "errno",
+    "perror",
+    "ERANGE",
+    "strerror",
+    "error de biblioteca"
+  ],
+  "lenguajes/c/biblioteca-estandar/assert": [
+    "assert",
+    "assert.h",
+    "NDEBUG",
+    "aserción",
+    "precondición"
+  ],
+  "lenguajes/c/biblioteca-estandar/exit": [
+    "exit",
+    "EXIT_SUCCESS",
+    "EXIT_FAILURE",
+    "atexit",
+    "terminación",
+    "orden inverso"
+  ],
+  "lenguajes/c/biblioteca-estandar/qsort": [
+    "qsort",
+    "ordenar en C",
+    "comparador",
+    "callback",
+    "orden estable",
+    "desempate"
+  ],
+  "lenguajes/c/biblioteca-estandar/bsearch": [
+    "bsearch",
+    "búsqueda binaria",
+    "clave",
+    "arreglo ordenado",
+    "encontrado"
+  ],
+  "lenguajes/c/biblioteca-estandar/stdarg": [
+    "stdarg.h",
+    "va_list",
+    "va_arg",
+    "va_start",
+    "va_end",
+    "va_copy",
+    "variádica"
+  ],
+  "lenguajes/c/biblioteca-estandar/complex-tgmath": [
+    "complex.h",
+    "tgmath.h",
+    "complex",
+    "I",
+    "creal",
+    "cimag",
+    "sqrt complejo"
+  ],
+  "lenguajes/c/biblioteca-estandar/texto-localizacion": [
+    "locale.h",
+    "wchar.h",
+    "uchar.h",
+    "setlocale",
+    "mbstate_t",
+    "mbrtowc",
+    "mbrtoc16"
+  ],
+  "lenguajes/c/biblioteca-estandar/indice-cabeceras": [
+    "índice de cabeceras",
+    "headers",
+    "stdlib.h",
+    "stdio.h",
+    "string.h",
+    "math.h",
+    "stddef.h"
   ]
 };

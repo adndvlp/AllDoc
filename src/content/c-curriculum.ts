@@ -705,5 +705,284 @@ export const cCurriculum = [
         "description": "`gets` fue una función de versiones antiguas de C que leía una línea sin recibir la capacidad del buffer. C11 retiró esa función de la biblioteca estándar."
       }
     ]
+  },
+  {
+    "key": "tipos-agregados",
+    "label": "Tipos agregados",
+    "children": [
+      {
+        "id": "lenguajes/c/tipos-agregados/definicion",
+        "label": "Definición",
+        "description": "Un tipo agregado reúne varios valores en un objeto. Las estructuras agrupan miembros con nombre y los arrays agrupan elementos del mismo tipo."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/struct",
+        "label": "struct",
+        "description": "Una declaración de `struct` define miembros con nombre y tipo. Cada objeto de ese tipo almacena sus propios miembros."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/acceso-miembros",
+        "label": "Acceso . y ->",
+        "description": "`.` accede a un miembro desde un objeto. `->` accede al mismo miembro desde un puntero válido a ese objeto."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/arrays-struct",
+        "label": "Arrays de estructuras",
+        "description": "Un array de estructuras contiene registros consecutivos del mismo tipo y permite recorrerlos por posición."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/struct-anidadas",
+        "label": "Estructuras anidadas",
+        "description": "Una estructura puede guardar otra estructura como miembro. El objeto interior forma parte del registro exterior."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/copia-struct",
+        "label": "Copia y paso de estructuras",
+        "description": "Asignar una estructura copia los valores de sus miembros, incluidos los elementos de un array miembro. Pasarla a una función por valor crea un parámetro independiente."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/enum",
+        "label": "enum",
+        "description": "Una enumeración da nombres a constantes enteras relacionadas. Se pueden asignar sus valores explícitamente."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/union",
+        "label": "union",
+        "description": "Los miembros de una unión comparten espacio. Una etiqueta separada permite saber qué miembro se escribió y debe consultarse."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/typedef",
+        "label": "typedef",
+        "description": "`typedef` declara otro nombre para un tipo existente. Permite usar ese nombre en declaraciones de variables y parámetros."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/campos-bits",
+        "label": "Campos de bits",
+        "description": "Un miembro con ancho en bits limita los valores que se pueden representar en él. El orden de los bits y su distribución en memoria dependen de la implementación."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/alineacion-padding",
+        "label": "Alineación y padding",
+        "description": "La alineación restringe las direcciones válidas de un objeto. Una estructura puede incluir bytes de relleno entre sus miembros y al final."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/offsetof-alignof",
+        "label": "offsetof y _Alignof",
+        "description": "`offsetof` de `<stddef.h>` mide el desplazamiento de un miembro en bytes. `_Alignof(T)` indica la alineación requerida por el tipo completo `T`."
+      },
+      {
+        "id": "lenguajes/c/tipos-agregados/tipos-incompletos",
+        "label": "Tipos incompletos y miembros flexibles",
+        "description": "Una declaración adelantada permite usar un puntero a una estructura antes de conocer sus miembros. Un miembro de array flexible va al final de una estructura con otro miembro con nombre."
+      }
+    ]
+  },
+  {
+    "key": "memoria-dinamica",
+    "label": "Memoria dinámica",
+    "children": [
+      {
+        "id": "lenguajes/c/memoria-dinamica/definicion",
+        "label": "Definición",
+        "description": "La memoria dinámica permite elegir en ejecución el espacio necesario para un objeto. La duración de ese espacio termina al liberarlo."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/almacenamiento",
+        "label": "Almacenamiento automático, estático y asignado",
+        "description": "La duración automática suele corresponder al bloque que declara una variable. La estática abarca todo el programa. La asignada empieza al reservar el objeto y termina al liberarlo."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/malloc",
+        "label": "malloc",
+        "description": "`malloc(bytes)` devuelve un puntero al espacio reservado o `NULL` si falla. El contenido inicial es indeterminado."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/calloc",
+        "label": "calloc",
+        "description": "`calloc(cantidad, tamaño)` reserva espacio para los elementos y establece todos sus bits a cero. El puntero nulo indica un fallo de la reserva."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/realloc",
+        "label": "realloc",
+        "description": "`realloc` cambia el tamaño del objeto reservado y puede moverlo. Si falla con un tamaño positivo, el bloque anterior sigue válido."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/free",
+        "label": "free",
+        "description": "`free` termina la vida de un bloque reservado al recibir el puntero original. Llamarla con `NULL` es válido."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/propiedad",
+        "label": "Propiedad y responsabilidad de liberar",
+        "description": "La propiedad es un contrato del programa que asigna a una parte del código la obligación de liberar un bloque. Un préstamo permite acceder al objeto mientras vive."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/fallo-reserva",
+        "label": "Fallos de reserva y cálculo de tamaño",
+        "description": "Multiplicar elementos por tamaño puede desbordar `size_t` antes de reservar. Un bloque demasiado pequeño deja el recorrido fuera de sus límites."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/arrays-dinamicos",
+        "label": "Arrays y cadenas dinámicos",
+        "description": "Un bloque puede alojar un array cuyo tamaño se decide durante la ejecución. Para copiar una cadena reserva también el byte nulo final."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/matrices-dinamicas",
+        "label": "Matrices dinámicas",
+        "description": "Un bloque contiguo puede representar filas y columnas con el índice `fila * columnas + columna`. Su capacidad total depende de ambos tamaños."
+      },
+      {
+        "id": "lenguajes/c/memoria-dinamica/errores-memoria",
+        "label": "Fugas, doble liberación y punteros colgantes",
+        "description": "Una fuga deja memoria reservada sin posibilidad de liberarla. Una segunda liberación del mismo bloque o usarlo tras liberarlo produce comportamiento indefinido."
+      }
+    ]
+  },
+  {
+    "key": "archivos",
+    "label": "Archivos",
+    "children": [
+      {
+        "id": "lenguajes/c/archivos/definicion",
+        "label": "Definición",
+        "description": "Un archivo permite guardar datos fuera de la memoria del programa. La biblioteca de C ofrece flujos para leerlos o escribirlos."
+      },
+      {
+        "id": "lenguajes/c/archivos/file",
+        "label": "FILE *",
+        "description": "`FILE *` identifica un flujo administrado por `<stdio.h>` con su posición e indicadores de error y fin."
+      },
+      {
+        "id": "lenguajes/c/archivos/fopen",
+        "label": "fopen y modos",
+        "description": "`fopen` devuelve el flujo abierto o `NULL`. `r` abre para lectura, `w` crea o trunca, `a` agrega, `+` habilita actualización y `b` pide modo binario."
+      },
+      {
+        "id": "lenguajes/c/archivos/fclose",
+        "label": "fclose",
+        "description": "`fclose` vacía los datos pendientes de escritura y cierra el flujo. Devuelve cero si tiene éxito y `EOF` si detecta un error."
+      },
+      {
+        "id": "lenguajes/c/archivos/fgetc-fputc",
+        "label": "fgetc y fputc",
+        "description": "`fgetc` entrega el siguiente carácter como `unsigned char` convertido a `int` o devuelve `EOF`. `fputc` escribe el carácter o devuelve `EOF` si falla."
+      },
+      {
+        "id": "lenguajes/c/archivos/texto-lineas",
+        "label": "fgets y fputs en archivos",
+        "description": "`fgets` lee un fragmento terminado en nulo y puede incluir el salto de línea. `fputs` envía la cadena sin añadir un salto extra."
+      },
+      {
+        "id": "lenguajes/c/archivos/archivo-formato",
+        "label": "fprintf y fscanf",
+        "description": "`fprintf` escribe texto con formato en un flujo. `fscanf` convierte datos del flujo y devuelve la cantidad de asignaciones realizadas o `EOF` ante un fallo de entrada temprano."
+      },
+      {
+        "id": "lenguajes/c/archivos/fread-fwrite",
+        "label": "fread y fwrite",
+        "description": "`fread` y `fwrite` transfieren grupos de bytes y devuelven cuántos elementos completos procesaron."
+      },
+      {
+        "id": "lenguajes/c/archivos/estado-flujo",
+        "label": "feof, ferror, clearerr",
+        "description": "`feof` y `ferror` consultan indicadores del flujo tras una operación. `clearerr` borra ambos indicadores."
+      },
+      {
+        "id": "lenguajes/c/archivos/posicionamiento",
+        "label": "fseek, ftell, rewind",
+        "description": "`fseek` cambia la posición, `ftell` la consulta y `rewind` vuelve al inicio y borra el indicador de error."
+      },
+      {
+        "id": "lenguajes/c/archivos/fflush",
+        "label": "fflush",
+        "description": "`fflush` entrega al entorno los datos pendientes de un flujo de salida. Su retorno permite detectar un error antes de cerrar."
+      },
+      {
+        "id": "lenguajes/c/archivos/remove-rename",
+        "label": "remove y rename",
+        "description": "`remove` elimina un nombre de archivo y `rename` cambia el nombre. C17 deja detalles de archivos abiertos y destinos existentes a la implementación."
+      },
+      {
+        "id": "lenguajes/c/archivos/serializacion",
+        "label": "Texto, binario y serialización portable",
+        "description": "Un formato portable define el orden de los bytes, el ancho de cada dato y cómo reconocer registros incompletos. El formato de texto define una codificación y delimitadores."
+      }
+    ]
+  },
+  {
+    "key": "biblioteca-estandar",
+    "label": "Biblioteca estándar",
+    "children": [
+      {
+        "id": "lenguajes/c/biblioteca-estandar/definicion",
+        "label": "Definición",
+        "description": "La biblioteca estándar de C ofrece interfaces para entrada y salida, memoria, cadenas, matemáticas y otras operaciones comunes."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/math",
+        "label": "<math.h> y sqrt, pow, floor, ceil",
+        "description": "`<math.h>` declara funciones matemáticas. `sqrt` calcula la raíz, `pow` eleva a una potencia, `floor` redondea hacia abajo y `ceil` hacia arriba."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/valor-absoluto",
+        "label": "abs, labs, fabs",
+        "description": "`abs` y `labs` operan sobre `int` y `long` en `<stdlib.h>`. Para `double` usa `fabs` de `<math.h>`."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/rand-srand",
+        "label": "rand y srand",
+        "description": "`rand` devuelve un entero seudoaleatorio entre cero y `RAND_MAX`. Volver a inicializar `srand` con la misma semilla reproduce la secuencia de esa implementación."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/time",
+        "label": "<time.h>",
+        "description": "`<time.h>` incluye `time` para la hora de calendario, `difftime` para la diferencia en segundos y `clock` para el tiempo de procesador consumido."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/errno-perror",
+        "label": "errno y perror",
+        "description": "`errno` conserva un código de error para operaciones que documentan su uso. `perror` escribe en `stderr` una descripción dependiente del entorno."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/assert",
+        "label": "assert",
+        "description": "`assert` comprueba una condición durante el desarrollo. Si está activa y falla, escribe un diagnóstico y llama a `abort`."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/exit",
+        "label": "exit, EXIT_SUCCESS, EXIT_FAILURE, atexit",
+        "description": "`exit` termina normalmente el programa. `EXIT_SUCCESS` y `EXIT_FAILURE` comunican su estado al entorno y `atexit` registra funciones de finalización."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/qsort",
+        "label": "qsort",
+        "description": "`qsort` ordena un array en el lugar usando un comparador que devuelve un valor negativo, cero o positivo según el orden de dos elementos."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/bsearch",
+        "label": "bsearch",
+        "description": "`bsearch` busca una clave en un array ordenado. El comparador recibe primero la clave y después un elemento."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/stdarg",
+        "label": "<stdarg.h> y funciones variádicas",
+        "description": "`va_list` permite recorrer los argumentos variádicos con `va_start`, `va_arg` y `va_end`. El contrato de la función indica el número y tipo de argumentos."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/complex-tgmath",
+        "label": "<complex.h> y <tgmath.h>",
+        "description": "`<complex.h>` define interfaces para números complejos. Las macros de `<tgmath.h>` eligen una función matemática según el tipo de los argumentos."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/texto-localizacion",
+        "label": "<locale.h>, <wchar.h>, <uchar.h>",
+        "description": "`<locale.h>` selecciona convenciones de localización. `<wchar.h>` y `<uchar.h>` ofrecen conversiones multibyte y tipos adecuados para representar unidades de texto."
+      },
+      {
+        "id": "lenguajes/c/biblioteca-estandar/indice-cabeceras",
+        "label": "Índice de cabeceras",
+        "description": "Consulta la cabecera según la operación. `<stdio.h>` agrupa flujos, `<stdlib.h>` utilidades y memoria, `<string.h>` cadenas y bytes, y `<math.h>` matemáticas."
+      }
+    ]
   }
 ];

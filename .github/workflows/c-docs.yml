@@ -1,0 +1,55 @@
+name: Verificar apuntes de C
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/c-docs.yml'
+      - 'docs/lenguajes/c/**'
+      - 'scripts/lib/c-notes.mjs'
+      - 'scripts/prepare-c-notes.mjs'
+      - 'specs/c.md'
+      - 'src/components/CNotes/**'
+      - 'src/content/c-curriculum.ts'
+      - 'src/content/notes/c/**'
+      - 'static/practice/c/**'
+      - 'tests/ui/c.spec.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DOCUSAURUS_NO_PERSISTENT_CACHE: '1'
+      PLAYWRIGHT_DOCS_ONLY: '1'
+      PLAYWRIGHT_SKIP_BUILD: '1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npm run prepare:c -- --check
+      - name: Instalar Chromium de Playwright
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Generar el sitio estático
+        run: npm run build -- --out-dir .ui-build
+      - name: Probar la descarga y capturar Lenguajes
+        run: >-
+          npm run test:ui -- tests/ui/c.spec.ts tests/ui/sql-navigation.spec.ts
+          --grep 'c: archivo binario descargable|entrada de Lenguajes:'
+          --update-snapshots=all --workers=1 --retries=0 --reporter=dot
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: capturas-lenguajes-c
+          path: |
+            tests/ui/__screenshots__/*/sql-languages-area.png
+            test-results/artifacts/

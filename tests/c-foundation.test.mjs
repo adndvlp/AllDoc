@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join, sep} from 'node:path';
+import {dirname, join, sep} from 'node:path';
 import {test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {parseCSource} from '../scripts/lib/c-notes.mjs';
@@ -10,8 +10,10 @@ import {emitCourse} from '../scripts/lib/course-notes.mjs';
 
 const sdd = await readFile(new URL('../specs/c-sdd.md', import.meta.url), 'utf8');
 const source = await readFile(new URL('../specs/c.md', import.meta.url), 'utf8');
+const strictFlags = ['-std=c17', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
+const cLocale = {...process.env, LC_ALL: 'C'};
 
-test('C genera las 128 fichas de los bloques A y B en el orden del temario', async t => {
+test('C genera las 179 fichas de los bloques A, B y C en el orden del temario', async t => {
   const table = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato')[0];
   const rows = [...table.matchAll(/^\| (.+?) \(`([a-z0-9-]+)`\) \| ([A-F]) · ([^|]+?) \| (.+) \|$/gm)];
   const seen = new Set();
@@ -33,7 +35,7 @@ test('C genera las 128 fichas de los bloques A y B en el orden del temario', asy
   assert.equal(curriculum.reduce((count, {notes}) => count + notes.length, 0), 261);
 
   const {groups} = parseCSource(source);
-  const publishedCurriculum = curriculum.filter(group => ['A', 'B'].includes(group.block));
+  const publishedCurriculum = curriculum.filter(group => ['A', 'B', 'C'].includes(group.block));
   assert.deepEqual(groups.map(({key}) => key), publishedCurriculum.map(({key}) => key));
   for (const [index, declared] of publishedCurriculum.entries()) {
     const published = groups[index];
@@ -55,7 +57,7 @@ test('C genera las 128 fichas de los bloques A y B en el orden del temario', asy
   const stage = await mkdtemp(join(tmpdir(), 'alldoc-c-notes-'));
   t.after(() => rm(stage, {recursive: true, force: true}));
   const options = {tool: 'c', component: 'C', parse: parseCSource, outputRoot: pathToFileURL(stage + sep)};
-  assert.equal(await emitCourse(options), 128);
+  assert.equal(await emitCourse(options), 179);
   const folder = join(stage, 'docs/lenguajes/c/punteros');
   assert.deepEqual((await readdir(folder)).sort(), declared.notes.map(note => note + '.mdx').sort());
   for (const {children} of groups) {
@@ -64,7 +66,9 @@ test('C genera las 128 fichas de los bloques A y B en el orden del temario', asy
       assert.ok(mdx.includes(JSON.stringify(meta.id)), meta.id);
     }
   }
-  assert.equal(await emitCourse({...options, check: true}), 128);
+  const downloaded = await readFile(join(stage, 'static/practice/c/datos/medidas.bin'));
+  assert.deepEqual([...downloaded], [0, 15, 1, 44]);
+  assert.equal(await emitCourse({...options, check: true}), 179);
 });
 
 test('el contrato de C rechaza claves, enlaces y recetas locales inválidas', () => {
@@ -90,6 +94,26 @@ test('las recetas locales conservan la entrada y los argumentos sin interpretarl
     ['"$dato"', '"\\u0000"', /Argumentos inválidos/],
   ]) assert.throws(() => parseCSource(sample.replace(from, to)), error);
   assert.equal(parseCSource(sample.replace('"a\\nb\\n"', '""')).groups[0].children[0].body.examples[0].stdin, '');
+});
+
+test('los archivos de C declaran bytes reproducibles y rechazan rutas o resultados inválidos', () => {
+  const course = parseCSource(source);
+  const recipes = course.groups.find(({key}) => key === 'archivos')?.children.flatMap(({body}) => body.examples);
+  const copy = recipes?.find(({id}) => id === 'c/archivos/fread-fwrite/copiar-medidas');
+  assert.deepEqual(copy?.inputFiles, ['datos/medidas.bin']);
+  assert.deepEqual(copy?.expectedFiles, {'copia.bin': [0, 15, 1, 44]});
+  assert.deepEqual([...course.downloads['datos/medidas.bin']], [0, 15, 1, 44]);
+  for (const [from, to, error] of [
+    ['["datos/medidas.bin"]', '["datos/../medidas.bin"]', /Archivos de entrada inválidos/],
+    ['["datos/medidas.bin"]', '["datos/ausente.bin"]', /Archivo de entrada de C sin datos/],
+    ['["datos/medidas.bin"]', '["datos/medidas.bin","datos/medidas.bin"]', /Archivos de entrada inválidos/],
+    ['"copia.bin":[0,15,1,44]', '"../copia.bin":[0,15,1,44]', /Archivos esperados inválidos/],
+    ['"copia.bin":[0,15,1,44]', '"copia.bin":[256]', /Archivos esperados inválidos/],
+    ['["m"]', '["biblioteca-externa"]', /Bibliotecas inválidas/],
+  ]) {
+    assert.ok(source.includes(from), from);
+    assert.throws(() => parseCSource(source.replace(from, to)), error);
+  }
 });
 
 const success = stdout => ({stdout, stderr: '', status: 0});
@@ -135,6 +159,39 @@ const inputVariants = {
     {stdin: '1234567', expected: success('Primera: 1234567\n')},
     {stdin: '123456789\nok\n', expected: success('Primera: demasiado larga\nSegunda: ok\n')},
   ],
+  'c/memoria-dinamica/realloc/crecer-con-puntero-temporal': [
+    {args: ['fallo'], expected: failure('Se conserva 7\n')},
+  ],
+  'c/memoria-dinamica/arrays-dinamicos/copiar-texto-dinamico': [
+    {args: [''], expected: success('[] 1 bytes\n')},
+    {args: [], expected: failure('Falta un texto\n')},
+  ],
+  'c/memoria-dinamica/errores-memoria/limpiar-tras-validar': [
+    {args: ['error'], expected: failure('Valor inválido\n')},
+  ],
+  'c/archivos/definicion/contar-lineas-de-archivo': [
+    {files: {'datos/palabras.txt': null}, expected: failure('No se pudo abrir palabras.txt\n')},
+    {files: {'datos/palabras.txt': ''}, expected: success('Saltos: 0\n')},
+  ],
+  'c/archivos/fopen/crear-sin-sobrescribir': [
+    {files: {'nuevo.txt': 'conservar\n'}, expected: failure('No se pudo crear nuevo.txt\n'),
+      expectedFiles: {'nuevo.txt': 'conservar\n'}},
+  ],
+  'c/archivos/fread-fwrite/copiar-medidas': [
+    {files: {'datos/medidas.bin': [0, 15, 1]}, expected: failure('Se requieren cuatro bytes\n'), expectedFiles: {'copia.bin': null}},
+    {files: {'datos/medidas.bin': [0, 15, 1, 44, 0]}, expected: failure('Se requieren cuatro bytes\n'), expectedFiles: {'copia.bin': null}},
+    {files: {'copia.bin': [7]}, expected: failure('Destino inaccesible\n'), expectedFiles: {'copia.bin': [7]}},
+  ],
+  'c/archivos/remove-rename/renombrar-y-limpiar': [
+    {files: {'c-renombrado.txt': 'conservar\n'}, expected: failure('Destino inaccesible\n'),
+      expectedFiles: {'c-temporal.txt': null, 'c-renombrado.txt': 'conservar\n'}},
+  ],
+  'c/biblioteca-estandar/errno-perror/detectar-entero-fuera-de-rango': [
+    {args: ['detalle'], expected: {...success('ERANGE confirmado\n'), stderr: /^strtol: .+\n$/}},
+  ],
+  'c/biblioteca-estandar/qsort/ordenar-inventario': [
+    {args: ['vacio'], expected: success('Sin productos\n')},
+  ],
 };
 const optimized = new Set([
   'c/punteros/indireccion/modificar-entero',
@@ -142,7 +199,56 @@ const optimized = new Set([
   'c/arrays/aritmetica-punteros/distancia-en-array',
   'c/cadenas/strcpy-strncpy/copiar-con-limite',
   'c/cadenas/memmove/mover-dentro-del-buffer',
+  'c/memoria-dinamica/realloc/crecer-con-puntero-temporal',
+  'c/biblioteca-estandar/qsort/ordenar-inventario',
 ]);
+
+const bounded = {
+  encoding: 'utf8',
+  timeout: 5_000,
+  env: cLocale,
+};
+
+async function checkExecution(directory, output, example, downloads, variant = {}, env = cLocale) {
+  const cwd = await mkdtemp(join(directory, 'run-'));
+  try {
+    const files = {...Object.fromEntries((example.inputFiles ?? []).map(path => [path, downloads[path]])), ...variant.files};
+    for (const [path, bytes] of Object.entries(files)) {
+      if (bytes === null) continue;
+      const destination = join(cwd, path);
+      await mkdir(dirname(destination), {recursive: true});
+      await writeFile(destination, Buffer.from(bytes));
+    }
+    const args = variant.args ?? example.args ?? [];
+    const expected = variant.expected ?? example.expected;
+    const label = example.id + ' ' + JSON.stringify(variant);
+    const {stdout, stderr, status, signal, error} = spawnSync(output, args, {
+      ...bounded, env, cwd, input: variant.stdin ?? example.stdin ?? '',
+    });
+    assert.equal(error, undefined, label);
+    assert.equal(signal, null, label + '\n' + stderr);
+    assert.equal(status, expected.status, label + '\n' + stderr);
+    assert.equal(stdout, expected.stdout, label);
+    if (expected.stderr instanceof RegExp) assert.match(stderr, expected.stderr, label);
+    else assert.equal(stderr, expected.stderr, label);
+    for (const [path, bytes] of Object.entries(variant.expectedFiles ?? example.expectedFiles ?? {})) {
+      const file = join(cwd, path);
+      if (bytes === null) await assert.rejects(readFile(file), {code: 'ENOENT'}, label + ' ' + path);
+      else assert.deepEqual(await readFile(file), Buffer.from(bytes), label + ' ' + path);
+    }
+  } finally {
+    await rm(cwd, {recursive: true, force: true});
+  }
+}
+
+function nativeCompilers() {
+  const compilers = new Map();
+  for (const command of new Set([process.env.CC, 'clang', 'gcc', 'cc'].filter(Boolean))) {
+    const probe = spawnSync(command, ['--version'], bounded);
+    if (probe.status === 0 && !compilers.has(probe.stdout)) compilers.set(probe.stdout, command);
+  }
+  return compilers;
+}
 
 test('C separa diagnóstico de compilación y salida, y exige una ubicación verificable', () => {
   const fixture = source.replace('**Tipo de resultado** `salida`', '**Tipo de resultado** `diagnostico`')
@@ -156,16 +262,13 @@ test('C separa diagnóstico de compilación y salida, y exige una ubicación ver
 });
 
 test('las recetas C17 publicadas producen la salida o el diagnóstico declarado', async t => {
-  const compilers = new Map();
-  for (const command of new Set([process.env.CC, 'clang', 'gcc', 'cc'].filter(Boolean))) {
-    const probe = spawnSync(command, ['--version'], {encoding: 'utf8', timeout: 5_000});
-    if (probe.status === 0 && !compilers.has(probe.stdout)) compilers.set(probe.stdout, command);
-  }
+  const compilers = nativeCompilers();
   if (!compilers.size) {t.skip('Requiere un compilador con soporte C17'); return;}
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-c-native-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
-  const native = parseCSource(source).groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
-  assert.ok(native.length >= 130);
+  const {groups, downloads} = parseCSource(source);
+  const native = groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
+  assert.equal(native.length, 181);
   assert.ok(native.every(example => !/\bgets\s*\(/.test(example.code)));
   for (const id of [...Object.keys(inputVariants), ...optimized]) assert.ok(native.some(example => example.id === id), id);
   assert.deepEqual(native.filter(example => example.resultKind === 'diagnostico').map(({id}) => id), [
@@ -178,14 +281,18 @@ test('las recetas C17 publicadas producen la salida o el diagnóstico declarado'
   const cases = [...native, {...indirection, code: modified, expected: {...indirection.expected, stdout: '9\n'}}];
   for (const [version, compiler] of compilers) {
     t.diagnostic(version.split('\n', 1)[0]);
-    for (const [index, {id, filename, code, resultKind, expected, stdin, args: programArgs}] of cases.entries()) {
-      const output = join(directory, 'programa-' + index);
+    const hasUchar = spawnSync(compiler, [...strictFlags, '-fsyntax-only', '-x', 'c', '-'], {
+      ...bounded, input: '#include <uchar.h>\nint main(void) { return 0; }\n',
+    }).status === 0;
+    for (const example of cases) {
+      const {id, filename, code, resultKind, expected, libraries} = example;
+      const output = join(directory, 'programa');
       await writeFile(join(directory, filename), code + '\n');
-      const flags = ['-std=c17', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
       const diagnostics = resultKind === 'diagnostico';
-      const args = diagnostics ? [...flags, '-fsyntax-only', filename] : [...flags, filename, '-o', output];
+      const args = diagnostics ? [...strictFlags, '-fsyntax-only', filename]
+        : [...strictFlags, filename, ...(libraries ?? []).map(lib => '-l' + lib), '-o', output];
       const compiled = spawnSync(compiler, args, {
-        cwd: directory, encoding: 'utf8', timeout: 10_000, env: {...process.env, LC_ALL: 'C'},
+        ...bounded, cwd: directory, timeout: 10_000,
       });
       assert.equal(compiled.error, undefined, id);
       assert.equal(compiled.signal, null, id);
@@ -198,21 +305,61 @@ test('las recetas C17 publicadas producen la salida o el diagnóstico declarado'
       }
       assert.equal(compiled.status, 0, id + '\n' + compiled.stderr);
       assert.equal(compiled.stderr, '', id);
-      function checkExecution(input, args, result) {
-        const {stdout, stderr, status, signal, error} = spawnSync(output, args ?? [], {
-          cwd: directory, input: input ?? '', encoding: 'utf8', timeout: 5_000,
-        });
-        assert.equal(error, undefined, id);
-        assert.deepEqual({stdout, stderr, status, signal}, {...result, signal: null}, id + ' ' + JSON.stringify({input, args}));
+      await checkExecution(directory, output, example, downloads);
+      for (const run of inputVariants[id] ?? []) await checkExecution(directory, output, example, downloads, run);
+      if (hasUchar && id === 'c/biblioteca-estandar/texto-localizacion/convertir-caracter-en-locale-c') {
+        const unicode = spawnSync(compiler, ['-DCON_UCHAR', ...args], {...bounded, cwd: directory, timeout: 10_000});
+        assert.equal(unicode.status, 0, id + '\n' + unicode.stderr);
+        assert.equal(unicode.stderr, '', id);
+        await checkExecution(directory, output, example, downloads);
       }
-      checkExecution(stdin, programArgs, expected);
-      for (const run of inputVariants[id] ?? []) checkExecution(run.stdin ?? stdin, run.args ?? programArgs, run.expected);
       if (optimized.has(id) && code !== modified) {
         const faster = spawnSync(compiler, ['-O2', ...args], {cwd: directory, encoding: 'utf8', timeout: 10_000});
         assert.equal(faster.status, 0, id + '\n' + faster.stderr);
         assert.equal(faster.stderr, '', id);
-        checkExecution(stdin, programArgs, expected);
+        await checkExecution(directory, output, example, downloads);
       }
+    }
+  }
+});
+
+test('C17 comprueba reservas, archivos y comparadores con ASan y UBSan cuando están disponibles', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'alldoc-c-sanitizers-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const program = join(directory, 'main.c');
+  const output = join(directory, 'programa');
+  const sanitizerFlags = ['-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-g', '-fno-omit-frame-pointer'];
+  const env = {...cLocale, ASAN_OPTIONS: process.platform === 'darwin' ? 'detect_leaks=0' : 'detect_leaks=1'};
+  const compile = compiler => spawnSync(compiler, [...strictFlags, ...sanitizerFlags, program, '-o', output], {...bounded, timeout: 10_000});
+  await writeFile(program, 'int main(void) { return 0; }\n');
+  let available;
+  for (const [version, compiler] of nativeCompilers()) {
+    if (compile(compiler).status === 0 && spawnSync(output, [], {...bounded, env}).status === 0) {
+      available = compiler;
+      t.diagnostic(version.split('\n', 1)[0]);
+      break;
+    }
+  }
+  if (!available) {t.skip('Ningún compilador pudo iniciar ASan y UBSan'); return;}
+
+  const selected = [
+    'c/tipos-agregados/tipos-incompletos/reservar-lote-flexible',
+    'c/memoria-dinamica/realloc/crecer-con-puntero-temporal',
+    'c/memoria-dinamica/matrices-dinamicas/sumar-matriz-contigua',
+    'c/memoria-dinamica/errores-memoria/limpiar-tras-validar',
+    'c/archivos/fread-fwrite/copiar-medidas',
+    'c/biblioteca-estandar/qsort/ordenar-inventario',
+  ];
+  const {groups, downloads} = parseCSource(source);
+  const examples = groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
+  for (const id of selected) {
+    const example = examples.find(recipe => recipe.id === id);
+    assert.ok(example, id);
+    await writeFile(program, example.code + '\n');
+    const compiled = compile(available);
+    assert.equal(compiled.status, 0, id + '\n' + compiled.stderr);
+    for (const run of [{}, ...(inputVariants[id] ?? [])]) {
+      await checkExecution(directory, output, example, downloads, run, env);
     }
   }
 });

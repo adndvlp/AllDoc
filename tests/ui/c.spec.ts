@@ -1,4 +1,5 @@
 import {expect, test, type Page} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import {expectSelectedHeaderArea, goHome} from './header-helpers';
 
 const definition = '/apuntes/lenguajes/c/punteros/definicion';
@@ -72,7 +73,7 @@ test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async
 test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución', async ({page}) => {
   await go(page, '/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="c"]');
-  await expect(topic.locator('[data-c-group]')).toHaveCount(11);
+  await expect(topic.locator('[data-c-group]')).toHaveCount(15);
   await topic.locator(':scope > details > summary').press('Enter');
   const introduction = topic.locator('[data-c-group="introduccion"]');
   await expect(introduction.locator('details')).not.toHaveAttribute('open');
@@ -107,5 +108,21 @@ test('c: entrada del bloque B desde el catálogo y comandos reproducibles con st
   await note.getByText('Ver salida esperada', {exact: true}).click();
   await expect(note.getByRole('region', {name: /^Resultado de/})).toContainText('Línea: hola');
   await expect(page.getByRole('button', {name: 'Practicar C'})).toBeVisible();
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('c: archivo binario descargable y bytes esperados en una receta local', async ({page}) => {
+  await go(page, '/apuntes/lenguajes/c/archivos/fread-fwrite');
+  const note = page.locator('[data-c-concept]');
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const trigger = note.getByRole('link', {name: 'Descargar datos/medidas.bin'});
+  const [download] = await Promise.all([page.waitForEvent('download'), trigger.click()]);
+  expect(download.suggestedFilename()).toBe('medidas.bin');
+  expect([...await readFile(await download.path())]).toEqual([0, 15, 1, 44]);
+  await note.getByText('Ver salida esperada', {exact: true}).click();
+  const result = note.getByRole('region', {name: /^Resultado de/});
+  await expect(result).toContainText('Copiados: 4');
+  await expect(result).toContainText('copia.bin → 00 0f 01 2c');
+  await expect(page.getByRole('button', {name: 'Practicar C'})).toHaveCount(0);
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

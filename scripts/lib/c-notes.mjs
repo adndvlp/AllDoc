@@ -2,9 +2,41 @@ import {fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 import {validCArgs, validCStdin} from './c-browser-input.mjs';
 
 const blocks = new RegExp('^' + fence + '(c|bash)\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
+const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
 
 function jsonField(fields, key) {
   try {return JSON.parse(fields.get(key));} catch {return undefined;}
+}
+
+function validFiles(files, allowAbsent = false) {
+  return files && typeof files === 'object' && !Array.isArray(files)
+    && Object.entries(files).every(([path, bytes]) => filePath(path)
+      && ((bytes === null && allowAbsent) || typeof bytes === 'string'
+        || (Array.isArray(bytes) && bytes.every(byte => Number.isInteger(byte) && byte >= 0 && byte <= 255))));
+}
+
+function parseFixtures(section) {
+  const fixtures = JSON.parse(fixtureBlock.exec(section)?.[1] ?? 'null');
+  if (!validFiles(fixtures)) throw new Error('Datos compartidos de C inválidos');
+  return fixtures;
+}
+
+function parseFiles(fields, id) {
+  const result = {};
+  if (fields.has('Archivos de entrada')) {
+    const paths = jsonField(fields, 'Archivos de entrada');
+    if (!Array.isArray(paths) || !paths.length || !paths.every(filePath) || new Set(paths).size !== paths.length) {
+      throw new Error('Archivos de entrada inválidos en ' + id);
+    }
+    result.inputFiles = paths;
+  }
+  if (fields.has('Archivos esperados')) {
+    const files = jsonField(fields, 'Archivos esperados');
+    if (!validFiles(files, true) || !Object.keys(files).length) throw new Error('Archivos esperados inválidos en ' + id);
+    result.expectedFiles = files;
+  }
+  return result;
 }
 
 function parseInput(fields, id) {
@@ -49,10 +81,16 @@ function parseCExample(part, numberedId) {
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
   const expected = jsonField(fields, 'Resultado esperado');
+  const libraries = fields.has('Bibliotecas') ? jsonField(fields, 'Bibliotecas') : [];
+  if (!Array.isArray(libraries) || libraries.length > 1 || !libraries.every(name => name === 'm')) {
+    throw new Error('Bibliotecas inválidas en ' + id);
+  }
   const metadata = {id, title, language, code, filename, commands, instructions, requirements, profile: 'c17-hosted',
-    external: true, resultKind, expected};
+    external: true, resultKind, expected, ...(libraries.length && {libraries})};
   if (resultKind === 'diagnostico') {
-    if (fields.has('Entrada') || fields.has('Argumentos')) throw new Error('Un diagnóstico de compilación no recibe datos: ' + id);
+    if (['Entrada', 'Argumentos', 'Archivos de entrada', 'Archivos esperados'].some(key => fields.has(key))) {
+      throw new Error('Un diagnóstico de compilación no recibe datos: ' + id);
+    }
     if (!expected || Object.keys(expected).length !== 2 || !Number.isInteger(expected.line)
       || expected.line < 1 || expected.line > code.split('\n').length || typeof expected.fragment !== 'string'
       || !expected.fragment.trim() || /[\r\n]/.test(expected.fragment)) {
@@ -64,11 +102,12 @@ function parseCExample(part, numberedId) {
     || typeof expected.stderr !== 'string' || !Number.isInteger(expected.status) || expected.status < 0 || expected.status > 255) {
     throw new Error('Resultado esperado inválido en ' + id);
   }
-  return {...metadata, ...parseInput(fields, id), textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
+  return {...metadata, ...parseInput(fields, id), ...parseFiles(fields, id),
+    textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
 }
 
 export function parseCSource(markdown) {
-  const course = parseCourse(markdown, 'c', parseCExample, undefined, () => undefined,
+  const course = parseCourse(markdown, 'c', parseCExample, undefined, parseFixtures,
     {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes});
   if (!course.groups.length) throw new Error('Faltan fichas de C');
   const notes = course.groups.flatMap(group => group.children);
@@ -81,9 +120,15 @@ export function parseCSource(markdown) {
   for (const {meta, body: {id, examples, related = []}} of notes) {
     meta.label = meta.label.replace(/`([^`]+)`/g, '$1');
     if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Receta de C duplicada en ' + id);
+    for (const example of examples) {
+      for (const path of example.inputFiles ?? []) {
+        if (!Object.hasOwn(course.bootstrap ?? {}, path)) throw new Error('Archivo de entrada de C sin datos en ' + example.id + ': ' + path);
+      }
+    }
     for (const target of related) {
       if (target === id || !ids.has(target)) throw new Error('Enlace de C sin destino distinto en ' + id + ': ' + target);
     }
   }
-  return course;
+  const downloads = Object.fromEntries(Object.entries(course.bootstrap ?? {}).map(([path, bytes]) => [path, Buffer.from(bytes)]));
+  return {...course, downloads};
 }

@@ -1,0 +1,2 @@
+c memoria c
+array memoria

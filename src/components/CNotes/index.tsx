@@ -1,4 +1,5 @@
 import CodeBlock from '@theme/CodeBlock';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import {getConcept} from '@site/src/content/concepts';
 import {cPracticeExample} from '@site/src/practice/adapters/c/examples';
 import {ConceptNote, type NoteContent} from '../ConceptNote';
@@ -10,25 +11,34 @@ type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: strin
   filename: string;
   commands: string;
   requirements: string;
+  inputFiles?: readonly string[];
+  expectedFiles?: Readonly<Record<string, string | readonly number[] | null>>;
   expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string};
 };
 type CNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]};
 
-function formatExpected(expected: CExample['expected'], filename: string): string {
+function formatExpected({expected, filename, expectedFiles}: CExample): string {
   if ('line' in expected) {
     return ['Error de compilación', `${filename}, línea ${expected.line}`, `El mensaje menciona ${expected.fragment}`].join('\n');
   }
   const {stdout, stderr, status} = expected;
   const channel = (value: string) => value ? JSON.stringify(value) : 'vacío';
-  return [`stdout ${channel(stdout)}`, `stderr ${channel(stderr)}`, `Código de salida ${status}`].join('\n');
+  const files = Object.entries(expectedFiles ?? {}).map(([path, content]) => {
+    if (content === null) return `${path} ausente`;
+    const shown = typeof content === 'string' ? JSON.stringify(content)
+      : content.map(byte => byte.toString(16).padStart(2, '0')).join(' ');
+    return `${path} → ${shown}`;
+  });
+  return [`stdout ${channel(stdout)}`, `stderr ${channel(stderr)}`, `Código de salida ${status}`, ...files].join('\n');
 }
 
 export function CCourseCard({note}: {note?: CNote}) {
+  const fixtureBase = useBaseUrl('/practice/c/');
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de C');
   const examples = note.examples.map(example => ({
     ...example, external: cPracticeExample(note.id) !== example.id,
-    hint: '', verbatimOutput: true, textOutput: formatExpected(example.expected, example.filename),
+    hint: '', verbatimOutput: true, textOutput: formatExpected(example),
   }));
   return <ConceptNote concept={{...metadata, ...note, examples}} conceptId={note.id} kind="c" language="c"
     formatText={inlineCode} afterContent={note.related && <RelatedNotes ids={note.related} />}
@@ -38,6 +48,10 @@ export function CCourseCard({note}: {note?: CNote}) {
         <summary>Ejecutar en tu entorno</summary>
         <p>{example.requirements}</p>
         <p>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</p>
+        {example.inputFiles && <p>Guarda los datos con la ruta indicada junto al código.</p>}
+        {example.inputFiles && <ul>{example.inputFiles.map(path => <li key={path}>
+          <a href={fixtureBase + path} download>Descargar {path}</a>
+        </li>)}</ul>}
         <CodeBlock language="bash">{example.commands}</CodeBlock>
       </details>
     </>} />;

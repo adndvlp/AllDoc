@@ -1,0 +1,5 @@
+103;Lapiz;12;500
+101;Cuaderno;4;2500
+105;Goma;0;300
+102;Regla;7;1200
+104;Lapiz color;12;800
