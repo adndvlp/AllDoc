@@ -8,7 +8,10 @@ on:
       - 'docs/lenguajes/c/**'
       - 'scripts/lib/c-notes.mjs'
       - 'scripts/lib/course-notes.mjs'
+      - 'scripts/lib/install-c23-compiler.sh'
       - 'scripts/prepare-c-notes.mjs'
+      - 'scripts/verify-c-publication.mjs'
+      - 'tests/c-publication.test.mjs'
       - 'specs/c.md'
       - 'src/components/CNotes/**'
       - 'src/content/c-curriculum.ts'
@@ -41,6 +44,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run prepare:c -- --check
+      - run: node --test tests/c-publication.test.mjs
       - name: Verificar recetas de proyectos y depuración
         run: node --test --test-concurrency=1 tests/c-projects.test.mjs
         env:
@@ -52,12 +56,7 @@ jobs:
           CC: clang
       - name: Preparar Clang 19 para C23
         timeout-minutes: 4
-        run: |
-          if ! command -v clang-19 >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends clang-19
-          fi
-          clang-19 --version
+        run: bash scripts/lib/install-c23-compiler.sh
       - name: Ejecutar C moderno y las recetas de plataforma disponibles
         run: node --test --test-concurrency=1 tests/c-modern.test.mjs
         env:
@@ -66,10 +65,12 @@ jobs:
         run: npx playwright install --with-deps chromium --only-shell
       - name: Generar el sitio estático
         run: npm run build -- --out-dir .ui-build
+      - name: Cotejar todas las fichas y descargas de C
+        run: npm run verify:c:publication -- .ui-build
       - name: Probar las descargas y capturar Lenguajes
         run: >-
           npm run test:ui -- tests/ui/c.spec.ts tests/ui/sql-navigation.spec.ts
-          --grep 'c: archivo binario descargable|c: proyecto Make|c: tabla hash|c: inventario modular|c: C23|entrada de Lenguajes:'
+          --grep 'c:|entrada de Lenguajes:'
           --update-snapshots=all --workers=1 --retries=0 --reporter=dot
       - uses: actions/upload-artifact@v7.0.2
         if: always()

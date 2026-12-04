@@ -14,6 +14,7 @@
     "prepare:rust": "node scripts/prepare-rust-notes.mjs",
     "prepare:c": "node scripts/prepare-c-notes.mjs",
     "prepare:c:browser": "node scripts/lib/c-browser-assets.mjs",
+    "verify:c:publication": "node --experimental-strip-types scripts/verify-c-publication.mjs",
     "prepare:asm": "node scripts/prepare-asm-notes.mjs",
     "prepare:asm-arm": "node scripts/prepare-asm-arm-notes.mjs",
     "prepare:asm:runtime": "bash scripts/lib/asm-browser-build-linker.sh && node scripts/lib/asm-browser-assets.mjs",

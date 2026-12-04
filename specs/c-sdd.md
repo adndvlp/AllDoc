@@ -402,6 +402,8 @@ Los puntos son entregas pequeñas y revisables; no se ejecutan automáticamente 
 | 15 | Bloque F: C moderno, concurrencia y plataformas. | 11, 13 cuando aplique | Ejemplo C23 se etiqueta C17, API no disponible no se distingue o programa nativo se ofrece como integrado. | Compilación por edición/cabecera, documentación de entornos y restricciones; casos locales específicos; solo promocionar capacidades verificadas. |
 | 16 | Revisión integral y despliegue. | Puntos editoriales completos y gates aprobados para capacidades que se publiquen | Navegación directa, build, aislamiento, persistencia o UI presenta regresión; manifiesto no corresponde a versión. | Build/typecheck/tests existentes, pruebas reales de contenido y práctica, despliegue estático y navegación en dispositivos objetivo; inventario de cobertura y evidencia publicada. |
 
+[Inventario y verificación de publicación de C](verification/c-point-16.md)
+
 ### Estrategia transversal de pruebas
 
 - **Contenido:** comprobar unicidad de clave por grupo e ID global, primera ficha Definición, referencias válidas, ejemplos con requisitos y resultado, flags/versiones y etiquetas de entorno; generar catálogo y verificar rutas, título y menú.

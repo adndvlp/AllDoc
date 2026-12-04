@@ -63,7 +63,14 @@ jobs:
             exit "$status"
           fi
 
+      - name: Preparar Clang 19 para C23
+        timeout-minutes: 4
+        run: bash scripts/lib/install-c23-compiler.sh
+
       - name: Pruebas de código y tipos
+        env:
+          CC: clang-19
+          CXX: clang++-19
         run: |
           npm test
           npm run typecheck
@@ -102,6 +109,7 @@ jobs:
           npm run build
           npm run verify:asm:publication
           npm run build:runtime
+          npm run verify:c:publication -- build .runtime-build
           npm run verify:asm-arm:publication -- build .runtime-build
 
       - name: Publicar en Cloudflare
@@ -111,6 +119,12 @@ jobs:
         run: |
           npx --yes wrangler@latest deploy --name alldoc-practica --assets .runtime-build --compatibility-date 2026-11-23
           npx --yes wrangler@latest pages deploy build --project-name alldoc --branch main
+
+      - name: Comprobar fichas y runtime de C en producción
+        env:
+          SITE_URL: https://alldoc-dmo.pages.dev
+          PRACTICE_ORIGIN: https://alldoc-practica.andngdv-lpr.workers.dev
+        run: npm run verify:c:publication -- --production
 
       - name: Comprobar fichas y runtime de ASM ARM en producción
         env:
