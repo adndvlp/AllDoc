@@ -4,10 +4,10 @@ import {validCArgs, validCStdin} from './c-browser-input.mjs';
 const blocks = new RegExp('^' + fence + '(c|cpp|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
 const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
-const profiles = new Set([
+const cFormat = {tool: 'c', label: 'C', profiles: new Set([
   'c99-hosted', 'c11-hosted', 'c17-hosted', 'c23-hosted', 'c11-threads',
   'c17-posix', 'c17-win32', 'c17-glib', 'c17-freestanding', 'c17-wasm32',
-]);
+])};
 
 function jsonField(fields, key) {
   try {return JSON.parse(fields.get(key));} catch {return undefined;}
@@ -20,9 +20,9 @@ function validFiles(files, allowAbsent = false) {
         || (Array.isArray(bytes) && bytes.every(byte => Number.isInteger(byte) && byte >= 0 && byte <= 255))));
 }
 
-function parseFixtures(section) {
+function parseFixtures(section, label) {
   const fixtures = JSON.parse(fixtureBlock.exec(section)?.[1] ?? 'null');
-  if (!validFiles(fixtures)) throw new Error('Datos compartidos de C inválidos');
+  if (!validFiles(fixtures)) throw new Error(`Datos compartidos de ${label} inválidos`);
   return fixtures;
 }
 
@@ -75,7 +75,7 @@ function parseSources(blocks, main, id) {
   });
 }
 
-function parseCExample(part, numberedId) {
+function parseCompiledExample(part, numberedId, {tool, label, profiles}) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const content = lines.join('\n');
   const fenced = [...content.matchAll(blocks)];
@@ -88,20 +88,20 @@ function parseCExample(part, numberedId) {
     return '';
   });
   const key = /^`([a-z0-9]+(?:-[a-z0-9]+)*)`$/.exec(fields.get('Clave') ?? '')?.[1];
-  const filename = /^`((?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.c)`$/.exec(fields.get('Archivo') ?? '')?.[1];
+  const filename = /^`((?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:c|cpp))`$/.exec(fields.get('Archivo') ?? '')?.[1];
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
   const profile = /^`([a-z0-9-]+)`$/.exec(fields.get('Perfil') ?? '')?.[1];
   const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
-  if (!key || !filename || !title || !instructions || !requirements || prose.trim() || mainInfo || shellInfo
-    || language !== 'c' || shell !== 'bash' || !code?.trim() || !commands?.trim()
+  if (!key || !filename?.endsWith('.' + tool) || !title || !instructions || !requirements || prose.trim() || mainInfo || shellInfo
+    || language !== tool || shell !== 'bash' || !code?.trim() || !commands?.trim()
     || !profiles.has(profile) || !resultKind) {
-    throw new Error('Receta de C incompleta en ' + numberedId);
+    throw new Error(`Receta de ${label} incompleta en ${numberedId}`);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
   const sourceFiles = parseSources(fenced, filename, id);
-  const archive = 'proyectos/' + id.slice(2) + '.zip';
+  const archive = 'proyectos/' + id.slice(tool.length + 1) + '.zip';
   const expected = jsonField(fields, 'Resultado esperado');
   const libraries = fields.has('Bibliotecas') ? jsonField(fields, 'Bibliotecas') : [];
   if (!Array.isArray(libraries) || libraries.length > 1 || !libraries.every(name => name === 'm')) {
@@ -129,39 +129,41 @@ function parseCExample(part, numberedId) {
     textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
 }
 
-export function parseCSource(markdown) {
-  const course = parseCourse(markdown, 'c', parseCExample, undefined, parseFixtures,
+export function parseCompiledSource(markdown, format) {
+  const {tool, label} = format;
+  const course = parseCourse(markdown, tool, (part, id) => parseCompiledExample(part, id, format),
+    undefined, section => parseFixtures(section, label),
     {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes});
-  if (!course.groups.length) throw new Error('Faltan fichas de C');
+  if (!course.groups.length) throw new Error(`Faltan fichas de ${label}`);
   const notes = course.groups.flatMap(group => group.children);
   const ids = new Set(notes.map(({meta}) => meta.id));
   for (const group of course.groups) {
-    if (group.children[0].meta.id !== `lenguajes/c/${group.key}/definicion`) {
+    if (group.children[0].meta.id !== `lenguajes/${tool}/${group.key}/definicion`) {
       throw new Error('Clave de Definición inválida en ' + group.key);
     }
   }
   for (const {meta, body: {id, examples, related = []}} of notes) {
     meta.label = meta.label.replace(/`([^`]+)`/g, '$1');
-    if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Receta de C duplicada en ' + id);
+    if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error(`Receta de ${label} duplicada en ${id}`);
     for (const example of examples) {
       const sources = [example.filename, ...(example.sourceFiles ?? []).map(file => file.path)];
       for (const path of example.inputFiles ?? []) {
-        if (!Object.hasOwn(course.bootstrap ?? {}, path)) throw new Error('Archivo de entrada de C sin datos en ' + example.id + ': ' + path);
+        if (!Object.hasOwn(course.bootstrap ?? {}, path)) throw new Error(`Archivo de entrada de ${label} sin datos en ${example.id}: ${path}`);
         if (example.archive && sources.some(source => source === path || source.startsWith(path + '/') || path.startsWith(source + '/'))) {
-          throw new Error('Archivo de entrada de C en conflicto con el proyecto en ' + example.id + ': ' + path);
+          throw new Error(`Archivo de entrada de ${label} en conflicto con el proyecto en ${example.id}: ${path}`);
         }
       }
     }
     for (const target of related) {
-      if (target === id || !ids.has(target)) throw new Error('Enlace de C sin destino distinto en ' + id + ': ' + target);
+      if (target === id || !ids.has(target)) throw new Error(`Enlace de ${label} sin destino distinto en ${id}: ${target}`);
     }
   }
   const downloads = Object.fromEntries(Object.entries(course.bootstrap ?? {}).map(([path, bytes]) => [path, Buffer.from(bytes)]));
   return {...course, downloads};
 }
 
-export async function prepareCSource(markdown) {
-  const course = parseCSource(markdown);
+export async function prepareCompiledSource(markdown, format) {
+  const course = parseCompiledSource(markdown, format);
   for (const {children} of course.groups) {
     for (const {body} of children) {
       for (const example of body.examples) {
@@ -175,3 +177,6 @@ export async function prepareCSource(markdown) {
   }
   return course;
 }
+
+export const parseCSource = markdown => parseCompiledSource(markdown, cFormat);
+export const prepareCSource = markdown => prepareCompiledSource(markdown, cFormat);

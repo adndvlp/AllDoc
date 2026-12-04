@@ -18,7 +18,7 @@ type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: strin
   expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string}
     | {phase: string; fragment: string};
 };
-type CNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]};
+export type CompiledNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]};
 
 function formatExpected({expected, filename, expectedFiles}: CExample): string {
   if ('line' in expected) {
@@ -40,18 +40,19 @@ function formatExpected({expected, filename, expectedFiles}: CExample): string {
   return [`stdout ${channel(stdout)}`, `stderr ${channel(stderr)}`, `Código de salida ${status}`, ...files].join('\n');
 }
 
-export function CCourseCard({note}: {note?: CNote}) {
-  const fixtureBase = useBaseUrl('/practice/c/');
+export function CompiledCourseCard({note, language, practiceExample}: {note?: CompiledNote;
+  language: 'c' | 'cpp'; practiceExample?: string}) {
+  const fixtureBase = useBaseUrl(`/practice/${language}/`);
   const metadata = note && getConcept(note.id);
-  if (!note || !metadata) throw new Error('Ficha desconocida de C');
+  if (!note || !metadata) throw new Error(`Ficha desconocida de ${language === 'c' ? 'C' : 'C++'}`);
   const examples = note.examples.map(example => ({
-    ...example, external: cPracticeExample(note.id) !== example.id,
+    ...example, external: practiceExample !== example.id,
     hint: '', verbatimOutput: true, textOutput: formatExpected(example),
   }));
-  return <ConceptNote concept={{...metadata, ...note, examples}} conceptId={note.id} kind="c" language="c"
+  return <ConceptNote concept={{...metadata, ...note, examples}} conceptId={note.id} kind={language} language={language}
     formatText={inlineCode} afterContent={note.related && <RelatedNotes ids={note.related} />}
     renderCode={example => <>
-      <CodeBlock language="c" title={example.filename}>{example.code}</CodeBlock>
+      <CodeBlock language={language} title={example.filename}>{example.code}</CodeBlock>
       <details className={styles.more}>
         <summary>Ejecutar en tu entorno</summary>
         <p>{example.requirements}</p>
@@ -71,4 +72,8 @@ export function CCourseCard({note}: {note?: CNote}) {
         <CodeBlock language="bash">{example.commands}</CodeBlock>
       </details>
     </>} />;
+}
+
+export function CCourseCard({note}: {note?: CompiledNote}) {
+  return <CompiledCourseCard note={note} language="c" practiceExample={note && cPracticeExample(note.id)} />;
 }

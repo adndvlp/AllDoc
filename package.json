@@ -13,6 +13,7 @@
     "prepare:r:notes": "node scripts/prepare-r-notes.mjs",
     "prepare:rust": "node scripts/prepare-rust-notes.mjs",
     "prepare:c": "node scripts/prepare-c-notes.mjs",
+    "prepare:cpp": "node scripts/prepare-cpp-notes.mjs",
     "prepare:c:browser": "node scripts/lib/c-browser-assets.mjs",
     "verify:c:publication": "node --experimental-strip-types scripts/verify-c-publication.mjs",
     "prepare:asm": "node scripts/prepare-asm-notes.mjs",

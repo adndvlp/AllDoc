@@ -21,6 +21,16 @@ on:
       - 'tests/c-modern.test.mjs'
       - 'tests/c-projects.test.mjs'
       - 'tests/ui/c.spec.ts'
+      - 'docs/lenguajes/cpp/**'
+      - 'static/apuntes/lenguajes/cpp/**'
+      - 'scripts/lib/cpp-notes.mjs'
+      - 'scripts/prepare-cpp-notes.mjs'
+      - 'specs/cpp*.md'
+      - 'src/components/CppNotes/**'
+      - 'src/content/cpp-*.ts'
+      - 'src/content/notes/cpp/**'
+      - 'tests/cpp-*.test.*'
+      - 'tests/ui/cpp.spec.ts'
   workflow_dispatch:
 
 permissions:
@@ -44,7 +54,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run prepare:c -- --check
+      - run: npm run prepare:cpp -- --check
       - run: node --test tests/c-publication.test.mjs
+      - name: Cotejar el temario y compilar las fichas de C++
+        env:
+          CXX: g++
+        run: node --test --test-concurrency=1 tests/cpp-foundation.test.mjs tests/cpp-navigation.test.ts
       - name: Verificar recetas de proyectos y depuración
         run: node --test --test-concurrency=1 tests/c-projects.test.mjs
         env:
@@ -70,8 +85,8 @@ jobs:
         run: npm run verify:c:publication -- .ui-build
       - name: Probar las descargas y capturar Lenguajes
         run: >-
-          npm run test:ui -- tests/ui/c.spec.ts tests/ui/sql-navigation.spec.ts
-          --grep 'c:|entrada de Lenguajes:'
+          npm run test:ui -- tests/ui/c.spec.ts tests/ui/cpp.spec.ts tests/ui/sql-navigation.spec.ts
+          --grep 'c:|cpp:|entrada de Lenguajes:'
           --update-snapshots=all --workers=1 --retries=0 --reporter=dot
       - uses: actions/upload-artifact@v7.0.2
         if: always()
