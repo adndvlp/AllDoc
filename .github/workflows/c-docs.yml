@@ -23,6 +23,7 @@ on:
       - 'tests/ui/c.spec.ts'
       - 'docs/lenguajes/cpp/**'
       - 'static/apuntes/lenguajes/cpp/**'
+      - 'static/practice/cpp/**'
       - 'scripts/lib/cpp-notes.mjs'
       - 'scripts/prepare-cpp-notes.mjs'
       - 'specs/cpp*.md'

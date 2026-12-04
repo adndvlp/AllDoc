@@ -1,5 +1,16 @@
 # C++
 
+## Datos compartidos
+
+```json
+{
+  "datos/productos.csv": "id,nombre,precio_centavos,unidades\n1,Sensor,12500,2\n2,Cable USB,3500,3\n3,Adaptador,12500,0\n",
+  "datos/lecturas.txt": "19\n21\n22",
+  "datos/lecturas-invalidas.txt": "sin señal\n"
+}
+```
+
+
 ## Introducción
 
 **Clave** `introduccion`
@@ -2435,9 +2446,3961 @@ c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
     ./ejemplo
 ```
 
+## Arrays y registros
+
+**Clave** `tipos-compuestos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Los arrays reúnen elementos del mismo tipo. Un registro reúne miembros con nombres y puede combinar tipos distintos.
+**Búsqueda** tipos compuestos, array, struct, campo, registro
+**Para recordar** Usa un array para valores repetidos y un registro cuando cada campo tenga un significado distinto.
+
+#### Lee los miembros de una estación
+
+**Clave** `comprobar-definicion`
+**Objetivo** Lee los miembros de una estación y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Mar: 18 21\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Estacion { const char* ciudad; int temperaturas[2]; };
+    Estacion costa{"Mar", {18, 21}};
+    std::cout << costa.ciudad << ": " << costa.temperaturas[0] << ' ' << costa.temperaturas[1] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Arrays nativos
+
+**Clave** `arrays`
+**Definición** Un array nativo de tipo T[N] guarda N objetos T contiguos.
+**Búsqueda** array nativo, arreglo nativo, C array, T[N]
+**Para recordar** Una inicialización con llaves y menos valores que elementos deja los enteros restantes en cero.
+
+#### Comprueba el elemento omitido al inicializar
+
+**Clave** `comprobar-arrays`
+**Objetivo** Comprueba el elemento omitido al inicializar y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 5 0\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int lecturas[3]{7, 5};
+    std::cout << lecturas[0] << ' ' << lecturas[1] << ' ' << lecturas[2] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Índices y límites
+
+**Clave** `indices`
+**Definición** Los índices válidos de un array de N elementos van de cero a N menos uno.
+**Búsqueda** índices, límites, out of bounds, bounds
+**Para recordar** Valida los índices externos antes de acceder. Un acceso fuera del intervalo tiene comportamiento indefinido.
+
+#### Rechaza el índice negativo
+
+**Clave** `comprobar-indices`
+**Objetivo** Rechaza el índice negativo y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"fuera\n12\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int datos[]{10, 12, 14};
+    for (int i : {-1, 1}) {
+        if (i < 0 || i >= 3) std::cout << "fuera\n";
+        else std::cout << datos[i] << '\n';
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Arrays multidimensionales
+
+**Clave** `matrices`
+**Definición** Una matriz nativa de dos dimensiones es un array de filas, cada una con igual cantidad de elementos.
+**Búsqueda** matriz, array bidimensional, filas, columnas
+**Para recordar** Escribe matriz[fila][columna]. En C++20 matriz[fila,columna] usa la expresión coma y no designa dos índices.
+
+#### Suma cada columna
+
+**Clave** `comprobar-matrices`
+**Objetivo** Suma cada columna y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 9 14\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int tabla[2][3]{{1, 3, 6}, {3, 6, 8}};
+    for (int j = 0; j < 3; ++j) std::cout << (j ? " " : "") << tabla[0][j] + tabla[1][j];
+    std::cout << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### std::array
+
+**Clave** `std-array`
+**Definición** std::array guarda una cantidad fija de elementos, ofrece size y permite copiar el contenedor completo.
+**Búsqueda** std::array, tamaño fijo, fixed array, array STL
+**Para recordar** El número de elementos forma parte del tipo. std::array<int, 0> representa un intervalo fijo vacío.
+
+#### Copia un array de tamaño fijo
+
+**Clave** `comprobar-std-array`
+**Objetivo** Copia un array de tamaño fijo y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 7 3\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+
+int main() {
+    std::array<int, 2> original{7, 9};
+    auto copia = original;
+    copia[0] = 3;
+    std::cout << original.size() << ' ' << original[0] << ' ' << copia[0] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Range-based for
+
+**Clave** `range-for`
+**Definición** Un for por rango enlaza o copia de manera sucesiva los elementos de un rango.
+**Búsqueda** range-based for, iterar, for por rango, auto&
+**Para recordar** Usa auto& para modificar cada elemento y const auto& para leer objetos sin copiarlos.
+
+#### Actualiza las unidades por referencia
+
+**Clave** `comprobar-range-for`
+**Objetivo** Actualiza las unidades por referencia y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 6 8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int unidades[]{2, 3, 4};
+    for (auto& valor : unidades) valor *= 2;
+    std::cout << unidades[0] << ' ' << unidades[1] << ' ' << unidades[2] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### struct y agregados
+
+**Clave** `struct`
+**Definición** Los miembros de una struct son públicos por defecto. Un agregado permite inicializar los miembros con una lista de llaves.
+**Búsqueda** struct, agregado, aggregate, campos designados
+**Para recordar** Los inicializadores designados de C++20 siguen el orden de declaración.
+
+#### Inicializa un producto por nombre de miembro
+
+**Clave** `comprobar-struct`
+**Objetivo** Inicializa un producto por nombre de miembro y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cable USB: 10500\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    struct Producto { std::string nombre; int precio; int unidades; };
+    const Producto cable{.nombre = "Cable USB", .precio = 3500, .unidades = 3};
+    std::cout << cable.nombre << ": " << cable.precio * cable.unidades << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### enum y enum class
+
+**Clave** `enum`
+**Definición** Una enumeración define valores con nombre. enum class añade un ámbito y evita la conversión implícita a enteros.
+**Búsqueda** enum, enum class, scoped enum, enumeradores
+**Para recordar** Usa el nombre calificado y convierte de manera explícita si necesitas su representación.
+
+#### Distingue dos estados del inventario
+
+**Clave** `comprobar-enum`
+**Objetivo** Distingue dos estados del inventario y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"en stock 1\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    enum class Estado { agotado, disponible };
+    const Estado actual{Estado::disponible};
+    std::cout << (actual == Estado::disponible ? "en stock" : "agotado")
+              << ' ' << static_cast<int>(actual) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### union
+
+**Clave** `union`
+**Definición** Una union comparte almacenamiento entre sus miembros. En general se lee el miembro cuya vida está activa.
+**Búsqueda** union, miembro activo, active member, tagged union
+**Para recordar** Conserva una etiqueta si otras partes del programa necesitan conocer el miembro activo. std::variant puede administrarla.
+
+#### Cambia el miembro activo antes de leer
+
+**Clave** `comprobar-union`
+**Objetivo** Cambia el miembro activo antes de leer y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\n2.5\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    union Lectura { int cuenta; double medida; };
+    Lectura valor{.cuenta = 8};
+    std::cout << valor.cuenta << '\n';
+    valor.medida = 2.5;
+    std::cout << valor.medida << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Descomposición estructurada
+
+**Clave** `structured-bindings`
+**Definición** La descomposición estructurada declara nombres para los componentes de un objeto compatible.
+**Búsqueda** structured binding, descomposición, destructuring, auto [x y]
+**Para recordar** auto [a, b] inicializa un objeto interno por valor. auto& [a, b] enlaza al objeto original.
+
+#### Modifica un miembro mediante su nuevo nombre
+
+**Clave** `comprobar-structured-bindings`
+**Objetivo** Modifica un miembro mediante su nuevo nombre y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12 3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Tramo { int distancia; int tiempo; };
+    Tramo trayecto{10, 3};
+    auto& [distancia, tiempo] = trayecto;
+    distancia += 2;
+    std::cout << trayecto.distancia << ' ' << tiempo << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Cadenas de caracteres
+
+**Clave** `cadenas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El texto puede residir en una cadena propietaria, un array terminado en cero o una vista de caracteres prestados.
+**Búsqueda** cadenas, texto, string, caracteres
+**Para recordar** Elige std::string si necesitas conservar el texto cuando desaparezca el original.
+
+#### Conserva un nombre después de editar el original
+
+**Clave** `comprobar-definicion`
+**Objetivo** Conserva un nombre después de editar el original y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string nombre{"Sensor"};
+    const std::string copia{nombre};
+    nombre = "Cable";
+    std::cout << copia << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### std::string
+
+**Clave** `string`
+**Definición** std::string posee y administra una secuencia de elementos char que puede crecer.
+**Búsqueda** std::string, string, cadena dinámica
+**Para recordar** Las posiciones cuentan elementos char. El significado de cada elemento depende de la codificación.
+
+#### Agrega un sufijo al identificador
+
+**Clave** `comprobar-string`
+**Objetivo** Agrega un sufijo al identificador y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"ref-07\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string id{"ref"};
+    id += "-07";
+    std::cout << id << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### size, empty, at
+
+**Clave** `size-empty-at`
+**Definición** size cuenta elementos, empty comprueba si la cadena está vacía y at comprueba el índice.
+**Búsqueda** string size, string empty, string at, out_of_range
+**Para recordar** at(size()) lanza std::out_of_range porque el índice queda fuera del intervalo.
+
+#### Consulta el tamaño y maneja el índice inválido
+
+**Clave** `comprobar-size-empty-at`
+**Objetivo** Consulta el tamaño y maneja el índice inválido y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 r\nfuera\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+int main() {
+    const std::string clave{"ref"};
+    if (!clave.empty()) std::cout << clave.size() << ' ' << clave.at(0) << '\n';
+    try { std::cout << clave.at(clave.size()) << '\n'; }
+    catch (const std::out_of_range&) { std::cout << "fuera\n"; }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Concatenación y comparación
+
+**Clave** `concatenacion-comparacion`
+**Definición** El operador + concatena si al menos un operando es std::string. La comparación sigue el orden lexicográfico.
+**Búsqueda** concatenar, concatenation, comparación lexicográfica, string +
+**Para recordar** Construye un std::string explícito si quieres concatenar dos literales.
+
+#### Compara códigos con un prefijo común
+
+**Clave** `comprobar-concatenacion-comparacion`
+**Objetivo** Compara códigos con un prefijo común y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"A-02 antes de A-10\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    const auto a = std::string{"A-"} + "02";
+    const auto b = std::string{"A-"} + "10";
+    if (a < b) std::cout << a << " antes de " << b << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### find, npos
+
+**Clave** `find-npos`
+**Definición** find devuelve la posición de la primera coincidencia o npos si el texto no aparece.
+**Búsqueda** string find, npos, buscar texto
+**Para recordar** Comprueba npos antes de operar con el índice o de pasarlo a substr.
+
+#### Localiza un separador y comprueba la ausencia
+
+**Clave** `comprobar-find-npos`
+**Objetivo** Localiza un separador y comprueba la ausencia y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6\nsin coma\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    const std::string texto{"Sensor:18"};
+    auto posicion = texto.find(':');
+    if (posicion != std::string::npos) std::cout << posicion << '\n';
+    if (texto.find(',') == std::string::npos) std::cout << "sin coma\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### substr
+
+**Clave** `substr`
+**Definición** substr construye una cadena independiente a partir de un segmento de la original.
+**Búsqueda** substr, subcadena, substring, segmento
+**Para recordar** El segundo argumento es una longitud. Si supera el resto de la cadena, el segmento termina al final.
+
+#### Extrae las dos partes de un código
+
+**Clave** `comprobar-substr`
+**Objetivo** Extrae las dos partes de un código y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"SEN 018\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    const std::string codigo{"SEN-018"};
+    std::cout << codigo.substr(0, 3) << ' ' << codigo.substr(4) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### insert, erase, replace
+
+**Clave** `modificacion`
+**Definición** insert añade texto, erase quita un tramo y replace lo sustituye.
+**Búsqueda** string insert, string erase, string replace, edición
+**Para recordar** Recalcula los índices posteriores si la edición cambió la longitud de la cadena.
+
+#### Normaliza una etiqueta en tres pasos
+
+**Clave** `comprobar-modificacion`
+**Objetivo** Normaliza una etiqueta en tres pasos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sensor-2\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string nombre{"[sensor_1]"};
+    nombre.erase(0, 1);
+    nombre.erase(nombre.size() - 1);
+    nombre.replace(6, 2, "2");
+    nombre.insert(6, "-");
+    std::cout << nombre << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Conversión stoi, to_string
+
+**Clave** `conversion`
+**Definición** stoi convierte un prefijo en un int y to_string escribe un número como cadena.
+**Búsqueda** stoi, to_string, invalid_argument, conversión cadena entero
+**Para recordar** Usa la posición final para detectar un sufijo sobrante. Contempla valores inválidos o fuera de rango.
+
+#### Detecta un sufijo después del número
+
+**Clave** `comprobar-conversion`
+**Objetivo** Detecta un sufijo después del número y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"42 2\nsobran datos\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    const std::string texto{"42x"};
+    std::size_t usados{};
+    const int valor = std::stoi(texto, &usados);
+    std::cout << std::to_string(valor) << ' ' << usados << '\n';
+    if (usados != texto.size()) std::cout << "sobran datos\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Cadenas C y terminador nulo
+
+**Clave** `c-strings`
+**Definición** Una cadena C termina con un char de valor cero. strlen lee hasta encontrar ese terminador.
+**Búsqueda** cadena C, c_str, strlen, terminador nulo, null terminator
+**Para recordar** Incluye espacio para el terminador y evita conservar el puntero de c_str() tras modificar o destruir la fuente.
+
+#### Compara bytes reservados y longitud de texto
+
+**Clave** `comprobar-c-strings`
+**Objetivo** Compara bytes reservados y longitud de texto y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 4\n","stderr":"","status":0}
+
+```cpp
+#include <cstring>
+#include <iostream>
+
+int main() {
+    const char etiqueta[]{"USB2"};
+    std::cout << sizeof etiqueta << ' ' << std::strlen(etiqueta) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### std::string_view y vida útil
+
+**Clave** `string-view`
+**Definición** std::string_view describe un rango de caracteres sin poseer sus bytes.
+**Búsqueda** std::string_view, vista de cadena, string_view lifetime, préstamo de texto
+**Para recordar** Usa la vista mientras su fuente siga viva y sin invalidar. El puntero de data() no garantiza un terminador al final de la vista.
+**Ver también** `punteros/dangling`, `memoria/vida-util`
+
+#### Recorta una vista mientras su fuente sigue viva
+
+**Clave** `comprobar-string-view`
+**Objetivo** Recorta una vista mientras su fuente sigue viva y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor 6\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+#include <string_view>
+
+int main() {
+    const std::string texto{"tag:Sensor"};
+    std::string_view vista{texto};
+    vista.remove_prefix(4);
+    std::cout << vista << ' ' << vista.size() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### UTF-8 y unidades de código
+
+**Clave** `utf8`
+**Definición** UTF-8 usa uno o más bytes por punto de código. Un carácter percibido puede abarcar varios puntos de código.
+**Búsqueda** UTF-8, Unicode, bytes, code units, grafema
+**Para recordar** En UTF-8 size cuenta bytes. Un corte por índice arbitrario puede partir una secuencia.
+
+#### Cuenta las unidades de código de una letra acentuada
+
+**Clave** `comprobar-utf8`
+**Objetivo** Cuenta las unidades de código de una letra acentuada y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+int main() {
+    const std::u8string_view letra{u8"\u00E9"};
+    std::cout << letra.size() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Colecciones iniciales y algoritmos manuales
+
+**Clave** `colecciones-basicas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una colección almacena elementos y ofrece operaciones para agregarlos, recorrerlos o encontrar uno.
+**Búsqueda** colecciones, contenedor, inventario, centavos
+**Para recordar** Usa centavos enteros y amplía el tipo antes de multiplicar precio y unidades.
+**Ver también** `tipos-compuestos/struct`, `archivos/lectura-lineas`, `preprocesador/traduccion-enlazado`
+
+#### Calcula el valor de dos productos
+
+**Clave** `comprobar-definicion`
+**Objetivo** Calcula el valor de dos productos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"35500\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    struct Entrada { int centavos; int unidades; };
+    const std::vector<Entrada> filas{{12500, 2}, {3500, 3}};
+    long long valor{};
+    for (const auto& [centavos, unidades] : filas) valor += 1LL * centavos * unidades;
+    std::cout << valor << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Reto de B2 · valorar inventario
+
+**Clave** `valorar-inventario`
+**Objetivo** Calcula el valor total en centavos. Cada fila tiene identificador, nombre entre comillas, precio en centavos y unidades. Prueba un inventario vacío, un identificador repetido y un precio negativo.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"35500\n","stderr":"","status":0}
+**Entrada** "1 \"Sensor\" 12500 2\n2 \"Cable USB\" 3500 3\n3 \"Adaptador\" 12500 0\n"
+
+```cpp
+#include <iomanip>
+#include <iostream>
+#include <stdexcept>
+#include <utility>
+
+#include "inventario.h"
+
+int main() {
+    try {
+        std::vector<Producto> filas;
+        for (;;) {
+            std::cin >> std::ws;
+            if (std::cin.bad()) throw std::invalid_argument{"entrada"};
+            if (std::cin.eof()) break;
+            Producto producto{};
+            if (!(std::cin >> producto.id >> std::quoted(producto.nombre)
+                  >> producto.precio_centavos >> producto.unidades)) {
+                throw std::invalid_argument{"entrada"};
+            }
+            filas.push_back(std::move(producto));
+        }
+        const auto valor = valor_total(filas);
+        std::cout << valor << '\n';
+    } catch (const std::invalid_argument&) {
+        std::cerr << "Producto inválido\n";
+        return 1;
+    } catch (const std::overflow_error&) {
+        std::cerr << "Valor fuera de rango\n";
+        return 1;
+    }
+}
+```
+
+```c inventario.h
+#ifndef ALLDOC_CPP_INVENTARIO_H
+#define ALLDOC_CPP_INVENTARIO_H
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+struct Producto {
+    int id;
+    std::string nombre;
+    int precio_centavos;
+    int unidades;
+};
+
+std::int64_t valor_total(const std::vector<Producto>& filas);
+
+#endif
+```
+
+```cpp inventario.cpp
+#include "inventario.h"
+
+#include <limits>
+#include <stdexcept>
+#include <unordered_set>
+
+std::int64_t valor_total(const std::vector<Producto>& filas) {
+    std::unordered_set<int> ids;
+    std::int64_t total = 0;
+    for (const auto& producto : filas) {
+        if (producto.id <= 0 || producto.nombre.empty()
+            || producto.precio_centavos < 0 || producto.unidades < 0
+            || !ids.insert(producto.id).second) {
+            throw std::invalid_argument{"producto"};
+        }
+        constexpr auto maximo = std::numeric_limits<std::int64_t>::max();
+        const std::int64_t precio = producto.precio_centavos;
+        if (precio != 0 && producto.unidades > maximo / precio) {
+            throw std::overflow_error{"importe"};
+        }
+        const auto valor = precio * producto.unidades;
+        if (valor > maximo - total) throw std::overflow_error{"total"};
+        total += valor;
+    }
+    return total;
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp inventario.cpp -o ejemplo &&
+    ./ejemplo <<'DATOS'
+1 "Sensor" 12500 2
+2 "Cable USB" 3500 3
+3 "Adaptador" 12500 0
+DATOS
+```
+
+### std::vector
+
+**Clave** `vector`
+**Definición** std::vector almacena elementos contiguos y ajusta su capacidad al crecer.
+**Búsqueda** std::vector, vector, array dinámico, colección contigua
+**Para recordar** Si necesita reasignar su almacenamiento, las referencias, los punteros y los iteradores anteriores quedan invalidados.
+
+#### Agrega una observación y consulta el frente
+
+**Clave** `comprobar-vector`
+**Objetivo** Agrega una observación y consulta el frente y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 18 22\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> lecturas{18, 20};
+    lecturas.push_back(22);
+    std::cout << lecturas.size() << ' ' << lecturas.front() << ' ' << lecturas.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### size, capacity, reserve
+
+**Clave** `size-capacity-reserve`
+**Definición** size cuenta elementos construidos. capacity cuenta cuántos caben sin reasignar y reserve pide una capacidad mínima.
+**Búsqueda** vector size, capacity, reserve, capacidad
+**Para recordar** reserve no cambia size. Usa resize para crear elementos accesibles por índice.
+
+#### Observa el tamaño después de reservar capacidad
+
+**Clave** `comprobar-size-capacity-reserve`
+**Objetivo** Observa el tamaño después de reservar capacidad y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> ids{1, 2};
+    ids.reserve(8);
+    std::cout << ids.size() << ' ' << std::boolalpha << (ids.capacity() >= 8) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### push_back, pop_back, resize
+
+**Clave** `modificar-vector`
+**Definición** push_back añade un elemento, pop_back elimina el último y resize cambia el tamaño.
+**Búsqueda** vector push_back, vector pop_back, vector resize
+**Para recordar** Comprueba que haya elementos antes de pop_back. Si resize crece con un valor explícito, usa ese valor para los nuevos elementos.
+
+#### Ajusta el vector con las tres operaciones
+
+**Clave** `comprobar-modificar-vector`
+**Objetivo** Ajusta el vector con las tres operaciones y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 6 0 0\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> unidades{4, 6};
+    unidades.push_back(8);
+    unidades.pop_back();
+    unidades.resize(4, 0);
+    std::cout << unidades[0] << ' ' << unidades[1] << ' ' << unidades[2] << ' ' << unidades[3] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### at y operator[]
+
+**Clave** `acceso-vector`
+**Definición** En vector, at comprueba el índice y operator[] exige que esté dentro del tamaño del contenedor.
+**Búsqueda** vector at, operator[], subscripting, acceso de vector
+**Para recordar** En C++20 un índice inválido con [] incumple su precondición. at lanza std::out_of_range.
+
+#### Lee un elemento y maneja un acceso fuera de rango
+
+**Clave** `comprobar-acceso-vector`
+**Objetivo** Lee un elemento y maneja un acceso fuera de rango y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\nfuera\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int main() {
+    const std::vector<int> ids{1, 2, 3};
+    std::cout << ids[1] << '\n';
+    try { std::cout << ids.at(3) << '\n'; }
+    catch (const std::out_of_range&) { std::cout << "fuera\n"; }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Búsqueda lineal
+
+**Clave** `busqueda-lineal`
+**Definición** La búsqueda lineal compara con cada elemento hasta encontrar una coincidencia o agotar la colección.
+**Búsqueda** búsqueda lineal, linear search, recorrido secuencial
+**Para recordar** No exige orden previo. Devolver en la primera coincidencia selecciona el primer índice aunque haya duplicados.
+
+#### Busca un identificador presente y otro ausente
+
+**Clave** `comprobar-busqueda-lineal`
+**Objetivo** Busca un identificador presente y otro ausente y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0\nno existe\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <optional>
+#include <vector>
+
+int main() {
+    const std::vector<int> ids{2, 1, 2};
+    const auto buscar = [&ids](int clave) -> std::optional<std::size_t> {
+        for (std::size_t i = 0; i < ids.size(); ++i) if (ids[i] == clave) return i;
+        return std::nullopt;
+    };
+    for (int clave : {2, 99}) {
+        if (auto i = buscar(clave)) std::cout << *i << '\n';
+        else std::cout << "no existe\n";
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Búsqueda binaria
+
+**Clave** `busqueda-binaria`
+**Definición** La búsqueda binaria descarta aproximadamente la mitad del rango ordenado en cada paso.
+**Búsqueda** búsqueda binaria, binary search, intervalo semiabierto
+**Para recordar** Usa un intervalo [inicio, fin) y calcula su mitad como inicio + (fin - inicio) / 2.
+
+#### Encuentra la primera aparición entre duplicados
+
+**Clave** `comprobar-busqueda-binaria`
+**Objetivo** Encuentra la primera aparición entre duplicados y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1\nno existe\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    const std::vector<int> ids{1, 2, 2, 5, 8};
+    for (int clave : {2, 7}) {
+        std::size_t inicio = 0, fin = ids.size();
+        while (inicio < fin) {
+            const auto mitad = inicio + (fin - inicio) / 2;
+            if (ids[mitad] < clave) inicio = mitad + 1;
+            else fin = mitad;
+        }
+        if (inicio != ids.size() && ids[inicio] == clave) std::cout << inicio << '\n';
+        else std::cout << "no existe\n";
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Selección, burbuja e inserción
+
+**Clave** `ordenacion-manual`
+**Definición** Selección fija el menor pendiente. Burbuja intercambia vecinos desordenados. Inserción desplaza parte del rango ordenado.
+**Búsqueda** selection sort, bubble sort, insertion sort, ordenación manual
+**Para recordar** El peor caso de los tres es cuadrático. Inserción con comparación estricta conserva el orden de elementos equivalentes.
+
+#### Ordena los mismos datos con los tres métodos
+
+**Clave** `comprobar-ordenacion-manual`
+**Objetivo** Ordena los mismos datos con los tres métodos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1224\n1224\n1224\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <utility>
+
+int main() {
+    using Datos = std::array<int, 4>;
+    const Datos origen{4, 2, 1, 2};
+    auto seleccion = origen, burbuja = origen, insercion = origen;
+    for (std::size_t i = 0; i < seleccion.size(); ++i) {
+        auto menor = i;
+        for (auto j = i + 1; j < seleccion.size(); ++j)
+            if (seleccion[j] < seleccion[menor]) menor = j;
+        std::swap(seleccion[i], seleccion[menor]);
+    }
+    for (auto fin = burbuja.size(); fin > 1; --fin)
+        for (std::size_t j = 1; j < fin; ++j)
+            if (burbuja[j] < burbuja[j - 1]) std::swap(burbuja[j], burbuja[j - 1]);
+    for (std::size_t i = 1; i < insercion.size(); ++i) {
+        const int valor = insercion[i];
+        auto j = i;
+        while (j > 0 && valor < insercion[j - 1]) { insercion[j] = insercion[j - 1]; --j; }
+        insercion[j] = valor;
+    }
+    for (const auto& datos : {seleccion, burbuja, insercion}) {
+        for (int n : datos) std::cout << n;
+        std::cout << '\n';
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Complejidad básica
+
+**Clave** `complejidad`
+**Definición** La complejidad describe cómo crecen las operaciones o la memoria al aumentar el tamaño de la entrada.
+**Búsqueda** complejidad, Big O, O(n), O(log n), comparaciones
+**Para recordar** Identifica qué operación cuentas y bajo qué caso. Una cota asintótica no equivale a tiempo de reloj.
+
+#### Cuenta comparaciones en una búsqueda ausente
+
+**Clave** `comprobar-complejidad`
+**Objetivo** Cuenta comparaciones en una búsqueda ausente y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 comparaciones\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 4> datos{2, 4, 7, 10};
+    int comparaciones = 0;
+    for (int valor : datos) {
+        ++comparaciones;
+        if (valor == 99) break;
+    }
+    std::cout << comparaciones << " comparaciones\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Punteros
+
+**Clave** `punteros`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un puntero puede designar un objeto, representar la posición posterior a un array o ser nulo.
+**Búsqueda** punteros, pointer, dirección, tipo de puntero
+**Para recordar** Antes de desreferenciar verifica que haya un objeto vivo del tipo adecuado accesible desde el puntero.
+
+#### Lee una medición mediante un puntero
+
+**Clave** `comprobar-definicion`
+**Objetivo** Lee una medición mediante un puntero y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"19\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int medicion = 19;
+    const int* vista = &medicion;
+    std::cout << *vista << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Dirección & y desreferencia *
+
+**Clave** `direccion-indireccion`
+**Definición** El operador unario & toma una dirección. El operador unario * accede al objeto que el puntero designa.
+**Búsqueda** dirección, address-of, dereference, indirection
+**Para recordar** Modificar *p modifica el objeto apuntado. Asignar otro valor a p cambia el puntero.
+
+#### Actualiza un entero a través de su dirección
+
+**Clave** `comprobar-direccion-indireccion`
+**Objetivo** Actualiza un entero a través de su dirección y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"15\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int saldo = 12;
+    int* direccion = &saldo;
+    *direccion += 3;
+    std::cout << saldo << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### nullptr
+
+**Clave** `nullptr`
+**Definición** nullptr expresa el valor nulo y se convierte a un tipo de puntero compatible.
+**Búsqueda** nullptr, puntero nulo, null pointer
+**Para recordar** Comprueba el puntero antes de desreferenciarlo. Un valor distinto de nullptr tampoco garantiza vida útil.
+
+#### Distingue una selección ausente de una válida
+
+**Clave** `comprobar-nullptr`
+**Objetivo** Distingue una selección ausente de una válida y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"sin selección\n12\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    const int cantidad = 12;
+    const int* elegido = nullptr;
+    if (!elegido) std::cout << "sin selección\n";
+    elegido = &cantidad;
+    if (elegido) std::cout << *elegido << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Punteros a const y punteros constantes
+
+**Clave** `const-punteros`
+**Definición** const T* prohíbe modificar T mediante ese puntero. T* const mantiene fija la dirección almacenada.
+**Búsqueda** const T*, T* const, puntero constante, puntero a const
+**Para recordar** Const junto al tipo apuntado limita el acceso al objeto. Const junto al nombre del puntero limita su reasignación.
+
+#### Cambia la vista y modifica desde el acceso permitido
+
+**Clave** `comprobar-const-punteros`
+**Objetivo** Cambia la vista y modifica desde el acceso permitido y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8 5\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a = 5, b = 5;
+    const int* lectura = &a;
+    int* const fijo = &a;
+    *fijo = 8;
+    std::cout << *lectura << ' ';
+    lectura = &b;
+    std::cout << *lectura << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Punteros y referencias
+
+**Clave** `puntero-referencia`
+**Definición** Una referencia se enlaza al inicializarse. Un puntero puede reasignarse y admitir un valor nulo.
+**Búsqueda** puntero vs referencia, alias, referencia, referencia reasignable
+**Para recordar** Al asignar a una referencia escribes en el objeto enlazado. Al asignar a un puntero cambias su destino.
+
+#### Actualiza el original y redirige el puntero
+
+**Clave** `comprobar-puntero-referencia`
+**Objetivo** Actualiza el original y redirige el puntero y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 9\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int a = 3, b = 9;
+    int& alias = a;
+    int* destino = &a;
+    alias = 4;
+    destino = &b;
+    std::cout << a << ' ' << *destino << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Arrays y decaimiento a puntero
+
+**Clave** `array-decay`
+**Definición** En muchas expresiones, un array nativo se convierte en un puntero al primer elemento.
+**Búsqueda** array decay, decaimiento, pérdida de tamaño, decay to pointer
+**Para recordar** Un parámetro escrito como T[] se ajusta a T*. Pasa también el tamaño o utiliza un rango que lo conserve.
+
+#### Pasa el origen y la longitud por separado
+
+**Clave** `comprobar-array-decay`
+**Objetivo** Pasa el origen y la longitud por separado y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 18\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <iterator>
+
+int main() {
+    int datos[]{18, 20, 22};
+    const auto mostrar = [](const int* inicio, std::size_t n) {
+        if (n != 0) std::cout << n << ' ' << *inicio << '\n';
+    };
+    mostrar(datos, std::size(datos));
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Aritmética y diferencia de punteros
+
+**Clave** `aritmetica-punteros`
+**Definición** La suma avanza en elementos, y la resta calcula la distancia entre posiciones del mismo array.
+**Búsqueda** pointer arithmetic, ptrdiff_t, aritmética de punteros, one past
+**Para recordar** Puedes formar la posición posterior al último elemento y compararla o restarla dentro del mismo array. No la desreferencies.
+
+#### Mide el tramo sin leer fuera
+
+**Clave** `comprobar-aritmetica-punteros`
+**Objetivo** Mide el tramo sin leer fuera y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 10\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <iterator>
+
+int main() {
+    int datos[]{3, 5, 8, 10};
+    const int* primero = datos;
+    const int* fin = datos + std::size(datos);
+    std::cout << fin - primero << ' ' << *(fin - 1) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Punteros a estructuras y ->
+
+**Clave** `puntero-struct`
+**Definición** p->miembro accede al miembro del objeto al que apunta p y equivale a (*p).miembro con punteros nativos.
+**Búsqueda** puntero struct, arrow operator, operador flecha, ->
+**Para recordar** Usa -> después de comprobar que el puntero designa un objeto vivo.
+
+#### Actualiza las unidades mediante el puntero al registro
+
+**Clave** `comprobar-puntero-struct`
+**Objetivo** Actualiza las unidades mediante el puntero al registro y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 2\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Producto { int id; int unidades; };
+    Producto caja{7, 3};
+    auto* p = &caja;
+    --p->unidades;
+    std::cout << caja.id << ' ' << caja.unidades << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Parámetros y retornos de puntero
+
+**Clave** `parametros-retorno`
+**Definición** Un parámetro de puntero puede permitir acceso opcional. Un retorno prestado sigue sujeto a la vida del objeto original.
+**Búsqueda** parámetro puntero, retorno puntero, borrowed pointer, opcional
+**Para recordar** Una función puede devolver una dirección tomada del rango recibido si el llamador mantiene vivo ese rango.
+
+#### Devuelve un préstamo o nullptr
+
+**Clave** `comprobar-parametros-retorno`
+**Objetivo** Devuelve un préstamo o nullptr y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\nno existe\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <iterator>
+
+int main() {
+    const auto buscar = [](const int* inicio, std::size_t n, int clave) -> const int* {
+        for (std::size_t i = 0; i < n; ++i) if (inicio[i] == clave) return inicio + i;
+        return nullptr;
+    };
+    const int ids[]{3, 7, 9};
+    for (int clave : {7, 8}) {
+        if (const int* hallado = buscar(ids, std::size(ids), clave)) std::cout << *hallado << '\n';
+        else std::cout << "no existe\n";
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Punteros a funciones
+
+**Clave** `punteros-funciones`
+**Definición** Un puntero a función identifica una función con firma compatible y permite invocarla indirectamente.
+**Búsqueda** puntero a función, function pointer, callback, firma
+**Para recordar** Los paréntesis de int (*)(int) distinguen el puntero a función de una función que devuelve un puntero.
+
+#### Cambia de operación sin cambiar la llamada
+
+**Clave** `comprobar-punteros-funciones`
+**Objetivo** Cambia de operación sin cambiar la llamada y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8 12\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    using Operacion = int (*)(int);
+    Operacion elegido = [](int n) { return n * 2; };
+    std::cout << elegido(4) << ' ';
+    elegido = [](int n) { return n * 3; };
+    std::cout << elegido(4) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Punteros colgantes
+
+**Clave** `dangling`
+**Definición** Un puntero queda colgante cuando el objeto al que permitía acceder pierde su vida útil.
+**Búsqueda** dangling pointer, puntero colgante, préstamo inválido
+**Para recordar** Termina los préstamos antes de destruir el dueño. Poner a nullptr una variable no actualiza copias del puntero.
+**Ver también** `memoria/vida-util`, `cadenas/string-view`, `copia-movimiento/propiedad`
+
+#### Termina el préstamo antes de salir del ámbito
+
+**Clave** `comprobar-dangling`
+**Objetivo** Termina el préstamo antes de salir del ámbito y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"29\npréstamo cerrado\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    const int* vista = nullptr;
+    {
+        const int medicion = 29;
+        vista = &medicion;
+        std::cout << *vista << '\n';
+        vista = nullptr;
+    }
+    if (!vista) std::cout << "préstamo cerrado\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Memoria y vida útil
+
+**Clave** `memoria`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El almacenamiento proporciona espacio a un objeto durante cierto periodo. Su vida útil determina cuándo se puede usar como objeto de ese tipo.
+**Búsqueda** memoria, almacenamiento, vida útil, lifetime
+**Para recordar** Distingue la duración del espacio de las operaciones de construcción y destrucción del objeto.
+
+#### Observa cuándo acaba la vida del recurso
+
+**Clave** `comprobar-definicion`
+**Objetivo** Observa cuándo acaba la vida del recurso y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"abierto\ncerrado\nfuera\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Registro {
+        Registro() { std::cout << "abierto\n"; }
+        ~Registro() { std::cout << "cerrado\n"; }
+    };
+    { Registro registro; }
+    std::cout << "fuera\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Almacenamiento y vida útil
+
+**Clave** `vida-util`
+**Definición** Un objeto automático se destruye al salir de su alcance. Uno estático local se inicializa una vez y perdura hasta la terminación del programa.
+**Búsqueda** duración de almacenamiento, automatic storage, static storage, vida útil
+**Para recordar** El alcance del nombre y la duración del objeto pueden ser diferentes aunque la declaración esté dentro de una función.
+
+#### Distingue el contador local del estático
+
+**Clave** `comprobar-vida-util`
+**Objetivo** Distingue el contador local del estático y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 1\n1 2\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    const auto visitar = [] {
+        int local = 0;
+        static int total = 0;
+        std::cout << ++local << ' ' << ++total << '\n';
+    };
+    visitar();
+    visitar();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### new y delete
+
+**Clave** `new-delete`
+**Definición** new reserva almacenamiento y construye un objeto. delete destruye ese objeto y libera el almacenamiento.
+**Búsqueda** new, delete, asignación dinámica, heap
+**Para recordar** Cada asignación exitosa con new necesita un dueño claro. En código ordinario, encarga la liberación a unique_ptr o un contenedor.
+
+#### Construye un entero y libera su reserva
+
+**Clave** `comprobar-new-delete`
+**Objetivo** Construye un entero y libera su reserva y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int* dueño = new int{18};
+    const int copia = *dueño;
+    delete dueño;
+    dueño = nullptr;
+    std::cout << copia << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### new[] y delete[]
+
+**Clave** `new-delete-array`
+**Definición** new[] construye un array dinámico. delete[] destruye sus elementos y libera el bloque.
+**Búsqueda** new[], delete[], array dinámico, asignación vectorial
+**Para recordar** El par debe coincidir. Conserva la longitud para recorrer el array o usa std::vector.
+
+#### Conserva los valores antes de liberar el array
+
+**Clave** `comprobar-new-delete-array`
+**Objetivo** Conserva los valores antes de liberar el array y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int* lista = new int[3]{2, 3, 4};
+    const int suma = lista[0] + lista[1] + lista[2];
+    delete[] lista;
+    std::cout << suma << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Fugas, doble liberación y use-after-free
+
+**Clave** `errores-memoria`
+**Definición** Una fuga deja recursos sin liberar. Liberar dos veces o acceder después de liberar infringe las reglas de vida útil.
+**Búsqueda** fuga de memoria, double free, use-after-free, memory leak
+**Para recordar** Expresa la propiedad con RAII. Deja de usar los préstamos antes de que se destruya el dueño.
+
+#### Libera el recurso una vez desde el dueño
+
+**Clave** `comprobar-errores-memoria`
+**Objetivo** Libera el recurso una vez desde el dueño y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"uso\nliberado\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+
+int main() {
+    struct Recurso {
+        ~Recurso() { std::cout << "liberado\n"; }
+    };
+    auto dueño = std::make_unique<Recurso>();
+    std::cout << "uso\n";
+    dueño.reset();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Comportamiento indefinido
+
+**Clave** `ub`
+**Definición** Cuando una ejecución incurre en comportamiento indefinido, el estándar no impone requisitos sobre esa ejecución.
+**Búsqueda** UB, undefined behavior, desbordamiento entero, precondición
+**Para recordar** Comprueba precondiciones antes de operar. Un resultado observado no convierte una operación indefinida en válida.
+
+#### Comprueba los dos caminos antes de sumar
+
+**Clave** `comprobar-ub`
+**Objetivo** Comprueba los dos caminos antes de sumar y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"fuera de rango\n8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <limits>
+
+int main() {
+    const auto sumar_uno = [](int valor) {
+        if (valor == std::numeric_limits<int>::max()) std::cout << "fuera de rango\n";
+        else std::cout << valor + 1 << '\n';
+    };
+    sumar_uno(std::numeric_limits<int>::max());
+    sumar_uno(7);
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Copia superficial y profunda (caso de registros)
+
+**Clave** `copia-registros`
+**Definición** Copiar un puntero conserva la dirección. Copiar un registro con datos por valor puede crear datos independientes.
+**Búsqueda** copia superficial, copia profunda, shallow copy, deep copy
+**Para recordar** Identifica si los miembros son dueños o préstamos. Un vector de enteros copia sus elementos.
+
+#### Compara el alias compartido con el vector copiado
+
+**Clave** `comprobar-copia-registros`
+**Objetivo** Compara el alias compartido con el vector copiado y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8 3 9\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    int base = 1;
+    struct Vista { int* datos; };
+    Vista original{&base};
+    const auto copia_vista = original;
+    *copia_vista.datos = 8;
+    struct Registro { std::vector<int> datos; };
+    Registro registro{{3}};
+    auto copia_registro = registro;
+    copia_registro.datos[0] = 9;
+    std::cout << base << ' ' << registro.datos[0] << ' ' << copia_registro.datos[0] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Listas enlazadas educativas
+
+**Clave** `listas-enlazadas`
+**Definición** Una lista enlazada conecta cada nodo con el siguiente. El frente permite iniciar el recorrido.
+**Búsqueda** lista enlazada, singly linked list, nodo, siguiente
+**Para recordar** Antes de destruir un nodo, guarda la posición siguiente. Cada nodo del ejemplo se libera en el mismo dueño.
+
+#### Recorre dos nodos y libera ambos
+
+**Clave** `comprobar-listas-enlazadas`
+**Objetivo** Recorre dos nodos y libera ambos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 5\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <utility>
+
+int main() {
+    struct Nodo { int dato; std::unique_ptr<Nodo> siguiente; };
+    auto cola = std::make_unique<Nodo>(Nodo{5, nullptr});
+    auto lista = std::make_unique<Nodo>(Nodo{2, std::move(cola)});
+    std::cout << lista->dato << ' ' << lista->siguiente->dato << '\n';
+    while (lista) {
+        auto siguiente = std::move(lista->siguiente);
+        lista = std::move(siguiente);
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Contenedores frente a asignación manual
+
+**Clave** `contenedores-memoria`
+**Definición** Los contenedores estándar gestionan sus objetos y su almacenamiento según sus reglas de propiedad.
+**Búsqueda** contenedor RAII, std::vector, asignación manual, memoria de contenedor
+**Para recordar** Usa std::vector si necesitas una secuencia dinámica contigua con tamaño administrado.
+
+#### Cambia de tamaño y recorre los datos que existen
+
+**Clave** `comprobar-contenedores-memoria`
+**Objetivo** Cambia de tamaño y recorre los datos que existen y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 6 9\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> datos{3, 6};
+    datos.push_back(9);
+    std::cout << datos[0] << ' ' << datos[1] << ' ' << datos[2] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Clases y objetos
+
+**Clave** `clases`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una clase define un tipo con estado, operaciones y reglas de acceso. Un objeto es una instancia con su propia vida útil.
+**Búsqueda** clase, objeto, class, instancia
+**Para recordar** Coloca cerca del estado las operaciones que mantienen sus invariantes.
+
+#### Crea dos instancias independientes
+
+**Clave** `comprobar-definicion`
+**Objetivo** Crea dos instancias independientes y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 7\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Contador { int valor{}; void sumar(int n) { valor += n; } };
+    Contador entradas, salidas;
+    entradas.sumar(3);
+    salidas.sumar(7);
+    std::cout << entradas.valor << ' ' << salidas.valor << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### class y struct
+
+**Clave** `class-struct`
+**Definición** class y struct permiten declarar miembros y métodos. Sus reglas de acceso por defecto son private y public, respectivamente.
+**Búsqueda** class, struct, acceso por defecto, default access
+**Para recordar** La elección del nombre no impide usar constructores, métodos o encapsulamiento.
+
+#### Compara las interfaces de dos tipos
+
+**Clave** `comprobar-class-struct`
+**Objetivo** Compara las interfaces de dos tipos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 6\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Punto { int x; };
+    class Nivel {
+        int valor{6};
+    public:
+        int leer() const { return valor; }
+    };
+    std::cout << Punto{4}.x << ' ' << Nivel{}.leer() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Atributos y métodos
+
+**Clave** `miembros`
+**Definición** Los miembros de datos representan estado. Las funciones miembro operan sobre un objeto o definen operaciones estáticas del tipo.
+**Búsqueda** atributos, métodos, data members, member functions
+**Para recordar** Un método de instancia puede acceder a los datos privados de la clase.
+
+#### Consulta el valor a través de un método
+
+**Clave** `comprobar-miembros`
+**Objetivo** Consulta el valor a través de un método y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"10500\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Producto {
+        int precio, unidades;
+        int valor() const { return precio * unidades; }
+    };
+    std::cout << Producto{3500, 3}.valor() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### public, private, protected
+
+**Clave** `acceso`
+**Definición** public permite acceso general, private lo reserva a la clase y sus amigos, y protected permite además determinados accesos desde tipos derivados.
+**Búsqueda** public, private, protected, access specifiers
+**Para recordar** Expón una interfaz pública para que el usuario use el objeto sin tocar su representación.
+
+#### Lee un miembro privado desde la interfaz pública
+
+**Clave** `comprobar-acceso`
+**Objetivo** Lee un miembro privado desde la interfaz pública y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"42\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    class Medidor {
+        int lectura{42};
+    public:
+        int leer() const { return lectura; }
+    };
+    std::cout << Medidor{}.leer() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Comprueba que la lectura directa es privada
+
+**Clave** `rechazar-acceso-privado`
+**Objetivo** Comprueba que la lectura directa es privada y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":6,"fragment":"private"}
+
+```cpp
+class Medidor {
+    int lectura{42};
+};
+int main() {
+    Medidor medidor;
+    return medidor.lectura;
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Encapsulamiento e invariantes
+
+**Clave** `encapsulamiento`
+**Definición** Una invariante es una condición que debe conservar un objeto cuando concluye una operación pública.
+**Búsqueda** encapsulamiento, invariante, invariant, validación de estado
+**Para recordar** Valida una operación antes de cambiar el estado para que un rechazo lo deje intacto.
+
+#### Retira unidades solo cuando hay existencias
+
+**Clave** `comprobar-encapsulamiento`
+**Objetivo** Retira unidades solo cuando hay existencias y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"false 5\ntrue 3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    class Existencias {
+        int unidades{5};
+    public:
+        bool retirar(int n) {
+            if (n < 0 || n > unidades) return false;
+            unidades -= n;
+            return true;
+        }
+        int total() const { return unidades; }
+    };
+    Existencias caja;
+    std::cout << std::boolalpha << caja.retirar(6) << ' ' << caja.total() << '\n';
+    std::cout << caja.retirar(2) << ' ' << caja.total() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Constructor y lista de inicialización
+
+**Clave** `constructor`
+**Definición** Un constructor prepara un objeto. Su lista de inicialización construye bases y miembros antes del cuerpo.
+**Búsqueda** constructor, member initializer list, lista de inicialización
+**Para recordar** Los miembros se inicializan en orden de declaración. Un miembro const debe recibir su valor durante la inicialización.
+
+#### Inicializa un identificador inmutable
+
+**Clave** `comprobar-constructor`
+**Objetivo** Inicializa un identificador inmutable y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 Sensor\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    struct Producto {
+        const int id;
+        std::string nombre;
+        Producto(int clave, const std::string& titulo) : id(clave), nombre(titulo) {}
+    };
+    const Producto item{3, "Sensor"};
+    std::cout << item.id << ' ' << item.nombre << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Constructor por defecto y explicit
+
+**Clave** `constructores-variantes`
+**Definición** Un constructor por defecto puede invocarse sin argumentos. explicit evita determinadas conversiones automáticas por construcción.
+**Búsqueda** constructor por defecto, explicit, default constructor, conversión implícita
+**Para recordar** Puedes ofrecer un estado inicial y pedir una construcción explícita cuando el valor externo haga falta.
+
+#### Construye el nivel por defecto y con un valor
+
+**Clave** `comprobar-constructores-variantes`
+**Objetivo** Construye el nivel por defecto y con un valor y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0 7 false\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+int main() {
+    struct Nivel {
+        int valor{};
+        Nivel() = default;
+        explicit Nivel(int n) : valor(n) {}
+    };
+    std::cout << Nivel{}.valor << ' ' << Nivel{7}.valor << ' ' << std::boolalpha
+              << std::is_convertible_v<int, Nivel> << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Destructor
+
+**Clave** `destructor`
+**Definición** El destructor de una clase se invoca al terminar la vida de un objeto y permite liberar sus recursos.
+**Búsqueda** destructor, destructor de clase, destrucción, scope exit
+**Para recordar** Las variables construidas dentro del mismo bloque se destruyen en orden inverso.
+
+#### Observa el orden al salir del bloque
+
+**Clave** `comprobar-destructor`
+**Objetivo** Observa el orden al salir del bloque y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"fin B\nfin A\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Marca { char id; ~Marca() { std::cout << "fin " << id << '\n'; } };
+    Marca a{'A'};
+    Marca b{'B'};
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Métodos const
+
+**Clave** `metodos-const`
+**Definición** Una función miembro const puede invocarse sobre un objeto const y trata el objeto como de solo lectura a través de this.
+**Búsqueda** método const, const member function, const correctness
+**Para recordar** Declara const las consultas que no cambian el estado observable. Conserva la validación de vida útil de lo que devuelvan.
+
+#### Consulta un objeto const
+
+**Clave** `comprobar-metodos-const`
+**Objetivo** Consulta un objeto const y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Contador {
+        int valor;
+        int leer() const { return valor; }
+    };
+    const Contador contador{7};
+    std::cout << contador.leer() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### this
+
+**Clave** `this`
+**Definición** Dentro de una función miembro no estática, this apunta al objeto asociado a la llamada.
+**Búsqueda** this, puntero this, self, objeto actual
+**Para recordar** Usa this-> para distinguir un miembro de un parámetro que lo oculta. *this representa el objeto actual.
+
+#### Devuelve el objeto para encadenar una actualización
+
+**Clave** `comprobar-this`
+**Objetivo** Devuelve el objeto para encadenar una actualización y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"22\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Medidor {
+        int valor{};
+        Medidor& fijar(int valor) { this->valor = valor; return *this; }
+    };
+    Medidor m;
+    std::cout << m.fijar(18).fijar(22).valor << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Miembros static
+
+**Clave** `static`
+**Definición** Un miembro de datos static es compartido por las instancias. Un método static no dispone de this.
+**Búsqueda** miembro static, static member, dato compartido, inline static
+**Para recordar** Consulta miembros estáticos por nombre de clase para indicar que pertenecen al tipo.
+
+#### Cuenta dos construcciones
+
+**Clave** `comprobar-static`
+**Objetivo** Cuenta dos construcciones y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Equipo {
+    inline static int total{};
+    Equipo() { ++total; }
+};
+int main() {
+    Equipo a, b;
+    std::cout << Equipo::total << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### friend
+
+**Clave** `friend`
+**Definición** Una declaración friend concede acceso a miembros privados y protegidos a una función o clase identificada.
+**Búsqueda** friend, función amiga, amistad, acceso privado
+**Para recordar** Concede el acceso a la operación que lo necesita. La amistad no convierte una función libre en método.
+
+#### Compara dos valores privados desde una función amiga
+
+**Clave** `comprobar-friend`
+**Objetivo** Compara dos valores privados desde una función amiga y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+class Tarifa {
+    int centavos;
+public:
+    explicit Tarifa(int valor) : centavos(valor) {}
+    friend bool menor(const Tarifa& a, const Tarifa& b) { return a.centavos < b.centavos; }
+};
+int main() { std::cout << std::boolalpha << menor(Tarifa{350}, Tarifa{475}) << '\n'; }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Composición y agregación
+
+**Clave** `composicion`
+**Definición** Por composición, un objeto contiene otro como miembro y controla su vida útil. Una relación de agregación puede referirse a un objeto con dueño externo.
+**Búsqueda** composición, agregación, composition, objeto miembro
+**Para recordar** Un miembro por valor vive dentro del objeto. Una referencia o puntero prestado exige conservar vivo el objeto externo.
+
+#### Combina un componente propio y una referencia prestada
+
+**Clave** `comprobar-composicion`
+**Objetivo** Combina un componente propio y una referencia prestada y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Norte: 21\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    struct Sensor { int grados; };
+    struct Estacion {
+        Sensor sensor;
+        const std::string& región;
+    };
+    const std::string zona{"Norte"};
+    Estacion local{{21}, zona};
+    std::cout << local.región << ": " << local.sensor.grados << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Copia, movimiento y RAII
+
+**Clave** `copia-movimiento`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La copia construye un estado equivalente. El movimiento puede transferir recursos. RAII vincula la administración del recurso a la vida del objeto.
+**Búsqueda** copia, movimiento, RAII, resource ownership
+**Para recordar** Elige tipos que ya administren recursos para que los miembros especiales del tipo sigan sus reglas automáticamente.
+
+#### Compara el original con una copia modificada
+
+**Clave** `comprobar-definicion`
+**Objetivo** Compara el original con una copia modificada y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor Cable\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    struct Ficha { std::string nombre; };
+    Ficha original{"Sensor"};
+    auto copia = original;
+    copia.nombre = "Cable";
+    std::cout << original.nombre << ' ' << copia.nombre << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Constructor de copia
+
+**Clave** `constructor-copia`
+**Definición** El constructor de copia construye otro objeto a partir de una instancia existente.
+**Búsqueda** constructor copia, copy constructor, const T&
+**Para recordar** Un constructor T(const T&) puede copiar desde un objeto const. Si los miembros representan propiedad, sus tipos deben expresar cómo copiarla.
+
+#### Observa una copia que instancia un objeto nuevo
+
+**Clave** `comprobar-constructor-copia`
+**Objetivo** Observa una copia que instancia un objeto nuevo y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"copia\n3 7\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Marcador {
+        int nivel;
+        explicit Marcador(int n) : nivel(n) {}
+        Marcador(const Marcador& otro) : nivel(otro.nivel) { std::cout << "copia\n"; }
+    };
+    const Marcador origen{3};
+    Marcador copia{origen};
+    copia.nivel = 7;
+    std::cout << origen.nivel << ' ' << copia.nivel << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Asignación de copia
+
+**Clave** `asignacion-copia`
+**Definición** La asignación de copia actualiza un objeto que ya existe a partir de otro objeto.
+**Búsqueda** copy assignment, asignación copia, operator=
+**Para recordar** Devuelve T& desde un operador de asignación usual y conserva un estado válido incluso en autoasignación.
+
+#### Copia el valor a una instancia ya construida
+
+**Clave** `comprobar-asignacion-copia`
+**Objetivo** Copia el valor a una instancia ya construida y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"asignación\n4\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Medidor {
+        int nivel;
+        Medidor& operator=(const Medidor& otro) {
+            nivel = otro.nivel;
+            std::cout << "asignación\n";
+            return *this;
+        }
+    };
+    Medidor salida{1};
+    const Medidor entrada{4};
+    salida = entrada;
+    std::cout << salida.nivel << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Referencias rvalue T&&
+
+**Clave** `rvalue`
+**Definición** Una referencia rvalue a un tipo concreto puede enlazarse a un temporal o a una expresión que permite tratar el objeto como movible.
+**Búsqueda** T&&, rvalue reference, xvalue, referencia rvalue
+**Para recordar** Una variable con nombre es una expresión lvalue al usar su nombre, incluso si se declaró como referencia rvalue.
+
+#### Distingue una variable con nombre del temporal
+
+**Clave** `comprobar-rvalue`
+**Objetivo** Distingue una variable con nombre del temporal y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"temporal\nvariable\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    const auto usar = [] (int&&) { std::cout << "temporal\n"; };
+    usar(7);
+    int&& referencia = 9;
+    const auto leer = [] (int&) { std::cout << "variable\n"; };
+    leer(referencia);
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### std::move y estado movido
+
+**Clave** `move`
+**Definición** std::move convierte una expresión en rvalue. Una operación posterior decide si toma sus recursos o la copia.
+**Búsqueda** std::move, estado movido, moved-from, move semantics
+**Para recordar** En tipos estándar, el objeto movido sigue válido según su contrato. No supongas que toda cadena movida quede vacía.
+
+#### Asigna un valor nuevo al origen después de mover
+
+**Clave** `comprobar-move`
+**Objetivo** Asigna un valor nuevo al origen después de mover y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor Cable\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+int main() {
+    std::string origen{"Sensor"};
+    std::string destino{std::move(origen)};
+    origen = "Cable";
+    std::cout << destino << ' ' << origen << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Constructor y asignación de movimiento
+
+**Clave** `operaciones-movimiento`
+**Definición** El constructor de movimiento crea una instancia. La asignación de movimiento reemplaza el estado de una existente.
+**Búsqueda** move constructor, move assignment, transferencia de propiedad
+**Para recordar** Si el tipo establece un estado posterior preciso, compruébalo. unique_ptr queda vacío cuando transfiere la propiedad.
+
+#### Transfiere el mismo recurso por construcción y asignación
+
+**Clave** `comprobar-operaciones-movimiento`
+**Objetivo** Transfiere el mismo recurso por construcción y asignación y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true true 7\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <utility>
+
+int main() {
+    auto origen = std::make_unique<int>(7);
+    auto paso = std::move(origen);
+    auto final = std::make_unique<int>(1);
+    final = std::move(paso);
+    std::cout << std::boolalpha << (origen == nullptr) << ' ' << (paso == nullptr) << ' ' << *final << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### = default y = delete
+
+**Clave** `default-delete`
+**Definición** = default solicita la implementación generada de una función especial. = delete declara que una operación no se puede usar.
+**Búsqueda** default delete, = default, = delete, función eliminada
+**Para recordar** Puedes permitir construcción y movimiento, pero prohibir copia de un objeto que representa propiedad exclusiva.
+
+#### Consulta qué operaciones conserva un tipo
+
+**Clave** `comprobar-default-delete`
+**Objetivo** Consulta qué operaciones conserva un tipo y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+int main() {
+    struct Llave {
+        Llave() = default;
+        Llave(const Llave&) = delete;
+        Llave(Llave&&) = default;
+    };
+    std::cout << std::boolalpha << std::is_default_constructible_v<Llave> << ' '
+              << std::is_copy_constructible_v<Llave> << ' ' << std::is_move_constructible_v<Llave> << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Comprueba que una llave no se puede copiar
+
+**Clave** `rechazar-copia`
+**Objetivo** Comprueba que una llave no se puede copiar y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":7,"fragment":"deleted"}
+
+```cpp
+struct Llave {
+    Llave() = default;
+    Llave(const Llave&) = delete;
+};
+int main() {
+    const Llave original;
+    const Llave copia{original};
+    (void)copia;
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Regla de cero, tres y cinco
+
+**Clave** `reglas-especiales`
+**Definición** La regla de cero delega recursos a sus miembros. Las reglas de tres y cinco recuerdan revisar copia, destrucción y movimiento si el tipo administra recursos directamente.
+**Búsqueda** regla de cero, regla de tres, regla de cinco, special member functions
+**Para recordar** Combina RAII y miembros con propiedad clara antes de escribir funciones especiales personalizadas.
+
+#### Delega la copia profunda al contenedor
+
+**Clave** `comprobar-reglas-especiales`
+**Objetivo** Delega la copia profunda al contenedor y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    struct Serie { std::vector<int> valores; };
+    Serie base{{19, 21}};
+    auto editada = base;
+    editada.valores.push_back(22);
+    std::cout << base.valores.size() << ' ' << editada.valores.size() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### RAII
+
+**Clave** `raii`
+**Definición** RAII gestiona un recurso a través de la construcción y destrucción de su dueño.
+**Búsqueda** RAII, resource acquisition is initialization, gestión de recursos
+**Para recordar** Un dueño automático se destruye al salir del bloque, incluso por retorno temprano o por una excepción que desenrolle el bloque.
+**Ver también** `memoria/vida-util`, `excepciones/stack-unwinding`
+
+#### Observa la liberación tras un retorno temprano
+
+**Clave** `comprobar-raii`
+**Objetivo** Observa la liberación tras un retorno temprano y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"adquirir\nliberar\nestado 7\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    struct Sesion {
+        Sesion() { std::cout << "adquirir\n"; }
+        ~Sesion() { std::cout << "liberar\n"; }
+    };
+    const auto tarea = [] { Sesion sesión; return 7; };
+    const int estado = tarea();
+    std::cout << "estado " << estado << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### unique_ptr y make_unique
+
+**Clave** `unique-ptr`
+**Definición** unique_ptr representa un dueño exclusivo. make_unique construye el objeto bajo esa propiedad.
+**Búsqueda** unique_ptr, std::unique_ptr, make_unique, propiedad única
+**Para recordar** Mueve el unique_ptr para transferir propiedad. Usa su acceso prestado únicamente mientras siga vivo el dueño.
+
+#### Abandona la propiedad al transferir un recurso
+
+**Clave** `comprobar-unique-ptr`
+**Objetivo** Abandona la propiedad al transferir un recurso y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true 18\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <utility>
+
+int main() {
+    auto dueño = std::make_unique<int>(18);
+    auto siguiente = std::move(dueño);
+    std::cout << std::boolalpha << (dueño == nullptr) << ' ' << *siguiente << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### shared_ptr y make_shared
+
+**Clave** `shared-ptr`
+**Definición** shared_ptr permite que varios dueños mantengan vivo un objeto. make_shared crea el objeto y gestiona su propiedad compartida.
+**Búsqueda** shared_ptr, std::shared_ptr, make_shared, propiedad compartida
+**Para recordar** El recurso se destruye cuando se pierde la última propiedad fuerte. Compartir propiedad no sincroniza las operaciones sobre el objeto.
+
+#### Libera el recurso cuando sale su último dueño
+
+**Clave** `comprobar-shared-ptr`
+**Objetivo** Libera el recurso cuando sale su último dueño y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1\nvivo\nliberado\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+
+int main() {
+    struct Recurso { ~Recurso() { std::cout << "liberado\n"; } };
+    auto primero = std::make_shared<Recurso>();
+    auto segundo = primero;
+    primero.reset();
+    std::cout << segundo.use_count() << "\nvivo\n";
+    segundo.reset();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### weak_ptr
+
+**Clave** `weak-ptr`
+**Definición** weak_ptr observa un objeto con propiedad compartida sin prolongar su vida. lock intenta obtener un dueño fuerte temporal.
+**Búsqueda** weak_ptr, std::weak_ptr, weak pointer, lock, expired
+**Para recordar** Usa el resultado de lock para acceder. Si devuelve un puntero vacío, ya no queda un dueño fuerte.
+
+#### Distingue un objeto vivo de una referencia expirada
+
+**Clave** `comprobar-weak-ptr`
+**Objetivo** Distingue un objeto vivo de una referencia expirada y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\nexpirado\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+
+int main() {
+    auto dueño = std::make_shared<int>(8);
+    std::weak_ptr<int> vista = dueño;
+    if (auto prestado = vista.lock()) std::cout << *prestado << '\n';
+    dueño.reset();
+    if (!vista.lock()) std::cout << "expirado\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Propiedad y préstamos
+
+**Clave** `propiedad`
+**Definición** El dueño se encarga del recurso. Una función puede tomar una referencia temporal sin hacerse responsable de destruirlo.
+**Búsqueda** propiedad, préstamo, ownership, borrowed reference, préstamo const
+**Para recordar** Usa const T& para una lectura obligatoria prestada. Recibe unique_ptr por valor cuando la función adquiere la propiedad.
+
+#### Presta el dato y conserva al dueño
+
+**Clave** `comprobar-propiedad`
+**Objetivo** Presta el dato y conserva al dueño y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18\n18\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+
+int main() {
+    const auto consultar = [](const int& prestado) { std::cout << prestado << '\n'; };
+    auto dueño = std::make_unique<int>(18);
+    consultar(*dueño);
+    std::cout << *dueño << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Excepciones y errores
+
+**Clave** `excepciones`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una excepción permite propagar un fallo a un manejador. El programa también puede expresar fallos esperados con un estado explícito.
+**Búsqueda** excepciones, errores, exception, error handling
+**Para recordar** Documenta qué errores devuelve una operación y cuáles propaga como excepciones.
+
+#### Transforma una excepción en un estado de operación
+
+**Clave** `comprobar-definicion`
+**Objetivo** Transforma una excepción en un estado de operación y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"operación inválida\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    const auto validar = [](int n) { if (n < 0) throw std::invalid_argument{"cantidad"}; };
+    try { validar(-1); }
+    catch (const std::invalid_argument&) { std::cout << "operación inválida\n"; }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### try y catch
+
+**Clave** `try-catch`
+**Definición** try delimita un bloque y catch maneja excepciones que coincidan con su tipo.
+**Búsqueda** try catch, manejar excepción, handler, excepción por referencia
+**Para recordar** Captura por referencia const y ordena primero los tipos más específicos.
+
+#### Captura un fallo de rango y continúa
+
+**Clave** `comprobar-try-catch`
+**Objetivo** Captura un fallo de rango y continúa y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"fuera\nsigue\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    try { throw std::out_of_range{"fuera"}; }
+    catch (const std::out_of_range& problema) { std::cout << problema.what() << '\n'; }
+    std::cout << "sigue\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### throw y relanzamiento
+
+**Clave** `throw`
+**Definición** throw con expresión crea una excepción. throw sin expresión relanza la excepción que se está manejando.
+**Búsqueda** throw, rethrow, relanzar excepción, propagación
+**Para recordar** Relanza con throw; dentro del manejador para conservar el tipo original. Sin una excepción activa, esa forma termina el programa.
+
+#### Registra el fallo antes de relanzar
+
+**Clave** `comprobar-throw`
+**Objetivo** Registra el fallo antes de relanzar y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"registrado\nfuera\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    try {
+        try { throw std::out_of_range{"fuera"}; }
+        catch (const std::exception&) { std::cout << "registrado\n"; throw; }
+    } catch (const std::out_of_range& problema) {
+        std::cout << problema.what() << '\n';
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Excepciones estándar
+
+**Clave** `exception`
+**Definición** std::exception es la base de numerosas excepciones de biblioteca. what permite consultar un mensaje asociado.
+**Búsqueda** std::exception, invalid_argument, out_of_range, what
+**Para recordar** Para una prueba reproducible, usa un mensaje que defina el ejemplo o verifica el tipo que exige la biblioteca.
+
+#### Maneja diferentes tipos mediante su clase base
+
+**Clave** `comprobar-exception`
+**Objetivo** Maneja diferentes tipos mediante su clase base y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"argumento\nrango\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    for (int caso : {0, 1}) {
+        try {
+            if (caso == 0) throw std::invalid_argument{"argumento"};
+            throw std::out_of_range{"rango"};
+        } catch (const std::exception& problema) {
+            std::cout << problema.what() << '\n';
+        }
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Desenrollado y RAII
+
+**Clave** `stack-unwinding`
+**Definición** Al propagarse una excepción hasta un manejador, se destruyen los objetos automáticos ya construidos en los ámbitos que se abandonan.
+**Búsqueda** stack unwinding, desenrollado, destrucción, RAII excepción
+**Para recordar** Los recursos deben tener dueño antes de una operación que pueda fallar.
+**Ver también** `clases/destructor`, `copia-movimiento/raii`
+
+#### Comprueba el orden de destrucción al lanzar
+
+**Clave** `comprobar-stack-unwinding`
+**Objetivo** Comprueba el orden de destrucción al lanzar y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"adquirir A\nadquirir B\nliberar B\nliberar A\ncapturada\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    struct Marca {
+        char nombre;
+        explicit Marca(char id) : nombre(id) { std::cout << "adquirir " << nombre << '\n'; }
+        ~Marca() { std::cout << "liberar " << nombre << '\n'; }
+    };
+    try {
+        Marca a{'A'}, b{'B'};
+        throw std::runtime_error{"fallo"};
+    } catch (const std::runtime_error&) {
+        std::cout << "capturada\n";
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### noexcept
+
+**Clave** `noexcept`
+**Definición** Una función declarada noexcept no permite que salga una excepción. El operador noexcept inspecciona si una expresión es potencialmente lanzadora.
+**Búsqueda** noexcept, especificación de excepción, non-throwing
+**Para recordar** Si una excepción escapa a noexcept, se llama a std::terminate. Usa la declaración cuando puedas cumplirla.
+
+#### Consulta dos contratos de llamada sin ejecutarlos
+
+**Clave** `comprobar-noexcept`
+**Objetivo** Consulta dos contratos de llamada sin ejecutarlos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    const auto fijo = []() noexcept { return 7; };
+    const auto variable = []() { throw std::runtime_error{"fallo"}; };
+    std::cout << std::boolalpha << noexcept(fijo()) << ' ' << noexcept(variable()) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Garantías de excepción
+
+**Clave** `garantias`
+**Definición** La garantía básica conserva invariantes y recursos. La fuerte preserva el estado anterior. La de no lanzamiento evita que se propague una excepción.
+**Búsqueda** guarantees, strong guarantee, garantía básica, garantía fuerte
+**Para recordar** Para preservar el estado anterior, valida y prepara el cambio antes de la operación que lo confirma.
+
+#### Conserva el estado si la actualización falla
+
+**Clave** `comprobar-garantias`
+**Objetivo** Conserva el estado si la actualización falla y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5\n8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+
+int main() {
+    int nivel = 5;
+    const auto actualizar = [&nivel](int nuevo) {
+        if (nuevo < 0) throw std::invalid_argument{"nivel"};
+        nivel = nuevo;
+    };
+    try { actualizar(-2); }
+    catch (const std::invalid_argument&) { std::cout << nivel << '\n'; }
+    actualizar(8);
+    std::cout << nivel << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Códigos de error y std::error_code
+
+**Clave** `error-code`
+**Definición** std::error_code empareja un valor con su categoría y permite comprobar el error sin usar excepciones para ese fallo.
+**Búsqueda** std::error_code, std::errc, código de error, error category
+**Para recordar** Compara la condición con un valor de std::errc cuando sea aplicable y evita depender del mensaje localizado.
+
+#### Distingue el error de una operación satisfactoria
+
+**Clave** `comprobar-error-code`
+**Objetivo** Distingue el error de una operación satisfactoria y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"inválido\ncorrecto\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <system_error>
+
+int main() {
+    const auto verificar = [](int n) {
+        return n < 0 ? std::make_error_code(std::errc::invalid_argument) : std::error_code{};
+    };
+    if (verificar(-3) == std::errc::invalid_argument) std::cout << "inválido\n";
+    if (!verificar(2)) std::cout << "correcto\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### assert y static_assert
+
+**Clave** `assert`
+**Definición** assert comprueba una condición en ejecución si está activo. static_assert exige que la condición constante sea cierta durante la compilación.
+**Búsqueda** assert, static_assert, NDEBUG, aserción
+**Para recordar** Usa comprobaciones normales para datos externos. Con NDEBUG, assert puede desaparecer y su argumento dejar de evaluarse.
+
+#### Comprueba una capacidad constante y una invariante local
+
+**Clave** `comprobar-assert`
+**Objetivo** Comprueba una capacidad constante y una invariante local y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <cassert>
+#include <iostream>
+
+int main() {
+    constexpr std::array<int, 3> muestras{1, 2, 3};
+    static_assert(muestras.size() == 3);
+    const int total = muestras[0] + muestras[1];
+    assert(total == 3);
+    std::cout << total << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Archivos y flujos
+
+**Clave** `archivos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un flujo representa una fuente o destino de datos y conserva banderas que describen el estado de cada operación.
+**Búsqueda** archivos, flujos, file stream, entrada salida de archivos
+**Para recordar** Comprueba la apertura y luego el resultado de la operación. La apertura exitosa no garantiza que los datos sean válidos.
+
+#### Abre un flujo y extrae el primer dato
+
+**Clave** `comprobar-definicion`
+**Objetivo** Abre un flujo y extrae el primer dato y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"19\n","stderr":"","status":0}
+**Archivos de entrada** ["datos/lecturas.txt"]
+
+```cpp
+#include <fstream>
+#include <iostream>
+
+int main() {
+    std::ifstream entrada{"datos/lecturas.txt"};
+    int valor{};
+    if (!(entrada >> valor)) { std::cerr << "Lectura inválida\n"; return 1; }
+    std::cout << valor << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### istringstream y ostringstream
+
+**Clave** `stringstream`
+**Definición** Los flujos de cadena leen desde memoria o construyen texto con la misma interfaz de extracción e inserción que otros flujos.
+**Búsqueda** istringstream, ostringstream, stringstream, flujos de cadena
+**Para recordar** Usa istringstream para parsear una línea completa sin consumir datos de la siguiente.
+
+#### Extrae una pareja y prepara su informe
+
+**Clave** `comprobar-stringstream`
+**Objetivo** Extrae una pareja y prepara su informe y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Suma: 12\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <sstream>
+
+int main() {
+    std::istringstream linea{"7 5"};
+    int a{}, b{};
+    if (!(linea >> a >> b)) return 1;
+    std::ostringstream salida;
+    salida << "Suma: " << a + b;
+    std::cout << salida.str() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### ifstream
+
+**Clave** `ifstream`
+**Definición** ifstream abre un archivo en modo de lectura y ofrece operaciones de extracción.
+**Búsqueda** ifstream, std::ifstream, lectura de archivo
+**Para recordar** Comprueba el estado al abrir. Una extracción posterior puede fallar por datos inválidos, fin o un error de lectura.
+
+#### Lee un número y comprueba que se extrajo
+
+**Clave** `comprobar-ifstream`
+**Objetivo** Lee un número y comprueba que se extrajo y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"19\n","stderr":"","status":0}
+**Archivos de entrada** ["datos/lecturas.txt"]
+
+```cpp
+#include <fstream>
+#include <iostream>
+
+int main() {
+    std::ifstream archivo{"datos/lecturas.txt"};
+    if (!archivo) { std::cerr << "No se abrió el archivo\n"; return 1; }
+    int medida{};
+    if (!(archivo >> medida)) { std::cerr << "No hay una medida válida\n"; return 2; }
+    std::cout << medida << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Rechaza un archivo con texto en lugar de la medida
+
+**Clave** `rechazar-medida-invalida`
+**Objetivo** Rechaza un archivo con texto en lugar de la medida y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"","stderr":"Medida inválida\n","status":2}
+**Archivos de entrada** ["datos/lecturas-invalidas.txt"]
+
+```cpp
+#include <fstream>
+#include <iostream>
+
+int main() {
+    std::ifstream archivo{"datos/lecturas-invalidas.txt"};
+    if (!archivo) { std::cerr << "No se abrió el archivo\n"; return 1; }
+    int medida{};
+    if (!(archivo >> medida)) { std::cerr << "Medida inválida\n"; return 2; }
+    std::cout << medida << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### ofstream
+
+**Clave** `ofstream`
+**Definición** ofstream escribe en un archivo. El modo de salida por defecto reemplaza el contenido anterior al abrir.
+**Búsqueda** ofstream, std::ofstream, escritura, truncado
+**Para recordar** Usa ios::app para añadir al final. Comprueba también el estado después de cerrar si necesitas verificar la escritura.
+
+#### Escribe una fila y comprueba el cierre
+
+**Clave** `comprobar-ofstream`
+**Objetivo** Escribe una fila y comprueba el cierre y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20. Ejecuta en un directorio nuevo para crear el archivo de salida.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"grabado\n","stderr":"","status":0}
+**Archivos esperados** {"informe.txt": "Sensor,19\n"}
+
+```cpp
+#include <fstream>
+#include <iostream>
+
+int main() {
+    std::ofstream salida{"informe.txt"};
+    if (!salida) return 1;
+    salida << "Sensor,19\n";
+    salida.close();
+    if (!salida) return 2;
+    std::cout << "grabado\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### fstream y modos de apertura
+
+**Clave** `fstream`
+**Definición** fstream permite leer y escribir. Los indicadores in, out, trunc, app y binary determinan cómo se abre y usa el archivo.
+**Búsqueda** fstream, ios::in, ios::out, ios::trunc, ios::app, modos de apertura
+**Para recordar** Combina los modos con |. trunc descarta el contenido, mientras app coloca cada escritura al final.
+
+#### Escribe y vuelve a leer los datos con el mismo flujo
+
+**Clave** `comprobar-fstream`
+**Objetivo** Escribe y vuelve a leer los datos con el mismo flujo y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20. Ejecuta en un directorio nuevo para crear el archivo de salida.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"ON\n","stderr":"","status":0}
+**Archivos esperados** {"estado.txt": "ON\n"}
+
+```cpp
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::fstream archivo{"estado.txt", std::ios::in | std::ios::out | std::ios::trunc};
+    if (!archivo) return 1;
+    archivo << "ON\n";
+    archivo.seekg(0);
+    std::string estado;
+    if (!(archivo >> estado)) return 2;
+    std::cout << estado << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Lectura por líneas y EOF
+
+**Clave** `lectura-lineas`
+**Definición** getline extrae una línea. El bucle avanza solo mientras la extracción sea válida, incluso si la última línea carece de salto final.
+**Búsqueda** getline, EOF, lectura por líneas, CSV sencillo
+**Para recordar** Usa while (getline(...)). Comprueba bad y distingue el fin normal de un fallo de lectura.
+**Nota** Este recorrido cuenta filas de una semilla sencilla. Para interpretar campos con comillas, comas o saltos internos hace falta un parser CSV.
+
+#### Cuenta las tres filas de la semilla de productos
+
+**Clave** `comprobar-lectura-lineas`
+**Objetivo** Cuenta las tres filas de la semilla de productos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 productos\n","stderr":"","status":0}
+**Archivos de entrada** ["datos/productos.csv"]
+
+```cpp
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::ifstream entrada{"datos/productos.csv"};
+    std::string linea;
+    if (!std::getline(entrada, linea) || linea != "id,nombre,precio_centavos,unidades") return 1;
+    int filas = 0;
+    while (std::getline(entrada, linea)) {
+        if (!linea.empty()) ++filas;
+    }
+    if (entrada.bad() || !entrada.eof()) return 2;
+    std::cout << filas << " productos\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Lee la última línea aunque no termine en salto
+
+**Clave** `leer-final-sin-salto`
+**Objetivo** Lee la última línea aunque no termine en salto y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\n","stderr":"","status":0}
+**Archivos de entrada** ["datos/lecturas.txt"]
+
+```cpp
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::ifstream entrada{"datos/lecturas.txt"};
+    if (!entrada) return 1;
+    int filas = 0;
+    std::string linea;
+    while (std::getline(entrada, linea)) ++filas;
+    if (entrada.bad() || !entrada.eof()) return 2;
+    std::cout << filas << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### seekg, seekp, tellg, tellp
+
+**Clave** `posicion`
+**Definición** seekg y seekp mueven posiciones de lectura y escritura. tellg y tellp consultan la posición correspondiente.
+**Búsqueda** seekg, seekp, tellg, tellp, posición del flujo
+**Para recordar** Comprueba el estado antes de usar la posición devuelta. Usa modo binario si quieres trabajar por posiciones de byte.
+
+#### Sobrescribe un byte y mide la posición actual
+
+**Clave** `comprobar-posicion`
+**Objetivo** Sobrescribe un byte y mide la posición actual y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20. Ejecuta en un directorio nuevo para crear el archivo de salida.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 2 aXc\n","stderr":"","status":0}
+**Archivos esperados** {"posicion.bin": [97, 88, 99]}
+
+```cpp
+#include <fstream>
+#include <iostream>
+#include <string>
+
+int main() {
+    std::fstream archivo{"posicion.bin", std::ios::in | std::ios::out | std::ios::binary | std::ios::trunc};
+    if (!archivo) return 1;
+    archivo.write("abc", 3);
+    const auto escritos = archivo.tellp();
+    archivo.seekp(1, std::ios::beg);
+    archivo.put('X');
+    archivo.seekg(2, std::ios::beg);
+    const auto lectura = archivo.tellg();
+    archivo.seekg(0, std::ios::beg);
+    std::string bytes(3, '\0');
+    if (!archivo.read(bytes.data(), 3)) return 2;
+    std::cout << escritos << ' ' << lectura << ' ' << bytes << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Lectura y escritura binaria
+
+**Clave** `binario`
+**Definición** Los flujos binarios permiten transferir bytes sin traducción de texto, con read y write para bloques de tamaño conocido.
+**Búsqueda** archivo binario, binary file, read, write, endianness
+**Para recordar** Define los bytes del formato de manera explícita. Volcar un struct puede depender del tamaño, relleno y orden de bytes de la plataforma.
+
+#### Escribe cuatro bytes y comprueba el mayor
+
+**Clave** `comprobar-binario`
+**Objetivo** Escribe cuatro bytes y comprueba el mayor y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20. Ejecuta en un directorio nuevo para crear el archivo de salida.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"255 4\n","stderr":"","status":0}
+**Archivos esperados** {"muestra.bin": [0, 127, 255, 1]}
+
+```cpp
+#include <array>
+#include <fstream>
+#include <iostream>
+
+int main() {
+    const std::array<unsigned char, 4> datos{0, 127, 255, 1};
+    std::ofstream salida{"muestra.bin", std::ios::binary};
+    if (!salida.write(reinterpret_cast<const char*>(datos.data()), datos.size())) return 1;
+    salida.close();
+    if (!salida) return 2;
+    std::ifstream entrada{"muestra.bin", std::ios::binary};
+    std::array<unsigned char, 4> copia{};
+    if (!entrada.read(reinterpret_cast<char*>(copia.data()), copia.size())) return 3;
+    std::cout << static_cast<int>(copia[2]) << ' ' << entrada.gcount() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### std::filesystem (C++17)
+
+**Clave** `filesystem`
+**Definición** std::filesystem ofrece rutas y operaciones de archivos con un modelo común desde C++17.
+**Búsqueda** std::filesystem, path, file_size, ruta de archivo
+**Para recordar** Combina componentes con /. Las APIs que reciben std::error_code permiten comprobar fallos sin depender del texto del sistema.
+
+#### Consulta el tamaño de un archivo por su ruta
+
+**Clave** `comprobar-filesystem`
+**Objetivo** Consulta el tamaño de un archivo por su ruta y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"datos/lecturas.txt 8\n","stderr":"","status":0}
+**Archivos de entrada** ["datos/lecturas.txt"]
+
+```cpp
+#include <filesystem>
+#include <iostream>
+#include <system_error>
+
+int main() {
+    const auto ruta = std::filesystem::path{"datos"} / "lecturas.txt";
+    std::error_code error;
+    const auto bytes = std::filesystem::file_size(ruta, error);
+    if (error) return 1;
+    std::cout << ruta.generic_string() << ' ' << bytes << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Preprocesador y compilación separada
+
+**Clave** `preprocesador`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El preprocesamiento prepara los tokens de cada unidad de traducción. El compilador produce objetos y el enlazador conecta sus símbolos.
+**Búsqueda** preprocesador, compilación separada, objetos, linker
+**Para recordar** Una declaración permite compilar el uso. Para una función usada normalmente también hace falta una definición durante el enlace.
+**Ver también** `preprocesador/traduccion-enlazado`
+
+#### Combina una declaración con su definición
+
+**Clave** `comprobar-definicion`
+**Objetivo** Combina una declaración con su definición y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int duplicar(int valor);
+int main() { std::cout << duplicar(4) << '\n'; }
+```
+
+```cpp doble.cpp
+int duplicar(int valor) { return valor * 2; }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp doble.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### #include y cabeceras
+
+**Clave** `include`
+**Definición** include incorpora una cabecera a la unidad actual. Una cabecera propia suele publicar el contrato de un módulo.
+**Búsqueda** #include, include, headers, cabecera
+**Para recordar** Incluye directamente la cabecera que declara lo que usas. "#include entre comillas" se usa habitualmente para archivos del proyecto.
+
+#### Importa una constante definida en una cabecera
+
+**Clave** `comprobar-include`
+**Objetivo** Importa una constante definida en una cabecera y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#include "config.h"
+int main() {
+    std::cout << capacidad << '\n';
+}
+```
+
+```c config.h
+inline constexpr int capacidad = 8;
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Guardas de inclusión
+
+**Clave** `include-guards`
+**Definición** Una guarda de inclusión evita procesar varias veces el cuerpo de una misma cabecera dentro de una unidad de traducción.
+**Búsqueda** include guard, guarda, #ifndef, doble inclusión
+**Para recordar** Usa una macro con nombre único para cada cabecera.
+
+#### Incluye la misma cabecera dos veces sin redefinir su tipo
+
+**Clave** `comprobar-include-guards`
+**Objetivo** Incluye la misma cabecera dos veces sin redefinir su tipo y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#include "medida.h"
+#include "medida.h"
+int main() { std::cout << Medida{7}.valor << '\n'; }
+```
+
+```c medida.h
+#ifndef ALLDOC_CPP_MEDIDA_H
+#define ALLDOC_CPP_MEDIDA_H
+
+struct Medida { int valor; };
+
+#endif
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### #define y macros
+
+**Clave** `define`
+**Definición** define crea una sustitución de tokens. Una macro con parámetros puede repetir expresiones o cambiar su precedencia.
+**Búsqueda** #define, macro, preprocessor macro, sustitución textual
+**Para recordar** Prefiere constexpr o una función para expresar valores u operaciones con tipos. Evita pasar efectos secundarios a una macro.
+
+#### Expande una macro con una expresión como argumento
+
+**Clave** `comprobar-define`
+**Objetivo** Expande una macro con una expresión como argumento y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"25\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#define CUADRADO(x) ((x) * (x))
+int main() {
+    std::cout << CUADRADO(2 + 3) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### #if, #ifdef, #elif, #endif, #undef
+
+**Clave** `compilacion-condicional`
+**Definición** if y sus variantes del preprocesador eligen qué tokens llegan al compilador según las macros definidas.
+**Búsqueda** #if, #ifdef, #elif, #endif, #undef, compilación condicional
+**Para recordar** Un nombre controlado por el comando de compilación permite seleccionar capacidades de la plataforma.
+
+#### Genera dos ejecutables con opciones distintas
+
+**Clave** `comprobar-compilacion-condicional`
+**Objetivo** Genera dos ejecutables con opciones distintas y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"normal\ndetallado\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#ifdef DETALLE
+constexpr const char* modo = "detallado";
+#else
+constexpr const char* modo = "normal";
+#endif
+int main() { std::cout << modo << '\n'; }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o normal &&
+    ./normal &&
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -DDETALLE main.cpp -o detallado &&
+    ./detallado
+```
+
+### Unidad de traducción y enlazado
+
+**Clave** `traduccion-enlazado`
+**Definición** Una unidad de traducción contiene el código fuente ya preprocesado. El enlazador resuelve las referencias entre los objetos compilados.
+**Búsqueda** unidad de traducción, translation unit, enlazado, .o
+**Para recordar** Compila cada archivo .cpp con -c y enlaza los objetos con el driver de C++.
+**Ver también** `colecciones-basicas/definicion`
+
+#### Compila dos unidades y enlaza sus objetos
+
+**Clave** `comprobar-traduccion-enlazado`
+**Objetivo** Compila dos unidades y enlaza sus objetos y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#include "tasas.h"
+int main() { std::cout << sumar_tasa(6) << '\n'; }
+```
+
+```c tasas.h
+int sumar_tasa(int base);
+```
+
+```cpp tasas.cpp
+#include "tasas.h"
+
+int sumar_tasa(int base) { return base + 3; }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -c main.cpp -o main.o &&
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -c tasas.cpp -o tasas.o &&
+c++ main.o tasas.o -o ejemplo &&
+    ./ejemplo
+```
+
+### namespace y std::
+
+**Clave** `namespace`
+**Definición** Un namespace introduce un ámbito de nombres. std contiene nombres de la biblioteca estándar.
+**Búsqueda** namespace, std::, espacio de nombres, alcance cualificado
+**Para recordar** Califica los nombres al usar dos APIs distintas que ofrecen el mismo identificador.
+
+#### Llama a dos funciones homónimas sin ambigüedad
+
+**Clave** `comprobar-namespace`
+**Objetivo** Llama a dos funciones homónimas sin ambigüedad y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+namespace ventas { int total() { return 5; } }
+namespace bodega { int total() { return 8; } }
+int main() { std::cout << ventas::total() << ' ' << bodega::total() << '\n'; }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### extern, linkage y ODR
+
+**Clave** `linkage-odr`
+**Definición** extern puede declarar una entidad definida en otro lugar. El linkage determina qué declaraciones nombran la misma entidad.
+**Búsqueda** extern, linkage, ODR, one definition rule, regla de una definición
+**Para recordar** Para un objeto ordinario compartido, coloca la declaración extern en una cabecera y la definición en un único archivo.
+
+#### Comparte una variable con una única definición
+
+**Clave** `comprobar-linkage-odr`
+**Objetivo** Comparte una variable con una única definición y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#include "limite.h"
+int main() { std::cout << limite << '\n'; }
+```
+
+```c limite.h
+extern int limite;
+```
+
+```cpp limite.cpp
+#include "limite.h"
+
+int limite = 12;
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp limite.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Bibliotecas estáticas y dinámicas
+
+**Clave** `bibliotecas`
+**Definición** El enlazador extrae objetos de una biblioteca estática. Una biblioteca dinámica se carga de acuerdo con las reglas del sistema.
+**Búsqueda** biblioteca estática, biblioteca dinámica, ar, shared library, dylib
+**Para recordar** La biblioteca dinámica debe estar disponible al ejecutar. Las extensiones y la búsqueda dependen del sistema.
+
+#### Usa la misma función desde una biblioteca estática y una dinámica
+
+**Clave** `comprobar-bibliotecas`
+**Objetivo** Usa la misma función desde una biblioteca estática y una dinámica y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20, ar y una terminal POSIX en Linux o macOS.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"17\n17\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#include "saldo.h"
+int main() { std::cout << con_cargo(15) << '\n'; }
+```
+
+```c saldo.h
+int con_cargo(int importe);
+```
+
+```cpp saldo.cpp
+#include "saldo.h"
+
+int con_cargo(int importe) { return importe + 2; }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fPIC -c saldo.cpp -o saldo.o &&
+ar rcs libsaldo.a saldo.o &&
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp ./libsaldo.a -o estatico &&
+./estatico || exit 1
+
+case "$(uname -s)" in
+    Linux)
+        c++ -shared saldo.o -o libsaldo.so &&
+        c++ -std=c++20 main.cpp ./libsaldo.so -Wl,-rpath,'$ORIGIN' -o dinamico
+        ;;
+    Darwin)
+        c++ -dynamiclib saldo.o -Wl,-install_name,@rpath/libsaldo.dylib -o libsaldo.dylib &&
+        c++ -std=c++20 main.cpp ./libsaldo.dylib -Wl,-rpath,@executable_path -o dinamico
+        ;;
+    *)
+        printf '%s\n' 'Este comando requiere Linux o macOS' >&2
+        exit 1
+        ;;
+esac && ./dinamico
+```
+
 ## Fuentes
 
 - [SDD de C++ y bibliografía](cpp-sdd.md)
 - [WG21 N4860, funciones y referencias](https://isocpp.org/files/papers/N4860.pdf)
 - [Borrador C++20 N4861, reglas de una llamada](https://timsong-cpp.github.io/cppwp/n4861/expr.call)
 - [Borrador C++20 N4861, extracción de números](https://timsong-cpp.github.io/cppwp/n4861/istream.formatted.arithmetic)
+- [Borrador C++20 N4861, duración de vida](https://timsong-cpp.github.io/cppwp/n4861/basic.life)
+- [Borrador C++20 N4861, destrucción durante excepciones](https://timsong-cpp.github.io/cppwp/n4861/except.ctor)
+- [Borrador C++20 N4861, regla de una definición](https://timsong-cpp.github.io/cppwp/n4861/basic.def.odr)
+- [Borrador C++20 N4861, flujos y archivos](https://timsong-cpp.github.io/cppwp/n4861/input.output)

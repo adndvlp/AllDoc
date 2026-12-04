@@ -365,5 +365,580 @@ export const cppCurriculum = [
         "description": "Una precondición describe qué debe cumplirse antes de llamar a una función. Una postcondición describe qué garantiza la función al terminar bajo el contrato acordado."
       }
     ]
+  },
+  {
+    "key": "tipos-compuestos",
+    "label": "Arrays y registros",
+    "children": [
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/definicion",
+        "label": "Definición",
+        "description": "Los arrays reúnen elementos del mismo tipo. Un registro reúne miembros con nombres y puede combinar tipos distintos."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/arrays",
+        "label": "Arrays nativos",
+        "description": "Un array nativo de tipo T[N] guarda N objetos T contiguos."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/indices",
+        "label": "Índices y límites",
+        "description": "Los índices válidos de un array de N elementos van de cero a N menos uno."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/matrices",
+        "label": "Arrays multidimensionales",
+        "description": "Una matriz nativa de dos dimensiones es un array de filas, cada una con igual cantidad de elementos."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/std-array",
+        "label": "std::array",
+        "description": "std::array guarda una cantidad fija de elementos, ofrece size y permite copiar el contenedor completo."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/range-for",
+        "label": "Range-based for",
+        "description": "Un for por rango enlaza o copia de manera sucesiva los elementos de un rango."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/struct",
+        "label": "struct y agregados",
+        "description": "Los miembros de una struct son públicos por defecto. Un agregado permite inicializar los miembros con una lista de llaves."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/enum",
+        "label": "enum y enum class",
+        "description": "Una enumeración define valores con nombre. enum class añade un ámbito y evita la conversión implícita a enteros."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/union",
+        "label": "union",
+        "description": "Una union comparte almacenamiento entre sus miembros. En general se lee el miembro cuya vida está activa."
+      },
+      {
+        "id": "lenguajes/cpp/tipos-compuestos/structured-bindings",
+        "label": "Descomposición estructurada",
+        "description": "La descomposición estructurada declara nombres para los componentes de un objeto compatible."
+      }
+    ]
+  },
+  {
+    "key": "cadenas",
+    "label": "Cadenas de caracteres",
+    "children": [
+      {
+        "id": "lenguajes/cpp/cadenas/definicion",
+        "label": "Definición",
+        "description": "El texto puede residir en una cadena propietaria, un array terminado en cero o una vista de caracteres prestados."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/string",
+        "label": "std::string",
+        "description": "std::string posee y administra una secuencia de elementos char que puede crecer."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/size-empty-at",
+        "label": "size, empty, at",
+        "description": "size cuenta elementos, empty comprueba si la cadena está vacía y at comprueba el índice."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/concatenacion-comparacion",
+        "label": "Concatenación y comparación",
+        "description": "El operador + concatena si al menos un operando es std::string. La comparación sigue el orden lexicográfico."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/find-npos",
+        "label": "find, npos",
+        "description": "find devuelve la posición de la primera coincidencia o npos si el texto no aparece."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/substr",
+        "label": "substr",
+        "description": "substr construye una cadena independiente a partir de un segmento de la original."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/modificacion",
+        "label": "insert, erase, replace",
+        "description": "insert añade texto, erase quita un tramo y replace lo sustituye."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/conversion",
+        "label": "Conversión stoi, to_string",
+        "description": "stoi convierte un prefijo en un int y to_string escribe un número como cadena."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/c-strings",
+        "label": "Cadenas C y terminador nulo",
+        "description": "Una cadena C termina con un char de valor cero. strlen lee hasta encontrar ese terminador."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/string-view",
+        "label": "std::string_view y vida útil",
+        "description": "std::string_view describe un rango de caracteres sin poseer sus bytes."
+      },
+      {
+        "id": "lenguajes/cpp/cadenas/utf8",
+        "label": "UTF-8 y unidades de código",
+        "description": "UTF-8 usa uno o más bytes por punto de código. Un carácter percibido puede abarcar varios puntos de código."
+      }
+    ]
+  },
+  {
+    "key": "colecciones-basicas",
+    "label": "Colecciones iniciales y algoritmos manuales",
+    "children": [
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/definicion",
+        "label": "Definición",
+        "description": "Una colección almacena elementos y ofrece operaciones para agregarlos, recorrerlos o encontrar uno."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/vector",
+        "label": "std::vector",
+        "description": "std::vector almacena elementos contiguos y ajusta su capacidad al crecer."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/size-capacity-reserve",
+        "label": "size, capacity, reserve",
+        "description": "size cuenta elementos construidos. capacity cuenta cuántos caben sin reasignar y reserve pide una capacidad mínima."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/modificar-vector",
+        "label": "push_back, pop_back, resize",
+        "description": "push_back añade un elemento, pop_back elimina el último y resize cambia el tamaño."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/acceso-vector",
+        "label": "at y operator[]",
+        "description": "En vector, at comprueba el índice y operator[] exige que esté dentro del tamaño del contenedor."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/busqueda-lineal",
+        "label": "Búsqueda lineal",
+        "description": "La búsqueda lineal compara con cada elemento hasta encontrar una coincidencia o agotar la colección."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/busqueda-binaria",
+        "label": "Búsqueda binaria",
+        "description": "La búsqueda binaria descarta aproximadamente la mitad del rango ordenado en cada paso."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/ordenacion-manual",
+        "label": "Selección, burbuja e inserción",
+        "description": "Selección fija el menor pendiente. Burbuja intercambia vecinos desordenados. Inserción desplaza parte del rango ordenado."
+      },
+      {
+        "id": "lenguajes/cpp/colecciones-basicas/complejidad",
+        "label": "Complejidad básica",
+        "description": "La complejidad describe cómo crecen las operaciones o la memoria al aumentar el tamaño de la entrada."
+      }
+    ]
+  },
+  {
+    "key": "punteros",
+    "label": "Punteros",
+    "children": [
+      {
+        "id": "lenguajes/cpp/punteros/definicion",
+        "label": "Definición",
+        "description": "Un puntero puede designar un objeto, representar la posición posterior a un array o ser nulo."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/direccion-indireccion",
+        "label": "Dirección & y desreferencia *",
+        "description": "El operador unario & toma una dirección. El operador unario * accede al objeto que el puntero designa."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/nullptr",
+        "label": "nullptr",
+        "description": "nullptr expresa el valor nulo y se convierte a un tipo de puntero compatible."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/const-punteros",
+        "label": "Punteros a const y punteros constantes",
+        "description": "const T* prohíbe modificar T mediante ese puntero. T* const mantiene fija la dirección almacenada."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/puntero-referencia",
+        "label": "Punteros y referencias",
+        "description": "Una referencia se enlaza al inicializarse. Un puntero puede reasignarse y admitir un valor nulo."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/array-decay",
+        "label": "Arrays y decaimiento a puntero",
+        "description": "En muchas expresiones, un array nativo se convierte en un puntero al primer elemento."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/aritmetica-punteros",
+        "label": "Aritmética y diferencia de punteros",
+        "description": "La suma avanza en elementos, y la resta calcula la distancia entre posiciones del mismo array."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/puntero-struct",
+        "label": "Punteros a estructuras y ->",
+        "description": "p->miembro accede al miembro del objeto al que apunta p y equivale a (*p).miembro con punteros nativos."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/parametros-retorno",
+        "label": "Parámetros y retornos de puntero",
+        "description": "Un parámetro de puntero puede permitir acceso opcional. Un retorno prestado sigue sujeto a la vida del objeto original."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/punteros-funciones",
+        "label": "Punteros a funciones",
+        "description": "Un puntero a función identifica una función con firma compatible y permite invocarla indirectamente."
+      },
+      {
+        "id": "lenguajes/cpp/punteros/dangling",
+        "label": "Punteros colgantes",
+        "description": "Un puntero queda colgante cuando el objeto al que permitía acceder pierde su vida útil."
+      }
+    ]
+  },
+  {
+    "key": "memoria",
+    "label": "Memoria y vida útil",
+    "children": [
+      {
+        "id": "lenguajes/cpp/memoria/definicion",
+        "label": "Definición",
+        "description": "El almacenamiento proporciona espacio a un objeto durante cierto periodo. Su vida útil determina cuándo se puede usar como objeto de ese tipo."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/vida-util",
+        "label": "Almacenamiento y vida útil",
+        "description": "Un objeto automático se destruye al salir de su alcance. Uno estático local se inicializa una vez y perdura hasta la terminación del programa."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/new-delete",
+        "label": "new y delete",
+        "description": "new reserva almacenamiento y construye un objeto. delete destruye ese objeto y libera el almacenamiento."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/new-delete-array",
+        "label": "new[] y delete[]",
+        "description": "new[] construye un array dinámico. delete[] destruye sus elementos y libera el bloque."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/errores-memoria",
+        "label": "Fugas, doble liberación y use-after-free",
+        "description": "Una fuga deja recursos sin liberar. Liberar dos veces o acceder después de liberar infringe las reglas de vida útil."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/ub",
+        "label": "Comportamiento indefinido",
+        "description": "Cuando una ejecución incurre en comportamiento indefinido, el estándar no impone requisitos sobre esa ejecución."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/copia-registros",
+        "label": "Copia superficial y profunda (caso de registros)",
+        "description": "Copiar un puntero conserva la dirección. Copiar un registro con datos por valor puede crear datos independientes."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/listas-enlazadas",
+        "label": "Listas enlazadas educativas",
+        "description": "Una lista enlazada conecta cada nodo con el siguiente. El frente permite iniciar el recorrido."
+      },
+      {
+        "id": "lenguajes/cpp/memoria/contenedores-memoria",
+        "label": "Contenedores frente a asignación manual",
+        "description": "Los contenedores estándar gestionan sus objetos y su almacenamiento según sus reglas de propiedad."
+      }
+    ]
+  },
+  {
+    "key": "clases",
+    "label": "Clases y objetos",
+    "children": [
+      {
+        "id": "lenguajes/cpp/clases/definicion",
+        "label": "Definición",
+        "description": "Una clase define un tipo con estado, operaciones y reglas de acceso. Un objeto es una instancia con su propia vida útil."
+      },
+      {
+        "id": "lenguajes/cpp/clases/class-struct",
+        "label": "class y struct",
+        "description": "class y struct permiten declarar miembros y métodos. Sus reglas de acceso por defecto son private y public, respectivamente."
+      },
+      {
+        "id": "lenguajes/cpp/clases/miembros",
+        "label": "Atributos y métodos",
+        "description": "Los miembros de datos representan estado. Las funciones miembro operan sobre un objeto o definen operaciones estáticas del tipo."
+      },
+      {
+        "id": "lenguajes/cpp/clases/acceso",
+        "label": "public, private, protected",
+        "description": "public permite acceso general, private lo reserva a la clase y sus amigos, y protected permite además determinados accesos desde tipos derivados."
+      },
+      {
+        "id": "lenguajes/cpp/clases/encapsulamiento",
+        "label": "Encapsulamiento e invariantes",
+        "description": "Una invariante es una condición que debe conservar un objeto cuando concluye una operación pública."
+      },
+      {
+        "id": "lenguajes/cpp/clases/constructor",
+        "label": "Constructor y lista de inicialización",
+        "description": "Un constructor prepara un objeto. Su lista de inicialización construye bases y miembros antes del cuerpo."
+      },
+      {
+        "id": "lenguajes/cpp/clases/constructores-variantes",
+        "label": "Constructor por defecto y explicit",
+        "description": "Un constructor por defecto puede invocarse sin argumentos. explicit evita determinadas conversiones automáticas por construcción."
+      },
+      {
+        "id": "lenguajes/cpp/clases/destructor",
+        "label": "Destructor",
+        "description": "El destructor de una clase se invoca al terminar la vida de un objeto y permite liberar sus recursos."
+      },
+      {
+        "id": "lenguajes/cpp/clases/metodos-const",
+        "label": "Métodos const",
+        "description": "Una función miembro const puede invocarse sobre un objeto const y trata el objeto como de solo lectura a través de this."
+      },
+      {
+        "id": "lenguajes/cpp/clases/this",
+        "label": "this",
+        "description": "Dentro de una función miembro no estática, this apunta al objeto asociado a la llamada."
+      },
+      {
+        "id": "lenguajes/cpp/clases/static",
+        "label": "Miembros static",
+        "description": "Un miembro de datos static es compartido por las instancias. Un método static no dispone de this."
+      },
+      {
+        "id": "lenguajes/cpp/clases/friend",
+        "label": "friend",
+        "description": "Una declaración friend concede acceso a miembros privados y protegidos a una función o clase identificada."
+      },
+      {
+        "id": "lenguajes/cpp/clases/composicion",
+        "label": "Composición y agregación",
+        "description": "Por composición, un objeto contiene otro como miembro y controla su vida útil. Una relación de agregación puede referirse a un objeto con dueño externo."
+      }
+    ]
+  },
+  {
+    "key": "copia-movimiento",
+    "label": "Copia, movimiento y RAII",
+    "children": [
+      {
+        "id": "lenguajes/cpp/copia-movimiento/definicion",
+        "label": "Definición",
+        "description": "La copia construye un estado equivalente. El movimiento puede transferir recursos. RAII vincula la administración del recurso a la vida del objeto."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/constructor-copia",
+        "label": "Constructor de copia",
+        "description": "El constructor de copia construye otro objeto a partir de una instancia existente."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/asignacion-copia",
+        "label": "Asignación de copia",
+        "description": "La asignación de copia actualiza un objeto que ya existe a partir de otro objeto."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/rvalue",
+        "label": "Referencias rvalue T&&",
+        "description": "Una referencia rvalue a un tipo concreto puede enlazarse a un temporal o a una expresión que permite tratar el objeto como movible."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/move",
+        "label": "std::move y estado movido",
+        "description": "std::move convierte una expresión en rvalue. Una operación posterior decide si toma sus recursos o la copia."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/operaciones-movimiento",
+        "label": "Constructor y asignación de movimiento",
+        "description": "El constructor de movimiento crea una instancia. La asignación de movimiento reemplaza el estado de una existente."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/default-delete",
+        "label": "= default y = delete",
+        "description": "= default solicita la implementación generada de una función especial. = delete declara que una operación no se puede usar."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/reglas-especiales",
+        "label": "Regla de cero, tres y cinco",
+        "description": "La regla de cero delega recursos a sus miembros. Las reglas de tres y cinco recuerdan revisar copia, destrucción y movimiento si el tipo administra recursos directamente."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/raii",
+        "label": "RAII",
+        "description": "RAII gestiona un recurso a través de la construcción y destrucción de su dueño."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/unique-ptr",
+        "label": "unique_ptr y make_unique",
+        "description": "unique_ptr representa un dueño exclusivo. make_unique construye el objeto bajo esa propiedad."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/shared-ptr",
+        "label": "shared_ptr y make_shared",
+        "description": "shared_ptr permite que varios dueños mantengan vivo un objeto. make_shared crea el objeto y gestiona su propiedad compartida."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/weak-ptr",
+        "label": "weak_ptr",
+        "description": "weak_ptr observa un objeto con propiedad compartida sin prolongar su vida. lock intenta obtener un dueño fuerte temporal."
+      },
+      {
+        "id": "lenguajes/cpp/copia-movimiento/propiedad",
+        "label": "Propiedad y préstamos",
+        "description": "El dueño se encarga del recurso. Una función puede tomar una referencia temporal sin hacerse responsable de destruirlo."
+      }
+    ]
+  },
+  {
+    "key": "excepciones",
+    "label": "Excepciones y errores",
+    "children": [
+      {
+        "id": "lenguajes/cpp/excepciones/definicion",
+        "label": "Definición",
+        "description": "Una excepción permite propagar un fallo a un manejador. El programa también puede expresar fallos esperados con un estado explícito."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/try-catch",
+        "label": "try y catch",
+        "description": "try delimita un bloque y catch maneja excepciones que coincidan con su tipo."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/throw",
+        "label": "throw y relanzamiento",
+        "description": "throw con expresión crea una excepción. throw sin expresión relanza la excepción que se está manejando."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/exception",
+        "label": "Excepciones estándar",
+        "description": "std::exception es la base de numerosas excepciones de biblioteca. what permite consultar un mensaje asociado."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/stack-unwinding",
+        "label": "Desenrollado y RAII",
+        "description": "Al propagarse una excepción hasta un manejador, se destruyen los objetos automáticos ya construidos en los ámbitos que se abandonan."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/noexcept",
+        "label": "noexcept",
+        "description": "Una función declarada noexcept no permite que salga una excepción. El operador noexcept inspecciona si una expresión es potencialmente lanzadora."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/garantias",
+        "label": "Garantías de excepción",
+        "description": "La garantía básica conserva invariantes y recursos. La fuerte preserva el estado anterior. La de no lanzamiento evita que se propague una excepción."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/error-code",
+        "label": "Códigos de error y std::error_code",
+        "description": "std::error_code empareja un valor con su categoría y permite comprobar el error sin usar excepciones para ese fallo."
+      },
+      {
+        "id": "lenguajes/cpp/excepciones/assert",
+        "label": "assert y static_assert",
+        "description": "assert comprueba una condición en ejecución si está activo. static_assert exige que la condición constante sea cierta durante la compilación."
+      }
+    ]
+  },
+  {
+    "key": "archivos",
+    "label": "Archivos y flujos",
+    "children": [
+      {
+        "id": "lenguajes/cpp/archivos/definicion",
+        "label": "Definición",
+        "description": "Un flujo representa una fuente o destino de datos y conserva banderas que describen el estado de cada operación."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/stringstream",
+        "label": "istringstream y ostringstream",
+        "description": "Los flujos de cadena leen desde memoria o construyen texto con la misma interfaz de extracción e inserción que otros flujos."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/ifstream",
+        "label": "ifstream",
+        "description": "ifstream abre un archivo en modo de lectura y ofrece operaciones de extracción."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/ofstream",
+        "label": "ofstream",
+        "description": "ofstream escribe en un archivo. El modo de salida por defecto reemplaza el contenido anterior al abrir."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/fstream",
+        "label": "fstream y modos de apertura",
+        "description": "fstream permite leer y escribir. Los indicadores in, out, trunc, app y binary determinan cómo se abre y usa el archivo."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/lectura-lineas",
+        "label": "Lectura por líneas y EOF",
+        "description": "getline extrae una línea. El bucle avanza solo mientras la extracción sea válida, incluso si la última línea carece de salto final."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/posicion",
+        "label": "seekg, seekp, tellg, tellp",
+        "description": "seekg y seekp mueven posiciones de lectura y escritura. tellg y tellp consultan la posición correspondiente."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/binario",
+        "label": "Lectura y escritura binaria",
+        "description": "Los flujos binarios permiten transferir bytes sin traducción de texto, con read y write para bloques de tamaño conocido."
+      },
+      {
+        "id": "lenguajes/cpp/archivos/filesystem",
+        "label": "std::filesystem (C++17)",
+        "description": "std::filesystem ofrece rutas y operaciones de archivos con un modelo común desde C++17."
+      }
+    ]
+  },
+  {
+    "key": "preprocesador",
+    "label": "Preprocesador y compilación separada",
+    "children": [
+      {
+        "id": "lenguajes/cpp/preprocesador/definicion",
+        "label": "Definición",
+        "description": "El preprocesamiento prepara los tokens de cada unidad de traducción. El compilador produce objetos y el enlazador conecta sus símbolos."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/include",
+        "label": "#include y cabeceras",
+        "description": "include incorpora una cabecera a la unidad actual. Una cabecera propia suele publicar el contrato de un módulo."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/include-guards",
+        "label": "Guardas de inclusión",
+        "description": "Una guarda de inclusión evita procesar varias veces el cuerpo de una misma cabecera dentro de una unidad de traducción."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/define",
+        "label": "#define y macros",
+        "description": "define crea una sustitución de tokens. Una macro con parámetros puede repetir expresiones o cambiar su precedencia."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/compilacion-condicional",
+        "label": "#if, #ifdef, #elif, #endif, #undef",
+        "description": "if y sus variantes del preprocesador eligen qué tokens llegan al compilador según las macros definidas."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/traduccion-enlazado",
+        "label": "Unidad de traducción y enlazado",
+        "description": "Una unidad de traducción contiene el código fuente ya preprocesado. El enlazador resuelve las referencias entre los objetos compilados."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/namespace",
+        "label": "namespace y std::",
+        "description": "Un namespace introduce un ámbito de nombres. std contiene nombres de la biblioteca estándar."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/linkage-odr",
+        "label": "extern, linkage y ODR",
+        "description": "extern puede declarar una entidad definida en otro lugar. El linkage determina qué declaraciones nombran la misma entidad."
+      },
+      {
+        "id": "lenguajes/cpp/preprocesador/bibliotecas",
+        "label": "Bibliotecas estáticas y dinámicas",
+        "description": "El enlazador extrae objetos de una biblioteca estática. Una biblioteca dinámica se carga de acuerdo con las reglas del sistema."
+      }
+    ]
   }
 ];

@@ -1,17 +1,18 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
 import {test} from 'node:test';
 import {parseCppSource, prepareCppSource} from '../scripts/lib/cpp-notes.mjs';
 import {emitCourse} from '../scripts/lib/course-notes.mjs';
 
 const source = await readFile(new URL('../specs/cpp.md', import.meta.url), 'utf8');
-const groupsPublished = parseCppSource(source).groups;
+const {groups: groupsPublished, downloads} = parseCppSource(source);
 const recipes = groupsPublished.flatMap(group => group.children.flatMap(({body}) => body.examples));
 const flags = ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
 const challengeId = 'cpp/control-flujo/patrones-secuencias/resumen-mediciones';
+const inventoryId = 'cpp/colecciones-basicas/definicion/valorar-inventario';
 
 test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio y dependencias previas', async () => {
   const markdown = await readFile(new URL('../specs/cpp-sdd.md', import.meta.url), 'utf8');
@@ -20,7 +21,7 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
   assert.equal(rows.length, 30);
   const groups = new Map();
   const totals = new Map();
-  const foundations = [];
+  const published = [];
   for (const [, , key, block, requirements, children] of rows) {
     assert.equal(groups.has(key), false, key);
     const dependencies = [...requirements.matchAll(/`([a-z0-9-]+)`/g)].map(match => match[1]);
@@ -30,12 +31,12 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
     assert.equal(new Set(notes).size, notes.length, key);
     const ids = notes.map(note => `lenguajes/cpp/${key}/${note}`);
     groups.set(key, ids);
-    if (block === 'B1') foundations.push([key, ids]);
+    if (block === 'B1' || block === 'B2') published.push([key, ids]);
     totals.set(block, (totals.get(block) ?? 0) + notes.length);
   }
   assert.deepEqual([...totals.values()], [66, 103, 90, 35, 7]);
-  assert.deepEqual(groupsPublished.slice(0, foundations.length).map(({key, children}) => [key, children.map(({meta}) => meta.id)]), foundations,
-    'El bloque B1 debe publicar todas las fichas en el orden del SDD');
+  assert.deepEqual(groupsPublished.slice(0, published.length).map(({key, children}) => [key, children.map(({meta}) => meta.id)]), published,
+    'Los bloques B1 y B2 deben publicar todas las fichas en el orden del SDD');
   for (const {key, children} of groupsPublished) {
     const planned = groups.get(key);
     assert.ok(planned, key);
@@ -45,7 +46,7 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
 });
 
 test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado y símbolos', async () => {
-  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 66);
+  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 169);
   const group = groupsPublished.find(({key}) => key === 'funciones');
   const {body, meta} = group.children.find(({meta}) => meta.id.endsWith('/referencias'));
   const [recipe] = body.examples;
@@ -67,6 +68,16 @@ test('el reto de mediciones publica una receta con la semilla y el resultado del
   assert.deepEqual(challenge.expected, {stdout: 'Cuenta: 4\nSuma: 28\nMáximo: 12\nMedia: 7\n', stderr: '', status: 0});
 });
 
+test('el inventario de B2 publica la semilla, el resultado y las dos unidades de traducción', () => {
+  const inventory = recipes.find(({id}) => id === inventoryId);
+  assert.ok(inventory, 'Falta la receta de inventario de B2');
+  assert.equal(inventory.filename, 'main.cpp');
+  assert.equal(inventory.stdin, '1 "Sensor" 12500 2\n2 "Cable USB" 3500 3\n3 "Adaptador" 12500 0\n');
+  assert.deepEqual(inventory.expected, {stdout: '35500\n', stderr: '', status: 0});
+  assert.deepEqual(inventory.sourceFiles.map(({path}) => path), ['inventario.h', 'inventario.cpp']);
+  assert.equal(inventory.external, true);
+});
+
 test('el contrato de C++ rechaza fichas, recetas o resultados inválidos', () => {
   const start = source.indexOf('#### Modificar el valor original');
   const recipe = source.slice(start, source.indexOf('\n### ', start) + 1);
@@ -81,7 +92,7 @@ test('el contrato de C++ rechaza fichas, recetas o resultados inválidos', () =>
   ]) assert.throws(() => parseCppSource(markdown), pattern);
 });
 
-test('GCC y Clang ejecutan las recetas de B1 y rechazan las entradas inválidas', {
+test('GCC y Clang ejecutan las recetas de B1 y B2 con sus entradas y archivos', {
   skip: process.platform === 'win32' ? 'Recorrido para GCC y Clang con terminal POSIX' : false,
 }, async t => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-cpp-'));
@@ -96,6 +107,16 @@ test('GCC y Clang ejecutan las recetas de B1 y rechazan las entradas inválidas'
     async function execute(recipe, code = recipe.code) {
       assert.ok(recipe.commands.includes('-std=c++20'), recipe.id);
       await writeFile(join(directory, recipe.filename), code + '\n');
+      for (const {path, code: source} of recipe.sourceFiles ?? []) {
+        const target = join(directory, path);
+        await mkdir(dirname(target), {recursive: true});
+        await writeFile(target, source + '\n');
+      }
+      for (const path of recipe.inputFiles ?? []) {
+        const target = join(directory, path);
+        await mkdir(dirname(target), {recursive: true});
+        await writeFile(target, downloads[path]);
+      }
       const commands = recipe.commands.replace(/^(\s*)c\+\+(?= )/gm, '$1"$ALLDOC_CPP_COMPILER"');
       const result = run('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', commands]);
       assert.equal(result.error, undefined, recipe.id);
@@ -103,6 +124,7 @@ test('GCC y Clang ejecutan las recetas de B1 y rechazan las entradas inválidas'
       return result;
     }
     for (const recipe of recipes) {
+      for (const path of Object.keys(recipe.expectedFiles ?? {})) await rm(join(directory, path), {force: true});
       const result = await execute(recipe);
       if (recipe.resultKind === 'diagnostico') {
         const {line, phase, fragment} = recipe.expected;
@@ -113,6 +135,10 @@ test('GCC y Clang ejecutan las recetas de B1 y rechazan las entradas inválidas'
         if (phase === 'enlace') assert.match(result.stderr, /undefined|unresolved/i);
       } else {
         assert.deepEqual(channels(result), recipe.expected, recipe.id);
+        for (const [path, bytes] of Object.entries(recipe.expectedFiles ?? {})) {
+          if (bytes === null) await assert.rejects(readFile(join(directory, path)), {code: 'ENOENT'});
+          else assert.deepEqual(await readFile(join(directory, path)), Buffer.from(bytes), recipe.id + ' · ' + path);
+        }
         if (recipe.id.endsWith('/argumentos-main/comprobar-argumentos-main')) {
           assert.deepEqual(channels(run('./ejemplo', [])), {stdout: '', stderr: 'Uso: ejemplo NOMBRE\n', status: 1});
         }
@@ -129,6 +155,19 @@ test('GCC y Clang ejecutan las recetas de B1 y rechazan las entradas inválidas'
           {stdout: 'Cuenta: 2\nSuma: -9\nMáximo: -4\nMedia: -4.5\n', stderr: '', status: 0});
         assert.deepEqual(channels(run('./ejemplo', [], '1 -8')),
           {stdout: 'Cuenta: 1\nSuma: -8\nMáximo: -8\nMedia: -8\n', stderr: '', status: 0});
+      }
+      if (recipe.id === inventoryId) {
+        for (const [input, stdout] of [['', '0\n'], ['4 "Una fila" 2 3', '6\n'],
+          ['1 "Sensor" 4 0\n2 "Cable" 4 2\n', '8\n']]) {
+          assert.deepEqual(channels(run('./ejemplo', [], input)), {stdout, stderr: '', status: 0}, input);
+        }
+        for (const input of ['1 "Uno" 2 3\n1 "Dos" 2 5\n', '0 "Sin id" 2 5', '1 "" 2 5', '1 "Uno" 2 -5',
+          '1 "Uno" -2 5', '1 "Uno" 2', 'letra', '2147483648 "Exceso" 2 3']) {
+          assert.deepEqual(channels(run('./ejemplo', [], input)), {stdout: '', stderr: 'Producto inválido\n', status: 1}, input);
+        }
+        const huge = ' "Máximo" 2147483647 2147483647\n';
+        assert.deepEqual(channels(run('./ejemplo', [], '1' + huge + '2' + huge + '3' + huge)),
+          {stdout: '', stderr: 'Valor fuera de rango\n', status: 1});
       }
     }
     const reference = recipes.find(({id}) => id === 'cpp/funciones/referencias/modificar-valor');

@@ -30,12 +30,12 @@ test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async 
   await expect(page.getByRole('button', {name: 'Quitar de favoritos', exact: true})).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('cpp: seis grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
+test('cpp: grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="cpp"]');
-  await expect(topic).toContainText('66 conceptos');
+  await expect(topic).toContainText('169 conceptos');
   await topic.getByLabel('C++', {exact: true}).press('Enter');
-  await expect(topic.locator('[data-cpp-group]')).toHaveCount(6);
+  await expect(topic.locator('[data-cpp-group]')).toHaveCount(16);
   const flow = topic.locator('[data-cpp-group="control-flujo"]');
   await flow.getByLabel('Control de flujo', {exact: true}).press('Space');
   await flow.getByRole('link', {name: 'Validación, centinelas y acumuladores'}).click();
@@ -47,4 +47,25 @@ test('cpp: seis grupos de fundamentos y reto de mediciones reproducible desde su
   await challenge.getByText('Ver salida esperada', {exact: true}).click();
   await expect(challenge.getByRole('region', {name: /^Resultado de/})).toContainText('Suma: 28');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('cpp: inventario multifichero y semilla de archivos disponibles desde sus rutas', async ({page}) => {
+  await page.goto(root + '/colecciones-basicas', {waitUntil: 'commit'});
+  await expect(page).toHaveURL(root + '/colecciones-basicas/definicion');
+  const inventory = page.locator('[data-cpp-example="Reto de B2 · valorar inventario"]');
+  await inventory.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const archive = inventory.getByRole('link', {name: 'Descargar proyecto ZIP'});
+  await expect(archive).toHaveAttribute('href', '/practice/cpp/proyectos/colecciones-basicas/definicion/valorar-inventario.zip');
+  const [download] = await Promise.all([page.waitForEvent('download'), archive.click()]);
+  expect(download.suggestedFilename()).toBe('valorar-inventario.zip');
+  await expect(inventory.locator('pre').filter({hasText: '-std=c++20'})).toContainText('Cable USB');
+  await inventory.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(inventory.getByRole('region', {name: /^Resultado de/})).toContainText('35500');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+
+  await page.goto(root + '/archivos/lectura-lineas');
+  const products = page.locator('[data-cpp-example="Cuenta las tres filas de la semilla de productos"]');
+  await products.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(products.getByRole('link', {name: 'Descargar datos/productos.csv'}))
+    .toHaveAttribute('href', '/practice/cpp/datos/productos.csv');
 });

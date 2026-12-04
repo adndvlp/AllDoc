@@ -493,5 +493,622 @@ export const cppKeywords: Readonly<Record<string, readonly string[]>> = {
     "postcondición",
     "precondition",
     "postcondition"
+  ],
+  "lenguajes/cpp/tipos-compuestos/definicion": [
+    "tipos compuestos",
+    "array",
+    "struct",
+    "campo",
+    "registro"
+  ],
+  "lenguajes/cpp/tipos-compuestos/arrays": [
+    "array nativo",
+    "arreglo nativo",
+    "C array",
+    "T[N]"
+  ],
+  "lenguajes/cpp/tipos-compuestos/indices": [
+    "índices",
+    "límites",
+    "out of bounds",
+    "bounds"
+  ],
+  "lenguajes/cpp/tipos-compuestos/matrices": [
+    "matriz",
+    "array bidimensional",
+    "filas",
+    "columnas"
+  ],
+  "lenguajes/cpp/tipos-compuestos/std-array": [
+    "std::array",
+    "tamaño fijo",
+    "fixed array",
+    "array STL"
+  ],
+  "lenguajes/cpp/tipos-compuestos/range-for": [
+    "range-based for",
+    "iterar",
+    "for por rango",
+    "auto&"
+  ],
+  "lenguajes/cpp/tipos-compuestos/struct": [
+    "struct",
+    "agregado",
+    "aggregate",
+    "campos designados"
+  ],
+  "lenguajes/cpp/tipos-compuestos/enum": [
+    "enum",
+    "enum class",
+    "scoped enum",
+    "enumeradores"
+  ],
+  "lenguajes/cpp/tipos-compuestos/union": [
+    "union",
+    "miembro activo",
+    "active member",
+    "tagged union"
+  ],
+  "lenguajes/cpp/tipos-compuestos/structured-bindings": [
+    "structured binding",
+    "descomposición",
+    "destructuring",
+    "auto [x y]"
+  ],
+  "lenguajes/cpp/cadenas/definicion": [
+    "cadenas",
+    "texto",
+    "string",
+    "caracteres"
+  ],
+  "lenguajes/cpp/cadenas/string": [
+    "std::string",
+    "string",
+    "cadena dinámica"
+  ],
+  "lenguajes/cpp/cadenas/size-empty-at": [
+    "string size",
+    "string empty",
+    "string at",
+    "out_of_range"
+  ],
+  "lenguajes/cpp/cadenas/concatenacion-comparacion": [
+    "concatenar",
+    "concatenation",
+    "comparación lexicográfica",
+    "string +"
+  ],
+  "lenguajes/cpp/cadenas/find-npos": [
+    "string find",
+    "npos",
+    "buscar texto"
+  ],
+  "lenguajes/cpp/cadenas/substr": [
+    "substr",
+    "subcadena",
+    "substring",
+    "segmento"
+  ],
+  "lenguajes/cpp/cadenas/modificacion": [
+    "string insert",
+    "string erase",
+    "string replace",
+    "edición"
+  ],
+  "lenguajes/cpp/cadenas/conversion": [
+    "stoi",
+    "to_string",
+    "invalid_argument",
+    "conversión cadena entero"
+  ],
+  "lenguajes/cpp/cadenas/c-strings": [
+    "cadena C",
+    "c_str",
+    "strlen",
+    "terminador nulo",
+    "null terminator"
+  ],
+  "lenguajes/cpp/cadenas/string-view": [
+    "std::string_view",
+    "vista de cadena",
+    "string_view lifetime",
+    "préstamo de texto"
+  ],
+  "lenguajes/cpp/cadenas/utf8": [
+    "UTF-8",
+    "Unicode",
+    "bytes",
+    "code units",
+    "grafema"
+  ],
+  "lenguajes/cpp/colecciones-basicas/definicion": [
+    "colecciones",
+    "contenedor",
+    "inventario",
+    "centavos"
+  ],
+  "lenguajes/cpp/colecciones-basicas/vector": [
+    "std::vector",
+    "vector",
+    "array dinámico",
+    "colección contigua"
+  ],
+  "lenguajes/cpp/colecciones-basicas/size-capacity-reserve": [
+    "vector size",
+    "capacity",
+    "reserve",
+    "capacidad"
+  ],
+  "lenguajes/cpp/colecciones-basicas/modificar-vector": [
+    "vector push_back",
+    "vector pop_back",
+    "vector resize"
+  ],
+  "lenguajes/cpp/colecciones-basicas/acceso-vector": [
+    "vector at",
+    "operator[]",
+    "subscripting",
+    "acceso de vector"
+  ],
+  "lenguajes/cpp/colecciones-basicas/busqueda-lineal": [
+    "búsqueda lineal",
+    "linear search",
+    "recorrido secuencial"
+  ],
+  "lenguajes/cpp/colecciones-basicas/busqueda-binaria": [
+    "búsqueda binaria",
+    "binary search",
+    "intervalo semiabierto"
+  ],
+  "lenguajes/cpp/colecciones-basicas/ordenacion-manual": [
+    "selection sort",
+    "bubble sort",
+    "insertion sort",
+    "ordenación manual"
+  ],
+  "lenguajes/cpp/colecciones-basicas/complejidad": [
+    "complejidad",
+    "Big O",
+    "O(n)",
+    "O(log n)",
+    "comparaciones"
+  ],
+  "lenguajes/cpp/punteros/definicion": [
+    "punteros",
+    "pointer",
+    "dirección",
+    "tipo de puntero"
+  ],
+  "lenguajes/cpp/punteros/direccion-indireccion": [
+    "dirección",
+    "address-of",
+    "dereference",
+    "indirection"
+  ],
+  "lenguajes/cpp/punteros/nullptr": [
+    "nullptr",
+    "puntero nulo",
+    "null pointer"
+  ],
+  "lenguajes/cpp/punteros/const-punteros": [
+    "const T*",
+    "T* const",
+    "puntero constante",
+    "puntero a const"
+  ],
+  "lenguajes/cpp/punteros/puntero-referencia": [
+    "puntero vs referencia",
+    "alias",
+    "referencia",
+    "referencia reasignable"
+  ],
+  "lenguajes/cpp/punteros/array-decay": [
+    "array decay",
+    "decaimiento",
+    "pérdida de tamaño",
+    "decay to pointer"
+  ],
+  "lenguajes/cpp/punteros/aritmetica-punteros": [
+    "pointer arithmetic",
+    "ptrdiff_t",
+    "aritmética de punteros",
+    "one past"
+  ],
+  "lenguajes/cpp/punteros/puntero-struct": [
+    "puntero struct",
+    "arrow operator",
+    "operador flecha",
+    "->"
+  ],
+  "lenguajes/cpp/punteros/parametros-retorno": [
+    "parámetro puntero",
+    "retorno puntero",
+    "borrowed pointer",
+    "opcional"
+  ],
+  "lenguajes/cpp/punteros/punteros-funciones": [
+    "puntero a función",
+    "function pointer",
+    "callback",
+    "firma"
+  ],
+  "lenguajes/cpp/punteros/dangling": [
+    "dangling pointer",
+    "puntero colgante",
+    "préstamo inválido"
+  ],
+  "lenguajes/cpp/memoria/definicion": [
+    "memoria",
+    "almacenamiento",
+    "vida útil",
+    "lifetime"
+  ],
+  "lenguajes/cpp/memoria/vida-util": [
+    "duración de almacenamiento",
+    "automatic storage",
+    "static storage",
+    "vida útil"
+  ],
+  "lenguajes/cpp/memoria/new-delete": [
+    "new",
+    "delete",
+    "asignación dinámica",
+    "heap"
+  ],
+  "lenguajes/cpp/memoria/new-delete-array": [
+    "new[]",
+    "delete[]",
+    "array dinámico",
+    "asignación vectorial"
+  ],
+  "lenguajes/cpp/memoria/errores-memoria": [
+    "fuga de memoria",
+    "double free",
+    "use-after-free",
+    "memory leak"
+  ],
+  "lenguajes/cpp/memoria/ub": [
+    "UB",
+    "undefined behavior",
+    "desbordamiento entero",
+    "precondición"
+  ],
+  "lenguajes/cpp/memoria/copia-registros": [
+    "copia superficial",
+    "copia profunda",
+    "shallow copy",
+    "deep copy"
+  ],
+  "lenguajes/cpp/memoria/listas-enlazadas": [
+    "lista enlazada",
+    "singly linked list",
+    "nodo",
+    "siguiente"
+  ],
+  "lenguajes/cpp/memoria/contenedores-memoria": [
+    "contenedor RAII",
+    "std::vector",
+    "asignación manual",
+    "memoria de contenedor"
+  ],
+  "lenguajes/cpp/clases/definicion": [
+    "clase",
+    "objeto",
+    "class",
+    "instancia"
+  ],
+  "lenguajes/cpp/clases/class-struct": [
+    "class",
+    "struct",
+    "acceso por defecto",
+    "default access"
+  ],
+  "lenguajes/cpp/clases/miembros": [
+    "atributos",
+    "métodos",
+    "data members",
+    "member functions"
+  ],
+  "lenguajes/cpp/clases/acceso": [
+    "public",
+    "private",
+    "protected",
+    "access specifiers"
+  ],
+  "lenguajes/cpp/clases/encapsulamiento": [
+    "encapsulamiento",
+    "invariante",
+    "invariant",
+    "validación de estado"
+  ],
+  "lenguajes/cpp/clases/constructor": [
+    "constructor",
+    "member initializer list",
+    "lista de inicialización"
+  ],
+  "lenguajes/cpp/clases/constructores-variantes": [
+    "constructor por defecto",
+    "explicit",
+    "default constructor",
+    "conversión implícita"
+  ],
+  "lenguajes/cpp/clases/destructor": [
+    "destructor",
+    "destructor de clase",
+    "destrucción",
+    "scope exit"
+  ],
+  "lenguajes/cpp/clases/metodos-const": [
+    "método const",
+    "const member function",
+    "const correctness"
+  ],
+  "lenguajes/cpp/clases/this": [
+    "this",
+    "puntero this",
+    "self",
+    "objeto actual"
+  ],
+  "lenguajes/cpp/clases/static": [
+    "miembro static",
+    "static member",
+    "dato compartido",
+    "inline static"
+  ],
+  "lenguajes/cpp/clases/friend": [
+    "friend",
+    "función amiga",
+    "amistad",
+    "acceso privado"
+  ],
+  "lenguajes/cpp/clases/composicion": [
+    "composición",
+    "agregación",
+    "composition",
+    "objeto miembro"
+  ],
+  "lenguajes/cpp/copia-movimiento/definicion": [
+    "copia",
+    "movimiento",
+    "RAII",
+    "resource ownership"
+  ],
+  "lenguajes/cpp/copia-movimiento/constructor-copia": [
+    "constructor copia",
+    "copy constructor",
+    "const T&"
+  ],
+  "lenguajes/cpp/copia-movimiento/asignacion-copia": [
+    "copy assignment",
+    "asignación copia",
+    "operator="
+  ],
+  "lenguajes/cpp/copia-movimiento/rvalue": [
+    "T&&",
+    "rvalue reference",
+    "xvalue",
+    "referencia rvalue"
+  ],
+  "lenguajes/cpp/copia-movimiento/move": [
+    "std::move",
+    "estado movido",
+    "moved-from",
+    "move semantics"
+  ],
+  "lenguajes/cpp/copia-movimiento/operaciones-movimiento": [
+    "move constructor",
+    "move assignment",
+    "transferencia de propiedad"
+  ],
+  "lenguajes/cpp/copia-movimiento/default-delete": [
+    "default delete",
+    "= default",
+    "= delete",
+    "función eliminada"
+  ],
+  "lenguajes/cpp/copia-movimiento/reglas-especiales": [
+    "regla de cero",
+    "regla de tres",
+    "regla de cinco",
+    "special member functions"
+  ],
+  "lenguajes/cpp/copia-movimiento/raii": [
+    "RAII",
+    "resource acquisition is initialization",
+    "gestión de recursos"
+  ],
+  "lenguajes/cpp/copia-movimiento/unique-ptr": [
+    "unique_ptr",
+    "std::unique_ptr",
+    "make_unique",
+    "propiedad única"
+  ],
+  "lenguajes/cpp/copia-movimiento/shared-ptr": [
+    "shared_ptr",
+    "std::shared_ptr",
+    "make_shared",
+    "propiedad compartida"
+  ],
+  "lenguajes/cpp/copia-movimiento/weak-ptr": [
+    "weak_ptr",
+    "std::weak_ptr",
+    "weak pointer",
+    "lock",
+    "expired"
+  ],
+  "lenguajes/cpp/copia-movimiento/propiedad": [
+    "propiedad",
+    "préstamo",
+    "ownership",
+    "borrowed reference",
+    "préstamo const"
+  ],
+  "lenguajes/cpp/excepciones/definicion": [
+    "excepciones",
+    "errores",
+    "exception",
+    "error handling"
+  ],
+  "lenguajes/cpp/excepciones/try-catch": [
+    "try catch",
+    "manejar excepción",
+    "handler",
+    "excepción por referencia"
+  ],
+  "lenguajes/cpp/excepciones/throw": [
+    "throw",
+    "rethrow",
+    "relanzar excepción",
+    "propagación"
+  ],
+  "lenguajes/cpp/excepciones/exception": [
+    "std::exception",
+    "invalid_argument",
+    "out_of_range",
+    "what"
+  ],
+  "lenguajes/cpp/excepciones/stack-unwinding": [
+    "stack unwinding",
+    "desenrollado",
+    "destrucción",
+    "RAII excepción"
+  ],
+  "lenguajes/cpp/excepciones/noexcept": [
+    "noexcept",
+    "especificación de excepción",
+    "non-throwing"
+  ],
+  "lenguajes/cpp/excepciones/garantias": [
+    "guarantees",
+    "strong guarantee",
+    "garantía básica",
+    "garantía fuerte"
+  ],
+  "lenguajes/cpp/excepciones/error-code": [
+    "std::error_code",
+    "std::errc",
+    "código de error",
+    "error category"
+  ],
+  "lenguajes/cpp/excepciones/assert": [
+    "assert",
+    "static_assert",
+    "NDEBUG",
+    "aserción"
+  ],
+  "lenguajes/cpp/archivos/definicion": [
+    "archivos",
+    "flujos",
+    "file stream",
+    "entrada salida de archivos"
+  ],
+  "lenguajes/cpp/archivos/stringstream": [
+    "istringstream",
+    "ostringstream",
+    "stringstream",
+    "flujos de cadena"
+  ],
+  "lenguajes/cpp/archivos/ifstream": [
+    "ifstream",
+    "std::ifstream",
+    "lectura de archivo"
+  ],
+  "lenguajes/cpp/archivos/ofstream": [
+    "ofstream",
+    "std::ofstream",
+    "escritura",
+    "truncado"
+  ],
+  "lenguajes/cpp/archivos/fstream": [
+    "fstream",
+    "ios::in",
+    "ios::out",
+    "ios::trunc",
+    "ios::app",
+    "modos de apertura"
+  ],
+  "lenguajes/cpp/archivos/lectura-lineas": [
+    "getline",
+    "EOF",
+    "lectura por líneas",
+    "CSV sencillo"
+  ],
+  "lenguajes/cpp/archivos/posicion": [
+    "seekg",
+    "seekp",
+    "tellg",
+    "tellp",
+    "posición del flujo"
+  ],
+  "lenguajes/cpp/archivos/binario": [
+    "archivo binario",
+    "binary file",
+    "read",
+    "write",
+    "endianness"
+  ],
+  "lenguajes/cpp/archivos/filesystem": [
+    "std::filesystem",
+    "path",
+    "file_size",
+    "ruta de archivo"
+  ],
+  "lenguajes/cpp/preprocesador/definicion": [
+    "preprocesador",
+    "compilación separada",
+    "objetos",
+    "linker"
+  ],
+  "lenguajes/cpp/preprocesador/include": [
+    "#include",
+    "include",
+    "headers",
+    "cabecera"
+  ],
+  "lenguajes/cpp/preprocesador/include-guards": [
+    "include guard",
+    "guarda",
+    "#ifndef",
+    "doble inclusión"
+  ],
+  "lenguajes/cpp/preprocesador/define": [
+    "#define",
+    "macro",
+    "preprocessor macro",
+    "sustitución textual"
+  ],
+  "lenguajes/cpp/preprocesador/compilacion-condicional": [
+    "#if",
+    "#ifdef",
+    "#elif",
+    "#endif",
+    "#undef",
+    "compilación condicional"
+  ],
+  "lenguajes/cpp/preprocesador/traduccion-enlazado": [
+    "unidad de traducción",
+    "translation unit",
+    "enlazado",
+    ".o"
+  ],
+  "lenguajes/cpp/preprocesador/namespace": [
+    "namespace",
+    "std::",
+    "espacio de nombres",
+    "alcance cualificado"
+  ],
+  "lenguajes/cpp/preprocesador/linkage-odr": [
+    "extern",
+    "linkage",
+    "ODR",
+    "one definition rule",
+    "regla de una definición"
+  ],
+  "lenguajes/cpp/preprocesador/bibliotecas": [
+    "biblioteca estática",
+    "biblioteca dinámica",
+    "ar",
+    "shared library",
+    "dylib"
   ]
 };
