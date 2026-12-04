@@ -45,13 +45,22 @@ jobs:
           npm run prepare:rust:runtime
           npm run prepare:c:browser
 
+      - name: Instalar dependencias de GNU ld
+        timeout-minutes: 5
+        run: bash scripts/lib/install-asm-linker-deps.sh
+
       - name: Preparar ASM para ejecución en navegador
+        timeout-minutes: 18
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends musl-tools bison flex
-          if ! npm run prepare:asm:runtime > /tmp/alldoc-asm-build.log 2>&1; then
+          if timeout --kill-after=10s 17m npm run prepare:asm:runtime > /tmp/alldoc-asm-build.log 2>&1; then
+            echo 'Entorno de ASM preparado.'
+          else
+            status=$?
             tail -n 60 /tmp/alldoc-asm-build.log >&2
-            exit 1
+            if [[ "$status" == 124 ]]; then
+              echo 'La preparación del entorno de ASM superó 17 minutos.' >&2
+            fi
+            exit "$status"
           fi
 
       - name: Pruebas de código y tipos

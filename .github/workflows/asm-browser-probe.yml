@@ -12,6 +12,7 @@ on:
       - 'scripts/lib/asm-browser-*.mjs'
       - 'scripts/lib/asm-family-cases.ts'
       - 'scripts/lib/asm-browser-build-linker.sh'
+      - 'scripts/lib/install-asm-linker-deps.sh'
       - 'scripts/lib/asm-notes.mjs'
       - 'scripts/lib/course-notes.mjs'
       - 'scripts/lib/runtime-http.mjs'
@@ -24,6 +25,7 @@ on:
       - 'tests/asm-practice.test.ts'
       - 'tests/asm-foundation.test.mjs'
       - 'tests/asm-browser-probe.test.mjs'
+      - 'tests/asm-linker-deps.test.mjs'
       - 'specs/asm.md'
       - 'package.json'
       - 'package-lock.json'
@@ -45,19 +47,25 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci
-      - run: node --experimental-strip-types --test tests/asm-browser-probe.test.mjs tests/asm-practice.test.ts tests/asm-foundation.test.mjs
+      - run: node --experimental-strip-types --test tests/asm-browser-probe.test.mjs tests/asm-practice.test.ts tests/asm-foundation.test.mjs tests/asm-linker-deps.test.mjs
+      - name: Instalar dependencias de GNU ld
+        timeout-minutes: 5
+        run: bash scripts/lib/install-asm-linker-deps.sh
       - name: Compilar GNU ld estático desde la versión fijada
+        timeout-minutes: 16
         run: |
           mkdir -p tmp/asm-browser-probe
           log=tmp/asm-browser-probe/build-linker.log
           echo 'Compilando GNU ld con musl-gcc…'
-          if { sudo apt-get update &&
-               sudo apt-get install -y --no-install-recommends musl-tools bison flex &&
-               bash scripts/lib/asm-browser-build-linker.sh; } >"$log" 2>&1; then
+          if timeout --kill-after=10s 15m bash scripts/lib/asm-browser-build-linker.sh >"$log" 2>&1; then
             echo 'GNU ld estático verificado.'
           else
+            status=$?
             tail -n 60 "$log" >&2
-            exit 1
+            if [[ "$status" == 124 ]]; then
+              echo 'La compilación de GNU ld superó 15 minutos.' >&2
+            fi
+            exit "$status"
           fi
       - name: Guardar GNU ld verificado para pruebas locales
         uses: actions/upload-artifact@v7.0.2
