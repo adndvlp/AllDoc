@@ -38,7 +38,8 @@ export async function checkCProjectPanel(page: Page) {
   await header.press('Enter');
   await expect(editor).toContainText('#define SUBTOTAL_H');
   await run.click();
-  await result.getByRole('button', {name: 'Ir a subtotal.c, línea 2', exact: true}).press('Enter');
+  const diagnostic = result.getByRole('alert').filter({hasText: /\bausente\b/});
+  await diagnostic.getByRole('button', {name: 'Ir a subtotal.c, línea 2', exact: true}).press('Enter');
   await expect(implementation).toHaveAttribute('aria-pressed', 'true');
   await expect(editor).toBeFocused();
   await expect(editor).toContainText('ausente');
