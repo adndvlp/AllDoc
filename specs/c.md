@@ -11204,6 +11204,943 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 **Resultado esperado** {"stdout":"array=1\nc=2\nmemoria=2\n","stderr":"","status":0}
 
 
+## C moderno
+
+**Clave** `c-moderno`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** C99, C11, C17 y C23 son ediciones del mismo lenguaje. Cada edición define qué sintaxis y qué interfaces de biblioteca puede usar un programa conforme.
+**Búsqueda** C moderno, C99, C11, C17, C23, edición, versión
+**Para recordar** Selecciona el estándar al compilar. Comprueba por separado el soporte de la sintaxis y el de las cabeceras de la biblioteca.
+**Ver también** `c-moderno/version-deteccion`, `introduccion/estandares`
+
+#### Identificar un modo C17 o posterior
+
+**Clave** `reconocer-c17`
+**Perfil** `c17-hosted`
+**Objetivo** Comprueba la macro de versión en una compilación C17.
+**Requisitos** Compilador y biblioteca estándar con soporte C17.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201710L
+    puts("Modo C17 o posterior");
+    return 0;
+#else
+    return 1;
+#endif
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Modo C17 o posterior\n","stderr":"","status":0}
+
+### Cambios de C99
+
+**Clave** `c99`
+
+**Definición** C99 incorporó, entre otros cambios, comentarios de línea, declaraciones dentro del bucle for, inicializadores designados y la cabecera stdint.h.
+**Búsqueda** C99, inicializadores designados, declarar en for, comentario doble barra, stdint.h
+**Para recordar** Un inicializador designado nombra el miembro o índice que se inicializa. Los elementos omitidos de un agregado se inicializan a cero.
+**Ver también** `arrays/inicializadores-designados`, `tipos-datos/enteros-ancho-fijo`
+
+#### Inicializar dos posiciones y recorrer un array
+
+**Clave** `usar-c99`
+**Perfil** `c99-hosted`
+**Objetivo** Compila en modo C99 y suma un array con dos posiciones inicializadas.
+**Requisitos** Compilador y biblioteca estándar con soporte C99.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+int main(void) {
+    const int datos[4] = {[0] = 4, [3] = 5};
+    int total = 0;
+    // Las posiciones intermedias valen cero.
+    for (size_t i = 0; i < sizeof datos / sizeof datos[0]; ++i) {
+        total += datos[i];
+    }
+    printf("Total: %d\n", total);
+    return 0;
+}
+```
+
+```bash
+cc -std=c99 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Total: 9\n","stderr":"","status":0}
+
+### Selección genérica `_Generic`
+
+**Clave** `generic`
+
+**Definición** La selección genérica de C11 elige una expresión según el tipo de la expresión de control. Se decide durante la compilación.
+**Búsqueda** _Generic, C11, selección genérica, despacho por tipo
+**Para recordar** La expresión de control no se evalúa. Una macro puede aprovecharlo para elegir la función y después evaluar el argumento en la llamada.
+**Ver también** `estructuras-datos/tipos-genericos`, `c-moderno/c23-inferencia`
+
+#### Elegir una etiqueta a partir del tipo
+
+**Clave** `elegir-segun-tipo`
+**Perfil** `c11-hosted`
+**Objetivo** Imprime etiquetas distintas para un int, un double y un puntero.
+**Requisitos** Compilador y biblioteca estándar con soporte C11.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#define TIPO(valor) _Generic((valor), int: "int", double: "double", default: "otro")
+
+int main(void) {
+    int unidades = 3;
+    printf("%s %s %s\n", TIPO(unidades), TIPO(2.5), TIPO(&unidades));
+    return 0;
+}
+```
+
+```bash
+cc -std=c11 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"int double otro\n","stderr":"","status":0}
+
+### `_Static_assert`
+
+**Clave** `static-assert`
+
+**Definición** La aserción estática de C11 exige que una expresión constante entera sea verdadera. Si es falsa, el compilador emite un diagnóstico.
+**Búsqueda** _Static_assert, C11, invariante de compilación, aserción estática
+**Para recordar** Úsala para comprobar una propiedad conocida al compilar. Las entradas que llegan al ejecutar requieren una comprobación en tiempo de ejecución.
+**Ver también** `c-moderno/c23-constantes`, `depuracion/pruebas-assert`
+
+#### Exigir una capacidad potencia de dos
+
+**Clave** `comprobar-capacidad-estatica`
+**Perfil** `c11-hosted`
+**Objetivo** Compila el valor 8. Cambia la capacidad a 7 para obtener el mensaje de la aserción.
+**Requisitos** Compilador y biblioteca estándar con soporte C11.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+enum {CAPACIDAD = 8};
+_Static_assert(CAPACIDAD > 0 && (CAPACIDAD & (CAPACIDAD - 1)) == 0,
+               "La capacidad debe ser potencia de dos");
+
+int main(void) {
+    printf("Capacidad: %d\n", CAPACIDAD);
+    return 0;
+}
+```
+
+```bash
+cc -std=c11 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Capacidad: 8\n","stderr":"","status":0}
+
+### `_Alignas` y almacenamiento alineado
+
+**Clave** `alignas`
+
+**Definición** El especificador _Alignas de C11 solicita una alineación para un objeto o un miembro. _Alignof consulta la alineación de un tipo.
+**Búsqueda** _Alignas, alignas, _Alignof, C11, alineación, almacenamiento alineado
+**Para recordar** La alineación solicitada debe estar soportada por el destino y no puede debilitar el requisito natural del objeto.
+**Ver también** `tipos-agregados/alineacion-padding`, `tipos-agregados/offsetof-alignof`
+
+#### Pedir y comprobar una alineación mínima
+
+**Clave** `alinear-bloque`
+**Perfil** `c11-hosted`
+**Objetivo** Solicita una alineación de 16 bytes para un miembro y comprueba la alineación del tipo que lo contiene.
+**Requisitos** Compilador y biblioteca estándar con soporte C11.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Bloque {
+    _Alignas(16) unsigned char datos[16];
+};
+
+_Static_assert(_Alignof(struct Bloque) >= 16, "Alineación insuficiente");
+
+int main(void) {
+    puts("Alineación válida");
+    return 0;
+}
+```
+
+```bash
+cc -std=c11 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Alineación válida\n","stderr":"","status":0}
+
+### C23: `bool`, `nullptr`
+
+**Clave** `c23-bool-nullptr`
+
+**Definición** C23 incorpora bool, true y false como palabras clave, y nullptr como constante de puntero nulo. En C99 a C17, stdbool.h proporciona los nombres booleanos como macros.
+**Búsqueda** C23, bool, true, false, nullptr, puntero nulo, stdbool.h
+**Para recordar** Comprueba que el puntero apunta a un objeto válido antes de desreferenciarlo. nullptr expresa un valor nulo sin escribir una constante entera.
+**Ver también** `tipos-datos/bool`, `punteros/null`
+
+#### Comprobar un puntero nulo con C23
+
+**Clave** `usar-nullptr`
+**Perfil** `c23-hosted`
+**Objetivo** Usa las palabras clave de C23 y toma una decisión sin desreferenciar el puntero.
+**Requisitos** GCC 15 o Clang 19 en adelante con modo C23. El soporte de biblioteca depende de la libc instalada.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const int *dato = nullptr;
+    const bool ausente = dato == nullptr;
+    puts(ausente ? "Puntero nulo" : "Puntero presente");
+    return 0;
+}
+```
+
+```bash
+cc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Puntero nulo\n","stderr":"","status":0}
+
+### C23: `typeof`, `typeof_unqual`, `auto`
+
+**Clave** `c23-inferencia`
+
+**Definición** C23 permite escribir el tipo de una expresión con typeof y obtenerlo sin sus calificadores de nivel superior con typeof_unqual. En una definición de objeto, auto puede inferir el tipo a partir del inicializador.
+**Búsqueda** C23, typeof, typeof_unqual, auto, inferencia, calificadores
+**Para recordar** typeof conserva el const del objeto de ejemplo. typeof_unqual permite una copia que sí se puede modificar.
+**Ver también** `variables-constantes/const`, `variables-constantes/auto-register`
+
+#### Inferir tipos y conservar o quitar const
+
+**Clave** `inferir-tipo-c23`
+**Perfil** `c23-hosted`
+**Objetivo** Crea una copia constante, otra modificable y un total con tipo inferido.
+**Requisitos** GCC 15 o Clang 19 en adelante con modo C23. El soporte de biblioteca depende de la libc instalada.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const int base = 6;
+    typeof(base) copia = base;
+    typeof_unqual(base) cantidad = copia;
+    cantidad += 4;
+    auto total = cantidad + 2;
+    printf("%d %d %d\n", copia, cantidad, total);
+    return 0;
+}
+```
+
+```bash
+cc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6 10 12\n","stderr":"","status":0}
+
+### C23: `constexpr` y `static_assert`
+
+**Clave** `c23-constantes`
+
+**Definición** C23 permite declarar ciertos objetos con constexpr y usar su valor en expresiones constantes. static_assert es la grafía sin guion bajo de la aserción estática.
+**Búsqueda** C23, constexpr, static_assert, constante, comprobación al compilar
+**Para recordar** constexpr se aplica a objetos en C23. Un valor conocido al compilar permite comprobar una relación entre constantes antes de ejecutar el programa.
+**Ver también** `c-moderno/static-assert`, `variables-constantes/constantes-simbolicas`
+
+#### Verificar una capacidad constexpr
+
+**Clave** `comprobar-constexpr`
+**Perfil** `c23-hosted`
+**Objetivo** Usa dos objetos constexpr y comprueba su relación mediante una aserción estática.
+**Requisitos** GCC 15 o Clang 19 en adelante con modo C23. El soporte de biblioteca depende de la libc instalada.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+constexpr int filas = 2;
+constexpr int columnas = 4;
+static_assert(filas * columnas == 8);
+
+int main(void) {
+    printf("Celdas: %d\n", filas * columnas);
+    return 0;
+}
+```
+
+```bash
+cc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Celdas: 8\n","stderr":"","status":0}
+
+### C23: literales binarios y separadores de dígitos
+
+**Clave** `c23-literales`
+
+**Definición** C23 admite el prefijo 0b o 0B para enteros binarios y el apóstrofo como separador entre dígitos. El separador no altera el valor del literal.
+**Búsqueda** C23, literal binario, 0b, separador de dígitos, apóstrofo
+**Para recordar** La base del literal es una decisión del código fuente. El formato de printf decide cómo se representa el valor en la salida.
+**Ver también** `tipos-datos/bases-numericas`, `operadores/bit-a-bit`
+
+#### Mostrar el valor de dos literales C23
+
+**Clave** `leer-literales-c23`
+**Perfil** `c23-hosted`
+**Objetivo** Escribe una máscara en binario y un importe con separador de miles y muestra ambos valores en decimal.
+**Requisitos** GCC 15 o Clang 19 en adelante con modo C23. El soporte de biblioteca depende de la libc instalada.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    const unsigned mascara = 0b10'1010u;
+    const unsigned long importe = 100'000ul;
+    printf("Máscara: %u. Importe: %lu\n", mascara, importe);
+    return 0;
+}
+```
+
+```bash
+cc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Máscara: 42. Importe: 100000\n","stderr":"","status":0}
+
+### C23: atributos y `#embed`
+
+**Clave** `c23-atributos-embed`
+
+**Definición** Los atributos estándar de C23 añaden información a declaraciones. La directiva #embed incorpora los bytes de un recurso durante el preprocesamiento.
+**Búsqueda** C23, #embed, embed, atributos, maybe_unused, bytes, recurso binario
+**Para recordar** Incluye el archivo antes de compilar. Los bytes forman parte del programa y el ejecutable puede utilizarlos aunque el archivo original no esté presente.
+**Ver también** `preprocesador/include`, `archivos/serializacion`
+
+#### Incorporar cuatro bytes a un array
+
+**Clave** `incorporar-recurso`
+**Perfil** `c23-hosted`
+**Objetivo** Incorpora los cuatro bytes de medidas.bin y comprueba el primero y el último.
+**Requisitos** GCC 15 o Clang 19 en adelante con modo C23. El soporte de biblioteca depende de la libc instalada.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/medidas.bin"]
+
+```c
+#include <stdio.h>
+
+[[maybe_unused]] static const int version_recurso = 1;
+static const unsigned char tabla[] = {
+#embed "datos/medidas.bin"
+};
+
+int main(void) {
+    const size_t cantidad = sizeof tabla;
+    printf("Bytes: %zu, primero: %u, último: %u\n", cantidad,
+           (unsigned)tabla[0], (unsigned)tabla[cantidad - 1]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Bytes: 4, primero: 0, último: 44\n","stderr":"","status":0}
+
+### C23: cambios en biblioteca
+
+**Clave** `c23-biblioteca`
+
+**Definición** C23 añade cabeceras como stdbit.h para utilidades de bits. Un compilador capaz de leer C23 puede trabajar con una biblioteca estándar que todavía carezca de esa cabecera.
+**Búsqueda** C23, stdbit.h, stdc_count_ones, libc, __has_include
+**Para recordar** Comprueba la cabecera y su versión si dependes de esta API. La receta mantiene una implementación portátil para las bibliotecas que aún no la ofrecen.
+**Ver también** `c-moderno/version-deteccion`, `operadores/bit-a-bit`
+
+#### Contar bits con biblioteca o con un recorrido
+
+**Clave** `contar-bits-c23`
+**Perfil** `c23-hosted`
+**Objetivo** Cuenta los bits activos de 45. Usa stdbit.h de C23 si está disponible y el recorrido de respaldo en los demás casos.
+**Requisitos** GCC 15 o Clang 19 en adelante con modo C23. El soporte de biblioteca depende de la libc instalada.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+#if !defined(SIN_STDBIT) && __has_include(<stdbit.h>)
+#include <stdbit.h>
+#endif
+
+static unsigned contar_unos(unsigned valor) {
+#if defined(__STDC_VERSION_STDBIT_H__) && __STDC_VERSION_STDBIT_H__ >= 202311L
+    return stdc_count_ones(valor);
+#else
+    unsigned total = 0;
+    while (valor != 0) {
+        total += valor & 1u;
+        valor >>= 1;
+    }
+    return total;
+#endif
+}
+
+int main(void) {
+    printf("Bits activos: %u\n", contar_unos(45u));
+    return 0;
+}
+```
+
+```bash
+cc -std=c23 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Bits activos: 4\n","stderr":"","status":0}
+
+### Compatibilidad y detección de versión
+
+**Clave** `version-deteccion`
+
+**Definición** El preprocesador expone __STDC_VERSION__ cuando el modo de C declara una edición mediante esa macro. Sirve para seleccionar código según la edición solicitada.
+**Búsqueda** __STDC_VERSION__, compatibilidad, detectar versión, C17 201710L, C23 202311L
+**Para recordar** La versión anunciada identifica el modo. Para características opcionales, comprueba además la cabecera, un macro específico o la compilación de una prueba pequeña.
+**Ver también** `c-moderno/c23-biblioteca`, `preprocesador/macros-predefinidas`
+
+#### Leer la versión declarada por el compilador
+
+**Clave** `mostrar-version-c17`
+**Perfil** `c17-hosted`
+**Objetivo** Compila con -std=c17 y muestra el valor de __STDC_VERSION__.
+**Requisitos** Compilador y biblioteca estándar con soporte C17.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+int main(void) {
+#ifdef __STDC_VERSION__
+    printf("Versión: %ld\n", __STDC_VERSION__);
+    return 0;
+#else
+    puts("Sin macro de versión");
+    return 1;
+#endif
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Versión: 201710\n","stderr":"","status":0}
+
+## Concurrencia y plataformas
+
+**Clave** `concurrencia-plataformas`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** La concurrencia permite que varias tareas estén en curso a la vez. El paralelismo implica ejecutarlas de forma simultánea. Las APIs disponibles dependen de la plataforma y la biblioteca.
+**Búsqueda** concurrencia, paralelismo, tarea, plataforma, portabilidad
+**Para recordar** Define qué entrada lee cada tarea, quién es dueño de sus datos y cómo comunica el resultado. El ejemplo prepara una tarea y la llama directamente.
+**Ver también** `concurrencia-plataformas/threads`, `depuracion/portabilidad-abi`
+
+#### Separar el trabajo de la presentación
+
+**Clave** `preparar-tarea`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta una tarea de cálculo de manera secuencial con entrada explícita.
+**Requisitos** Compilador y biblioteca estándar con soporte C17.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Trabajo {
+    int unidades;
+    int cajas;
+};
+
+static int ejecutar(const struct Trabajo *trabajo) {
+    return trabajo->unidades * trabajo->cajas;
+}
+
+int main(void) {
+    const struct Trabajo trabajo = {2, 3};
+    printf("Trabajo completado: %d\n", ejecutar(&trabajo));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Trabajo completado: 6\n","stderr":"","status":0}
+
+### `<stdatomic.h>`
+
+**Clave** `atomicos`
+
+**Definición** Los objetos atómicos de C11 admiten operaciones como cargar, almacenar o leer y modificar un valor en una sola operación atómica.
+**Búsqueda** stdatomic.h, _Atomic, atomic_int, atomic_fetch_add, memory_order_relaxed
+**Para recordar** memory_order_relaxed mantiene la atomicidad de la operación. Por sí solo no publica otros datos. La receta usa un solo hilo para mostrar el valor anterior.
+**Ver también** `concurrencia-plataformas/threads`, `operadores/incremento-decremento`
+
+#### Sumar y obtener el valor anterior
+
+**Clave** `actualizar-atomico`
+**Perfil** `c11-hosted`
+**Objetivo** Actualiza un contador atómico de 7 a 10 y muestra ambos valores.
+**Requisitos** Compilador y biblioteca estándar con soporte C11.
+**Archivo** `main.c`
+
+```c
+#include <stdatomic.h>
+#include <stdio.h>
+
+int main(void) {
+    atomic_int contador = 7;
+    const int anterior = atomic_fetch_add_explicit(&contador, 3, memory_order_relaxed);
+    const int actual = atomic_load_explicit(&contador, memory_order_relaxed);
+    printf("Anterior: %d, actual: %d\n", anterior, actual);
+    return 0;
+}
+```
+
+```bash
+cc -std=c11 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Anterior: 7, actual: 10\n","stderr":"","status":0}
+
+### `<threads.h>`
+
+**Clave** `threads`
+
+**Definición** La cabecera threads.h define interfaces de C11 para crear hilos, esperar su término y sincronizar trabajo. Su disponibilidad depende de la implementación.
+**Búsqueda** threads.h, thrd_create, thrd_join, C11, hilo, mutex
+**Para recordar** Mantén vigente el argumento del hilo mientras pueda usarlo. thrd_join espera su terminación y permite recuperar el resultado entero.
+**Ver también** `concurrencia-plataformas/atomicos`, `concurrencia-plataformas/thread-local`
+
+#### Recuperar el resultado de un hilo
+
+**Clave** `esperar-hilo`
+**Perfil** `c11-threads`
+**Objetivo** Pasa un argumento a un hilo y recupera el doble como resultado al unirlo.
+**Requisitos** Un entorno como Linux con una biblioteca que ofrezca threads.h de C11 y soporte de hilos al enlazar con -pthread.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <threads.h>
+
+static int calcular(void *entrada) {
+    const int *valor = entrada;
+    return 2 * *valor;
+}
+
+int main(void) {
+    int base = 6;
+    thrd_t hilo;
+    if (thrd_create(&hilo, calcular, &base) != thrd_success) {
+        fputs("No se pudo crear el hilo\n", stderr);
+        return 1;
+    }
+    int resultado;
+    if (thrd_join(hilo, &resultado) != thrd_success) {
+        fputs("No se pudo esperar el hilo\n", stderr);
+        return 1;
+    }
+    printf("Resultado del hilo: %d\n", resultado);
+    return 0;
+}
+```
+
+```bash
+cc -std=c11 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Resultado del hilo: 12\n","stderr":"","status":0}
+
+### Duración `_Thread_local`
+
+**Clave** `thread-local`
+
+**Definición** Un objeto con duración de almacenamiento de hilo tiene una instancia distinta por hilo. Cada instancia tiene su propia inicialización y vida.
+**Búsqueda** _Thread_local, thread_local, TLS, C11, dato por hilo
+**Para recordar** Modificar una instancia local al hilo no modifica la de otro hilo. Si necesitas compartir un valor, pásalo explícitamente y sincroniza el acceso cuando corresponda.
+**Ver también** `concurrencia-plataformas/threads`, `variables-constantes/duracion`
+
+#### Comparar dos instancias de un contador
+
+**Clave** `contador-por-hilo`
+**Perfil** `c11-threads`
+**Objetivo** Modifica el contador del hilo principal y comprueba que el hilo de trabajo empieza con su propia copia.
+**Requisitos** Un entorno como Linux con una biblioteca que ofrezca threads.h de C11 y soporte de hilos al enlazar con -pthread.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+#include <threads.h>
+
+static _Thread_local int contador = 2;
+
+static int incrementar(void *argumento) {
+    (void)argumento;
+    return ++contador;
+}
+
+int main(void) {
+    contador = 11;
+    thrd_t hilo;
+    if (thrd_create(&hilo, incrementar, NULL) != thrd_success) {
+        fputs("No se pudo crear el hilo\n", stderr);
+        return 1;
+    }
+    int resultado;
+    if (thrd_join(hilo, &resultado) != thrd_success) {
+        fputs("No se pudo esperar el hilo\n", stderr);
+        return 1;
+    }
+    printf("Principal: %d, trabajador: %d\n", contador, resultado);
+    return 0;
+}
+```
+
+```bash
+cc -std=c11 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Principal: 11, trabajador: 3\n","stderr":"","status":0}
+
+### Señales y `<setjmp.h>`
+
+**Clave** `senales-saltos`
+
+**Definición** Las señales notifican eventos al programa. setjmp y longjmp permiten volver a un punto guardado mientras la función que lo guarda siga activa.
+**Búsqueda** signal, raise, sig_atomic_t, setjmp, longjmp, señales, salto no local
+**Para recordar** En el manejador solo registra el evento con un objeto volatile sig_atomic_t. El ejemplo realiza el salto desde código normal y comprueba la señal fuera del manejador.
+**Ver también** `depuracion/codigos-salida`, `funciones/pila-llamadas`
+
+#### Registrar una señal y ensayar un salto separado
+
+**Clave** `senalar-y-volver`
+**Perfil** `c17-posix`
+**Objetivo** Envía SIGINT al propio proceso, registra la señal y comprueba un salto no local por separado.
+**Requisitos** Sistema POSIX como Linux o macOS, con compilador C17.
+**Archivo** `main.c`
+
+```c
+#include <setjmp.h>
+#include <signal.h>
+#include <stdio.h>
+
+static volatile sig_atomic_t recibido;
+static jmp_buf regreso;
+
+static void registrar(int numero) {
+    (void)numero;
+    recibido = 1;
+}
+
+static void volver(void) {
+    longjmp(regreso, 1);
+}
+
+int main(void) {
+    if (signal(SIGINT, registrar) == SIG_ERR || raise(SIGINT) != 0 || recibido == 0) {
+        fputs("No se pudo registrar la señal\n", stderr);
+        return 1;
+    }
+    puts("Señal registrada");
+    if (setjmp(regreso) == 0) {
+        volver();
+    }
+    puts("Salto recuperado");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Señal registrada\nSalto recuperado\n","stderr":"","status":0}
+
+### POSIX y sockets
+
+**Clave** `posix-sockets`
+
+**Definición** POSIX especifica interfaces de sistema como descriptores y sockets. socketpair puede crear dos extremos conectados para que un programa intercambie datos localmente.
+**Búsqueda** POSIX, socketpair, AF_UNIX, sockets, read, write, close
+**Para recordar** Un socket de flujo transporta bytes. Un protocolo de varios bytes debe gestionar lecturas y escrituras parciales y definir dónde termina cada mensaje.
+**Ver también** `archivos/file`, `concurrencia-plataformas/windows-consola`
+
+#### Enviar un byte por un par de sockets
+
+**Clave** `usar-socketpair`
+**Perfil** `c17-posix`
+**Objetivo** Crea un par de sockets locales, escribe un byte, recíbelo y cierra ambos descriptores.
+**Requisitos** Sistema POSIX como Linux o macOS, con compilador C17.
+**Archivo** `main.c`
+
+```c
+#define _POSIX_C_SOURCE 200809L
+
+#include <stdio.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+int main(void) {
+    int extremos[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, extremos) != 0) {
+        perror("socketpair");
+        return 1;
+    }
+    const char envio = 'C';
+    char recibido;
+    const int copiado = write(extremos[0], &envio, 1) == 1
+        && read(extremos[1], &recibido, 1) == 1;
+    const int cerrado_primero = close(extremos[0]);
+    const int cerrado_segundo = close(extremos[1]);
+    if (!copiado || cerrado_primero != 0 || cerrado_segundo != 0) {
+        fputs("No se pudo completar el intercambio\n", stderr);
+        return 1;
+    }
+    printf("Recibido: %c\n", recibido);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Recibido: C\n","stderr":"","status":0}
+
+### Windows y consola
+
+**Clave** `windows-consola`
+
+**Definición** Win32 representa la entrada y la salida estándar mediante handles. GetStdHandle consulta el handle que el proceso tiene asociado a la consola, a un archivo o a una tubería.
+**Búsqueda** Win32, Windows, GetStdHandle, STD_OUTPUT_HANDLE, WriteFile, consola, MSVC
+**Para recordar** Comprueba el handle y la cantidad escrita. WriteFile permite enviar bytes a la salida estándar aunque esté redirigida. Para texto Unicode en una consola real existe WriteConsoleW.
+**Ver también** `salida-estandar/flujos-salida`, `concurrencia-plataformas/posix-sockets`
+
+#### Escribir en la salida estándar de Win32
+
+**Clave** `escribir-con-win32`
+**Perfil** `c17-win32`
+**Objetivo** Usa la API Win32 para escribir un mensaje ASCII en el handle de salida estándar.
+**Requisitos** Windows con MSVC y Windows SDK. Ejecuta los comandos desde el Developer Command Prompt para x64.
+**Archivo** `main.c`
+
+```c
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
+int main(void) {
+    const HANDLE salida = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (salida == NULL || salida == INVALID_HANDLE_VALUE) {
+        return 1;
+    }
+    const char mensaje[] = "Consola Win32\r\n";
+    const DWORD longitud = (DWORD)(sizeof mensaje - 1);
+    DWORD escritos = 0;
+    if (!WriteFile(salida, mensaje, longitud, &escritos, NULL) || escritos != longitud) {
+        return 1;
+    }
+    return 0;
+}
+```
+
+```bash
+cl /nologo /std:c17 /W4 /WX main.c /Fe:programa.exe && programa.exe
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Consola Win32\r\n","stderr":"","status":0}
+
+### `curses`, SDL y GLib
+
+**Clave** `bibliotecas-externas`
+
+**Definición** curses ofrece control de terminal, SDL ofrece ventanas, eventos y multimedia, y GLib ofrece utilidades y estructuras de datos. Cada biblioteca se instala y enlaza por separado.
+**Búsqueda** curses, ncurses, SDL, GLib, pkg-config, biblioteca externa, GArray
+**Para recordar** Consulta las opciones de compilación y enlace de la biblioteca instalada. Este ejemplo usa GLib y funciona sin una ventana ni una terminal interactiva.
+**Ver también** `compilacion-proyectos/compilacion-separada`, `estructuras-datos/vector-dinamico`
+
+#### Sumar valores de un array GLib
+
+**Clave** `sumar-con-glib`
+**Perfil** `c17-glib`
+**Objetivo** Añade tres valores a un GArray, recórrelos y libera la referencia.
+**Requisitos** Linux o macOS con compilador C17, cabeceras y biblioteca GLib 2.0 y pkg-config.
+**Archivo** `main.c`
+
+```c
+#include <glib.h>
+
+int main(void) {
+    const gint valores[] = {2, 3, 5};
+    GArray *datos = g_array_new(FALSE, FALSE, sizeof(gint));
+    g_array_append_vals(datos, valores, G_N_ELEMENTS(valores));
+
+    gint total = 0;
+    for (guint i = 0; i < datos->len; ++i) {
+        total += g_array_index(datos, gint, i);
+    }
+    g_array_unref(datos);
+    g_print("Total GLib: %d\n", total);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra $(pkg-config --cflags glib-2.0) main.c \
+    $(pkg-config --libs glib-2.0) -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Total GLib: 10\n","stderr":"","status":0}
+
+### Freestanding y embebidos
+
+**Clave** `freestanding`
+
+**Definición** Un entorno freestanding puede ejecutar C sin ofrecer todas las funciones de una aplicación alojada. El arranque, la memoria y los periféricos dependen del destino.
+**Búsqueda** freestanding, embebidos, -ffreestanding, __STDC_HOSTED__, arranque, objeto
+**Para recordar** Una compilación con -c comprueba la unidad y genera un objeto. Para usarlo en una placa todavía necesitas su toolchain, las reglas de enlace y el arranque del destino.
+**Ver también** `compilacion-proyectos/fases-traduccion`, `concurrencia-plataformas/webassembly`
+
+#### Compilar una función sin depender de un sistema operativo
+
+**Clave** `compilar-freestanding`
+**Perfil** `c17-freestanding`
+**Objetivo** Compila el código en modo freestanding y comprueba que se produjo el archivo objeto.
+**Requisitos** GCC o Clang con soporte C17 y la opción -ffreestanding. Solo se genera un objeto para el destino elegido por el compilador.
+**Archivo** `main.c`
+
+```c
+#if __STDC_HOSTED__
+#error Este archivo exige compilacion freestanding
+#endif
+
+unsigned checksum(const unsigned char *datos, unsigned longitud) {
+    unsigned resultado = 0;
+    for (unsigned i = 0; i < longitud; ++i) {
+        resultado ^= datos[i];
+    }
+    return resultado;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -ffreestanding -c main.c -o modulo.o &&
+    test -s modulo.o && printf '%s\n' 'Objeto generado'
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Objeto generado\n","stderr":"","status":0}
+
+### Interoperabilidad WebAssembly
+
+**Clave** `webassembly`
+
+**Definición** Clang puede generar un módulo WebAssembly que exporta funciones de C. El entorno anfitrión instancia el módulo y llama a sus exportaciones.
+**Búsqueda** WebAssembly, wasm32, Wasm, clang, wasm-ld, JavaScript, exportar función
+**Para recordar** El módulo usa solo enteros y se enlaza sin biblioteca ni entrada main. El enlace JavaScript llama a la exportación. WASI se necesita para programas que usan los servicios de esa interfaz.
+**Ver también** `concurrencia-plataformas/freestanding`, `depuracion/portabilidad-abi`
+
+#### Llamar a una función C desde JavaScript
+
+**Clave** `exportar-doble`
+**Perfil** `c17-wasm32`
+**Objetivo** Genera un módulo Wasm que exporta doble y llámalo localmente desde Node.js.
+**Requisitos** Clang y wasm-ld para wasm32 y Node.js para instanciar el módulo. Puedes indicar el ejecutable de Clang de un WASI SDK con WASM_CC.
+**Archivo** `main.c`
+
+```c
+unsigned doble(unsigned valor) {
+    return valor * 2u;
+}
+```
+
+```bash
+"${WASM_CC:-clang}" --target=wasm32 -std=c17 -Wall -Wextra -pedantic-errors \
+    -ffreestanding -nostdlib -Wl,--no-entry -Wl,--export=doble main.c -o modulo.wasm &&
+    node -e 'const fs = require("node:fs"); const mod = new WebAssembly.Module(fs.readFileSync("modulo.wasm")); const instancia = new WebAssembly.Instance(mod); console.log("Doble:", instancia.exports.doble(6));'
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Doble: 12\n","stderr":"","status":0}
+
+
 ## Fuentes
 
 - Historia del lenguaje y su normalización inicial. [Dennis Ritchie, The Development of the C Language](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html)
@@ -11221,3 +12158,6 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 - Puntos de ruptura, variables y pila. [LLVM, equivalencias entre GDB y LLDB](https://lldb.llvm.org/use/map.html)
 - Instrumentación de errores de memoria y operaciones indefinidas. [Clang, AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) · [Clang, UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html)
 - Terminología de búsqueda, ordenación, árboles y tablas hash. [NIST, Dictionary of Algorithms and Data Structures](https://xlinux.nist.gov/dads/)
+- Soporte de C23 por característica y modo de compilación. [GCC, soporte de los estándares de C](https://gcc.gnu.org/projects/c-status.html) · [Clang, estado de C](https://clang.llvm.org/c_status.html)
+- Handles de salida estándar. [Microsoft Learn, GetStdHandle](https://learn.microsoft.com/en-us/windows/console/getstdhandle)
+- Crecimiento y ciclo de vida de los arrays dinámicos. [Documentación de GLib, GArray](https://docs.gtk.org/glib/struct.Array.html)

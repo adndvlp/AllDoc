@@ -98,6 +98,14 @@ export const cPracticeExampleIds = [
   'c/estructuras-datos/agrupacion/sumar-por-categoria',
   'c/estructuras-datos/tipos-genericos/recorrer-con-callback',
   'c/proyectos-practicos/estadisticas-inventario/resumir-semilla',
+  'c/c-moderno/definicion/reconocer-c17',
+  'c/c-moderno/c99/usar-c99',
+  'c/c-moderno/generic/elegir-segun-tipo',
+  'c/c-moderno/static-assert/comprobar-capacidad-estatica',
+  'c/c-moderno/alignas/alinear-bloque',
+  'c/c-moderno/version-deteccion/mostrar-version-c17',
+  'c/concurrencia-plataformas/definicion/preparar-tarea',
+  'c/concurrencia-plataformas/atomicos/actualizar-atomico',
 ] as const;
 
 const byConcept = new Map(cPracticeExampleIds.map(id => ['lenguajes/' + id.slice(0, id.lastIndexOf('/')), id]));

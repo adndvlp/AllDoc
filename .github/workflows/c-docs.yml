@@ -15,6 +15,7 @@ on:
       - 'src/content/notes/c/**'
       - 'static/practice/c/**'
       - 'tests/c-foundation.test.mjs'
+      - 'tests/c-modern.test.mjs'
       - 'tests/c-projects.test.mjs'
       - 'tests/ui/c.spec.ts'
   workflow_dispatch:
@@ -49,6 +50,10 @@ jobs:
         run: node --test --test-name-pattern='24 recetas de algoritmos|estructuras con ASan' tests/c-foundation.test.mjs
         env:
           CC: clang
+      - name: Ejecutar C moderno y las recetas de plataforma disponibles
+        run: node --test --test-concurrency=1 tests/c-modern.test.mjs
+        env:
+          CC: clang
       - name: Instalar Chromium de Playwright
         run: npx playwright install --with-deps chromium --only-shell
       - name: Generar el sitio estático
@@ -56,7 +61,7 @@ jobs:
       - name: Probar las descargas y capturar Lenguajes
         run: >-
           npm run test:ui -- tests/ui/c.spec.ts tests/ui/sql-navigation.spec.ts
-          --grep 'c: archivo binario descargable|c: proyecto Make|c: tabla hash|c: inventario modular|entrada de Lenguajes:'
+          --grep 'c: archivo binario descargable|c: proyecto Make|c: tabla hash|c: inventario modular|c: C23|entrada de Lenguajes:'
           --update-snapshots=all --workers=1 --retries=0 --reporter=dot
       - uses: actions/upload-artifact@v7.0.2
         if: always()
@@ -65,3 +70,27 @@ jobs:
           path: |
             tests/ui/__screenshots__/*/sql-languages-area.png
             test-results/artifacts/
+
+  win32:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/lib
+            specs
+            tests
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: Compilar y ejecutar el ejemplo de Win32
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          if not defined VSINSTALL exit /b 1
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          node --test --test-name-pattern=Win32 tests/c-modern.test.mjs

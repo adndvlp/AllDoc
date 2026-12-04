@@ -134,6 +134,30 @@ test('los proyectos cortos de C abren código y datos propios, y el proyecto Mak
   assert.ok(isRuntimeContext({profile: words.profile, environment, dataset}));
 });
 
+test('el editor de C habilita las recetas compatibles y remite C23 y las APIs nativas al entorno local', async () => {
+  for (const [path, token] of [
+    ['c-moderno/definicion', '__STDC_VERSION__'], ['c-moderno/c99', '[3] = 5'],
+    ['c-moderno/generic', '_Generic'], ['c-moderno/static-assert', '_Static_assert'],
+    ['c-moderno/alignas', '_Alignas'], ['c-moderno/version-deteccion', '__STDC_VERSION__'],
+    ['concurrencia-plataformas/definicion', 'struct Trabajo'], ['concurrencia-plataformas/atomicos', 'atomic_fetch_add_explicit'],
+  ]) {
+    const context = resolvePracticeEditorContext(root + path);
+    assert.ok(context, path);
+    const {workspace} = await editorBootstrap(context);
+    assert.ok(workspace.files[0].content.includes(token), path);
+  }
+  for (const path of [
+    'c-moderno/c23-bool-nullptr', 'c-moderno/c23-inferencia', 'c-moderno/c23-constantes',
+    'c-moderno/c23-literales', 'c-moderno/c23-atributos-embed', 'c-moderno/c23-biblioteca',
+    'concurrencia-plataformas/threads', 'concurrencia-plataformas/thread-local',
+    'concurrencia-plataformas/senales-saltos', 'concurrencia-plataformas/posix-sockets',
+    'concurrencia-plataformas/windows-consola', 'concurrencia-plataformas/bibliotecas-externas',
+    'concurrencia-plataformas/freestanding', 'concurrencia-plataformas/webassembly',
+  ]) {
+    assert.equal(resolvePracticeEditorContext(root + path), null, path);
+  }
+});
+
 test('C17 comunica resultados binarios y eliminaciones con la identidad de la ejecución', () => {
   const request = {runId: 'archivos', generation: 4, workspaceId: 'c-demo', revision: 6, entryFile: 'main.c',
     files: [{path: 'main.c', languageId: 'c', content: 'int main(void) {return 0;}'}]};

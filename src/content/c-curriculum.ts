@@ -1320,5 +1320,127 @@ export const cCurriculum = [
         "description": "Un contador de frecuencias lee palabras, registra cuántas veces aparece cada una y ordena las claves al mostrar el resumen."
       }
     ]
+  },
+  {
+    "key": "c-moderno",
+    "label": "C moderno",
+    "children": [
+      {
+        "id": "lenguajes/c/c-moderno/definicion",
+        "label": "Definición",
+        "description": "C99, C11, C17 y C23 son ediciones del mismo lenguaje. Cada edición define qué sintaxis y qué interfaces de biblioteca puede usar un programa conforme."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/c99",
+        "label": "Cambios de C99",
+        "description": "C99 incorporó, entre otros cambios, comentarios de línea, declaraciones dentro del bucle for, inicializadores designados y la cabecera stdint.h."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/generic",
+        "label": "Selección genérica _Generic",
+        "description": "La selección genérica de C11 elige una expresión según el tipo de la expresión de control. Se decide durante la compilación."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/static-assert",
+        "label": "_Static_assert",
+        "description": "La aserción estática de C11 exige que una expresión constante entera sea verdadera. Si es falsa, el compilador emite un diagnóstico."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/alignas",
+        "label": "_Alignas y almacenamiento alineado",
+        "description": "El especificador _Alignas de C11 solicita una alineación para un objeto o un miembro. _Alignof consulta la alineación de un tipo."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/c23-bool-nullptr",
+        "label": "C23: bool, nullptr",
+        "description": "C23 incorpora bool, true y false como palabras clave, y nullptr como constante de puntero nulo. En C99 a C17, stdbool.h proporciona los nombres booleanos como macros."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/c23-inferencia",
+        "label": "C23: typeof, typeof_unqual, auto",
+        "description": "C23 permite escribir el tipo de una expresión con typeof y obtenerlo sin sus calificadores de nivel superior con typeof_unqual. En una definición de objeto, auto puede inferir el tipo a partir del inicializador."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/c23-constantes",
+        "label": "C23: constexpr y static_assert",
+        "description": "C23 permite declarar ciertos objetos con constexpr y usar su valor en expresiones constantes. static_assert es la grafía sin guion bajo de la aserción estática."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/c23-literales",
+        "label": "C23: literales binarios y separadores de dígitos",
+        "description": "C23 admite el prefijo 0b o 0B para enteros binarios y el apóstrofo como separador entre dígitos. El separador no altera el valor del literal."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/c23-atributos-embed",
+        "label": "C23: atributos y #embed",
+        "description": "Los atributos estándar de C23 añaden información a declaraciones. La directiva #embed incorpora los bytes de un recurso durante el preprocesamiento."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/c23-biblioteca",
+        "label": "C23: cambios en biblioteca",
+        "description": "C23 añade cabeceras como stdbit.h para utilidades de bits. Un compilador capaz de leer C23 puede trabajar con una biblioteca estándar que todavía carezca de esa cabecera."
+      },
+      {
+        "id": "lenguajes/c/c-moderno/version-deteccion",
+        "label": "Compatibilidad y detección de versión",
+        "description": "El preprocesador expone __STDC_VERSION__ cuando el modo de C declara una edición mediante esa macro. Sirve para seleccionar código según la edición solicitada."
+      }
+    ]
+  },
+  {
+    "key": "concurrencia-plataformas",
+    "label": "Concurrencia y plataformas",
+    "children": [
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/definicion",
+        "label": "Definición",
+        "description": "La concurrencia permite que varias tareas estén en curso a la vez. El paralelismo implica ejecutarlas de forma simultánea. Las APIs disponibles dependen de la plataforma y la biblioteca."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/atomicos",
+        "label": "<stdatomic.h>",
+        "description": "Los objetos atómicos de C11 admiten operaciones como cargar, almacenar o leer y modificar un valor en una sola operación atómica."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/threads",
+        "label": "<threads.h>",
+        "description": "La cabecera threads.h define interfaces de C11 para crear hilos, esperar su término y sincronizar trabajo. Su disponibilidad depende de la implementación."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/thread-local",
+        "label": "Duración _Thread_local",
+        "description": "Un objeto con duración de almacenamiento de hilo tiene una instancia distinta por hilo. Cada instancia tiene su propia inicialización y vida."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/senales-saltos",
+        "label": "Señales y <setjmp.h>",
+        "description": "Las señales notifican eventos al programa. setjmp y longjmp permiten volver a un punto guardado mientras la función que lo guarda siga activa."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/posix-sockets",
+        "label": "POSIX y sockets",
+        "description": "POSIX especifica interfaces de sistema como descriptores y sockets. socketpair puede crear dos extremos conectados para que un programa intercambie datos localmente."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/windows-consola",
+        "label": "Windows y consola",
+        "description": "Win32 representa la entrada y la salida estándar mediante handles. GetStdHandle consulta el handle que el proceso tiene asociado a la consola, a un archivo o a una tubería."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/bibliotecas-externas",
+        "label": "curses, SDL y GLib",
+        "description": "curses ofrece control de terminal, SDL ofrece ventanas, eventos y multimedia, y GLib ofrece utilidades y estructuras de datos. Cada biblioteca se instala y enlaza por separado."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/freestanding",
+        "label": "Freestanding y embebidos",
+        "description": "Un entorno freestanding puede ejecutar C sin ofrecer todas las funciones de una aplicación alojada. El arranque, la memoria y los periféricos dependen del destino."
+      },
+      {
+        "id": "lenguajes/c/concurrencia-plataformas/webassembly",
+        "label": "Interoperabilidad WebAssembly",
+        "description": "Clang puede generar un módulo WebAssembly que exporta funciones de C. El entorno anfitrión instancia el módulo y llama a sus exportaciones."
+      }
+    ]
   }
 ];

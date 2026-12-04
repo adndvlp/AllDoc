@@ -74,7 +74,7 @@ test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async
 test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución', async ({page}) => {
   await go(page, '/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="c"]');
-  await expect(topic.locator('[data-c-group]')).toHaveCount(21);
+  await expect(topic.locator('[data-c-group]')).toHaveCount(23);
   await topic.locator(':scope > details > summary').press('Enter');
   const introduction = topic.locator('[data-c-group="introduccion"]');
   await expect(introduction.locator('details')).not.toHaveAttribute('open');
@@ -189,5 +189,19 @@ test('c: inventario modular con fuentes y datos en un solo ZIP', async ({page}) 
   const result = note.getByRole('region', {name: /^Resultado de/});
   await expect(result).toContainText('total_centavos=34000');
   await expect(result).toContainText('build/resultado.txt');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('c: C23 indica el modo local y _Generic se puede practicar', async ({page}) => {
+  const modern = '/apuntes/lenguajes/c/c-moderno/';
+  await go(page, modern + 'generic');
+  await expect(page.getByRole('button', {name: 'Probar este ejemplo: Elegir una etiqueta a partir del tipo'})).toBeVisible();
+
+  await go(page, modern + 'c23-atributos-embed');
+  const note = page.locator('[data-c-concept]');
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).press('Enter');
+  await expect(note.locator('pre').filter({hasText: '-std=c23'})).toBeVisible();
+  await expect(note.getByRole('link', {name: 'Descargar datos/medidas.bin'})).toBeVisible();
+  await expect(note.getByRole('button', {name: /Probar este ejemplo/})).toHaveCount(0);
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

@@ -32,6 +32,7 @@ const workerCsp = scripts + "; connect-src 'none'";
 const frameCsp = origin => scripts + "; worker-src 'self'; connect-src 'self'; frame-ancestors " + origin;
 const bandwidth = process.argv.includes('--50mbps') ? 50 : null;
 const recipes = process.argv.includes('--recipes');
+const browserProfiles = new Set(['c99-hosted', 'c11-hosted', 'c17-hosted']);
 
 async function editorialRecipes() {
   const {groups, downloads} = parseCSource(await readFile(new URL('../specs/c.md', import.meta.url), 'utf8'));
@@ -39,7 +40,8 @@ async function editorialRecipes() {
   return cPracticeExampleIds.map(id => {
     const note = notes.find(example => example.id === id);
     const useFiles = cFilePracticeExampleIds.includes(id);
-    if (!note || note.filename !== 'main.c' || (!useFiles && (note.inputFiles || note.expectedFiles))) {
+    if (!note || !browserProfiles.has(note.profile) || note.filename !== 'main.c'
+      || (!useFiles && (note.inputFiles || note.expectedFiles))) {
       throw new Error('Receta C17 no autocontenida: ' + id);
     }
     const project = note.sourceFiles && [{path: note.filename, content: note.code},

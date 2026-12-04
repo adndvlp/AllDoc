@@ -4,6 +4,10 @@ import {validCArgs, validCStdin} from './c-browser-input.mjs';
 const blocks = new RegExp('^' + fence + '(c|cpp|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
 const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
+const profiles = new Set([
+  'c99-hosted', 'c11-hosted', 'c17-hosted', 'c23-hosted', 'c11-threads',
+  'c17-posix', 'c17-win32', 'c17-glib', 'c17-freestanding', 'c17-wasm32',
+]);
 
 function jsonField(fields, key) {
   try {return JSON.parse(fields.get(key));} catch {return undefined;}
@@ -88,11 +92,12 @@ function parseCExample(part, numberedId) {
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
+  const profile = /^`([a-z0-9-]+)`$/.exec(fields.get('Perfil') ?? '')?.[1];
   const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
   if (!key || !filename || !title || !instructions || !requirements || prose.trim() || mainInfo || shellInfo
     || language !== 'c' || shell !== 'bash' || !code?.trim() || !commands?.trim()
-    || fields.get('Perfil') !== '`c17-hosted`' || !resultKind) {
-    throw new Error('Receta C17 incompleta en ' + numberedId);
+    || !profiles.has(profile) || !resultKind) {
+    throw new Error('Receta de C incompleta en ' + numberedId);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
   const sourceFiles = parseSources(fenced, filename, id);
@@ -102,7 +107,7 @@ function parseCExample(part, numberedId) {
   if (!Array.isArray(libraries) || libraries.length > 1 || !libraries.every(name => name === 'm')) {
     throw new Error('Bibliotecas inválidas en ' + id);
   }
-  const metadata = {id, title, language, code, filename, commands, instructions, requirements, profile: 'c17-hosted',
+  const metadata = {id, title, language, code, filename, commands, instructions, requirements, profile,
     external: true, resultKind, expected, ...(libraries.length && {libraries}), ...(sourceFiles.length && {sourceFiles, archive})};
   if (resultKind === 'diagnostico') {
     if (['Entrada', 'Argumentos', 'Archivos de entrada', 'Archivos esperados'].some(key => fields.has(key))) {

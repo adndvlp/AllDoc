@@ -1796,5 +1796,177 @@ export const cKeywords: Readonly<Record<string, readonly string[]>> = {
     "tokens",
     "multiconjunto",
     "archivo de texto"
+  ],
+  "lenguajes/c/c-moderno/definicion": [
+    "C moderno",
+    "C99",
+    "C11",
+    "C17",
+    "C23",
+    "edición",
+    "versión"
+  ],
+  "lenguajes/c/c-moderno/c99": [
+    "C99",
+    "inicializadores designados",
+    "declarar en for",
+    "comentario doble barra",
+    "stdint.h"
+  ],
+  "lenguajes/c/c-moderno/generic": [
+    "_Generic",
+    "C11",
+    "selección genérica",
+    "despacho por tipo"
+  ],
+  "lenguajes/c/c-moderno/static-assert": [
+    "_Static_assert",
+    "C11",
+    "invariante de compilación",
+    "aserción estática"
+  ],
+  "lenguajes/c/c-moderno/alignas": [
+    "_Alignas",
+    "alignas",
+    "_Alignof",
+    "C11",
+    "alineación",
+    "almacenamiento alineado"
+  ],
+  "lenguajes/c/c-moderno/c23-bool-nullptr": [
+    "C23",
+    "bool",
+    "true",
+    "false",
+    "nullptr",
+    "puntero nulo",
+    "stdbool.h"
+  ],
+  "lenguajes/c/c-moderno/c23-inferencia": [
+    "C23",
+    "typeof",
+    "typeof_unqual",
+    "auto",
+    "inferencia",
+    "calificadores"
+  ],
+  "lenguajes/c/c-moderno/c23-constantes": [
+    "C23",
+    "constexpr",
+    "static_assert",
+    "constante",
+    "comprobación al compilar"
+  ],
+  "lenguajes/c/c-moderno/c23-literales": [
+    "C23",
+    "literal binario",
+    "0b",
+    "separador de dígitos",
+    "apóstrofo"
+  ],
+  "lenguajes/c/c-moderno/c23-atributos-embed": [
+    "C23",
+    "#embed",
+    "embed",
+    "atributos",
+    "maybe_unused",
+    "bytes",
+    "recurso binario"
+  ],
+  "lenguajes/c/c-moderno/c23-biblioteca": [
+    "C23",
+    "stdbit.h",
+    "stdc_count_ones",
+    "libc",
+    "__has_include"
+  ],
+  "lenguajes/c/c-moderno/version-deteccion": [
+    "__STDC_VERSION__",
+    "compatibilidad",
+    "detectar versión",
+    "C17 201710L",
+    "C23 202311L"
+  ],
+  "lenguajes/c/concurrencia-plataformas/definicion": [
+    "concurrencia",
+    "paralelismo",
+    "tarea",
+    "plataforma",
+    "portabilidad"
+  ],
+  "lenguajes/c/concurrencia-plataformas/atomicos": [
+    "stdatomic.h",
+    "_Atomic",
+    "atomic_int",
+    "atomic_fetch_add",
+    "memory_order_relaxed"
+  ],
+  "lenguajes/c/concurrencia-plataformas/threads": [
+    "threads.h",
+    "thrd_create",
+    "thrd_join",
+    "C11",
+    "hilo",
+    "mutex"
+  ],
+  "lenguajes/c/concurrencia-plataformas/thread-local": [
+    "_Thread_local",
+    "thread_local",
+    "TLS",
+    "C11",
+    "dato por hilo"
+  ],
+  "lenguajes/c/concurrencia-plataformas/senales-saltos": [
+    "signal",
+    "raise",
+    "sig_atomic_t",
+    "setjmp",
+    "longjmp",
+    "señales",
+    "salto no local"
+  ],
+  "lenguajes/c/concurrencia-plataformas/posix-sockets": [
+    "POSIX",
+    "socketpair",
+    "AF_UNIX",
+    "sockets",
+    "read",
+    "write",
+    "close"
+  ],
+  "lenguajes/c/concurrencia-plataformas/windows-consola": [
+    "Win32",
+    "Windows",
+    "GetStdHandle",
+    "STD_OUTPUT_HANDLE",
+    "WriteFile",
+    "consola",
+    "MSVC"
+  ],
+  "lenguajes/c/concurrencia-plataformas/bibliotecas-externas": [
+    "curses",
+    "ncurses",
+    "SDL",
+    "GLib",
+    "pkg-config",
+    "biblioteca externa",
+    "GArray"
+  ],
+  "lenguajes/c/concurrencia-plataformas/freestanding": [
+    "freestanding",
+    "embebidos",
+    "-ffreestanding",
+    "__STDC_HOSTED__",
+    "arranque",
+    "objeto"
+  ],
+  "lenguajes/c/concurrencia-plataformas/webassembly": [
+    "WebAssembly",
+    "wasm32",
+    "Wasm",
+    "clang",
+    "wasm-ld",
+    "JavaScript",
+    "exportar función"
   ]
 };

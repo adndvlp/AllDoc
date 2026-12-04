@@ -33,6 +33,8 @@ const loaders = new Map<string, () => Promise<CNotes>>([
   ['algoritmos', () => import('../../../content/notes/c/algoritmos.ts')],
   ['estructuras-datos', () => import('../../../content/notes/c/estructuras-datos.ts')],
   ['proyectos-practicos', () => import('../../../content/notes/c/proyectos-practicos.ts')],
+  ['c-moderno', () => import('../../../content/notes/c/c-moderno.ts')],
+  ['concurrencia-plataformas', () => import('../../../content/notes/c/concurrencia-plataformas.ts')],
 ]);
 
 export async function loadCExample(id: string | undefined) {

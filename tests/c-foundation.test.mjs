@@ -16,7 +16,7 @@ const algorithmGroups = ['algoritmos', 'estructuras-datos'];
 const algorithmRecipes = groups => groups.filter(({key}) => algorithmGroups.includes(key))
   .flatMap(group => group.children.flatMap(({body}) => body.examples));
 
-test('C genera 239 fichas hasta proyectos prácticos en el orden del temario', async t => {
+test('C genera las 261 fichas en el orden completo del temario', async t => {
   const table = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato')[0];
   const rows = [...table.matchAll(/^\| (.+?) \(`([a-z0-9-]+)`\) \| ([A-F]) · ([^|]+?) \| (.+) \|$/gm)];
   const seen = new Set();
@@ -38,7 +38,7 @@ test('C genera 239 fichas hasta proyectos prácticos en el orden del temario', a
   assert.equal(curriculum.reduce((count, {notes}) => count + notes.length, 0), 261);
 
   const {groups} = parseCSource(source);
-  const publishedCurriculum = curriculum.filter(group => group.block <= 'E');
+  const publishedCurriculum = curriculum;
   assert.deepEqual(groups.map(({key}) => key), publishedCurriculum.map(({key}) => key));
   for (const [index, declared] of publishedCurriculum.entries()) {
     const published = groups[index];
@@ -60,7 +60,7 @@ test('C genera 239 fichas hasta proyectos prácticos en el orden del temario', a
   const stage = await mkdtemp(join(tmpdir(), 'alldoc-c-notes-'));
   t.after(() => rm(stage, {recursive: true, force: true}));
   const options = {tool: 'c', component: 'C', parse: prepareCSource, outputRoot: pathToFileURL(stage + sep)};
-  assert.equal(await emitCourse(options), 239);
+  assert.equal(await emitCourse(options), 261);
   const folder = join(stage, 'docs/lenguajes/c/punteros');
   assert.deepEqual((await readdir(folder)).sort(), declared.notes.map(note => note + '.mdx').sort());
   for (const {children} of groups) {
@@ -73,7 +73,7 @@ test('C genera 239 fichas hasta proyectos prácticos en el orden del temario', a
   assert.deepEqual([...downloaded], [0, 15, 1, 44]);
   const zip = await readFile(join(stage, 'static/practice/c/proyectos/compilacion-proyectos/make/probar-proyecto-con-make.zip'));
   assert.equal(zip.subarray(0, 2).toString(), 'PK');
-  assert.equal(await emitCourse({...options, check: true}), 239);
+  assert.equal(await emitCourse({...options, check: true}), 261);
 });
 
 test('el contrato de C rechaza claves, enlaces y recetas locales inválidas', () => {
@@ -83,7 +83,8 @@ test('el contrato de C rechaza claves, enlaces y recetas locales inválidas', ()
     [source.replace('`definicion`', '`primera`'), /Clave de Definición inválida/],
     [source.replace('`punteros/indireccion`', '`punteros/ausente`'), /Enlace de C sin destino/],
     [source.replace(recipe, recipe + recipe), /Receta de C duplicada/],
-    [source.replace('`main.c`', '`../main.c`'), /Receta C17 incompleta/],
+    [source.replace('`main.c`', '`../main.c`'), /Receta de C incompleta/],
+    [source.replace('`c17-hosted`', '`c23-motor-inventado`'), /Receta de C incompleta/],
     [source.replace('"status":0', '"status":"0"'), /Resultado esperado inválido/],
   ]) assert.throws(() => parseCSource(text), error);
 });
