@@ -543,8 +543,11 @@ test('NASM expande las fuentes de módulos, enlaza dos objetos y ejecuta el PIE 
       const cwd = await writeExample('objetos/resolver-simbolo');
       assembleMain(cwd);
       assembleMath(cwd);
-      assert.match(checked('nm', ['main.o'], cwd), /\bU sumar\b/);
-      assert.match(checked('nm', ['math.o'], cwd), /\bT sumar\b/);
+      assert.match(checked('readelf', ['-Ws', 'main.o'], cwd), /\bUND[ \t]+sumar[ \t]*$/m);
+      const math = checked('readelf', ['-WSs', 'math.o'], cwd);
+      const textSection = /^[ \t]*\[[ \t]*(\d+)\][ \t]+\.text[ \t]+PROGBITS\b/m.exec(math)?.[1];
+      assert.ok(textSection, math);
+      assert.match(math, new RegExp(`\\bGLOBAL[ \\t]+DEFAULT[ \\t]+${textSection}[ \\t]+sumar[ \\t]*$`, 'm'));
       link(cwd, 'main', 'main.o', 'math.o');
       assertExecution(cwd);
 
@@ -711,13 +714,13 @@ test('Linux x86-64 verifica dialectos, objetos, C++ y diagnóstico de ISA y sist
         '-c', 'main.cpp', '-o', 'cpp.o'];
       assemble(cwd);
       checked('g++', cppOptions, cwd);
-      assert.match(checked('nm', ['cpp.o'], cwd), /\bU sumar\b/);
+      assert.match(checked('readelf', ['-Ws', 'cpp.o'], cwd), /\bUND[ \t]+sumar[ \t]*$/m);
       link(cwd, 'main.o', 'cpp.o');
       assert.equal(run('./main', [], cwd).status, 12);
       const cpp = join(cwd, 'main.cpp');
       await writeFile(cpp, (await readFile(cpp, 'utf8')).replace('extern "C" int sumar', 'int sumar'));
       checked('g++', cppOptions, cwd);
-      assert.match(checked('nm', ['cpp.o'], cwd), /\bU _Z5sumarii\b/);
+      assert.match(checked('readelf', ['-Ws', 'cpp.o'], cwd), /\bUND[ \t]+_Z5sumarii[ \t]*$/m);
       const {status, stderr} = run('ld', ['-m', 'elf_x86_64', '-o', 'main', 'main.o', 'cpp.o'], cwd);
       assert.ok(status > 0);
       assert.match(stderr, /undefined reference[^\n]*sumar/);
