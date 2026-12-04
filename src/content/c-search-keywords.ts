@@ -1606,5 +1606,168 @@ export const cKeywords: Readonly<Record<string, readonly string[]>> = {
     "alineación",
     "padding",
     "endianness"
+  ],
+  "lenguajes/c/algoritmos/definicion": [
+    "algoritmo",
+    "contrato",
+    "precondición",
+    "invariante"
+  ],
+  "lenguajes/c/algoritmos/busqueda-lineal": [
+    "búsqueda lineal",
+    "búsqueda secuencial",
+    "primera coincidencia",
+    "O(n)"
+  ],
+  "lenguajes/c/algoritmos/busqueda-binaria": [
+    "búsqueda binaria",
+    "lower_bound",
+    "límite inferior",
+    "primer duplicado",
+    "O(log n)"
+  ],
+  "lenguajes/c/algoritmos/seleccion": [
+    "selection sort",
+    "selección",
+    "ordenar por mínimo",
+    "O(n²)"
+  ],
+  "lenguajes/c/algoritmos/insercion": [
+    "insertion sort",
+    "inserción",
+    "orden estable",
+    "prefijo ordenado"
+  ],
+  "lenguajes/c/algoritmos/burbuja": [
+    "bubble sort",
+    "burbuja",
+    "intercambio de vecinos"
+  ],
+  "lenguajes/c/algoritmos/mergesort": [
+    "mergesort",
+    "merge sort",
+    "ordenación por mezcla",
+    "divide y vencerás",
+    "O(n log n)"
+  ],
+  "lenguajes/c/algoritmos/quicksort": [
+    "quicksort",
+    "quick sort",
+    "ordenación rápida",
+    "pivote",
+    "partición en tres vías"
+  ],
+  "lenguajes/c/algoritmos/complejidad": [
+    "complejidad temporal",
+    "Big O",
+    "peor caso",
+    "casos borde",
+    "coste espacial"
+  ],
+  "lenguajes/c/algoritmos/operaciones-matrices": [
+    "matrices",
+    "producto matricial",
+    "traspuesta",
+    "dimensiones"
+  ],
+  "lenguajes/c/estructuras-datos/definicion": [
+    "estructura de datos",
+    "tipo abstracto",
+    "representación",
+    "invariante"
+  ],
+  "lenguajes/c/estructuras-datos/vector-dinamico": [
+    "vector redimensionable",
+    "vector dinámico",
+    "realloc",
+    "capacidad",
+    "coste amortizado"
+  ],
+  "lenguajes/c/estructuras-datos/lista-simple": [
+    "lista simple",
+    "lista simplemente enlazada",
+    "nodo",
+    "cabeza",
+    "lista ligada"
+  ],
+  "lenguajes/c/estructuras-datos/lista-doble": [
+    "lista doble",
+    "lista doblemente enlazada",
+    "anterior",
+    "siguiente",
+    "desenlazar"
+  ],
+  "lenguajes/c/estructuras-datos/pila": [
+    "pila",
+    "stack",
+    "LIFO",
+    "push",
+    "pop",
+    "tope"
+  ],
+  "lenguajes/c/estructuras-datos/cola": [
+    "cola",
+    "queue",
+    "FIFO",
+    "buffer circular",
+    "cola circular"
+  ],
+  "lenguajes/c/estructuras-datos/arbol-binario": [
+    "árbol binario",
+    "preorden",
+    "inorden",
+    "postorden",
+    "recorridos"
+  ],
+  "lenguajes/c/estructuras-datos/arbol-busqueda": [
+    "árbol binario de búsqueda",
+    "BST",
+    "árbol ordenado",
+    "altura"
+  ],
+  "lenguajes/c/estructuras-datos/tabla-hash": [
+    "tabla hash",
+    "hashing",
+    "colisiones",
+    "sondeo lineal",
+    "direccionamiento abierto"
+  ],
+  "lenguajes/c/estructuras-datos/conjuntos": [
+    "conjunto",
+    "multiconjunto",
+    "set",
+    "multiset",
+    "pertenencia",
+    "frecuencia"
+  ],
+  "lenguajes/c/estructuras-datos/mapas": [
+    "mapa",
+    "multimapa",
+    "diccionario",
+    "asociativo",
+    "map",
+    "multimap"
+  ],
+  "lenguajes/c/estructuras-datos/iteradores-acumuladores": [
+    "iterador",
+    "acumulador",
+    "recorrido",
+    "reducción",
+    "cursor"
+  ],
+  "lenguajes/c/estructuras-datos/agrupacion": [
+    "agrupación",
+    "group by",
+    "agrupar por categoría",
+    "agregación",
+    "resumen"
+  ],
+  "lenguajes/c/estructuras-datos/tipos-genericos": [
+    "void pointer",
+    "void *",
+    "callback",
+    "genéricos en C",
+    "predicado",
+    "tamaño de elemento"
   ]
 };

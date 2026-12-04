@@ -12,8 +12,11 @@ const sdd = await readFile(new URL('../specs/c-sdd.md', import.meta.url), 'utf8'
 const source = await readFile(new URL('../specs/c.md', import.meta.url), 'utf8');
 const strictFlags = ['-std=c17', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
 const cLocale = {...process.env, LC_ALL: 'C'};
+const algorithmGroups = ['algoritmos', 'estructuras-datos'];
+const algorithmRecipes = groups => groups.filter(({key}) => algorithmGroups.includes(key))
+  .flatMap(group => group.children.flatMap(({body}) => body.examples));
 
-test('C genera las 211 fichas de los bloques A a D en el orden del temario', async t => {
+test('C genera 235 fichas hasta algoritmos y estructuras en el orden del temario', async t => {
   const table = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato')[0];
   const rows = [...table.matchAll(/^\| (.+?) \(`([a-z0-9-]+)`\) \| ([A-F]) · ([^|]+?) \| (.+) \|$/gm)];
   const seen = new Set();
@@ -35,7 +38,7 @@ test('C genera las 211 fichas de los bloques A a D en el orden del temario', asy
   assert.equal(curriculum.reduce((count, {notes}) => count + notes.length, 0), 261);
 
   const {groups} = parseCSource(source);
-  const publishedCurriculum = curriculum.filter(group => ['A', 'B', 'C', 'D'].includes(group.block));
+  const publishedCurriculum = curriculum.filter(group => group.block < 'E' || algorithmGroups.includes(group.key));
   assert.deepEqual(groups.map(({key}) => key), publishedCurriculum.map(({key}) => key));
   for (const [index, declared] of publishedCurriculum.entries()) {
     const published = groups[index];
@@ -57,7 +60,7 @@ test('C genera las 211 fichas de los bloques A a D en el orden del temario', asy
   const stage = await mkdtemp(join(tmpdir(), 'alldoc-c-notes-'));
   t.after(() => rm(stage, {recursive: true, force: true}));
   const options = {tool: 'c', component: 'C', parse: prepareCSource, outputRoot: pathToFileURL(stage + sep)};
-  assert.equal(await emitCourse(options), 211);
+  assert.equal(await emitCourse(options), 235);
   const folder = join(stage, 'docs/lenguajes/c/punteros');
   assert.deepEqual((await readdir(folder)).sort(), declared.notes.map(note => note + '.mdx').sort());
   for (const {children} of groups) {
@@ -70,7 +73,7 @@ test('C genera las 211 fichas de los bloques A a D en el orden del temario', asy
   assert.deepEqual([...downloaded], [0, 15, 1, 44]);
   const zip = await readFile(join(stage, 'static/practice/c/proyectos/compilacion-proyectos/make/probar-proyecto-con-make.zip'));
   assert.equal(zip.subarray(0, 2).toString(), 'PK');
-  assert.equal(await emitCourse({...options, check: true}), 211);
+  assert.equal(await emitCourse({...options, check: true}), 235);
 });
 
 test('el contrato de C rechaza claves, enlaces y recetas locales inválidas', () => {
@@ -194,6 +197,14 @@ const inputVariants = {
   'c/biblioteca-estandar/qsort/ordenar-inventario': [
     {args: ['vacio'], expected: success('Sin productos\n')},
   ],
+  'c/algoritmos/busqueda-lineal/buscar-primera-coincidencia': [
+    {args: ['ausente'], expected: success('Sin coincidencias\n')},
+    {args: ['vacio'], expected: success('Sin coincidencias\n')},
+  ],
+  'c/algoritmos/busqueda-binaria/buscar-primer-duplicado': [
+    {args: ['ausente'], expected: success('Sin coincidencias\n')},
+    {args: ['vacio'], expected: success('Sin coincidencias\n')},
+  ],
 };
 const optimized = new Set([
   'c/punteros/indireccion/modificar-entero',
@@ -203,6 +214,8 @@ const optimized = new Set([
   'c/cadenas/memmove/mover-dentro-del-buffer',
   'c/memoria-dinamica/realloc/crecer-con-puntero-temporal',
   'c/biblioteca-estandar/qsort/ordenar-inventario',
+  'c/algoritmos/mergesort/mezclar-mitades',
+  'c/algoritmos/quicksort/particionar-y-ordenar',
 ]);
 
 const bounded = {
@@ -263,24 +276,12 @@ test('C separa diagnóstico de compilación y salida, y exige una ubicación ver
   assert.throws(() => parseCSource(fixture.replace('"no_declarada"', '""')), /Diagnóstico esperado inválido/);
 });
 
-test('las recetas C17 publicadas producen la salida o el diagnóstico declarado', async t => {
+async function checkNativeRecipes(t, cases, downloads) {
   const compilers = nativeCompilers();
   if (!compilers.size) {t.skip('Requiere un compilador con soporte C17'); return;}
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-c-native-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
-  const {groups, downloads} = parseCSource(source);
-  const native = groups.slice(0, 15).flatMap(group => group.children.flatMap(({body}) => body.examples));
-  assert.equal(native.length, 181);
-  assert.ok(native.every(example => !/\bgets\s*\(/.test(example.code)));
-  for (const id of [...Object.keys(inputVariants), ...optimized]) assert.ok(native.some(example => example.id === id), id);
-  assert.deepEqual(native.filter(example => example.resultKind === 'diagnostico').map(({id}) => id), [
-    'c/introduccion/identificadores/detectar-identificador-no-declarado',
-    'c/variables-constantes/const/rechazar-asignacion-a-const',
-  ]);
-  const indirection = native.find(({id}) => id === 'c/punteros/indireccion/modificar-entero');
-  const modified = indirection.code.replace('*p += 3;', '*p += 5;');
-  assert.notEqual(modified, indirection.code);
-  const cases = [...native, {...indirection, code: modified, expected: {...indirection.expected, stdout: '9\n'}}];
+  assert.ok(cases.every(example => !/\bgets\s*\(/.test(example.code)));
   for (const [version, compiler] of compilers) {
     t.diagnostic(version.split('\n', 1)[0]);
     const hasUchar = spawnSync(compiler, [...strictFlags, '-fsyntax-only', '-x', 'c', '-'], {
@@ -315,7 +316,7 @@ test('las recetas C17 publicadas producen la salida o el diagnóstico declarado'
         assert.equal(unicode.stderr, '', id);
         await checkExecution(directory, output, example, downloads);
       }
-      if (optimized.has(id) && code !== modified) {
+      if (optimized.has(id)) {
         const faster = spawnSync(compiler, ['-O2', ...args], {cwd: directory, encoding: 'utf8', timeout: 10_000});
         assert.equal(faster.status, 0, id + '\n' + faster.stderr);
         assert.equal(faster.stderr, '', id);
@@ -323,9 +324,33 @@ test('las recetas C17 publicadas producen la salida o el diagnóstico declarado'
       }
     }
   }
+}
+
+test('las recetas C17 de los bloques A a C producen la salida o el diagnóstico declarado', async t => {
+  const {groups, downloads} = parseCSource(source);
+  const native = groups.slice(0, 15).flatMap(group => group.children.flatMap(({body}) => body.examples));
+  assert.equal(native.length, 181);
+  const ids = new Set([...native, ...algorithmRecipes(groups)].map(({id}) => id));
+  for (const id of [...Object.keys(inputVariants), ...optimized]) assert.ok(ids.has(id), id);
+  assert.deepEqual(native.filter(example => example.resultKind === 'diagnostico').map(({id}) => id), [
+    'c/introduccion/identificadores/detectar-identificador-no-declarado',
+    'c/variables-constantes/const/rechazar-asignacion-a-const',
+  ]);
+  const indirection = native.find(({id}) => id === 'c/punteros/indireccion/modificar-entero');
+  const modified = indirection.code.replace('*p += 3;', '*p += 5;');
+  assert.notEqual(modified, indirection.code);
+  await checkNativeRecipes(t, [...native, {...indirection, code: modified, expected: {...indirection.expected, stdout: '9\n'}}], downloads);
 });
 
-test('C17 comprueba reservas, archivos y comparadores con ASan y UBSan cuando están disponibles', async t => {
+test('las 24 recetas de algoritmos y estructuras cubren repetidos, ausencias y capacidad', async t => {
+  const {groups, downloads} = parseCSource(source);
+  const examples = algorithmRecipes(groups);
+  assert.equal(examples.length, 24);
+  assert.ok(examples.every(example => example.resultKind === 'salida' && !example.sourceFiles));
+  await checkNativeRecipes(t, examples, downloads);
+});
+
+test('C17 comprueba memoria, archivos y estructuras con ASan y UBSan cuando están disponibles', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-c-sanitizers-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
   const program = join(directory, 'main.c');
@@ -353,6 +378,9 @@ test('C17 comprueba reservas, archivos y comparadores con ASan y UBSan cuando es
     'c/biblioteca-estandar/qsort/ordenar-inventario',
   ];
   const {groups, downloads} = parseCSource(source);
+  const algorithms = algorithmRecipes(groups);
+  assert.equal(algorithms.length, 24);
+  selected.push(...algorithms.map(({id}) => id));
   const examples = groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
   for (const id of selected) {
     const example = examples.find(recipe => recipe.id === id);

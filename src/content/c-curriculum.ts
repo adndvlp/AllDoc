@@ -1162,5 +1162,137 @@ export const cCurriculum = [
         "description": "Una ABI fija convenciones binarias como la llamada a funciones, el tamaño y la alineación de tipos y la representación de ciertos datos en una plataforma."
       }
     ]
+  },
+  {
+    "key": "algoritmos",
+    "label": "Algoritmos",
+    "children": [
+      {
+        "id": "lenguajes/c/algoritmos/definicion",
+        "label": "Definición",
+        "description": "Un algoritmo describe pasos finitos que transforman una entrada en un resultado. Su contrato especifica las entradas válidas, qué devuelve y si modifica datos."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/busqueda-lineal",
+        "label": "Búsqueda lineal",
+        "description": "La búsqueda lineal visita los elementos desde el principio hasta encontrar una coincidencia o agotar la entrada. Funciona con datos en cualquier orden."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/busqueda-binaria",
+        "label": "Búsqueda binaria",
+        "description": "La búsqueda binaria descarta aproximadamente la mitad del intervalo a cada paso. Requiere datos ordenados con el mismo criterio usado para comparar."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/seleccion",
+        "label": "Ordenación por selección",
+        "description": "La ordenación por selección busca el mínimo de lo que falta y lo intercambia con la primera posición pendiente."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/insercion",
+        "label": "Ordenación por inserción",
+        "description": "La ordenación por inserción mantiene ordenado un prefijo. Para añadir un elemento, desplaza los anteriores que sean estrictamente mayores."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/burbuja",
+        "label": "Burbuja",
+        "description": "La ordenación burbuja intercambia vecinos que están en orden inverso. Cada pasada deja el valor mayor restante al final del tramo recorrido."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/mergesort",
+        "label": "Mergesort",
+        "description": "Mergesort divide la entrada en mitades, ordena cada una y mezcla ambos resultados con un recorrido lineal."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/quicksort",
+        "label": "Quicksort",
+        "description": "Quicksort particiona el array respecto a un pivote. Esta variante agrupa menores, iguales y mayores, y solo vuelve a ordenar los tramos exteriores."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/complejidad",
+        "label": "Complejidad y casos de prueba",
+        "description": "La complejidad describe cómo crecen los recursos de un algoritmo con el tamaño de su entrada. Para comparar, fija qué operación cuentas y si analizas el mejor, el peor o el caso esperado."
+      },
+      {
+        "id": "lenguajes/c/algoritmos/operaciones-matrices",
+        "label": "Operaciones de matrices",
+        "description": "Sumar matrices exige las mismas dimensiones. Para multiplicarlas, las columnas de la primera deben coincidir con las filas de la segunda."
+      }
+    ]
+  },
+  {
+    "key": "estructuras-datos",
+    "label": "Estructuras de datos",
+    "children": [
+      {
+        "id": "lenguajes/c/estructuras-datos/definicion",
+        "label": "Definición",
+        "description": "Una estructura de datos organiza valores y define las operaciones válidas sobre ellos. En C, los arrays, las estructuras y los punteros permiten construir esas representaciones."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/vector-dinamico",
+        "label": "Vector redimensionable",
+        "description": "Un vector redimensionable guarda elementos contiguos, una longitud y una capacidad. Amplía la reserva cuando se llena."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/lista-simple",
+        "label": "Lista simplemente enlazada",
+        "description": "Cada nodo de una lista simplemente enlazada contiene un valor y la dirección del siguiente. La cabeza apunta al primer nodo o es NULL si la lista está vacía."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/lista-doble",
+        "label": "Lista doblemente enlazada",
+        "description": "Una lista doblemente enlazada asigna a cada nodo referencias al anterior y al siguiente. Puede recorrerse en ambos sentidos."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/pila",
+        "label": "Pila",
+        "description": "Una pila devuelve primero el elemento que se añadió más recientemente. Esta disciplina se llama LIFO."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/cola",
+        "label": "Cola",
+        "description": "Una cola devuelve primero el elemento que lleva más tiempo esperando. Esta disciplina se llama FIFO. Un buffer circular reaprovecha los huecos del inicio."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/arbol-binario",
+        "label": "Árbol binario y recorridos",
+        "description": "En un árbol binario, cada nodo tiene como máximo un hijo izquierdo y uno derecho. Los recorridos preorden, inorden y postorden difieren en cuándo visitan la raíz."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/arbol-busqueda",
+        "label": "Árbol binario de búsqueda",
+        "description": "Un árbol binario de búsqueda ordena las claves por subárbol. En esta versión, las menores van a la izquierda, las mayores a la derecha y cada clave se guarda una vez."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/tabla-hash",
+        "label": "Tabla hash",
+        "description": "Una tabla hash transforma una clave en una posición inicial. Dos claves pueden obtener la misma posición. El sondeo lineal avanza a la siguiente casilla para resolver esa colisión."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/conjuntos",
+        "label": "Conjuntos y multiconjuntos",
+        "description": "Un conjunto indica si un valor está presente. Un multiconjunto mantiene además cuántas veces aparece cada valor."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/mapas",
+        "label": "Mapas y multimapas",
+        "description": "Un mapa asocia cada clave con un valor. Un multimapa puede conservar varios valores para la misma clave."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/iteradores-acumuladores",
+        "label": "Iteradores y acumuladores",
+        "description": "Un iterador representa la posición del recorrido. Un acumulador conserva un resumen mientras llegan elementos, como el total o la cantidad visitada."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/agrupacion",
+        "label": "Agrupación",
+        "description": "Agrupar reúne elementos con una misma clave. Si solo se necesita un resumen por clave, se puede acumular directamente el conteo, la suma u otra medida."
+      },
+      {
+        "id": "lenguajes/c/estructuras-datos/tipos-genericos",
+        "label": "Tipos genéricos mediante void * y callbacks",
+        "description": "Una función genérica de C puede recibir un bloque sin conocer el tipo de sus elementos. El llamador proporciona el tamaño de cada elemento y una función que sabe operar sobre el tipo real."
+      }
+    ]
   }
 ];

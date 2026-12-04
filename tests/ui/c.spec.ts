@@ -74,7 +74,7 @@ test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async
 test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución', async ({page}) => {
   await go(page, '/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="c"]');
-  await expect(topic.locator('[data-c-group]')).toHaveCount(18);
+  await expect(topic.locator('[data-c-group]')).toHaveCount(20);
   await topic.locator(':scope > details > summary').press('Enter');
   const introduction = topic.locator('[data-c-group="introduccion"]');
   await expect(introduction.locator('details')).not.toHaveAttribute('open');
@@ -125,6 +125,27 @@ test('c: archivo binario descargable y bytes esperados con práctica diferida', 
   await expect(result).toContainText('Copiados: 4');
   await expect(result).toContainText('copia.bin → 00 0f 01 2c');
   await expect(page.getByRole('button', {name: 'Practicar C'})).toBeVisible();
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('c: tabla hash en el catálogo, colisiones y práctica diferida', async ({page}) => {
+  await go(page, '/apuntes/lenguajes');
+  const topic = page.locator('[data-catalog-item="c"]');
+  await topic.locator(':scope > details > summary').press('Enter');
+  const structures = topic.locator('[data-c-group="estructuras-datos"]');
+  await expect(structures.locator('details')).not.toHaveAttribute('open');
+  await structures.getByLabel('Estructuras de datos', {exact: true}).press('Space');
+  await expect(structures.getByRole('link').first()).toHaveAccessibleName('Definición');
+  await structures.getByRole('link', {name: 'Tabla hash', exact: true}).click();
+  await expect(page).toHaveURL('/apuntes/lenguajes/c/estructuras-datos/tabla-hash');
+
+  const note = page.locator('[data-c-concept]');
+  await note.getByText('Ver salida esperada', {exact: true}).click();
+  const output = note.getByRole('region', {name: /^Resultado de/});
+  await expect(output).toContainText('6: 12');
+  await expect(output).toContainText('Ausente: sí');
+  await expect(output).toContainText('Llena: sí');
+  await expect(note.getByRole('button', {name: 'Probar este ejemplo: Resolver colisiones y detectar una tabla llena'})).toBeVisible();
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
 

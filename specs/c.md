@@ -8919,6 +8919,1543 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 **Tipo de resultado** `salida`
 **Resultado esperado** {"stdout":"01 2c\n","stderr":"","status":0}
 
+## Algoritmos
+
+**Clave** `algoritmos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un algoritmo describe pasos finitos que transforman una entrada en un resultado. Su contrato especifica las entradas válidas, qué devuelve y si modifica datos.
+**Búsqueda** algoritmo, contrato, precondición, invariante
+**Para recordar** Fija el resultado para una entrada vacía antes de implementar el recorrido.
+**Ver también** `algoritmos/busqueda-lineal`, `algoritmos/complejidad`
+
+#### Contar cantidades positivas
+
+**Clave** `contar-cantidades-positivas`
+**Perfil** `c17-hosted`
+**Objetivo** Cuenta las cantidades positivas sin cambiar los datos y prueba el caso vacío.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+static size_t contar_positivas(const int *datos, size_t cantidad) {
+    size_t total = 0;
+    for (size_t i = 0; i < cantidad; ++i) {
+        if (datos[i] > 0) {
+            ++total;
+        }
+    }
+    return total;
+}
+
+int main(void) {
+    const int cantidades[] = {4, 0, 7, -1};
+    printf("Positivas: %zu\n", contar_positivas(cantidades, 4));
+    printf("Vacío: %zu\n", contar_positivas(NULL, 0));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Positivas: 2\nVacío: 0\n","stderr":"","status":0}
+
+### Búsqueda lineal
+
+**Clave** `busqueda-lineal`
+
+**Definición** La búsqueda lineal visita los elementos desde el principio hasta encontrar una coincidencia o agotar la entrada. Funciona con datos en cualquier orden.
+**Búsqueda** búsqueda lineal, búsqueda secuencial, primera coincidencia, O(n)
+**Para recordar** En este contrato la función devuelve la longitud si no encuentra el valor. Comprueba el resultado antes de usarlo como índice.
+**Ver también** `algoritmos/busqueda-binaria`, `arrays/indices-recorrido`
+
+#### Buscar la primera coincidencia
+
+**Clave** `buscar-primera-coincidencia`
+**Perfil** `c17-hosted`
+**Objetivo** Busca el primer 8 de un array con repetidos. Prueba también una búsqueda ausente y una entrada vacía. Usa `ausente` o `vacio` como argumento para cambiar de caso.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Argumentos** ["buscar"]
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+static size_t buscar(const int *datos, size_t cantidad, int objetivo) {
+    size_t i = 0;
+    while (i < cantidad && datos[i] != objetivo) {
+        ++i;
+    }
+    return i;
+}
+
+int main(int argc, char **argv) {
+    const int datos[] = {8, 3, 8, 5};
+    const size_t cantidad = argc > 1 && strcmp(argv[1], "vacio") == 0 ? 0 : 4;
+    const int objetivo = argc > 1 && strcmp(argv[1], "ausente") == 0 ? 6 : 8;
+    const size_t indice = buscar(datos, cantidad, objetivo);
+
+    if (indice == cantidad) {
+        puts("Sin coincidencias");
+    } else {
+        printf("Índice: %zu\n", indice);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa buscar
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Índice: 0\n","stderr":"","status":0}
+
+### Búsqueda binaria
+
+**Clave** `busqueda-binaria`
+
+**Definición** La búsqueda binaria descarta aproximadamente la mitad del intervalo a cada paso. Requiere datos ordenados con el mismo criterio usado para comparar.
+**Búsqueda** búsqueda binaria, lower_bound, límite inferior, primer duplicado, O(log n)
+**Para recordar** Usa un intervalo semiabierto [inicio, fin). El límite inferior es la primera posición cuyo valor es mayor o igual al objetivo. Puede ser el final.
+**Ver también** `algoritmos/busqueda-lineal`, `biblioteca-estandar/bsearch`
+
+#### Buscar el primer duplicado
+
+**Clave** `buscar-primer-duplicado`
+**Perfil** `c17-hosted`
+**Objetivo** Acota la búsqueda hasta el primer 4, aunque haya dos. Comprueba una búsqueda ausente y el intervalo vacío. Usa `ausente` o `vacio` como argumento para cambiar de caso.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Argumentos** ["buscar"]
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+static size_t limite_inferior(const int *datos, size_t cantidad, int objetivo) {
+    size_t inicio = 0;
+    size_t fin = cantidad;
+    while (inicio < fin) {
+        const size_t medio = inicio + (fin - inicio) / 2;
+        if (datos[medio] < objetivo) {
+            inicio = medio + 1;
+        } else {
+            fin = medio;
+        }
+    }
+    return inicio;
+}
+
+int main(int argc, char **argv) {
+    const int datos[] = {2, 4, 4, 9, 12};
+    const size_t cantidad = argc > 1 && strcmp(argv[1], "vacio") == 0 ? 0 : 5;
+    const int objetivo = argc > 1 && strcmp(argv[1], "ausente") == 0 ? 7 : 4;
+    const size_t indice = limite_inferior(datos, cantidad, objetivo);
+
+    if (indice < cantidad && datos[indice] == objetivo) {
+        printf("Índice: %zu\n", indice);
+    } else {
+        puts("Sin coincidencias");
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa buscar
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Índice: 1\n","stderr":"","status":0}
+
+### Ordenación por selección
+
+**Clave** `seleccion`
+
+**Definición** La ordenación por selección busca el mínimo de lo que falta y lo intercambia con la primera posición pendiente.
+**Búsqueda** selection sort, selección, ordenar por mínimo, O(n²)
+**Para recordar** Hace O(n²) comparaciones incluso si los datos ya están ordenados. El intercambio puede cambiar el orden relativo de elementos iguales.
+**Ver también** `algoritmos/insercion`, `algoritmos/complejidad`
+
+#### Colocar un mínimo por pasada
+
+**Clave** `colocar-minimos`
+**Perfil** `c17-hosted`
+**Objetivo** Ordena tres cantidades y comprueba que la función admite un array vacío.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+static void ordenar(int *datos, size_t cantidad) {
+    for (size_t i = 0; i < cantidad; ++i) {
+        size_t minimo = i;
+        for (size_t j = i + 1; j < cantidad; ++j) {
+            if (datos[j] < datos[minimo]) {
+                minimo = j;
+            }
+        }
+        const int temporal = datos[i];
+        datos[i] = datos[minimo];
+        datos[minimo] = temporal;
+    }
+}
+
+int main(void) {
+    int cantidades[] = {5, 1, 3};
+    ordenar(NULL, 0);
+    ordenar(cantidades, 3);
+    printf("%d %d %d\n", cantidades[0], cantidades[1], cantidades[2]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 3 5\n","stderr":"","status":0}
+
+### Ordenación por inserción
+
+**Clave** `insercion`
+
+**Definición** La ordenación por inserción mantiene ordenado un prefijo. Para añadir un elemento, desplaza los anteriores que sean estrictamente mayores.
+**Búsqueda** insertion sort, inserción, orden estable, prefijo ordenado
+**Para recordar** Si solo desplazas claves mayores, los elementos de igual clave conservan su orden relativo. El peor caso es O(n²).
+**Ver también** `algoritmos/seleccion`, `algoritmos/mergesort`
+
+#### Conservar el orden de los empates
+
+**Clave** `insertar-sin-romper-empates`
+**Perfil** `c17-hosted`
+**Objetivo** Ordena registros por unidades y comprueba que Ana se mantiene antes de Leo en el empate.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+struct Registro {
+    const char *nombre;
+    int unidades;
+};
+
+static void ordenar(struct Registro *datos, size_t cantidad) {
+    for (size_t i = 1; i < cantidad; ++i) {
+        const struct Registro actual = datos[i];
+        size_t j = i;
+        while (j > 0 && datos[j - 1].unidades > actual.unidades) {
+            datos[j] = datos[j - 1];
+            --j;
+        }
+        datos[j] = actual;
+    }
+}
+
+int main(void) {
+    struct Registro datos[] = {{"Ana", 2}, {"Leo", 2}, {"Sol", 1}};
+    ordenar(datos, 3);
+    for (size_t i = 0; i < 3; ++i) {
+        printf("%s: %d\n", datos[i].nombre, datos[i].unidades);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sol: 1\nAna: 2\nLeo: 2\n","stderr":"","status":0}
+
+### Burbuja
+
+**Clave** `burbuja`
+
+**Definición** La ordenación burbuja intercambia vecinos que están en orden inverso. Cada pasada deja el valor mayor restante al final del tramo recorrido.
+**Búsqueda** bubble sort, burbuja, intercambio de vecinos
+**Para recordar** Una pasada completa sin intercambios prueba que el array ya está en orden. Así, el mejor caso de esta variante es O(n).
+**Ver también** `algoritmos/seleccion`, `algoritmos/insercion`
+
+#### Detenerse cuando ya está ordenado
+
+**Clave** `contar-pasadas`
+**Perfil** `c17-hosted`
+**Objetivo** Cuenta cuántas pasadas necesita un array ordenado y uno invertido de tres elementos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+
+static size_t ordenar(int *datos, size_t cantidad) {
+    size_t pasadas = 0;
+    for (size_t fin = cantidad; fin > 1; --fin) {
+        bool cambio = false;
+        for (size_t i = 1; i < fin; ++i) {
+            if (datos[i - 1] > datos[i]) {
+                const int anterior = datos[i - 1];
+                datos[i - 1] = datos[i];
+                datos[i] = anterior;
+                cambio = true;
+            }
+        }
+        ++pasadas;
+        if (!cambio) {
+            break;
+        }
+    }
+    return pasadas;
+}
+
+int main(void) {
+    int ordenado[] = {1, 2, 3};
+    int invertido[] = {3, 2, 1};
+    printf("Ordenado: %zu\n", ordenar(ordenado, 3));
+    printf("Invertido: %zu\n", ordenar(invertido, 3));
+    printf("Resultado: %d %d %d\n", invertido[0], invertido[1], invertido[2]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ordenado: 1\nInvertido: 2\nResultado: 1 2 3\n","stderr":"","status":0}
+
+### Mergesort
+
+**Clave** `mergesort`
+
+**Definición** Mergesort divide la entrada en mitades, ordena cada una y mezcla ambos resultados con un recorrido lineal.
+**Búsqueda** mergesort, merge sort, ordenación por mezcla, divide y vencerás, O(n log n)
+**Para recordar** El caso base tiene cero o un elemento. El tiempo es O(n log n). Esta versión usa un búfer auxiliar de longitud n y toma el lado izquierdo en los empates.
+**Ver también** `algoritmos/insercion`, `algoritmos/quicksort`
+
+#### Mezclar mitades ordenadas
+
+**Clave** `mezclar-mitades`
+**Perfil** `c17-hosted`
+**Objetivo** Ordena cinco cantidades con un negativo y un repetido. Comprueba también un tramo vacío.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+static void ordenar(int *datos, int *aux, size_t inicio, size_t fin) {
+    if (fin - inicio < 2) {
+        return;
+    }
+    const size_t medio = inicio + (fin - inicio) / 2;
+    ordenar(datos, aux, inicio, medio);
+    ordenar(datos, aux, medio, fin);
+
+    size_t izquierda = inicio;
+    size_t derecha = medio;
+    for (size_t i = inicio; i < fin; ++i) {
+        if (derecha == fin || (izquierda < medio && datos[izquierda] <= datos[derecha])) {
+            aux[i] = datos[izquierda++];
+        } else {
+            aux[i] = datos[derecha++];
+        }
+    }
+    for (size_t i = inicio; i < fin; ++i) {
+        datos[i] = aux[i];
+    }
+}
+
+int main(void) {
+    int datos[] = {5, 2, 5, -1, 3};
+    int auxiliar[5];
+    ordenar(NULL, NULL, 0, 0);
+    ordenar(datos, auxiliar, 0, 5);
+    for (size_t i = 0; i < 5; ++i) {
+        printf("%s%d", i == 0 ? "" : " ", datos[i]);
+    }
+    putchar('\n');
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"-1 2 3 5 5\n","stderr":"","status":0}
+
+### Quicksort
+
+**Clave** `quicksort`
+
+**Definición** Quicksort particiona el array respecto a un pivote. Esta variante agrupa menores, iguales y mayores, y solo vuelve a ordenar los tramos exteriores.
+**Búsqueda** quicksort, quick sort, ordenación rápida, pivote, partición en tres vías
+**Para recordar** Con particiones equilibradas, el tiempo es O(n log n). Una mala elección repetida del pivote puede costar O(n²). El tramo de iguales queda fuera de la recursión.
+**Ver también** `algoritmos/mergesort`, `biblioteca-estandar/qsort`
+
+#### Particionar alrededor del pivote
+
+**Clave** `particionar-y-ordenar`
+**Perfil** `c17-hosted`
+**Objetivo** Ordena un array con tres copias del pivote y comprueba los tramos vacío y totalmente repetido.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <assert.h>
+#include <stddef.h>
+#include <stdio.h>
+
+static void intercambiar(int *a, int *b) {
+    const int temporal = *a;
+    *a = *b;
+    *b = temporal;
+}
+
+static void ordenar(int *datos, size_t inicio, size_t fin) {
+    if (fin - inicio < 2) {
+        return;
+    }
+    const int pivote = datos[inicio + (fin - inicio) / 2];
+    size_t menores = inicio;
+    size_t cursor = inicio;
+    size_t mayores = fin;
+    while (cursor < mayores) {
+        if (datos[cursor] < pivote) {
+            intercambiar(&datos[cursor], &datos[menores]);
+            ++menores;
+            ++cursor;
+        } else if (datos[cursor] > pivote) {
+            --mayores;
+            intercambiar(&datos[cursor], &datos[mayores]);
+        } else {
+            ++cursor;
+        }
+    }
+    ordenar(datos, inicio, menores);
+    ordenar(datos, mayores, fin);
+}
+
+int main(void) {
+    int datos[] = {3, 8, 3, 0, -2, 3};
+    int iguales[] = {7, 7, 7};
+    ordenar(NULL, 0, 0);
+    ordenar(iguales, 0, 3);
+    assert(iguales[0] == 7 && iguales[1] == 7 && iguales[2] == 7);
+    ordenar(datos, 0, 6);
+    for (size_t i = 0; i < 6; ++i) {
+        printf("%s%d", i == 0 ? "" : " ", datos[i]);
+    }
+    putchar('\n');
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"-2 0 3 3 3 8\n","stderr":"","status":0}
+
+### Complejidad y casos de prueba
+
+**Clave** `complejidad`
+
+**Definición** La complejidad describe cómo crecen los recursos de un algoritmo con el tamaño de su entrada. Para comparar, fija qué operación cuentas y si analizas el mejor, el peor o el caso esperado.
+**Búsqueda** complejidad temporal, Big O, peor caso, casos borde, coste espacial
+**Para recordar** Una medición de tiempo depende también del equipo. Un contador de comparaciones deja visible cuánto trabajo hizo el algoritmo para un caso concreto.
+**Ver también** `algoritmos/definicion`, `depuracion/pruebas-assert`
+
+#### Medir comparaciones en una búsqueda ausente
+
+**Clave** `comparar-crecimiento`
+**Perfil** `c17-hosted`
+**Objetivo** Compara búsqueda lineal y binaria con un objetivo por encima del máximo para 4 y 8 elementos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+static size_t pasos_lineales(const int *datos, size_t n, int objetivo) {
+    size_t pasos = 0;
+    while (pasos < n) {
+        if (datos[pasos++] >= objetivo) {
+            break;
+        }
+    }
+    return pasos;
+}
+
+static size_t pasos_binarios(const int *datos, size_t n, int objetivo) {
+    size_t inicio = 0;
+    size_t fin = n;
+    size_t pasos = 0;
+    while (inicio < fin) {
+        const size_t medio = inicio + (fin - inicio) / 2;
+        ++pasos;
+        if (datos[medio] < objetivo) {
+            inicio = medio + 1;
+        } else {
+            fin = medio;
+        }
+    }
+    return pasos;
+}
+
+int main(void) {
+    const int datos[] = {1, 2, 3, 4, 5, 6, 7, 8};
+    for (size_t n = 4; n <= 8; n *= 2) {
+        printf("%zu: lineal=%zu binaria=%zu\n",
+               n, pasos_lineales(datos, n, 9), pasos_binarios(datos, n, 9));
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4: lineal=4 binaria=2\n8: lineal=8 binaria=3\n","stderr":"","status":0}
+
+### Operaciones de matrices
+
+**Clave** `operaciones-matrices`
+
+**Definición** Sumar matrices exige las mismas dimensiones. Para multiplicarlas, las columnas de la primera deben coincidir con las filas de la segunda.
+**Búsqueda** matrices, producto matricial, traspuesta, dimensiones
+**Para recordar** Suma celda a celda. Al trasponer, intercambia los índices de fila y columna. Para multiplicar, combina una fila de la primera matriz con una columna de la segunda.
+**Ver también** `arrays/multidimensionales`, `memoria-dinamica/matrices-dinamicas`
+
+#### Multiplicar una fila por una matriz
+
+**Clave** `multiplicar-fila-y-matriz`
+**Perfil** `c17-hosted`
+**Objetivo** Multiplica una matriz de 1×3 por otra de 3×2 y muestra los dos valores del resultado.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+enum {FILAS = 1, INTERIOR = 3, COLUMNAS = 2};
+
+static void multiplicar(const int a[FILAS][INTERIOR],
+                         const int b[INTERIOR][COLUMNAS],
+                         int resultado[FILAS][COLUMNAS]) {
+    for (size_t i = 0; i < FILAS; ++i) {
+        for (size_t j = 0; j < COLUMNAS; ++j) {
+            int suma = 0;
+            for (size_t k = 0; k < INTERIOR; ++k) {
+                suma += a[i][k] * b[k][j];
+            }
+            resultado[i][j] = suma;
+        }
+    }
+}
+
+int main(void) {
+    const int a[FILAS][INTERIOR] = {{1, 2, 3}};
+    const int b[INTERIOR][COLUMNAS] = {{1, 2}, {0, 3}, {5, 5}};
+    int resultado[FILAS][COLUMNAS];
+    multiplicar(a, b, resultado);
+    printf("Producto 1×2: %d %d\n", resultado[0][0], resultado[0][1]);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Producto 1×2: 16 23\n","stderr":"","status":0}
+
+## Estructuras de datos
+
+**Clave** `estructuras-datos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Una estructura de datos organiza valores y define las operaciones válidas sobre ellos. En C, los arrays, las estructuras y los punteros permiten construir esas representaciones.
+**Búsqueda** estructura de datos, tipo abstracto, representación, invariante
+**Para recordar** Define qué condición debe mantenerse tras cada operación, por ejemplo que la cantidad de elementos nunca supere la capacidad.
+**Ver también** `algoritmos/definicion`, `estructuras-datos/vector-dinamico`
+
+#### Leer los datos ocupados de un buffer
+
+**Clave** `recorrer-buffer-ocupado`
+**Perfil** `c17-hosted`
+**Objetivo** Usa longitud y capacidad para recorrer solo los valores guardados, incluso si uno de ellos es cero.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+struct Buffer {
+    int datos[4];
+    size_t longitud;
+};
+
+int main(void) {
+    const struct Buffer buffer = {{0, 7}, 2};
+    const size_t capacidad = sizeof buffer.datos / sizeof buffer.datos[0];
+    printf("Ocupación: %zu/%zu\n", buffer.longitud, capacidad);
+    printf("Valores:");
+    for (size_t i = 0; i < buffer.longitud; ++i) {
+        printf(" %d", buffer.datos[i]);
+    }
+    putchar('\n');
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ocupación: 2/4\nValores: 0 7\n","stderr":"","status":0}
+
+### Vector redimensionable
+
+**Clave** `vector-dinamico`
+
+**Definición** Un vector redimensionable guarda elementos contiguos, una longitud y una capacidad. Amplía la reserva cuando se llena.
+**Búsqueda** vector redimensionable, vector dinámico, realloc, capacidad, coste amortizado
+**Para recordar** Crecer geométricamente da inserciones al final de coste amortizado O(1). Una reserva nueva puede invalidar punteros a los elementos.
+**Ver también** `memoria-dinamica/realloc`, `estructuras-datos/definicion`
+
+#### Ampliar un vector al insertar
+
+**Clave** `ampliar-vector`
+**Perfil** `c17-hosted`
+**Objetivo** Parte de un vector vacío, añade tres valores y comprueba la capacidad después de crecer.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Vector {
+    int *datos;
+    size_t longitud;
+    size_t capacidad;
+};
+
+static bool anexar(struct Vector *vector, int valor) {
+    if (vector->longitud == vector->capacidad) {
+        const size_t maximo = SIZE_MAX / sizeof *vector->datos;
+        if (vector->capacidad > maximo / 2) {
+            return false;
+        }
+        const size_t nueva = vector->capacidad == 0 ? 1 : vector->capacidad * 2;
+        int *ampliado = realloc(vector->datos, nueva * sizeof *ampliado);
+        if (ampliado == NULL) {
+            return false;
+        }
+        vector->datos = ampliado;
+        vector->capacidad = nueva;
+    }
+    vector->datos[vector->longitud++] = valor;
+    return true;
+}
+
+int main(void) {
+    struct Vector vector = {0};
+    if (!anexar(&vector, 2) || !anexar(&vector, 4) || !anexar(&vector, 9)) {
+        free(vector.datos);
+        return 1;
+    }
+    printf("Longitud=%zu capacidad=%zu último=%d\n",
+           vector.longitud, vector.capacidad, vector.datos[vector.longitud - 1]);
+    free(vector.datos);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Longitud=3 capacidad=4 último=9\n","stderr":"","status":0}
+
+### Lista simplemente enlazada
+
+**Clave** `lista-simple`
+
+**Definición** Cada nodo de una lista simplemente enlazada contiene un valor y la dirección del siguiente. La cabeza apunta al primer nodo o es NULL si la lista está vacía.
+**Búsqueda** lista simple, lista simplemente enlazada, nodo, cabeza, lista ligada
+**Para recordar** Para quitar la cabeza, guarda el siguiente antes de liberar el nodo. Al destruir la lista, deja la cabeza en NULL.
+**Ver también** `estructuras-datos/lista-doble`, `memoria-dinamica/propiedad`
+
+#### Insertar, extraer y liberar nodos
+
+**Clave** `insertar-y-liberar-nodos`
+**Perfil** `c17-hosted`
+**Objetivo** Inserta dos nodos al inicio, extrae el primero, libera el restante y comprueba que la lista queda vacía.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Nodo {
+    int valor;
+    struct Nodo *siguiente;
+};
+
+static bool insertar(struct Nodo **cabeza, int valor) {
+    struct Nodo *nodo = malloc(sizeof *nodo);
+    if (nodo == NULL) {
+        return false;
+    }
+    *nodo = (struct Nodo){valor, *cabeza};
+    *cabeza = nodo;
+    return true;
+}
+
+static bool extraer(struct Nodo **cabeza, int *valor) {
+    struct Nodo *nodo = *cabeza;
+    if (nodo == NULL) {
+        return false;
+    }
+    *valor = nodo->valor;
+    *cabeza = nodo->siguiente;
+    free(nodo);
+    return true;
+}
+
+static void vaciar(struct Nodo **cabeza) {
+    int descartado;
+    while (extraer(cabeza, &descartado)) {
+    }
+}
+
+int main(void) {
+    struct Nodo *cabeza = NULL;
+    int valor;
+    if (!insertar(&cabeza, 4) || !insertar(&cabeza, 9) || !extraer(&cabeza, &valor)) {
+        vaciar(&cabeza);
+        return 1;
+    }
+    printf("Extraído: %d\n", valor);
+    vaciar(&cabeza);
+    puts(extraer(&cabeza, &valor) ? "Quedan nodos" : "Lista vacía");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Extraído: 9\nLista vacía\n","stderr":"","status":0}
+
+### Lista doblemente enlazada
+
+**Clave** `lista-doble`
+
+**Definición** Una lista doblemente enlazada asigna a cada nodo referencias al anterior y al siguiente. Puede recorrerse en ambos sentidos.
+**Búsqueda** lista doble, lista doblemente enlazada, anterior, siguiente, desenlazar
+**Para recordar** Al quitar un nodo, actualiza a los dos vecinos y, si corresponde, los extremos de la lista. Desenlazar un nodo y liberar su espacio son operaciones distintas.
+**Ver también** `estructuras-datos/lista-simple`, `estructuras-datos/cola`
+
+#### Desenlazar el nodo intermedio
+
+**Clave** `desenlazar-nodo`
+**Perfil** `c17-hosted`
+**Objetivo** Quita el nodo central, recorre en ambos sentidos y comprueba que quitar el último limpia ambos extremos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <assert.h>
+#include <stdio.h>
+
+struct Nodo {
+    int valor;
+    struct Nodo *anterior;
+    struct Nodo *siguiente;
+};
+
+struct Lista {
+    struct Nodo *primero;
+    struct Nodo *ultimo;
+};
+
+static void quitar(struct Lista *lista, struct Nodo *nodo) {
+    if (nodo->anterior != NULL) {
+        nodo->anterior->siguiente = nodo->siguiente;
+    } else {
+        lista->primero = nodo->siguiente;
+    }
+    if (nodo->siguiente != NULL) {
+        nodo->siguiente->anterior = nodo->anterior;
+    } else {
+        lista->ultimo = nodo->anterior;
+    }
+    nodo->anterior = NULL;
+    nodo->siguiente = NULL;
+}
+
+int main(void) {
+    struct Nodo a = {.valor = 4};
+    struct Nodo b = {.valor = 6, .anterior = &a};
+    struct Nodo c = {.valor = 9, .anterior = &b};
+    a.siguiente = &b;
+    b.siguiente = &c;
+    struct Lista lista = {&a, &c};
+    quitar(&lista, &b);
+    printf("Ida: %d %d\n", lista.primero->valor, lista.primero->siguiente->valor);
+    printf("Vuelta: %d %d\n", lista.ultimo->valor, lista.ultimo->anterior->valor);
+    quitar(&lista, &a);
+    quitar(&lista, &c);
+    assert(lista.primero == NULL && lista.ultimo == NULL);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ida: 4 9\nVuelta: 9 4\n","stderr":"","status":0}
+
+### Pila
+
+**Clave** `pila`
+
+**Definición** Una pila devuelve primero el elemento que se añadió más recientemente. Esta disciplina se llama LIFO.
+**Búsqueda** pila, stack, LIFO, push, pop, tope
+**Para recordar** Con un array acotado, verifica la capacidad antes de añadir y comprueba la longitud antes de retirar.
+**Ver también** `estructuras-datos/cola`, `funciones/pila-llamadas`
+
+#### Retirar del tope de una pila
+
+**Clave** `extraer-lifo`
+**Perfil** `c17-hosted`
+**Objetivo** Llena una pila de dos elementos, rechaza un tercero y comprueba el orden de extracción y el vacío.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+
+enum {CAPACIDAD = 2};
+
+struct Pila {
+    int datos[CAPACIDAD];
+    size_t usados;
+};
+
+static bool insertar(struct Pila *pila, int valor) {
+    if (pila->usados == CAPACIDAD) {
+        return false;
+    }
+    pila->datos[pila->usados++] = valor;
+    return true;
+}
+
+static bool extraer(struct Pila *pila, int *valor) {
+    if (pila->usados == 0) {
+        return false;
+    }
+    *valor = pila->datos[--pila->usados];
+    return true;
+}
+
+int main(void) {
+    struct Pila pila = {0};
+    int primero;
+    int segundo;
+    if (!insertar(&pila, 4) || !insertar(&pila, 7) || insertar(&pila, 9)
+        || !extraer(&pila, &primero) || !extraer(&pila, &segundo)) {
+        return 1;
+    }
+    printf("LIFO: %d %d\n", primero, segundo);
+    puts(extraer(&pila, &primero) ? "Quedan valores" : "Pila vacía");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"LIFO: 7 4\nPila vacía\n","stderr":"","status":0}
+
+### Cola
+
+**Clave** `cola`
+
+**Definición** Una cola devuelve primero el elemento que lleva más tiempo esperando. Esta disciplina se llama FIFO. Un buffer circular reaprovecha los huecos del inicio.
+**Búsqueda** cola, queue, FIFO, buffer circular, cola circular
+**Para recordar** Registra el índice del frente y el número de elementos. El índice de inserción se calcula módulo la capacidad.
+**Ver también** `estructuras-datos/pila`, `estructuras-datos/definicion`
+
+#### Reusar el inicio de una cola circular
+
+**Clave** `extraer-fifo`
+**Perfil** `c17-hosted`
+**Objetivo** Llena una cola de tres posiciones, saca un valor y vuelve a insertar para comprobar el giro del índice.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+
+enum {CAPACIDAD = 3};
+
+struct Cola {
+    int datos[CAPACIDAD];
+    size_t frente;
+    size_t usados;
+};
+
+static bool encolar(struct Cola *cola, int valor) {
+    if (cola->usados == CAPACIDAD) {
+        return false;
+    }
+    const size_t final = (cola->frente + cola->usados) % CAPACIDAD;
+    cola->datos[final] = valor;
+    ++cola->usados;
+    return true;
+}
+
+static bool desencolar(struct Cola *cola, int *valor) {
+    if (cola->usados == 0) {
+        return false;
+    }
+    *valor = cola->datos[cola->frente];
+    cola->frente = (cola->frente + 1) % CAPACIDAD;
+    --cola->usados;
+    return true;
+}
+
+int main(void) {
+    struct Cola cola = {0};
+    int primero;
+    int segundo;
+    int tercero;
+    int cuarto;
+    if (!encolar(&cola, 4) || !encolar(&cola, 7) || !encolar(&cola, 9)
+        || encolar(&cola, 12) || !desencolar(&cola, &primero) || !encolar(&cola, 12)
+        || !desencolar(&cola, &segundo) || !desencolar(&cola, &tercero)
+        || !desencolar(&cola, &cuarto)) {
+        return 1;
+    }
+    printf("FIFO: %d %d %d %d\n", primero, segundo, tercero, cuarto);
+    puts(desencolar(&cola, &primero) ? "Quedan valores" : "Cola vacía");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"FIFO: 4 7 9 12\nCola vacía\n","stderr":"","status":0}
+
+### Árbol binario y recorridos
+
+**Clave** `arbol-binario`
+
+**Definición** En un árbol binario, cada nodo tiene como máximo un hijo izquierdo y uno derecho. Los recorridos preorden, inorden y postorden difieren en cuándo visitan la raíz.
+**Búsqueda** árbol binario, preorden, inorden, postorden, recorridos
+**Para recordar** Preorden visita la raíz antes que sus hijos. Inorden la visita entre ambos. Postorden la visita al final y permite liberar primero a los hijos.
+**Ver también** `estructuras-datos/arbol-busqueda`, `funciones/recursion`
+
+#### Visitar los mismos nodos en tres órdenes
+
+**Clave** `recorrer-arbol`
+**Perfil** `c17-hosted`
+**Objetivo** Compara preorden, inorden y postorden en el mismo árbol y comprueba que el vacío no imprime nodos.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+struct Nodo {
+    int valor;
+    const struct Nodo *izquierda;
+    const struct Nodo *derecha;
+};
+
+enum Orden {PREORDEN, INORDEN, POSTORDEN};
+
+static void recorrer(const struct Nodo *nodo, enum Orden orden) {
+    if (nodo == NULL) {
+        return;
+    }
+    if (orden == PREORDEN) {
+        printf(" %d", nodo->valor);
+    }
+    recorrer(nodo->izquierda, orden);
+    if (orden == INORDEN) {
+        printf(" %d", nodo->valor);
+    }
+    recorrer(nodo->derecha, orden);
+    if (orden == POSTORDEN) {
+        printf(" %d", nodo->valor);
+    }
+}
+
+int main(void) {
+    const struct Nodo izquierda = {2, NULL, NULL};
+    const struct Nodo derecha = {7, NULL, NULL};
+    const struct Nodo raiz = {4, &izquierda, &derecha};
+    recorrer(NULL, INORDEN);
+    printf("Preorden:");
+    recorrer(&raiz, PREORDEN);
+    printf("\nInorden:");
+    recorrer(&raiz, INORDEN);
+    printf("\nPostorden:");
+    recorrer(&raiz, POSTORDEN);
+    putchar('\n');
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Preorden: 4 2 7\nInorden: 2 4 7\nPostorden: 2 7 4\n","stderr":"","status":0}
+
+### Árbol binario de búsqueda
+
+**Clave** `arbol-busqueda`
+
+**Definición** Un árbol binario de búsqueda ordena las claves por subárbol. En esta versión, las menores van a la izquierda, las mayores a la derecha y cada clave se guarda una vez.
+**Búsqueda** árbol binario de búsqueda, BST, árbol ordenado, altura
+**Para recordar** Encontrar o insertar una clave cuesta O(h), donde h es la altura. Sin equilibrio, una secuencia creciente puede producir una cadena de n nodos.
+**Ver también** `estructuras-datos/arbol-binario`, `algoritmos/busqueda-binaria`
+
+#### Buscar claves y liberar el árbol
+
+**Clave** `buscar-y-liberar-arbol`
+**Perfil** `c17-hosted`
+**Objetivo** Inserta cuatro claves, incluida una repetida, comprueba una búsqueda ausente y libera cada nodo en postorden.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Nodo {
+    int clave;
+    struct Nodo *izquierda;
+    struct Nodo *derecha;
+};
+
+static bool insertar(struct Nodo **enlace, int clave) {
+    while (*enlace != NULL) {
+        if (clave == (*enlace)->clave) {
+            return true;
+        }
+        enlace = clave < (*enlace)->clave ? &(*enlace)->izquierda : &(*enlace)->derecha;
+    }
+    struct Nodo *nuevo = malloc(sizeof *nuevo);
+    if (nuevo == NULL) {
+        return false;
+    }
+    *nuevo = (struct Nodo){clave, NULL, NULL};
+    *enlace = nuevo;
+    return true;
+}
+
+static bool contiene(const struct Nodo *nodo, int clave) {
+    while (nodo != NULL) {
+        if (clave == nodo->clave) {
+            return true;
+        }
+        nodo = clave < nodo->clave ? nodo->izquierda : nodo->derecha;
+    }
+    return false;
+}
+
+static void liberar(struct Nodo *nodo) {
+    if (nodo != NULL) {
+        liberar(nodo->izquierda);
+        liberar(nodo->derecha);
+        free(nodo);
+    }
+}
+
+int main(void) {
+    struct Nodo *raiz = NULL;
+    if (!insertar(&raiz, 4) || !insertar(&raiz, 2)
+        || !insertar(&raiz, 6) || !insertar(&raiz, 6)) {
+        liberar(raiz);
+        return 1;
+    }
+    if (raiz->derecha->izquierda != NULL || raiz->derecha->derecha != NULL) {
+        liberar(raiz);
+        return 1;
+    }
+    printf("6: %s\n", contiene(raiz, 6) ? "presente" : "ausente");
+    printf("3: %s\n", contiene(raiz, 3) ? "presente" : "ausente");
+    liberar(raiz);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6: presente\n3: ausente\n","stderr":"","status":0}
+
+### Tabla hash
+
+**Clave** `tabla-hash`
+
+**Definición** Una tabla hash transforma una clave en una posición inicial. Dos claves pueden obtener la misma posición. El sondeo lineal avanza a la siguiente casilla para resolver esa colisión.
+**Búsqueda** tabla hash, hashing, colisiones, sondeo lineal, direccionamiento abierto
+**Para recordar** El acceso esperado es O(1) con buena dispersión y suficiente espacio libre. Detén el sondeo tras examinar toda la capacidad. Esta versión no borra claves. Si añades borrado, usa marcas o reinserta los elementos afectados para conservar la cadena de búsqueda.
+**Ver también** `estructuras-datos/mapas`, `algoritmos/complejidad`
+
+#### Resolver colisiones y detectar una tabla llena
+
+**Clave** `resolver-colisiones`
+**Perfil** `c17-hosted`
+**Objetivo** Inserta claves que caen en la misma casilla inicial, actualiza una y comprueba una búsqueda ausente y una inserción sin espacio.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+
+enum {CAPACIDAD = 5};
+
+struct Entrada {
+    unsigned clave;
+    int valor;
+    bool ocupada;
+};
+
+static size_t posicion(const struct Entrada *tabla, unsigned clave) {
+    for (size_t paso = 0; paso < CAPACIDAD; ++paso) {
+        const size_t i = (clave % CAPACIDAD + paso) % CAPACIDAD;
+        if (!tabla[i].ocupada || tabla[i].clave == clave) {
+            return i;
+        }
+    }
+    return CAPACIDAD;
+}
+
+static bool guardar(struct Entrada *tabla, unsigned clave, int valor) {
+    const size_t i = posicion(tabla, clave);
+    if (i == CAPACIDAD) {
+        return false;
+    }
+    tabla[i] = (struct Entrada){clave, valor, true};
+    return true;
+}
+
+static bool buscar(const struct Entrada *tabla, unsigned clave, int *valor) {
+    const size_t i = posicion(tabla, clave);
+    if (i == CAPACIDAD || !tabla[i].ocupada) {
+        return false;
+    }
+    *valor = tabla[i].valor;
+    return true;
+}
+
+int main(void) {
+    struct Entrada tabla[CAPACIDAD] = {0};
+    int valor;
+    if (!guardar(tabla, 1, 4) || !guardar(tabla, 6, 7)
+        || !guardar(tabla, 11, 9) || !guardar(tabla, 6, 12)
+        || !buscar(tabla, 6, &valor)) {
+        return 1;
+    }
+    printf("6: %d\n", valor);
+    const bool ausente = !buscar(tabla, 16, &valor);
+    if (!guardar(tabla, 16, 2) || !guardar(tabla, 21, 3)) {
+        return 1;
+    }
+    printf("Ausente: %s\n", ausente ? "sí" : "no");
+    printf("Llena: %s\n", !guardar(tabla, 26, 5) ? "sí" : "no");
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6: 12\nAusente: sí\nLlena: sí\n","stderr":"","status":0}
+
+### Conjuntos y multiconjuntos
+
+**Clave** `conjuntos`
+
+**Definición** Un conjunto indica si un valor está presente. Un multiconjunto mantiene además cuántas veces aparece cada valor.
+**Búsqueda** conjunto, multiconjunto, set, multiset, pertenencia, frecuencia
+**Para recordar** Si las claves son enteros de un rango pequeño, un array de contadores permite consultar presencia y frecuencia en tiempo constante.
+**Ver también** `estructuras-datos/mapas`, `estructuras-datos/agrupacion`
+
+#### Distinguir presencia y frecuencia
+
+**Clave** `contar-repeticiones`
+**Perfil** `c17-hosted`
+**Objetivo** Cuenta las apariciones de cada clave en un rango de 0 a 3 y compara un valor repetido con uno ausente.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+enum {CLAVES = 4};
+
+int main(void) {
+    const unsigned datos[] = {2, 0, 2, 1, 2};
+    size_t frecuencia[CLAVES] = {0};
+    for (size_t i = 0; i < sizeof datos / sizeof datos[0]; ++i) {
+        const unsigned clave = datos[i];
+        if (clave >= CLAVES) {
+            return 1;
+        }
+        ++frecuencia[clave];
+    }
+    for (unsigned clave = 2; clave < CLAVES; ++clave) {
+        printf("%u: presente=%d frecuencia=%zu\n",
+               clave, frecuencia[clave] != 0, frecuencia[clave]);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2: presente=1 frecuencia=3\n3: presente=0 frecuencia=0\n","stderr":"","status":0}
+
+### Mapas y multimapas
+
+**Clave** `mapas`
+
+**Definición** Un mapa asocia cada clave con un valor. Un multimapa puede conservar varios valores para la misma clave.
+**Búsqueda** mapa, multimapa, diccionario, asociativo, map, multimap
+**Para recordar** Fija la política de las claves repetidas. Este mapa usa el último valor y su multimapa conserva todas las apariciones.
+**Ver también** `estructuras-datos/tabla-hash`, `estructuras-datos/agrupacion`
+
+#### Consultar el último valor y todos los asociados
+
+**Clave** `comparar-mapa-y-multimapa`
+**Perfil** `c17-hosted`
+**Objetivo** Recorre tres pares y compara el último valor de la clave con todos sus valores, en orden de inserción.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+struct Par {
+    unsigned clave;
+    int valor;
+};
+
+static const struct Par *buscar_ultimo(const struct Par *pares, size_t cantidad, unsigned clave) {
+    while (cantidad > 0) {
+        --cantidad;
+        if (pares[cantidad].clave == clave) {
+            return &pares[cantidad];
+        }
+    }
+    return NULL;
+}
+
+int main(void) {
+    const struct Par pares[] = {{1, 4}, {2, 7}, {1, 9}};
+    const struct Par *ultimo = buscar_ultimo(pares, 3, 1);
+    if (ultimo == NULL || buscar_ultimo(pares, 3, 3) != NULL) {
+        return 1;
+    }
+    printf("Mapa: %d\nMultimapa:", ultimo->valor);
+    for (size_t i = 0; i < 3; ++i) {
+        if (pares[i].clave == 1) {
+            printf(" %d", pares[i].valor);
+        }
+    }
+    putchar('\n');
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Mapa: 9\nMultimapa: 4 9\n","stderr":"","status":0}
+
+### Iteradores y acumuladores
+
+**Clave** `iteradores-acumuladores`
+
+**Definición** Un iterador representa la posición del recorrido. Un acumulador conserva un resumen mientras llegan elementos, como el total o la cantidad visitada.
+**Búsqueda** iterador, acumulador, recorrido, reducción, cursor
+**Para recordar** Separa el fin del recorrido del valor devuelto. Así puedes procesar ceros y negativos sin confundirlos con un marcador de fin.
+**Ver también** `estructuras-datos/agrupacion`, `arrays/indices-recorrido`
+
+#### Acumular valores sin usar sentinelas
+
+**Clave** `recorrer-y-acumular`
+**Perfil** `c17-hosted`
+**Objetivo** Visita tres valores con un cursor explícito y comprueba que el cero cuenta como un elemento.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+
+struct Iterador {
+    const int *datos;
+    size_t cantidad;
+    size_t cursor;
+};
+
+static bool siguiente(struct Iterador *iterador, int *valor) {
+    if (iterador->cursor == iterador->cantidad) {
+        return false;
+    }
+    *valor = iterador->datos[iterador->cursor++];
+    return true;
+}
+
+int main(void) {
+    const int datos[] = {0, 4, -1};
+    struct Iterador iterador = {datos, 3, 0};
+    int total = 0;
+    int actual;
+    while (siguiente(&iterador, &actual)) {
+        total += actual;
+    }
+    printf("Elementos: %zu\nTotal: %d\n", iterador.cursor, total);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Elementos: 3\nTotal: 3\n","stderr":"","status":0}
+
+### Agrupación
+
+**Clave** `agrupacion`
+
+**Definición** Agrupar reúne elementos con una misma clave. Si solo se necesita un resumen por clave, se puede acumular directamente el conteo, la suma u otra medida.
+**Búsqueda** agrupación, group by, agrupar por categoría, agregación, resumen
+**Para recordar** Un grupo que acumula cero puede contener filas. Lleva un contador independiente para distinguirlo de un grupo vacío.
+**Ver también** `estructuras-datos/iteradores-acumuladores`, `tipos-agregados/arrays-struct`
+
+#### Sumar unidades por categoría
+
+**Clave** `sumar-por-categoria`
+**Perfil** `c17-hosted`
+**Objetivo** Agrupa cuatro movimientos y distingue una suma de cero de una categoría sin filas.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+enum Categoria {A, B, C, CATEGORIAS};
+
+struct Movimiento {
+    enum Categoria categoria;
+    int unidades;
+};
+
+struct Resumen {
+    size_t filas;
+    int unidades;
+};
+
+int main(void) {
+    const struct Movimiento datos[] = {{A, 3}, {B, 5}, {A, -3}, {B, 3}};
+    const char *const nombres[] = {"A", "B", "C"};
+    struct Resumen grupos[CATEGORIAS] = {0};
+    for (size_t i = 0; i < sizeof datos / sizeof datos[0]; ++i) {
+        struct Resumen *grupo = &grupos[datos[i].categoria];
+        ++grupo->filas;
+        grupo->unidades += datos[i].unidades;
+    }
+    for (size_t i = 0; i < CATEGORIAS; ++i) {
+        printf("%s: %zu filas, %d unidades\n", nombres[i], grupos[i].filas, grupos[i].unidades);
+    }
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"A: 2 filas, 0 unidades\nB: 2 filas, 8 unidades\nC: 0 filas, 0 unidades\n","stderr":"","status":0}
+
+### Tipos genéricos mediante `void *` y callbacks
+
+**Clave** `tipos-genericos`
+
+**Definición** Una función genérica de C puede recibir un bloque sin conocer el tipo de sus elementos. El llamador proporciona el tamaño de cada elemento y una función que sabe operar sobre el tipo real.
+**Búsqueda** void pointer, void *, callback, genéricos en C, predicado, tamaño de elemento
+**Para recordar** Para avanzar por bytes, convierte la dirección a unsigned char *. El callback interpreta el elemento con el tipo que corresponde al array original.
+**Ver también** `punteros/void-pointer`, `punteros/punteros-funciones`
+
+#### Contar con un predicado genérico
+
+**Clave** `recorrer-con-callback`
+**Perfil** `c17-hosted`
+**Objetivo** Pasa un array de enteros y otro de registros a la misma función, cada uno con su tamaño y su predicado.
+**Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+
+typedef bool (*Predicado)(const void *elemento);
+
+static size_t contar(const void *array, size_t cantidad, size_t ancho, Predicado cumple) {
+    const unsigned char *bytes = array;
+    size_t total = 0;
+    for (size_t i = 0; i < cantidad; ++i) {
+        if (cumple(bytes + i * ancho)) {
+            ++total;
+        }
+    }
+    return total;
+}
+
+struct Pedido {
+    unsigned id;
+    int saldo;
+};
+
+static bool positivo(const void *elemento) {
+    const int *valor = elemento;
+    return *valor > 0;
+}
+
+static bool con_saldo(const void *elemento) {
+    const struct Pedido *pedido = elemento;
+    return pedido->saldo != 0;
+}
+
+int main(void) {
+    const int enteros[] = {-1, 7, 0, 3};
+    const struct Pedido pedidos[] = {{103, 0}, {101, 8}};
+    printf("Enteros positivos: %zu\n", contar(enteros, 4, sizeof enteros[0], positivo));
+    printf("Pedidos con saldo: %zu\n", contar(pedidos, 2, sizeof pedidos[0], con_saldo));
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Enteros positivos: 2\nPedidos con saldo: 1\n","stderr":"","status":0}
+
+
 ## Fuentes
 
 - Historia del lenguaje y su normalización inicial. [Dennis Ritchie, The Development of the C Language](https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html)
@@ -8935,3 +10472,4 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 - Búsqueda de bibliotecas compartidas junto al ejecutable. [GNU ld, opciones](https://sourceware.org/binutils/docs/ld/Options.html) · [Apple, guía de bibliotecas dinámicas](https://developer.apple.com/library/archive/documentation/DeveloperTools/Conceptual/DynamicLibraries/100-Articles/DynamicLibraryDesignGuidelines.html)
 - Puntos de ruptura, variables y pila. [LLVM, equivalencias entre GDB y LLDB](https://lldb.llvm.org/use/map.html)
 - Instrumentación de errores de memoria y operaciones indefinidas. [Clang, AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) · [Clang, UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html)
+- Terminología de búsqueda, ordenación, árboles y tablas hash. [NIST, Dictionary of Algorithms and Data Structures](https://xlinux.nist.gov/dads/)

@@ -14,6 +14,7 @@ on:
       - 'src/content/c-curriculum.ts'
       - 'src/content/notes/c/**'
       - 'static/practice/c/**'
+      - 'tests/c-foundation.test.mjs'
       - 'tests/c-projects.test.mjs'
       - 'tests/ui/c.spec.ts'
   workflow_dispatch:
@@ -44,6 +45,10 @@ jobs:
         env:
           CC: clang
           CXX: clang++
+      - name: Comprobar algoritmos y estructuras, también con sanitizadores
+        run: node --test --test-name-pattern='24 recetas de algoritmos|estructuras con ASan' tests/c-foundation.test.mjs
+        env:
+          CC: clang
       - name: Instalar Chromium de Playwright
         run: npx playwright install --with-deps chromium --only-shell
       - name: Generar el sitio estático
@@ -51,7 +56,7 @@ jobs:
       - name: Probar las descargas y capturar Lenguajes
         run: >-
           npm run test:ui -- tests/ui/c.spec.ts tests/ui/sql-navigation.spec.ts
-          --grep 'c: archivo binario descargable|c: proyecto Make|entrada de Lenguajes:'
+          --grep 'c: archivo binario descargable|c: proyecto Make|c: tabla hash|entrada de Lenguajes:'
           --update-snapshots=all --workers=1 --retries=0 --reporter=dot
       - uses: actions/upload-artifact@v7.0.2
         if: always()
