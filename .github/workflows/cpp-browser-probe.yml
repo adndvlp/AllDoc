@@ -1,0 +1,47 @@
+name: Medir C++ en navegador
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cpp-browser-probe.yml'
+      - 'scripts/prepare-cpp-browser.mjs'
+      - 'scripts/probe-cpp-browser.mjs'
+      - 'scripts/lib/cpp-probe-*.mjs'
+      - 'scripts/lib/c-browser-*.mjs'
+      - 'scripts/lib/asm-browser-limits.mjs'
+      - 'scripts/lib/rust-browser-assets.mjs'
+      - 'scripts/lib/runtime-http.mjs'
+      - 'src/practice/isolation/policy.ts'
+      - 'specs/c/browser-licenses.txt'
+      - 'specs/verification/c-point-3/browsercc-integrity.txt'
+      - 'tests/browser-cpp.test.mjs'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/browser-cpp.test.mjs tests/c-browser-probe.test.mjs
+      - run: npm run prepare:cpp:browser
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run probe:cpp:browser
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cpp-browser-report
+          path: tmp/cpp-browser-probe/report.json
+          if-no-files-found: ignore

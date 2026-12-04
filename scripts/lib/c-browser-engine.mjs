@@ -1,7 +1,7 @@
 import {readAsset, validateSource} from './c-browser-contract.mjs';
 import {readCInput} from './c-browser-input.mjs';
 import {isCFileSeed} from './c-browser-files.mjs';
-import {cEntryFile, isCProject} from './c-browser-project.mjs';
+import {cEntryFile, cppEntryFile, isCProject} from './c-browser-project.mjs';
 
 function openWorker(url, waitsForReady = false) {
   const worker = new Worker(url, {type: 'module'});
@@ -43,7 +43,11 @@ function openWorker(url, waitsForReady = false) {
   return {stop, exchange, closed: () => closed, ready: waitsForReady ? exchange(undefined, 4000) : null};
 }
 
-export function createCEngine(base) {
+export function createCEngine(base, standard = 'c17') {
+  if (standard !== 'c17' && standard !== 'c++20') throw new Error('Estándar incompatible');
+  const cpp = standard === 'c++20';
+  const entry = cpp ? cppEntryFile : cEntryFile;
+  const label = cpp ? 'C++20' : 'C17';
   let toolchain;
   let compiler;
   const guests = [];
@@ -52,14 +56,15 @@ export function createCEngine(base) {
 
   async function checked(result) {
     const value = await result;
-    if (value.phase !== 'ready') throw new Error(value.error ?? 'No se pudo preparar el motor C17');
+    if (value.phase !== 'ready') throw new Error(value.error ?? 'No se pudo preparar el motor ' + label);
     return value;
   }
   async function startCompiler() {
-    if (!toolchain) throw new Error('Compilador C17 sin preparar');
+    if (!toolchain) throw new Error('Compilador ' + label + ' sin preparar');
     compiler = openWorker(new URL('c-browser-compiler.mjs', base));
-    const ready = await checked(compiler.exchange({action: 'prepare', ...toolchain}, 15_000));
+    const ready = await checked(compiler.exchange({action: 'prepare', standard, ...toolchain}, 15_000));
     if (ready.version !== '20.1.2') throw new Error('Versión de Clang incompatible');
+    return ready;
   }
   async function reserveGuest() {
     const guest = openWorker(new URL('c-browser-guest.mjs', base), true);
@@ -80,8 +85,8 @@ export function createCEngine(base) {
   async function prepare(signal, guestCount = 1) {
     const response = await fetch(new URL('manifest.json', base), {credentials: 'omit', redirect: 'error', signal});
     if (!response.ok) throw new Error('HTTP ' + response.status + ' al preparar C');
-    const {assets, version, standard, clang, target} = await response.json();
-    if (version !== '0.1.1' || standard !== 'c17' || clang !== '20.1.2' || target !== 'wasm32-unknown-wasi'
+    const {assets, version, standard: actualStandard, clang, target} = await response.json();
+    if (version !== '0.1.1' || actualStandard !== standard || clang !== '20.1.2' || target !== 'wasm32-unknown-wasi'
       || !Array.isArray(assets) || assets.map(asset => asset.name).join(',') !== 'clang,lld,sysroot') {
       throw new Error('Manifiesto de C incompatible');
     }
@@ -96,18 +101,20 @@ export function createCEngine(base) {
     const abort = () => dispose();
     signal.addEventListener('abort', abort, {once: true});
     try {
-      await Promise.all([startCompiler(), ...Array.from({length: guestCount}, () => reserveGuest())]);
+      const [ready] = await Promise.all([startCompiler(), ...Array.from({length: guestCount}, () => reserveGuest())]);
       signal.throwIfAborted();
+      if (cpp) return {clang: ready.version, lld: ready.lldVersion};
     } catch (error) {dispose(); throw error;}
     finally {signal.removeEventListener('abort', abort);}
   }
   async function run(source, progress, value = {}, files) {
-    if (typeof source === 'string') validateSource(source);
-    const project = typeof source === 'string' ? [{path: cEntryFile, content: source}] : source;
-    if (!isCProject(project)) throw new Error('Ruta, archivo o tamaño de proyecto C inválido');
+    if (!cpp && typeof source === 'string') validateSource(source);
+    const project = typeof source === 'string' ? [{path: entry, content: source}] : source;
+    if (!isCProject(project, standard)) throw new Error(cpp ? 'Ruta, archivo o tamaño inválido para main.cpp'
+      : 'Ruta, archivo o tamaño de proyecto C inválido');
     const input = readCInput(value);
-    if (files !== undefined && !isCFileSeed(files)) throw new Error('Datos de C inválidos');
-    if (running) throw new Error('El motor C17 está ocupado');
+    if (files !== undefined && (cpp || !isCFileSeed(files))) throw new Error(cpp ? 'C++20 no abre archivos del usuario' : 'Datos de C inválidos');
+    if (running) throw new Error('El motor ' + label + ' está ocupado');
     const job = {cancelled: false};
     running = job;
     try {

@@ -9,6 +9,7 @@ import {isSysrootPath, partLimit} from './c-browser-contract.mjs';
 import {prepareBrowserWasiShim, revision, sha256} from './rust-browser-assets.mjs';
 
 export const directory = fileURLToPath(new URL('../../tmp/c-browser-probe/', import.meta.url));
+export const cppDirectory = fileURLToPath(new URL('../../tmp/cpp-browser-probe/', import.meta.url));
 export const version = '0.1.1';
 export const cEngineFiles = ['c-browser-engine.mjs', 'c-browser-compiler.mjs', 'c-browser-guest.mjs',
   'c-browser-contract.mjs', 'c-browser-input.mjs', 'c-browser-project.mjs', 'c-browser-files.mjs', 'c-browser-vfs.mjs', 'asm-browser-limits.mjs'];
@@ -48,13 +49,13 @@ function omitted(path) {
     || /(?:^|\/)c\+\+(?:\/|$)|(?:^|\/)libc\+\+(?:abi)?\.a$|(?:^|\/)bits\/stdc\+\+\.h$|\.pch$/.test(path);
 }
 
-async function collectTree(root, parents, files, notices) {
+async function collectTree(root, parents, files, notices, cpp) {
   const entries = await readdir(join(root, parents), {withFileTypes: true});
   entries.sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
   for (const entry of entries) {
     const path = parents ? parents + '/' + entry.name : entry.name;
-    if (omitted(path)) continue;
-    if (entry.isDirectory()) await collectTree(root, path, files, notices);
+    if (cpp ? path.endsWith('.pch') : omitted(path)) continue;
+    if (entry.isDirectory()) await collectTree(root, path, files, notices, cpp);
     else if (entry.isFile() && isSysrootPath(path)) files.push([path, await readFile(join(root, path))]);
     else if (entry.isFile() && /license|notice|copying/i.test(path)) notices.push([path, await readFile(join(root, path), 'utf8')]);
     else if (!entry.isFile()) throw new Error('Tipo de entrada inesperado en el sysroot: ' + path);
@@ -77,8 +78,11 @@ async function lockDigest() {
   return expected;
 }
 
-export async function prepareCAssets() {
-  const dist = join(directory, 'dist');
+export async function prepareCAssets(standard = 'c17') {
+  if (standard !== 'c17' && standard !== 'c++20') throw new Error('Estándar incompatible');
+  const cpp = standard === 'c++20';
+  const destination = cpp ? cppDirectory : directory;
+  const dist = join(destination, 'dist');
   const archive = join(directory, archiveName);
   const integrity = await lockDigest();
   await mkdir(directory, {recursive: true});
@@ -92,7 +96,7 @@ export async function prepareCAssets() {
   }
   if (digest !== integrity) throw new Error('Integridad incorrecta de ' + archiveName);
   await mkdir(dist, {recursive: true});
-  const temporary = await mkdtemp(join(directory, 'extract-'));
+  const temporary = await mkdtemp(join(destination, 'extract-'));
   try {
     const packaging = JSON.parse(extractMember(archive, 'package/package.json'));
     if (packaging.name !== 'browsercc' || packaging.version !== version) throw new Error('Paquete browsercc incompatible');
@@ -103,7 +107,7 @@ export async function prepareCAssets() {
     execFileSync('tar', ['-xf', root, '-C', sysroot]);
     const files = [];
     const notices = [];
-    await collectTree(sysroot, '', files, notices);
+    await collectTree(sysroot, '', files, notices, cpp);
     const assets = [];
     const scripts = [];
     for (const name of ['clang', 'lld']) {
@@ -116,14 +120,22 @@ export async function prepareCAssets() {
       scripts.push({path, bytes: bytes.length, sha256: sha256(bytes)});
     }
     assets.push({...await splitCompressedAsset(dist, 'sysroot', packFiles(files)), upstreamSha256: sha256(await readFile(root))});
-    const license = Buffer.concat([extractMember(archive, 'package/LICENSE'),
-      Buffer.from(notices.map(([path, text]) => '\n\n' + path + '\n' + text).join(''))]);
+    const license = [extractMember(archive, 'package/LICENSE'),
+      Buffer.from(notices.map(([path, text]) => '\n\n' + path + '\n' + text).join(''))];
+    if (cpp) {
+      const shared = await readFile(new URL('../../specs/c/browser-licenses.txt', import.meta.url), 'utf8');
+      const components = shared.indexOf('--- llvm/llvm-project/LICENSE.TXT ---');
+      if (components === -1) throw new Error('Faltan los avisos de la toolchain');
+      license.push(Buffer.from('\n\nAllDoc · Prototipo C++20\n'
+        + 'libc++/libc++abi 19.1.5: https://github.com/llvm/llvm-project/tree/llvmorg-19.1.5\n\n' + shared.slice(components)));
+    }
+    const noticeBytes = Buffer.concat(license);
     const licensePath = 'licenses.txt';
-    await writeFile(join(dist, licensePath), license);
-    const manifest = {version, integrity, target: 'wasm32-unknown-wasi', standard: 'c17',
+    await writeFile(join(dist, licensePath), noticeBytes);
+    const manifest = {version, integrity, target: 'wasm32-unknown-wasi', standard,
       clang: '20.1.2', wasiSdk: '25.0', toolMemory, sysrootFiles: files.length, assets, scripts,
       shimRevision: revision, shim: await prepareBrowserWasiShim(dist),
-      license: {path: licensePath, bytes: license.length, sha256: sha256(license)}};
+      license: {path: licensePath, bytes: noticeBytes.length, sha256: sha256(noticeBytes)}};
     const output = join(dist, 'manifest.json');
     await writeFile(output + '.tmp', JSON.stringify(manifest, null, 2) + '\n');
     await rename(output + '.tmp', output);

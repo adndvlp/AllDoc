@@ -1,13 +1,12 @@
 import Clang from './clang.js';
 import Lld from './lld.js';
 import {boundedOutput, memoryLimit, readSysroot} from './c-browser-contract.mjs';
-import {cEntryFile, isCProject} from './c-browser-project.mjs';
+import {cEntryFile, cppEntryFile, isCProject} from './c-browser-project.mjs';
 import {capLinearMemory, wasmPageBytes} from './asm-browser-limits.mjs';
 
 const encode = new TextEncoder();
-const entryPath = '/' + cEntryFile;
 const projectDirectory = '/project';
-const flags = ['--target=wasm32-unknown-wasi', '--sysroot=/', '-std=c17', '-Wall', '-Wextra', '-pedantic-errors',
+const flags = ['--target=wasm32-unknown-wasi', '--sysroot=/', '-Wall', '-Wextra', '-pedantic-errors',
   '-Wno-newline-eof', '-fno-color-diagnostics', '-fdiagnostics-print-source-range-info', '-ferror-limit=8',
   '-Xclang', '-fno-diagnostics-use-presumed-location',
   '-Wl,--max-memory=' + memoryLimit, '-o', '/main.wasm'];
@@ -53,15 +52,21 @@ function invocation(stderr, command) {
   throw new Error('El driver de Clang no devolvió la invocación de ' + command + '\n' + stderr);
 }
 
-async function prepare({clang, lld, sysroot}) {
+async function prepare({clang, lld, sysroot, standard = 'c17'}) {
+  if (standard !== 'c17' && standard !== 'c++20') throw new Error('Estándar incompatible');
+  const cpp = standard === 'c++20';
+  const entry = cpp ? cppEntryFile : cEntryFile;
+  const entryPath = '/' + entry;
   const files = readSysroot(sysroot);
   const headers = [...files].filter(([name]) => name.startsWith('include/') || name.startsWith('lib/clang/20/include/'));
   const libraries = [...files].filter(([name]) => !name.startsWith('include/') && !name.startsWith('lib/clang/20/include/'));
   const log = boundedOutput();
   const {tool: driver} = await createTool(Clang, clang, '/bin/clang', log);
   installFiles(driver.FS, libraries);
+  if (cpp) driver.FS.mkdirTree('/include/c++/v1');
   driver.FS.writeFile(entryPath, '');
-  const exit = driver.callMain([entryPath, ...flags, '-###']);
+  const languageFlags = cpp ? ['--driver-mode=g++', '-stdlib=libc++', '-fno-exceptions'] : [];
+  const exit = driver.callMain([entryPath, '-std=' + standard, ...languageFlags, ...flags, '-###']);
   const {stderr} = log.read();
   if (exit !== 0) throw new Error('Falló el driver de Clang\n' + stderr);
   const version = stderr.match(/clang version ([\d.]+)/)?.[1];
@@ -71,8 +76,16 @@ async function prepare({clang, lld, sysroot}) {
   if (!compile.args.includes(entryPath) || !link.args.includes(compile.file)) {
     throw new Error('Invocaciones de compilación y enlace de Clang incompatibles');
   }
-  toolchain = {clang, lld, headers, libraries, compile, link};
-  return version;
+  let lldVersion;
+  if (cpp) {
+    const versionLog = boundedOutput();
+    const {tool: linker} = await createTool(Lld, lld, 'wasm-ld', versionLog);
+    const exitCode = linker.callMain(['--version']);
+    lldVersion = versionLog.read().stdout.match(/LLD ([\d.]+)/)?.[1];
+    if (exitCode !== 0 || lldVersion !== '20.1.2') throw new Error('Versión de LLD incompatible');
+  }
+  toolchain = {clang, lld, headers, libraries, compile, link, standard, entry, entryPath};
+  return {version, ...(cpp && {lldVersion})};
 }
 
 async function compileObject(sources, unit, file, log, multiple) {
@@ -81,8 +94,8 @@ async function compileObject(sources, unit, file, log, multiple) {
   installFiles(tool.FS, sources);
   tool.FS.mkdirTree(file.slice(0, file.lastIndexOf('/')) || '/');
   const args = toolchain.compile.args.map(arg => {
-    if (arg === entryPath) return '/' + unit;
-    if (arg === cEntryFile) return unit.split('/').at(-1);
+    if (arg === toolchain.entryPath) return '/' + unit;
+    if (arg === toolchain.entry) return unit.split('/').at(-1);
     if (arg === toolchain.compile.file) return file;
     return arg;
   });
@@ -92,7 +105,8 @@ async function compileObject(sources, unit, file, log, multiple) {
 }
 
 async function build(project) {
-  if (!isCProject(project)) throw new Error('Ruta, archivo o tamaño de proyecto C inválido');
+  const {standard} = toolchain;
+  if (!isCProject(project, standard)) throw new Error('Ruta, archivo o tamaño de proyecto inválido');
   const compileStarted = performance.now();
   const diagnostics = boundedOutput();
   const multiple = project.length > 1;
@@ -101,7 +115,7 @@ async function build(project) {
   const objects = [];
   let clangMemoryBytes = 0;
   for (const {path} of project) {
-    if (!path.endsWith('.c')) continue;
+    if (!path.endsWith(standard === 'c++20' ? '.cpp' : '.c')) continue;
     const file = multiple ? '/tmp/project/' + path.slice(0, -2) + '.o' : toolchain.compile.file;
     const compiled = await compileObject(sources, prefix + path, file, diagnostics, multiple);
     clangMemoryBytes = Math.max(clangMemoryBytes, compiled.memoryBytes ?? 0);
@@ -122,13 +136,19 @@ async function build(project) {
   if (exit !== 0) return {...metrics, phase: 'link', exit, diagnostic: log.read()};
   const binary = tool.FS.readFile(file);
   const bounded = capLinearMemory(binary, memoryLimit / wasmPageBytes);
-  return {...metrics, phase: 'linked', diagnostic: diagnostics.read(), guest: await WebAssembly.compile(bounded)};
+  const guest = await WebAssembly.compile(bounded);
+  const artifact = standard === 'c++20' ? {
+    wasmSha256: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bounded)),
+      byte => byte.toString(16).padStart(2, '0')).join(''),
+    imports: WebAssembly.Module.imports(guest),
+  } : {};
+  return {...metrics, phase: 'linked', diagnostic: diagnostics.read(), guest, ...artifact};
 }
 
 self.onmessage = async ({data}) => {
   try {
     if (data.action === 'prepare') {
-      self.postMessage({phase: 'ready', version: await prepare(data)});
+      self.postMessage({phase: 'ready', ...await prepare(data)});
     } else if (data.action === 'compile' && toolchain) self.postMessage(await build(data.project));
   } catch (error) {
     self.postMessage({phase: 'infrastructure', error: error.message});
