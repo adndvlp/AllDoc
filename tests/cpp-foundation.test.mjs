@@ -8,7 +8,10 @@ import {parseCppSource, prepareCppSource} from '../scripts/lib/cpp-notes.mjs';
 import {emitCourse} from '../scripts/lib/course-notes.mjs';
 
 const source = await readFile(new URL('../specs/cpp.md', import.meta.url), 'utf8');
+const groupsPublished = parseCppSource(source).groups;
+const recipes = groupsPublished.flatMap(group => group.children.flatMap(({body}) => body.examples));
 const flags = ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
+const challengeId = 'cpp/control-flujo/patrones-secuencias/resumen-mediciones';
 
 test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio y dependencias previas', async () => {
   const markdown = await readFile(new URL('../specs/cpp-sdd.md', import.meta.url), 'utf8');
@@ -17,6 +20,7 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
   assert.equal(rows.length, 30);
   const groups = new Map();
   const totals = new Map();
+  const foundations = [];
   for (const [, , key, block, requirements, children] of rows) {
     assert.equal(groups.has(key), false, key);
     const dependencies = [...requirements.matchAll(/`([a-z0-9-]+)`/g)].map(match => match[1]);
@@ -24,11 +28,15 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
     const notes = [...children.matchAll(/\[`([a-z0-9-]+)`\]/g)].map(match => match[1]);
     assert.equal(notes[0], 'definicion', key);
     assert.equal(new Set(notes).size, notes.length, key);
-    groups.set(key, notes.map(note => `lenguajes/cpp/${key}/${note}`));
+    const ids = notes.map(note => `lenguajes/cpp/${key}/${note}`);
+    groups.set(key, ids);
+    if (block === 'B1') foundations.push([key, ids]);
     totals.set(block, (totals.get(block) ?? 0) + notes.length);
   }
   assert.deepEqual([...totals.values()], [66, 103, 90, 35, 7]);
-  for (const {key, children} of parseCppSource(source).groups) {
+  assert.deepEqual(groupsPublished.slice(0, foundations.length).map(({key, children}) => [key, children.map(({meta}) => meta.id)]), foundations,
+    'El bloque B1 debe publicar todas las fichas en el orden del SDD');
+  for (const {key, children} of groupsPublished) {
     const planned = groups.get(key);
     assert.ok(planned, key);
     const ids = children.map(({meta}) => meta.id);
@@ -37,9 +45,9 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
 });
 
 test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado y símbolos', async () => {
-  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 2);
-  const [group] = parseCppSource(source).groups;
-  const {body, meta} = group.children[1];
+  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 66);
+  const group = groupsPublished.find(({key}) => key === 'funciones');
+  const {body, meta} = group.children.find(({meta}) => meta.id.endsWith('/referencias'));
   const [recipe] = body.examples;
   assert.equal(group.children[0].meta.label, 'Definición');
   assert.equal(meta.id, 'lenguajes/cpp/funciones/referencias');
@@ -52,8 +60,16 @@ test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado
   assert.deepEqual(recipe.expected, {stdout: '5\n', stderr: '', status: 0});
 });
 
+test('el reto de mediciones publica una receta con la semilla y el resultado del SDD', () => {
+  const challenge = recipes.find(({id}) => id === challengeId);
+  assert.ok(challenge, 'Falta la receta de resumen de mediciones');
+  assert.equal(challenge.stdin, '4 12 0 12 4\n');
+  assert.deepEqual(challenge.expected, {stdout: 'Cuenta: 4\nSuma: 28\nMáximo: 12\nMedia: 7\n', stderr: '', status: 0});
+});
+
 test('el contrato de C++ rechaza fichas, recetas o resultados inválidos', () => {
-  const recipe = source.slice(source.indexOf('#### Modificar el valor original'), source.indexOf('## Fuentes'));
+  const start = source.indexOf('#### Modificar el valor original');
+  const recipe = source.slice(start, source.indexOf('\n### ', start) + 1);
   for (const [markdown, pattern] of [
     [source.replace('### Definición', '### Otro tema'), /Falta Definición inicial/],
     [source.replace('**Clave** `definicion`', '**Clave** `otra`'), /Clave de Definición inválida/],
@@ -65,30 +81,59 @@ test('el contrato de C++ rechaza fichas, recetas o resultados inválidos', () =>
   ]) assert.throws(() => parseCppSource(markdown), pattern);
 });
 
-test('C++20 nativo ejecuta ambos ejemplos, comprueba la edición y rechaza un literal para int&', {
+test('GCC y Clang ejecutan las recetas de B1 y rechazan las entradas inválidas', {
   skip: process.platform === 'win32' ? 'Recorrido para GCC y Clang con terminal POSIX' : false,
 }, async t => {
-  const recipes = parseCppSource(source).groups[0].children.flatMap(({body}) => body.examples);
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-cpp-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
-  const run = (command, args) => spawnSync(command, args, {cwd: directory, encoding: 'utf8', timeout: 15_000,
-    env: {...process.env, LC_ALL: 'C'}});
   for (const compiler of new Set([process.env.CXX ?? 'c++', 'clang++'])) {
+    const run = (command, args, input) => spawnSync(command, args, {cwd: directory, input, encoding: 'utf8', timeout: 15_000,
+      env: {...process.env, LC_ALL: 'C', ALLDOC_CPP_COMPILER: compiler}});
     const version = run(compiler, ['--version']);
     assert.equal(version.status, 0, version.error?.message || version.stderr);
     t.diagnostic(version.stdout.split('\n')[0]);
-    async function compileAndRun(recipe, code = recipe.code, expected = recipe.expected) {
-      assert.ok(recipe.commands.includes('-std=c++20'));
+    const channels = ({stdout, stderr, status}) => ({stdout, stderr, status});
+    async function execute(recipe, code = recipe.code) {
+      assert.ok(recipe.commands.includes('-std=c++20'), recipe.id);
       await writeFile(join(directory, recipe.filename), code + '\n');
-      const compilation = run(compiler, [...flags, recipe.filename, '-o', 'ejemplo']);
-      assert.equal(compilation.status, 0, compilation.error?.message || compilation.stderr);
-      assert.equal(compilation.stderr, '');
-      const {stdout, stderr, status} = run('./ejemplo', []);
-      assert.deepEqual({stdout, stderr, status}, expected, recipe.id);
+      const commands = recipe.commands.replace(/^(\s*)c\+\+(?= )/gm, '$1"$ALLDOC_CPP_COMPILER"');
+      const result = run('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', commands]);
+      assert.equal(result.error, undefined, recipe.id);
+      assert.equal(result.signal, null, recipe.id);
+      return result;
     }
-    for (const recipe of recipes) await compileAndRun(recipe);
+    for (const recipe of recipes) {
+      const result = await execute(recipe);
+      if (recipe.resultKind === 'diagnostico') {
+        const {line, phase, fragment} = recipe.expected;
+        assert.equal(result.status === 0, phase === 'advertencia', recipe.id + '\n' + result.stderr);
+        assert.ok(result.stderr.includes(fragment), result.stderr);
+        if (line) assert.match(result.stderr, new RegExp(`main\\.cpp:${line}:`));
+        if (phase === 'advertencia') assert.match(result.stderr, /warning:/);
+        if (phase === 'enlace') assert.match(result.stderr, /undefined|unresolved/i);
+      } else {
+        assert.deepEqual(channels(result), recipe.expected, recipe.id);
+        if (recipe.id.endsWith('/argumentos-main/comprobar-argumentos-main')) {
+          assert.deepEqual(channels(run('./ejemplo', [])), {stdout: '', stderr: 'Uso: ejemplo NOMBRE\n', status: 1});
+        }
+      }
+      if (recipe.id === challengeId) {
+        for (const [input, stderr] of [
+          ['', 'Cantidad inválida\n'], ['0\n', 'Cantidad inválida\n'], ['1+4\n', 'Cantidad inválida\n'],
+          ['1000001\n', 'Cantidad inválida\n'], ['2 1\n', 'Medición inválida\n'],
+          ['1 12x\n', 'Medición inválida\n'], ['1 1000000001\n', 'Medición inválida\n'],
+          ['1 999999999999999999999999\n', 'Medición inválida\n'], ['2 4 no-numérico\n', 'Medición inválida\n'],
+          ['2 1 2 3\n', 'Sobran datos\n'], ['2 1 2 palabra\n', 'Sobran datos\n'],
+        ]) assert.deepEqual(channels(run('./ejemplo', [], input)), {stdout: '', stderr, status: 1}, input);
+        assert.deepEqual(channels(run('./ejemplo', [], '2\n-5 -4  \n')),
+          {stdout: 'Cuenta: 2\nSuma: -9\nMáximo: -4\nMedia: -4.5\n', stderr: '', status: 0});
+        assert.deepEqual(channels(run('./ejemplo', [], '1 -8')),
+          {stdout: 'Cuenta: 1\nSuma: -8\nMáximo: -8\nMedia: -8\n', stderr: '', status: 0});
+      }
+    }
     const reference = recipes.find(({id}) => id === 'cpp/funciones/referencias/modificar-valor');
-    await compileAndRun(reference, reference.code.replace('cantidad{4}', 'cantidad{9}'), {...reference.expected, stdout: '10\n'});
+    const edited = await execute(reference, reference.code.replace('cantidad{4}', 'cantidad{9}'));
+    assert.deepEqual(channels(edited), {...reference.expected, stdout: '10\n'});
     await writeFile(join(directory, reference.filename), reference.code.replace('incrementar(cantidad);', 'incrementar(4);') + '\n');
     const rejected = run(compiler, [...flags, '-fsyntax-only', reference.filename]);
     assert.equal(rejected.status, 1, rejected.error?.message || rejected.stderr);

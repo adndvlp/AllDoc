@@ -5,10 +5,11 @@ const functions = root + '/funciones';
 const references = functions + '/referencias';
 
 test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async ({page}) => {
-  for (const path of [root, functions]) {
+  for (const [path, destination, heading] of [[root, root + '/introduccion/definicion', 'Introducción'],
+    [functions, functions + '/definicion', 'Funciones']]) {
     await page.goto(path, {waitUntil: 'commit'});
-    await expect(page).toHaveURL(functions + '/definicion');
-    await expect(page.getByRole('heading', {level: 1, name: 'Funciones'})).toBeVisible();
+    await expect(page).toHaveURL(destination);
+    await expect(page.getByRole('heading', {level: 1, name: heading})).toBeVisible();
   }
 
   await page.goto('/');
@@ -27,4 +28,23 @@ test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async 
   await page.getByRole('button', {name: 'Guardar en favoritos', exact: true}).click();
   await page.reload();
   await expect(page.getByRole('button', {name: 'Quitar de favoritos', exact: true})).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('cpp: seis grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
+  await page.goto('/apuntes/lenguajes');
+  const topic = page.locator('[data-catalog-item="cpp"]');
+  await expect(topic).toContainText('66 conceptos');
+  await topic.getByLabel('C++', {exact: true}).press('Enter');
+  await expect(topic.locator('[data-cpp-group]')).toHaveCount(6);
+  const flow = topic.locator('[data-cpp-group="control-flujo"]');
+  await flow.getByLabel('Control de flujo', {exact: true}).press('Space');
+  await flow.getByRole('link', {name: 'Validación, centinelas y acumuladores'}).click();
+  await expect(page).toHaveURL(root + '/control-flujo/patrones-secuencias');
+
+  const challenge = page.locator('[data-cpp-example="Reto de B1 · resumir mediciones"]');
+  await challenge.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(challenge.locator('pre').filter({hasText: '-std=c++20'})).toContainText('4 12 0 12 4');
+  await challenge.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(challenge.getByRole('region', {name: /^Resultado de/})).toContainText('Suma: 28');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
