@@ -10,7 +10,8 @@ const source = await readFile(new URL('../specs/c.md', import.meta.url), 'utf8')
 const {groups, downloads} = parseCSource(source);
 const examples = groups.filter(({key}) => ['c-moderno', 'concurrencia-plataformas'].includes(key))
   .flatMap(group => group.children.flatMap(({body}) => body.examples));
-const cc = process.env.CC ?? 'cc';
+const defaultCC = process.env.CC ?? 'cc';
+const c23CC = process.env.C23_CC ?? defaultCC;
 const wasmCC = process.env.WASM_CC ?? 'clang';
 const probes = new Map([
   ['comprobar-constexpr', 'constexpr int ancho = 2;\nstatic_assert(ancho == 2);\n'],
@@ -45,6 +46,7 @@ test('C moderno y plataformas declaran el estándar y ejecutan las recetas dispo
   assert.equal(examples.length, 22);
   for (const recipe of examples.filter(({profile}) => profile !== 'c17-win32')) {
     await t.test(recipe.id, async t => {
+      const cc = recipe.profile === 'c23-hosted' ? c23CC : defaultCC;
       const cwd = await stage(t, recipe);
       const bin = join(cwd, 'bin');
       await mkdir(bin);

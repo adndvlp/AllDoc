@@ -29,7 +29,10 @@ test('CI coteja el HTML de C y verifica el runtime antes y después de publicar'
   const compiler = indexOf(deploy, 'scripts/lib/install-c23-compiler.sh');
   const codeTests = indexOf(deploy, 'npm test');
   assert.ok(compiler >= 0 && compiler < codeTests, 'La suite de despliegue debe preparar Clang 19 antes de probar C23');
-  assert.equal(deploy.steps[codeTests].env?.CC, 'clang-19');
+  assert.equal(deploy.steps[codeTests].env?.C23_CC, 'clang-19');
+  assert.equal(deploy.steps[codeTests].env?.CC, 'clang');
+  const modern = indexOf(docs, 'tests/c-modern.test.mjs');
+  assert.equal(docs.steps[modern].env?.C23_CC, 'clang-19');
 });
 
 test('el inventario reconcilia las recetas con el registro del editor y rechaza C23 y destinos huérfanos', async () => {

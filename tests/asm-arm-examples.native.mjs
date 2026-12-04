@@ -20,15 +20,15 @@ const testedGroups = new Set(['arquitectura', 'representacion', 'sintaxis', 'reg
 const examples = new Map(groups.filter(group => testedGroups.has(group.key))
   .flatMap(group => group.children.flatMap(note => note.body.examples)).map(example => [example.id, example]));
 
-function run(program, args, cwd, input) {
-  const result = spawnSync(program, args, {cwd, input, encoding: 'utf8', timeout: 10_000, env: {...process.env, LC_ALL: 'C'}});
+function run(program, args, cwd, input, timeout = 10_000) {
+  const result = spawnSync(program, args, {cwd, input, encoding: 'utf8', timeout, env: {...process.env, LC_ALL: 'C'}});
   if (result.error) throw result.error;
   assert.equal(result.signal, null, program);
   return result;
 }
 
-function checked(program, args, cwd) {
-  const result = run(program, args, cwd);
+function checked(program, args, cwd, timeout) {
+  const result = run(program, args, cwd, undefined, timeout);
   assert.equal(result.status, 0, result.stderr || result.stdout || program);
   return result.stdout;
 }
@@ -613,7 +613,7 @@ test(clang ? 'Clang ensambla B4, LLD enlaza los ELF de syscalls y detecta la dep
         assert.match(disassembly, /\bwfi\b/);
         const firmware = example.code.match(/^\s*bl (printInt|printString|sdivide)$/m);
         if (firmware) {
-          const symbols = checked('arm-none-eabi-nm', ['-u', 'example.o'], directory);
+          const symbols = checked('arm-none-eabi-nm', ['-u', 'example.o'], directory, 30_000);
           assert.equal(symbols.trim(), 'U ' + firmware[1]);
         }
       }

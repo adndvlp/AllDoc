@@ -25,6 +25,8 @@ import {sqlalchemySalesManifest, sqlalchemySalesSchema} from '../src/practice/da
 import {matplotlibSalesManifest, matplotlibSalesSchema} from '../src/practice/datasets/matplotlib-sales.ts';
 import {seabornBranchesManifest, seabornBranchesSchema} from '../src/practice/datasets/seaborn-branches.ts';
 import {isAsmArmLanguage} from '../src/practice/adapters/asm-arm/environment.ts';
+import {isCFileDataset} from '../src/practice/adapters/c/environment.ts';
+import {practiceRegistry} from '../src/practice/profiles.ts';
 
 const require = createRequire(import.meta.url);
 const {transformSync} = require('@babel/core');
@@ -38,23 +40,32 @@ function compile<T>(path: string, imports: Record<string, unknown> = {}): T {
     plugins: [require.resolve('@babel/plugin-transform-modules-commonjs')],
   });
   const module = {exports: {}};
-  new Function('require', 'exports', 'module', code)((id: string) => imports[id] ?? require(id), module.exports, module);
+  const requireFromSource = createRequire(filename);
+  new Function('require', 'exports', 'module', code)((id: string) => imports[id] ?? requireFromSource(id), module.exports, module);
   return module.exports as T;
 }
 
-function compileAsmWorkspace() {
+function compileWorkspace() {
   const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
   const asmExamples = compile<typeof import('../src/practice/adapters/asm/examples.ts')>('../src/practice/adapters/asm/examples.ts',
     {'./environment.ts': asm});
+  const cExamples = compile<typeof import('../src/practice/adapters/c/examples.ts')>('../src/practice/adapters/c/examples.ts');
+  const c = compile<typeof import('../src/practice/adapters/c/environment.ts')>('../src/practice/adapters/c/environment.ts',
+    {'./examples.ts': cExamples});
+  const cImports = {'./adapters/c/environment.ts': c, './adapters/c/examples.ts': cExamples};
   const keys = compile<typeof import('../src/practice/workspace-key.ts')>('../src/practice/workspace-key.ts',
-    {'./adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples});
-  return {asm, asmExamples, keys};
+    {'./adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples, ...cImports});
+  return {asm, asmExamples, c, cImports, keys};
 }
 
-function regionModules() {
+function regionModules(results: typeof import('../src/components/PracticeResults/index.tsx')) {
   const region=compile<typeof import('../src/components/PracticePanel/Region.tsx')>('../src/components/PracticePanel/Region.tsx',{'./styles.module.css':{}});
   const inspector=compile<typeof import('../src/components/PracticePanel/DataInspector.tsx')>('../src/components/PracticePanel/DataInspector.tsx',{'./styles.module.css':{},'./Region':region});
+  const cInputs = compile('../src/components/PracticePanel/CInputs.tsx', {'./styles.module.css': {}});
+  const cFiles = compile('../src/components/PracticePanel/CFileInspector.tsx',
+    {'./styles.module.css': {}, './Region': region, '../PracticeResults': results});
   return {'./Region':region,'./DataInspector':inspector,'@site/src/practice/layout':compile<typeof import('../src/practice/layout.ts')>('../src/practice/layout.ts'),
+    './CInputs': cInputs, './CFileInspector': cFiles, '@site/src/practice/adapters/c/environment': {isCFileDataset},
     '@site/src/practice/adapters/asm-arm/environment': {isAsmArmLanguage}};
 }
 
@@ -143,22 +154,22 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   const guards = compile<typeof import('../src/practice/guards.ts')>('../src/practice/guards.ts');
   const registryModule = compile<typeof import('../src/practice/registry.ts')>('../src/practice/registry.ts', {'./guards.ts': guards});
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
-  const {asm, asmExamples, keys} = compileAsmWorkspace();
+  const {asm, asmExamples, c, cImports, keys} = compileWorkspace();
   const arm = compile<typeof import('../src/practice/adapters/asm-arm/environment.ts')>('../src/practice/adapters/asm-arm/environment.ts',
     {'./programs.ts': compile('../src/practice/adapters/asm-arm/programs.ts')});
   const profiles = compile<typeof import('../src/practice/profiles.ts')>('../src/practice/profiles.ts',
     {'./registry.ts': registryModule, './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm,
-      './adapters/asm-arm/environment.ts': arm});
+      './adapters/asm-arm/environment.ts': arm, ...cImports});
   const context = compile<typeof import('../src/practice/context.ts')>('../src/practice/context.ts', {
     '../content/concepts.ts': {concepts, docsBasePath: '/apuntes'}, './guards.ts': guards, './profiles.ts': profiles,
-    './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples, './workspace-key.ts': keys,
+    './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples, './workspace-key.ts': keys, ...cImports,
   });
   const fixture = registration();
   const registry = registryModule.createPracticeRegistry([fixture.entry]);
   const resolved = context.createPracticeContextResolver({registry})(concepts[0].slug);
   assert.equal(resolved?.profile.id, 'sql-sqlite');
   assert.equal(fixture.calls.runtime, 0);
-  assert.equal(profiles.practiceRegistry.list().length, 18);
+  assert.deepEqual(profiles.practiceRegistry.list().map(({id}) => id), practiceRegistry.list().map(({id}) => id));
   const asmResolver = context.createPracticeContextResolver({registry: profiles.practiceRegistry});
   const hello = asmResolver('/apuntes/lenguajes/asm/herramientas/primer-programa');
   const write = asmResolver('/apuntes/lenguajes/asm/entrada-salida/write');
@@ -166,6 +177,9 @@ test('preset cliente: el registro de práctica resuelve defaults de Map sin carg
   assert.equal(write?.profile.id, asm.asmRuntimeId);
   assert.notEqual(hello?.workspaceKey, write?.workspaceKey);
   assert.ok(keys.isWorkspaceKey(write?.workspaceKey, asm.asmToolKey, asm.asmRuntimeId, asm.asmDataset));
+  const files = asmResolver('/apuntes/lenguajes/c/archivos/fread-fwrite');
+  assert.ok(files && c.isCFileDataset(files.profile.defaultDataset));
+  assert.ok(keys.isWorkspaceKey(files.workspaceKey, c.cToolKey, c.cRuntimeId, files.profile.defaultDataset));
 });
 
 test('preset cliente: resuelve los manifiestos de Python por ID y versión', () => {
@@ -194,8 +208,9 @@ test('preset cliente: resuelve los manifiestos de Python por ID y versión', () 
 
 test('preset cliente: el gestor y los borradores conservan SQL/pandas y guardan todas las entradas del Map', async () => {
   const guards = compile<typeof import('../src/practice/guards.ts')>('../src/practice/guards.ts');
-  const {asm, asmExamples, keys} = compileAsmWorkspace();
-  const drafts = compile<typeof import('../src/practice/drafts.ts')>('../src/practice/drafts.ts', {'./guards.ts': guards, './workspace-key.ts': keys});
+  const {asm, asmExamples, cImports, keys} = compileWorkspace();
+  const drafts = compile<typeof import('../src/practice/drafts.ts')>('../src/practice/drafts.ts',
+    {'./guards.ts': guards, './workspace-key.ts': keys, ...cImports});
   const protocol = compile<typeof import('../src/practice/protocol.ts')>('../src/practice/protocol.ts', {'./guards.ts': guards, './contracts.ts': {PRACTICE_PROTOCOL_VERSION: 1}});
   const timing = compile<typeof import('../src/practice/timing.ts')>('../src/practice/timing.ts');
   const rust = compile<typeof import('../src/practice/adapters/rust/environment.ts')>('../src/practice/adapters/rust/environment.ts');
@@ -204,7 +219,7 @@ test('preset cliente: el gestor y los borradores conservan SQL/pandas y guardan 
   const sessions = compile<typeof import('../src/practice/session-manager.ts')>('../src/practice/session-manager.ts',
     {'./protocol.ts': protocol, './drafts.ts': drafts, './guards.ts': guards, './timing.ts': timing,
       './adapters/rust/environment.ts': rust, './adapters/asm/environment.ts': asm, './adapters/asm/examples.ts': asmExamples,
-      './adapters/asm-arm/environment.ts': arm});
+      './adapters/asm-arm/environment.ts': arm, ...cImports});
   const repo = memoryRepository(); const store = drafts.createDraftStore(() => repo.repository); const engines = engineFixture();
   const manager = sessions.createPracticeSessionManager({registry: engines.registry, drafts: store,
     bootstrap: async (ctx) => ({workspace: workspace(ctx), environment})});
@@ -238,7 +253,7 @@ test('panel con tercer perfil de prueba: etiqueta propia y controles de detener/
     state: {phase: 'running', draft: {workspace: ws, status: 'clean'}, schema: {version: 0, entities: []}, events: [], error: null},
     requested: true, visible: true, error: null};
   const {default: Panel} = compile<typeof import('../src/components/PracticePanel/index.tsx')>('../src/components/PracticePanel/index.tsx', {
-    ...regionModules(),
+    ...regionModules(resultModule),
     '@site/src/practice/interaction': compile<typeof import('../src/practice/interaction.ts')>('../src/practice/interaction.ts'),
     '@docusaurus/theme-common/internal': {useNavbarMobileSidebar: () => ({shouldRender: false})},
     '../PracticeProvider': {usePractice: () => fixture}, '../SearchProvider': {useSearch: () => ({store: {}})},
@@ -256,7 +271,7 @@ test('regiones: el panel comparte Datos/Editor, no monta pestañas ni una salida
     {name:'clientes',kind:'table',columns:[{name:'nombre',type:'text'}],rowCount:1,preview:{columns:[{name:'nombre',type:'text'}],rows:[['Ana']],truncated:false}},
   ]},events:[],error:null},visible:true,requested:true,error:null};
   const {default:Panel}=compile<typeof import('../src/components/PracticePanel/index.tsx')>('../src/components/PracticePanel/index.tsx',{
-    ...regionModules(),
+    ...regionModules(resultModule),
     '@site/src/practice/interaction':compile<typeof import('../src/practice/interaction.ts')>('../src/practice/interaction.ts'),
     '@docusaurus/theme-common/internal':{useNavbarMobileSidebar:()=>({shouldRender:false})},
     '../PracticeProvider':{usePractice:()=>fixture},'../SearchProvider':{useSearch:()=>({store:{}})},

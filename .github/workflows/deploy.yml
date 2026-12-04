@@ -69,8 +69,9 @@ jobs:
 
       - name: Pruebas de código y tipos
         env:
-          CC: clang-19
-          CXX: clang++-19
+          CC: clang
+          CXX: clang++
+          C23_CC: clang-19
         run: |
           npm test
           npm run typecheck

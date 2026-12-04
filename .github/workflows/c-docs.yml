@@ -60,7 +60,8 @@ jobs:
       - name: Ejecutar C moderno y las recetas de plataforma disponibles
         run: node --test --test-concurrency=1 tests/c-modern.test.mjs
         env:
-          CC: clang-19
+          CC: clang
+          C23_CC: clang-19
       - name: Instalar Chromium de Playwright
         run: npx playwright install --with-deps chromium --only-shell
       - name: Generar el sitio estático

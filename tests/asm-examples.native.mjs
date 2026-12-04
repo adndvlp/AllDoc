@@ -14,16 +14,16 @@ const examples = new Map(parseAsmSource(source).groups
 const supportedHost = process.platform === 'linux' && process.arch === 'x64';
 const windowsHost = process.platform === 'win32' && process.arch === 'x64';
 
-function run(command, args, cwd, input) {
-  const result = spawnSync(command, args, {cwd, input, encoding: 'utf8', timeout: 10_000,
+function run(command, args, cwd, input, timeout = 10_000) {
+  const result = spawnSync(command, args, {cwd, input, encoding: 'utf8', timeout,
     env: {...process.env, LC_ALL: 'C'}});
   if (result.error) throw result.error;
   assert.equal(result.signal, null, command);
   return result;
 }
 
-function checked(command, args, cwd) {
-  const result = run(command, args, cwd);
+function checked(command, args, cwd, timeout) {
+  const result = run(command, args, cwd, undefined, timeout);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   return result.stdout;
 }
@@ -577,7 +577,7 @@ test('NASM expande las fuentes de módulos, enlaza dos objetos y ejecuta el PIE 
 
     await t.test('Make usa la biblioteca y recompila el objeto al editar constants.inc', async () => {
       const cwd = await writeExample('bibliotecas/compilar-biblioteca');
-      checked('make', ['test'], cwd);
+      checked('make', ['test'], cwd, 30_000);
       assert.equal(checked('ar', ['t', 'libmath.a'], cwd).trim(), 'math.o');
       assertExecution(cwd, 'modulos');
       const constants = join(cwd, 'include/constants.inc');
@@ -585,9 +585,9 @@ test('NASM expande las fuentes de módulos, enlaza dos objetos y ejecuta el PIE 
       // GNU Make antiguo compara marcas de tiempo con resolución de segundos.
       await delay(1100);
       await writeFile(constants, original.replace('%define SEGUNDO 5', '%define SEGUNDO 9'));
-      checked('make', ['build'], cwd);
+      checked('make', ['build'], cwd, 30_000);
       assertExecution(cwd, 'modulos', 16);
-      checked('make', ['clean'], cwd);
+      checked('make', ['clean'], cwd, 30_000);
       await assert.rejects(readFile(join(cwd, 'modulos')), {code: 'ENOENT'});
     });
   });

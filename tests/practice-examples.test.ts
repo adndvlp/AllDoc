@@ -31,6 +31,7 @@ import {tableauCurriculum} from '../src/content/tableau-curriculum.ts';
 import {rustCurriculum} from '../src/content/rust-curriculum.ts';
 import {asmCurriculum} from '../src/content/asm-curriculum.ts';
 import {asmArmCurriculum} from '../src/content/asm-arm-curriculum.ts';
+import {cCurriculum} from '../src/content/c-curriculum.ts';
 
 test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de cada perfil', async () => {
   const courses = [['pandas', pandasCurriculum], ['json', jsonCurriculum], ['numpy', numpyCurriculum],
@@ -42,13 +43,13 @@ test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de ca
     ['power-query', powerQueryCurriculum], ['pyspark', pysparkCurriculum], ['airflow', airflowCurriculum],
     ['databricks', databricksCurriculum], ['snowflake', snowflakeCurriculum],
     ['powerbi', powerbiCurriculum], ['tableau', tableauCurriculum], ['rust', rustCurriculum], ['asm', asmCurriculum],
-    ['asm-arm', asmArmCurriculum]] as const;
+    ['asm-arm', asmArmCurriculum], ['c', cCurriculum]] as const;
   const groups = await Promise.all(courses.flatMap(([tool, groups]) => groups.map(async ({key}) =>
     (await import(`../src/content/notes/${tool}/${key}.ts`)).notes as {examples: {id: string}[]}[])));
   const examples = [...sqlConcepts.flatMap(note => note.examples), ...pandasDataframe.examples,
     ...groups.flatMap(notes => notes.flatMap(note => note.examples))];
   const ids = examples.map(example => example.id);
-  assert.equal(ids.length, 5629); assert.equal(new Set(ids).size, 5629);
+  assert.equal(ids.length, 5894); assert.equal(new Set(ids).size, ids.length);
   const legacy = [
     'sql/select/todas-las-columnas', 'sql/select/columnas-concretas',
     'sql/where/condicion', 'sql/order-by/precio-ascendente',
@@ -57,5 +58,5 @@ test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de ca
     'pandas/dataframe/productos',
   ];
   for(const id of legacy)assert.ok(ids.includes(id));
-  for (const profile of practiceRegistry.list()) assert.ok(ids.includes(profile.defaultExampleId));
+  for (const profile of practiceRegistry.list()) assert.ok(ids.includes(profile.defaultExampleId), profile.defaultExampleId);
 });
