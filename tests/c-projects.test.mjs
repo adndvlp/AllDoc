@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdir, mkdtemp, readFile, rm, utimes, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, symlink, utimes, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {test} from 'node:test';
@@ -13,6 +13,7 @@ const {groups} = parseCSource(source);
 const examples = groups.filter(({key}) => projectGroups.includes(key))
   .flatMap(group => group.children.flatMap(({body}) => body.examples));
 const make = examples.find(({id}) => id === 'c/compilacion-proyectos/make/probar-proyecto-con-make');
+const practical = groups.find(({key}) => key === 'proyectos-practicos')?.children.flatMap(({body}) => body.examples) ?? [];
 
 test('las recetas de proyecto conservan cabecera, segunda unidad y Makefile', () => {
   assert.ok(make, 'Falta la receta de Make');
@@ -147,6 +148,91 @@ test('Make recompila las dos unidades cuando cambia la cabecera compartida', asy
   assert.match(rebuilt.stdout, /-c subtotal\.c/);
   assert.match(rebuilt.stdout, /Subtotal: 24/);
   assert.equal(query().status, 0);
+});
+
+test('el ZIP de inventario es autocontenido, ordena los datos y preserva la salida ante entradas inválidas', async t => {
+  const recipe = practical.find(({id}) => id.endsWith('/inventario'));
+  assert.ok(recipe, 'Falta el proyecto de inventario');
+  const conflict = source.replace('"datos/medidas.bin":', '"include/inventario.h": "Conflicto",\n  "datos/medidas.bin":')
+    .replace('["datos/inventario.txt","datos/invalido.txt"]', '["datos/invalido.txt","include/inventario.h"]');
+  assert.throws(() => parseCSource(conflict), /Archivo de entrada de C en conflicto/);
+  const {downloads} = await prepareCSource(source);
+  const archive = await JSZip.loadAsync(downloads[recipe.archive]);
+  const expectedPaths = ['Makefile', 'datos/invalido.txt', 'datos/inventario.txt', 'include/inventario.h',
+    'src/inventario.c', 'src/main.c', 'tests/test_inventario.c'];
+  assert.deepEqual(Object.keys(archive.files).sort(), expectedPaths.map(path => 'inventario/' + path));
+
+  const {directory, env} = await workspace(t);
+  const cwd = join(directory, 'inventario');
+  for (const path of expectedPaths) {
+    const output = join(cwd, path);
+    await mkdir(dirname(output), {recursive: true});
+    const contents = await archive.file('inventario/' + path).async('nodebuffer');
+    if (path.startsWith('datos/')) assert.deepEqual(contents, downloads[path]);
+    await writeFile(output, contents);
+  }
+  const expectedRows = '101;Cuaderno;4;2500\n102;Regla;7;1200\n103;Lapiz;12;500\n104;Lapiz color;12;800\n105;Goma;0;300\n';
+  const result = shell(recipe.commands, cwd, env);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.equal(result.stdout, 'productos=5\nunidades=35\ntotal_centavos=34000\nagotados=1\n');
+  const output = join(cwd, 'build/resultado.txt');
+  assert.equal(await readFile(output, 'utf8'), expectedRows);
+
+  const invalid = run('./build/inventario', ['datos/invalido.txt', 'build/resultado.txt'], cwd, env);
+  assert.ok(invalid.status > 0, invalid.stderr);
+  assert.equal(invalid.stdout, '');
+  assert.match(invalid.stderr, /datos\/invalido\.txt:1:.*inválid/);
+  assert.equal(await readFile(output, 'utf8'), expectedRows);
+  assert.ok(run('./build/inventario', ['datos/invalido.txt', 'build/salida-nueva.txt'], cwd, env).status > 0);
+  await assert.rejects(readFile(join(cwd, 'build/salida-nueva.txt')), {code: 'ENOENT'});
+
+  const bin = join(directory, 'sin-make');
+  await mkdir(bin);
+  for (const command of ['bash', 'cc', 'mkdir', 'mktemp', 'rm']) {
+    const found = shell('command -v ' + command, cwd, env);
+    assert.equal(found.status, 0, command);
+    await symlink(found.stdout.trim(), join(bin, command));
+  }
+  checkResult(recipe, shell(recipe.commands, cwd, {...env, PATH: bin}));
+  assert.equal(await readFile(output, 'utf8'), expectedRows);
+
+  if (await sanitizerAvailable(directory, env, 'address') && await sanitizerAvailable(directory, env, 'undefined')) {
+    const sanitized = shell("make -s BUILD=build/sanitizado CFLAGS='-g -fsanitize=address,undefined -fno-omit-frame-pointer' test", cwd, {
+      ...env, ASAN_OPTIONS: process.platform === 'darwin' ? 'detect_leaks=0' : 'detect_leaks=1',
+    });
+    assert.equal(sanitized.status, 0, sanitized.stderr);
+    assert.equal(sanitized.stderr, '');
+  }
+});
+
+test('las recetas cortas ejecutan el resumen y distinguen un archivo vacío de una palabra demasiado larga', async t => {
+  const {downloads} = parseCSource(source);
+  const {directory, env} = await workspace(t);
+  const recipes = practical.filter(recipe => !recipe.archive);
+  assert.equal(recipes.length, 3);
+  for (const recipe of recipes) {
+    const cwd = join(directory, recipe.id.split('/').at(-1));
+    await writeRecipe(cwd, recipe);
+    for (const path of recipe.inputFiles ?? []) {
+      const output = join(cwd, path);
+      await mkdir(dirname(output), {recursive: true});
+      await writeFile(output, downloads[path]);
+    }
+    checkResult(recipe, shell(recipe.commands, cwd, env));
+    if (recipe.id.endsWith('/contar-palabras')) {
+      const words = join(cwd, 'datos/palabras.txt');
+      await writeFile(words, '');
+      const empty = run('./programa', [], cwd, env);
+      assert.equal(empty.status, 0, empty.stderr);
+      assert.equal(empty.stdout, '');
+      await writeFile(words, 'a'.repeat(32));
+      const invalid = run('./programa', [], cwd, env);
+      assert.ok(invalid.status > 0);
+      assert.equal(invalid.stdout, '');
+      assert.equal(invalid.stderr, 'No se pudieron contar las palabras\n');
+    }
+  }
 });
 
 test('el ejecutable de depuración conserva el punto de ruptura en subtotal', async t => {

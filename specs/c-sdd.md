@@ -226,9 +226,9 @@ Los ejemplos de archivo binario definen explícitamente sus bytes y comprueban l
 
 ### Ejercicio integrador: inventario persistente modular
 
-Objetivo: leer registros, validar entradas, almacenar dinámicamente, buscar por id, ordenar, obtener totales, guardar un archivo y liberar recursos; combinar funciones, punteros, arrays, estructuras, cadenas, E/S, preprocesador y compilación separada. Versión inicial después de B: programa de estadísticas autocontenido con cantidades en la ficha de recorrido de arrays; versión completa después de E. En navegador la versión completa permanece local hasta comprobar soporte multiarchivo y VFS.
+El proyecto lee registros, valida entradas, almacena dinámicamente, busca por ID, ordena, calcula totales, guarda un archivo y libera recursos. La ficha de estadísticas ofrece el cálculo autocontenido en el navegador. El proyecto completo incluye Make y un ejecutable de pruebas, y se descarga para ejecución local.
 
-Estructura de referencia (se entregará íntegra cuando se implemente P14; los nombres son relativos a la carpeta `inventario/`):
+El ZIP incluye estos archivos dentro de la carpeta `inventario/`.
 
 | Archivo | Finalidad / contrato |
 | --- | --- |
@@ -246,13 +246,14 @@ Requisitos: GCC o Clang, libc hosted, shell POSIX y Make opcional. Desde `invent
 mkdir -p build
 cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -Iinclude \
   src/main.c src/inventario.c -o build/inventario
-cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -Iinclude \
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -Iinclude -DINVENTARIO_PRUEBA \
   tests/test_inventario.c src/inventario.c -o build/test_inventario
-./build/test_inventario
+prueba=$(mktemp -d build/prueba.XXXXXX)
+(trap 'rm -rf -- "$prueba"' 0; ./build/test_inventario "$prueba")
 ./build/inventario datos/inventario.txt build/resultado.txt
 ```
 
-Resultado de aceptación (todavía no observado para el proyecto): tests con código 0; informe `productos=5`, `unidades=35`, `total_centavos=34000`, `agotados=1`, cada uno en una línea; `build/resultado.txt` contiene los cinco registros ordenados por id, con LF. Archivo inválido devuelve `EXIT_FAILURE` (no asumir valor numérico en toda implementación), stderr útil y no crea/sobrescribe el resultado. Las pruebas de carga y guardado se ejecutan en un directorio temporal para no dañar archivos. Las pruebas sanitizadas usan `-g -fsanitize=address,undefined -fno-omit-frame-pointer` cuando el compilador local disponga de los runtimes.
+Las pruebas terminan con código 0. El informe muestra `productos=5`, `unidades=35`, `total_centavos=34000` y `agotados=1`, cada uno en su línea. `build/resultado.txt` contiene los cinco registros ordenados por ID, con LF. Una entrada inválida devuelve `EXIT_FAILURE`, indica el archivo y la línea en stderr, y conserva el destino. Las pruebas escriben en un directorio temporal y pueden usar `-g -fsanitize=address,undefined -fno-omit-frame-pointer` si el compilador dispone de esos runtimes.
 
 ## 5. Ejecución y alternativas de navegador
 

@@ -84,7 +84,7 @@ function parseCExample(part, numberedId) {
     return '';
   });
   const key = /^`([a-z0-9]+(?:-[a-z0-9]+)*)`$/.exec(fields.get('Clave') ?? '')?.[1];
-  const filename = /^`([a-z0-9][a-z0-9_-]*\.c)`$/.exec(fields.get('Archivo') ?? '')?.[1];
+  const filename = /^`((?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.c)`$/.exec(fields.get('Archivo') ?? '')?.[1];
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
@@ -139,8 +139,12 @@ export function parseCSource(markdown) {
     meta.label = meta.label.replace(/`([^`]+)`/g, '$1');
     if (new Set(examples.map(example => example.id)).size !== examples.length) throw new Error('Receta de C duplicada en ' + id);
     for (const example of examples) {
+      const sources = [example.filename, ...(example.sourceFiles ?? []).map(file => file.path)];
       for (const path of example.inputFiles ?? []) {
         if (!Object.hasOwn(course.bootstrap ?? {}, path)) throw new Error('Archivo de entrada de C sin datos en ' + example.id + ': ' + path);
+        if (example.archive && sources.some(source => source === path || source.startsWith(path + '/') || path.startsWith(source + '/'))) {
+          throw new Error('Archivo de entrada de C en conflicto con el proyecto en ' + example.id + ': ' + path);
+        }
       }
     }
     for (const target of related) {
@@ -158,7 +162,8 @@ export async function prepareCSource(markdown) {
       for (const example of body.examples) {
         if (!example.archive) continue;
         const files = Object.fromEntries([[example.filename, example.code],
-          ...example.sourceFiles.map(({path, code}) => [path, code])]);
+          ...example.sourceFiles.map(({path, code}) => [path, code]),
+          ...(example.inputFiles ?? []).map(path => [path, course.downloads[path]])]);
         course.downloads[example.archive] = await createCourseArchive(example.id.split('/').at(-1), files);
       }
     }

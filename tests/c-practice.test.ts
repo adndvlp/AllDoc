@@ -11,6 +11,7 @@ import {cSuggestions} from '../src/practice/adapters/c/completion.ts';
 import {copyWorkspace, createDraftStore} from '../src/practice/drafts.ts';
 import {engineFixture, memoryRepository, until} from './fixtures/practice-session.ts';
 import {createCDataset} from '../src/practice/adapters/c/environment.ts';
+import {cPracticeExampleIds} from '../src/practice/adapters/c/examples.ts';
 import {createPracticeRegistry} from '../src/practice/registry.ts';
 import {createPracticeSessionManager} from '../src/practice/session-manager.ts';
 
@@ -104,6 +105,33 @@ test('cada práctica de archivos abre su semilla de C, separada del código y de
   assert.equal((await materialize()).files[0].bytes[0], 0);
   assert.equal(isRuntimeContext({profile: binary.profile, environment,
     dataset: {...dataset, files: [{path: '../medidas.bin', bytes: Uint8Array.of(1)}]}}), false);
+});
+
+test('el editor carga los ejemplos acreditados de algoritmos y estructuras', async () => {
+  const ids = cPracticeExampleIds.filter(id => /^c\/(algoritmos|estructuras-datos)\//.test(id));
+  assert.equal(ids.length, 24);
+  for (const id of ids) {
+    const context = resolvePracticeEditorContext(root + id.slice(2, id.lastIndexOf('/')));
+    assert.ok(context, id);
+    const {workspace} = await editorBootstrap(context);
+    assert.match(workspace.files[0].content, /int main\(/, id);
+  }
+});
+
+test('los proyectos cortos de C abren código y datos propios, y el proyecto Make tiene descarga local', async () => {
+  const stats = resolvePracticeEditorContext(root + 'proyectos-practicos/estadisticas-inventario');
+  const words = resolvePracticeEditorContext(root + 'proyectos-practicos/frecuencias-palabras');
+  assert.ok(stats && words);
+  assert.equal(resolvePracticeEditorContext(root + 'proyectos-practicos/inventario-persistente'), null);
+  assert.notEqual(stats.workspaceKey, words.workspaceKey);
+  assert.match((await editorBootstrap(stats)).workspace.files[0].content, /precio_centavos/);
+  const {workspace, environment} = await editorBootstrap(words);
+  assert.match(workspace.files[0].content, /datos\/palabras\.txt/);
+  const dataset = await createCDataset().materialize(workspace.dataset, 'c-browsercc', new AbortController().signal);
+  assert.deepEqual(dataset.files, [{
+    path: 'datos/palabras.txt', bytes: new TextEncoder().encode('c memoria c\narray memoria\n'),
+  }]);
+  assert.ok(isRuntimeContext({profile: words.profile, environment, dataset}));
 });
 
 test('C17 comunica resultados binarios y eliminaciones con la identidad de la ejecución', () => {

@@ -10,6 +10,7 @@ export const cFilePracticeExampleIds = [
   'c/archivos/fflush/vaciar-buffer',
   'c/archivos/remove-rename/renombrar-y-limpiar',
   'c/archivos/serializacion/codificar-dos-medidas',
+  'c/proyectos-practicos/frecuencias-palabras/contar-palabras',
 ] as const;
 
 export const cProjectExampleIds = [
@@ -96,6 +97,7 @@ export const cPracticeExampleIds = [
   'c/estructuras-datos/iteradores-acumuladores/recorrer-y-acumular',
   'c/estructuras-datos/agrupacion/sumar-por-categoria',
   'c/estructuras-datos/tipos-genericos/recorrer-con-callback',
+  'c/proyectos-practicos/estadisticas-inventario/resumir-semilla',
 ] as const;
 
 const byConcept = new Map(cPracticeExampleIds.map(id => ['lenguajes/' + id.slice(0, id.lastIndexOf('/')), id]));

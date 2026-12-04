@@ -1,5 +1,6 @@
 import type {DatasetAdapter, DatasetReference, EnvironmentManifest, RuntimeSchema} from '../../contracts.ts';
 import {cFilePracticeExampleIds} from './examples.ts';
+import {loadCExample} from './notes.ts';
 import {isCFileSeed} from '../../../../scripts/lib/c-browser-files.mjs';
 import {cEntryFile} from '../../../../scripts/lib/c-browser-project.mjs';
 
@@ -37,12 +38,10 @@ export function createCDataset(): DatasetAdapter {
       throw new Error('Entorno de C desconocido');
     }
     if (!example) return {reference, bootstrap: '', files: [], schema: cSchema};
-    const [{cFixtures}, {notes}] = await Promise.all([
-      import('../../../content/notes/c/fixtures.ts'), import('../../../content/notes/c/archivos.ts'),
+    const [{cFixtures}, recipe] = await Promise.all([
+      import('../../../content/notes/c/fixtures.ts'), loadCExample(example),
     ]);
     signal.throwIfAborted();
-    const recipe = notes.flatMap<{id: string; inputFiles?: readonly string[]}>(note => note.examples)
-      .find(item => item.id === example);
     if (!recipe) throw new Error('Receta de archivos no disponible');
     const files = recipe.inputFiles?.map(path => {
       const original = cFixtures[path];

@@ -1294,5 +1294,31 @@ export const cCurriculum = [
         "description": "Una función genérica de C puede recibir un bloque sin conocer el tipo de sus elementos. El llamador proporciona el tamaño de cada elemento y una función que sabe operar sobre el tipo real."
       }
     ]
+  },
+  {
+    "key": "proyectos-practicos",
+    "label": "Proyectos prácticos",
+    "children": [
+      {
+        "id": "lenguajes/c/proyectos-practicos/definicion",
+        "label": "Definición",
+        "description": "Un proyecto combina varias tareas con contratos propios. Separar los datos, los cálculos y la salida permite comprobar cada parte sin depender del programa completo."
+      },
+      {
+        "id": "lenguajes/c/proyectos-practicos/estadisticas-inventario",
+        "label": "Estadísticas de inventario",
+        "description": "Un resumen de inventario recorre las existencias y acumula unidades, valor y productos agotados."
+      },
+      {
+        "id": "lenguajes/c/proyectos-practicos/inventario-persistente",
+        "label": "Inventario persistente modular",
+        "description": "Un proyecto modular combina una cabecera pública, una implementación, un programa principal y sus pruebas. Aquí la implementación carga un inventario, lo ordena por ID y guarda una copia validada."
+      },
+      {
+        "id": "lenguajes/c/proyectos-practicos/frecuencias-palabras",
+        "label": "Frecuencias de palabras",
+        "description": "Un contador de frecuencias lee palabras, registra cuántas veces aparece cada una y ordena las claves al mostrar el resumen."
+      }
+    ]
   }
 ];

@@ -19,6 +19,7 @@ on:
       - 'specs/verification/c-point-3/**'
       - 'tests/c-browser-probe.test.mjs'
       - 'tests/c-editor.browser.mjs'
+      - 'tests/c-practice.test.ts'
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
@@ -39,7 +40,7 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci
-      - run: node --test tests/c-browser-probe.test.mjs
+      - run: node --test tests/c-browser-probe.test.mjs tests/c-practice.test.ts
       - run: npm run prepare:c:browser
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Probar el autocompletado de C con teclado

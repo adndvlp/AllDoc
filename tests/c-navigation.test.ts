@@ -19,7 +19,7 @@ const firstGroups = ['introduccion', 'tipos-datos', 'variables-constantes', 'ope
 const secondGroups = ['funciones', 'punteros', 'arrays', 'cadenas', 'entrada-estandar'];
 const thirdGroups = ['tipos-agregados', 'memoria-dinamica', 'archivos', 'biblioteca-estandar'];
 const fourthGroups = ['preprocesador', 'compilacion-proyectos', 'depuracion'];
-const fifthGroups = ['algoritmos', 'estructuras-datos'];
+const fifthGroups = ['algoritmos', 'estructuras-datos', 'proyectos-practicos'];
 
 test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'c');
@@ -35,7 +35,7 @@ test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', (
   assert.equal(sidebar?.className, 'sidebar-open-active');
   const groups = sidebar?.items;
   assert.ok(Array.isArray(groups));
-  assert.equal(groups.length, 20);
+  assert.equal(groups.length, 21);
   const pointers = groups.find(item => typeof item !== 'string' && item.type === 'category' && item.label === 'Punteros');
   assert.ok(pointers && typeof pointers !== 'string' && pointers.type === 'category' && Array.isArray(pointers.items));
   assert.equal(pointers.collapsed, true);
@@ -46,7 +46,8 @@ test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', (
 test('las rutas directas de C usan el mismo ID en el documento y la paginación', async () => {
   const practiceRoutes = [indirection, 'lenguajes/c/control-flujo/for', 'lenguajes/c/memoria-dinamica/realloc',
     'lenguajes/c/archivos/fread-fwrite', 'lenguajes/c/biblioteca-estandar/qsort', 'lenguajes/c/compilacion-proyectos/compilacion-separada',
-    'lenguajes/c/algoritmos/busqueda-binaria', 'lenguajes/c/estructuras-datos/definicion', 'lenguajes/c/estructuras-datos/tabla-hash'];
+    'lenguajes/c/algoritmos/busqueda-binaria', 'lenguajes/c/estructuras-datos/definicion', 'lenguajes/c/estructuras-datos/tabla-hash',
+    'lenguajes/c/proyectos-practicos/estadisticas-inventario', 'lenguajes/c/proyectos-practicos/frecuencias-palabras'];
   for (const [id, previous, next] of [
     ['lenguajes/c/introduccion/definicion', null, 'lenguajes/c/introduccion/estandares'],
     ['lenguajes/c/control-flujo/for', 'lenguajes/c/control-flujo/do-while', 'lenguajes/c/control-flujo/break'],
@@ -63,6 +64,8 @@ test('las rutas directas de C usan el mismo ID en el documento y la paginación'
     ['lenguajes/c/algoritmos/busqueda-binaria', 'lenguajes/c/algoritmos/busqueda-lineal', 'lenguajes/c/algoritmos/seleccion'],
     ['lenguajes/c/estructuras-datos/definicion', 'lenguajes/c/algoritmos/operaciones-matrices', 'lenguajes/c/estructuras-datos/vector-dinamico'],
     ['lenguajes/c/estructuras-datos/tabla-hash', 'lenguajes/c/estructuras-datos/arbol-busqueda', 'lenguajes/c/estructuras-datos/conjuntos'],
+    ['lenguajes/c/proyectos-practicos/estadisticas-inventario', 'lenguajes/c/proyectos-practicos/definicion', 'lenguajes/c/proyectos-practicos/inventario-persistente'],
+    ['lenguajes/c/proyectos-practicos/inventario-persistente', 'lenguajes/c/proyectos-practicos/estadisticas-inventario', 'lenguajes/c/proyectos-practicos/frecuencias-palabras'],
   ] as const) {
     const doc = getConceptByDocId(id);
     assert.equal(doc?.slug, route(id));
@@ -102,6 +105,8 @@ test('la búsqueda de C indexa palabras clave, formatos y signos completos', () 
     ['AddressSanitizer', 'depuracion/sanitizers'],
     ['búsqueda binaria', 'algoritmos/busqueda-binaria'], ['quicksort', 'algoritmos/quicksort'],
     ['tabla hash', 'estructuras-datos/tabla-hash'], ['multimapas', 'estructuras-datos/mapas'],
+    ['inventario persistente modular', 'proyectos-practicos/inventario-persistente'],
+    ['frecuencias de palabras', 'proyectos-practicos/frecuencias-palabras'],
   ]) {
     const results = searchEntries(entries, query).filter(result => result.context.endsWith(' / C'));
     assert.equal(results[0]?.id, 'lenguajes/c/' + id, query);

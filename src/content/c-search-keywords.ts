@@ -1769,5 +1769,32 @@ export const cKeywords: Readonly<Record<string, readonly string[]>> = {
     "genéricos en C",
     "predicado",
     "tamaño de elemento"
+  ],
+  "lenguajes/c/proyectos-practicos/definicion": [
+    "proyectos prácticos",
+    "ejercicios integradores",
+    "cálculo e informe"
+  ],
+  "lenguajes/c/proyectos-practicos/estadisticas-inventario": [
+    "estadísticas de inventario",
+    "existencias",
+    "valor total",
+    "centavos",
+    "productos agotados"
+  ],
+  "lenguajes/c/proyectos-practicos/inventario-persistente": [
+    "inventario persistente modular",
+    "proyecto inventario C",
+    "guardar inventario",
+    "Makefile",
+    "inventario_cargar",
+    "inventario_guardar"
+  ],
+  "lenguajes/c/proyectos-practicos/frecuencias-palabras": [
+    "frecuencias de palabras",
+    "contar palabras",
+    "tokens",
+    "multiconjunto",
+    "archivo de texto"
   ]
 };

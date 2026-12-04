@@ -73,7 +73,9 @@ export function parseExternalExample(part, id) {
 export async function createCourseArchive(folder, files, directories = []) {
   const zip = new JSZip();
   const options = {date: new Date('2000-01-01T00:00:00Z'), createFolders: false};
-  for (const [name, body] of Object.entries(files)) zip.file(`${folder}/${name}`, body + '\n', options);
+  for (const [name, body] of Object.entries(files)) {
+    zip.file(`${folder}/${name}`, typeof body === 'string' ? body + '\n' : body, options);
+  }
   for (const name of directories) zip.file(`${folder}/${name}/`, '', {...options, dir: true});
   return zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'});
 }

@@ -4,11 +4,12 @@ C17 es la edición de referencia de estas fichas. Cada receta indica cómo compi
 
 ## Datos compartidos
 
-Los ejemplos de archivos comparten dos textos UTF-8 con LF y cuatro bytes que representan 15 y 300 en orden big endian.
+Los ejemplos comparten textos UTF-8 con LF y cuatro bytes que representan 15 y 300 en orden big endian. El proyecto de inventario incluye una entrada válida y otra con una cantidad negativa.
 
 ```json
 {
   "datos/inventario.txt": "103;Lapiz;12;500\n101;Cuaderno;4;2500\n105;Goma;0;300\n102;Regla;7;1200\n104;Lapiz color;12;800\n",
+  "datos/invalido.txt": "101;Cuaderno;-1;2500\n",
   "datos/palabras.txt": "c memoria c\narray memoria\n",
   "datos/medidas.bin": [
     0,
@@ -10454,6 +10455,753 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
 
 **Tipo de resultado** `salida`
 **Resultado esperado** {"stdout":"Enteros positivos: 2\nPedidos con saldo: 1\n","stderr":"","status":0}
+
+
+## Proyectos prácticos
+
+**Clave** `proyectos-practicos`
+
+### Definición
+
+**Clave** `definicion`
+
+**Definición** Un proyecto combina varias tareas con contratos propios. Separar los datos, los cálculos y la salida permite comprobar cada parte sin depender del programa completo.
+**Búsqueda** proyectos prácticos, ejercicios integradores, cálculo e informe
+**Para recordar** Empieza por una función que reciba datos y devuelva un resultado. Decide después cómo leer los datos y mostrar ese resultado.
+**Ver también** `proyectos-practicos/estadisticas-inventario`, `compilacion-proyectos/definicion`
+
+#### Calcular un importe antes de mostrarlo
+
+**Clave** `separar-calculo-y-salida`
+**Perfil** `c17-hosted`
+**Objetivo** Calcula el importe de tres unidades en una función y muestra el resultado desde main.
+**Requisitos** Compilador C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stdio.h>
+
+static long importe(int unidades, long precio_centavos) {
+    return unidades * precio_centavos;
+}
+
+int main(void) {
+    const long subtotal = importe(3, 250);
+    printf("Subtotal: %ld centavos\n", subtotal);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Subtotal: 750 centavos\n","stderr":"","status":0}
+
+### Estadísticas de inventario
+
+**Clave** `estadisticas-inventario`
+
+**Definición** Un resumen de inventario recorre las existencias y acumula unidades, valor y productos agotados.
+**Búsqueda** estadísticas de inventario, existencias, valor total, centavos, productos agotados
+**Para recordar** Multiplica las unidades por el precio en centavos. Convierte un operando a `long long` antes de multiplicar y usa un acumulador del mismo tipo.
+**Ver también** `tipos-agregados/arrays-struct`, `proyectos-practicos/inventario-persistente`
+
+#### Resumir el inventario de cinco productos
+
+**Clave** `resumir-semilla`
+**Perfil** `c17-hosted`
+**Objetivo** Obtén el total de unidades, el valor en centavos y el número de productos sin existencias a partir de cinco registros autocontenidos.
+**Requisitos** Compilador C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+
+```c
+#include <stddef.h>
+#include <stdio.h>
+
+struct Producto {
+    int unidades;
+    long precio_centavos;
+};
+
+int main(void) {
+    const struct Producto datos[] = {{12, 500}, {4, 2500}, {0, 300}, {7, 1200}, {12, 800}};
+    const size_t cantidad = sizeof datos / sizeof datos[0];
+    long long unidades = 0;
+    long long total_centavos = 0;
+    size_t agotados = 0;
+
+    for (size_t i = 0; i < cantidad; ++i) {
+        unidades += datos[i].unidades;
+        total_centavos += (long long)datos[i].unidades * datos[i].precio_centavos;
+        agotados += datos[i].unidades == 0;
+    }
+    printf("productos=%zu\nunidades=%lld\ntotal_centavos=%lld\nagotados=%zu\n",
+           cantidad, unidades, total_centavos, agotados);
+    return 0;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"productos=5\nunidades=35\ntotal_centavos=34000\nagotados=1\n","stderr":"","status":0}
+
+### Inventario persistente modular
+
+**Clave** `inventario-persistente`
+
+**Definición** Un proyecto modular combina una cabecera pública, una implementación, un programa principal y sus pruebas. Aquí la implementación carga un inventario, lo ordena por ID y guarda una copia validada.
+**Búsqueda** inventario persistente modular, proyecto inventario C, guardar inventario, Makefile, inventario_cargar, inventario_guardar
+**Para recordar** Cada fila contiene ID positivo y único, nombre de 1 a 31 bytes, unidades entre 0 y 10 000 y precio entre 0 y 100 000 centavos. Los campos se separan con punto y coma. Ante un dato inválido, el programa conserva el archivo de destino. Para actualizarlo escribe primero un temporal hermano y luego lo renombra.
+**Ver también** `proyectos-practicos/estadisticas-inventario`, `compilacion-proyectos/make`, `depuracion/pruebas-assert`
+
+#### Cargar, validar y guardar un inventario
+
+**Clave** `inventario`
+**Perfil** `c17-hosted`
+**Objetivo** Ejecuta las pruebas de carga, duplicados, orden, fallo de reserva y guardado. Después genera build/resultado.txt. Para comprobar el diagnóstico, cambia el argumento de entrada a datos/invalido.txt.
+**Requisitos** GCC o Clang con C17, biblioteca estándar y una terminal POSIX con mktemp. El comando usa Make cuando está disponible.
+**Archivo** `src/main.c`
+**Archivos de entrada** ["datos/inventario.txt","datos/invalido.txt"]
+**Archivos esperados** {"build/resultado.txt":"101;Cuaderno;4;2500\n102;Regla;7;1200\n103;Lapiz;12;500\n104;Lapiz color;12;800\n105;Goma;0;300\n"}
+
+```c
+#include "inventario.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+static const char *diagnostico(EstadoInventario estado) {
+    switch (estado) {
+        case INVENTARIO_IO: return "error de lectura";
+        case INVENTARIO_FORMATO: return "registro inválido";
+        case INVENTARIO_DUPLICADO: return "ID duplicado";
+        case INVENTARIO_MEMORIA: return "memoria insuficiente";
+        case INVENTARIO_OK: return "sin error";
+    }
+    return "error desconocido";
+}
+
+int main(int argc, char **argv) {
+    if (argc != 3) {
+        fputs("Uso: inventario ENTRADA SALIDA\n", stderr);
+        return EXIT_FAILURE;
+    }
+
+    Inventario inventario = {0};
+    size_t linea;
+    const EstadoInventario estado = inventario_cargar(&inventario, argv[1], &linea);
+    if (estado != INVENTARIO_OK) {
+        fprintf(stderr, "%s:%zu: %s\n", argv[1], linea, diagnostico(estado));
+        return EXIT_FAILURE;
+    }
+
+    Totales totales;
+    inventario_ordenar(&inventario, false);
+    if (!inventario_total(&inventario, &totales) || !inventario_guardar(&inventario, argv[2])) {
+        fprintf(stderr, "%s: no se pudo guardar el inventario\n", argv[2]);
+        inventario_liberar(&inventario);
+        return EXIT_FAILURE;
+    }
+    printf("productos=%zu\nunidades=%lld\ntotal_centavos=%lld\nagotados=%zu\n",
+           inventario.longitud, totales.unidades, totales.total_centavos, totales.agotados);
+    inventario_liberar(&inventario);
+    return EXIT_SUCCESS;
+}
+```
+
+```c include/inventario.h
+#ifndef INVENTARIO_H
+#define INVENTARIO_H
+
+#include <stdbool.h>
+#include <stddef.h>
+
+typedef struct {
+    int id;
+    char nombre[32];
+    int unidades;
+    long precio_centavos;
+} Producto;
+
+typedef struct {
+    Producto *productos;
+    size_t longitud;
+    size_t capacidad;
+} Inventario;
+
+typedef struct {
+    long long unidades;
+    long long total_centavos;
+    size_t agotados;
+} Totales;
+
+typedef enum {
+    INVENTARIO_OK,
+    INVENTARIO_IO,
+    INVENTARIO_FORMATO,
+    INVENTARIO_DUPLICADO,
+    INVENTARIO_MEMORIA
+} EstadoInventario;
+
+/* Inicializa Inventario con {0}. Una carga fallida conserva el contenido actual. */
+EstadoInventario inventario_cargar(Inventario *inventario, const char *ruta, size_t *linea);
+const Producto *inventario_buscar(const Inventario *inventario, int id);
+void inventario_ordenar(Inventario *inventario, bool por_unidades);
+bool inventario_total(const Inventario *inventario, Totales *totales);
+bool inventario_guardar(const Inventario *inventario, const char *ruta);
+void inventario_liberar(Inventario *inventario);
+
+#ifdef INVENTARIO_PRUEBA
+void inventario_limitar_reservas(size_t permitidas);
+#endif
+
+#endif
+```
+
+```c src/inventario.c
+#include "inventario.h"
+
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifdef INVENTARIO_PRUEBA
+static size_t reservas_permitidas = SIZE_MAX;
+
+void inventario_limitar_reservas(size_t permitidas) {
+    reservas_permitidas = permitidas;
+}
+#endif
+
+void inventario_liberar(Inventario *inventario) {
+    free(inventario->productos);
+    *inventario = (Inventario){0};
+}
+
+const Producto *inventario_buscar(const Inventario *inventario, int id) {
+    for (size_t i = 0; i < inventario->longitud; ++i) {
+        if (inventario->productos[i].id == id) {
+            return &inventario->productos[i];
+        }
+    }
+    return NULL;
+}
+
+static bool asegurar_espacio(Inventario *inventario) {
+    if (inventario->longitud < inventario->capacidad) {
+        return true;
+    }
+    const size_t limite = SIZE_MAX / sizeof *inventario->productos;
+    if (inventario->capacidad > limite / 2) {
+        return false;
+    }
+    const size_t capacidad = inventario->capacidad == 0 ? 4 : inventario->capacidad * 2;
+    if (capacidad > limite) {
+        return false;
+    }
+#ifdef INVENTARIO_PRUEBA
+    if (reservas_permitidas == 0) {
+        return false;
+    }
+    if (reservas_permitidas != SIZE_MAX) {
+        --reservas_permitidas;
+    }
+#endif
+    Producto *ampliado = realloc(inventario->productos, capacidad * sizeof *ampliado);
+    if (ampliado == NULL) {
+        return false;
+    }
+    inventario->productos = ampliado;
+    inventario->capacidad = capacidad;
+    return true;
+}
+
+static bool decimal(const char *texto, long maximo, long *resultado) {
+    if (*texto == '\0') {
+        return false;
+    }
+    long valor = 0;
+    for (; *texto != '\0'; ++texto) {
+        const int digito = *texto - '0';
+        if (digito < 0 || digito > 9 || valor > (maximo - digito) / 10) {
+            return false;
+        }
+        valor = valor * 10 + digito;
+    }
+    *resultado = valor;
+    return true;
+}
+
+static bool leer_producto(char *texto, Producto *producto) {
+    char *campos[4] = {texto};
+    for (size_t i = 1; i < 4; ++i) {
+        char *separador = strchr(campos[i - 1], ';');
+        if (separador == NULL) {
+            return false;
+        }
+        *separador = '\0';
+        campos[i] = separador + 1;
+    }
+    long id;
+    long unidades;
+    long precio;
+    const size_t longitud = strlen(campos[1]);
+    if (!decimal(campos[0], INT_MAX, &id) || id == 0 || longitud == 0
+        || longitud >= sizeof producto->nombre || !decimal(campos[2], 10000, &unidades)
+        || !decimal(campos[3], 100000, &precio)) {
+        return false;
+    }
+    for (size_t i = 0; i < longitud; ++i) {
+        const unsigned char letra = (unsigned char)campos[1][i];
+        if (letra < 32 || letra == 127) {
+            return false;
+        }
+    }
+    *producto = (Producto){.id = (int)id, .unidades = (int)unidades, .precio_centavos = precio};
+    memcpy(producto->nombre, campos[1], longitud + 1);
+    return true;
+}
+
+static EstadoInventario leer_linea(FILE *archivo, char *texto, size_t capacidad, bool *hay_linea) {
+    size_t longitud = 0;
+    int caracter;
+    while ((caracter = fgetc(archivo)) != EOF && caracter != '\n') {
+        if (caracter == '\0' || longitud + 1 == capacidad) {
+            return INVENTARIO_FORMATO;
+        }
+        texto[longitud++] = (char)caracter;
+    }
+    if (ferror(archivo)) {
+        return INVENTARIO_IO;
+    }
+    texto[longitud] = '\0';
+    *hay_linea = longitud > 0 || caracter == '\n';
+    return INVENTARIO_OK;
+}
+
+EstadoInventario inventario_cargar(Inventario *inventario, const char *ruta, size_t *linea) {
+    *linea = 0;
+    FILE *archivo = fopen(ruta, "rb");
+    if (archivo == NULL) {
+        return INVENTARIO_IO;
+    }
+    Inventario nuevo = {0};
+    EstadoInventario estado;
+    for (size_t numero = 1; ; ++numero) {
+        char texto[sizeof(int) * CHAR_BIT + 48];
+        bool hay_linea;
+        estado = leer_linea(archivo, texto, sizeof texto, &hay_linea);
+        if (estado == INVENTARIO_OK && !hay_linea) {
+            break;
+        }
+        *linea = numero;
+        if (estado != INVENTARIO_OK) {
+            break;
+        }
+        Producto producto;
+        if (!leer_producto(texto, &producto)) {
+            estado = INVENTARIO_FORMATO;
+            break;
+        }
+        if (inventario_buscar(&nuevo, producto.id) != NULL) {
+            estado = INVENTARIO_DUPLICADO;
+            break;
+        }
+        if (!asegurar_espacio(&nuevo)) {
+            estado = INVENTARIO_MEMORIA;
+            break;
+        }
+        nuevo.productos[nuevo.longitud++] = producto;
+    }
+    if (fclose(archivo) != 0 && estado == INVENTARIO_OK) {
+        estado = INVENTARIO_IO;
+    }
+    if (estado == INVENTARIO_OK) {
+        inventario_liberar(inventario);
+        *inventario = nuevo;
+    } else {
+        inventario_liberar(&nuevo);
+    }
+    return estado;
+}
+
+static int por_id(const void *a, const void *b) {
+    const Producto *izq = a;
+    const Producto *der = b;
+    return (izq->id > der->id) - (izq->id < der->id);
+}
+
+static int por_existencias(const void *a, const void *b) {
+    const Producto *izq = a;
+    const Producto *der = b;
+    if (izq->unidades == der->unidades) {
+        return por_id(a, b);
+    }
+    return (izq->unidades > der->unidades) - (izq->unidades < der->unidades);
+}
+
+void inventario_ordenar(Inventario *inventario, bool por_unidades) {
+    if (inventario->longitud > 1) {
+        qsort(inventario->productos, inventario->longitud, sizeof *inventario->productos,
+              por_unidades ? por_existencias : por_id);
+    }
+}
+
+bool inventario_total(const Inventario *inventario, Totales *totales) {
+    Totales suma = {0};
+    for (size_t i = 0; i < inventario->longitud; ++i) {
+        const Producto *producto = &inventario->productos[i];
+        const long long importe = (long long)producto->unidades * producto->precio_centavos;
+        if (suma.total_centavos > LLONG_MAX - importe || suma.unidades > LLONG_MAX - producto->unidades) {
+            return false;
+        }
+        suma.total_centavos += importe;
+        suma.unidades += producto->unidades;
+        suma.agotados += producto->unidades == 0;
+    }
+    *totales = suma;
+    return true;
+}
+
+bool inventario_guardar(const Inventario *inventario, const char *ruta) {
+    const size_t longitud = strlen(ruta);
+    const char sufijo[] = ".tmp";
+    if (longitud > SIZE_MAX - sizeof sufijo) {
+        return false;
+    }
+    char *temporal = malloc(longitud + sizeof sufijo);
+    if (temporal == NULL) {
+        return false;
+    }
+    memcpy(temporal, ruta, longitud);
+    memcpy(temporal + longitud, sufijo, sizeof sufijo);
+
+    FILE *archivo = fopen(temporal, "wbx");
+    if (archivo == NULL) {
+        free(temporal);
+        return false;
+    }
+    bool escrito = true;
+    for (size_t i = 0; i < inventario->longitud; ++i) {
+        const Producto *p = &inventario->productos[i];
+        if (fprintf(archivo, "%d;%s;%d;%ld\n", p->id, p->nombre, p->unidades, p->precio_centavos) < 0) {
+            escrito = false;
+            break;
+        }
+    }
+    if (fclose(archivo) != 0) {
+        escrito = false;
+    }
+    const bool guardado = escrito && rename(temporal, ruta) == 0;
+    if (!guardado) {
+        remove(temporal);
+    }
+    free(temporal);
+    return guardado;
+}
+```
+
+```c tests/test_inventario.c
+#include "inventario.h"
+
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+static void ruta_en(char *ruta, size_t capacidad, const char *directorio, const char *nombre) {
+    const int longitud = snprintf(ruta, capacidad, "%s/%s", directorio, nombre);
+    assert(longitud >= 0 && (size_t)longitud < capacidad);
+}
+
+static void escribir(const char *ruta, const void *contenido, size_t bytes) {
+    FILE *archivo = fopen(ruta, "wbx");
+    assert(archivo != NULL);
+    assert(fwrite(contenido, 1, bytes, archivo) == bytes);
+    assert(fclose(archivo) == 0);
+}
+
+static void comprobar_semilla(Inventario *inventario) {
+    Totales total;
+    assert(inventario->longitud == 5 && inventario->capacidad >= 5);
+    assert(inventario_total(inventario, &total));
+    assert(total.unidades == 35 && total.total_centavos == 34000 && total.agotados == 1);
+
+    const Producto *regla = inventario_buscar(inventario, 102);
+    assert(regla != NULL && strcmp(regla->nombre, "Regla") == 0);
+    assert(inventario_buscar(inventario, 999) == NULL);
+    inventario_ordenar(inventario, true);
+    const int orden_unidades[] = {105, 101, 102, 103, 104};
+    for (size_t i = 0; i < inventario->longitud; ++i) {
+        assert(inventario->productos[i].id == orden_unidades[i]);
+    }
+    inventario_ordenar(inventario, false);
+    for (size_t i = 0; i < inventario->longitud; ++i) {
+        assert(inventario->productos[i].id == 101 + (int)i);
+    }
+}
+
+static void comprobar_formatos(const char *directorio, Inventario *inventario) {
+    char ruta[512];
+    size_t linea;
+    const struct {
+        const char *texto;
+        EstadoInventario estado;
+    } casos[] = {
+        {"9;Ok;1;2\n9;Duplicado;2;3\n", INVENTARIO_DUPLICADO},
+        {"9;Ok;1;2\n0;Id cero;1;2\n", INVENTARIO_FORMATO},
+        {"9;Ok;1;2\n3;Excede;10001;4\n", INVENTARIO_FORMATO},
+        {"9;Ok;1;2\n3;Excede;1;100001\n", INVENTARIO_FORMATO},
+        {"9;Ok;1;2\n3;Nombre demasiado largo para el campo;1;4\n", INVENTARIO_FORMATO},
+        {"9;Ok;1;2\n3;Otro;1;2;5\n", INVENTARIO_FORMATO},
+    };
+    for (size_t i = 0; i < sizeof casos / sizeof casos[0]; ++i) {
+        char nombre[32];
+        snprintf(nombre, sizeof nombre, "entrada-%zu.txt", i);
+        ruta_en(ruta, sizeof ruta, directorio, nombre);
+        escribir(ruta, casos[i].texto, strlen(casos[i].texto));
+        assert(inventario_cargar(inventario, ruta, &linea) == casos[i].estado && linea == 2);
+        assert(inventario->longitud == 5);
+    }
+
+    const char binario[] = "1;A\0B;2;3\n";
+    ruta_en(ruta, sizeof ruta, directorio, "binario.txt");
+    escribir(ruta, binario, sizeof binario - 1);
+    assert(inventario_cargar(inventario, ruta, &linea) == INVENTARIO_FORMATO && linea == 1);
+
+    assert(inventario_cargar(inventario, "datos/invalido.txt", &linea) == INVENTARIO_FORMATO && linea == 1);
+    inventario_limitar_reservas(1);
+    assert(inventario_cargar(inventario, "datos/inventario.txt", &linea) == INVENTARIO_MEMORIA && linea == 5);
+    inventario_limitar_reservas(SIZE_MAX);
+    comprobar_semilla(inventario);
+}
+
+static void comprobar_guardado(const char *directorio, const Inventario *inventario) {
+    char salida[512];
+    char temporal[512];
+    ruta_en(salida, sizeof salida, directorio, "resultado.txt");
+    ruta_en(temporal, sizeof temporal, directorio, "resultado.txt.tmp");
+    escribir(salida, "anterior\n", 9);
+    escribir(temporal, "ocupado\n", 8);
+    assert(!inventario_guardar(inventario, salida));
+
+    char contenido[10];
+    FILE *archivo = fopen(salida, "rb");
+    assert(archivo != NULL);
+    assert(fread(contenido, 1, sizeof contenido, archivo) == 9);
+    assert(memcmp(contenido, "anterior\n", 9) == 0);
+    assert(fclose(archivo) == 0);
+
+    assert(remove(temporal) == 0);
+    assert(inventario_guardar(inventario, salida));
+    assert(fopen(temporal, "rb") == NULL);
+}
+
+int main(int argc, char **argv) {
+    assert(argc == 2);
+    Inventario inventario = {0};
+    size_t linea;
+    assert(inventario_cargar(&inventario, "datos/inventario.txt", &linea) == INVENTARIO_OK);
+    comprobar_semilla(&inventario);
+    comprobar_formatos(argv[1], &inventario);
+    comprobar_guardado(argv[1], &inventario);
+
+    char ruta[512];
+    ruta_en(ruta, sizeof ruta, argv[1], "sin-salto.txt");
+    const char fila[] = "1;Limite;10000;100000";
+    escribir(ruta, fila, sizeof fila - 1);
+    assert(inventario_cargar(&inventario, ruta, &linea) == INVENTARIO_OK);
+    Totales total;
+    assert(inventario_total(&inventario, &total) && total.total_centavos == 1000000000LL);
+
+    ruta_en(ruta, sizeof ruta, argv[1], "vacio.txt");
+    escribir(ruta, "", 0);
+    assert(inventario_cargar(&inventario, ruta, &linea) == INVENTARIO_OK);
+    assert(inventario.longitud == 0 && inventario_buscar(&inventario, 1) == NULL);
+    assert(inventario_total(&inventario, &total) && total.unidades == 0
+           && total.total_centavos == 0 && total.agotados == 0);
+    inventario_ordenar(&inventario, true);
+    inventario_liberar(&inventario);
+    inventario_liberar(&inventario);
+    assert(inventario.productos == NULL && inventario.capacidad == 0);
+    return 0;
+}
+```
+
+```makefile Makefile
+CC ?= cc
+BUILD ?= build
+ESTRICTO = -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -Iinclude
+
+.PHONY: all test clean
+all: $(BUILD)/inventario
+
+$(BUILD):
+	mkdir -p $@
+
+$(BUILD)/main.o: src/main.c include/inventario.h | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(ESTRICTO) -c $< -o $@
+
+$(BUILD)/inventario.o: src/inventario.c include/inventario.h | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(ESTRICTO) -c $< -o $@
+
+$(BUILD)/inventario: $(BUILD)/main.o $(BUILD)/inventario.o
+	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
+
+$(BUILD)/test_inventario: tests/test_inventario.c src/inventario.c include/inventario.h | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(ESTRICTO) -UNDEBUG -DINVENTARIO_PRUEBA tests/test_inventario.c src/inventario.c $(LDFLAGS) -o $@
+
+test: $(BUILD)/test_inventario
+	@prueba=$$(mktemp -d "$(BUILD)/prueba.XXXXXX") || exit 1; \
+	    trap 'rm -rf -- "$$prueba"' 0; \
+	    $(BUILD)/test_inventario "$$prueba"
+
+clean:
+	rm -f -- "$(BUILD)/inventario" "$(BUILD)/test_inventario" "$(BUILD)/main.o" "$(BUILD)/inventario.o"
+```
+
+```bash
+if command -v make >/dev/null; then
+    make -s all test
+else
+    mkdir -p build &&
+        cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -Iinclude \
+            src/main.c src/inventario.c -o build/inventario &&
+        cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -Iinclude -DINVENTARIO_PRUEBA \
+            tests/test_inventario.c src/inventario.c -o build/test_inventario &&
+        prueba=$(mktemp -d build/prueba.XXXXXX) &&
+        (trap 'rm -rf -- "$prueba"' 0; ./build/test_inventario "$prueba")
+fi &&
+    ./build/inventario datos/inventario.txt build/resultado.txt
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"productos=5\nunidades=35\ntotal_centavos=34000\nagotados=1\n","stderr":"","status":0}
+
+### Frecuencias de palabras
+
+**Clave** `frecuencias-palabras`
+
+**Definición** Un contador de frecuencias lee palabras, registra cuántas veces aparece cada una y ordena las claves al mostrar el resumen.
+**Búsqueda** frecuencias de palabras, contar palabras, tokens, multiconjunto, archivo de texto
+**Para recordar** Esta versión separa por espacios en blanco, conserva mayúsculas y puntuación y ordena por bytes. Admite hasta 32 palabras distintas de 31 bytes cada una.
+**Ver también** `estructuras-datos/conjuntos`, `archivos/texto-lineas`
+
+#### Contar palabras de un archivo
+
+**Clave** `contar-palabras`
+**Perfil** `c17-hosted`
+**Objetivo** Lee los datos de práctica y muestra cada palabra y su frecuencia en orden lexicográfico.
+**Requisitos** Compilador C17, biblioteca estándar y una terminal POSIX.
+**Archivo** `main.c`
+**Archivos de entrada** ["datos/palabras.txt"]
+
+```c
+#include <ctype.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum {CAPACIDAD = 32, TEXTO = 32};
+
+struct Frecuencia {
+    char palabra[TEXTO];
+    size_t veces;
+};
+
+static int siguiente(FILE *entrada, char palabra[TEXTO]) {
+    int c;
+    do {
+        c = fgetc(entrada);
+    } while (c != EOF && isspace((unsigned char)c));
+    if (c == EOF) {
+        return ferror(entrada) ? -1 : 0;
+    }
+
+    size_t longitud = 0;
+    do {
+        if (c == '\0' || longitud == TEXTO - 1) {
+            return -1;
+        }
+        palabra[longitud++] = (char)c;
+        c = fgetc(entrada);
+    } while (c != EOF && !isspace((unsigned char)c));
+    palabra[longitud] = '\0';
+    return ferror(entrada) ? -1 : 1;
+}
+
+static bool registrar(struct Frecuencia *datos, size_t *usados, const char *palabra) {
+    size_t i = 0;
+    while (i < *usados && strcmp(datos[i].palabra, palabra) != 0) {
+        ++i;
+    }
+    if (i == *usados) {
+        if (*usados == CAPACIDAD) {
+            return false;
+        }
+        memcpy(datos[i].palabra, palabra, strlen(palabra) + 1);
+        datos[i].veces = 0;
+        ++*usados;
+    }
+    if (datos[i].veces == SIZE_MAX) {
+        return false;
+    }
+    ++datos[i].veces;
+    return true;
+}
+
+static int por_palabra(const void *a, const void *b) {
+    const struct Frecuencia *izq = a;
+    const struct Frecuencia *der = b;
+    return strcmp(izq->palabra, der->palabra);
+}
+
+int main(void) {
+    FILE *entrada = fopen("datos/palabras.txt", "rb");
+    if (entrada == NULL) {
+        fputs("No se pudo abrir datos/palabras.txt\n", stderr);
+        return EXIT_FAILURE;
+    }
+    struct Frecuencia datos[CAPACIDAD];
+    size_t usados = 0;
+    char palabra[TEXTO];
+    int estado;
+    while ((estado = siguiente(entrada, palabra)) > 0) {
+        if (!registrar(datos, &usados, palabra)) {
+            estado = -1;
+            break;
+        }
+    }
+    if (fclose(entrada) != 0 || estado < 0) {
+        fputs("No se pudieron contar las palabras\n", stderr);
+        return EXIT_FAILURE;
+    }
+    qsort(datos, usados, sizeof datos[0], por_palabra);
+    for (size_t i = 0; i < usados; ++i) {
+        printf("%s=%zu\n", datos[i].palabra, datos[i].veces);
+    }
+    return EXIT_SUCCESS;
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c -o programa &&
+    ./programa
+```
+
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"array=1\nc=2\nmemoria=2\n","stderr":"","status":0}
 
 
 ## Fuentes

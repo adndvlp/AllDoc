@@ -74,7 +74,7 @@ test('c: busca por sintaxis y conserva favoritos y recientes al recargar', async
 test('c: el bloque A deja elegir un grupo y distingue diagnóstico de ejecución', async ({page}) => {
   await go(page, '/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="c"]');
-  await expect(topic.locator('[data-c-group]')).toHaveCount(20);
+  await expect(topic.locator('[data-c-group]')).toHaveCount(21);
   await topic.locator(':scope > details > summary').press('Enter');
   const introduction = topic.locator('[data-c-group="introduccion"]');
   await expect(introduction.locator('details')).not.toHaveAttribute('open');
@@ -170,5 +170,24 @@ test('c: proyecto Make descargable y error de enlace en el lector', async ({page
   const result = failing.getByRole('region', {name: /^Resultado de/});
   await expect(result).toContainText('Error de enlace');
   await expect(result).toContainText('subtotal');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('c: inventario modular con fuentes y datos en un solo ZIP', async ({page}) => {
+  await go(page, '/apuntes/lenguajes/c/proyectos-practicos/inventario-persistente');
+  const note = page.locator('[data-c-concept]');
+  await note.getByText('Ejecutar en tu entorno', {exact: true}).press('Enter');
+  await expect(note.getByText('El ZIP incluye los datos de entrada.')).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'),
+    note.getByRole('link', {name: 'Descargar proyecto ZIP'}).click()]);
+  expect(download.suggestedFilename()).toBe('inventario.zip');
+  const zip = await JSZip.loadAsync(await readFile(await download.path()));
+  expect(await zip.file('inventario/datos/invalido.txt')?.async('string')).toBe('101;Cuaderno;-1;2500\n');
+  expect(zip.file('inventario/src/main.c')).toBeTruthy();
+  expect(zip.file('inventario/tests/test_inventario.c')).toBeTruthy();
+  await note.getByText('Ver salida esperada', {exact: true}).press('Enter');
+  const result = note.getByRole('region', {name: /^Resultado de/});
+  await expect(result).toContainText('total_centavos=34000');
+  await expect(result).toContainText('build/resultado.txt');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

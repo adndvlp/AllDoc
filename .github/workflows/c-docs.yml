@@ -56,7 +56,7 @@ jobs:
       - name: Probar las descargas y capturar Lenguajes
         run: >-
           npm run test:ui -- tests/ui/c.spec.ts tests/ui/sql-navigation.spec.ts
-          --grep 'c: archivo binario descargable|c: proyecto Make|c: tabla hash|entrada de Lenguajes:'
+          --grep 'c: archivo binario descargable|c: proyecto Make|c: tabla hash|c: inventario modular|entrada de Lenguajes:'
           --update-snapshots=all --workers=1 --retries=0 --reporter=dot
       - uses: actions/upload-artifact@v7.0.2
         if: always()

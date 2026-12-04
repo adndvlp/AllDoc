@@ -18,28 +18,8 @@ import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {asmArmFile, asmArmPreviewExercise, asmArmSchema, asmArmTargets, isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
 import {cEnvironment, cFile, cSchema, isCFileDataset} from './adapters/c/environment.ts';
 import {cPracticeExample, isCProjectExample} from './adapters/c/examples.ts';
+import {loadCExample} from './adapters/c/notes.ts';
 import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
-
-const cNotes = [
-  ['introduccion', () => import('../content/notes/c/introduccion.ts')],
-  ['tipos-datos', () => import('../content/notes/c/tipos-datos.ts')],
-  ['variables-constantes', () => import('../content/notes/c/variables-constantes.ts')],
-  ['operadores', () => import('../content/notes/c/operadores.ts')],
-  ['salida-estandar', () => import('../content/notes/c/salida-estandar.ts')],
-  ['control-flujo', () => import('../content/notes/c/control-flujo.ts')],
-  ['funciones', () => import('../content/notes/c/funciones.ts')],
-  ['punteros', () => import('../content/notes/c/punteros.ts')],
-  ['arrays', () => import('../content/notes/c/arrays.ts')],
-  ['cadenas', () => import('../content/notes/c/cadenas.ts')],
-  ['entrada-estandar', () => import('../content/notes/c/entrada-estandar.ts')],
-  ['tipos-agregados', () => import('../content/notes/c/tipos-agregados.ts')],
-  ['memoria-dinamica', () => import('../content/notes/c/memoria-dinamica.ts')],
-  ['biblioteca-estandar', () => import('../content/notes/c/biblioteca-estandar.ts')],
-  ['archivos', () => import('../content/notes/c/archivos.ts')],
-  ['preprocesador', () => import('../content/notes/c/preprocesador.ts')],
-  ['compilacion-proyectos', () => import('../content/notes/c/compilacion-proyectos.ts')],
-  ['depuracion', () => import('../content/notes/c/depuracion.ts')],
-] as const;
 
 const asmNotes = [
   ['herramientas', () => import('../content/notes/asm/herramientas.ts')],
@@ -66,12 +46,7 @@ const courseExamples = new Map([
 export async function editorBootstrap(context: PracticeEditorContext) {
   if (context.profile.languageId === 'c') {
     const id = cPracticeExample(context.conceptId);
-    const load = cNotes.find(([group]) => group === id?.split('/')[1])?.[1];
-    const notes = load ? (await load()).notes : [];
-    const example: {filename: string; code: string; stdin?: string; args?: readonly string[];
-      inputFiles?: readonly string[]; expectedFiles?: object;
-      sourceFiles?: readonly {path: string; language: string; code: string}[]} | undefined =
-      notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
+    const example = await loadCExample(id);
     if (!example || example.filename !== cFile
       || ((example.inputFiles || example.expectedFiles) && !isCFileDataset(context.profile.defaultDataset))) {
       throw new Error('Ejemplo inicial de C no disponible');

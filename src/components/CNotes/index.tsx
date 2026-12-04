@@ -63,7 +63,8 @@ export function CCourseCard({note}: {note?: CNote}) {
             <CodeBlock language={file.language} title={file.path}>{file.code}</CodeBlock>
           </details>)}
         </> : <p>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</p>}
-        {example.inputFiles && <p>Guarda los datos con la ruta indicada junto al código.</p>}
+        {example.inputFiles && <p>{example.archive ? 'El ZIP incluye los datos de entrada.'
+          : 'Guarda los datos con la ruta indicada junto al código.'}</p>}
         {example.inputFiles && <ul>{example.inputFiles.map(path => <li key={path}>
           <a href={fixtureBase + path} download>Descargar {path}</a>
         </li>)}</ul>}
