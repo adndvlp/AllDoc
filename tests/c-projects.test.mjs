@@ -122,7 +122,10 @@ test('las 34 recetas nuevas ejecutan sus comandos publicados en carpetas separad
     if (example.expected.phase === 'enlace') assert.ok((await readFile(join(cwd, 'main.o'))).length > 0);
     if (example.expected.phase === 'ejecucion') assert.ok((await readFile(join(cwd, 'programa'))).length > 0);
     if (example.id.endsWith('/conservar-intermedios')) {
-      for (const name of ['main.i', 'main.s', 'main.o']) assert.ok((await readFile(join(cwd, name))).length > 0);
+      const preprocessed = await readFile(join(cwd, 'main.i'), 'utf8');
+      assert.match(preprocessed, /return 0;/);
+      assert.equal(/^\s*#\s*\d+\s+"/m.test(preprocessed), false, 'main.i conserva marcadores de línea');
+      for (const name of ['main.s', 'main.o']) assert.ok((await readFile(join(cwd, name))).length > 0);
     }
   }
 });

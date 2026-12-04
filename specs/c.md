@@ -7932,25 +7932,25 @@ cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors main.c subtotal.c -o progr
 
 **Clave** `conservar-intermedios`
 **Perfil** `c17-hosted`
-**Objetivo** Conserva el texto preprocesado, el ensamblador y el objeto antes de enlazar el ejecutable.
+**Objetivo** Conserva el texto preprocesado, el ensamblador y el objeto. Observa cómo se expande `ESTADO` en `main.i`. La opción `-P` omite los marcadores de línea. La terminal confirma el resultado cuando el ejecutable termina con estado cero.
 **Requisitos** Compilador con soporte C17, biblioteca estándar y una terminal POSIX.
 **Archivo** `main.c`
 
 ```c
-#include <stdio.h>
+#define ESTADO 0
 
 int main(void) {
-    puts("Programa enlazado");
-    return 0;
+    return ESTADO;
 }
 ```
 
 ```bash
-cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -E main.c -o main.i &&
+cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -E -P main.c -o main.i &&
     cc -std=c17 -Wall -Wextra -Wpedantic -pedantic-errors -S main.i -o main.s &&
     cc -c main.s -o main.o &&
     cc main.o -o programa &&
-    ./programa
+    ./programa &&
+    printf '%s\n' 'Programa enlazado'
 ```
 
 **Tipo de resultado** `salida`
