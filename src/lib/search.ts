@@ -44,16 +44,17 @@ export function searchPreparedEntries(index: PreparedSearchIndex, query: string)
   return index
     .map(({entry, position, title, keywords, text}) => {
       if (!terms.every((term) => text.includes(term))) return null;
-      const exactKeyword = title !== phrase && (keywords.includes(phrase) || (nullableType && keywords.includes(literal)));
+      const exactNullable = nullableType && keywords.includes(literal);
+      const exactKeyword = title !== phrase && keywords.includes(phrase);
       const score = (title === phrase ? 1000 : title.startsWith(phrase) ? 100 : 0)
         + (exactKeyword ? (entry.preferExactKeywords ? 110 : 10) : 0) + terms.reduce(
         (sum, term) => sum + (title === term ? 10 : title.startsWith(term) ? 5 : 1),
         0,
       );
-      return {entry, score, position};
+      return {entry, score, position, exactNullable};
     })
     .filter((result) => result !== null)
-    .sort((a, b) => b.score - a.score || a.position - b.position)
+    .sort((a, b) => Number(b.exactNullable) - Number(a.exactNullable) || b.score - a.score || a.position - b.position)
     .map(({entry}) => entry);
 }
 

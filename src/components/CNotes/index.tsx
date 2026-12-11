@@ -18,14 +18,15 @@ type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: strin
   minimumLanguageVersion?: string;
   targetFramework?: string;
   expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string}
-    | {line: number; id: string}
+    | {line: number; id: string; severity: string}
     | {phase: string; fragment: string};
 };
 export type CompiledNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]; reference?: string};
 
 function formatExpected({expected, filename, expectedFiles}: CExample): string {
   if ('id' in expected) {
-    return [`Advertencia de compilación ${expected.id}`, `${filename}, línea ${expected.line}`].join('\n');
+    const severity = expected.severity === 'error' ? 'Error' : 'Advertencia';
+    return [`${severity} de compilación ${expected.id}`, `${filename}, línea ${expected.line}`].join('\n');
   }
   if ('line' in expected) {
     return ['Error de compilación', `${filename}, línea ${expected.line}`, `El mensaje menciona ${expected.fragment}`].join('\n');

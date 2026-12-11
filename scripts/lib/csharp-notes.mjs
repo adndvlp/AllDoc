@@ -1,16 +1,24 @@
+import {readFileSync} from 'node:fs';
 import {parseCompiledSource, prepareCompiledSource} from './c-notes.mjs';
 import {fence, parseRelatedNotes} from './course-notes.mjs';
 import sdk from '../../specs/csharp/global.json' with {type: 'json'};
 
 const blocks = new RegExp(String.raw`^${fence}([^\n]+)\n([\s\S]*?)\n${fence}(?=\n|$)`, 'gm');
+const projectFile = 'Ejemplo.csproj';
+const defaultProject = readFileSync(new URL('../../specs/csharp/' + projectFile, import.meta.url), 'utf8').trimEnd();
 const projectSettings = {OutputType: 'Exe', TargetFramework: 'net10.0', LangVersion: '14.0', Nullable: 'enable',
   ImplicitUsings: 'disable', AllowUnsafeBlocks: 'false', TreatWarningsAsErrors: 'false'};
+
+function parseJson(fields, label, id) {
+  try {return JSON.parse(fields.get(label));} catch {throw new Error(`${label} inválido en ${id}`);}
+}
 
 function parseExample(part, numberedId) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const content = lines.join('\n');
   const snippets = [...content.matchAll(blocks)];
-  const [[, codeLanguage, code] = [], [, projectHeader, project] = [], [, shell, commands] = []] = snippets;
+  const [, codeLanguage, code] = snippets.shift() ?? [];
+  const [, shell, commands] = snippets.pop() ?? [];
   const fields = new Map();
   const prose = content.replace(blocks, '').replace(/^\*\*([^*]+)\*\* (.+)$/gm, (_, label, value) => {
     if (fields.has(label)) throw new Error('Campo repetido ' + label + ' en ' + numberedId);
@@ -23,10 +31,13 @@ function parseExample(part, numberedId) {
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
   const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
+  const [, projectHeader, inlineProject] = snippets[0] ?? [];
+  const project = fields.has('Proyecto')
+    ? fields.get('Proyecto') === `\`${projectFile}\`` && snippets.length === 0 && defaultProject
+    : snippets.length === 1 && projectHeader === 'xml ' + projectFile && inlineProject;
   if (!key || !minimumLanguageVersion || !title || !instructions || !requirements || !resultKind || prose.trim()
     || fields.get('Archivo') !== '`Program.cs`' || fields.get('Perfil') !== '`csharp`' || fields.get('Modo') !== '`local`'
-    || snippets.length !== 3 || codeLanguage !== 'csharp' || !code?.trim()
-    || projectHeader !== 'xml Ejemplo.csproj' || shell !== 'bash' || !commands?.trim()) {
+    || codeLanguage !== 'csharp' || !code?.trim() || !project || shell !== 'bash' || !commands?.trim()) {
     throw new Error('Receta de C# incompleta en ' + numberedId);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
@@ -35,22 +46,35 @@ function parseExample(part, numberedId) {
     return elements.length === 1 && elements[0][1].trim() === value;
   })) throw new Error('Proyecto .NET incompatible en ' + id);
 
-  let expected;
-  try {expected = JSON.parse(fields.get('Resultado esperado'));} catch { /* Se valida el resultado a continuación. */ }
+  const expected = parseJson(fields, 'Resultado esperado', id);
+  const hasStdin = fields.has('Entrada');
+  const hasArgs = fields.has('Argumentos');
   const metadata = {id, title, language: 'csharp', filename: 'Program.cs', code, commands, instructions, requirements,
     profile: 'csharp', minimumLanguageVersion, languageVersion: projectSettings.LangVersion,
     targetFramework: projectSettings.TargetFramework, external: true, resultKind, expected,
-    sourceFiles: [{path: 'Ejemplo.csproj', language: 'xml', code: project},
+    sourceFiles: [{path: projectFile, language: 'xml', code: project},
       {path: 'global.json', language: 'json', code: JSON.stringify(sdk, null, 2)}],
     archive: 'proyectos/' + id.slice('csharp/'.length) + '.zip'};
-  if (resultKind === 'diagnostico' && expected && Object.keys(expected).length === 3 && /^CS\d{4}$/.test(expected.id)
-    && expected.severity === 'advertencia' && Number.isInteger(expected.line) && expected.line >= 1
+  if (resultKind === 'diagnostico' && !hasStdin && !hasArgs && expected && Object.keys(expected).length === 3
+    && typeof expected.id === 'string' && /^CS\d{4}$/.test(expected.id)
+    && ['error', 'advertencia'].includes(expected.severity) && Number.isInteger(expected.line) && expected.line >= 1
     && expected.line <= code.split('\n').length) {
     return {...metadata, textOutput: expected.id, resultLabel: 'Ver diagnóstico esperado'};
   }
   if (resultKind === 'salida' && expected && Object.keys(expected).length === 3 && typeof expected.stdout === 'string'
     && typeof expected.stderr === 'string' && Number.isInteger(expected.status) && expected.status >= 0 && expected.status <= 255) {
-    return {...metadata, textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
+    const input = {};
+    if (hasStdin) {
+      input.stdin = parseJson(fields, 'Entrada', id);
+      if (typeof input.stdin !== 'string') throw new Error('Entrada inválida en ' + id);
+    }
+    if (hasArgs) {
+      input.args = parseJson(fields, 'Argumentos', id);
+      if (!Array.isArray(input.args) || !input.args.every(arg => typeof arg === 'string' && !arg.includes('\0'))) {
+        throw new Error('Argumentos inválidos en ' + id);
+      }
+    }
+    return {...metadata, ...input, textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
   }
   throw new Error('Resultado esperado inválido en ' + id);
 }

@@ -11,8 +11,12 @@ import sdk from '../specs/csharp/global.json' with {type: 'json'};
 const {groups} = parseCsharpSource(await readFile(new URL('../specs/csharp.md', import.meta.url), 'utf8'));
 const examples = groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
 const normalize = value => value.replaceAll('\r\n', '\n');
+const repairs = {
+  CS0029: ['int cantidad = "42";', 'int cantidad = 42;'],
+  CS8602: ['nombre.Length', 'nombre?.Length ?? 0'],
+};
 
-for (const {id, archive, expected, resultKind, code} of examples) {
+for (const {id, archive, expected, resultKind, code, stdin, args = []} of examples) {
   test(id, async t => {
     const directory = await mkdtemp(join(tmpdir(), 'alldoc-csharp-'));
     t.after(() => rm(directory, {recursive: true, force: true}));
@@ -23,25 +27,33 @@ for (const {id, archive, expected, resultKind, code} of examples) {
     }
     const packages = join(directory, 'packages');
     await mkdir(packages);
-    const env = {...process.env, DOTNET_CLI_HOME: directory, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1'};
-    function run(args, status = 0) {
-      const result = spawnSync('dotnet', args, {cwd: directory, env, encoding: 'utf8', timeout: 60_000});
+    const env = {...process.env, DOTNET_CLI_HOME: directory, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1', DOTNET_CLI_UI_LANGUAGE: 'en-US'};
+    function run(command, status = 0, input) {
+      const result = spawnSync('dotnet', command, {cwd: directory, env, input, encoding: 'utf8', timeout: 60_000});
       assert.ifError(result.error);
       assert.equal(result.status, status, result.stdout + result.stderr);
       return {stdout: normalize(result.stdout), stderr: normalize(result.stderr)};
     }
     assert.equal(run(['--version']).stdout.trim(), sdk.sdk.version);
     run(['restore', 'Ejemplo.csproj', '--source', packages]);
-    const build = () => run(['build', 'Ejemplo.csproj', '--no-restore', '--disable-build-servers']).stdout;
-    const output = build();
+    const build = (status = 0) => {
+      const {stdout, stderr} = run(['build', 'Ejemplo.csproj', '--no-restore', '--disable-build-servers'], status);
+      return stdout + stderr;
+    };
     if (resultKind === 'salida') {
-      assert.doesNotMatch(output, /warning CS\d{4}/);
-      assert.deepEqual(run(['run', '--no-build', '--project', 'Ejemplo.csproj'], expected.status),
+      assert.doesNotMatch(build(), /warning CS\d{4}/);
+      assert.deepEqual(run(['run', '--no-build', '--project', 'Ejemplo.csproj', '--', ...args], expected.status, stdin),
         {stdout: expected.stdout, stderr: expected.stderr});
     } else {
-      assert.match(output, new RegExp(String.raw`Program\.cs\(${expected.line},\d+\): warning ${expected.id}`));
-      await writeFile(join(directory, 'Program.cs'), code.replace('nombre.Length', 'nombre?.Length ?? 0') + '\n');
-      assert.doesNotMatch(build(), new RegExp(`warning ${expected.id}`));
+      const fails = expected.severity === 'error';
+      const severity = fails ? 'error' : 'warning';
+      assert.match(build(fails ? 1 : 0), new RegExp(String.raw`Program\.cs\(${expected.line},\d+\): ${severity} ${expected.id}`));
+      const repair = repairs[expected.id];
+      if (repair) {
+        assert.ok(code.includes(repair[0]), 'La corrección debe modificar el código publicado');
+        await writeFile(join(directory, 'Program.cs'), code.replace(...repair) + '\n');
+        assert.doesNotMatch(build(), new RegExp(`${severity} ${expected.id}`));
+      }
     }
   });
 }

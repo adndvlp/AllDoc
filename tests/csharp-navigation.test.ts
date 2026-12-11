@@ -20,8 +20,10 @@ const route = '/apuntes/' + nullable;
 test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'csharp');
   assert.equal(topic?.label, 'C#', 'Falta C# en Lenguajes');
-  assert.deepEqual(topic?.sections?.map(item => [item.id, item.collapsed, item.concepts.map(note => note.id)]),
-    [['tipos-y-variables', true, [definition, nullable]]]);
+  assert.deepEqual(topic?.sections?.map(item => [item.id, item.collapsed, item.concepts.length, item.concepts[0].id]), [
+    ['fundamentos', true, 9, tool + '/fundamentos/definicion'], ['tipos-y-variables', true, 19, definition],
+    ['operadores', true, 13, tool + '/operadores/definicion'],
+  ]);
   const item = createSidebars(catalog).lenguajes.find(entry => entry.label === 'C#');
   assert.equal(item?.collapsed, true);
   assert.equal(item?.className, 'sidebar-open-active');
@@ -31,13 +33,24 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
   const {frontMatter} = await parseConceptFrontMatter({filePath, fileContent,
     defaultParseFrontMatter: async () => ({frontMatter: {}, content: fileContent})});
   assert.equal(frontMatter.slug, '/' + nullable);
-  assert.equal(frontMatter.pagination_prev, definition);
-  for (const shortcut of [tool, group]) {
+  assert.equal(frontMatter.pagination_prev, group + '/nullable-valor');
+  assert.equal(frontMatter.pagination_next, group + '/dynamic');
+  for (const [shortcut, destination] of [[tool, tool + '/fundamentos/definicion'], [group, definition],
+    [tool + '/operadores', tool + '/operadores/definicion']]) {
     const html = await readFile(`static/apuntes/${shortcut}/index.html`, 'utf8');
-    assert.ok(html.includes(`rel="canonical" href="/apuntes/${definition}"`));
-    assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${definition}"`));
+    assert.ok(html.includes(`rel="canonical" href="/apuntes/${destination}"`));
+    assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(route), null);
+});
+
+test('el buscador enlaza los diagnósticos y las operaciones de A1 a su ficha C#', () => {
+  for (const [query, id] of [['CS0029', 'fundamentos/errores'], ['Console.ReadLine', 'fundamentos/entrada-consola'],
+    ['división entera', 'operadores/division-y-resto'], ['conversiones implícitas', 'tipos-y-variables/conversiones'],
+    ['TryParse', 'tipos-y-variables/parse-y-tryparse'], ['cortocircuito', 'operadores/logicos']]) {
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href,
+      '/apuntes/' + tool + '/' + id, query);
+  }
 });
 
 test('la búsqueda distingue C# de C y C++ y conserva la misma ficha en la biblioteca', () => {
@@ -45,6 +58,8 @@ test('la búsqueda distingue C# de C y C++ y conserva la misma ficha en la bibli
     assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.id, nullable, query);
   }
   assert.equal(searchEntries(entries, 'CS8602')[0]?.href, route);
+  assert.equal(searchEntries(entries, 'string').find(entry => entry.context === 'Lenguajes / C#')?.id, group + '/string');
+  assert.equal(searchEntries(entries, 'int?').find(entry => entry.context === 'Lenguajes / C#')?.id, group + '/nullable-valor');
   for (const query of ['C#', 'C Sharp', 'CSharp']) {
     assert.equal(searchEntries(entries, query)[0]?.context, 'Lenguajes / C#', query);
   }

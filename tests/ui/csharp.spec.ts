@@ -7,14 +7,16 @@ const definition = group + '/definicion';
 const nullable = group + '/nullable-referencia';
 
 test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónica', async ({page}) => {
-  for (const path of [root, group]) {
+  for (const [path, destination, heading] of [[root, root + '/fundamentos/definicion', 'Fundamentos'],
+    [group, definition, 'Tipos y variables'], [root + '/operadores', root + '/operadores/definicion', 'Operadores']]) {
     await page.goto(path, {waitUntil: 'commit'});
-    await expect(page).toHaveURL(definition);
-    await expect(page.getByRole('heading', {level: 1, name: 'Tipos y variables'})).toBeVisible();
+    await expect(page).toHaveURL(destination);
+    await expect(page.getByRole('heading', {level: 1, name: heading})).toBeVisible();
   }
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="csharp"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
+  await expect(topic).toContainText('41 conceptos');
   await topic.getByLabel('C#', {exact: true}).press('Enter');
   await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
   await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
@@ -26,6 +28,27 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await expect(menu.getByRole('button', {name: 'C#', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', {name: 'Tipos y variables', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('link', {name: 'Referencias anulables', exact: true})).toHaveAttribute('aria-current', 'page');
+});
+
+test('csharp: buscar CS0029 distingue el error y enlaza la práctica de división entera', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('CS0029');
+  const result = search.getByRole('link').first();
+  await expect(result).toHaveAttribute('href', root + '/fundamentos/errores');
+  await result.click();
+  const error = page.locator('[data-csharp-example="Detectar una asignación incompatible"]');
+  await error.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  const diagnostic = error.getByRole('region', {name: /^Resultado de/});
+  await expect(diagnostic).toContainText('Error de compilación CS0029');
+  await expect(diagnostic).toContainText('Program.cs, línea 3');
+
+  await page.getByRole('navigation', {name: 'Apuntes relacionados'}).getByRole('link', {name: 'División entera y resto'}).click();
+  await expect(page).toHaveURL(root + '/operadores/division-y-resto');
+  await page.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(page.getByRole('region', {name: /^Resultado de/})).toContainText('2.5');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
 
 test('csharp: CS8602 muestra el diagnóstico esperado, descarga el ZIP y conserva el favorito', async ({page}) => {
@@ -42,8 +65,9 @@ test('csharp: CS8602 muestra el diagnóstico esperado, descarga el ZIP y conserv
   await diagnostic.getByText('Ver diagnóstico esperado', {exact: true}).click();
   await expect(diagnostic.getByRole('region', {name: /^Resultado de/})).toContainText('Advertencia de compilación CS8602');
   await diagnostic.getByText('Ejecutar en tu entorno', {exact: true}).click();
-  await diagnostic.getByText('Ejemplo.csproj', {exact: true}).click();
-  await expect(diagnostic.locator('pre').filter({hasText: '<TargetFramework>net10.0</TargetFramework>'})).toBeVisible();
+  const project = diagnostic.locator('summary').filter({hasText: /^Ejemplo\.csproj$/});
+  await project.click();
+  await expect(project.locator('..').locator('pre')).toContainText('<TargetFramework>net10.0</TargetFramework>');
   const download = page.waitForEvent('download');
   await diagnostic.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
   expect((await download).suggestedFilename()).toBe('advertencia-cs8602.zip');
