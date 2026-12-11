@@ -66,10 +66,10 @@ function parseSources(blocks, main, id, tool) {
   const used = new Set([main]);
   return blocks.map(([, language, path, code]) => {
     const cmake = path === 'CMakeLists.txt' || /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.cmake$/.test(path);
-    const expected = cmake ? 'cmake' : path === 'Makefile' ? 'makefile' : /\.cppm?$/.test(path) ? 'cpp' : 'c';
-    const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cppm?)$/.test(path);
+    const expected = cmake ? 'cmake' : path === 'Makefile' ? 'makefile' : /\.(?:cppm?|hpp)$/.test(path) ? 'cpp' : 'c';
+    const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cppm?|hpp)$/.test(path);
     if (!path || used.has(path) || !code.trim() || language !== expected
-      || ((cmake || path.endsWith('.cppm')) && tool !== 'cpp') || (!cmake && !source && path !== 'Makefile')) {
+      || ((cmake || /\.(?:cppm|hpp)$/.test(path)) && tool !== 'cpp') || (!cmake && !source && path !== 'Makefile')) {
       throw new Error('Archivo de proyecto inválido en ' + id);
     }
     used.add(path);
@@ -140,10 +140,10 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles, standard
 }
 
 export function parseCompiledSource(markdown, format) {
-  const {tool, label} = format;
+  const {tool, label, allowRelatedOnly} = format;
   const course = parseCourse(markdown, tool, (part, id) => parseCompiledExample(part, id, format),
     undefined, section => parseFixtures(section, label),
-    {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes});
+    {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes, allowRelatedOnly});
   if (!course.groups.length) throw new Error(`Faltan fichas de ${label}`);
   const notes = course.groups.flatMap(group => group.children);
   const ids = new Set(notes.map(({meta}) => meta.id));

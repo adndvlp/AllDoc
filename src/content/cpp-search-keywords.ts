@@ -1948,5 +1948,51 @@ export const cppKeywords: Readonly<Record<string, readonly string[]>> = {
     "-O2",
     "medición",
     "checksum"
+  ],
+  "lenguajes/cpp/ejercicios/definicion": [
+    "ejercicios integradores",
+    "retos de C++",
+    "práctica de C++",
+    "proyecto final"
+  ],
+  "lenguajes/cpp/ejercicios/resumen-mediciones": [
+    "reto de mediciones",
+    "acumuladores",
+    "máximo",
+    "media",
+    "validar stdin"
+  ],
+  "lenguajes/cpp/ejercicios/inventario": [
+    "reto inventario en memoria",
+    "total de inventario",
+    "35500 centavos",
+    "buscar producto"
+  ],
+  "lenguajes/cpp/ejercicios/inventario-archivos": [
+    "inventario persistente",
+    "inventario CSV",
+    "lectura y escritura",
+    "fila malformada",
+    "ida y vuelta CSV"
+  ],
+  "lenguajes/cpp/ejercicios/equipos-polimorficos": [
+    "reto equipos polimórficos",
+    "interfaz Equipo",
+    "Sensor",
+    "Actuador",
+    "destrucción virtual"
+  ],
+  "lenguajes/cpp/ejercicios/biblioteca-generica": [
+    "reto biblioteca genérica",
+    "filtrar ordenar buscar",
+    "std::optional",
+    "precio e identificador"
+  ],
+  "lenguajes/cpp/ejercicios/proyecto-cmake": [
+    "proyecto modular con CMake",
+    "CTest inventario",
+    "biblioteca inventario",
+    "proyecto descargable C++20",
+    "fallo de enlace"
   ]
 };

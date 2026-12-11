@@ -20,7 +20,7 @@ const published = [['introduccion', 7], ['tipos-variables', 15], ['operadores', 
   ['copia-movimiento', 13], ['excepciones', 9], ['archivos', 9], ['preprocesador', 9], ['herencia', 8],
   ['polimorfismo', 12], ['sobrecarga-operadores', 9], ['plantillas', 10], ['contenedores', 12],
   ['iteradores', 7], ['callables', 7], ['algoritmos-stl', 14], ['utilidades', 11], ['cpp-moderno', 12],
-  ['concurrencia', 8], ['interoperabilidad', 7], ['herramientas', 8]] as const;
+  ['concurrencia', 8], ['interoperabilidad', 7], ['herramientas', 8], ['ejercicios', 7]] as const;
 
 test('C++ registra Funciones en Lenguajes y cada ficha usa su ruta canónica sin asociar un motor', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'cpp');
@@ -61,7 +61,7 @@ test('las rutas cortas llevan a Introducción y a la Definición de cada grupo',
 test('el buscador resuelve sintaxis y términos de los grupos publicados de C++', () => {
   for (const [query, id] of [['argv', 'introduccion/argumentos-main'], ['static_cast', 'tipos-variables/static-cast'],
     ['cortocircuito', 'operadores/logicos'], ['std::cin', 'entrada-salida/cin'],
-    ['resumen de mediciones', 'control-flujo/patrones-secuencias'], ['std::string_view', 'cadenas/string-view'],
+    ['resumen de mediciones', 'ejercicios/resumen-mediciones'], ['std::string_view', 'cadenas/string-view'],
     ['std::weak_ptr', 'copia-movimiento/weak-ptr'], ['stack unwinding', 'excepciones/stack-unwinding'],
     ['std::filesystem', 'archivos/filesystem'], ['one definition rule', 'preprocesador/linkage-odr'],
     ['diamond inheritance', 'herencia/herencia-virtual'], ['dynamic_cast', 'polimorfismo/dynamic-cast'],
@@ -73,10 +73,12 @@ test('el buscador resuelve sintaxis y términos de los grupos publicados de C++'
     ['std::println', 'cpp-moderno/print'], ['export module', 'cpp-moderno/modules'],
     ['std::jthread', 'concurrencia/jthread'], ['std::condition_variable', 'concurrencia/condition-variable'],
     ['Winsock', 'interoperabilidad/sockets'], ['extern C', 'interoperabilidad/extern-c'],
-    ['AddressSanitizer', 'herramientas/sanitizers'], ['CTest', 'herramientas/pruebas']]) {
+    ['AddressSanitizer', 'herramientas/sanitizers'], ['CTest', 'herramientas/pruebas'],
+    ['inventario persistente', 'ejercicios/inventario-archivos'], ['proyecto modular con CMake', 'ejercicios/proyecto-cmake']]) {
     const result = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C++');
     assert.equal(result?.id, 'lenguajes/cpp/' + id, query);
   }
+  assert.ok(searchEntries(entries, 'resumen de mediciones').some(entry => entry.id === 'lenguajes/cpp/control-flujo/patrones-secuencias'));
 });
 
 test('buscar T& y visitar la ficha mantienen un único ID en favoritos y recientes', () => {

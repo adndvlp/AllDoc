@@ -11796,6 +11796,377 @@ c++ -std=c++20 -O0 main.cpp -o base &&
     ./optimizado 1000
 ```
 
+## Ejercicios integradores
+
+**Clave** `ejercicios`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Los retos integradores reúnen los ejemplos de consola, colecciones, archivos y diseño de clases. Cada reto incluye una entrada reproducible y un resultado que permite comprobar el programa.
+**Búsqueda** ejercicios integradores, retos de C++, práctica de C++, proyecto final
+**Para recordar** Ejecuta primero la semilla y luego cambia una condición, como una entrada vacía, un identificador repetido o un fichero ausente.
+**Ver también** `ejercicios/resumen-mediciones`, `ejercicios/inventario`, `ejercicios/inventario-archivos`, `ejercicios/equipos-polimorficos`, `ejercicios/biblioteca-generica`, `ejercicios/proyecto-cmake`
+
+### Resumen de mediciones
+
+**Clave** `resumen-mediciones`
+**Definición** El reto parte de una cantidad de mediciones, valida cada una y calcula cuenta, suma, máximo y media con acumuladores.
+**Búsqueda** reto de mediciones, acumuladores, máximo, media, validar stdin
+**Para recordar** Con la semilla `4 12 0 12 4`, espera cuenta 4, suma 28, máximo 12 y media 7. Repite con una medición faltante o sobrante.
+**Ver también** `control-flujo/patrones-secuencias`
+
+### Inventario en memoria
+
+**Clave** `inventario`
+**Definición** El reto construye una colección de productos y calcula su valor en centavos. Cada producto tiene un identificador positivo único, un nombre y cantidades no negativas.
+**Búsqueda** reto inventario en memoria, total de inventario, 35500 centavos, buscar producto
+**Para recordar** La semilla de tres productos suma 35500 centavos. Comprueba una entrada vacía, una fila duplicada y una búsqueda del identificador 99 antes de acceder al resultado.
+**Ver también** `colecciones-basicas/definicion`, `colecciones-basicas/busqueda-lineal`
+
+### Inventario persistente
+
+**Clave** `inventario-archivos`
+**Definición** El reto carga un CSV simple, verifica sus campos y guarda los mismos productos en otra ruta. El valor se calcula en centavos y se conserva el orden de las filas.
+**Búsqueda** inventario persistente, inventario CSV, lectura y escritura, fila malformada, ida y vuelta CSV
+**Para recordar** Descarga y construye el proyecto CMake enlazado abajo. Desde su raíz, ejecuta `./build/app datos/productos.csv copia.csv` y compara ambos archivos con `cmp datos/productos.csv copia.csv`.
+**Nota** Usa la cabecera `id,nombre,precio_centavos,unidades` y una fila por producto. El CSV usa campos separados por coma y nombres sin comillas, comas ni saltos. El programa acepta LF y CRLF y escribe con LF. Prueba un archivo ausente, una fila incompleta y un id repetido. El programa valida la entrada antes de guardar la copia.
+**Ver también** `ejercicios/proyecto-cmake`, `archivos/lectura-lineas`
+
+### Equipos polimórficos
+
+**Clave** `equipos-polimorficos`
+**Definición** El reto trata un sensor y un actuador a través de la interfaz de un equipo. La colección conserva la propiedad de los objetos y ejecuta el método virtual de cada tipo concreto.
+**Búsqueda** reto equipos polimórficos, interfaz Equipo, Sensor, Actuador, destrucción virtual
+**Para recordar** Agrega un tercer equipo y comprueba que el recorrido sirve para los tres tipos. Observa que se usa el destructor de cada equipo al liberar la colección.
+**Ver también** `polimorfismo/destructor-virtual`, `polimorfismo/virtual-pura`
+
+### Biblioteca genérica
+
+**Clave** `biblioteca-generica`
+**Definición** El reto filtra productos con existencias, ordena por precio e identificador y ofrece una búsqueda genérica con un resultado opcional.
+**Búsqueda** reto biblioteca genérica, filtrar ordenar buscar, std::optional, precio e identificador
+**Para recordar** La semilla coloca Cable USB antes de Sensor. Adaptador queda fuera por falta de existencias y el id 99 devuelve ausencia. Prueba dos precios iguales para comprobar el desempate.
+**Ver también** `algoritmos-stl/sort`, `utilidades/optional`
+
+### Proyecto modular con CMake
+
+**Clave** `proyecto-cmake`
+**Definición** El proyecto separa la aplicación, la biblioteca de inventario y las pruebas. CMake ensambla los targets y CTest ejecuta los casos de valor, validación y persistencia.
+**Búsqueda** proyecto modular con CMake, CTest inventario, biblioteca inventario, proyecto descargable C++20, fallo de enlace
+**Para recordar** Desde la raíz del ZIP, construye en `build` y consulta `pruebas.log` para ver los casos de CTest. `./build/app` usa el inventario en memoria y `./build/app datos/productos.csv copia.csv` ejecuta el recorrido por archivo.
+**Nota** Para reproducir el fallo de enlace, ejecuta `c++ -std=c++20 -Iinclude src/main.cpp -o app-sin-biblioteca`. El encabezado declara las funciones, pero el enlazador necesita sus definiciones. Corrige con `c++ -std=c++20 -Iinclude src/main.cpp src/inventario.cpp src/inventario_csv.cpp -o app` o usa el target `app` de CMake.
+**Ver también** `ejercicios/inventario-archivos`, `herramientas/build`, `herramientas/pruebas`
+
+#### Construye y prueba el inventario modular
+
+**Clave** `construir-inventario`
+**Objetivo** Compila desde el ZIP, ejecuta las cinco pruebas de CTest y comprueba que las variantes de memoria y CSV dan 35500 centavos. Compara la semilla con copia.csv.
+**Archivo** `src/main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20, CMake y CTest 3.20 o posteriores, y una terminal POSIX con generador CMake de configuración única.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"35500\n35500\n","stderr":"","status":0}
+**Archivos de entrada** ["datos/productos.csv"]
+**Archivos esperados** {"copia.csv":"id,nombre,precio_centavos,unidades\n1,Sensor,12500,2\n2,Cable USB,3500,3\n3,Adaptador,12500,0\n"}
+
+```cpp
+#include "inventario.hpp"
+
+#include <exception>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <system_error>
+
+namespace fs = std::filesystem;
+
+namespace {
+class CopiaTemporal {
+public:
+    explicit CopiaTemporal(const fs::path& ruta)
+        : carpeta{ruta}, archivo{carpeta / "productos.csv"} {
+        if (!fs::create_directory(carpeta)) {
+            throw std::runtime_error{"Ya existe una carpeta de copia temporal"};
+        }
+    }
+    CopiaTemporal(const CopiaTemporal&) = delete;
+    CopiaTemporal& operator=(const CopiaTemporal&) = delete;
+    ~CopiaTemporal() {
+        std::error_code ignorado;
+        fs::remove(archivo, ignorado);
+        fs::remove(carpeta, ignorado);
+    }
+
+    const fs::path& ruta() const { return archivo; }
+
+private:
+    fs::path carpeta;
+    fs::path archivo;
+};
+
+std::int64_t copiar(const fs::path& origen, const fs::path& destino) {
+    std::ifstream entrada{origen, std::ios::binary};
+    if (!entrada) throw std::runtime_error{"No se pudo abrir el CSV de entrada"};
+    const auto filas = leer_csv(entrada);
+    const auto total = valor_total(filas);
+    entrada.close();
+    if (fs::exists(destino) && fs::equivalent(origen, destino)) {
+        throw std::invalid_argument{"Usa una ruta distinta para la copia"};
+    }
+
+    auto carpeta_temporal = destino;
+    carpeta_temporal += ".temporal";
+    const CopiaTemporal temporal{carpeta_temporal};
+    std::ofstream salida{temporal.ruta(), std::ios::binary};
+    if (!salida) throw std::runtime_error{"No se pudo crear la copia CSV"};
+    escribir_csv(salida, filas);
+    salida.close();
+    if (!salida) throw std::runtime_error{"No se pudo cerrar la copia CSV"};
+    fs::rename(temporal.ruta(), destino);
+    return total;
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    try {
+        if (argc == 1) {
+            const std::vector<Producto> semilla{
+                {1, "Sensor", 12500, 2},
+                {2, "Cable USB", 3500, 3},
+                {3, "Adaptador", 12500, 0},
+            };
+            std::cout << valor_total(semilla) << '\n';
+        } else if (argc == 3) {
+            const auto total = copiar(argv[1], argv[2]);
+            std::cout << total << '\n';
+        } else {
+            std::cerr << "Uso: app [entrada.csv copia.csv]\n";
+            return 2;
+        }
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
+```
+
+```cpp include/inventario.hpp
+#ifndef ALLDOC_CPP_INVENTARIO_HPP
+#define ALLDOC_CPP_INVENTARIO_HPP
+
+#include <cstdint>
+#include <iosfwd>
+#include <string>
+#include <vector>
+
+struct Producto {
+    int id;
+    std::string nombre;
+    int precio_centavos;
+    int unidades;
+
+    bool operator==(const Producto&) const = default;
+};
+
+std::int64_t valor_total(const std::vector<Producto>& productos);
+std::vector<Producto> leer_csv(std::istream& entrada);
+void escribir_csv(std::ostream& salida, const std::vector<Producto>& productos);
+
+#endif
+```
+
+```cpp src/inventario.cpp
+#include "inventario.hpp"
+
+#include <limits>
+#include <stdexcept>
+#include <unordered_set>
+
+std::int64_t valor_total(const std::vector<Producto>& productos) {
+    std::unordered_set<int> ids;
+    std::int64_t total = 0;
+    constexpr auto maximo = std::numeric_limits<std::int64_t>::max();
+
+    for (const auto& producto : productos) {
+        if (producto.id <= 0 || producto.nombre.empty()
+            || producto.precio_centavos < 0 || producto.unidades < 0) {
+            throw std::invalid_argument{"Producto inválido"};
+        }
+        if (!ids.insert(producto.id).second) {
+            throw std::invalid_argument{"Identificador repetido"};
+        }
+        const std::int64_t precio = producto.precio_centavos;
+        if (precio != 0 && producto.unidades > maximo / precio) {
+            throw std::overflow_error{"Valor fuera de rango"};
+        }
+        const auto importe = precio * producto.unidades;
+        if (importe > maximo - total) throw std::overflow_error{"Valor fuera de rango"};
+        total += importe;
+    }
+    return total;
+}
+```
+
+```cpp src/inventario_csv.cpp
+#include "inventario.hpp"
+
+#include <array>
+#include <charconv>
+#include <istream>
+#include <ostream>
+#include <stdexcept>
+#include <string_view>
+#include <system_error>
+#include <utility>
+
+namespace {
+constexpr std::string_view cabecera = "id,nombre,precio_centavos,unidades";
+
+bool leer_linea(std::istream& entrada, std::string& linea) {
+    if (!std::getline(entrada, linea)) return false;
+    if (!linea.empty() && linea.back() == '\r') linea.pop_back();
+    return true;
+}
+
+bool separar(std::string_view linea, std::array<std::string_view, 4>& campos) {
+    for (std::size_t i = 0; i < campos.size() - 1; ++i) {
+        const auto coma = linea.find(',');
+        if (coma == std::string_view::npos) return false;
+        campos[i] = linea.substr(0, coma);
+        linea.remove_prefix(coma + 1);
+    }
+    campos.back() = linea;
+    return linea.find(',') == std::string_view::npos;
+}
+
+bool entero(std::string_view texto, int& valor) {
+    if (texto.empty()) return false;
+    const auto fin = texto.data() + texto.size();
+    const auto [cursor, error] = std::from_chars(texto.data(), fin, valor);
+    return error == std::errc{} && cursor == fin;
+}
+
+bool nombre_csv(std::string_view nombre) {
+    return !nombre.empty() && nombre.find_first_of(",\"\r\n") == std::string_view::npos;
+}
+} // namespace
+
+std::vector<Producto> leer_csv(std::istream& entrada) {
+    std::string linea;
+    if (!leer_linea(entrada, linea) || linea != cabecera) {
+        throw std::invalid_argument{"Cabecera CSV inválida"};
+    }
+
+    std::vector<Producto> productos;
+    for (std::size_t numero = 2; leer_linea(entrada, linea); ++numero) {
+        std::array<std::string_view, 4> campos{};
+        Producto producto{};
+        if (!separar(linea, campos) || !nombre_csv(campos[1])
+            || !entero(campos[0], producto.id) || !entero(campos[2], producto.precio_centavos)
+            || !entero(campos[3], producto.unidades)) {
+            throw std::invalid_argument{"Fila CSV inválida en línea " + std::to_string(numero)};
+        }
+        producto.nombre = campos[1];
+        productos.push_back(std::move(producto));
+    }
+    if (entrada.bad() || !entrada.eof()) throw std::runtime_error{"No se pudo leer el CSV"};
+    return productos;
+}
+
+void escribir_csv(std::ostream& salida, const std::vector<Producto>& productos) {
+    salida << cabecera << '\n';
+    for (const auto& producto : productos) {
+        if (!nombre_csv(producto.nombre)) throw std::invalid_argument{"Nombre inválido para CSV"};
+        salida << producto.id << ',' << producto.nombre << ',' << producto.precio_centavos
+               << ',' << producto.unidades << '\n';
+    }
+    if (!salida) throw std::runtime_error{"No se pudo escribir la copia CSV"};
+}
+```
+
+```cpp tests/inventario_test.cpp
+#include "inventario.hpp"
+
+#include <limits>
+#include <sstream>
+#include <stdexcept>
+#include <string_view>
+
+int main(int argc, char** argv) {
+    if (argc != 2) return 2;
+    const std::string_view caso{argv[1]};
+    if (caso == "total") {
+        const std::vector<Producto> semilla{
+            {1, "Sensor", 12500, 2}, {2, "Cable USB", 3500, 3}, {3, "Adaptador", 12500, 0}
+        };
+        return valor_total(semilla) == 35500 ? 0 : 1;
+    }
+    if (caso == "vacio") return valor_total({}) == 0 ? 0 : 1;
+    if (caso == "invalido") {
+        try {
+            (void)valor_total({{1, "Sensor", 12500, -1}});
+        } catch (const std::invalid_argument&) {
+            return 0;
+        }
+        return 1;
+    }
+    if (caso == "desbordamiento") {
+        constexpr int grande = std::numeric_limits<int>::max();
+        try {
+            (void)valor_total({{1, "A", grande, grande}, {2, "B", grande, grande},
+                               {3, "C", grande, grande}});
+        } catch (const std::overflow_error&) {
+            return 0;
+        }
+        return 1;
+    }
+    if (caso == "csv") {
+        std::istringstream entrada{"id,nombre,precio_centavos,unidades\r\n2,Cable USB,3500,3\r\n"};
+        const auto productos = leer_csv(entrada);
+        if (productos != std::vector<Producto>{{2, "Cable USB", 3500, 3}}) return 1;
+        std::ostringstream salida;
+        escribir_csv(salida, productos);
+        std::istringstream copia{salida.str()};
+        return leer_csv(copia) == productos && valor_total(productos) == 10500 ? 0 : 1;
+    }
+    return 2;
+}
+```
+
+```cmake CMakeLists.txt
+cmake_minimum_required(VERSION 3.20)
+project(inventario LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(inventario STATIC src/inventario.cpp src/inventario_csv.cpp)
+target_include_directories(inventario PUBLIC include)
+
+add_executable(app src/main.cpp)
+target_link_libraries(app PRIVATE inventario)
+
+enable_testing()
+add_executable(inventario_test tests/inventario_test.cpp)
+target_link_libraries(inventario_test PRIVATE inventario)
+add_test(NAME valor_total COMMAND inventario_test total)
+add_test(NAME inventario_vacio COMMAND inventario_test vacio)
+add_test(NAME producto_invalido COMMAND inventario_test invalido)
+add_test(NAME valor_fuera_de_rango COMMAND inventario_test desbordamiento)
+add_test(NAME ida_y_vuelta_csv COMMAND inventario_test csv)
+```
+
+```bash
+cmake -S . -B build -DCMAKE_CXX_STANDARD=20 -DCMAKE_BUILD_TYPE=Release >/dev/null &&
+    cmake --build build >/dev/null &&
+    ctest --test-dir build --output-on-failure > pruebas.log &&
+    ./build/app &&
+    ./build/app datos/productos.csv copia.csv &&
+    cmp datos/productos.csv copia.csv
+```
+
 ## Fuentes
 
 - [SDD de C++ y bibliografía](cpp-sdd.md)
@@ -11832,3 +12203,5 @@ c++ -std=c++20 -O0 main.cpp -o base &&
 - [CMake, registro de pruebas con add_test](https://cmake.org/cmake/help/latest/command/add_test.html)
 - [Clang, AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html)
 - [Clang, UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html)
+- [CMake 3.20, bibliotecas](https://cmake.org/cmake/help/v3.20/command/add_library.html)
+- [C++20, conversión numérica con from_chars](https://timsong-cpp.github.io/cppwp/n4861/charconv.from.chars)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {link, mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {test} from 'node:test';
@@ -16,6 +16,10 @@ const challengeId = 'cpp/control-flujo/patrones-secuencias/resumen-mediciones';
 const inventoryId = 'cpp/colecciones-basicas/definicion/valorar-inventario';
 const polymorphicId = 'cpp/polimorfismo/destructor-virtual/equipos-polimorficos';
 const genericLibraryId = 'cpp/algoritmos-stl/sort/biblioteca-generica';
+const capstoneId = 'cpp/ejercicios/proyecto-cmake/construir-inventario';
+const capstone = recipes.find(({id}) => id === capstoneId);
+const projectFiles = ['CMakeLists.txt', 'datos/productos.csv', 'include/inventario.hpp', 'src/inventario.cpp',
+  'src/inventario_csv.cpp', 'src/main.cpp', 'tests/inventario_test.cpp'];
 const modernPrefix = 'cpp/cpp-moderno/';
 const modernRecipes = recipes.filter(({id}) => id.startsWith(modernPrefix));
 const platformGroups = ['concurrencia', 'interoperabilidad', 'herramientas'];
@@ -38,12 +42,12 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
     assert.equal(new Set(notes).size, notes.length, key);
     const ids = notes.map(note => `lenguajes/cpp/${key}/${note}`);
     groups.set(key, ids);
-    if (block !== 'B5') published.push([key, ids]);
+    published.push([key, ids]);
     totals.set(block, (totals.get(block) ?? 0) + notes.length);
   }
   assert.deepEqual([...totals.values()], [66, 103, 90, 35, 7]);
   assert.deepEqual(groupsPublished.slice(0, published.length).map(({key, children}) => [key, children.map(({meta}) => meta.id)]), published,
-    'Los bloques B1 a B4 deben seguir el orden del SDD');
+    'Los bloques B1 a B5 deben seguir el orden del SDD');
   for (const {key, children} of groupsPublished) {
     const planned = groups.get(key);
     assert.ok(planned, key);
@@ -53,7 +57,7 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
 });
 
 test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado y símbolos', async () => {
-  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 294);
+  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 301);
   const group = groupsPublished.find(({key}) => key === 'funciones');
   const {body, meta} = group.children.find(({meta}) => meta.id.endsWith('/referencias'));
   const [recipe] = body.examples;
@@ -66,6 +70,34 @@ test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado
   assert.equal(recipe.profile, 'cpp20-hosted');
   assert.equal(recipe.external, true);
   assert.deepEqual(recipe.expected, {stdout: '5\n', stderr: '', status: 0});
+});
+
+test('B5 integra los retos canónicos y empaqueta el proyecto con el CSV y sus pruebas', async () => {
+  const group = groupsPublished.find(({key}) => key === 'ejercicios');
+  assert.ok(group, 'Falta el grupo de ejercicios integradores');
+  const targets = {
+    'resumen-mediciones': challengeId, inventario: inventoryId,
+    'equipos-polimorficos': polymorphicId, 'biblioteca-generica': genericLibraryId,
+    'inventario-archivos': capstoneId,
+  };
+  for (const [key, target] of Object.entries(targets)) {
+    const {body} = group.children.find(({meta}) => meta.id.endsWith('/' + key));
+    const conceptId = 'lenguajes/' + target.slice(0, target.lastIndexOf('/'));
+    assert.ok(body.related.includes(conceptId), key);
+    assert.equal(body.examples.length, 0, key);
+    assert.ok(recipes.some(({id}) => id === target), target);
+  }
+  assert.equal(capstone.expected.stdout, '35500\n35500\n');
+  const seed = downloads['datos/productos.csv'];
+  assert.equal(capstone.expectedFiles['copia.csv'], seed.toString());
+  const {downloads: archives} = await prepareCppSource(source);
+  const zip = await JSZip.loadAsync(archives[capstone.archive]);
+  const root = 'construir-inventario/';
+  assert.deepEqual(Object.values(zip.files).filter(file => !file.dir).map(({name}) => name.slice(root.length)).sort(), projectFiles);
+  assert.deepEqual(await zip.file(root + 'datos/productos.csv').async('nodebuffer'), seed);
+  const unlinked = source.replace('**Ver también** `control-flujo/patrones-secuencias`\n\n### Inventario en memoria', '### Inventario en memoria');
+  assert.notEqual(unlinked, source);
+  assert.throws(() => parseCppSource(unlinked), /Ficha duplicada o incompleta: lenguajes\/cpp\/ejercicios\/resumen-mediciones/);
 });
 
 test('B4 nativo fija las salidas de concurrencia, empaqueta C y C++ y publica diagnósticos de dos sanitizadores', async () => {
@@ -205,7 +237,7 @@ async function nativeRunner(t, compiler) {
 test('GCC y Clang cotejan las recetas publicadas de C++ con sus entradas, archivos y diagnósticos', {skip: posixOnly}, async t => {
   for (const compiler of nativeCompilers) {
     const {directory, run, execute} = await nativeRunner(t, compiler);
-    for (const recipe of recipes.filter(recipe => !recipe.id.startsWith(modernPrefix) && !platformRecipes.includes(recipe))) {
+    for (const recipe of recipes.filter(recipe => !recipe.id.startsWith(modernPrefix) && !platformRecipes.includes(recipe) && recipe.id !== capstoneId)) {
       for (const path of Object.keys(recipe.expectedFiles ?? {})) await rm(join(directory, path), {force: true});
       const result = await execute(recipe);
       if (recipe.resultKind === 'diagnostico') {
@@ -284,6 +316,86 @@ int main() {`).replace('    for (const auto& equipo : equipos)',
     const rejected = run(compiler, [...flags, '-fsyntax-only', reference.filename]);
     assert.equal(rejected.status, 1, rejected.error?.message || rejected.stderr);
     assert.match(rejected.stderr, /incrementar/);
+  }
+});
+
+test('B5 construye el ZIP descargado, conserva el CSV y detecta regresiones con CTest', {skip: posixOnly}, async t => {
+  assert.ok(capstone, 'Falta el proyecto integrador');
+  const zip = await JSZip.loadAsync(await readFile(new URL('../static/practice/cpp/' + capstone.archive, import.meta.url)));
+  const seed = downloads['datos/productos.csv'];
+  const header = seed.toString().split('\n')[0];
+  for (const compiler of nativeCompilers) {
+    const {directory, run} = await nativeRunner(t, compiler);
+    for (const path of projectFiles) {
+      const destination = join(directory, path);
+      await mkdir(dirname(destination), {recursive: true});
+      await writeFile(destination, await zip.file('construir-inventario/' + path).async('nodebuffer'));
+    }
+
+    const missingLibrary = run(compiler, [...flags, '-Iinclude', 'src/main.cpp', '-o', 'app-sin-biblioteca']);
+    assert.notEqual(missingLibrary.status, 0);
+    assert.match(missingLibrary.stderr, /undefined|unresolved/i);
+    assert.match(missingLibrary.stderr, /valor_total/);
+    const recovered = run(compiler, [...flags, '-Iinclude', 'src/main.cpp', 'src/inventario.cpp', 'src/inventario_csv.cpp', '-o', 'app']);
+    assert.equal(recovered.status, 0, recovered.stderr);
+    assert.deepEqual(channels(run('./app', [])), {stdout: '35500\n', stderr: '', status: 0});
+
+    const built = run('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', capstone.commands]);
+    const ctest = await readFile(join(directory, 'pruebas.log'), 'utf8').catch(() => '');
+    assert.deepEqual(channels(built), capstone.expected, built.stderr + '\n' + ctest);
+    assert.match(ctest, /100% tests passed, 0 tests failed out of 5/);
+    const saved = join(directory, 'copia.csv');
+    const input = join(directory, 'datos/productos.csv');
+    assert.deepEqual(await readFile(saved), seed);
+    assert.deepEqual(await readFile(input), seed);
+
+    const copy = (file, output = 'copia.csv') => channels(run('./build/app', [file, output]));
+    const failed = stderr => ({stdout: '', stderr: stderr + '\n', status: 1});
+    assert.deepEqual(copy('ausente.csv'), failed('No se pudo abrir el CSV de entrada'));
+    assert.deepEqual(copy('datos/productos.csv', 'datos/productos.csv'), failed('Usa una ruta distinta para la copia'));
+    await link(input, join(directory, 'alias.csv'));
+    assert.deepEqual(copy('datos/productos.csv', 'alias.csv'), failed('Usa una ruta distinta para la copia'));
+    for (const [csv, error] of [
+      ['id,nombre\n1,Sensor\n', 'Cabecera CSV inválida'],
+      [seed + '4,Incompleto,7\n', 'Fila CSV inválida en línea 5'],
+      [header + '\n1,"Cable",3,2\n', 'Fila CSV inválida en línea 2'],
+      [header + '\n1,Cable,3x,2\n', 'Fila CSV inválida en línea 2'],
+      [header + '\n1,Cable,3,2,campo extra\n', 'Fila CSV inválida en línea 2'],
+      [header + '\n1,Cable,9999999999999999,2\n', 'Fila CSV inválida en línea 2'],
+      [seed + '2,Duplicado,1,4\n', 'Identificador repetido'],
+      [header + '\n1,Cable,3,-2\n', 'Producto inválido'],
+      [header + '\n1,A,2147483647,2147483647\n2,B,2147483647,2147483647\n3,C,2147483647,2147483647\n', 'Valor fuera de rango'],
+    ]) {
+      await writeFile(join(directory, 'invalido.csv'), csv);
+      assert.deepEqual(copy('invalido.csv'), failed(error), csv);
+      assert.deepEqual(await readFile(saved), seed, 'Una entrada inválida no debe reemplazar la copia');
+    }
+    assert.deepEqual(await readFile(input), seed);
+    await writeFile(join(directory, 'crlf.csv'), seed.toString().replaceAll('\n', '\r\n').trimEnd());
+    assert.deepEqual(copy('crlf.csv'), {stdout: '35500\n', stderr: '', status: 0});
+    assert.deepEqual(await readFile(saved), seed);
+    await writeFile(join(directory, 'vacio.csv'), header + '\n');
+    assert.deepEqual(copy('vacio.csv'), {stdout: '0\n', stderr: '', status: 0});
+    assert.equal(await readFile(saved, 'utf8'), header + '\n');
+    await mkdir(join(directory, 'salida-ocupada'));
+    const blocked = copy('datos/productos.csv', 'salida-ocupada');
+    assert.equal(blocked.status, 1, blocked.stderr);
+    assert.equal(blocked.stdout, '');
+    await assert.rejects(stat(join(directory, 'salida-ocupada.temporal')), {code: 'ENOENT'});
+    assert.ok((await stat(join(directory, 'salida-ocupada'))).isDirectory());
+
+    const library = join(directory, 'src/inventario.cpp');
+    const correct = await readFile(library, 'utf8');
+    const mutated = correct.replace('total += importe;', 'total += 1;');
+    assert.notEqual(mutated, correct);
+    await writeFile(library, mutated);
+    for (const args of [['-S', '.', '-B', 'build-regresion', '-DCMAKE_BUILD_TYPE=Release'], ['--build', 'build-regresion']]) {
+      const result = run('cmake', args);
+      assert.equal(result.status, 0, result.stderr);
+    }
+    const regression = run('ctest', ['--test-dir', 'build-regresion', '--output-on-failure']);
+    assert.notEqual(regression.status, 0);
+    assert.match(regression.stdout, /valor_total[^\n]*Failed/);
   }
 });
 

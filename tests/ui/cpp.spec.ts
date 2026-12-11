@@ -33,9 +33,9 @@ test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async 
 test('cpp: grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="cpp"]');
-  await expect(topic).toContainText('294 conceptos');
+  await expect(topic).toContainText('301 conceptos');
   await topic.getByLabel('C++', {exact: true}).press('Enter');
-  await expect(topic.locator('[data-cpp-group]')).toHaveCount(29);
+  await expect(topic.locator('[data-cpp-group]')).toHaveCount(30);
   const flow = topic.locator('[data-cpp-group="control-flujo"]');
   await flow.getByLabel('Control de flujo', {exact: true}).press('Space');
   await flow.getByRole('link', {name: 'Validación, centinelas y acumuladores'}).click();
@@ -152,5 +152,32 @@ test('cpp: concurrencia local, proyecto C y C++ y diagnóstico de ASan', async (
   const asan = page.locator('[data-cpp-example="Detecta una lectura fuera del vector con ASan"]');
   await asan.getByText('Ver diagnóstico esperado', {exact: true}).click();
   await expect(asan.getByRole('region', {name: /^Resultado de/})).toContainText('heap-buffer-overflow');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('cpp: ejercicios enlaza los retos originales y descarga el inventario modular con su semilla', async ({page}) => {
+  const group = root + '/ejercicios';
+  await page.goto(group, {waitUntil: 'commit'});
+  await expect(page).toHaveURL(group + '/definicion');
+  const note = page.locator('[data-cpp-concept]');
+  await note.getByRole('link', {name: 'Resumen de mediciones', exact: true}).click();
+  await expect(note.getByRole('link', {name: 'Validación, centinelas y acumuladores', exact: true}))
+    .toHaveAttribute('href', root + '/control-flujo/patrones-secuencias');
+
+  await page.goto(group + '/inventario-archivos');
+  await expect(note).toContainText('./build/app datos/productos.csv copia.csv');
+  await note.getByRole('link', {name: 'Proyecto modular con CMake', exact: true}).click();
+  await expect(page).toHaveURL(group + '/proyecto-cmake');
+  const project = page.locator('[data-cpp-example="Construye y prueba el inventario modular"]');
+  await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(project.locator('pre').filter({hasText: 'cmake -S . -B build'})).toContainText('ctest');
+  const download = page.waitForEvent('download');
+  await project.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('construir-inventario.zip');
+  await project.getByText('Ver salida esperada', {exact: true}).click();
+  const output = project.getByRole('region', {name: /^Resultado de/});
+  await expect(output).toContainText('35500');
+  await expect(output).toContainText('copia.csv');
+  await expect(project.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

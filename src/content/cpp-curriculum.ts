@@ -1643,5 +1643,46 @@ export const cppCurriculum = [
         "description": "Las opciones de optimización cambian cómo el compilador genera el programa. Una medición útil fija el trabajo, comprueba el resultado y repite las corridas en condiciones comparables."
       }
     ]
+  },
+  {
+    "key": "ejercicios",
+    "label": "Ejercicios integradores",
+    "children": [
+      {
+        "id": "lenguajes/cpp/ejercicios/definicion",
+        "label": "Definición",
+        "description": "Los retos integradores reúnen los ejemplos de consola, colecciones, archivos y diseño de clases. Cada reto incluye una entrada reproducible y un resultado que permite comprobar el programa."
+      },
+      {
+        "id": "lenguajes/cpp/ejercicios/resumen-mediciones",
+        "label": "Resumen de mediciones",
+        "description": "El reto parte de una cantidad de mediciones, valida cada una y calcula cuenta, suma, máximo y media con acumuladores."
+      },
+      {
+        "id": "lenguajes/cpp/ejercicios/inventario",
+        "label": "Inventario en memoria",
+        "description": "El reto construye una colección de productos y calcula su valor en centavos. Cada producto tiene un identificador positivo único, un nombre y cantidades no negativas."
+      },
+      {
+        "id": "lenguajes/cpp/ejercicios/inventario-archivos",
+        "label": "Inventario persistente",
+        "description": "El reto carga un CSV simple, verifica sus campos y guarda los mismos productos en otra ruta. El valor se calcula en centavos y se conserva el orden de las filas."
+      },
+      {
+        "id": "lenguajes/cpp/ejercicios/equipos-polimorficos",
+        "label": "Equipos polimórficos",
+        "description": "El reto trata un sensor y un actuador a través de la interfaz de un equipo. La colección conserva la propiedad de los objetos y ejecuta el método virtual de cada tipo concreto."
+      },
+      {
+        "id": "lenguajes/cpp/ejercicios/biblioteca-generica",
+        "label": "Biblioteca genérica",
+        "description": "El reto filtra productos con existencias, ordena por precio e identificador y ofrece una búsqueda genérica con un resultado opcional."
+      },
+      {
+        "id": "lenguajes/cpp/ejercicios/proyecto-cmake",
+        "label": "Proyecto modular con CMake",
+        "description": "El proyecto separa la aplicación, la biblioteca de inventario y las pruebas. CMake ensambla los targets y CTest ejecuta los casos de valor, validación y persistencia."
+      }
+    ]
   }
 ];
