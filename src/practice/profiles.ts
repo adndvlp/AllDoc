@@ -59,7 +59,7 @@ export const practiceRegistry = createPracticeRegistry([
   }}] : []),
   ...(csharpPracticePreview ? [{profile: csharpProfile, loaders: {
     runtime: () => import('./adapters/csharp/browser.ts').then(module => module.createCsharpRuntime),
-    completion: () => import('./adapters/c/browser.ts').then(module => module.createCCompletion),
+    completion: () => import('./adapters/csharp/browser.ts').then(module => module.createCsharpCompletion),
     dataset: () => import('./adapters/csharp/environment.ts').then(module => module.createCsharpDataset),
   }}] : []),
   ...asmArmPreviewExercises.map(({profile, target}) => ({profile, defaultForTool: profile.id === asmArmRuntimeId, loaders: {

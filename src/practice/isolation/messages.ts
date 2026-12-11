@@ -1,10 +1,11 @@
-import type {CompletionRequest, PreparationProgress, RunRequest, RuntimeContext, RuntimeSchema} from '../contracts.ts';
+import type {CompletionRequest, DatasetReference, PreparationProgress, RunRequest, RuntimeContext, RuntimeSchema} from '../contracts.ts';
 import {counter, datasetReference, identifier, record, text} from '../guards.ts';
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
 import {cFile, cRuntimeId, isCDataset, isCFileDataset} from '../adapters/c/environment.ts';
 import {cppDataset, cppEnvironment, cppFile, cppPracticeExampleIds, cppRuntimeId, cppToolKey} from '../adapters/cpp/environment.ts';
-import {csharpDataset, csharpEnvironment, csharpFile, csharpPracticeExampleIds, csharpRuntimeId, csharpSourceBytes, csharpToolKey} from '../adapters/csharp/environment.ts';
+import {csharpDatasetForExample, csharpEnvironment, csharpFile, csharpPracticeExampleIds, csharpRuntimeId, csharpSchemaForDataset,
+  csharpSourceBytes, csharpToolKey} from '../adapters/csharp/environment.ts';
 import {readCsharpInput} from '../adapters/csharp/input.ts';
 import {isCProjectExample} from '../adapters/c/examples.ts';
 import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
@@ -60,6 +61,14 @@ export function isRuntimeSchema(v: unknown): v is RuntimeSchema {
         &&Array.isArray(key.targetColumns)&&key.targetColumns.length===key.columns.length&&Array.from(key.targetColumns).every(name=>name===null||identifier(name)))))
       && (e.preview === undefined || (record(e.preview) && isRuntimeEvent({protocolVersion: 1, runId: 'inspect', generation: 0, revision: 0, type: 'table', ...e.preview}))));
 }
+function isCsharpDataset(example: unknown, reference: DatasetReference | undefined, schema: unknown): boolean {
+  if (!reference || typeof example !== 'string' || !csharpPracticeExampleIds.some(id => id === example)) return false;
+  const expected = csharpDatasetForExample(example);
+  const seed = csharpSchemaForDataset(expected);
+  return reference.id === expected.id && reference.version === expected.version
+    && record(schema) && schema.version === seed.version && Array.isArray(schema.entities) && schema.entities.length === seed.entities.length;
+}
+
 export function isRuntimeContext(v: unknown): v is RuntimeContext {
   if (!record(v) || !record(v.profile) || !record(v.environment) || !record(v.dataset)) return false;
   const p = v.profile, e = v.environment, d = v.dataset;
@@ -78,11 +87,9 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
       && record(p.capabilities) && p.capabilities.multipleFiles === false
       && cppPracticeExampleIds.some(id => id === p.defaultExampleId))
     || (p.runtimeId === csharpRuntimeId && p.languageId === 'csharp' && p.id === csharpRuntimeId && p.toolKey === csharpToolKey
-      && e.version === csharpEnvironment.version && reference?.id === csharpDataset.id && reference.version === csharpDataset.version
-      && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length && record(d.schema)
-      && d.schema.version === 0 && Array.isArray(d.schema.entities) && !d.schema.entities.length
-      && record(p.capabilities) && ['multipleFiles', 'tables', 'figures', 'preview'].every(key => (p.capabilities as Record<string, unknown>)[key] === false)
-      && csharpPracticeExampleIds.some(id => id === p.defaultExampleId))
+      && e.version === csharpEnvironment.version && isCsharpDataset(p.defaultExampleId, reference, d.schema)
+      && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length
+      && record(p.capabilities) && ['multipleFiles', 'tables', 'figures', 'preview'].every(key => (p.capabilities as Record<string, unknown>)[key] === false))
     || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust')
       || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
       || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)

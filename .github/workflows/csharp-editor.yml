@@ -15,12 +15,17 @@ on:
       - 'src/practice/isolation/**'
       - 'src/practice/session-manager.ts'
       - 'src/practice/editor-bootstrap.ts'
+      - 'src/practice/editor-language.ts'
+      - 'src/practice/editor-completion.ts'
       - 'src/practice/drafts.ts'
       - 'src/components/PracticePanel/**'
       - 'src/components/CsharpNotes/**'
       - 'src/content/notes/csharp/**'
       - 'tests/csharp-practice.test.ts'
       - 'tests/csharp-block-b.test.ts'
+      - 'tests/csharp-block-c.test.ts'
+      - 'tests/csharp-completion.test.ts'
+      - 'tests/practice-editor-completion.test.ts'
       - 'tests/ui/csharp-practice.spec.ts'
   workflow_dispatch:
 
@@ -47,7 +52,9 @@ jobs:
           global-json-file: specs/csharp/global.json
       - run: npm ci
       - run: npm run typecheck && npm run typecheck:tests
-      - run: node --test tests/csharp-practice.test.ts tests/csharp-block-b.test.ts tests/csharp-browser-probe.test.mjs tests/runtime-http.test.mjs
+      - run: >-
+          node --test tests/csharp-practice.test.ts tests/csharp-block-b.test.ts tests/csharp-block-c.test.ts
+          tests/csharp-browser-probe.test.mjs tests/csharp-completion.test.ts tests/practice-editor-completion.test.ts tests/runtime-http.test.mjs
       - name: Instalar la carga de trabajo WASM
         working-directory: specs/csharp/browser-probe
         run: dotnet workload install wasm-tools --skip-manifest-update
@@ -59,7 +66,7 @@ jobs:
           npm run prepare:rust:runtime
           npm run prepare:c:browser
       - run: npx playwright install --with-deps chromium firefox webkit --only-shell
-      - name: Verificar las recetas del bloque B con la red bloqueada
+      - name: Verificar recetas y medir sugerencias de Roslyn con la red bloqueada
         run: npm run verify:csharp:recipes
       - uses: actions/upload-artifact@v7.0.2
         if: always()

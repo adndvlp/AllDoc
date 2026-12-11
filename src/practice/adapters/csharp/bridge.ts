@@ -1,12 +1,13 @@
-import type {PreparationProgress, RunRequest, RuntimeContext, Workspace} from '../../contracts.ts';
+import type {CompletionRequest, CompletionResult, PreparationProgress, RunRequest, RuntimeContext, Workspace} from '../../contracts.ts';
 import {isBridgeRequest, type BridgeReply} from '../../isolation/messages.ts';
 import {encodeWorkspaceKey} from '../../workspace-key.ts';
-import {csharpSchema, csharpRuntimeId} from './environment.ts';
+import {csharpCompletionVerified, csharpFile, csharpSchema, csharpSchemaForDataset, csharpRuntimeId, csharpSourceBytes} from './environment.ts';
 import {csharpEvents, csharpIdentity, type CsharpOutcome} from './events.ts';
 
 export type CsharpEngine = {
   prepare(signal: AbortSignal, progress: (value: PreparationProgress) => void): Promise<{roslyn: string; runtime: string; networkBlocked: boolean}>;
   run(source: string, input: Workspace['input'], executing: () => void): Promise<CsharpOutcome>;
+  complete(source: string, position: number): Promise<{suggestions: Pick<CompletionResult, 'from' | 'to' | 'items'> | null} | null>;
   cancel(): boolean;
   reset(): void;
 };
@@ -27,6 +28,7 @@ export function connectCsharpBridge(port: MessagePort, session: string, createEn
   let engine: CsharpEngine | undefined;
   let workspaceId: string | undefined;
   let prepared = false;
+  let schema = csharpSchema;
   let lastId = -1;
   let active: RunRequest | undefined;
   const send = (id: number, payload: Payload) => {
@@ -43,6 +45,7 @@ export function connectCsharpBridge(port: MessagePort, session: string, createEn
         const {profile, dataset} = payload as RuntimeContext;
         if (workspaceId || profile.runtimeId !== csharpRuntimeId) throw new Error('Contexto de C# incompatible');
         workspaceId = encodeWorkspaceKey(profile.toolKey, profile.id, dataset.reference, profile.defaultExampleId);
+        schema = csharpSchemaForDataset(dataset.reference);
         engine = await createEngine(lifetime.signal);
         lifetime.signal.throwIfAborted();
         const ready = await engine.prepare(lifetime.signal, progress => send(id, {kind: 'preparation', progress}));
@@ -55,7 +58,16 @@ export function connectCsharpBridge(port: MessagePort, session: string, createEn
       }
       if (command === 'dispose') {send(id, {kind: 'result'}); close(); return;}
       if (!engine || !prepared) throw new Error('Motor de C# sin preparar');
-      if (command === 'inspect') {send(id, {kind: 'result', value: csharpSchema}); return;}
+      if (command === 'inspect') {send(id, {kind: 'result', value: schema}); return;}
+      if (command === 'complete') {
+        const {requestId, workspaceId: requestedWorkspace, file, generation, revision, document, position} = payload as CompletionRequest;
+        if (!csharpCompletionVerified || active || requestedWorkspace !== workspaceId || file !== csharpFile
+          || new TextEncoder().encode(document).length > csharpSourceBytes) throw new Error('Análisis de C# incompatible');
+        const result = await engine.complete(document, position);
+        send(id, {kind: 'result', value: {requestId, workspaceId, file, generation, revision,
+          ...(result?.suggestions ?? {from: position, to: position, items: []})}});
+        return;
+      }
       if (command === 'cancel' && active?.runId === payload) {
         prepared = false;
         engine.cancel();

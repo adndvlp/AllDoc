@@ -50,12 +50,16 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     return [language, language.data.of({autocomplete: cppSuggestions})];
   }
   if (languageId === 'csharp') {
-    const [{csharp}, {csharpSuggestions}] = await Promise.all([
+    const [{csharp}, {createCsharpSuggestions}, {csharpCompletionVerified}] = await Promise.all([
       import(/* webpackChunkName: "practice-csharp-language" */ '@codemirror/legacy-modes/mode/clike'),
       import(/* webpackChunkName: "practice-csharp-language" */ './adapters/csharp/completion.ts'),
+      import('./adapters/csharp/environment.ts'),
     ]);
     const language = StreamLanguage.define(csharp);
-    return [language, language.data.of({autocomplete: csharpSuggestions})];
+    const analyzed = csharpCompletionVerified && semantic;
+    const analyze: CompletionSource = context => analyzed && context.state.selection.main.empty ? analyzed(context) : null;
+    return [language, language.data.of({autocomplete: createCsharpSuggestions(!analyzed)}),
+      ...(analyzed ? [language.data.of({autocomplete: analyze})] : [])];
   }
   if (languageId === 'nasm') return (await import('./adapters/asm/language.ts')).nasmLanguage;
   if (isAsmArmLanguage(languageId)) {

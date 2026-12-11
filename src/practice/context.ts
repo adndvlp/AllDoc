@@ -7,7 +7,7 @@ import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {cDatasetForExample, cRuntimeId, isCFileDataset} from './adapters/c/environment.ts';
 import {cPracticeExample, isCProjectExample} from './adapters/c/examples.ts';
 import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
-import {csharpPracticeExample, csharpRuntimeId} from './adapters/csharp/environment.ts';
+import {csharpDatasetForExample, csharpPracticeExample, csharpRuntimeId} from './adapters/csharp/environment.ts';
 import {encodeWorkspaceKey} from './workspace-key.ts';
 
 export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
@@ -48,7 +48,8 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     if (registered.runtimeId === cppRuntimeId || registered.runtimeId === csharpRuntimeId) {
       const example = registered.runtimeId === cppRuntimeId ? cppPracticeExample(entry.id) : csharpPracticeExample(entry.id);
       if (!example) return null;
-      profile = Object.freeze({...registered, defaultExampleId: example});
+      profile = Object.freeze({...registered, defaultExampleId: example,
+        ...(registered.runtimeId === csharpRuntimeId && {defaultDataset: csharpDatasetForExample(example)})});
     } else if (registered.runtimeId === cRuntimeId) {
       const example = cPracticeExample(entry.id);
       const reference = cDatasetForExample(example);

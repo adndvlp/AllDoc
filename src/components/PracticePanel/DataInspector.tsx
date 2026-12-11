@@ -3,11 +3,14 @@ import type {RuntimeSchema} from '@site/src/practice/contracts';
 import Region from './Region';
 import styles from './styles.module.css';
 
-function DataInspector({schema,workspaceKey,open,onToggle,loading}:{schema:RuntimeSchema;workspaceKey:string;open:boolean;onToggle():void;loading:boolean}){
+function DataInspector({schema,workspaceKey,open,onToggle,loading,originalSeed=false}:{
+ schema:RuntimeSchema;workspaceKey:string;open:boolean;onToggle():void;loading:boolean;originalSeed?:boolean
+}){
  const [selected,setSelected]=useState<Record<string,string>>({});
  const [showSchema,setShowSchema]=useState(false);
  const entity=schema.entities.find(e=>e.name===selected[workspaceKey])??schema.entities.find(e=>e.name==='productos')??schema.entities.find(e=>e.kind==='dataframe')??schema.entities[0];
  return <Region name="data" label="Datos" open={open} onToggle={onToggle} tools={<>
+  {originalSeed&&<span className={styles.rowCount}>Semilla original</span>}
   <label className={styles.tableChoice}>Tabla <select aria-label="Tabla de datos" value={entity?.name??''} disabled={!schema.entities.length}
    onChange={event=>setSelected(previous=>({...previous,[workspaceKey]:event.target.value}))}>
    {!schema.entities.length&&<option value="">Sin tablas</option>}
@@ -16,7 +19,7 @@ function DataInspector({schema,workspaceKey,open,onToggle,loading}:{schema:Runti
   {entity&&<span className={styles.rowCount}>{entity.rowCount===undefined?'Sin recuento':entity.rowCount+' filas'}</span>}
   <button type="button" aria-expanded={showSchema} onClick={()=>{setShowSchema(value=>!value);if(!open)onToggle();}}>Ver esquema</button>
  </>}>
-  {showSchema&&<div className={styles.schema} role="region" aria-label="Esquema actual" tabIndex={0}>
+  {showSchema&&<div className={styles.schema} role="region" aria-label={originalSeed?'Esquema de la semilla original':'Esquema actual'} tabIndex={0}>
    <ul>{schema.entities.map(e=><li key={e.name}><strong>{e.name}</strong>
     <p>{e.columns.map(c=>c.name+' · '+c.type+(c.primaryKey?' · clave primaria':'')).join('; ')}</p>
     {!!e.foreignKeys?.length&&<ul>{e.foreignKeys.map((key,index)=><li key={index}>{key.columns.join(', ')} → {key.table} ({key.targetColumns.map(c=>c??'clave primaria').join(', ')})</li>)}</ul>}

@@ -7,8 +7,7 @@ using CSharpBrowserProbe;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-string[] names = ["System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll", "System.Collections.dll"];
-MetadataReference[] references = names.Select(name => MetadataReference.CreateFromFile(Path.Combine(args[0], name))).ToArray();
+MetadataReference[] references = args.Skip(2).Select(name => MetadataReference.CreateFromFile(Path.Combine(args[0], name))).ToArray();
 var engine = new ProbeEngine(references, LanguageVersion.Latest);
 var noInput = new ProbeInput("", []);
 
@@ -67,8 +66,26 @@ for (int index = 0; index < 20; index++)
     else Check(engine.Compile(invalid).Phase == "compilation", "Diagnóstico en repetición");
 }
 using var recipes = JsonDocument.Parse(File.ReadAllText(args[1]));
+int completions = 0;
+foreach (JsonElement example in recipes.RootElement.GetProperty("completion").EnumerateArray())
+{
+    string id = example.GetProperty("id").GetString()!;
+    string[] include = example.GetProperty("includes").EnumerateArray().Select(item => item.GetString()!).ToArray();
+    string[] exclude = example.GetProperty("excludes").EnumerateArray().Select(item => item.GetString()!).ToArray();
+    ProbeSuggestions? result = engine.Complete(example.GetProperty("source").GetString()!, example.GetProperty("position").GetInt32());
+    if (include.Length == 0)
+        Check(result is null || result.Items.Length == 0, id + ": se esperaba un menú vacío");
+    else
+    {
+        Check(result is not null && result.From == example.GetProperty("from").GetInt32()
+            && result.To == example.GetProperty("to").GetInt32(), id + ": rango incorrecto");
+        Check(include.All(name => result!.Items.Any(item => item.Label == name && item.InsertText == name))
+            && exclude.All(name => result!.Items.All(item => item.Label != name)), id + ": símbolos incorrectos");
+    }
+    completions++;
+}
 int verified = 0;
-foreach (JsonElement recipe in recipes.RootElement.EnumerateArray())
+foreach (JsonElement recipe in recipes.RootElement.GetProperty("recipes").EnumerateArray())
 {
     string id = recipe.GetProperty("id").GetString()!;
     foreach (string variant in new[] { "original", "edited" })
@@ -84,7 +101,15 @@ foreach (JsonElement recipe in recipes.RootElement.EnumerateArray())
         }
         else
         {
-            ExecutionResult result = await Run(source);
+            CompilationResult compilation = engine.Compile(source);
+            Check(compilation.Phase == "compiled", id + " " + variant + " " +
+                string.Join("; ", compilation.Diagnostics.Select(item => item.Message)));
+            if (expected.TryGetProperty("diagnostics", out JsonElement diagnostics))
+                foreach (JsonElement item in diagnostics.EnumerateArray())
+                    Check(compilation.Diagnostics.Any(warning => warning.Id == item.GetProperty("id").GetString()
+                        && warning.Severity == item.GetProperty("severity").GetString() && warning.Line == item.GetProperty("line").GetInt32()
+                        && warning.Column > 0 && warning.Start >= 0 && warning.Length > 0), id + " advertencia sin ubicación");
+            ExecutionResult result = await engine.Execute(noInput);
             Check(result.Phase == "execution" && result.Stdout == expected.GetProperty("stdout").GetString()
                 && result.Stderr == expected.GetProperty("stderr").GetString() && result.Exit == expected.GetProperty("status").GetInt32(),
                 id + " salida " + variant);
@@ -93,4 +118,5 @@ foreach (JsonElement recipe in recipes.RootElement.EnumerateArray())
     verified++;
 }
 Console.WriteLine("Roslyn " + typeof(CSharpCompilation).Assembly.GetName().Version + ": edición, diagnósticos, async, canales, límites y 20 corridas verificadas");
-Console.WriteLine("Bloque B: " + verified + " recetas originales y editadas verificadas");
+Console.WriteLine("Bloques B y C: " + verified + " recetas originales y editadas verificadas");
+Console.WriteLine("Sugerencias C#: " + completions + " casos verificados");

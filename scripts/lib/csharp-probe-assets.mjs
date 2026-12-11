@@ -10,6 +10,9 @@ export const probeDirectory = fileURLToPath(new URL('../../tmp/csharp-browser-pr
 export const sourceDirectory = fileURLToPath(new URL('../../specs/csharp/browser-probe/', import.meta.url));
 export const maxAssetBytes = 25 * 1024 ** 2;
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+export const csharpReferenceNames = ['System.Runtime.dll', 'System.Console.dll', 'System.Threading.Tasks.dll',
+  'System.Collections.dll', 'System.Linq.dll', 'System.Threading.dll', 'System.Memory.dll',
+  'System.Text.Json.dll', 'System.Text.RegularExpressions.dll'];
 
 async function files(directory) {
   return (await readdir(directory, {recursive: true, withFileTypes: true}))
@@ -63,7 +66,7 @@ export async function prepareCsharpProbe() {
     await copyFile(resolve(sourceDirectory, 'web', name), join(bundle, name));
   }
   const references = [];
-  for (const name of ['System.Runtime.dll', 'System.Console.dll', 'System.Threading.Tasks.dll', 'System.Collections.dll']) {
+  for (const name of csharpReferenceNames) {
     references.push({name, sha256: sha256(await readFile(join(referencePath, name)))});
   }
   const assetList = outputs.find(path => basename(path) === 'project.assets.json');

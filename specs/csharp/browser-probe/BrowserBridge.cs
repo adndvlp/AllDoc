@@ -32,6 +32,9 @@ public static partial class BrowserBridge
     public static string Compile(string source) => JsonSerializer.Serialize(Engine.Value.Compile(source), WireFormat);
 
     [JSExport]
+    public static string Complete(string source, int position) => JsonSerializer.Serialize(Engine.Value.Complete(source, position), WireFormat);
+
+    [JSExport]
     [return: JSMarshalAs<JSType.Promise<JSType.String>>]
     public static async Task<string> Execute(string input)
     {
@@ -42,11 +45,13 @@ public static partial class BrowserBridge
 
     private static IEnumerable<MetadataReference> References()
     {
-        foreach (string name in new[] { "System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll", "System.Collections.dll" })
+        var assembly = typeof(BrowserBridge).Assembly;
+        foreach (string resource in assembly.GetManifestResourceNames())
         {
-            using Stream data = typeof(BrowserBridge).Assembly.GetManifestResourceStream("Probe." + name)
-                ?? throw new InvalidOperationException("Referencia de .NET ausente: " + name);
-            yield return MetadataReference.CreateFromStream(data, filePath: name);
+            if (!resource.StartsWith("Probe.", StringComparison.Ordinal) || !resource.EndsWith(".dll", StringComparison.Ordinal)) continue;
+            using Stream data = assembly.GetManifestResourceStream(resource)
+                ?? throw new InvalidOperationException("Referencia de .NET ausente: " + resource);
+            yield return MetadataReference.CreateFromStream(data, filePath: resource["Probe.".Length..]);
         }
     }
 }

@@ -14,12 +14,22 @@ export function controlProbe(create, limits = {preparation: 45_000, compilation:
   let preparation;
   let prepared = false;
   let pending;
+  let analysis;
   let sequence = 0;
+
+  function finishAnalysis(result) {
+    if (!analysis) return;
+    const current = analysis;
+    analysis = undefined;
+    clearTimeout(current.timer);
+    current.resolve(result);
+  }
 
   function terminate(reason) {
     const active = worker;
     worker = undefined;
     prepared = false;
+    finishAnalysis(null);
     active?.terminate();
     if (preparation) {
       clearTimeout(preparation.timer);
@@ -60,6 +70,7 @@ export function controlProbe(create, limits = {preparation: 45_000, compilation:
         prepared = data;
         resolve(data);
       }
+      if (data?.type === 'completion' && analysis?.id === data.id) finishAnalysis(data.failed ? null : {suggestions: data.result});
       if (!pending || pending.id !== data?.id) return;
       if (data.type === 'executing' && pending.stage === 'compiling') {
         clearTimeout(pending.timer);
@@ -85,6 +96,18 @@ export function controlProbe(create, limits = {preparation: 45_000, compilation:
     return promise;
   }
 
-  return {prepare, run, cancel: () => finish({phase: 'cancelled'}, true), phase: () => pending?.stage,
+  function complete(source, position) {
+    if (!prepared || pending || analysis || typeof source !== 'string' || utf8.encode(source).length > 64 * 1024
+      || !Number.isInteger(position) || position < 0 || position > source.length) return Promise.resolve(null);
+    const id = ++sequence;
+    const {promise, resolve} = Promise.withResolvers();
+    // Un análisis lento vence para el editor. Su respuesta libera la plaza del Worker.
+    analysis = {id, resolve, timer: setTimeout(() => resolve(null), 1_000)};
+    try {worker.postMessage({type: 'complete', id, source, position});}
+    catch {finishAnalysis(null);}
+    return promise;
+  }
+
+  return {prepare, run, complete, cancel: () => finish({phase: 'cancelled'}, true), phase: () => pending?.stage,
     reset() {if (!finish({phase: 'cancelled'}, true)) terminate('Worker reiniciado');}};
 }

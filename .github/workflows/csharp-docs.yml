@@ -20,6 +20,8 @@ on:
       - '!tests/csharp-browser-probe.test.mjs'
       - '!tests/csharp-probe-managed.native.mjs'
       - '!tests/csharp-block-b.test.ts'
+      - '!tests/csharp-block-c.test.ts'
+      - '!tests/csharp-completion.test.ts'
       - 'tests/ui/csharp.spec.ts'
   workflow_dispatch:
 

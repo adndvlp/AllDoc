@@ -14,6 +14,12 @@ const groups = {
   genericos: () => import('../../../content/notes/csharp/genericos.ts'),
   colecciones: () => import('../../../content/notes/csharp/colecciones.ts'),
   algoritmos: () => import('../../../content/notes/csharp/algoritmos.ts'),
+  patrones: () => import('../../../content/notes/csharp/patrones.ts'),
+  'delegados-y-eventos': () => import('../../../content/notes/csharp/delegados-y-eventos.ts'),
+  linq: () => import('../../../content/notes/csharp/linq.ts'),
+  'excepciones-y-recursos': () => import('../../../content/notes/csharp/excepciones-y-recursos.ts'),
+  'biblioteca-estandar': () => import('../../../content/notes/csharp/biblioteca-estandar.ts'),
+  'asincronia-y-concurrencia': () => import('../../../content/notes/csharp/asincronia-y-concurrencia.ts'),
 };
 
 export async function loadCsharpExample(id: string): Promise<CsharpExample> {

@@ -1,5 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
-import {openPracticeRegion, practiceResults} from './practice-helpers';
+import {loadCsharpExample} from '../../src/practice/adapters/csharp/catalog';
+import {openPracticeRegion, practiceRegion, practiceResults, selectPracticeTable} from './practice-helpers';
 
 test.skip(process.env.PRACTICE_CSHARP_PREVIEW !== '1', 'Vista previa del editor C#');
 
@@ -113,4 +114,97 @@ test('C# práctica: B ejecuta una colección editada y abre solo la variante acr
   await constrained.fill(valid);
   await run(page).click();
   await expect(output(page).locator('pre')).toHaveText('System.Object');
+});
+
+test('C# práctica: C ejecuta un filtro editado sin red y conserva la semilla original', async ({page, context}) => {
+  test.setTimeout(160_000);
+  await page.goto(root + '/linq/where');
+  const editor = await open(page);
+  const data = practiceRegion(page, 'data');
+  await expect(data.getByText('Semilla original', {exact: true})).toBeVisible();
+  const tasks = await selectPracticeTable(page, 'tareas');
+  await expect(tasks.locator('tbody tr')).toHaveCount(6);
+  const users = await selectPracticeTable(page, 'usuarios');
+  await expect(users.getByRole('cell', {name: 'Eva', exact: true})).toBeVisible();
+  await expect(panel(page).locator('[data-practice-region="data"] + [data-practice-region]'))
+    .toHaveAttribute('data-practice-region', 'editor');
+  const {code: original} = await loadCsharpExample('csharp/linq/where/filtrar-pendientes');
+  await context.setOffline(true);
+  try {
+    await run(page).click();
+    await expect(output(page).locator('pre')).toHaveText('Pendientes: 1,3,4,6\nAna: 2\nVencidas: 1\n', {timeout: 15_000});
+    const edited = original.replace('Where(tarea => !tarea.IsDone)', 'Where(tarea => !tarea.IsDone && tarea.EstimatedHours >= 3m)');
+    await editor.fill(edited);
+    await expect(practiceResults(page)).toContainText('Este resultado corresponde a una versión anterior del código.');
+    await run(page).click();
+    await expect(output(page).locator('pre')).toHaveText('Pendientes: 3,6\nAna: 1\nVencidas: 0\n', {timeout: 15_000});
+    await expect((await selectPracticeTable(page, 'tareas')).locator('tbody tr')).toHaveCount(6);
+    await expect(data.getByText('Semilla original', {exact: true})).toBeVisible();
+  } finally {await context.setOffline(false);}
+});
+
+test('C# práctica: C serializa JSON y enfoca la línea de una advertencia nullable', async ({page}) => {
+  test.setTimeout(145_000);
+  await page.goto(root + '/biblioteca-estandar/json');
+  const editor = await open(page);
+  await expect(practiceRegion(page, 'data')).toHaveCount(0);
+  const {code: original} = await loadCsharpExample('csharp/biblioteca-estandar/json/serializar-y-leer-una-tarea');
+  await editor.fill(original.replace('?.Titulo}', '.Titulo.ToUpperInvariant()}'));
+  await run(page).click();
+  await expect(output(page).locator('pre')).toHaveText('Nombre en JSON: titulo\nRecuperada: LEER\nJSON inválido\n', {timeout: 15_000});
+  const warning = practiceResults(page).getByRole('status').filter({hasText: 'CS8602'});
+  await warning.getByRole('button', {name: 'Ir a Program.cs, línea 8', exact: true}).click();
+  await expect(editor).toBeFocused();
+});
+
+test('C# práctica: C completa la espera, cancela otra ejecución y conserva el borrador', async ({page}) => {
+  test.setTimeout(210_000);
+  await page.goto(root + '/asincronia-y-concurrencia/cancelacion');
+  const editor = await open(page);
+  const {code: original} = await loadCsharpExample('csharp/asincronia-y-concurrencia/cancelacion/informe-cancelable-de-tareas');
+  await run(page).click();
+  await expect(output(page)).toContainText('Informe cancelado', {timeout: 15_000});
+  await expect(output(page)).toContainText('Pendientes en JSON: [1,3,4,6]');
+  const pending = 'using System.Threading;\nusing System.Threading.Tasks;\nawait Task.Delay(Timeout.Infinite);';
+  await editor.fill(pending);
+  await run(page).click();
+  await expect(practiceResults(page).getByText('Ejecutando en .NET WebAssembly…', {exact: true})).toBeVisible({timeout: 12_000});
+  await panel(page).getByRole('button', {name: 'Detener', exact: true}).click();
+  await expect(practiceResults(page)).toContainText('Ejecución detenida');
+  await expect(editor).toContainText('await Task.Delay(Timeout.Infinite);');
+  await expect(run(page)).toBeEnabled({timeout: 95_000});
+  await editor.fill(original.replace('await Task.Yield();', 'await Task.Delay(80, token);'));
+  await run(page).click();
+  await expect(output(page)).toContainText('Informe cancelado', {timeout: 15_000});
+  await expect(practiceRegion(page, 'data').getByText('Semilla original', {exact: true})).toBeVisible();
+});
+
+test('C# práctica: Ctrl+Espacio y Enter insertan sugerencias sin ejecutar el código', async ({page, context}) => {
+  test.setTimeout(145_000);
+  await page.goto(root + '/fundamentos/definicion');
+  const editor = await open(page);
+  const verified = await panel(page).getByText(/Sugerencias semánticas verificadas/).isVisible();
+  await context.setOffline(true);
+  try {
+    await editor.fill('using System;\n// 🧪\nConsole.WriteLvie');
+    await editor.press('End');
+    for (let index = 0; index < 3; index++) await editor.press('ArrowLeft');
+    await editor.press('Control+Space');
+    await expect(panel(page).getByRole('option', {name: /^WriteLine/})).toHaveAttribute('aria-selected', 'true');
+    // CodeMirror ignora Enter durante los primeros 75 ms del menú.
+    await page.waitForTimeout(100);
+    await editor.press('Enter');
+    await expect(editor.locator('.cm-line').last()).toHaveText('Console.WriteLine');
+    await expect(panel(page).getByRole('listbox')).toHaveCount(0);
+
+    if (verified) {
+      await editor.fill('using System.Collections.Generic;\nvar x = new List<int>();\nx.Ad');
+      await editor.press('End');
+      await editor.press('Control+Space');
+      await expect(panel(page).getByRole('option', {name: /^Add\b/})).toBeVisible();
+      await expect(panel(page).getByRole('option', {name: /^AddRange\b/})).toBeVisible();
+      await editor.press('Escape');
+    }
+    await expect(practiceResults(page)).toHaveCount(0);
+  } finally {await context.setOffline(false);}
 });

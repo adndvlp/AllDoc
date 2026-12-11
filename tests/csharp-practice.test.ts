@@ -3,7 +3,7 @@ import {once} from 'node:events';
 import {test} from 'node:test';
 import type {RunRequest} from '../src/practice/contracts.ts';
 
-Object.assign(globalThis, {__CSHARP_PRACTICE_PREVIEW__: true});
+Object.assign(globalThis, {__CSHARP_PRACTICE_PREVIEW__: true, __CSHARP_SEMANTIC_COMPLETION__: true});
 const {resolvePracticeEditorContext} = await import('../src/practice/context.ts');
 const {editorBootstrap} = await import('../src/practice/editor-bootstrap.ts');
 const {isBridgeRequest, isRunRequest, isRuntimeContext} = await import('../src/practice/isolation/messages.ts');
@@ -60,9 +60,14 @@ test('el puente descarta otra sesión y rechaza la ejecución para otro borrador
   const {environment, workspace, schema} = await editorBootstrap(context);
   const channel = new MessageChannel();
   const received: string[] = [];
+  const analyzed: string[] = [];
   const close = connectCsharpBridge(channel.port2, 'session', async () => ({
     async prepare() {return {roslyn: '5.0.0.0', runtime: '.NET 10.0.16', networkBlocked: true};},
     async run(source) {received.push(source); return {phase: 'execution', stdout: 'Hola', exit: 0};},
+    async complete(source, position) {
+      analyzed.push(source);
+      return {suggestions: {from: position - 3, to: position, items: [{label: 'WriteLine', insertText: 'WriteLine'}]}};
+    },
     cancel: () => true, reset() {},
   }));
   t.after(() => {close(); channel.port1.close();});
@@ -84,6 +89,17 @@ test('el puente descarta otra sesión y rechaza la ejecución para otro borrador
   assert.deepEqual(received, [workspace.files[0].content]);
   assert.ok(events.every(event => event.generation === 2 && event.revision === 4 && event.runId === 'run-1'));
   assert.ok(events.some(event => event.type === 'stream' && event.text === 'Hola'));
+  const document = 'Console.Wri';
+  const completion = {requestId: 's1', workspaceId: workspace.id, file: workspace.activeFile, document,
+    position: document.length, generation: job.generation, revision: job.revision, schema};
+  send(4, 'complete', {...completion, workspaceId: 'ajeno'});
+  assert.equal((await result()).kind, 'failure');
+  send(5, 'complete', completion);
+  const reply = await result();
+  assert.equal(reply.id, 5);
+  assert.deepEqual(reply.value, {requestId: 's1', workspaceId: workspace.id, file: 'Program.cs', generation: 2,
+    revision: 4, from: 8, to: 11, items: [{label: 'WriteLine', insertText: 'WriteLine'}]});
+  assert.deepEqual(analyzed, [document]);
 });
 
 test('el rango de Roslyn apunta a Program.cs con CRLF, tabulador, Unicode y #line', () => {

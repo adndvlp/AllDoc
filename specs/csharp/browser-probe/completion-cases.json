@@ -1,0 +1,48 @@
+[
+  {
+    "id": "consola-utf16",
+    "marked": "using System;\r\n// 🧪\r\nConsole.«Wri¦teline»(4);",
+    "includes": ["WriteLine"]
+  },
+  {
+    "id": "lista-inferida",
+    "marked": "using System.Collections.Generic;\nvar x = new List<int>();\nx.«Ad¦»(7);",
+    "includes": ["Add", "AddRange"]
+  },
+  {
+    "id": "locales-en-alcance",
+    "marked": "using System;\nint cantidad = 4;\n{ int cantidadFuera = 9; }\nConsole.WriteLine(«cant¦»);\nint cantidadPosterior = 7;",
+    "includes": ["cantidad"],
+    "excludes": ["cantidadFuera", "cantidadPosterior"]
+  },
+  {
+    "id": "identificador-unicode",
+    "marked": "using System;\nint café = 4;\nConsole.WriteLine(«ca¦fé»);",
+    "includes": ["café"]
+  },
+  {
+    "id": "identificador-escapado",
+    "marked": "using System;\nint @class = 4;\nConsole.WriteLine(«@cla¦ss»);",
+    "includes": ["@class"]
+  },
+  {
+    "id": "receptor-oculto",
+    "marked": "using System;\nusing System.Collections.Generic;\nvar Console = new List<int>();\nConsole.Wri¦(4);"
+  },
+  {
+    "id": "paquete-ausente",
+    "marked": "using System.Net.Http;\nHttpCli¦;"
+  },
+  {
+    "id": "comentario",
+    "marked": "using System;\n// Console.Wri¦"
+  },
+  {
+    "id": "cadena-interpolada",
+    "marked": "using System;\nConsole.WriteLine($\"Console.Wri¦ {4}\");"
+  },
+  {
+    "id": "literal-crudo",
+    "marked": "using System;\nstring texto = \"\"\"\nConsole.Wri¦\n\"\"\";"
+  }
+]

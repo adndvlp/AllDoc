@@ -4,7 +4,8 @@ import {dirname} from 'node:path';
 import {chromium, firefox, webkit} from '@playwright/test';
 import {readCsharpProbe} from './lib/csharp-probe-assets.mjs';
 import {withCsharpProbeServer} from './lib/csharp-probe-http.mjs';
-import {csharpRecipeFingerprint, csharpRecipePassed, csharpRecipeReport, csharpWebRecipes, verifiedCsharpRecipes} from './lib/csharp-web-recipes.mjs';
+import {csharpCompletionCases, csharpCompletionPassed, csharpRecipeFingerprint, csharpRecipePassed, csharpRecipeReport,
+  csharpWebRecipes, verifiedCsharpCompletion, verifiedCsharpRecipes} from './lib/csharp-web-recipes.mjs';
 
 const report = {format: 1, fingerprint: null, engines: [], errors: []};
 const recipes = await csharpWebRecipes();
@@ -45,6 +46,20 @@ async function runCases(browser, row, location, prepared) {
         }
       }
     }
+    for (const expected of csharpCompletionCases) {
+      try {
+        const sample = await frame.evaluate(async ({source, position}) => {
+          const started = performance.now();
+          const outcome = await csharpProbe.complete(source, position);
+          return {outcome, elapsedMs: performance.now() - started};
+        }, expected);
+        row.completions.push({id: expected.id, elapsedMs: sample.elapsedMs, passed: csharpCompletionPassed(sample.outcome, expected),
+          observed: sample.outcome});
+      } catch (error) {
+        row.completions.push({id: expected.id, passed: false, error: error.message});
+        break;
+      }
+    }
     row.requestsWhileOffline = requests.slice(before);
     row.offline = row.requestsWhileOffline.length === 0;
   } finally {await context.close();}
@@ -55,7 +70,7 @@ try {
   report.fingerprint = csharpRecipeFingerprint(prepared.manifest);
   await withCsharpProbeServer(prepared, async location => {
     for (const engine of [chromium, firefox, webkit]) {
-      const row = {name: engine.name(), version: null, cases: [], offline: false};
+      const row = {name: engine.name(), version: null, cases: [], completions: [], offline: false};
       report.engines.push(row);
       let browser;
       try {
@@ -71,9 +86,11 @@ try {
 } catch (error) {report.errors.push(error.message); console.error(error.message);}
 
 const verified = verifiedCsharpRecipes(report, report.fingerprint);
+const completion = verifiedCsharpCompletion(report, report.fingerprint);
 await mkdir(dirname(csharpRecipeReport), {recursive: true});
 const pending = csharpRecipeReport + '.tmp';
-await writeFile(pending, JSON.stringify({...report, verified}, null, 2) + '\n');
+await writeFile(pending, JSON.stringify({...report, verified, completion}, null, 2) + '\n');
 await rename(pending, csharpRecipeReport);
 console.log(`C# · ${verified.length}/${recipes.length} recetas habilitables · Informe: ${csharpRecipeReport}`);
+console.log('Sugerencias de C# · ' + (completion ? 'Roslyn verificado' : 'modo básico'));
 if (verified.length !== recipes.length || report.errors.length) process.exitCode = 1;

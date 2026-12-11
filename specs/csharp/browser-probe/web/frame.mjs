@@ -54,6 +54,6 @@ run.addEventListener('click', () => {
 });
 cancel.addEventListener('click', engine.cancel);
 
-globalThis.csharpProbe = {prepare, result: () => result, phase: engine.phase, input(value) {input = value;},
+globalThis.csharpProbe = {prepare, result: () => result, phase: engine.phase, complete: engine.complete, input(value) {input = value;},
   reset() {engine.reset(); run.disabled = true; prepareButton.disabled = false;},
   parentBlocked() {try {return window.parent.document === undefined;} catch (error) {return error.name === 'SecurityError';}}};

@@ -182,7 +182,8 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       </header>
       <div ref={body} className={styles.body} data-practice-scroll>
       {spreadsheet ? practice.visible && <Suspense fallback={<p className={styles.message} role="status">Cargando el libro…</p>}><ExcelWorkbook key={workspaceKey} datasetId={spreadsheet} /></Suspense> : <>
-      {!channelOutput && !arm && <DataInspector schema={schema} workspaceKey={workspaceKey} open={opened.data} onToggle={toggleData} loading={practice.state.phase==='loading'}/>}
+      {(!channelOutput && !arm || csharp && schema.entities.length > 0) && <DataInspector schema={schema} workspaceKey={workspaceKey}
+        open={opened.data} onToggle={toggleData} loading={practice.state.phase==='loading'} originalSeed={csharp}/>}
       {cFiles && <CFileInspector key={workspaceKey} seed={practice.state.dataFiles} changes={fileResult?.files}
         previous={!!fileResult && fileResult.revision !== workspace?.revision} loading={practice.state.phase === 'loading'}
         open={opened.data} onToggle={toggleData} />}

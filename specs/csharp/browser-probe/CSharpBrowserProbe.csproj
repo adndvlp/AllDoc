@@ -18,5 +18,10 @@
     <EmbeddedResource Include="$(ProbeReferences)/System.Console.dll" LogicalName="Probe.System.Console.dll" />
     <EmbeddedResource Include="$(ProbeReferences)/System.Threading.Tasks.dll" LogicalName="Probe.System.Threading.Tasks.dll" />
     <EmbeddedResource Include="$(ProbeReferences)/System.Collections.dll" LogicalName="Probe.System.Collections.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Linq.dll" LogicalName="Probe.System.Linq.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Threading.dll" LogicalName="Probe.System.Threading.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Memory.dll" LogicalName="Probe.System.Memory.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Text.Json.dll" LogicalName="Probe.System.Text.Json.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Text.RegularExpressions.dll" LogicalName="Probe.System.Text.RegularExpressions.dll" />
   </ItemGroup>
 </Project>

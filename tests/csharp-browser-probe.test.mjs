@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {copyFile, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {copyFile, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -8,12 +8,13 @@ import {controlProbe, probeInput} from '../specs/csharp/browser-probe/web/contro
 import {bootResourceLoader} from '../specs/csharp/browser-probe/web/resources.mjs';
 import {appCsp, frameCsp, probeHandler, runtimePolicy} from '../scripts/lib/csharp-probe-http.mjs';
 import {publishCsharpRuntime} from '../scripts/lib/csharp-runtime-assets.mjs';
-import {sha256} from '../scripts/lib/csharp-probe-assets.mjs';
-import {csharpRecipeEngines, csharpRecipePassed, csharpWebRecipes, verifiedCsharpRecipes} from '../scripts/lib/csharp-web-recipes.mjs';
+import {csharpReferenceNames, sha256} from '../scripts/lib/csharp-probe-assets.mjs';
+import {csharpCompletionBudgetMs, csharpCompletionCases, csharpCompletionPassed, csharpRecipeEngines, csharpRecipePassed,
+  csharpWebRecipes, verifiedCsharpCompletion, verifiedCsharpRecipes} from '../scripts/lib/csharp-web-recipes.mjs';
 
-test('B requiere evidencia vigente de la fuente original y editada sin red en los tres motores', async () => {
+test('B y C requieren evidencia vigente de la fuente original y editada sin red en los tres motores', async () => {
   const recipes = await csharpWebRecipes();
-  assert.equal(recipes.length, 12);
+  assert.equal(recipes.length, 28);
   assert.equal(new Set(recipes.map(recipe => recipe.id)).size, recipes.length);
   const fingerprint = 'a'.repeat(64);
   const report = {format: 1, fingerprint, engines: csharpRecipeEngines.map(name => ({name, offline: true,
@@ -29,6 +30,24 @@ test('B requiere evidencia vigente de la fuente original y editada sin red en lo
   assert.ok(csharpRecipePassed(error, constraint.original.expected));
   assert.equal(csharpRecipePassed({...error, stdout: 'salida indebida'}, constraint.original.expected), false);
   assert.equal(csharpRecipePassed(error, constraint.edited.expected), false);
+});
+
+test('el proyecto WASM incrusta las referencias de compilación del manifiesto', async () => {
+  const project = await readFile(new URL('../specs/csharp/browser-probe/CSharpBrowserProbe.csproj', import.meta.url), 'utf8');
+  const resources = Array.from(project.matchAll(/LogicalName="Probe\.([^"]+\.dll)"/g), match => match[1]);
+  assert.deepEqual(resources, csharpReferenceNames);
+});
+
+test('la sugerencia semántica exige evidencia reciente y rápida de todos los casos sin red', () => {
+  const fingerprint = 'a'.repeat(64);
+  const report = {format: 1, fingerprint, engines: csharpRecipeEngines.map(name => ({name, offline: true,
+    completions: csharpCompletionCases.map(({id}) => ({id, elapsedMs: 12, passed: true}))}))};
+  assert.equal(verifiedCsharpCompletion(report, fingerprint), true);
+  assert.equal(verifiedCsharpCompletion(report, 'b'.repeat(64)), false);
+  report.engines[1].completions[0].elapsedMs = csharpCompletionBudgetMs + 1;
+  assert.equal(verifiedCsharpCompletion(report, fingerprint), false);
+  assert.equal(csharpCompletionPassed(null, csharpCompletionCases.at(-1)), false);
+  assert.equal(csharpCompletionPassed({suggestions: null}, csharpCompletionCases.at(-1)), true);
 });
 
 test('el borrador UTF-8 y los datos de una corrida se comprueban antes de enviarlos', () => {
@@ -190,4 +209,16 @@ test('cancelar o agotar el plazo termina el Worker y la siguiente corrida recibe
   reply(2, 'antiguo');
   reply(3, '5\n');
   assert.deepEqual(await next, {phase: 'execution', stdout: '5\n'});
+
+  const analysis = engine.complete('Console.Wri', 11);
+  const analysisId = workers[3].last.id;
+  assert.equal(await engine.complete('Console.Writ', 12), null);
+  const job = engine.run('Console.WriteLine(7);');
+  workers[3].dispatchEvent(new MessageEvent('message', {data: {type: 'completion', id: analysisId, result: {items: ['WriteLine']}}}));
+  reply(3, '7\n');
+  assert.deepEqual(await analysis, {suggestions: {items: ['WriteLine']}});
+  assert.deepEqual(await job, {phase: 'execution', stdout: '7\n'});
+  const interrupted = engine.complete('Console.Wri', 11);
+  engine.reset();
+  assert.equal(await interrupted, null);
 });

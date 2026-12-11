@@ -5,7 +5,8 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {test} from 'node:test';
 import sdkPin from '../specs/csharp/global.json' with {type: 'json'};
-import {csharpWebRecipes} from '../scripts/lib/csharp-web-recipes.mjs';
+import {csharpCompletionCases, csharpWebRecipes} from '../scripts/lib/csharp-web-recipes.mjs';
+import {csharpReferenceNames} from '../scripts/lib/csharp-probe-assets.mjs';
 
 test('Roslyn instalado ejecuta las pruebas del puente con referencias del SDK local', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-csharp-managed-'));
@@ -40,6 +41,7 @@ test('Roslyn instalado ejecuta las pruebas del puente con referencias del SDK lo
 </Project>`);
   await Promise.all([
     copyFile(new URL('../specs/csharp/browser-probe/ProbeEngine.cs', import.meta.url), join(directory, 'ProbeEngine.cs')),
+    copyFile(new URL('../specs/csharp/browser-probe/ProbeCompletion.cs', import.meta.url), join(directory, 'ProbeCompletion.cs')),
     copyFile(new URL('./fixtures/csharp-probe-managed.cs', import.meta.url), join(directory, 'Program.cs')),
     mkdir(join(directory, 'packages')),
   ]);
@@ -47,9 +49,10 @@ test('Roslyn instalado ejecuta las pruebas del puente con referencias del SDK lo
   dotnet('build', project, '--no-restore', '--disable-build-servers');
   const recipes = (await csharpWebRecipes()).filter(recipe => Number(major) >= 10 || recipe.minimumLanguageVersion !== '14.0');
   const oracles = join(directory, 'recipes.json');
-  await writeFile(oracles, JSON.stringify(recipes));
-  const output = dotnet('run', '--no-build', '--project', project, '--', join(packs, pack, 'ref', tfm), oracles);
+  await writeFile(oracles, JSON.stringify({recipes, completion: csharpCompletionCases}));
+  const output = dotnet('run', '--no-build', '--project', project, '--', join(packs, pack, 'ref', tfm), oracles, ...csharpReferenceNames);
   assert.match(output, /Roslyn .*20 corridas verificadas/);
-  assert.ok(output.includes(`Bloque B: ${recipes.length} recetas originales y editadas verificadas`));
+  assert.ok(output.includes(`Bloques B y C: ${recipes.length} recetas originales y editadas verificadas`));
+  assert.ok(output.includes(`Sugerencias C#: ${csharpCompletionCases.length} casos verificados`));
   t.diagnostic('SDK ' + version + ' · ' + output.trim());
 });

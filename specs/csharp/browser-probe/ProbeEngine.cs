@@ -26,6 +26,14 @@ internal sealed class ProbeEngine(IEnumerable<MetadataReference> references, Lan
     private int sequence;
     private ProgramImage? pending;
 
+    public ProbeSuggestions? Complete(string source, int position)
+    {
+        if (Encoding.UTF8.GetByteCount(source) > 64 * 1024) return null;
+        SyntaxTree syntax = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(language), "Program.cs");
+        CSharpCompilation analysis = CSharpCompilation.Create("Analysis", [syntax], references, CompilationOptions);
+        return ProbeCompletion.Find(analysis.GetSemanticModel(syntax), source, position);
+    }
+
     public CompilationResult Compile(string source)
     {
         pending = null;

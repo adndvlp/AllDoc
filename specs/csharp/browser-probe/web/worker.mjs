@@ -34,6 +34,13 @@ self.onmessage = async ({data}) => {
   busy = true;
   try {
     if (data?.type === 'prepare') {await prepare(); return;}
+    if (data?.type === 'complete' && bridge) {
+      try {
+        const result = JSON.parse(bridge.Complete(data.source, data.position));
+        postMessage({type: 'completion', id: data.id, result});
+      } catch {postMessage({type: 'completion', id: data.id, failed: true});}
+      return;
+    }
     if (data?.type !== 'run' || !bridge) return;
     const {id, draft} = data;
     const compileStart = performance.now();
