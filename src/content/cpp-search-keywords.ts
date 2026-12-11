@@ -1771,5 +1771,182 @@ export const cppKeywords: Readonly<Record<string, readonly string[]>> = {
     "C++23 print",
     "__cpp_lib_print",
     "salida formateada"
+  ],
+  "lenguajes/cpp/concurrencia/definicion": [
+    "concurrencia",
+    "sincronización",
+    "hilos C++",
+    "trabajador",
+    "resultados por hilo"
+  ],
+  "lenguajes/cpp/concurrencia/thread": [
+    "std::thread",
+    "join",
+    "joinable",
+    "unir un hilo",
+    "-pthread"
+  ],
+  "lenguajes/cpp/concurrencia/jthread": [
+    "std::jthread",
+    "request_stop",
+    "stop_token",
+    "cancelación cooperativa",
+    "condition_variable_any"
+  ],
+  "lenguajes/cpp/concurrencia/data-race": [
+    "data race",
+    "carrera de datos",
+    "happens-before",
+    "modelo de memoria",
+    "acceso compartido"
+  ],
+  "lenguajes/cpp/concurrencia/mutex": [
+    "std::mutex",
+    "lock_guard",
+    "scoped_lock",
+    "exclusión mutua",
+    "deadlock",
+    "región crítica"
+  ],
+  "lenguajes/cpp/concurrencia/condition-variable": [
+    "std::condition_variable",
+    "wait",
+    "notify_one",
+    "predicado",
+    "despertar espurio"
+  ],
+  "lenguajes/cpp/concurrencia/atomic": [
+    "std::atomic",
+    "fetch_add",
+    "memory_order_relaxed",
+    "contador atómico"
+  ],
+  "lenguajes/cpp/concurrencia/future-async": [
+    "std::future",
+    "std::promise",
+    "std::async",
+    "launch::async",
+    "get",
+    "estado compartido"
+  ],
+  "lenguajes/cpp/interoperabilidad/definicion": [
+    "interoperabilidad C++",
+    "frontera C",
+    "plataforma",
+    "interfaz binaria"
+  ],
+  "lenguajes/cpp/interoperabilidad/c-vs-cpp": [
+    "C frente a C++",
+    "dialecto",
+    "C17",
+    "C++20",
+    "RAII",
+    "biblioteca C"
+  ],
+  "lenguajes/cpp/interoperabilidad/extern-c": [
+    "extern \"C\"",
+    "extern C",
+    "name mangling",
+    "enlazar C y C++",
+    "__cplusplus",
+    "objeto C"
+  ],
+  "lenguajes/cpp/interoperabilidad/malloc-free": [
+    "std::malloc",
+    "std::free",
+    "malloc",
+    "free",
+    "propiedad",
+    "deleter"
+  ],
+  "lenguajes/cpp/interoperabilidad/casts-avanzados": [
+    "const_cast",
+    "reinterpret_cast",
+    "aliasing",
+    "representación de objeto",
+    "cv qualifiers"
+  ],
+  "lenguajes/cpp/interoperabilidad/abi": [
+    "ABI",
+    "portabilidad",
+    "alignof",
+    "offsetof",
+    "alineación",
+    "padding",
+    "estándar de disposición"
+  ],
+  "lenguajes/cpp/interoperabilidad/sockets": [
+    "sockets POSIX",
+    "socketpair",
+    "Winsock",
+    "WSAStartup",
+    "closesocket",
+    "Ws2_32"
+  ],
+  "lenguajes/cpp/herramientas/definicion": [
+    "herramientas C++",
+    "toolchain",
+    "build",
+    "compilación",
+    "tests",
+    "depuración"
+  ],
+  "lenguajes/cpp/herramientas/compiladores": [
+    "GCC",
+    "g++",
+    "Clang",
+    "clang++",
+    "MSVC",
+    "cl",
+    "/std:c++20",
+    "_MSVC_LANG"
+  ],
+  "lenguajes/cpp/herramientas/build": [
+    "Make",
+    "Makefile",
+    "CMake",
+    "CMakeLists.txt",
+    "cmake --build",
+    "CMAKE_CXX_STANDARD"
+  ],
+  "lenguajes/cpp/herramientas/paquetes": [
+    "dependencias C++",
+    "paquetes",
+    "find_package",
+    "imported target",
+    "CONFIG",
+    "gestor de paquetes"
+  ],
+  "lenguajes/cpp/herramientas/debug": [
+    "depuración C++",
+    "LLDB",
+    "GDB",
+    "breakpoint",
+    "frame variable",
+    "símbolos"
+  ],
+  "lenguajes/cpp/herramientas/sanitizers": [
+    "ASan",
+    "UBSan",
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer",
+    "heap-buffer-overflow",
+    "signed integer overflow"
+  ],
+  "lenguajes/cpp/herramientas/pruebas": [
+    "pruebas unitarias",
+    "CTest",
+    "add_test",
+    "casos inválidos",
+    "regresión",
+    "código de salida"
+  ],
+  "lenguajes/cpp/herramientas/optimizacion": [
+    "optimización",
+    "benchmark",
+    "-O0",
+    "-O2",
+    "medición",
+    "checksum"
   ]
 };

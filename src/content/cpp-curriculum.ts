@@ -1510,5 +1510,138 @@ export const cppCurriculum = [
         "description": "`std::print` escribe una plantilla formateada en un flujo. `std::println` añade un salto de línea. Las sobrecargas de `<print>` pueden recibir un `FILE*` como `stderr`."
       }
     ]
+  },
+  {
+    "key": "concurrencia",
+    "label": "Concurrencia",
+    "children": [
+      {
+        "id": "lenguajes/cpp/concurrencia/definicion",
+        "label": "Definición",
+        "description": "La concurrencia permite coordinar tareas con periodos de ejecución que se solapan. La biblioteca estándar proporciona hilos y primitivas para compartir trabajo y resultados."
+      },
+      {
+        "id": "lenguajes/cpp/concurrencia/thread",
+        "label": "std::thread y join",
+        "description": "`std::thread` inicia un hilo que ejecuta una función. `join()` espera a que termine y sincroniza su finalización con el hilo que lo llamó."
+      },
+      {
+        "id": "lenguajes/cpp/concurrencia/jthread",
+        "label": "std::jthread y cancelación cooperativa",
+        "description": "`std::jthread` puede pasar un `std::stop_token` a la tarea. Su destructor solicita la parada y une el hilo cuando sigue siendo joinable."
+      },
+      {
+        "id": "lenguajes/cpp/concurrencia/data-race",
+        "label": "Data races y modelo de memoria",
+        "description": "Existe una data race cuando dos accesos conflictivos a la misma ubicación pueden ejecutarse concurrentemente, al menos uno es no atómico, y falta una relación de sincronización que los ordene. En C++ produce comportamiento indefinido."
+      },
+      {
+        "id": "lenguajes/cpp/concurrencia/mutex",
+        "label": "mutex, lock_guard, scoped_lock",
+        "description": "Un mutex permite dar acceso exclusivo a una región crítica. `lock_guard` libera el bloqueo al salir de su ámbito y `scoped_lock` puede adquirir varios mutex en la misma operación."
+      },
+      {
+        "id": "lenguajes/cpp/concurrencia/condition-variable",
+        "label": "condition_variable",
+        "description": "Una variable de condición permite dormir mientras se espera un cambio en el estado compartido. La variante de `wait` con predicado reevalúa la condición bajo el mutex."
+      },
+      {
+        "id": "lenguajes/cpp/concurrencia/atomic",
+        "label": "atomic",
+        "description": "`std::atomic<T>` ofrece operaciones atómicas sobre un valor. `fetch_add` realiza la lectura y la modificación como una sola operación."
+      },
+      {
+        "id": "lenguajes/cpp/concurrencia/future-async",
+        "label": "future, promise, async",
+        "description": "`std::promise` establece un valor o una excepción en un estado compartido. `std::future` permite recuperar ese resultado y `std::async` crea un futuro a partir de una función."
+      }
+    ]
+  },
+  {
+    "key": "interoperabilidad",
+    "label": "Interoperabilidad y plataforma",
+    "children": [
+      {
+        "id": "lenguajes/cpp/interoperabilidad/definicion",
+        "label": "Definición",
+        "description": "La interoperabilidad permite que un programa C++ use componentes construidos con otros lenguajes o con APIs de una plataforma. La interfaz compartida gobierna los tipos, el enlace y la propiedad de los recursos."
+      },
+      {
+        "id": "lenguajes/cpp/interoperabilidad/c-vs-cpp",
+        "label": "C frente a C++",
+        "description": "C y C++ tienen reglas y bibliotecas propias. En una integración cada unidad se compila en su lenguaje, y el programa C++ puede envolver una interfaz C con tipos y gestión de vida de su biblioteca."
+      },
+      {
+        "id": "lenguajes/cpp/interoperabilidad/extern-c",
+        "label": "extern \"C\"",
+        "description": "`extern \"C\"` declara enlace de lenguaje C para una interfaz desde C++. Un encabezado compartido puede condicionar ese bloque con `__cplusplus`."
+      },
+      {
+        "id": "lenguajes/cpp/interoperabilidad/malloc-free",
+        "label": "malloc y free",
+        "description": "`malloc` reserva almacenamiento y `free` lo libera. En C++20 ese almacenamiento puede iniciar implícitamente la vida de tipos adecuados como `int`. Los tipos con construcción no trivial requieren gestionar también la construcción y destrucción."
+      },
+      {
+        "id": "lenguajes/cpp/interoperabilidad/casts-avanzados",
+        "label": "const_cast y reinterpret_cast",
+        "description": "`const_cast` ajusta calificadores como `const`. `reinterpret_cast` permite conversiones de bajo nivel con reglas propias de alineación y acceso."
+      },
+      {
+        "id": "lenguajes/cpp/interoperabilidad/abi",
+        "label": "Portabilidad, ABI y alineación",
+        "description": "La ABI define convenciones binarias como llamadas, símbolos, alineación y disposición de datos. El tamaño y los desplazamientos de una estructura pueden variar por compilador u objetivo."
+      },
+      {
+        "id": "lenguajes/cpp/interoperabilidad/sockets",
+        "label": "Sockets POSIX y Winsock",
+        "description": "Los sockets son recursos del sistema operativo. POSIX usa descriptores y `close`. Winsock requiere inicialización y usa `SOCKET`, `closesocket` y `WSACleanup`."
+      }
+    ]
+  },
+  {
+    "key": "herramientas",
+    "label": "Herramientas de proyecto",
+    "children": [
+      {
+        "id": "lenguajes/cpp/herramientas/definicion",
+        "label": "Definición",
+        "description": "Las herramientas de proyecto convierten fuentes en un ejecutable, configuran dependencias y ayudan a observar, comprobar y medir el programa."
+      },
+      {
+        "id": "lenguajes/cpp/herramientas/compiladores",
+        "label": "GCC, Clang y MSVC",
+        "description": "GCC, Clang y MSVC son familias de compiladores. En GCC se usa `g++` y en Clang `clang++` para enlazar C++. En MSVC el driver es `cl`."
+      },
+      {
+        "id": "lenguajes/cpp/herramientas/build",
+        "label": "Make y CMake",
+        "description": "Make ejecuta reglas escritas en un Makefile. CMake configura y genera un sistema de construcción para un proyecto descrito en `CMakeLists.txt`."
+      },
+      {
+        "id": "lenguajes/cpp/herramientas/paquetes",
+        "label": "Dependencias y paquetes",
+        "description": "Una dependencia proporciona cabeceras, bibliotecas o herramientas que usa el proyecto. Con CMake, `find_package` puede cargar la configuración de un paquete y exponer sus targets."
+      },
+      {
+        "id": "lenguajes/cpp/herramientas/debug",
+        "label": "Depuración",
+        "description": "Un depurador permite localizar funciones y examinar el programa mientras se ejecuta. Compilar con `-g` conserva información de depuración y `-O0` facilita relacionarla con el código fuente."
+      },
+      {
+        "id": "lenguajes/cpp/herramientas/sanitizers",
+        "label": "Sanitizadores ASan y UBSan",
+        "description": "AddressSanitizer instrumenta accesos para detectar errores de memoria. UndefinedBehaviorSanitizer instrumenta operaciones para detectar ciertas clases de comportamiento indefinido."
+      },
+      {
+        "id": "lenguajes/cpp/herramientas/pruebas",
+        "label": "Pruebas unitarias",
+        "description": "Una prueba unitaria comprueba un comportamiento de una función o componente aislado. CTest puede ejecutar los casos registrados en CMake y comunicar cuáles fallaron."
+      },
+      {
+        "id": "lenguajes/cpp/herramientas/optimizacion",
+        "label": "Optimización y medición",
+        "description": "Las opciones de optimización cambian cómo el compilador genera el programa. Una medición útil fija el trabajo, comprueba el resultado y repite las corridas en condiciones comparables."
+      }
+    ]
   }
 ];

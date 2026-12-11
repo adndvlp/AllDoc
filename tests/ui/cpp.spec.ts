@@ -33,9 +33,9 @@ test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async 
 test('cpp: grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="cpp"]');
-  await expect(topic).toContainText('271 conceptos');
+  await expect(topic).toContainText('294 conceptos');
   await topic.getByLabel('C++', {exact: true}).press('Enter');
-  await expect(topic.locator('[data-cpp-group]')).toHaveCount(26);
+  await expect(topic.locator('[data-cpp-group]')).toHaveCount(29);
   const flow = topic.locator('[data-cpp-group="control-flujo"]');
   await flow.getByLabel('Control de flujo', {exact: true}).press('Space');
   await flow.getByRole('link', {name: 'Validación, centinelas y acumuladores'}).click();
@@ -127,5 +127,30 @@ test('cpp: C++ moderno descarga el módulo y muestra C++23 con instrucciones loc
   await expected.getByText('Ver salida esperada', {exact: true}).click();
   await expect(expected.getByRole('region', {name: /^Resultado de/})).toContainText('Cantidad: 24');
   await expect(expected.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('cpp: concurrencia local, proyecto C y C++ y diagnóstico de ASan', async ({page}) => {
+  const group = root + '/concurrencia';
+  await page.goto(group, {waitUntil: 'commit'});
+  await expect(page).toHaveURL(group + '/definicion');
+  await page.goto(group + '/jthread');
+  const thread = page.locator('[data-cpp-example="Despierta una espera al solicitar la parada"]');
+  await thread.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(thread.locator('pre').filter({hasText: '-pthread'})).toBeVisible();
+  await expect(thread.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+
+  await page.goto(root + '/interoperabilidad/extern-c');
+  const mixed = page.locator('[data-cpp-example="Enlaza una función C desde C++"]');
+  await mixed.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(mixed.locator('pre').filter({hasText: '-std=c17'})).toContainText('-std=c++20');
+  const download = page.waitForEvent('download');
+  await mixed.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('enlazar-objeto-c.zip');
+
+  await page.goto(root + '/herramientas/sanitizers');
+  const asan = page.locator('[data-cpp-example="Detecta una lectura fuera del vector con ASan"]');
+  await asan.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  await expect(asan.getByRole('region', {name: /^Resultado de/})).toContainText('heap-buffer-overflow');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });

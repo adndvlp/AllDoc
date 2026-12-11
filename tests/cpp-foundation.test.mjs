@@ -18,6 +18,8 @@ const polymorphicId = 'cpp/polimorfismo/destructor-virtual/equipos-polimorficos'
 const genericLibraryId = 'cpp/algoritmos-stl/sort/biblioteca-generica';
 const modernPrefix = 'cpp/cpp-moderno/';
 const modernRecipes = recipes.filter(({id}) => id.startsWith(modernPrefix));
+const platformGroups = ['concurrencia', 'interoperabilidad', 'herramientas'];
+const platformRecipes = recipes.filter(({id}) => platformGroups.includes(id.split('/')[1]));
 
 test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio y dependencias previas', async () => {
   const markdown = await readFile(new URL('../specs/cpp-sdd.md', import.meta.url), 'utf8');
@@ -36,12 +38,12 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
     assert.equal(new Set(notes).size, notes.length, key);
     const ids = notes.map(note => `lenguajes/cpp/${key}/${note}`);
     groups.set(key, ids);
-    if (['B1', 'B2', 'B3'].includes(block) || key === 'cpp-moderno') published.push([key, ids]);
+    if (block !== 'B5') published.push([key, ids]);
     totals.set(block, (totals.get(block) ?? 0) + notes.length);
   }
   assert.deepEqual([...totals.values()], [66, 103, 90, 35, 7]);
   assert.deepEqual(groupsPublished.slice(0, published.length).map(({key, children}) => [key, children.map(({meta}) => meta.id)]), published,
-    'Los bloques B1, B2, B3 y C++ moderno deben seguir el orden del SDD');
+    'Los bloques B1 a B4 deben seguir el orden del SDD');
   for (const {key, children} of groupsPublished) {
     const planned = groups.get(key);
     assert.ok(planned, key);
@@ -51,7 +53,7 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
 });
 
 test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado y símbolos', async () => {
-  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 271);
+  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 294);
   const group = groupsPublished.find(({key}) => key === 'funciones');
   const {body, meta} = group.children.find(({meta}) => meta.id.endsWith('/referencias'));
   const [recipe] = body.examples;
@@ -64,6 +66,25 @@ test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado
   assert.equal(recipe.profile, 'cpp20-hosted');
   assert.equal(recipe.external, true);
   assert.deepEqual(recipe.expected, {stdout: '5\n', stderr: '', status: 0});
+});
+
+test('B4 nativo fija las salidas de concurrencia, empaqueta C y C++ y publica diagnósticos de dos sanitizadores', async () => {
+  const byId = new Map(platformRecipes.map(recipe => [recipe.id, recipe]));
+  assert.equal(byId.get('cpp/concurrencia/atomic/contar-operaciones')?.expected.stdout, '2000\n');
+  const linkage = byId.get('cpp/interoperabilidad/extern-c/enlazar-objeto-c');
+  assert.ok(linkage, 'Falta el proyecto que enlaza C y C++');
+  assert.match(linkage.commands, /cc -std=c17[^\n]+medicion\.c/);
+  assert.match(linkage.commands, /c\+\+ -std=c\+\+20[^\n]+medicion\.o/);
+  const {downloads: archives} = await prepareCppSource(source);
+  const zip = await JSZip.loadAsync(archives[linkage.archive]);
+  assert.ok(zip.file('enlazar-objeto-c/medicion.c'));
+  assert.match(await zip.file('enlazar-objeto-c/medicion.h').async('string'), /extern "C"/);
+  const sockets = [...byId.values()].filter(({id}) => id.startsWith('cpp/interoperabilidad/sockets/'));
+  assert.deepEqual(sockets.map(({profile}) => profile), ['cpp20-posix', 'cpp20-win32']);
+  assert.match(sockets[1].commands, /Ws2_32\.lib/i);
+  const sanitizers = [...byId.values()].filter(({id}) => id.startsWith('cpp/herramientas/sanitizers/'));
+  assert.deepEqual(sanitizers.map(({resultKind, expected}) => [resultKind, expected.phase, expected.fragment]),
+    [['diagnostico', 'ejecucion', 'heap-buffer-overflow'], ['diagnostico', 'ejecucion', 'signed integer overflow']]);
 });
 
 test('C++ moderno declara modos distintos, un Concept que rechaza texto y un módulo descargable', async () => {
@@ -155,25 +176,25 @@ const channels = ({stdout, stderr, status}) => ({stdout, stderr, status});
 async function nativeRunner(t, compiler) {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-cpp-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
-  const run = (command, args, input) => spawnSync(command, args, {cwd: directory, input, encoding: 'utf8', timeout: 15_000,
+  const run = (command, args, input, cwd = directory) => spawnSync(command, args, {cwd, input, encoding: 'utf8', timeout: 15_000,
     env: {...process.env, LC_ALL: 'C', ALLDOC_CPP_COMPILER: compiler, CXX: compiler}});
   const version = run(compiler, ['--version']);
   assert.equal(version.status, 0, version.error?.message || version.stderr);
   t.diagnostic(version.stdout.split('\n')[0]);
-  async function execute(recipe, code = recipe.code) {
-    await writeFile(join(directory, recipe.filename), code + '\n');
+  async function execute(recipe, code = recipe.code, cwd = directory) {
+    await writeFile(join(cwd, recipe.filename), code + '\n');
     for (const {path, code: file} of recipe.sourceFiles ?? []) {
-      const target = join(directory, path);
+      const target = join(cwd, path);
       await mkdir(dirname(target), {recursive: true});
       await writeFile(target, file + '\n');
     }
     for (const path of recipe.inputFiles ?? []) {
-      const target = join(directory, path);
+      const target = join(cwd, path);
       await mkdir(dirname(target), {recursive: true});
       await writeFile(target, downloads[path]);
     }
     const commands = recipe.commands.replace(/^(\s*)c\+\+(?= )/gm, '$1"$ALLDOC_CPP_COMPILER"');
-    const result = run('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', commands]);
+    const result = run('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', commands], undefined, cwd);
     assert.equal(result.error, undefined, recipe.id);
     assert.equal(result.signal, null, recipe.id);
     return result;
@@ -184,7 +205,7 @@ async function nativeRunner(t, compiler) {
 test('GCC y Clang cotejan las recetas publicadas de C++ con sus entradas, archivos y diagnósticos', {skip: posixOnly}, async t => {
   for (const compiler of nativeCompilers) {
     const {directory, run, execute} = await nativeRunner(t, compiler);
-    for (const recipe of recipes.filter(({id}) => !id.startsWith(modernPrefix))) {
+    for (const recipe of recipes.filter(recipe => !recipe.id.startsWith(modernPrefix) && !platformRecipes.includes(recipe))) {
       for (const path of Object.keys(recipe.expectedFiles ?? {})) await rm(join(directory, path), {force: true});
       const result = await execute(recipe);
       if (recipe.resultKind === 'diagnostico') {
@@ -264,6 +285,71 @@ int main() {`).replace('    for (const auto& equipo : equipos)',
     assert.equal(rejected.status, 1, rejected.error?.message || rejected.stderr);
     assert.match(rejected.stderr, /incrementar/);
   }
+});
+
+test('B4 nativo verifica concurrencia determinista, enlace mixto, POSIX y herramientas', {skip: posixOnly}, async t => {
+  const local = platformRecipes.filter(({profile, resultKind}) => profile !== 'cpp20-win32' && resultKind === 'salida');
+  assert.equal(local.length, 22);
+  for (const compiler of nativeCompilers) {
+    const {directory, run, execute} = await nativeRunner(t, compiler);
+    for (const recipe of local) {
+      const cwd = await mkdtemp(join(directory, 'receta-'));
+      if (recipe.id.endsWith('/enlazar-objeto-c')) {
+        const sourceFiles = recipe.sourceFiles.map(file => file.path === 'medicion.h'
+          ? {...file, code: 'unsigned contar_canales(unsigned mascara);'} : file);
+        const rejected = await execute({...recipe, sourceFiles}, recipe.code, cwd);
+        assert.notEqual(rejected.status, 0);
+        assert.match(rejected.stderr, /undefined|unresolved/i);
+        assert.match(rejected.stderr, /contar_canales/);
+        assert.equal(rejected.stdout, '');
+      }
+      const result = await execute(recipe, recipe.code, cwd);
+      assert.deepEqual(channels(result), recipe.expected, recipe.id + '\n' + result.stderr);
+      if (recipe.id.startsWith('cpp/concurrencia/')) {
+        for (let rep = 0; rep < 5; rep++) {
+          assert.deepEqual(channels(run('./ejemplo', [], undefined, cwd)), recipe.expected, recipe.id);
+        }
+      }
+      if (recipe.id.endsWith('/comprobar-con-ctest')) {
+        assert.match(await readFile(join(cwd, 'pruebas.log'), 'utf8'), /cantidad_valida[\s\S]*cantidad_invalida/);
+        const brokenCwd = await mkdtemp(join(directory, 'ctest-regresion-'));
+        const broken = await execute(recipe, recipe.code.replace('decenas * 10', 'decenas * 9'), brokenCwd);
+        assert.notEqual(broken.status, 0, recipe.id);
+        assert.match(await readFile(join(brokenCwd, 'pruebas.log'), 'utf8'), /cantidad_valida[^\n]*Failed/);
+      }
+    }
+  }
+});
+
+test('B4 nativo observa errores de ASan y UBSan y verifica sus correcciones', {skip: posixOnly}, async t => {
+  const {directory, execute} = await nativeRunner(t, 'clang++');
+  const sanitizers = platformRecipes.filter(({id}) => id.startsWith('cpp/herramientas/sanitizers/'));
+  assert.equal(sanitizers.length, 2);
+  for (const recipe of sanitizers) {
+    const cwd = await mkdtemp(join(directory, 'sanitizador-'));
+    const result = await execute(recipe, recipe.code, cwd);
+    assert.ok(result.status > 0, recipe.id);
+    assert.equal(result.stdout, '');
+    assert.ok(result.stderr.includes(recipe.expected.fragment), result.stderr);
+    const corrected = recipe.code.replace('indice = 3', 'indice = 2').replace('incremento = 1', 'incremento = 0');
+    assert.deepEqual(channels(await execute(recipe, corrected, cwd)), {stdout: '', stderr: '', status: 0});
+  }
+});
+
+test('B4 nativo prueba Winsock con MSVC', {skip: process.platform !== 'win32' && 'Requiere Windows con MSVC'}, async t => {
+  const recipe = platformRecipes.find(({profile}) => profile === 'cpp20-win32');
+  assert.ok(recipe);
+  const directory = await mkdtemp(join(tmpdir(), 'alldoc-cpp-win-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  await writeFile(join(directory, recipe.filename), recipe.code + '\n');
+  const [build, executable] = recipe.commands.split(/\s+&&\s+/);
+  const [compiler, ...args] = build.split(/\s+/);
+  const options = {cwd: directory, encoding: 'utf8', timeout: 15_000};
+  const compiled = spawnSync(compiler, args, options);
+  assert.equal(compiled.status, 0, compiled.error?.message || compiled.stdout + compiled.stderr);
+  const result = spawnSync(join(directory, executable), [], options);
+  assert.equal(result.error, undefined);
+  assert.deepEqual(channels({...result, stdout: result.stdout.replace(/\r\n/g, '\n')}), recipe.expected);
 });
 
 test('C++ moderno compila por característica, comprueba el flujo y requiere la biblioteca de C++23', {skip: posixOnly}, async t => {

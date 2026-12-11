@@ -1,7 +1,7 @@
 import {createCourseArchive, fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 import {validCArgs, validCStdin} from './c-browser-input.mjs';
 
-const blocks = new RegExp('^' + fence + '(c|cpp|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+const blocks = new RegExp('^' + fence + '(c|cpp|cmake|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
 const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
 const cFormat = {tool: 'c', label: 'C', profiles: new Set([
@@ -65,10 +65,11 @@ function parseInput(fields, id) {
 function parseSources(blocks, main, id, tool) {
   const used = new Set([main]);
   return blocks.map(([, language, path, code]) => {
-    const expected = path === 'Makefile' ? 'makefile' : /\.cppm?$/.test(path) ? 'cpp' : 'c';
+    const cmake = path === 'CMakeLists.txt' || /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.cmake$/.test(path);
+    const expected = cmake ? 'cmake' : path === 'Makefile' ? 'makefile' : /\.cppm?$/.test(path) ? 'cpp' : 'c';
+    const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cppm?)$/.test(path);
     if (!path || used.has(path) || !code.trim() || language !== expected
-      || (path.endsWith('.cppm') && tool !== 'cpp')
-      || (path !== 'Makefile' && !/^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cppm?)$/.test(path))) {
+      || ((cmake || path.endsWith('.cppm')) && tool !== 'cpp') || (!cmake && !source && path !== 'Makefile')) {
       throw new Error('Archivo de proyecto inválido en ' + id);
     }
     used.add(path);
@@ -101,10 +102,13 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles, standard
     throw new Error(`Receta de ${label} incompleta en ${numberedId}`);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
-  const standard = standards?.[profile];
-  if (standard) {
-    const modes = [...commands.matchAll(/(?:^|\s)-std=([^\s]+)/g)];
-    if (!modes.length || modes.some(([, mode]) => mode !== standard)) throw new Error('Estándar de compilación incompatible en ' + id);
+  const requiredModes = standards?.[profile];
+  if (requiredModes) {
+    const modes = new Set([...commands.matchAll(/(?:^|\s)(-std=|\/std:|-DCMAKE_CXX_STANDARD=)([^\s]+)/g)]
+      .map(([, option, mode]) => option === '-DCMAKE_CXX_STANDARD=' ? 'c++' + mode : mode));
+    if (modes.size !== requiredModes.length || requiredModes.some(mode => !modes.has(mode))) {
+      throw new Error('Estándar de compilación incompatible en ' + id);
+    }
   }
   const sourceFiles = parseSources(fenced, filename, id, tool);
   const archive = 'proyectos/' + id.slice(tool.length + 1) + '.zip';

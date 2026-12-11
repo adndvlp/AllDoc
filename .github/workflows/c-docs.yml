@@ -114,10 +114,11 @@ jobs:
           node-version: '26'
           cache: npm
       - run: npm ci
-      - name: Compilar y ejecutar el ejemplo de Win32
+      - name: Compilar y ejecutar Win32 y Winsock
         shell: cmd
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
           if not defined VSINSTALL exit /b 1
           call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          node --test --test-name-pattern=Win32 tests/c-modern.test.mjs
+          node --test --test-name-pattern=Win32 tests/c-modern.test.mjs || exit /b 1
+          node --test --test-name-pattern=Winsock tests/cpp-foundation.test.mjs

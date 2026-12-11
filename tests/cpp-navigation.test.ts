@@ -19,7 +19,8 @@ const published = [['introduccion', 7], ['tipos-variables', 15], ['operadores', 
   ['cadenas', 11], ['colecciones-basicas', 9], ['punteros', 11], ['memoria', 9], ['clases', 13],
   ['copia-movimiento', 13], ['excepciones', 9], ['archivos', 9], ['preprocesador', 9], ['herencia', 8],
   ['polimorfismo', 12], ['sobrecarga-operadores', 9], ['plantillas', 10], ['contenedores', 12],
-  ['iteradores', 7], ['callables', 7], ['algoritmos-stl', 14], ['utilidades', 11], ['cpp-moderno', 12]] as const;
+  ['iteradores', 7], ['callables', 7], ['algoritmos-stl', 14], ['utilidades', 11], ['cpp-moderno', 12],
+  ['concurrencia', 8], ['interoperabilidad', 7], ['herramientas', 8]] as const;
 
 test('C++ registra Funciones en Lenguajes y cada ficha usa su ruta canónica sin asociar un motor', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'cpp');
@@ -69,7 +70,10 @@ test('el buscador resuelve sintaxis y términos de los grupos publicados de C++'
     ['iterator invalidation', 'iteradores/invalidacion'], ['std::invoke', 'callables/invoke'],
     ['std::lower_bound', 'algoritmos-stl/busqueda-ordenada'], ['std::format', 'utilidades/format'],
     ['requires', 'cpp-moderno/concepts'], ['co_await', 'cpp-moderno/coroutines'], ['std::expected', 'cpp-moderno/expected'],
-    ['std::println', 'cpp-moderno/print'], ['export module', 'cpp-moderno/modules']]) {
+    ['std::println', 'cpp-moderno/print'], ['export module', 'cpp-moderno/modules'],
+    ['std::jthread', 'concurrencia/jthread'], ['std::condition_variable', 'concurrencia/condition-variable'],
+    ['Winsock', 'interoperabilidad/sockets'], ['extern C', 'interoperabilidad/extern-c'],
+    ['AddressSanitizer', 'herramientas/sanitizers'], ['CTest', 'herramientas/pruebas']]) {
     const result = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C++');
     assert.equal(result?.id, 'lenguajes/cpp/' + id, query);
   }

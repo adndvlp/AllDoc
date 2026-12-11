@@ -10724,6 +10724,1078 @@ c++ -std=c++23 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
     ./ejemplo
 ```
 
+## Concurrencia
+
+**Clave** `concurrencia`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La concurrencia permite coordinar tareas con periodos de ejecución que se solapan. La biblioteca estándar proporciona hilos y primitivas para compartir trabajo y resultados.
+**Búsqueda** concurrencia, sincronización, hilos C++, trabajador, resultados por hilo
+**Para recordar** Reparte la propiedad de los datos y reúne los resultados en un punto de sincronización.
+**Ver también** `callables/lambdas`, `copia-movimiento/raii`
+
+#### Reúne resultados de dos tareas independientes
+
+**Clave** `reunir-resultados`
+**Objetivo** Haz que cada hilo escriba en una posición propia. Suma los resultados en el hilo principal después de join.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"39\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <thread>
+
+int main() {
+    std::array resultados{0, 0};
+    std::thread primero([&] { resultados[0] = 18; });
+    std::thread segundo([&] { resultados[1] = 21; });
+    primero.join();
+    segundo.join();
+    std::cout << resultados[0] + resultados[1] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::thread` y `join`
+
+**Clave** `thread`
+**Definición** `std::thread` inicia un hilo que ejecuta una función. `join()` espera a que termine y sincroniza su finalización con el hilo que lo llamó.
+**Búsqueda** std::thread, join, joinable, unir un hilo, -pthread
+**Para recordar** Asegúrate de unir el hilo antes de destruir un objeto `std::thread` que todavía es joinable. Las referencias capturadas deben seguir vivas mientras el hilo las usa.
+
+#### Lee el resultado después de unir el hilo
+
+**Clave** `esperar-lectura`
+**Objetivo** Calcula una lectura en un hilo y muéstrala después de que join termine.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"20\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <thread>
+
+int main() {
+    int lectura = 0;
+    std::thread lector([&] { lectura = 12 + 8; });
+    lector.join();
+    std::cout << lectura << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::jthread` y cancelación cooperativa
+
+**Clave** `jthread`
+**Definición** `std::jthread` puede pasar un `std::stop_token` a la tarea. Su destructor solicita la parada y une el hilo cuando sigue siendo joinable.
+**Búsqueda** std::jthread, request_stop, stop_token, cancelación cooperativa, condition_variable_any
+**Para recordar** Escoge un punto donde la tarea compruebe la parada o una espera que acepte el token. La petición depende de la cooperación de la tarea.
+
+#### Despierta una espera al solicitar la parada
+
+**Clave** `cancelar-espera`
+**Objetivo** Coordina el inicio con una promesa, solicita la parada y comprueba la respuesta antes de leer el estado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true\n","stderr":"","status":0}
+
+```cpp
+#include <condition_variable>
+#include <future>
+#include <iostream>
+#include <mutex>
+#include <stop_token>
+#include <thread>
+
+int main() {
+    std::mutex mutex;
+    std::condition_variable_any espera;
+    std::promise<void> inicio;
+    auto listo = inicio.get_future();
+    bool cancelado = false;
+
+    std::jthread tarea([&](std::stop_token token) {
+        std::unique_lock lock{mutex};
+        inicio.set_value();
+        const bool termino = espera.wait(lock, token, [] { return false; });
+        cancelado = !termino && token.stop_requested();
+    });
+
+    listo.wait();
+    tarea.request_stop();
+    tarea.join();
+    std::cout << std::boolalpha << cancelado << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Data races y modelo de memoria
+
+**Clave** `data-race`
+**Definición** Existe una data race cuando dos accesos conflictivos a la misma ubicación pueden ejecutarse concurrentemente, al menos uno es no atómico, y falta una relación de sincronización que los ordene. En C++ produce comportamiento indefinido.
+**Búsqueda** data race, carrera de datos, happens-before, modelo de memoria, acceso compartido
+**Para recordar** Protege la ubicación con el mismo mutex, usa un tipo atómico donde corresponda o reparte la propiedad de los datos.
+**Ver también** `memoria/ub`, `concurrencia/mutex`
+
+#### Protege todas las actualizaciones del contador
+
+**Clave** `evitar-carrera`
+**Objetivo** Dos hilos actualizan un contador con la misma exclusión mutua. El principal lee el total después de unirlos.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"200\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <mutex>
+#include <thread>
+
+int main() {
+    std::mutex acceso;
+    int cuenta = 0;
+    const auto turno = [&] {
+        for (int i = 0; i < 100; ++i) {
+            const std::lock_guard lock{acceso};
+            ++cuenta;
+        }
+    };
+    std::thread a(turno);
+    std::thread b(turno);
+    a.join();
+    b.join();
+    std::cout << cuenta << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `mutex`, `lock_guard`, `scoped_lock`
+
+**Clave** `mutex`
+**Definición** Un mutex permite dar acceso exclusivo a una región crítica. `lock_guard` libera el bloqueo al salir de su ámbito y `scoped_lock` puede adquirir varios mutex en la misma operación.
+**Búsqueda** std::mutex, lock_guard, scoped_lock, exclusión mutua, deadlock, región crítica
+**Para recordar** Mantén la región crítica pequeña. Cuando una operación necesita varios mutex, adquiere el conjunto completo en el mismo punto.
+
+#### Transfiere unidades en ambos sentidos y conserva el total
+
+**Clave** `transferir-con-bloqueos`
+**Objetivo** Protege el par de saldos durante cada transferencia y cuenta las operaciones con un mutex independiente.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9 16 25\n2 operaciones\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <mutex>
+#include <thread>
+
+int main() {
+    int norte = 10;
+    int sur = 15;
+    int operaciones = 0;
+    std::mutex acceso_norte, acceso_sur, acceso_operaciones;
+    const auto transferir = [&](int& origen, int& destino, int unidades) {
+        {
+            const std::scoped_lock saldos{acceso_norte, acceso_sur};
+            origen -= unidades;
+            destino += unidades;
+        }
+        const std::lock_guard contador{acceso_operaciones};
+        ++operaciones;
+    };
+    std::thread a([&] { transferir(norte, sur, 4); });
+    std::thread b([&] { transferir(sur, norte, 3); });
+    a.join();
+    b.join();
+    std::cout << norte << ' ' << sur << ' ' << norte + sur << '\n';
+    std::cout << operaciones << " operaciones\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `condition_variable`
+
+**Clave** `condition-variable`
+**Definición** Una variable de condición permite dormir mientras se espera un cambio en el estado compartido. La variante de `wait` con predicado reevalúa la condición bajo el mutex.
+**Búsqueda** std::condition_variable, wait, notify_one, predicado, despertar espurio
+**Para recordar** Actualiza los datos y la condición con el mismo mutex. La notificación avisa del cambio y el predicado decide cuándo continuar.
+
+#### Entrega una lectura a un consumidor
+
+**Clave** `esperar-con-predicado`
+**Objetivo** Publica una lectura e informa al consumidor con notify_one. El predicado también permite seguir si la publicación llegó primero.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"24\n","stderr":"","status":0}
+
+```cpp
+#include <condition_variable>
+#include <iostream>
+#include <mutex>
+#include <thread>
+
+int main() {
+    std::mutex acceso;
+    std::condition_variable disponible;
+    int lectura = 0;
+    bool lista = false;
+
+    std::thread productor([&] {
+        {
+            const std::lock_guard lock{acceso};
+            lectura = 24;
+            lista = true;
+        }
+        disponible.notify_one();
+    });
+
+    int copia;
+    {
+        std::unique_lock lock{acceso};
+        disponible.wait(lock, [&] { return lista; });
+        copia = lectura;
+    }
+    productor.join();
+    std::cout << copia << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `atomic`
+
+**Clave** `atomic`
+**Definición** `std::atomic<T>` ofrece operaciones atómicas sobre un valor. `fetch_add` realiza la lectura y la modificación como una sola operación.
+**Búsqueda** std::atomic, fetch_add, memory_order_relaxed, contador atómico
+**Para recordar** El orden relajado sirve para un contador independiente. Si necesitas publicar otros datos entre hilos, establece una sincronización apropiada.
+**Ver también** `concurrencia/data-race`
+
+#### Cuenta operaciones concurrentes sin perder incrementos
+
+**Clave** `contar-operaciones`
+**Objetivo** Ejecuta mil incrementos en cada trabajador. Comprueba el total después de unir los dos hilos.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2000\n","stderr":"","status":0}
+
+```cpp
+#include <atomic>
+#include <iostream>
+#include <thread>
+
+int main() {
+    std::atomic<int> cuenta{0};
+    const auto contar = [&] {
+        for (int i = 0; i < 1000; ++i) {
+            cuenta.fetch_add(1, std::memory_order_relaxed);
+        }
+    };
+    std::thread a(contar);
+    std::thread b(contar);
+    a.join();
+    b.join();
+    std::cout << cuenta.load(std::memory_order_relaxed) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `future`, `promise`, `async`
+
+**Clave** `future-async`
+**Definición** `std::promise` establece un valor o una excepción en un estado compartido. `std::future` permite recuperar ese resultado y `std::async` crea un futuro a partir de una función.
+**Búsqueda** std::future, std::promise, std::async, launch::async, get, estado compartido
+**Para recordar** Usa `get()` para recuperar el resultado y propagar posibles excepciones. Elige `std::launch::async` si necesitas solicitar ejecución asíncrona explícita.
+
+#### Recibe un valor prometido y otro asíncrono
+
+**Clave** `combinar-resultados`
+**Objetivo** Entrega la primera lectura con promise y la segunda con async. Muestra el total una vez disponibles ambos valores.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** GCC o Clang con C++20, una biblioteca estándar con hilos y una terminal POSIX. El comando usa -pthread.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"39\n","stderr":"","status":0}
+
+```cpp
+#include <future>
+#include <iostream>
+#include <thread>
+#include <utility>
+
+int main() {
+    std::promise<int> promesa;
+    auto primera = promesa.get_future();
+    auto segunda = std::async(std::launch::async, [] { return 21; });
+    std::jthread tarea([p = std::move(promesa)]() mutable { p.set_value(18); });
+    const int total = primera.get() + segunda.get();
+    std::cout << total << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -pthread main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Interoperabilidad y plataforma
+
+**Clave** `interoperabilidad`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La interoperabilidad permite que un programa C++ use componentes construidos con otros lenguajes o con APIs de una plataforma. La interfaz compartida gobierna los tipos, el enlace y la propiedad de los recursos.
+**Búsqueda** interoperabilidad C++, frontera C, plataforma, interfaz binaria
+**Para recordar** Elige tipos que ambos lados entiendan y documenta quién asigna, usa y libera cada recurso.
+**Ver también** `preprocesador/traduccion-enlazado`, `interoperabilidad/extern-c`
+
+#### Adapta a un contenedor C++ una función con puntero y longitud
+
+**Clave** `adaptar-puntero-y-longitud`
+**Objetivo** Pasa un búfer y su longitud explícita a una interfaz con la forma habitual de C.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <cstddef>
+#include <iostream>
+
+int total(const int* lecturas, std::size_t cantidad) {
+    int resultado = 0;
+    for (std::size_t i = 0; i < cantidad; ++i) resultado += lecturas[i];
+    return resultado;
+}
+
+int main() {
+    const std::array lecturas{2, 7, 3};
+    std::cout << total(lecturas.data(), lecturas.size()) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### C frente a C++
+
+**Clave** `c-vs-cpp`
+**Definición** C y C++ tienen reglas y bibliotecas propias. En una integración cada unidad se compila en su lenguaje, y el programa C++ puede envolver una interfaz C con tipos y gestión de vida de su biblioteca.
+**Búsqueda** C frente a C++, dialecto, C17, C++20, RAII, biblioteca C
+**Para recordar** Usa un encabezado compatible en la frontera entre lenguajes. Mantén las plantillas y los tipos de la STL del lado de C++.
+**Ver también** `interoperabilidad/extern-c`
+
+#### Muestra un resultado C++ con una función de la biblioteca de C
+
+**Clave** `imprimir-desde-cstdio`
+**Objetivo** Usa std::array y std::size_t del lado C++, y pasa el tamaño con el formato de std::printf.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lecturas: 3\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <cstdio>
+
+int main() {
+    const std::array valores{18, 21, 24};
+    std::printf("Lecturas: %zu\n", valores.size());
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `extern "C"`
+
+**Clave** `extern-c`
+**Definición** `extern "C"` declara enlace de lenguaje C para una interfaz desde C++. Un encabezado compartido puede condicionar ese bloque con `__cplusplus`.
+**Búsqueda** extern "C", extern C, name mangling, enlazar C y C++, __cplusplus, objeto C
+**Para recordar** Compila los archivos C con el driver de C y enlaza el resultado con el driver de C++.
+**Ver también** `preprocesador/linkage-odr`
+
+#### Enlaza una función C desde C++
+
+**Clave** `enlazar-objeto-c`
+**Objetivo** Compila la implementación C y enlázala con el importador C++ que incluye el mismo encabezado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-mixed`
+**Requisitos** Compiladores compatibles de C17 y C++20, y una terminal POSIX.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Canales activos: 2\n","stderr":"","status":0}
+
+```cpp
+#include "medicion.h"
+#include <iostream>
+
+int main() {
+    std::cout << "Canales activos: " << contar_canales(3u) << '\n';
+}
+```
+
+```c medicion.h
+#ifndef ALLDOC_MEDICION_H
+#define ALLDOC_MEDICION_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+unsigned contar_canales(unsigned mascara);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+```
+
+```c medicion.c
+#include "medicion.h"
+
+unsigned contar_canales(unsigned mascara) {
+    return (mascara & 1u) + ((mascara >> 1u) & 1u);
+}
+```
+
+```bash
+cc -std=c17 -Wall -Wextra -pedantic-errors -c medicion.c -o medicion.o &&
+    c++ -std=c++20 -Wall -Wextra -pedantic-errors main.cpp medicion.o -o ejemplo &&
+    ./ejemplo
+```
+
+### `malloc` y `free`
+
+**Clave** `malloc-free`
+**Definición** `malloc` reserva almacenamiento y `free` lo libera. En C++20 ese almacenamiento puede iniciar implícitamente la vida de tipos adecuados como `int`. Los tipos con construcción no trivial requieren gestionar también la construcción y destrucción.
+**Búsqueda** std::malloc, std::free, malloc, free, propiedad, deleter
+**Para recordar** Empareja `malloc` con `free` y `new` con `delete`. Para conservar RAII al recibir memoria de C, usa un propietario con el liberador apropiado.
+**Ver también** `copia-movimiento/unique-ptr`, `memoria/new-delete`
+
+#### Libera automáticamente un bloque obtenido con malloc
+
+**Clave** `adoptar-bloque-c`
+**Objetivo** Comprueba la reserva y administra el bloque con unique_ptr y un liberador std::free.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"24\n","stderr":"","status":0}
+
+```cpp
+#include <cstdlib>
+#include <iostream>
+#include <memory>
+
+int main() {
+    std::unique_ptr<int, decltype(&std::free)> lectura{
+        static_cast<int*>(std::malloc(sizeof(int))), &std::free
+    };
+    if (!lectura) return 1;
+    *lectura = 24;
+    std::cout << *lectura << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `const_cast` y `reinterpret_cast`
+
+**Clave** `casts-avanzados`
+**Definición** `const_cast` ajusta calificadores como `const`. `reinterpret_cast` permite conversiones de bajo nivel con reglas propias de alineación y acceso.
+**Búsqueda** const_cast, reinterpret_cast, aliasing, representación de objeto, cv qualifiers
+**Para recordar** Solo escribe después de quitar `const` si el objeto original es mutable. Una conversión de puntero por sí sola no autoriza desreferenciarlo como cualquier tipo.
+**Ver también** `tipos-variables/static-cast`, `memoria/ub`
+
+#### Recupera la mutabilidad y lee un byte de la representación
+
+**Clave** `convertir-con-precondiciones`
+**Objetivo** Recupera una referencia al objeto mutable original. Lee la representación de un char a través de unsigned char.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"21 true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int lectura = 18;
+    const int& vista = lectura;
+    const_cast<int&>(vista) = 21;
+
+    const char codigo = 'S';
+    const auto* byte = reinterpret_cast<const unsigned char*>(&codigo);
+    std::cout << lectura << ' ' << std::boolalpha
+              << (*byte == static_cast<unsigned char>(codigo)) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Portabilidad, ABI y alineación
+
+**Clave** `abi`
+**Definición** La ABI define convenciones binarias como llamadas, símbolos, alineación y disposición de datos. El tamaño y los desplazamientos de una estructura pueden variar por compilador u objetivo.
+**Búsqueda** ABI, portabilidad, alignof, offsetof, alineación, padding, estándar de disposición
+**Para recordar** Verifica una ABI concreta al intercambiar binarios. Para un fichero o protocolo usa campos serializados con una representación explícita.
+**Ver también** `archivos/binario`
+
+#### Comprueba propiedades de alineación sin fijar desplazamientos
+
+**Clave** `comprobar-disposicion`
+**Objetivo** Comprueba las restricciones para un tipo de disposición estándar sin depender del tamaño concreto de sus campos.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
+
+```cpp
+#include <cstddef>
+#include <iostream>
+#include <type_traits>
+
+struct Medida {
+    char canal;
+    int valor;
+};
+
+int main() {
+    static_assert(std::is_standard_layout_v<Medida>);
+    static_assert(offsetof(Medida, canal) == 0);
+    std::cout << std::boolalpha
+              << (offsetof(Medida, valor) % alignof(int) == 0) << ' '
+              << (sizeof(Medida) % alignof(Medida) == 0) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Sockets POSIX y Winsock
+
+**Clave** `sockets`
+**Definición** Los sockets son recursos del sistema operativo. POSIX usa descriptores y `close`. Winsock requiere inicialización y usa `SOCKET`, `closesocket` y `WSACleanup`.
+**Búsqueda** sockets POSIX, socketpair, Winsock, WSAStartup, closesocket, Ws2_32
+**Para recordar** Comprueba los códigos de retorno y cierra los recursos con la API de su plataforma. Las dos recetas usan recursos locales al proceso.
+
+#### Intercambia un byte con un par de sockets POSIX
+
+**Clave** `intercambiar-byte-posix`
+**Objetivo** Crea un par local conectado, envía un byte, comprueba que se recibe y cierra ambos descriptores.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-posix`
+**Requisitos** Linux o macOS con GCC o Clang en C++20 y socketpair de POSIX.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Recibido: S\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <sys/socket.h>
+#include <unistd.h>
+
+int main() {
+    int extremos[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, extremos) == -1) return 1;
+
+    const char enviado = 'S';
+    char recibido = '\0';
+    const auto envio = send(extremos[0], &enviado, 1, 0);
+    const auto recepcion = envio == 1 ? recv(extremos[1], &recibido, 1, 0) : -1;
+    const int cerrar_envio = close(extremos[0]);
+    const int cerrar_recepcion = close(extremos[1]);
+    if (recepcion != 1 || cerrar_envio != 0 || cerrar_recepcion != 0) return 2;
+
+    std::cout << "Recibido: " << recibido << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Inicializa y cierra un socket Winsock
+
+**Clave** `iniciar-winsock`
+**Objetivo** Inicializa Winsock 2.2, crea un socket IPv4, ciérralo y libera Winsock.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-win32`
+**Requisitos** Windows, MSVC con C++20 y el SDK de Windows. Ejecuta los comandos en Developer Command Prompt.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Winsock listo\n","stderr":"","status":0}
+
+```cpp
+#include <winsock2.h>
+#include <iostream>
+
+int main() {
+    WSADATA datos{};
+    if (WSAStartup(MAKEWORD(2, 2), &datos) != 0) return 1;
+
+    const SOCKET canal = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (canal == INVALID_SOCKET) {
+        WSACleanup();
+        return 2;
+    }
+
+    const int cierre = closesocket(canal);
+    const int limpieza = WSACleanup();
+    if (cierre == SOCKET_ERROR || limpieza == SOCKET_ERROR) return 3;
+    std::cout << "Winsock listo\n";
+}
+```
+
+```bash
+cl /nologo /std:c++20 /EHsc /W4 main.cpp /Fe:ejemplo.exe /link Ws2_32.lib &&
+    ejemplo.exe
+```
+
+## Herramientas de proyecto
+
+**Clave** `herramientas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Las herramientas de proyecto convierten fuentes en un ejecutable, configuran dependencias y ayudan a observar, comprobar y medir el programa.
+**Búsqueda** herramientas C++, toolchain, build, compilación, tests, depuración
+**Para recordar** Registra los comandos y la versión de las herramientas con las que comprobaste el resultado.
+**Ver también** `preprocesador/traduccion-enlazado`
+
+#### Construye un ejecutable pequeño con advertencias
+
+**Clave** `compilar-con-advertencias`
+**Objetivo** Compila y enlaza una sola unidad con advertencias activadas y ejecuta el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Suma: 63\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <numeric>
+
+int main() {
+    const std::array lecturas{18, 21, 24};
+    std::cout << "Suma: " << std::accumulate(lecturas.begin(), lecturas.end(), 0) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### GCC, Clang y MSVC
+
+**Clave** `compiladores`
+**Definición** GCC, Clang y MSVC son familias de compiladores. En GCC se usa `g++` y en Clang `clang++` para enlazar C++. En MSVC el driver es `cl`.
+**Búsqueda** GCC, g++, Clang, clang++, MSVC, cl, /std:c++20, _MSVC_LANG
+**Para recordar** Registra la versión y selecciona el modo explícitamente. Para compilar esta ficha con MSVC puedes usar `cl /nologo /std:c++20 /EHsc main.cpp` desde Developer Command Prompt.
+
+#### Comprueba el modo de compilación con una aserción
+
+**Clave** `comprobar-modo`
+**Objetivo** Comprueba en compilación que el modo es C++20 o posterior y ejecuta el binario.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Modo compatible con C++20\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+#if defined(_MSVC_LANG)
+constexpr auto modo = _MSVC_LANG;
+#else
+constexpr auto modo = __cplusplus;
+#endif
+
+static_assert(modo >= 202002L);
+
+int main() {
+    std::cout << "Modo compatible con C++20\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Make y CMake
+
+**Clave** `build`
+**Definición** Make ejecuta reglas escritas en un Makefile. CMake configura y genera un sistema de construcción para un proyecto descrito en `CMakeLists.txt`.
+**Búsqueda** Make, Makefile, CMake, CMakeLists.txt, cmake --build, CMAKE_CXX_STANDARD
+**Para recordar** Configura en un directorio de build separado para mantener las fuentes y los artefactos independientes.
+**Ver también** `preprocesador/traduccion-enlazado`
+
+#### Construye el mismo programa con Make y CMake
+
+**Clave** `construir-con-make-y-cmake`
+**Objetivo** Usa el proyecto descargable para compilar la misma unidad con ambas herramientas y comparar sus salidas.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GNU Make, CMake 3.20 o posterior, GCC o Clang y una terminal POSIX.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lecturas: 3\nLecturas: 3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Lecturas: 3\n";
+}
+```
+
+```makefile Makefile
+CXXFLAGS = -std=c++20 -Wall -Wextra -Wpedantic
+
+ejemplo: main.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+```
+
+```cmake CMakeLists.txt
+cmake_minimum_required(VERSION 3.20)
+project(lecturas LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+add_executable(ejemplo main.cpp)
+```
+
+```bash
+make -s CXX="${CXX:-c++}" &&
+    ./ejemplo &&
+    cmake -S . -B build -DCMAKE_CXX_STANDARD=20 >/dev/null &&
+    cmake --build build >/dev/null &&
+    ./build/ejemplo
+```
+
+### Dependencias y paquetes
+
+**Clave** `paquetes`
+**Definición** Una dependencia proporciona cabeceras, bibliotecas o herramientas que usa el proyecto. Con CMake, `find_package` puede cargar la configuración de un paquete y exponer sus targets.
+**Búsqueda** dependencias C++, paquetes, find_package, imported target, CONFIG, gestor de paquetes
+**Para recordar** Registra las versiones y el origen de las dependencias externas. Vincula el target provisto por el paquete para heredar sus requisitos de uso.
+**Ver también** `herramientas/build`
+
+#### Consume el target de un paquete incluido en el proyecto
+
+**Clave** `consumir-paquete-local`
+**Objetivo** CMake busca la configuración incluida en el ZIP y propaga el directorio de cabeceras del paquete a la aplicación.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** CMake 3.20 o posterior, GCC o Clang y una terminal POSIX. El paquete de cabeceras se incluye en el ZIP.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Calibrada: 30\n","stderr":"","status":0}
+
+```cpp
+#include <medicion.h>
+#include <iostream>
+
+int main() {
+    std::cout << "Calibrada: " << ajustar_lectura(28) << '\n';
+}
+```
+
+```cmake CMakeLists.txt
+cmake_minimum_required(VERSION 3.20)
+project(paquete_local LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+find_package(medicion CONFIG REQUIRED PATHS "${CMAKE_CURRENT_SOURCE_DIR}/paquete" NO_DEFAULT_PATH)
+add_executable(ejemplo main.cpp)
+target_link_libraries(ejemplo PRIVATE medicion::ajuste)
+```
+
+```cmake paquete/medicion-config.cmake
+add_library(medicion::ajuste INTERFACE IMPORTED)
+set_target_properties(medicion::ajuste PROPERTIES
+    INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/../include")
+```
+
+```c include/medicion.h
+#ifndef ALLDOC_PAQUETE_MEDICION_H
+#define ALLDOC_PAQUETE_MEDICION_H
+
+inline int ajustar_lectura(int valor) {
+    return valor + 2;
+}
+
+#endif
+```
+
+```bash
+cmake -S . -B build -DCMAKE_CXX_STANDARD=20 >/dev/null &&
+    cmake --build build >/dev/null &&
+    ./build/ejemplo
+```
+
+### Depuración
+
+**Clave** `debug`
+**Definición** Un depurador permite localizar funciones y examinar el programa mientras se ejecuta. Compilar con `-g` conserva información de depuración y `-O0` facilita relacionarla con el código fuente.
+**Búsqueda** depuración C++, LLDB, GDB, breakpoint, frame variable, símbolos
+**Para recordar** Detén el programa en una función y examina el marco seleccionado. Usa `frame variable` en LLDB o `info locals` en GDB después de ejecutar hasta ese punto.
+
+#### Resuelve un punto de interrupción por nombre
+
+**Clave** `localizar-punto-de-interrupcion`
+**Objetivo** Guarda el informe del depurador en depuracion.txt, comprueba que se resolvió el punto y ejecuta el binario.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang, una terminal POSIX y GDB o LLDB.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"22\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int calcular(int lectura) { return lectura + 2; }
+
+int main() {
+    std::cout << calcular(20) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -g -O0 main.cpp -o ejemplo &&
+    if command -v gdb >/dev/null 2>&1; then
+        gdb -nx -batch -ex 'break calcular' -ex 'info breakpoints' ./ejemplo > depuracion.txt
+    else
+        lldb --batch -o 'breakpoint set --name calcular' -o 'breakpoint list' ./ejemplo > depuracion.txt
+    fi &&
+    grep -Eq 'Breakpoint [0-9]+(:| at)' depuracion.txt &&
+    ./ejemplo
+```
+
+### Sanitizadores ASan y UBSan
+
+**Clave** `sanitizers`
+**Definición** AddressSanitizer instrumenta accesos para detectar errores de memoria. UndefinedBehaviorSanitizer instrumenta operaciones para detectar ciertas clases de comportamiento indefinido.
+**Búsqueda** ASan, UBSan, AddressSanitizer, UndefinedBehaviorSanitizer, heap-buffer-overflow, signed integer overflow
+**Para recordar** Un informe indica qué ocurrió en el recorrido probado. Corrige el defecto y repite la ejecución instrumentada.
+**Ver también** `memoria/errores-memoria`, `memoria/ub`
+
+#### Detecta una lectura fuera del vector con ASan
+
+**Clave** `detectar-acceso-fuera`
+**Objetivo** Ejecuta la lectura intencional del índice 3 con AddressSanitizer. Después corrige el índice a 2 y repite con ASan.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** Clang con runtime de AddressSanitizer y una terminal POSIX.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"phase":"ejecucion","fragment":"heap-buffer-overflow"}
+
+```cpp
+#include <cstddef>
+#include <vector>
+
+int main() {
+    const std::vector datos{1, 2, 3};
+    volatile std::size_t indice = 3;
+    return datos[indice] == 3 ? 0 : 1;
+}
+```
+
+```bash
+clang++ -std=c++20 -g -O1 -fno-omit-frame-pointer -fsanitize=address main.cpp -o ejemplo &&
+    ASAN_OPTIONS=detect_leaks=0:abort_on_error=0 ./ejemplo
+```
+
+#### Detecta un desbordamiento con UBSan
+
+**Clave** `detectar-desbordamiento`
+**Objetivo** Ejecuta la suma intencional sobre el máximo de int con UBSan. Después cambia el incremento a cero para comprobar la corrección.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** Clang con runtime de UndefinedBehaviorSanitizer y una terminal POSIX.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"phase":"ejecucion","fragment":"signed integer overflow"}
+
+```cpp
+#include <limits>
+
+int main() {
+    volatile int incremento = 1;
+    const int limite = std::numeric_limits<int>::max();
+    const int resultado = limite + incremento;
+    return resultado == limite ? 0 : 1;
+}
+```
+
+```bash
+clang++ -std=c++20 -g -O1 -fno-sanitize-recover=all -fsanitize=undefined main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Pruebas unitarias
+
+**Clave** `pruebas`
+**Definición** Una prueba unitaria comprueba un comportamiento de una función o componente aislado. CTest puede ejecutar los casos registrados en CMake y comunicar cuáles fallaron.
+**Búsqueda** pruebas unitarias, CTest, add_test, casos inválidos, regresión, código de salida
+**Para recordar** Incluye entradas válidas e inválidas. Usa un código de salida que indique si la aserción pasó, incluso en una compilación Release.
+**Ver también** `herramientas/build`
+
+#### Ejecuta dos pruebas de dominio con CTest
+
+**Clave** `comprobar-con-ctest`
+**Objetivo** Registra un caso válido y un caso con entrada inválida. Consulta pruebas.log para ver el informe de CTest.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** CMake y CTest 3.20 o posteriores, GCC o Clang y una terminal POSIX.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Dos pruebas correctas\n","stderr":"","status":0}
+
+```cpp
+#include <optional>
+#include <string_view>
+
+std::optional<int> convertir(int decenas) {
+    if (decenas < 0 || decenas > 100) return std::nullopt;
+    return decenas * 10;
+}
+
+int main(int argc, char** argv) {
+    if (argc != 2) return 2;
+    const std::string_view caso{argv[1]};
+    if (caso == "valido") return convertir(3) == 30 ? 0 : 1;
+    if (caso == "invalido") return !convertir(-1) ? 0 : 1;
+    return 2;
+}
+```
+
+```cmake CMakeLists.txt
+cmake_minimum_required(VERSION 3.20)
+project(pruebas_unidad LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+enable_testing()
+add_executable(comprobar main.cpp)
+add_test(NAME cantidad_valida COMMAND comprobar valido)
+add_test(NAME cantidad_invalida COMMAND comprobar invalido)
+```
+
+```bash
+cmake -S . -B build -DCMAKE_CXX_STANDARD=20 >/dev/null &&
+    cmake --build build >/dev/null &&
+    ctest --test-dir build --output-on-failure > pruebas.log &&
+    grep -Fq '100% tests passed, 0 tests failed out of 2' pruebas.log &&
+    printf 'Dos pruebas correctas\n'
+```
+
+### Optimización y medición
+
+**Clave** `optimizacion`
+**Definición** Las opciones de optimización cambian cómo el compilador genera el programa. Una medición útil fija el trabajo, comprueba el resultado y repite las corridas en condiciones comparables.
+**Búsqueda** optimización, benchmark, -O0, -O2, medición, checksum
+**Para recordar** Primero comprueba que las variantes producen el mismo resultado. Mide con una entrada representativa y registra el compilador, sus opciones y el entorno.
+**Ver también** `utilidades/chrono`
+
+#### Compara la misma operación con dos niveles de optimización
+
+**Clave** `comparar-niveles`
+**Objetivo** Construye dos variantes y dales el mismo número de lecturas. Después puedes medirlas por separado con time ./base 1000 y time ./optimizado 1000.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Suma: 50500\nSuma: 50500\n","stderr":"","status":0}
+
+```cpp
+#include <charconv>
+#include <cstdint>
+#include <iostream>
+#include <string_view>
+#include <system_error>
+
+int main(int argc, char** argv) {
+    if (argc != 2) return 1;
+    int lecturas = 0;
+    const std::string_view entrada{argv[1]};
+    const auto fin = entrada.data() + entrada.size();
+    const auto [cursor, error] = std::from_chars(entrada.data(), fin, lecturas);
+    if (error != std::errc{} || cursor != fin || lecturas < 1 || lecturas > 1'000'000) return 2;
+    std::int64_t suma = 0;
+    for (int i = 0; i < lecturas; ++i) suma += (i % 100) + 1;
+    std::cout << "Suma: " << suma << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -O0 main.cpp -o base &&
+    c++ -std=c++20 -O2 main.cpp -o optimizado &&
+    ./base 1000 &&
+    ./optimizado 1000
+```
+
 ## Fuentes
 
 - [SDD de C++ y bibliografía](cpp-sdd.md)
@@ -10750,3 +11822,13 @@ c++ -std=c++23 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
 - [Borrador C++23 N4950, expected](https://timsong-cpp.github.io/cppwp/n4950/expected)
 - [Borrador C++23 N4950, funciones print](https://timsong-cpp.github.io/cppwp/n4950/print.fun)
 - [GCC 14, soporte de print](https://gcc.gnu.org/gcc-14/changes.html)
+- [Borrador C++20 N4861, biblioteca de hilos](https://timsong-cpp.github.io/cppwp/n4861/thread)
+- [Borrador C++20 N4861, modelo de memoria y carreras de datos](https://timsong-cpp.github.io/cppwp/n4861/intro.races)
+- [Borrador C++20 N4861, enlace de lenguaje](https://timsong-cpp.github.io/cppwp/n4861/dcl.link)
+- [Borrador C++20 N4861, almacenamiento de malloc](https://timsong-cpp.github.io/cppwp/n4861/c.malloc)
+- [The Open Group, socketpair](https://pubs.opengroup.org/onlinepubs/9799919799/functions/socketpair.html)
+- [Microsoft Learn, inicialización de Winsock](https://learn.microsoft.com/en-us/windows/win32/winsock/initializing-winsock)
+- [CMake, find_package](https://cmake.org/cmake/help/latest/command/find_package.html)
+- [CMake, registro de pruebas con add_test](https://cmake.org/cmake/help/latest/command/add_test.html)
+- [Clang, AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html)
+- [Clang, UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html)
