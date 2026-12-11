@@ -17,5 +17,6 @@
     <EmbeddedResource Include="$(ProbeReferences)/System.Runtime.dll" LogicalName="Probe.System.Runtime.dll" />
     <EmbeddedResource Include="$(ProbeReferences)/System.Console.dll" LogicalName="Probe.System.Console.dll" />
     <EmbeddedResource Include="$(ProbeReferences)/System.Threading.Tasks.dll" LogicalName="Probe.System.Threading.Tasks.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Collections.dll" LogicalName="Probe.System.Collections.dll" />
   </ItemGroup>
 </Project>

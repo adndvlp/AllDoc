@@ -15,4 +15,6 @@ El build de práctica verifica los hashes de P5 antes de copiar sus binarios. `r
 
 En la fase roja fallaron la resolución de los perfiles concretos, la validación de `Program.cs` y la inicialización del contexto. Esas mismas pruebas pasan tras conectar el panel. También se verificaron mensajes de otra sesión, borradores ajenos, coordenadas con CRLF y Unicode, integridad de binarios y regresiones de la sesión compartida.
 
-El workflow **Verificar editor de C#** prepara .NET y los motores de regresión. Ejecuta 15 casos del panel en cinco proyectos de Chromium, Firefox y WebKit, junto con recorridos de SQLite y Rust. El entorno local devolvió `EPERM` al abrir el puerto. Quedan pendientes los resultados de esa corrida y la verificación física. [Workflow](../../.github/workflows/csharp-editor.yml)
+El workflow **Verificar editor de C#** prepara .NET y los motores de regresión. En P6 ejecutó 15 casos del panel en cinco proyectos de Chromium, Firefox y WebKit, junto con recorridos de SQLite y Rust. El entorno local devolvió `EPERM` al abrir el puerto. [Workflow](../../.github/workflows/csharp-editor.yml)
+
+El commit `c8c6f88` aprobó los 21 casos del editor y sus regresiones en CI. La verificación de apuntes y la prueba aislada de Roslyn también quedaron aprobadas. La verificación física y la publicación general siguen pendientes. [Editor](https://github.com/adndvlp/AllDoc/actions/runs/48764530393) · [Apuntes](https://github.com/adndvlp/AllDoc/actions/runs/48764530479) · [Prototipo](https://github.com/adndvlp/AllDoc/actions/runs/48764530087)

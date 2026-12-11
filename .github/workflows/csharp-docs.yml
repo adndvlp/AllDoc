@@ -19,6 +19,7 @@ on:
       - 'tests/csharp-*'
       - '!tests/csharp-browser-probe.test.mjs'
       - '!tests/csharp-probe-managed.native.mjs'
+      - '!tests/csharp-block-b.test.ts'
       - 'tests/ui/csharp.spec.ts'
   workflow_dispatch:
 

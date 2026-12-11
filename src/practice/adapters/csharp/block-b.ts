@@ -1,0 +1,17 @@
+export const csharpBlockB = [
+  {id: 'csharp/clases-y-objetos/igualdad/comparar-identidad', before: 'var segunda = new Etiqueta("Ana");',
+    after: 'var segunda = primera;', stdout: 'True\nTrue\n'},
+  {id: 'csharp/clases-y-objetos/field/validar-field', before: 'Cantidad = 4', after: 'Cantidad = 7', stdout: 'Rechazada\n7\n'},
+  {id: 'csharp/herencia-e-interfaces/virtual-override/resolver-virtual', before: 'new Personal()', after: 'new Etiqueta()', stdout: 'General\n'},
+  {id: 'csharp/herencia-e-interfaces/interface/intercambiar-etiqueta', before: 'etiqueta = new Remota();',
+    after: 'etiqueta = new Local();', stdout: 'Local\nLocal\n'},
+  {id: 'csharp/tipos-definidos/record-class/equivalencia-sin-identidad', before: 'var segunda = new Etiqueta("DOC", 24);',
+    after: 'var segunda = new Etiqueta("DOC", 25);', stdout: 'False\nFalse\n'},
+  {id: 'csharp/tipos-definidos/record-struct/separar-copias', before: 'copia.X = 9;', after: 'copia.X = 5;', stdout: 'True\n5\n'},
+  {id: 'csharp/genericos/metodos-genericos/intercambiar-valores', before: 'int derecha = 7;', after: 'int derecha = 11;', stdout: '11,3\nLuis,Ana\n'},
+  {id: 'csharp/genericos/restricciones/rechazar-tipo-valor', before: 'Crear<int>()', after: 'Crear<object>()', stdout: 'System.Object\n'},
+  {id: 'csharp/colecciones/list/modificar-lista', before: 'nombres.Remove("Ana");', after: 'nombres.Remove("Luis");', stdout: '2\nAna\n'},
+  {id: 'csharp/colecciones/dictionary/consultar-claves', before: 'TryGetValue(99,', after: 'TryGetValue(2,', stdout: 'Ana\nLuis\n'},
+  {id: 'csharp/algoritmos/ordenamiento/ordenar-por-insercion', before: '{ 4, 1, 4, 2 }', after: '{ 3, 1, 3, 2 }', stdout: '1,2,3,3\n0\n'},
+  {id: 'csharp/algoritmos/recorrido-arbol/recorrer-en-orden', before: 'new Nodo(12)', after: 'new Nodo(14)', stdout: '2,4,6,8,14\n8,4,2,6,14\n'},
+] as const;

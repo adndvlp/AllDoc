@@ -63,7 +63,7 @@ export async function prepareCsharpProbe() {
     await copyFile(resolve(sourceDirectory, 'web', name), join(bundle, name));
   }
   const references = [];
-  for (const name of ['System.Runtime.dll', 'System.Console.dll', 'System.Threading.Tasks.dll']) {
+  for (const name of ['System.Runtime.dll', 'System.Console.dll', 'System.Threading.Tasks.dll', 'System.Collections.dll']) {
     references.push({name, sha256: sha256(await readFile(join(referencePath, name)))});
   }
   const assetList = outputs.find(path => basename(path) === 'project.assets.json');

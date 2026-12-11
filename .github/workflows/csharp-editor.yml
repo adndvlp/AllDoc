@@ -7,6 +7,7 @@ on:
       - '.github/workflows/csharp-editor.yml'
       - 'specs/csharp/browser-probe/**'
       - 'scripts/lib/csharp-*.mjs'
+      - 'scripts/verify-csharp-recipes.mjs'
       - 'scripts/build-practice-runtime.mjs'
       - 'docusaurus.config.ts'
       - 'playwright.config.ts'
@@ -19,6 +20,7 @@ on:
       - 'src/components/CsharpNotes/**'
       - 'src/content/notes/csharp/**'
       - 'tests/csharp-practice.test.ts'
+      - 'tests/csharp-block-b.test.ts'
       - 'tests/ui/csharp-practice.spec.ts'
   workflow_dispatch:
 
@@ -45,7 +47,7 @@ jobs:
           global-json-file: specs/csharp/global.json
       - run: npm ci
       - run: npm run typecheck && npm run typecheck:tests
-      - run: node --test tests/csharp-practice.test.ts tests/csharp-browser-probe.test.mjs tests/runtime-http.test.mjs
+      - run: node --test tests/csharp-practice.test.ts tests/csharp-block-b.test.ts tests/csharp-browser-probe.test.mjs tests/runtime-http.test.mjs
       - name: Instalar la carga de trabajo WASM
         working-directory: specs/csharp/browser-probe
         run: dotnet workload install wasm-tools --skip-manifest-update
@@ -57,6 +59,14 @@ jobs:
           npm run prepare:rust:runtime
           npm run prepare:c:browser
       - run: npx playwright install --with-deps chromium firefox webkit --only-shell
+      - name: Verificar las recetas del bloque B con la red bloqueada
+        run: npm run verify:csharp:recipes
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: csharp-recetas-navegadores
+          if-no-files-found: ignore
+          path: tmp/csharp-browser-probe/evidence/recipes.json
       - run: npm run build:ui
       - name: Probar C# y los recorridos de regresión de SQLite y Rust
         env:

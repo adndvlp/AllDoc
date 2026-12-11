@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {test} from 'node:test';
 import sdkPin from '../specs/csharp/global.json' with {type: 'json'};
+import {csharpWebRecipes} from '../scripts/lib/csharp-web-recipes.mjs';
 
 test('Roslyn instalado ejecuta las pruebas del puente con referencias del SDK local', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-csharp-managed-'));
@@ -44,7 +45,11 @@ test('Roslyn instalado ejecuta las pruebas del puente con referencias del SDK lo
   ]);
   dotnet('restore', project, '--source', join(directory, 'packages'));
   dotnet('build', project, '--no-restore', '--disable-build-servers');
-  const output = dotnet('run', '--no-build', '--project', project, '--', join(packs, pack, 'ref', tfm));
+  const recipes = (await csharpWebRecipes()).filter(recipe => Number(major) >= 10 || recipe.minimumLanguageVersion !== '14.0');
+  const oracles = join(directory, 'recipes.json');
+  await writeFile(oracles, JSON.stringify(recipes));
+  const output = dotnet('run', '--no-build', '--project', project, '--', join(packs, pack, 'ref', tfm), oracles);
   assert.match(output, /Roslyn .*20 corridas verificadas/);
+  assert.ok(output.includes(`Bloque B: ${recipes.length} recetas originales y editadas verificadas`));
   t.diagnostic('SDK ' + version + ' · ' + output.trim());
 });

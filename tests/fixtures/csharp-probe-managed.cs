@@ -2,11 +2,12 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using CSharpBrowserProbe;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-string[] names = ["System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll"];
+string[] names = ["System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll", "System.Collections.dll"];
 MetadataReference[] references = names.Select(name => MetadataReference.CreateFromFile(Path.Combine(args[0], name))).ToArray();
 var engine = new ProbeEngine(references, LanguageVersion.Latest);
 var noInput = new ProbeInput("", []);
@@ -65,4 +66,31 @@ for (int index = 0; index < 20; index++)
     if (index % 2 == 0) Check((await Run($"System.Console.Write({index});")).Stdout == index.ToString(), "Estado de salida aislado");
     else Check(engine.Compile(invalid).Phase == "compilation", "Diagnóstico en repetición");
 }
+using var recipes = JsonDocument.Parse(File.ReadAllText(args[1]));
+int verified = 0;
+foreach (JsonElement recipe in recipes.RootElement.EnumerateArray())
+{
+    string id = recipe.GetProperty("id").GetString()!;
+    foreach (string variant in new[] { "original", "edited" })
+    {
+        JsonElement example = recipe.GetProperty(variant);
+        string source = example.GetProperty("source").GetString()!;
+        JsonElement expected = example.GetProperty("expected");
+        if (expected.TryGetProperty("id", out JsonElement code))
+        {
+            CompilationResult result = engine.Compile(source);
+            Check(result.Phase == "compilation" && result.Diagnostics.Any(item => item.Id == code.GetString()
+                && item.Severity == "error" && item.Line == expected.GetProperty("line").GetInt32()), id + " diagnóstico " + variant);
+        }
+        else
+        {
+            ExecutionResult result = await Run(source);
+            Check(result.Phase == "execution" && result.Stdout == expected.GetProperty("stdout").GetString()
+                && result.Stderr == expected.GetProperty("stderr").GetString() && result.Exit == expected.GetProperty("status").GetInt32(),
+                id + " salida " + variant);
+        }
+    }
+    verified++;
+}
 Console.WriteLine("Roslyn " + typeof(CSharpCompilation).Assembly.GetName().Version + ": edición, diagnósticos, async, canales, límites y 20 corridas verificadas");
+Console.WriteLine("Bloque B: " + verified + " recetas originales y editadas verificadas");

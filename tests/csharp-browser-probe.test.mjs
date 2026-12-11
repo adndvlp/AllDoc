@@ -9,6 +9,27 @@ import {bootResourceLoader} from '../specs/csharp/browser-probe/web/resources.mj
 import {appCsp, frameCsp, probeHandler, runtimePolicy} from '../scripts/lib/csharp-probe-http.mjs';
 import {publishCsharpRuntime} from '../scripts/lib/csharp-runtime-assets.mjs';
 import {sha256} from '../scripts/lib/csharp-probe-assets.mjs';
+import {csharpRecipeEngines, csharpRecipePassed, csharpWebRecipes, verifiedCsharpRecipes} from '../scripts/lib/csharp-web-recipes.mjs';
+
+test('B requiere evidencia vigente de la fuente original y editada sin red en los tres motores', async () => {
+  const recipes = await csharpWebRecipes();
+  assert.equal(recipes.length, 12);
+  assert.equal(new Set(recipes.map(recipe => recipe.id)).size, recipes.length);
+  const fingerprint = 'a'.repeat(64);
+  const report = {format: 1, fingerprint, engines: csharpRecipeEngines.map(name => ({name, offline: true,
+    cases: recipes.map(({id}) => ({id, original: {passed: true}, edited: {passed: true}}))}))};
+  assert.deepEqual(verifiedCsharpRecipes(report, fingerprint), recipes.map(recipe => recipe.id));
+  assert.deepEqual(verifiedCsharpRecipes(report, 'b'.repeat(64)), []);
+  report.engines[2].cases[0].edited.passed = false;
+  assert.equal(verifiedCsharpRecipes(report, fingerprint).includes(recipes[0].id), false);
+  report.engines[1].offline = false;
+  assert.deepEqual(verifiedCsharpRecipes(report, fingerprint), []);
+  const error = {phase: 'compilation', stdout: '', stderr: '', diagnostics: [{id: 'CS0452', severity: 'error', line: 3}]};
+  const constraint = recipes.find(item => item.id.endsWith('/rechazar-tipo-valor'));
+  assert.ok(csharpRecipePassed(error, constraint.original.expected));
+  assert.equal(csharpRecipePassed({...error, stdout: 'salida indebida'}, constraint.original.expected), false);
+  assert.equal(csharpRecipePassed(error, constraint.edited.expected), false);
+});
 
 test('el borrador UTF-8 y los datos de una corrida se comprueban antes de enviarlos', () => {
   assert.deepEqual(probeInput('Console.WriteLine(5);', {stdin: 'Ana\n', args: ['aula norte']}),

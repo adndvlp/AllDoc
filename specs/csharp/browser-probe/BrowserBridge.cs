@@ -42,7 +42,7 @@ public static partial class BrowserBridge
 
     private static IEnumerable<MetadataReference> References()
     {
-        foreach (string name in new[] { "System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll" })
+        foreach (string name in new[] { "System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll", "System.Collections.dll" })
         {
             using Stream data = typeof(BrowserBridge).Assembly.GetManifestResourceStream("Probe." + name)
                 ?? throw new InvalidOperationException("Referencia de .NET ausente: " + name);

@@ -90,3 +90,27 @@ test('C# práctica: las otras recetas corresponden a su ficha y el bloque B cons
   await expect(page.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
   await expect(page.getByText('Ejecutar en tu entorno', {exact: true}).first()).toBeVisible();
 });
+
+test('C# práctica: B ejecuta una colección editada y abre solo la variante acreditada de restricciones', async ({page}) => {
+  test.setTimeout(160_000);
+  await page.goto(root + '/colecciones/list');
+  const list = await open(page);
+  await run(page).click();
+  await expect(output(page).locator('pre')).toHaveText('2\nLuis\n');
+  const draft = (await list.locator('.cm-line').allTextContents()).join('\n').replace('nombres.Remove("Ana")', 'nombres.Remove("Luis")');
+  await list.fill(draft);
+  await run(page).click();
+  await expect(output(page).locator('pre')).toHaveText('2\nAna\n');
+
+  await page.goto(root + '/genericos/restricciones');
+  await expect(page.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(1);
+  const constrained = await open(page);
+  await expect(constrained).toContainText('Crear<int>()');
+  await run(page).click();
+  await expect(practiceResults(page).getByRole('alert')).toContainText('CS0452');
+  await expect(practiceResults(page).getByRole('button', {name: 'Ir a Program.cs, línea 3'})).toBeVisible();
+  const valid = (await constrained.locator('.cm-line').allTextContents()).join('\n').replace('Crear<int>()', 'Crear<object>()');
+  await constrained.fill(valid);
+  await run(page).click();
+  await expect(output(page).locator('pre')).toHaveText('System.Object');
+});

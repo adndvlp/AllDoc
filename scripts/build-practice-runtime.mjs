@@ -32,6 +32,7 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   const rRepository = rRepoPath(rLock);
   const output = resolve(root, outDir);
   const cppRecipes = cppPreview ? readVerifiedCppRecipes() : [];
+  const csharpRecipes = csharpPreview ? (await import('./lib/csharp-web-recipes.mjs')).readVerifiedCsharpRecipes() : [];
   const stats = await new Promise((yes, no) => {
     const compiler = webpack({mode: 'production', context: root, entry: './src/practice/isolation/frame.ts',
       target: 'web', devtool: false, output: {path: output, filename: 'frame.[contenthash:12].js', chunkFilename: '[name].[contenthash:12].js', clean: true, publicPath: '/'},
@@ -44,7 +45,7 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
       plugins: [new webpack.DefinePlugin({__APP_ORIGIN__: JSON.stringify(location.appOrigin), __WEBR_REPO_PATH__: JSON.stringify(rRepository),
         __ASM_ARM_PREVIEW__: JSON.stringify(armPreview), __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreview && armPreviewA64),
         __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview), __CPP_VERIFIED_RECIPES__: JSON.stringify(cppRecipes),
-        __CSHARP_PRACTICE_PREVIEW__: JSON.stringify(csharpPreview)}), {
+        __CSHARP_PRACTICE_PREVIEW__: JSON.stringify(csharpPreview), __CSHARP_VERIFIED_RECIPES__: JSON.stringify(csharpRecipes)}), {
         apply(compiler) {compiler.hooks.thisCompilation.tap('AllDocPythonPackages', (compilation) => {
           compilation.hooks.processAssets.tapPromise({name: 'AllDocPythonPackages', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL}, async () => {
             // La distribución ya está minificada. Volver a transformar el glue
