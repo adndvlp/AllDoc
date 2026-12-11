@@ -22,7 +22,7 @@ function usePracticeController() {
   const context = useMemo(() => {
     const result = resolvePracticeEditorContext(pathname);
     const language = result?.profile.languageId;
-    if ((language === 'rust' && !rustSupported) || (language === 'c' && !cSupported)
+    if ((language === 'rust' && !rustSupported) || ((language === 'c' || language === 'cpp') && !cSupported)
       || ((language === 'nasm' || isAsmArmLanguage(language)) && !asmSupported)) return null;
     return result;
   }, [pathname, rustSupported, cSupported, asmSupported]);

@@ -6,13 +6,15 @@ import {asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {cDatasetForExample, cRuntimeId, isCFileDataset} from './adapters/c/environment.ts';
 import {cPracticeExample, isCProjectExample} from './adapters/c/examples.ts';
+import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
 import {encodeWorkspaceKey} from './workspace-key.ts';
 
 export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
   if (!identifier(profile.id) || !identifier(profile.toolKey) || !datasetReference(profile.defaultDataset)) throw new Error('Perfil de workspace inválido');
   // Se conserva la clave de los borradores existentes de Hello64.
   const example = !conceptId ? undefined : profile.runtimeId === cRuntimeId ? cPracticeExample(conceptId)
-    : profile.runtimeId === asmRuntimeId ? asmPracticeExample(conceptId) : undefined;
+    : profile.runtimeId === cppRuntimeId ? cppPracticeExample(conceptId)
+      : profile.runtimeId === asmRuntimeId ? asmPracticeExample(conceptId) : undefined;
   return encodeWorkspaceKey(profile.toolKey, profile.id, profile.defaultDataset, example === asmHelloExample ? undefined : example);
 }
 
@@ -41,7 +43,11 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     if (!registered || registered.toolKey !== toolKey
       || (editing ? registered.editorAvailability ?? registered.availability : registered.availability) !== 'enabled') return null;
     let profile = registered;
-    if (registered.runtimeId === cRuntimeId) {
+    if (registered.runtimeId === cppRuntimeId) {
+      const example = cppPracticeExample(entry.id);
+      if (!example) return null;
+      profile = Object.freeze({...registered, defaultExampleId: example});
+    } else if (registered.runtimeId === cRuntimeId) {
       const example = cPracticeExample(entry.id);
       const reference = cDatasetForExample(example);
       if (isCFileDataset(reference)) profile = Object.freeze({...registered, defaultDataset: reference});

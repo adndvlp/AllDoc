@@ -82,7 +82,7 @@ export function createCEngine(base, standard = 'c17') {
     for (const guest of guests.splice(0)) guest.stop('cancelled');
     toolchain = undefined;
   }
-  async function prepare(signal, guestCount = 1) {
+  async function prepare(signal, guestCount = 1, progress) {
     const response = await fetch(new URL('manifest.json', base), {credentials: 'omit', redirect: 'error', signal});
     if (!response.ok) throw new Error('HTTP ' + response.status + ' al preparar C');
     const {assets, version, standard: actualStandard, clang, target} = await response.json();
@@ -91,9 +91,15 @@ export function createCEngine(base, standard = 'c17') {
       throw new Error('Manifiesto de C incompatible');
     }
     const bytes = {};
+    let loaded = 0;
+    const total = progress ? assets.reduce((sum, asset) => sum + asset.compressedBytes, 0) : 0;
     const fetchPart = path => fetch(new URL(path, base), {credentials: 'omit', redirect: 'error', signal});
     for (const asset of assets) {
       const source = await readAsset(asset, fetchPart);
+      if (progress) {
+        loaded += asset.compressedBytes;
+        progress({loaded, total});
+      }
       bytes[asset.name] = asset.name === 'sysroot' ? source : await WebAssembly.compile(source);
     }
     signal.throwIfAborted();

@@ -31,6 +31,7 @@ import {asmCurriculum} from './asm-curriculum.ts';
 import {asmArmCurriculum} from './asm-arm-curriculum.ts';
 import {cCurriculum} from './c-curriculum.ts';
 import {cppCurriculum} from './cpp-curriculum.ts';
+import {cppPracticeExample, cppPracticePreview, cppRuntimeId} from '../practice/adapters/cpp/environment.ts';
 import {cPracticeExample} from '../practice/adapters/c/examples.ts';
 import {asmRuntimeId} from '../practice/adapters/asm/environment.ts';
 import {asmPracticeExample} from '../practice/adapters/asm/examples.ts';
@@ -111,7 +112,8 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
   ...courseMetadata('asm-arm', asmArmCurriculum, 'lenguajes').map(concept => ({...concept,
     practiceProfileId: asmArmPreviewExercise(concept.id)?.profile.id ?? (false as const)})),
   ...courseMetadata('c', cCurriculum, 'lenguajes').map(concept => ({...concept, practiceProfileId: cPracticeExample(concept.id) ? 'c-browsercc' : false as const})),
-  ...courseMetadata('cpp', cppCurriculum, 'lenguajes').map(concept => ({...concept, practiceProfileId: false as const})),
+  ...courseMetadata('cpp', cppCurriculum, 'lenguajes').map(concept => ({...concept,
+    practiceProfileId: cppPracticePreview && cppPracticeExample(concept.id) ? cppRuntimeId : false as const})),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];

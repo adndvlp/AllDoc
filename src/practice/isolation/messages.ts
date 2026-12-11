@@ -1,8 +1,9 @@
-import type {CompletionRequest, RunRequest, RuntimeContext, RuntimeSchema} from '../contracts.ts';
+import type {CompletionRequest, PreparationProgress, RunRequest, RuntimeContext, RuntimeSchema} from '../contracts.ts';
 import {counter, datasetReference, identifier, record, text} from '../guards.ts';
 import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
 import {cFile, cRuntimeId, isCDataset, isCFileDataset} from '../adapters/c/environment.ts';
+import {cppDataset, cppEnvironment, cppFile, cppPracticeExampleIds, cppRuntimeId, cppToolKey} from '../adapters/cpp/environment.ts';
 import {isCProjectExample} from '../adapters/c/examples.ts';
 import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
 import {isCFileSeed} from '../../../scripts/lib/c-browser-files.mjs';
@@ -14,25 +15,27 @@ export const BRIDGE_VERSION = 1;
 export type Command = 'init' | 'run' | 'inspect' | 'reset' | 'cancel' | 'dispose' | 'complete';
 export type BridgeRequest = {version: 1; session: string; id: number; command: Command; payload?: unknown};
 export type BridgeReply = {version: 1; session: string; id: number} & (
-  {kind: 'result'; value?: unknown} | {kind: 'failure'; message: string} | {kind: 'event'; event: unknown});
+  {kind: 'result'; value?: unknown} | {kind: 'failure'; message: string} | {kind: 'event'; event: unknown}
+  | {kind: 'preparation'; progress: PreparationProgress});
 const path = (v: unknown): v is string => identifier(v) && !v.startsWith('/') && !v.includes('\\') && v.split('/').every((part) => !!part && part !== '..' && part !== '.');
 export function isRunRequest(v: unknown): v is RunRequest {
   if (!record(v) || !identifier(v.runId) || !identifier(v.workspaceId) || !counter(v.generation) || !counter(v.revision)
     || !Array.isArray(v.files) || !v.files.length || v.files.length > 64 || !path(v.entryFile)) return false;
   const files = Array.from(v.files);
   if (!files.every((f) => record(f) && path(f.path)
-    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm', 'c'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
+    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm', 'c', 'cpp'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
     || new Set(files.map((f) => f.path)).size !== files.length
     || new Set(files.map((f) => f.languageId)).size !== 1
     || files.reduce((size, f) => size + new TextEncoder().encode(f.content).length, 0) > 1_048_576) return false;
   const file = files.find((f) => f.path === v.entryFile);
   if (v.input !== undefined) {
-    if (file?.languageId !== 'c') return false;
+    if (file?.languageId !== 'c' && file?.languageId !== 'cpp') return false;
     try {readCInput(v.input);} catch {return false;}
   }
   if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= rustSourceBytes;
   if (file?.languageId === 'c') return v.entryFile === cFile && v.selection === undefined && isCProject(files);
+  if (file?.languageId === 'cpp') return v.entryFile === cppFile && v.selection === undefined && isCProject(files, 'c++20');
   if (file?.languageId === 'nasm' || isAsmArmLanguage(file?.languageId)) return file && files.length === 1
     && v.entryFile === (file.languageId === 'nasm' ? asmFile : asmArmFile) && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= asmSourceBytes;
@@ -62,6 +65,11 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
     || (p.runtimeId === cRuntimeId && p.languageId === 'c' && d.bootstrap === '' && reference !== undefined
       && isCDataset(reference) && isCFileSeed(d.files) && (isCFileDataset(reference) || !d.files.length)
       && record(p.capabilities) && p.capabilities.multipleFiles === isCProjectExample(p.defaultExampleId))
+    || (p.runtimeId === cppRuntimeId && p.languageId === 'cpp' && p.id === cppRuntimeId && p.toolKey === cppToolKey
+      && e.version === cppEnvironment.version && d.bootstrap === '' && reference?.id === cppDataset.id
+      && reference.version === cppDataset.version && Array.isArray(d.files) && !d.files.length
+      && record(p.capabilities) && p.capabilities.multipleFiles === false
+      && cppPracticeExampleIds.some(id => id === p.defaultExampleId))
     || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust')
       || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
       || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)
@@ -90,6 +98,10 @@ export function isBridgeRequest(v: unknown, session: string): v is BridgeRequest
 }
 export function isBridgeReply(v: unknown, session: string): v is BridgeReply {
   if (!record(v) || v.version !== BRIDGE_VERSION || v.session !== session || !identifier(session) || !counter(v.id)) return false;
+  if (v.kind === 'preparation') {
+    return record(v.progress) && counter(v.progress.loaded) && counter(v.progress.total)
+      && v.progress.loaded <= v.progress.total && v.progress.total > 0 && v.progress.total <= 512 * 1024 ** 2;
+  }
   return v.kind === 'result' || (v.kind === 'failure' && text(v.message)) || (v.kind === 'event' && isRuntimeEvent(v.event));
 }
 

@@ -2,6 +2,7 @@ import {isBridgeReply, isBridgeRequest} from './messages.ts';
 import {trustedMessageOrigin} from './policy.ts';
 
 declare const __APP_ORIGIN__: string;
+declare const __CPP_PRACTICE_PREVIEW__: boolean;
 declare const __ASM_ARM_PREVIEW__: boolean;
 declare const __ASM_ARM_A64_PREVIEW__: boolean;
 let connected = false;
@@ -14,6 +15,10 @@ window.addEventListener('message', (event) => {
   const port = event.ports[0]; const session: string = data.session;
   if (location.pathname === '/c/frame.html' || location.pathname === '/c/frame') {
     void import('../adapters/c/bridge.ts').then(({connectCBridge}) => connectCBridge(port, session));
+    return;
+  }
+  if (__CPP_PRACTICE_PREVIEW__ && (location.pathname === '/cpp/frame.html' || location.pathname === '/cpp/frame')) {
+    void import('../adapters/c/bridge.ts').then(({connectCBridge}) => connectCBridge(port, session, 'c++20'));
     return;
   }
   const armThumb = location.pathname === '/asm-arm/thumb-frame.html';

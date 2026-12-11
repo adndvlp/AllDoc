@@ -2,6 +2,7 @@ import type {Workspace} from './contracts.ts';
 import {counter, datasetReference, identifier, record, text} from './guards.ts';
 import {isWorkspaceKey} from './workspace-key.ts';
 import {cFile, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
+import {cppFile, cppRuntimeId, cppToolKey} from './adapters/cpp/environment.ts';
 import {readCInput} from '../../scripts/lib/c-browser-input.mjs';
 
 export const MAX_CODE_BYTES = 1_048_576;
@@ -47,8 +48,12 @@ export function copyWorkspace(value: unknown): Workspace {
     return Object.freeze({path: file.path, languageId: file.languageId, content: file.content});
   });
   if (!paths.has(value.activeFile)) throw new Error('Archivo activo inexistente');
-  if (value.input !== undefined && (value.profileId !== cRuntimeId || value.toolKey !== cToolKey
-    || files.length !== 1 || files[0].languageId !== 'c' || value.activeFile !== cFile)) throw new Error('Entrada incompatible');
+  const cpp = value.profileId === cppRuntimeId && value.toolKey === cppToolKey;
+  const c = value.profileId === cRuntimeId && value.toolKey === cToolKey;
+  const cppFileMatches = files.length === 1 && files[0].languageId === 'cpp' && value.activeFile === cppFile;
+  if (cpp && !cppFileMatches) throw new Error('Archivo de C++ incompatible');
+  if (value.input !== undefined && !(cpp && cppFileMatches
+    || c && files.length === 1 && files[0].languageId === 'c' && value.activeFile === cFile)) throw new Error('Entrada incompatible');
   const input = value.input === undefined ? undefined : readCInput(value.input);
   return Object.freeze({id: value.id, toolKey: value.toolKey, profileId: value.profileId,
     dataset: Object.freeze({id: dataset.id, version: dataset.version}), files: Object.freeze(files),

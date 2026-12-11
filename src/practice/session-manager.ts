@@ -1,4 +1,4 @@
-import type {CompletionAdapter, CompletionResult, EnvironmentManifest, PracticeEditorContext, PracticeRegistry, RunRequest, RuntimeAdapter, RuntimeEvent, RuntimeSchema, Workspace} from './contracts.ts';
+import type {CompletionAdapter, CompletionResult, EnvironmentManifest, PracticeEditorContext, PracticeRegistry, PreparationProgress, RunRequest, RuntimeAdapter, RuntimeEvent, RuntimeSchema, Workspace} from './contracts.ts';
 import {copyWorkspace, MAX_CODE_BYTES, samePracticeInput, type DraftState, type DraftStore} from './drafts.ts';
 import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
@@ -7,6 +7,7 @@ import {rustSourceBytes} from './adapters/rust/environment.ts';
 import {cFile, cRuntimeId, cSourceBytes, isCFileDataset} from './adapters/c/environment.ts';
 import {cFileBytesLimit, type CFileSeed} from '../../scripts/lib/c-browser-files.mjs';
 import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
+import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
 import {cPracticeExample} from './adapters/c/examples.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
@@ -17,6 +18,7 @@ export type SessionSnapshot = Readonly<{
   phase: 'hidden' | 'collapsed' | 'loading' | 'ready' | 'running' | 'error';
   generation: number; draft: DraftState | null; schema: RuntimeSchema;
   events: readonly RuntimeEvent[]; notice: string | null; error: string | null;
+  preparation?: PreparationProgress;
   dataFiles?: readonly CFileSeed[];
   codeAction?: number;
 }>;
@@ -127,7 +129,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     if (loading) return loading;
     const ctx = state.context; const generation = state.generation;
     const abort = new AbortController(); controller = abort;
-    publish({phase: 'loading', error: null});
+    publish({phase: 'loading', error: null, preparation: undefined});
     const task = (async () => {
       let own: Resource | null = null; let allocatedCompletion: CompletionAdapter | null = null;
       let allocatedRuntime: RuntimeAdapter | null = null;
@@ -156,12 +158,15 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         allocatedCompletion = factories.createCompletion(allocatedRuntime);
         own = {runtime: allocatedRuntime, completion: allocatedCompletion, controller: abort, ready: false, retired: false};
         resource = own;
-        await practicePhase('runtime-init', () => own!.runtime.init({profile: ctx.profile as import('./contracts.ts').EnabledPracticeProfile, environment: seed.environment!, dataset}, abort.signal), detail);
+        await practicePhase('runtime-init', () => own!.runtime.init({profile: ctx.profile as import('./contracts.ts').EnabledPracticeProfile,
+          environment: seed.environment!, dataset}, abort.signal, preparation => {
+          if (live(generation) && !abort.signal.aborted && state.phase === 'loading') publish({preparation});
+        }), detail);
         if (!live(generation) || abort.signal.aborted || own.retired) return;
         const schema = await practicePhase('inspect', () => own!.runtime.inspect(), detail);
         if (!live(generation) || abort.signal.aborted || own.retired) return;
         own.ready = true;
-        publish({phase: 'ready', schema,
+        publish({phase: 'ready', schema, preparation: undefined,
           ...(visited.has(ctx.workspaceKey) ? {notice: 'Entorno restaurado con los datos iniciales; tu código se conserva.'} : {})});
         visited.add(ctx.workspaceKey);
       } catch (error) {
@@ -202,6 +207,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       || draft.workspace.files.some((file, index) => file.content !== seed.workspace.files[index]?.content))
       && !confirm()) return false;
     const practiceSeed = ctx.profile.languageId === 'c' ? cPracticeExample(ctx.conceptId)
+      : ctx.profile.languageId === 'cpp' ? cppPracticeExample(ctx.conceptId)
       : ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
       : isAsmArmLanguage(ctx.profile.languageId) ? ctx.profile.defaultExampleId : undefined;
     if (example && example.id === practiceSeed) {
@@ -301,9 +307,10 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       if (!live(generation) || !resource?.ready || !state.draft || activeRun || !state.openRequested) return;
       const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
       const c = state.context?.profile.runtimeId === cRuntimeId;
-      if (c || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
+      const cpp = state.context.profile.runtimeId === cppRuntimeId;
+      if (c || cpp || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
         selection = undefined;
-        const limit = c ? cSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
+        const limit = c || cpp ? cSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
         const oversized = (c ? value.files : [file]).find(source => encoder.encode(source.content).byteLength > limit);
         if (oversized) {
           publish({notice: `${state.context.profile.label} admite hasta 64 KiB en ${oversized.path}.`});
@@ -326,7 +333,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const maxOutputBytes = options.maxOutputBytes ?? 1_048_576 + (filePractice ? cFileBytesLimit : 0);
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,
-        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (state.context.profile.runtimeId === cRuntimeId ? 21_000 : 10_000))};
+        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (c || cpp ? 21_000 : 10_000))};
       activeRun = run; publish({phase: 'running', events: [], notice: null, error: null});
       void (async () => {
         try {

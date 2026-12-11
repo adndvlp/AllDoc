@@ -145,27 +145,31 @@ export async function prepareCAssets(standard = 'c17') {
   }
 }
 
-export async function publishCAssets(write, prefix) {
-  const dist = join(directory, 'dist');
+export async function publishCAssets(write, prefix, standard = 'c17') {
+  if (standard !== 'c17' && standard !== 'c++20') throw new Error('Estándar incompatible');
+  const cpp = standard === 'c++20';
+  const label = cpp ? 'C++20' : 'C17';
+  const dist = join(cpp ? cppDirectory : directory, 'dist');
   const manifest = JSON.parse(await readFile(join(dist, 'manifest.json'), 'utf8').catch(error => {
-    if (error.code === 'ENOENT') throw new Error('Falta preparar C. Ejecuta npm run prepare:c:browser');
+    if (error.code === 'ENOENT') throw new Error(cpp ? 'Falta preparar C++. Ejecuta npm run prepare:cpp:browser'
+      : 'Falta preparar C. Ejecuta npm run prepare:c:browser');
     throw error;
   }));
-  if (manifest.version !== version || manifest.integrity !== await lockDigest() || manifest.standard !== 'c17'
+  if (manifest.version !== version || manifest.integrity !== await lockDigest() || manifest.standard !== standard
     || manifest.clang !== '20.1.2' || manifest.target !== 'wasm32-unknown-wasi' || manifest.shimRevision !== revision) {
-    throw new Error('Manifiesto del compilador C17 incompatible');
+    throw new Error('Manifiesto del compilador ' + label + ' incompatible');
   }
   const binaries = manifest.assets.flatMap(asset => asset.parts);
   const code = [...manifest.scripts, ...manifest.shim];
   for (const item of [...binaries, ...code, manifest.license]) {
     if (!/^(?:[\w-]+\/)*[\w.-]+$/.test(item.path) || item.path.split('/').some(segment => segment === '.' || segment === '..')) {
-      throw new Error('Ruta de recurso C17 incompatible');
+      throw new Error('Ruta de recurso ' + label + ' incompatible');
     }
     const bytes = await readFile(join(dist, item.path));
     if (bytes.length !== item.bytes || sha256(bytes) !== item.sha256 || bytes.length > partLimit) {
       throw new Error('Integridad incorrecta en ' + item.path);
     }
-    if (item === manifest.license) {
+    if (!cpp && item === manifest.license) {
       const notices = await readFile(new URL('../../specs/c/browser-licenses.txt', import.meta.url));
       await write(prefix + item.path, Buffer.concat([bytes, Buffer.from('\n\n'), notices]));
     } else await write(prefix + item.path, bytes);

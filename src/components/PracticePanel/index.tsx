@@ -28,10 +28,12 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const practice = usePractice(); const {store: search} = useSearch(); const topics = useNavbarMobileSidebar();
   const spreadsheet = practice.context?.profile.runtimeId === 'ironcalc' ? practice.context.profile.defaultDataset.id : null;
   const c = practice.context?.profile.languageId === 'c';
+  const cpp = practice.context?.profile.languageId === 'cpp';
+  const compiled = c || cpp;
   const reference = practice.context?.profile.defaultDataset;
   const cFiles = c && reference && isCFileDataset(reference);
   const fileResult = practice.state.events.find(event => event.type === 'c-files');
-  const channelOutput = ['rust', 'nasm', 'c'].includes(practice.context?.profile.languageId ?? '');
+  const channelOutput = ['rust', 'nasm', 'c', 'cpp'].includes(practice.context?.profile.languageId ?? '');
   const arm = isAsmArmLanguage(practice.context?.profile.languageId);
   const dialog = useRef<HTMLDialogElement>(null); const programmaticCloses = useRef(0); const suspended = useRef(false);
   const latest = useRef({practice, layout}); latest.current = {practice, layout};
@@ -45,7 +47,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const [surface,setSurface]=useState<'stacked'|'compact'>('compact');
   const [choices,setChoices]=useState<Record<string,Partial<Record<'data'|'input'|'editor'|'results',boolean>>>>({});
   const workspaceKey=practice.context?.workspaceKey??'';
-  const opened={data:choices[workspaceKey]?.data??(cFiles || surface==='stacked'),input:choices[workspaceKey]?.input??true,
+  const opened={data:choices[workspaceKey]?.data??(cFiles || surface==='stacked'),input:choices[workspaceKey]?.input??!cpp,
     editor:choices[workspaceKey]?.editor??true,results:choices[workspaceKey]?.results??true};
   const choose=(region:'data'|'input'|'editor'|'results',open:boolean)=>setChoices(previous=>({...previous,[workspaceKey]:{...previous[workspaceKey],[region]:open}}));
   const toggleData=useCallback(()=>choose('data',!opened.data),[workspaceKey,opened.data]);
@@ -142,6 +144,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const status = practice.state.draft?.status;
   const saved = status === 'memory' ? 'Guardado en esta sesión' : status === 'conflict' ? 'Copia recuperable guardada' : status === 'dirty' || status === 'saving' ? 'Guardando…' : 'Guardado local';
   const error = practice.error ?? practice.state.error;
+  const preparation = cpp ? practice.state.preparation : undefined;
   const schema=useMemo(()=>unavailable&&data?{version:0,entities:data.tables.map(table=>({name:table.name,kind:'table' as const,columns:table.columns,rowCount:table.rows.length,preview:{columns:table.columns,rows:table.rows,truncated:false}}))}:practice.state.schema,[unavailable,data,practice.state.schema]);
   function goToResult(){
     choose('results',true);
@@ -182,7 +185,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       {cFiles && <CFileInspector key={workspaceKey} seed={practice.state.dataFiles} changes={fileResult?.files}
         previous={!!fileResult && fileResult.revision !== workspace?.revision} loading={practice.state.phase === 'loading'}
         open={opened.data} onToggle={toggleData} />}
-      {c && workspace?.id === workspaceKey && workspace.input && <Region name="input" label="Entrada del programa"
+      {compiled && workspace?.id === workspaceKey && workspace.input && <Region name="input" label="Entrada del programa"
         open={opened.input} onToggle={() => choose('input', !opened.input)}>
         <CInputs input={workspace.input} onChange={input => {
           if (practice.manager?.getSnapshot().context?.workspaceKey !== workspace.id) return false;
@@ -248,7 +251,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
             }}
             onExecute={(selection) => {if (unavailable) setMessage('La ejecución aún no está disponible.'); else if (canExecute) void practice.manager?.execute(selection);}} />}</div>
           <p id={id + '-help'} className={styles.help}>{cProject ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el proyecto'
-            : arm || c ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
+            : arm || compiled ? 'Tab sale del editor · Ctrl+Espacio sugiere · Ctrl/⌘+Enter ejecuta el archivo' : 'Tab sale del editor · Ctrl+Espacio sugiere'}</p>
         </div>
       </Region>
       {hasResults&&<div ref={result} data-practice-run={runId}><Region name="results" label="Resultado" open={opened.results} onToggle={()=>choose('results',!opened.results)}>
@@ -269,8 +272,9 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       </div>
       <div className={styles.status}>
         {unavailable && <p>La ejecución aún no está disponible.</p>}
-        {practice.state.phase === 'loading' && <p role="status">Preparando {practice.context?.profile.label ?? 'entorno'}…</p>}
-        {c && practice.state.phase === 'loading' && <button type="button" onClick={practice.collapse}>Cancelar preparación</button>}
+        {practice.state.phase === 'loading' && <p role="status">Preparando {practice.context?.profile.label ?? 'entorno'}…{preparation
+          ? ` ${(preparation.loaded / 1024 ** 2).toFixed(1)} de ${(preparation.total / 1024 ** 2).toFixed(1)} MiB verificados` : ''}</p>}
+        {compiled && practice.state.phase === 'loading' && <button type="button" onClick={practice.collapse}>Cancelar preparación</button>}
         <span>{saved}</span><span className={styles.scope}>{(practice.state.phase === 'running' ? practice.context?.profile.busyCompletionDescription : undefined)
           ?? practice.context?.profile.completionDescription ?? 'Sugerencias según el perfil'}</span>
         {(message || practice.state.notice) && <p role="status">{message ?? practice.state.notice}</p>}

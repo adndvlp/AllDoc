@@ -74,7 +74,7 @@ export function cEvents(request: RunRequest, result: COutcome): RuntimeEvent[] {
       else progress('Código de salida 0');
     }
   } else if (result.phase === 'infrastructure') {
-    failure(result.error ?? 'No se pudo ejecutar C17');
+    failure(result.error ?? (request.files[0].languageId === 'cpp' ? 'No se pudo ejecutar C++20' : 'No se pudo ejecutar C17'));
   }
   if (result.truncated || result.diagnostic?.truncated) progress('Salida truncada por el límite de 64 KiB');
   const timings = [

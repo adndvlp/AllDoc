@@ -75,6 +75,7 @@ export type RuntimeContext = Readonly<{
   environment: EnvironmentManifest;
   dataset: MaterializedDataset;
 }>;
+export type PreparationProgress = Readonly<{loaded: number; total: number}>;
 export type RunRequest = Readonly<{
   runId: string;
   generation: number;
@@ -99,7 +100,7 @@ export type RuntimeEvent = RunIdentity & {readonly protocolVersion: 1} & (
   | {readonly type: 'end'; readonly status: 'success' | 'error' | 'cancelled' | 'timeout'; readonly environmentReset: boolean}
 );
 export interface RuntimeAdapter {
-  init(context: RuntimeContext, signal: AbortSignal): Promise<void>;
+  init(context: RuntimeContext, signal: AbortSignal, progress?: (value: PreparationProgress) => void): Promise<void>;
   run(request: RunRequest): AsyncIterable<RuntimeEvent>;
   cancel(runId: string): Promise<{environmentReset: boolean}>;
   reset(signal: AbortSignal): Promise<void>;

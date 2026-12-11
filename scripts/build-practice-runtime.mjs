@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {validateRuntimeLocation, validateLocalPreview, runtimeCSP, asmRuntimeCSP, cRuntimeCSP, cWorkerCSP} from '../src/practice/isolation/policy.ts';
 import {cAssetPath} from '../src/practice/adapters/c/environment.ts';
+import {cppAssetPath} from '../src/practice/adapters/cpp/environment.ts';
 import {asmEnvironment} from '../src/practice/adapters/asm/environment.ts';
 import {pythonPackages} from '../src/practice/adapters/python/packages.ts';
 import {compatiblePythonPin} from './lib/python-assets.ts';
@@ -18,6 +19,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 
 export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN ?? 'http://127.0.0.1:3000',
   runtimeOrigin = process.env.PRACTICE_ORIGIN ?? 'http://localhost:3001', outDir = '.runtime-build',
+  cppPreview = process.env.PRACTICE_CPP_PREVIEW === '1',
   armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1',
   armPreviewA64 = process.env.PRACTICE_ASM_ARM_A64_PREVIEW === '1'} = {}) {
   const location = validateRuntimeLocation(appOrigin, runtimeOrigin);
@@ -36,7 +38,8 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
         {test: /\.ts$/, exclude: /node_modules/, use: {loader: resolve(root, 'scripts/lib/runtime-typescript-loader.cjs')}},
       ]},
       plugins: [new webpack.DefinePlugin({__APP_ORIGIN__: JSON.stringify(location.appOrigin), __WEBR_REPO_PATH__: JSON.stringify(rRepository),
-        __ASM_ARM_PREVIEW__: JSON.stringify(armPreview), __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreview && armPreviewA64)}), {
+        __ASM_ARM_PREVIEW__: JSON.stringify(armPreview), __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreview && armPreviewA64),
+        __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview)}), {
         apply(compiler) {compiler.hooks.thisCompilation.tap('AllDocPythonPackages', (compilation) => {
           compilation.hooks.processAssets.tapPromise({name: 'AllDocPythonPackages', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL}, async () => {
             // La distribución ya está minificada. Volver a transformar el glue
@@ -82,8 +85,18 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   await publish('c/frame.html', frame);
   await publishAsmAssets(publish, asmEnvironment.version, {required: process.env.PRACTICE_REQUIRE_ASM === '1'});
   await publish('asm/frame.html', frame);
-  const cWorkers = ['c-browser-compiler.mjs', 'c-browser-guest.mjs'].map(name => cPrefix + name);
-  const framePolicies = {'asm/frame.html': asmRuntimeCSP(location), 'c/frame.html': cRuntimeCSP(location),
+  const compiledPrefixes = [cPrefix];
+  const compiledFrames = ['c/frame.html'];
+  if (cppPreview) {
+    const cppPrefix = cppAssetPath.slice(1);
+    cParts.push(...await publishCAssets(publish, cppPrefix, 'c++20'));
+    await publish('cpp/frame.html', frame);
+    compiledPrefixes.push(cppPrefix);
+    compiledFrames.push('cpp/frame.html');
+  }
+  const cWorkers = compiledPrefixes.flatMap(prefix => ['c-browser-compiler.mjs', 'c-browser-guest.mjs'].map(name => prefix + name));
+  const framePolicies = {'asm/frame.html': asmRuntimeCSP(location),
+    ...Object.fromEntries(compiledFrames.map(name => [name, cRuntimeCSP(location)])),
     ...Object.fromEntries(cWorkers.map(name => [name, cWorkerCSP]))};
   if (armPreview) {
     const {publishAsmArmPreview} = await import('./lib/asm-arm-preview-assets.mjs');
@@ -102,8 +115,9 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   const headers = `/*\n  Content-Security-Policy: ${manifest.csp}\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n`
     + `\n/asm/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${manifest.framePolicies['asm/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/:digest/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`
     + `\n/c/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${framePolicies['c/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n`
+    + (cppPreview ? `\n/cpp/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${framePolicies['cpp/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n` : '')
     + cWorkers.map(name => `\n/${name}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${framePolicies[name]}\n`).join('')
-    + `\n/${cPrefix}manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n`
+    + compiledPrefixes.map(prefix => `\n/${prefix}manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n`).join('')
     + cParts.map(name => `\n/${name}\n  ! Content-Type\n  Content-Type: application/octet-stream\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');
   await writeFile(resolve(output, '_headers'), headers);
   return manifest;

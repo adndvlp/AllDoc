@@ -10,6 +10,8 @@ import {validateRuntimeLocation, validateLocalPreview} from './src/practice/isol
 
 const practiceOrigin = process.env.PRACTICE_ORIGIN ?? (new URL(process.env.SITE_URL ?? 'http://localhost:3000').hostname === 'localhost' ? 'http://localhost:3001' : '');
 if (practiceOrigin) validateRuntimeLocation(process.env.PRACTICE_APP_ORIGIN ?? (process.env.SITE_URL || 'http://127.0.0.1:3000'), practiceOrigin);
+const cppPreview = process.env.PRACTICE_CPP_PREVIEW === '1';
+if (cppPreview && !practiceOrigin) throw new Error('La vista previa de C++ necesita un origen de práctica');
 const armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1';
 const armPreviewA64 = armPreview && process.env.PRACTICE_ASM_ARM_A64_PREVIEW === '1';
 if (armPreview) validateLocalPreview(process.env.SITE_URL ?? 'http://localhost:3000', practiceOrigin);
@@ -56,7 +58,7 @@ const config: Config = {
       name: 'alldoc-note-bodies',
       configureWebpack(_config, isServer) {
         const plugins = [new webpack.DefinePlugin({__ASM_ARM_PREVIEW__: JSON.stringify(armPreview),
-          __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreviewA64)})];
+          __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreviewA64), __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview)})];
         if (isServer) return {plugins};
         return {plugins, optimization: {splitChunks: {cacheGroups: {
           noteBodies: {
