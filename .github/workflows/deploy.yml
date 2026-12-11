@@ -112,6 +112,7 @@ jobs:
           npm run verify:asm:publication
           npm run build:runtime
           npm run verify:c:publication -- build .runtime-build
+          npm run verify:cpp:publication -- build .runtime-build
           npm run verify:asm-arm:publication -- build .runtime-build
 
       - name: Publicar en Cloudflare

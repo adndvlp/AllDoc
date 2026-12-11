@@ -48,6 +48,7 @@
     "probe:c:browser": "node --experimental-strip-types scripts/probe-c-browser.mjs",
     "probe:cpp:browser": "node scripts/probe-cpp-browser.mjs",
     "verify:cpp:recipes": "node scripts/verify-cpp-recipes.mjs",
+    "verify:cpp:publication": "node scripts/verify-cpp-publication.mjs",
     "test:rust:wasi": "node scripts/verify-rust-wasip1-examples.mjs",
     "test:practice-data": "node --experimental-strip-types scripts/verify-practice-data.mjs",
     "test:ui": "playwright test",

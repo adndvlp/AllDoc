@@ -42,6 +42,9 @@ export default defineConfig({
     {name: 'ipad-horizontal', use: {...mobile, viewport: {width: 1024, height: 768}}},
     {name: 'laptop', use: {viewport: {width: 1280, height: 800}}},
     {name: 'escritorio', use: {viewport: {width: 1920, height: 1080}}},
+    ...(process.env.PRACTICE_CPP_PREVIEW === '1' ? (['firefox', 'webkit'] as const).map(browserName => ({
+      name: `cpp-${browserName}`, testMatch: '**/cpp-closing.spec.ts', use: {browserName},
+    })) : []),
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     command: process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? serve : `npm run build:ui && ${serve}`,

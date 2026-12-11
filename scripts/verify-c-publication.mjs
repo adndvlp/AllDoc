@@ -31,82 +31,100 @@ export function cCoverage(groups, approved = cPracticeExampleIds) {
   return {notes, recipes: recipes.length, browser: approved.length, archives: recipes.filter(recipe => recipe.archive).length};
 }
 
-export function assertCPage(source, note) {
+export function assertCompiledPage(source, note, tool, approvedAction) {
   const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-  assert.ok(html.includes(`data-c-concept="${note.id}"`), 'Identidad publicada: ' + note.id);
+  assert.ok(html.includes(`data-${tool}-concept="${note.id}"`), 'Identidad publicada: ' + note.id);
   assert.equal([...html.matchAll(/<h1\b/g)].length, 1, 'Encabezado principal: ' + note.id);
-  assert.equal([...html.matchAll(/data-c-example="/g)].length, note.examples.length, 'Recetas publicadas: ' + note.id);
+  assert.equal(html.split(`data-${tool}-example="`).length - 1, note.examples.length, 'Recetas publicadas: ' + note.id);
   assert.equal([...html.matchAll(/<summary>Ejecutar en tu entorno<\/summary>/g)].length, note.examples.length,
     'Recetas con instrucciones locales: ' + note.id);
   const actions = [...html.matchAll(/data-practice-example="([^"]+)"/g)].map(match => match[1]);
-  assert.ok(actions.length <= 1 && actions.every(id => id === cPracticeExample(note.id)), 'Práctica sin acreditar: ' + note.id);
+  assert.ok(actions.length <= 1 && actions.every(id => id === approvedAction), 'Práctica sin acreditar: ' + note.id);
   const nav = html.match(/<nav\b[^>]*aria-label="Apuntes relacionados"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
   assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(match => match[1]),
     (note.related ?? []).map(id => '/apuntes/' + id), 'Enlaces relacionados: ' + note.id);
   for (const {archive, inputFiles = []} of note.examples) {
     for (const path of archive ? [archive, ...inputFiles] : inputFiles) {
-      assert.ok(html.includes(`href="/practice/c/${path}"`), 'Falta enlazar ' + path + ' en ' + note.id);
+      assert.ok(html.includes(`href="/practice/${tool}/${path}"`), 'Falta enlazar ' + path + ' en ' + note.id);
     }
   }
 }
 
-export async function verifySite(site, notes, downloads) {
+export function assertCPage(source, note) {
+  assertCompiledPage(source, note, 'c', cPracticeExample(note.id));
+}
+
+export async function verifyCompiledSite(site, {tool, label, notes, downloads, checkPage, aliases = new Map()}) {
+  const prefix = `/apuntes/lenguajes/${tool}/`;
   const routes = notes.map(note => '/apuntes/' + note.id);
   const sitemap = await readFile(join(site, 'sitemap.xml'), 'utf8');
   const indexed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname)
     .filter(path => path.startsWith(prefix));
-  assert.deepEqual(indexed.sort(), routes.sort(), 'Rutas C en el sitemap');
+  assert.deepEqual(indexed.sort(), routes.sort(), `Rutas ${label} en el sitemap`);
   const files = new Set((await filesUnder(join(site, prefix))).filter(path => path.endsWith('.html')));
+  for (const [shortcut, route] of aliases) {
+    const file = join(site, shortcut, 'index.html');
+    assert.ok(files.delete(file), 'Falta la ruta corta: ' + shortcut);
+    const html = await readFile(file, 'utf8');
+    assert.ok(html.includes(`rel="canonical" href="${route}"`) && html.includes(`http-equiv="refresh" content="0; url=${route}"`),
+      'Destino de la ruta corta: ' + shortcut);
+  }
   for (const note of notes) {
     const route = '/apuntes/' + note.id;
     const file = await buildFile(site, route);
     assert.ok(file && files.delete(file), 'Falta publicar ' + route);
-    assertCPage(await readFile(file, 'utf8'), note);
+    checkPage(await readFile(file, 'utf8'), note);
   }
-  assert.equal(files.size, 0, 'HTML de C fuera del catálogo');
+  assert.deepEqual([...files], [], `HTML de ${label} fuera del catálogo`);
   for (const [path, bytes] of Object.entries(downloads)) {
-    assert.equal(sha256(await readFile(join(site, 'practice/c', path))), sha256(bytes), 'Descarga de C: ' + path);
+    assert.equal(sha256(await readFile(join(site, 'practice', tool, path))), sha256(bytes), `Descarga de ${label}: ` + path);
   }
 }
 
-export function assertCRuntimeHeaders(headers, policies, parts) {
+export async function verifySite(site, notes, downloads) {
+  await verifyCompiledSite(site, {tool: 'c', label: 'C', notes, downloads, checkPage: assertCPage});
+}
+
+export function assertCRuntimeHeaders(headers, policies, parts, paths = {frame, compilerManifest}) {
   const rules = new Map(headers.trim().split(/\r?\n\r?\n/).map(block => {
     const [path, ...lines] = block.split(/\r?\n/);
     return [path, lines.map(line => line.trim())];
   }));
   const has = (path, line) => assert.ok(rules.get(path)?.includes(line), `Falta ${line} para ${path}`);
   for (const [path, csp] of policies) {
-    const rule = path === frame ? '/c/frame*' : '/' + path;
+    const rule = path === paths.frame ? '/' + path.replace(/\.html$/, '*') : '/' + path;
     has(rule, '! Content-Security-Policy');
     has(rule, 'Content-Security-Policy: ' + csp);
   }
-  for (const path of ['/c/frame*', '/' + compilerManifest]) has(path, 'Cache-Control: no-store');
+  for (const path of ['/' + paths.frame.replace(/\.html$/, '*'), '/' + paths.compilerManifest]) has(path, 'Cache-Control: no-store');
   for (const path of parts) {
     has('/' + path, 'Content-Type: application/octet-stream');
     has('/' + path, 'Cache-Control: public, max-age=31536000, immutable');
   }
 }
 
-export async function verifyRuntime(directory, location) {
+export async function verifyRuntime(directory, location, {prefix = assetsPrefix, entryFrame = frame, standard = 'c17'} = {}) {
   const runtime = JSON.parse(await readFile(join(directory, 'runtime-manifest.json'), 'utf8'));
-  assert.equal(runtime.appOrigin, location.appOrigin, 'Origen del sitio en el runtime C');
-  assert.equal(runtime.runtimeOrigin, location.runtimeOrigin, 'Origen de práctica en el runtime C');
-  const policies = new Map([[frame, cRuntimeCSP(location)], ...workers.map(path => [path, cWorkerCSP])]);
+  assert.equal(runtime.appOrigin, location.appOrigin, 'Origen del sitio en el runtime');
+  assert.equal(runtime.runtimeOrigin, location.runtimeOrigin, 'Origen de práctica en el runtime');
+  const workerPaths = ['c-browser-compiler.mjs', 'c-browser-guest.mjs'].map(name => prefix + name);
+  const policies = new Map([[entryFrame, cRuntimeCSP(location)], ...workerPaths.map(path => [path, cWorkerCSP])]);
   for (const [path, policy] of policies) assert.equal(runtime.framePolicies?.[path], policy, 'CSP de ' + path);
   const assets = new Map();
   const files = new Set(runtime.files);
   async function check(path, expected) {
-    assert.ok(files.has(path), 'Activo C fuera del manifiesto: ' + path);
+    assert.ok(files.has(path), 'Archivo fuera del manifiesto: ' + path);
     const digest = sha256(await readFile(join(directory, path)));
     assert.equal(runtime.integrity?.[path], digest, 'Integridad en manifiesto: ' + path);
     if (expected) assert.equal(digest, sha256(expected), 'Activo distinto al del compilador preparado: ' + path);
     assets.set(path, digest);
   }
-  const parts = await publishCAssets(check, assetsPrefix);
-  const entry = /<script defer src="\/(frame\.[a-f0-9]+\.js)"/.exec(await readFile(join(directory, frame), 'utf8'))?.[1];
-  assert.ok(entry, 'Falta el módulo de entrada del iframe de C');
-  for (const path of [frame, entry]) await check(path);
-  assertCRuntimeHeaders(await readFile(join(directory, '_headers'), 'utf8'), policies, parts);
+  const parts = await publishCAssets(check, prefix, standard);
+  const entry = /<script defer src="\/(frame\.[a-f0-9]+\.js)"/.exec(await readFile(join(directory, entryFrame), 'utf8'))?.[1];
+  assert.ok(entry, 'Falta el módulo de entrada del iframe: ' + entryFrame);
+  for (const path of [entryFrame, entry]) await check(path);
+  assertCRuntimeHeaders(await readFile(join(directory, '_headers'), 'utf8'), policies, parts,
+    {frame: entryFrame, compilerManifest: prefix + 'manifest.json'});
   return {assets, policies, parts};
 }
 

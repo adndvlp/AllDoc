@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/cpp-editor.yml'
+      - '.gitignore'
       - 'src/practice/adapters/cpp/**'
       - 'src/practice/adapters/c/bridge.ts'
       - 'src/practice/isolation/**'
@@ -12,13 +13,18 @@ on:
       - 'scripts/lib/cpp-*.mjs'
       - 'scripts/lib/c-browser-*.mjs'
       - 'scripts/verify-cpp-recipes.mjs'
+      - 'scripts/verify-cpp-publication.mjs'
+      - 'scripts/verify-c-publication.mjs'
       - 'scripts/build-practice-runtime.mjs'
       - 'docusaurus.config.ts'
+      - 'playwright.config.ts'
       - 'specs/cpp.md'
       - 'src/content/notes/cpp/**'
       - 'tests/cpp-practice.test.ts'
       - 'tests/cpp-web-recipes.test.mjs'
+      - 'tests/cpp-publication.test.mjs'
       - 'tests/ui/cpp-practice.spec.ts'
+      - 'tests/ui/cpp-closing.spec.ts'
   workflow_dispatch:
 
 permissions:
@@ -41,7 +47,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck && npm run typecheck:tests
-      - run: node --test tests/cpp-practice.test.ts tests/cpp-web-recipes.test.mjs tests/c-practice.test.ts tests/cpp-navigation.test.ts
+      - run: node --test tests/cpp-practice.test.ts tests/cpp-web-recipes.test.mjs tests/c-practice.test.ts tests/cpp-navigation.test.ts tests/cpp-publication.test.mjs
       - run: npm run prepare:cpp -- --check
       - name: Preparar los recursos del entorno
         run: |
@@ -59,12 +65,27 @@ jobs:
           name: cpp-recetas-navegadores
           if-no-files-found: ignore
           path: tmp/cpp-browser-probe/recipes-browser.json
+      - name: Generar y cotejar las fichas de C++
+        run: |
+          npm run build:ui
+          npm run verify:cpp:publication -- .ui-build
       - name: Probar C++ y cotejar C, Rust y SQLite
+        env:
+          PLAYWRIGHT_SKIP_BUILD: '1'
         run: >-
           npm run test:ui -- tests/ui/cpp-practice.spec.ts tests/ui/c-practice.spec.ts
-          tests/ui/rust-practice.spec.ts tests/ui/sqlite.spec.ts
-          --project=celular --project=ipad --project=laptop --workers=1 --retries=0 --max-failures=0
-          --grep 'C\+\+ práctica:|c práctica: carga diferida|rust práctica: abre bajo demanda|consulta real: ejecutar SQL'
+          tests/ui/rust-practice.spec.ts tests/ui/sqlite.spec.ts tests/ui/cpp-closing.spec.ts
+          --project=celular --project=ipad --project=laptop --project=cpp-firefox --project=cpp-webkit
+          --workers=1 --retries=0 --max-failures=0
+          --grep 'C\+\+ práctica:|c práctica: carga diferida|rust práctica: abre bajo demanda|selección: el botón ejecuta solo la selección'
+      - name: Verificar integridad y aislamiento del runtime de C++
+        run: npm run verify:cpp:publication -- .ui-build .runtime-build
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cpp-editor-resultados
+          if-no-files-found: ignore
+          path: test-results/results.json
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:

@@ -39,7 +39,9 @@ test('C++ práctica: carga bajo demanda, ejecuta la edición completa offline y 
   const edited = draft.join('\n').replace('cantidad{4}', 'cantidad{9}');
   await editor.fill('#include <iost');
   await editor.press('Control+Space');
-  await expect(panel(page).getByRole('option', {name: /iostream/})).toBeVisible();
+  await expect(panel(page).getByRole('option', {name: /iostream/})).toHaveAttribute('aria-selected', 'true');
+  // CodeMirror espera 75 ms tras abrir las sugerencias antes de aceptar Enter.
+  await page.waitForTimeout(100);
   await editor.press('Enter');
   await expect(editor).toHaveText('#include <iostream>');
   const before = downloads.length;
@@ -126,7 +128,14 @@ test('C++ práctica: artefacto inválido se detecta, reintenta y ejecuta sin pre
 });
 
 test('C++ práctica: la ficha local y el navegador incompatible conservan las instrucciones', async ({page}) => {
-  for (const path of [root + '/excepciones/throw', root + '/archivos/fstream', root + '/colecciones-basicas/definicion', refs]) {
+  for (const [path, flags] of [
+    [root + '/excepciones/throw', '-std=c++20'],
+    [root + '/archivos/fstream', '-std=c++20'],
+    [root + '/colecciones-basicas/definicion', '-std=c++20'],
+    [root + '/concurrencia/jthread', '-pthread'],
+    [root + '/cpp-moderno/expected', '-std=c++23'],
+    [refs, '-std=c++20'],
+  ]) {
     if (path === refs) await page.addInitScript(() => {Object.defineProperty(globalThis, 'DecompressionStream', {value: undefined});});
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
@@ -134,7 +143,7 @@ test('C++ práctica: la ficha local y el navegador incompatible conservan las in
     const note = page.locator('[data-cpp-concept]');
     const instructions = note.getByText('Ejecutar en tu entorno', {exact: true}).first();
     await instructions.click();
-    await expect(instructions.locator('..').locator('pre').filter({hasText: '-std=c++20'})).toBeVisible();
+    await expect(instructions.locator('..').locator('pre').filter({hasText: flags})).toBeVisible();
   }
 });
 
@@ -156,7 +165,7 @@ test('C++ práctica: B3 abre solo el reto acreditado y ejecuta el inventario con
   await page.goto(root + '/algoritmos-stl/sort');
   await expect(page.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(1);
   const editor = await open(page);
-  await expect(editor).toContainText('std::sort');
+  await expect(editor).toContainText('struct Producto');
   await openInput(page);
   const stdin = panel(page).getByRole('textbox', {name: 'Entrada estándar'});
   await expect(stdin).toHaveValue('1 "Sensor" 12500 2\n2 "Cable USB" 3500 3\n3 "Adaptador" 12500 0\n');
