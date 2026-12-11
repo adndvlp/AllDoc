@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
+import {dirname, isAbsolute, join} from 'node:path';
 import {test} from 'node:test';
 import JSZip from 'jszip';
 import sdk from '../specs/csharp/global.json' with {type: 'json'};
@@ -50,12 +50,14 @@ test('Roslyn analiza la sintaxis, genera un tipo y localiza el símbolo que disp
 });
 
 test('P/Invoke carga la biblioteca C de la plataforma publicada en el ZIP', {timeout: 240_000}, async t => {
-  const {cwd, dotnet} = await project(t, 'native-interop');
-  dotnet(['build', 'NativeInterop.csproj', '--disable-build-servers']);
-  const output = join(cwd, 'bin', 'Debug', 'net10.0');
+  const {dotnet} = await project(t, 'native-interop');
+  const file = 'NativeInterop.csproj';
+  dotnet(['build', file, '--disable-build-servers']);
+  const output = dotnet(['msbuild', file, '-nologo', '-getProperty:TargetDir']).stdout.trim();
+  assert.ok(isAbsolute(output), `MSBuild no devolvió un directorio de salida absoluto: ${output}`);
   const libraries = {darwin: 'liballdoc_sum.dylib', linux: 'liballdoc_sum.so', win32: 'alldoc_sum.dll'};
   assert.ok((await stat(join(output, libraries[process.platform]))).isFile());
-  assert.deepEqual(dotnet(['run', '--project', 'NativeInterop.csproj', '--no-build']), {stdout: '2 + 3 = 5\n', stderr: ''});
+  assert.deepEqual(dotnet(['run', '--project', file, '--no-build']), {stdout: '2 + 3 = 5\n', stderr: ''});
 });
 
 test('Native AOT publica y ejecuta el binario con código dinámico deshabilitado', {timeout: 240_000}, async t => {
