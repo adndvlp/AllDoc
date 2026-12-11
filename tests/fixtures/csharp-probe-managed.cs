@@ -12,6 +12,8 @@ var noInput = new ProbeInput("", []);
 
 void Check(bool value, string name) { if (!value) throw new Exception(name); }
 
+Check(!ProbeEngine.CompilationOptions.ConcurrentBuild, "Roslyn debe compilar en un solo hilo en el Worker WASM");
+
 async System.Threading.Tasks.Task<ExecutionResult> Run(string source, ProbeInput? input = null)
 {
     CompilationResult compiled = engine.Compile(source);

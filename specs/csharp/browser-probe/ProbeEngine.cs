@@ -18,6 +18,10 @@ internal sealed record ProbeInput(string Stdin, string[] Args);
 
 internal sealed class ProbeEngine(IEnumerable<MetadataReference> references, LanguageVersion language)
 {
+    // El runtime WASM de un solo hilo no puede esperar a los trabajos paralelos de Roslyn.
+    internal static CSharpCompilationOptions CompilationOptions { get; } = new(OutputKind.ConsoleApplication,
+        concurrentBuild: false, allowUnsafe: false, nullableContextOptions: NullableContextOptions.Enable);
+
     private readonly MetadataReference[] references = references.ToArray();
     private int sequence;
     private ProgramImage? pending;
@@ -27,9 +31,7 @@ internal sealed class ProbeEngine(IEnumerable<MetadataReference> references, Lan
         pending = null;
         if (Encoding.UTF8.GetByteCount(source) > 64 * 1024) throw new ArgumentException("El código supera 64 KiB.");
         SyntaxTree syntax = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(language), "Program.cs");
-        CSharpCompilation compilation = CSharpCompilation.Create("Probe_" + ++sequence, [syntax], references,
-            new CSharpCompilationOptions(OutputKind.ConsoleApplication, allowUnsafe: false,
-                nullableContextOptions: NullableContextOptions.Enable));
+        CSharpCompilation compilation = CSharpCompilation.Create("Probe_" + ++sequence, [syntax], references, CompilationOptions);
         using var stream = new MemoryStream();
         Microsoft.CodeAnalysis.Emit.EmitResult emitted = compilation.Emit(stream);
         ProbeDiagnostic[] diagnostics = emitted.Diagnostics.Where(item => item.Severity >= DiagnosticSeverity.Warning)

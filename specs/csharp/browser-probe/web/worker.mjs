@@ -1,4 +1,3 @@
-import {dotnet} from './_framework/dotnet.js';
 import {bootResourceLoader} from './resources.mjs';
 
 let resources;
@@ -8,6 +7,9 @@ let moduleMemory;
 async function prepare() {
   const start = performance.now();
   const bootstrap = new URL('./_framework/dotnet.js', import.meta.url);
+  const {dotnet} = await import('./_framework/dotnet.js').catch(error => {
+    throw new Error('No se pudieron cargar los módulos de .NET. ' + error.message, {cause: error});
+  });
   const runtime = await dotnet.withResourceLoader(bootResourceLoader(resources, bootstrap)).create();
   moduleMemory = runtime.Module;
   const exports = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
@@ -46,6 +48,9 @@ self.onmessage = async ({data}) => {
     const result = JSON.parse(await bridge.Execute(JSON.stringify({stdin: draft.stdin, args: draft.args})));
     postMessage({type: 'result', id, result: {...result, diagnostics: compiled.diagnostics, compileMs,
       executionMs: performance.now() - executeStart, linearMemoryBytes: memory()}});
-  } catch (error) {postMessage({type: 'error', error: error.message});}
+  } catch (error) {
+    postMessage({type: 'error', error: error.message});
+    console.error(error.cause ?? error);
+  }
   finally {busy = false;}
 };

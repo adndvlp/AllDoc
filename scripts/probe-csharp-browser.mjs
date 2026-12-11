@@ -24,22 +24,33 @@ async function runProfile(browser, browserType, profile, options, location, evid
   const traffic = [];
   const requests = new Map();
   const transfers = [];
+  const browserMessages = evidence.browserMessages = [];
   const recorded = new Set([location.app, location.runtime]);
-  page.on('request', request => {
+  context.on('console', message => {
+    if (browserMessages.length < 40 && ['error', 'warning'].includes(message.type())) {
+      browserMessages.push({stage: evidence.stage, level: message.type(), message: message.text().slice(0, 4000),
+        location: message.location()});
+    }
+  });
+  context.on('weberror', event => {
+    if (browserMessages.length < 40) browserMessages.push({stage: evidence.stage, level: 'error',
+      message: String(event.error().stack ?? event.error()).slice(0, 4000)});
+  });
+  context.on('request', request => {
     const url = new URL(request.url());
-    const row = {origin: url.origin, path: url.pathname, method: request.method(), stage: evidence.stage};
+    const row = {origin: url.origin, path: url.pathname, hasQuery: Boolean(url.search), method: request.method(), stage: evidence.stage};
     requests.set(request, row);
     traffic.push(row);
   });
-  page.on('response', response => {
+  context.on('response', response => {
     const row = requests.get(response.request());
     if (row) row.status = response.status();
   });
-  page.on('requestfailed', request => {
+  context.on('requestfailed', request => {
     const row = requests.get(request);
     if (row) row.failure = request.failure()?.errorText;
   });
-  page.on('requestfinished', request => {
+  context.on('requestfinished', request => {
     const row = requests.get(request);
     if (row) transfers.push(request.sizes().then(size => {
       row.bodyBytes = size.responseBodySize;
@@ -185,7 +196,14 @@ async function main(report) {
           const row = {engine: engine.name(), version: browser.version(), profile, cases: {}};
           report.browsers.push(row);
           try {await runProfile(browser, engine.name(), profile, options, location, row);}
-          catch (error) {row.error = error.message; console.error(engine.name(), profile, row.stage, error.message);}
+          catch (error) {
+            row.error = error.message;
+            console.error(engine.name(), profile, row.stage, error.message);
+            const messages = row.browserMessages?.filter(item => item.stage === row.stage) ?? [];
+            for (const message of messages.slice(-3)) {
+              console.error(message.message.split('\n')[0]);
+            }
+          }
           console.log(engine.name(), profile, row.stage, Math.round(row.cold?.elapsedMs ?? 0) + ' ms');
         }
       } catch (error) {report.errors.push({engine: engine.name(), message: error.message});}

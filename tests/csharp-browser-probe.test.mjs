@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import {copyFile, mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {test} from 'node:test';
+import {pathToFileURL} from 'node:url';
 import {controlProbe, probeInput} from '../specs/csharp/browser-probe/web/controller.mjs';
 import {bootResourceLoader} from '../specs/csharp/browser-probe/web/resources.mjs';
 import {appCsp, frameCsp, probeHandler, workerCsp} from '../scripts/lib/csharp-probe-http.mjs';
@@ -22,6 +26,26 @@ test('el inicio de .NET usa binarios verificados en memoria y URLs exactas para 
   assert.throws(() => load('assembly', 'falta', './falta.wasm'), /ausente/);
   assert.throws(() => load('dotnetjs', 'externo', 'https://example.invalid/_framework/externo.js'), /origen/);
   assert.throws(() => load('dotnetjs', 'consulta', './dotnet.js?variante=extra'), /origen/);
+});
+
+test('el Worker informa un fallo al importar .NET durante la preparación', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'alldoc-csharp-worker-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const web = new URL('../specs/csharp/browser-probe/web/', import.meta.url);
+  for (const name of ['worker.mjs', 'resources.mjs']) await copyFile(new URL(name, web), join(directory, name));
+  const posted = [];
+  globalThis.self = {};
+  globalThis.postMessage = message => posted.push(message);
+  t.after(() => {delete globalThis.self; delete globalThis.postMessage;});
+  t.mock.method(console, 'error', () => {});
+
+  await import(pathToFileURL(join(directory, 'worker.mjs')).href);
+  await self.onmessage({data: {type: 'resources', entries: []}});
+  await self.onmessage({data: {type: 'prepare'}});
+  assert.equal(posted.length, 1);
+  assert.equal(posted[0].type, 'error');
+  assert.match(posted[0].error, /módulos de \.NET/);
+  assert.match(posted[0].error, /dotnet\.js/);
 });
 
 test('la portada del prototipo se abre como HTML al navegar a la raíz', () => {
