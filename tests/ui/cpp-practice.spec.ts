@@ -126,13 +126,43 @@ test('C++ práctica: artefacto inválido se detecta, reintenta y ejecuta sin pre
 });
 
 test('C++ práctica: la ficha local y el navegador incompatible conservan las instrucciones', async ({page}) => {
-  for (const path of [root + '/excepciones/throw', refs]) {
+  for (const path of [root + '/excepciones/throw', root + '/archivos/fstream', root + '/colecciones-basicas/definicion', refs]) {
     if (path === refs) await page.addInitScript(() => {Object.defineProperty(globalThis, 'DecompressionStream', {value: undefined});});
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     await expect(page.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
     const note = page.locator('[data-cpp-concept]');
-    await note.getByText('Ejecutar en tu entorno', {exact: true}).click();
-    await expect(note.locator('pre').filter({hasText: '-std=c++20'})).toBeVisible();
+    const instructions = note.getByText('Ejecutar en tu entorno', {exact: true}).first();
+    await instructions.click();
+    await expect(instructions.locator('..').locator('pre').filter({hasText: '-std=c++20'})).toBeVisible();
   }
+});
+
+test('C++ práctica: B2 ejecuta el movimiento de unique_ptr y el usuario puede cambiar el valor', async ({page}) => {
+  test.setTimeout(100_000);
+  await page.goto(root + '/copia-movimiento/unique-ptr');
+  const editor = await open(page);
+  await expect(editor).toContainText('std::make_unique');
+  await run(page).click();
+  await expect(result(page, 'stdout').locator('pre')).toHaveText('true 18', {timeout: 20_000});
+  const source = (await editor.locator('.cm-line').allTextContents()).join('\n');
+  await editor.fill(source.replace('(18)', '(25)'));
+  await run(page).click();
+  await expect(result(page, 'stdout').locator('pre')).toHaveText('true 25', {timeout: 20_000});
+});
+
+test('C++ práctica: B3 abre solo el reto acreditado y ejecuta el inventario con stdin editable', async ({page}) => {
+  test.setTimeout(100_000);
+  await page.goto(root + '/algoritmos-stl/sort');
+  await expect(page.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(1);
+  const editor = await open(page);
+  await expect(editor).toContainText('std::sort');
+  await openInput(page);
+  const stdin = panel(page).getByRole('textbox', {name: 'Entrada estándar'});
+  await expect(stdin).toHaveValue('1 "Sensor" 12500 2\n2 "Cable USB" 3500 3\n3 "Adaptador" 12500 0\n');
+  await run(page).click();
+  await expect(result(page, 'stdout').locator('pre')).toHaveText('2 Cable USB 3500\n1 Sensor 12500\n99: ausente', {timeout: 20_000});
+  await stdin.fill('99 "Termómetro" 1100 1\n');
+  await run(page).click();
+  await expect(result(page, 'stdout').locator('pre')).toHaveText('99 Termómetro 1100\n99: Termómetro', {timeout: 20_000});
 });

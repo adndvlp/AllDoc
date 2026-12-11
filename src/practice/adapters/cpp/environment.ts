@@ -2,6 +2,7 @@ import type {DatasetAdapter, EnabledPracticeProfile, EnvironmentManifest, Runtim
 import {cppEntryFile} from '../../../../scripts/lib/c-browser-project.mjs';
 
 declare const __CPP_PRACTICE_PREVIEW__: boolean;
+declare const __CPP_VERIFIED_RECIPES__: readonly string[];
 export const cppPracticePreview = typeof __CPP_PRACTICE_PREVIEW__ !== 'undefined' && __CPP_PRACTICE_PREVIEW__;
 export const cppRuntimeId = 'cpp-browsercc';
 export const cppToolKey = 'lenguajes/cpp';
@@ -18,6 +19,7 @@ export const cppPracticeExampleIds = [
   'cpp/introduccion/argumentos-main/comprobar-argumentos-main',
   'cpp/entrada-salida/cin/comprobar-cin',
   'cpp/funciones/referencias/modificar-valor',
+  ...(typeof __CPP_VERIFIED_RECIPES__ === 'undefined' ? [] : __CPP_VERIFIED_RECIPES__),
 ] as const;
 const idsByConcept = new Map(cppPracticeExampleIds.map(id => ['lenguajes/' + id.slice(0, id.lastIndexOf('/')), id]));
 export const cppPracticeExample = (conceptId: string) => idsByConcept.get(conceptId);

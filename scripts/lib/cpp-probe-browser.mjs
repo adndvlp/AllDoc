@@ -6,6 +6,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {createRuntimeHandler} from './runtime-http.mjs';
 import {cppDist, stageCppProbe} from './cpp-probe-stage.mjs';
 import {edited, exerciseCpp, expectOutput, stats, unexpectedImport} from './cpp-probe-cases.mjs';
+import {runCppRecipes} from './cpp-web-recipes.mjs';
 
 function listen(server, host) {
   return new Promise((resolve, reject) => {
@@ -130,7 +131,7 @@ async function exerciseBrowser(browser, options, location, sample) {
     preparation: {cold, warm}, memory, results};
 }
 
-async function browserMatrix(report, location, staged) {
+async function browserMatrix(report, location, staged, exercise = exerciseBrowser) {
   const {chromium, firefox, webkit, devices} = await import('@playwright/test');
   for (const engine of [chromium, firefox, webkit]) {
     let browser;
@@ -140,7 +141,7 @@ async function browserMatrix(report, location, staged) {
       if (engine === chromium) profiles.push(['móvil emulado', devices['Pixel 7']]);
       for (const [profile, options] of profiles) {
         console.log(engine.name() + ' · ' + profile);
-        const measurement = await exerciseBrowser(browser, options, location, staged);
+        const measurement = await exercise(browser, options, location, staged);
         report.browsers.push({engine: engine.name(), version: browser.version(), profile, ...measurement});
       }
     } catch (error) {
@@ -155,6 +156,29 @@ export async function probeBrowsers(report, external) {
     const staged = await stageCppProbe(external.appOrigin, external.runtimeOrigin);
     return browserMatrix(report, staged, staged);
   }
+  return withCppProbeServer((location, staged) => browserMatrix(report, location, staged));
+}
+
+export function probeBrowserRecipes(report, recipes) {
+  return withCppProbeServer((location, staged) => browserMatrix(report, location, staged, async (browser, options) => {
+    const context = await browser.newContext(options);
+    try {
+      const {frame, preparation, requests} = await openFixture(context, location.appOrigin, location.runtimeOrigin, staged, true);
+      const before = requests.length;
+      await context.setOffline(true);
+      const results = await runCppRecipes(recipes, async (code, input) => {
+        await frame.locator('textarea').fill(code);
+        await frame.evaluate(value => globalThis.cppProbe.input(value), input);
+        await frame.getByRole('button', {name: 'Ejecutar'}).click();
+        return frame.evaluate(() => globalThis.cppProbe.result());
+      });
+      assert.equal(requests.length, before, JSON.stringify(requests.slice(before)));
+      return {toolchain: preparation.versions, results};
+    } finally {await context.close();}
+  }));
+}
+
+async function withCppProbeServer(exercise) {
   let staged;
   let handler;
   const app = createServer(async (request, response) => {
@@ -174,6 +198,6 @@ export async function probeBrowsers(report, external) {
     const location = {appOrigin, runtimeOrigin};
     handler = createRuntimeHandler({directory: cppDist, manifest: {...location, noStore: ['manifest.json'],
       files: staged.files, csp: staged.runtimeCsp, framePolicies: staged.workerHeaders}});
-    await browserMatrix(report, location, staged);
+    await exercise(location, staged);
   } finally {app.close(); runtime.close();}
 }

@@ -7,12 +7,12 @@ import {gzipSync} from 'node:zlib';
 import {capLinearMemory, wasmPageBytes} from './asm-browser-limits.mjs';
 import {isSysrootPath, partLimit} from './c-browser-contract.mjs';
 import {prepareBrowserWasiShim, revision, sha256} from './rust-browser-assets.mjs';
+import {cEngineFiles, cppDirectory} from './c-browser-layout.mjs';
+
+export {cEngineFiles, cppDirectory} from './c-browser-layout.mjs';
 
 export const directory = fileURLToPath(new URL('../../tmp/c-browser-probe/', import.meta.url));
-export const cppDirectory = fileURLToPath(new URL('../../tmp/cpp-browser-probe/', import.meta.url));
 export const version = '0.1.1';
-export const cEngineFiles = ['c-browser-engine.mjs', 'c-browser-compiler.mjs', 'c-browser-guest.mjs',
-  'c-browser-contract.mjs', 'c-browser-input.mjs', 'c-browser-project.mjs', 'c-browser-files.mjs', 'c-browser-vfs.mjs', 'asm-browser-limits.mjs'];
 const archiveName = 'browsercc-' + version + '.tgz';
 const toolMemory = 224 * 1024 ** 2;
 

@@ -7,8 +7,17 @@ on:
       - '.github/workflows/cpp-editor.yml'
       - 'src/practice/adapters/cpp/**'
       - 'src/practice/adapters/c/bridge.ts'
+      - 'src/practice/isolation/**'
       - 'src/components/CppNotes/**'
+      - 'scripts/lib/cpp-*.mjs'
+      - 'scripts/lib/c-browser-*.mjs'
+      - 'scripts/verify-cpp-recipes.mjs'
+      - 'scripts/build-practice-runtime.mjs'
+      - 'docusaurus.config.ts'
+      - 'specs/cpp.md'
+      - 'src/content/notes/cpp/**'
       - 'tests/cpp-practice.test.ts'
+      - 'tests/cpp-web-recipes.test.mjs'
       - 'tests/ui/cpp-practice.spec.ts'
   workflow_dispatch:
 
@@ -32,7 +41,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck && npm run typecheck:tests
-      - run: node --test tests/cpp-practice.test.ts tests/c-practice.test.ts tests/cpp-navigation.test.ts
+      - run: node --test tests/cpp-practice.test.ts tests/cpp-web-recipes.test.mjs tests/c-practice.test.ts tests/cpp-navigation.test.ts
+      - run: npm run prepare:cpp -- --check
       - name: Preparar los recursos del entorno
         run: |
           npm run prepare:python
@@ -40,7 +50,15 @@ jobs:
           npm run prepare:rust:runtime
           npm run prepare:c:browser
           npm run prepare:cpp:browser
-      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npx playwright install --with-deps chromium firefox webkit --only-shell
+      - name: Verificar las recetas de C++20 con la red bloqueada
+        run: npm run verify:cpp:recipes
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cpp-recetas-navegadores
+          if-no-files-found: ignore
+          path: tmp/cpp-browser-probe/recipes-browser.json
       - name: Probar C++ y cotejar C, Rust y SQLite
         run: >-
           npm run test:ui -- tests/ui/cpp-practice.spec.ts tests/ui/c-practice.spec.ts
