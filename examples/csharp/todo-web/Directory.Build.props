@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <TodoCoreProject>$(MSBuildThisFileDirectory)Todo.Core/Todo.Core.csproj</TodoCoreProject>
+    <TodoCoreProject Condition="!Exists('$(TodoCoreProject)')">$(MSBuildThisFileDirectory)../todo-console/Todo.Core/Todo.Core.csproj</TodoCoreProject>
+  </PropertyGroup>
+</Project>

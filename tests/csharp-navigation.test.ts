@@ -31,7 +31,7 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ['colecciones', true, 12, tool + '/colecciones/definicion'], ['algoritmos', true, 9, tool + '/algoritmos/definicion'],
     ...[['patrones', 8], ['delegados-y-eventos', 10], ['linq', 16], ['excepciones-y-recursos', 9],
       ['biblioteca-estandar', 12], ['asincronia-y-concurrencia', 12], ['proyectos-y-paquetes', 12],
-      ['metaprogramacion', 8], ['memoria-e-interoperabilidad', 9], ['pruebas', 7]]
+      ['metaprogramacion', 8], ['memoria-e-interoperabilidad', 9], ['pruebas', 7], ['aspnet-core', 12]]
       .map(([section, count]) => [section, true, count, tool + '/' + section + '/definicion']),
   ]);
   const item = createSidebars(catalog).lenguajes.find(entry => entry.label === 'C#');
@@ -49,13 +49,22 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ...['operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas', 'clases-y-objetos',
       'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos', 'patrones',
       'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia',
-      'proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas']
+      'proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas', 'aspnet-core']
       .map(key => [tool + '/' + key, tool + '/' + key + '/definicion'])]) {
     const html = await readFile(`static/apuntes/${shortcut}/index.html`, 'utf8');
     assert.ok(html.includes(`rel="canonical" href="/apuntes/${destination}"`));
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(route), null);
+});
+
+test('E1 dirige la búsqueda de ASP.NET Core a las fichas del proyecto local', () => {
+  for (const [query, id] of [['Kestrel', 'hosting'], ['MapGroup', 'minimal-apis'],
+    ['CreateTodoDto', 'model-binding'], ['WebApplicationFactory', 'pruebas-http']]) {
+    const path = '/apuntes/' + tool + '/aspnet-core/' + id;
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href, path, query);
+    assert.equal(resolvePracticeEditorContext(path), null);
+  }
 });
 
 test('D2 dirige las consultas sobre Roslyn, memoria e interoperabilidad a las fichas locales', () => {

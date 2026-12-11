@@ -9971,6 +9971,346 @@ dotnet restore Todo.slnx --locked-mode
 dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedName~CancellationDuringAReportLeavesTasksUnchangedAndAllowsRetry
 ```
 
+## ASP.NET Core
+
+**Clave** `aspnet-core`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** ASP.NET Core permite crear aplicaciones HTTP con .NET. Una misma aplicación puede ofrecer páginas HTML y una API JSON.
+**Búsqueda** ASP.NET Core, todo-web, aplicación HTTP, MVC y API
+**Para recordar** En `todo-web`, MVC y la API consultan el mismo servicio de tareas en memoria.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/?view=aspnetcore-10.0
+**Ver también** `proyectos-y-paquetes/definicion`, `aspnet-core/hosting`
+
+#### Abrir el proyecto todo-web
+
+**Clave** `definicion-todo-web`
+**Objetivo** Restaura, compila e inicia la aplicación. Abre `/todo` y `/api/todo` en `http://127.0.0.1:5050`.
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `/todo` muestra las tareas de Ana. `/api/todo` devuelve `200` con las tareas `1`, `2` y `3` de la misma semilla.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+```
+
+### Hosting y Program.cs
+
+**Clave** `hosting`
+**Definición** `WebApplication.CreateBuilder` prepara el host, la configuración y los servicios. `Build` crea la aplicación y `Run` la pone a escuchar con Kestrel.
+**Búsqueda** Kestrel, Program.cs, WebApplication.CreateBuilder, hosting ASP.NET Core
+**Para recordar** Registra servicios antes de `Build` y mapea las rutas antes de `Run`. La dirección del ejemplo se fija en `appsettings.json`.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel?view=aspnetcore-10.0
+**Ver también** `aspnet-core/configuracion`
+
+#### Iniciar el host y consultar su salud
+
+**Clave** `hosting-todo-web`
+**Objetivo** Ejecuta `todo-web` y verifica la dirección que anuncia Kestrel antes de llamar a `/health`.
+**Archivo** `Todo.Web/Program.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Kestrel escucha en `http://127.0.0.1:5050`. `GET /health` devuelve `200` y `ok`.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i http://127.0.0.1:5050/health
+```
+
+### Middleware
+
+**Clave** `middleware`
+**Definición** El middleware compone la canalización HTTP. Puede actuar antes o después del siguiente componente y también terminar la petición.
+**Búsqueda** middleware ASP.NET Core, canalización HTTP, UseExceptionHandler, UseStatusCodePages
+**Para recordar** Coloca el manejo de excepciones y de estados antes de los endpoints que generan esas respuestas.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/?view=aspnetcore-10.0
+**Ver también** `aspnet-core/routing`
+
+#### Obtener detalles para un recurso ausente
+
+**Clave** `middleware-todo-web`
+**Objetivo** Observa `UseStatusCodePages` después de `Build`. Pide como JSON una tarea que no existe.
+**Archivo** `Todo.Web/Program.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Recibes `404` con `application/problem+json`. El cuerpo contiene `status` con valor `404`.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i -H 'Accept: application/problem+json' http://127.0.0.1:5050/api/todo/99
+```
+
+### Routing
+
+**Clave** `routing`
+**Definición** El enrutamiento selecciona un endpoint por método HTTP y patrón de URL. La restricción `{id:int}` exige que el segmento se pueda interpretar como entero.
+**Búsqueda** routing ASP.NET Core, id:int, rutas HTTP, restricciones de ruta
+**Para recordar** Una ruta puede coincidir y aun así devolver `404` si la búsqueda del recurso termina sin resultado.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/routing?view=aspnetcore-10.0
+
+#### Comparar una ruta válida y dos rutas sin resultado
+
+**Clave** `routing-todo-web`
+**Objetivo** Consulta un ID existente, un ID ausente y un segmento que no es un entero.
+**Archivo** `Todo.Web/Program.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `/api/todo/1` devuelve `200`. `/api/todo/99` devuelve `404` al buscar la tarea. `/api/todo/texto` devuelve `404` porque el segmento incumple la restricción.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i http://127.0.0.1:5050/api/todo/1
+curl -i http://127.0.0.1:5050/api/todo/99
+curl -i http://127.0.0.1:5050/api/todo/texto
+```
+
+### Minimal APIs
+
+**Clave** `minimal-apis`
+**Definición** Una Minimal API asocia un método HTTP y una ruta con una función. `MapGroup` permite que varios endpoints compartan un prefijo.
+**Búsqueda** MapGroup, Minimal APIs, MapGet MapPost, TypedResults.Created, API JSON
+**Para recordar** Al crear un recurso, `Created` devuelve `201` y permite indicar dónde consultarlo con `Location`.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis?view=aspnetcore-10.0
+**Ver también** `aspnet-core/model-binding`
+
+#### Crear una tarea y consultar la ubicación devuelta
+
+**Clave** `minimal-apis-todo-web`
+**Objetivo** Con el proceso recién iniciado, envía un título a la API y abre la ubicación que devuelve.
+**Archivo** `Todo.Web/Program.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El `POST` devuelve `201` con `Location: /api/todo/7`. La consulta de esa URL devuelve `200` y el título `Preparar informe`.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i -H 'Content-Type: application/json' --data '{"title":"Preparar informe"}' http://127.0.0.1:5050/api/todo
+curl -i http://127.0.0.1:5050/api/todo/7
+```
+
+### MVC
+
+**Clave** `mvc`
+**Definición** MVC organiza la vista HTML, el modelo que recibe y la acción que procesa la petición.
+**Búsqueda** MVC ASP.NET Core, Model View Controller, formularios MVC
+**Para recordar** El controlador prepara el modelo. La vista lo representa y las reglas de tareas permanecen en el servicio.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0
+**Ver también** `aspnet-core/controladores`, `aspnet-core/razor`
+
+#### Crear una tarea desde el formulario MVC
+
+**Clave** `mvc-todo-web`
+**Objetivo** Abre `/todo`, escribe `Revisar formulario` y pulsa Agregar tarea. Luego consulta la API.
+**Archivo** `Todo.Web/Controllers/TodoController.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El formulario redirige al listado. La tarea aparece en la vista y en la API del mismo proceso.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i http://127.0.0.1:5050/api/todo
+```
+
+### Controladores y acciones
+
+**Clave** `controladores`
+**Definición** Un controlador agrupa acciones HTTP. Los atributos de ruta y verbo indican qué peticiones llegan a cada acción.
+**Búsqueda** TodoController, acciones MVC, HttpGet, HttpPost, RedirectToAction
+**Para recordar** Una acción puede devolver una vista para mostrar la página o redirigir después de un formulario válido.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/mvc/controllers/actions?view=aspnetcore-10.0
+
+#### Seguir el GET y el POST del controlador de tareas
+
+**Clave** `controladores-todo-web`
+**Objetivo** Abre `/todo`, revisa el método y el destino del formulario y envía un título. Consulta el estado en la pestaña Red del navegador.
+**Archivo** `Todo.Web/Controllers/TodoController.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Index` devuelve HTML con `200`. `Create` acepta un `POST` válido en `/todo/crear` y responde `302` hacia `/todo`.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+```
+
+### Razor, vistas y modelos
+
+**Clave** `razor`
+**Definición** Razor combina HTML y C# para renderizar una vista. `@model` declara el tipo de datos que la vista espera.
+**Búsqueda** Razor cshtml, @model, vistas parciales MVC, _AddItem
+**Para recordar** Pasa un modelo preparado a la vista. Usa una vista parcial para dar al formulario su propio modelo de entrada.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/mvc/views/overview?view=aspnetcore-10.0
+
+#### Renderizar el listado y su formulario
+
+**Clave** `razor-todo-web`
+**Objetivo** Abre `/todo` y sigue el uso de `Model.Tasks` y la vista parcial `_AddItem`.
+**Archivo** `Todo.Web/Views/Todo/Index.cshtml`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La página muestra `Leer`, `Probar` y `Revisar`, y el formulario muestra una etiqueta asociada al campo `Título`.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+```
+
+### Model binding y validación
+
+**Clave** `model-binding`
+**Definición** El enlazado de modelos toma datos de una petición y los convierte en parámetros o propiedades. La validación comprueba el contrato de esos valores.
+**Búsqueda** CreateTodoDto, model binding, DataAnnotations, ModelState, validación ASP.NET Core
+**Para recordar** El DTO de alta acepta `title` con contenido y hasta 120 caracteres. La API devuelve errores JSON y MVC muestra los errores junto al formulario.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation?view=aspnetcore-10.0
+
+#### Rechazar un título en blanco
+
+**Clave** `model-binding-todo-web`
+**Objetivo** Envía un título con espacios. Prueba también el campo vacío en la página `/todo`.
+**Archivo** `Todo.Web/Models/CreateTodoDto.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La API responde `400` con un error de `Title`. En MVC reaparece el formulario con el mensaje `Escribe un título.`
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i -H 'Content-Type: application/json' --data '{"title":"  "}' http://127.0.0.1:5050/api/todo
+```
+
+### DI y ciclos de vida
+
+**Clave** `di`
+**Definición** La inyección de dependencias entrega los servicios a sus consumidores. `Transient` crea una instancia por resolución, `Scoped` una por alcance y `Singleton` una por aplicación.
+**Búsqueda** inyección de dependencias, DI ASP.NET Core, AddSingleton, AddScoped, AddTransient
+**Para recordar** El almacén en memoria del ejercicio es único por proceso y comparte su estado entre la API y MVC. Sus operaciones de escritura admiten peticiones concurrentes.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0
+**Ver también** `aspnet-core/configuracion`
+
+#### Compartir servicio entre peticiones y entre las dos interfaces
+
+**Clave** `di-todo-web`
+**Objetivo** Sigue el registro de `ITodoService` en Program.cs. Agrega una tarea desde `/todo` y consulta `/api/todo`.
+**Archivo** `Todo.Web/Services/TodoService.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La tarea creada desde MVC aparece en la respuesta JSON y mantiene el mismo ID durante el proceso.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i http://127.0.0.1:5050/api/todo
+```
+
+### Configuración y logging
+
+**Clave** `configuracion`
+**Definición** ASP.NET Core combina fuentes de configuración y permite enlazar una sección a un tipo de opciones. `ILogger<T>` registra eventos con una categoría y propiedades estructuradas.
+**Búsqueda** appsettings.json, IOptions, BindConfiguration, logging estructurado, ILogger
+**Para recordar** En este laboratorio, `Todo:DemoUserId` selecciona una persona de la semilla. `Logging:LogLevel` decide los mensajes que se muestran.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/?view=aspnetcore-10.0
+
+#### Cambiar el usuario del ejercicio y observar el log de alta
+
+**Clave** `configuracion-todo-web`
+**Objetivo** Cambia `DemoUserId` a `2` en `Todo.Web/appsettings.json` antes de iniciar y agrega una tarea desde `/todo`.
+**Archivo** `Todo.Web/appsettings.json`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Aparecen las tareas `4`, `5` y `6` de Luis. El alta registra el ID asignado bajo la categoría de `TodoService`.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+```
+
+### Pruebas HTTP
+
+**Clave** `pruebas-http`
+**Definición** Una prueba de integración HTTP arranca la aplicación con un host de pruebas y verifica sus rutas con `HttpClient`.
+**Búsqueda** WebApplicationFactory, TestServer, pruebas HTTP, ASP.NET Core pruebas de integración
+**Para recordar** Comprueba el estado, el contenido y los efectos de la petición. Así se prueban juntos el enrutamiento, la validación y la inyección.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0
+**Ver también** `pruebas/integracion`
+
+#### Ejecutar las pruebas HTTP de todo-web
+
+**Clave** `pruebas-http-todo-web`
+**Objetivo** Ejecuta la solución descomprimida. El host de pruebas de ASP.NET Core usa claves de configuración y una semilla independientes por caso.
+**Archivo** `Todo.Web.Tests/TodoRoutesTests.cs`
+**Método** `BothSurfacesListTheSameSeededTasks`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Pasan 13 casos. Cubren el listado, `201` y `Location`, entradas inválidas, `404`, el formulario, el alta concurrente y la configuración.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet test Todo.Web.slnx --no-build --no-restore
+```
+
 ## Fuentes
 
 - [Tipos de C# en Microsoft Learn](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/)
@@ -9996,3 +10336,6 @@ dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedNam
 - [Uso de Span y Memory](https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/)
 - [Carga de bibliotecas nativas](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/cross-platform)
 - [Publicación con Native AOT](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)
+- [Introducción a ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/?view=aspnetcore-10.0)
+- [Validación en ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0)
+- [Pruebas de integración en ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0)

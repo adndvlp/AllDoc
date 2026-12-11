@@ -1658,5 +1658,81 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "rojo verde refactor",
     "regresión",
     "cancelación de informe"
+  ],
+  "lenguajes/csharp/aspnet-core/definicion": [
+    "ASP.NET Core",
+    "todo-web",
+    "aplicación HTTP",
+    "MVC y API"
+  ],
+  "lenguajes/csharp/aspnet-core/hosting": [
+    "Kestrel",
+    "Program.cs",
+    "WebApplication.CreateBuilder",
+    "hosting ASP.NET Core"
+  ],
+  "lenguajes/csharp/aspnet-core/middleware": [
+    "middleware ASP.NET Core",
+    "canalización HTTP",
+    "UseExceptionHandler",
+    "UseStatusCodePages"
+  ],
+  "lenguajes/csharp/aspnet-core/routing": [
+    "routing ASP.NET Core",
+    "id:int",
+    "rutas HTTP",
+    "restricciones de ruta"
+  ],
+  "lenguajes/csharp/aspnet-core/minimal-apis": [
+    "MapGroup",
+    "Minimal APIs",
+    "MapGet MapPost",
+    "TypedResults.Created",
+    "API JSON"
+  ],
+  "lenguajes/csharp/aspnet-core/mvc": [
+    "MVC ASP.NET Core",
+    "Model View Controller",
+    "formularios MVC"
+  ],
+  "lenguajes/csharp/aspnet-core/controladores": [
+    "TodoController",
+    "acciones MVC",
+    "HttpGet",
+    "HttpPost",
+    "RedirectToAction"
+  ],
+  "lenguajes/csharp/aspnet-core/razor": [
+    "Razor cshtml",
+    "@model",
+    "vistas parciales MVC",
+    "_AddItem"
+  ],
+  "lenguajes/csharp/aspnet-core/model-binding": [
+    "CreateTodoDto",
+    "model binding",
+    "DataAnnotations",
+    "ModelState",
+    "validación ASP.NET Core"
+  ],
+  "lenguajes/csharp/aspnet-core/di": [
+    "inyección de dependencias",
+    "DI ASP.NET Core",
+    "AddSingleton",
+    "AddScoped",
+    "AddTransient"
+  ],
+  "lenguajes/csharp/aspnet-core/configuracion": [
+    "appsettings.json",
+    "IOptions",
+    "BindConfiguration",
+    "logging estructurado",
+    "ILogger"
+  ],
+  "lenguajes/csharp/aspnet-core/pruebas-http": [
+    "WebApplicationFactory",
+    "TestServer",
+    "pruebas HTTP",
+    "ASP.NET Core pruebas de integración"
   ]
 };

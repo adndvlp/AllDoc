@@ -1,0 +1,29 @@
+@model TodoPage
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.Heading</title>
+</head>
+<body>
+    <main>
+        <h1>@Model.Heading</h1>
+        @if (Model.Tasks.Count == 0)
+        {
+            <p>Este listado está vacío.</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var task in Model.Tasks)
+                {
+                    <li>@task.Title · @(task.IsDone ? "Completada" : "Pendiente")</li>
+                }
+            </ul>
+        }
+        <partial name="_AddItem" model="Model.Input" />
+        <p><a href="/api/todo">Ver tareas en JSON</a></p>
+    </main>
+</body>
+</html>

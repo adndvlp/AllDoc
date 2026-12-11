@@ -1,0 +1,9 @@
+# C# P13 · ASP.NET Core y todo-web
+
+El bloque E1 incorpora 12 fichas sobre el host, las rutas, la API, MVC, Razor, la validación, la inyección de dependencias, la configuración y las pruebas HTTP. Comparten un ZIP con la solución `todo-web` y los mismos archivos de dominio de `todo-console`. El ejemplo se ejecuta localmente y almacena las tareas en memoria durante cada proceso. [Fichas](../csharp.md#aspnet-core) · [README](../../examples/csharp/todo-web/README.md) · [ZIP](../../static/practice/csharp/proyectos/todo-web.zip)
+
+El 11 de diciembre de 2026, las tres pruebas editoriales iniciales fallaron por la sección, la descarga y las rutas ausentes. La primera prueba HTTP recibió `404` de `/health` antes de implementar las rutas. Luego el caso de JSON con campos desconocidos reprodujo un `500` durante el enlazado en Development. Tras configurar el enlace para responder `400`, ese caso y el JSON mal formado pasaron sin crear tareas.
+
+En macOS ARM64, con SDK 10.0.405 y ASP.NET Core 10.0.16, el ZIP descomprimido pasó la restauración bloqueada, la compilación y 13 casos HTTP con `WebApplicationFactory`. La prueba del ZIP inició además Kestrel en loopback, comprobó `200`, `400` y `201`, siguió `Location` y verificó que el alta por API apareciera en MVC. [Casos HTTP](../../examples/csharp/todo-web/Todo.Web.Tests/TodoRoutesTests.cs) · [Prueba del ZIP](../../tests/csharp-todo-web.native.mjs) · [Workflow](../../.github/workflows/csharp-docs.yml)
+
+Pasaron 43 pruebas de contenido, catálogo, navegación y búsqueda, ambos chequeos de tipos y la comparación de los archivos generados. El build local incluyó las fichas de C#, la portada y Lenguajes. Las 12 rutas nuevas renderizaron con el enlace al ZIP cotejado. Chromium aprobó 21 casos en siete tamaños, incluidos el catálogo y las descargas de `todo-web` y `todo-console`. [Pruebas de navegador](../../tests/ui/csharp.spec.ts)

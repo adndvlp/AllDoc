@@ -33,11 +33,40 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   const blockC = ['patrones', 'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia'];
   const blockD = ['proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas'];
   const required = [...blockA, ...blockB, ...blockC, ...blockD];
-  assert.deepEqual(groups.slice(0, required.length).map(({key}) => key), required);
+  const publishedPrefix = [...required, 'aspnet-core'];
+  assert.deepEqual(groups.slice(0, publishedPrefix.length).map(({key}) => key), publishedPrefix);
+  const deferredWeb = new Set(['identity', 'autorizacion', 'seguridad']);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
-    assert.deepEqual(required.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
+    const expected = key === 'aspnet-core' ? planned.get(key).filter(leaf => !deferredWeb.has(leaf))
+      : required.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf));
+    assert.deepEqual(published, expected, key);
   }
+});
+
+test('E1 descarga todo-web con MVC, contrato HTTP, dependencias fijadas y el dominio canónico', async () => {
+  const {groups, downloads} = await prepareCsharpSource(markdown);
+  const recipes = groups.find(group => group.key === 'aspnet-core')?.children.flatMap(({body}) => body.examples);
+  assert.equal(recipes?.length, 12);
+  const path = 'proyectos/todo-web.zip';
+  const zip = await JSZip.loadAsync(downloads[path]);
+  const scope = 'todo-web/';
+  for (const name of [
+    'Todo.Web.slnx', 'global.json', 'README.md', 'Directory.Build.props', 'Todo.Web/Program.cs',
+    'Todo.Web/Controllers/TodoController.cs', 'Todo.Web/Views/Todo/Index.cshtml', 'Todo.Web/Views/Todo/_AddItem.cshtml',
+    'Todo.Web/Models/CreateTodoDto.cs', 'Todo.Web/appsettings.json', 'Todo.Web.Tests/TodoRoutesTests.cs',
+    'Todo.Web/packages.lock.json', 'Todo.Web.Tests/packages.lock.json', 'Todo.Core/Todo.Core.csproj',
+  ]) assert.ok(zip.file(scope + name), name);
+  for (const file of Object.keys(zip.files).filter(name => name.startsWith(scope + 'Todo.Core/'))) {
+    const from = file.slice(scope.length);
+    const source = await readFile(new URL('../examples/csharp/todo-console/' + from, import.meta.url), 'utf8');
+    assert.equal(await zip.file(file).async('string'), source.replaceAll('\r\n', '\n'), from);
+  }
+  for (const recipe of recipes) {
+    assert.equal(recipe.projectArchive, path);
+    assert.equal(recipe.external, true);
+  }
+  assert.deepEqual(downloads[path], await readFile(new URL('../static/practice/csharp/' + path, import.meta.url)));
 });
 
 test('D2 coteja salidas, scoped, unsafe local y los proyectos completos de Roslyn, interop y AOT', async () => {

@@ -1392,5 +1392,71 @@ export const csharpCurriculum = [
         "description": "En TDD, escribes una prueba que falla por la regla que falta, implementas la regla y luego reorganizas el código manteniendo la prueba en verde."
       }
     ]
+  },
+  {
+    "key": "aspnet-core",
+    "label": "ASP.NET Core",
+    "children": [
+      {
+        "id": "lenguajes/csharp/aspnet-core/definicion",
+        "label": "Definición",
+        "description": "ASP.NET Core permite crear aplicaciones HTTP con .NET. Una misma aplicación puede ofrecer páginas HTML y una API JSON."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/hosting",
+        "label": "Hosting y Program.cs",
+        "description": "`WebApplication.CreateBuilder` prepara el host, la configuración y los servicios. `Build` crea la aplicación y `Run` la pone a escuchar con Kestrel."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/middleware",
+        "label": "Middleware",
+        "description": "El middleware compone la canalización HTTP. Puede actuar antes o después del siguiente componente y también terminar la petición."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/routing",
+        "label": "Routing",
+        "description": "El enrutamiento selecciona un endpoint por método HTTP y patrón de URL. La restricción `{id:int}` exige que el segmento se pueda interpretar como entero."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/minimal-apis",
+        "label": "Minimal APIs",
+        "description": "Una Minimal API asocia un método HTTP y una ruta con una función. `MapGroup` permite que varios endpoints compartan un prefijo."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/mvc",
+        "label": "MVC",
+        "description": "MVC organiza la vista HTML, el modelo que recibe y la acción que procesa la petición."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/controladores",
+        "label": "Controladores y acciones",
+        "description": "Un controlador agrupa acciones HTTP. Los atributos de ruta y verbo indican qué peticiones llegan a cada acción."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/razor",
+        "label": "Razor, vistas y modelos",
+        "description": "Razor combina HTML y C# para renderizar una vista. `@model` declara el tipo de datos que la vista espera."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/model-binding",
+        "label": "Model binding y validación",
+        "description": "El enlazado de modelos toma datos de una petición y los convierte en parámetros o propiedades. La validación comprueba el contrato de esos valores."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/di",
+        "label": "DI y ciclos de vida",
+        "description": "La inyección de dependencias entrega los servicios a sus consumidores. `Transient` crea una instancia por resolución, `Scoped` una por alcance y `Singleton` una por aplicación."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/configuracion",
+        "label": "Configuración y logging",
+        "description": "ASP.NET Core combina fuentes de configuración y permite enlazar una sección a un tipo de opciones. `ILogger<T>` registra eventos con una categoría y propiedades estructuradas."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/pruebas-http",
+        "label": "Pruebas HTTP",
+        "description": "Una prueba de integración HTTP arranca la aplicación con un host de pruebas y verifica sus rutas con `HttpClient`."
+      }
+    ]
   }
 ];

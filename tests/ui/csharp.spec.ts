@@ -17,7 +17,7 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="csharp"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
-  await expect(topic).toContainText('251 conceptos');
+  await expect(topic).toContainText('263 conceptos');
   await topic.getByLabel('C#', {exact: true}).press('Enter');
   await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
   await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
@@ -29,6 +29,21 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await expect(menu.getByRole('button', {name: 'C#', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', {name: 'Tipos y variables', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('link', {name: 'Referencias anulables', exact: true})).toHaveAttribute('aria-current', 'page');
+});
+
+test('csharp: ASP.NET Core explica el servidor local y descarga todo-web', async ({page}) => {
+  await page.goto(root + '/aspnet-core');
+  await expect(page).toHaveURL(root + '/aspnet-core/definicion');
+  await expect(page.getByRole('heading', {level: 1, name: 'ASP.NET Core'})).toBeVisible();
+  const recipe = page.locator('[data-csharp-example="Abrir el proyecto todo-web"]');
+  await expect(recipe.locator('pre').first()).toContainText('dotnet restore Todo.Web.slnx --locked-mode');
+  await recipe.getByText('Ver resultado esperado', {exact: true}).click();
+  await expect(recipe.getByRole('region', {name: /^Resultado de/})).toContainText('/api/todo');
+  await recipe.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const download = page.waitForEvent('download');
+  await recipe.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('todo-web.zip');
+  await expect(recipe.getByRole('button', {name: /^Probar este ejemplo/})).toHaveCount(0);
 });
 
 test('csharp: P/Invoke ofrece el proyecto local con la biblioteca C y la salida esperada', async ({page}) => {

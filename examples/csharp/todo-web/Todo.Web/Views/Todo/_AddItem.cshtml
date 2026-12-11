@@ -1,0 +1,7 @@
+@model CreateTodoDto
+<form asp-controller="Todo" asp-action="Create" method="post">
+    <label asp-for="Title"></label>
+    <input asp-for="Title" aria-describedby="title-error" />
+    <span id="title-error" asp-validation-for="Title"></span>
+    <button type="submit">Agregar tarea</button>
+</form>

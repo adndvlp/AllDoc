@@ -9,6 +9,7 @@ on:
       - 'specs/csharp/**'
       - '!specs/csharp/browser-probe/**'
       - 'examples/csharp/todo-console/**'
+      - 'examples/csharp/todo-web/**'
       - 'docs/lenguajes/csharp/**'
       - 'scripts/lib/csharp-notes.mjs'
       - 'scripts/lib/csharp-projects.mjs'
@@ -52,6 +53,8 @@ jobs:
       - run: npm ci
       - run: npm run prepare:csharp -- --check
       - run: node --test tests/csharp-foundation.test.mjs tests/csharp-navigation.test.ts tests/catalog.test.ts tests/search-store.test.ts
+      - name: Restaurar y probar por HTTP el ZIP de todo-web
+        run: node --test tests/csharp-todo-web.native.mjs
       - name: Compilar y ejecutar los proyectos ZIP con el SDK fijado
         run: node --test --test-concurrency=1 tests/csharp-examples.native.mjs
       - name: Restaurar, probar y publicar el ZIP de todo-console
