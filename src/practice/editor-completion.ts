@@ -9,7 +9,10 @@ export function createEditorCompletionSource(complete: SemanticCompletion): Comp
     try {
       const result = await complete(context.state.doc.toString(), context.pos, controller.signal);
       if (!result || controller.signal.aborted || context.aborted || pending !== controller) return null;
-      return {from: result.from, to: result.to, options: result.items.map(({label, insertText, detail}) => ({label, apply: insertText, detail}))};
+      return {from: result.from, to: result.to,
+        // El proveedor ya filtró el prefijo. CodeMirror usaría también el sufijo que se va a reemplazar.
+        ...(result.to > context.pos && {filter: false as const}),
+        options: result.items.map(({label, insertText, detail}) => ({label, apply: insertText, detail}))};
     } catch {return null;}
   };
 }

@@ -17,6 +17,15 @@ test('editor semántico: adapta datos del proveedor al menú, con documento, pos
   assert.equal(value?.from, 3); assert.equal(value?.to, 5);
   assert.equal(value?.options[0].label, 'DataFrame'); assert.equal(value?.options[0].apply, 'DataFrame');
 });
+test('editor semántico: conserva sugerencias válidas aunque el sufijo reemplazable tenga un error', async () => {
+  const doc = 'Console.WriteLvie';
+  const position = doc.indexOf('vie');
+  const source = createEditorCompletionSource(async () => ({...result, from: 'Console.'.length, to: doc.length,
+    items: [{label: 'WriteLine', insertText: 'WriteLine'}]}));
+  const value = await source(new CompletionContext(EditorState.create({doc}), position, true));
+  assert.equal(value?.filter, false);
+  assert.deepEqual([value?.from, value?.to], ['Console.'.length, doc.length]);
+});
 test('editor semántico: respuestas tardías de otro documento no reemplazan la sugerencia actual', async () => {
   const first = deferred<CompletionResult>(); let original: AbortSignal | undefined;
   const source = createEditorCompletionSource(async (document, _position, signal) => {

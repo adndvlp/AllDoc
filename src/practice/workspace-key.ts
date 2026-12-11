@@ -3,7 +3,7 @@ import {asmDataset, asmRuntimeId, asmToolKey} from './adapters/asm/environment.t
 import {asmRecipeExampleIds} from './adapters/asm/examples.ts';
 import {cDatasetForExample, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
 import {cppDataset, cppPracticeExampleIds, cppRuntimeId, cppToolKey} from './adapters/cpp/environment.ts';
-import {csharpDataset, csharpPracticeExampleIds, csharpRuntimeId, csharpToolKey} from './adapters/csharp/environment.ts';
+import {csharpDatasetForExample, csharpPracticeExampleIds, csharpRuntimeId, csharpToolKey} from './adapters/csharp/environment.ts';
 import {cPracticeExampleIds} from './adapters/c/examples.ts';
 
 export function encodeWorkspaceKey(toolKey: string, profileId: string, dataset: DatasetReference, example?: string): string {
@@ -21,10 +21,10 @@ export function isWorkspaceKey(key: unknown, toolKey: string, profileId: string,
     return dataset.id === cppDataset.id && dataset.version === cppDataset.version
       && cppPracticeExampleIds.some(example => key === encodeWorkspaceKey(toolKey, profileId, dataset, example));
   }
-  if (toolKey === csharpToolKey && profileId === csharpRuntimeId) {
-    return dataset.id === csharpDataset.id && dataset.version === csharpDataset.version
-      && csharpPracticeExampleIds.some(example => key === encodeWorkspaceKey(toolKey, profileId, dataset, example));
-  }
+  if (toolKey === csharpToolKey && profileId === csharpRuntimeId) return csharpPracticeExampleIds.some(example => {
+    const expected = csharpDatasetForExample(example);
+    return dataset.id === expected.id && dataset.version === expected.version && key === encodeWorkspaceKey(toolKey, profileId, dataset, example);
+  });
   if (key === encodeWorkspaceKey(toolKey, profileId, dataset)) return true;
   return toolKey === asmToolKey && profileId === asmRuntimeId
     && dataset.id === asmDataset.id && dataset.version === asmDataset.version

@@ -11,6 +11,7 @@ Object.assign(globalThis, {__CSHARP_PRACTICE_PREVIEW__: true, __CSHARP_VERIFIED_
 const {resolvePracticeEditorContext} = await import('../src/practice/context.ts');
 const {createCsharpDataset} = await import('../src/practice/adapters/csharp/environment.ts');
 const {editorBootstrap} = await import('../src/practice/editor-bootstrap.ts');
+const {copyWorkspace} = await import('../src/practice/drafts.ts');
 const {csharpWebRecipes, csharpRecipePassed} = await import('../scripts/lib/csharp-web-recipes.mjs');
 const {isRuntimeContext} = await import('../src/practice/isolation/messages.ts');
 const route = (id: string) => '/apuntes/lenguajes/' + id.slice(0, id.lastIndexOf('/'));
@@ -21,6 +22,7 @@ test('C# muestra la semilla original solo en recetas verificadas que la contiene
     assert.ok(context, id);
     assert.equal(context.profile.defaultExampleId, id);
     const {workspace, schema, environment} = await editorBootstrap(context);
+    assert.deepEqual(copyWorkspace(workspace), workspace);
     const dataset = await createCsharpDataset().materialize(workspace.dataset, context.profile.runtimeId, new AbortController().signal);
     assert.deepEqual(dataset.schema, schema);
     assert.equal(dataset.bootstrap, '');
@@ -36,6 +38,8 @@ test('C# muestra la semilla original solo en recetas verificadas que la contiene
       assert.deepEqual(users.preview?.rows, [[1, 'Ana'], [2, 'Luis'], [3, 'Eva']]);
       assert.match(workspace.files[0].content, /new\(3, "Eva"\)/);
       const incompatible = {id: 'csharp-program', version: 1};
+      assert.throws(() => copyWorkspace({...workspace, dataset: incompatible,
+        id: JSON.stringify([workspace.toolKey, workspace.profileId, incompatible.id, incompatible.version, id])}), /Clave de borrador/);
       assert.equal(isRuntimeContext({...runtime, profile: {...context.profile, defaultDataset: incompatible},
         dataset: {...dataset, reference: incompatible}}), false);
     }

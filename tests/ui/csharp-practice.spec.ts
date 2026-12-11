@@ -11,7 +11,10 @@ const output = (page: Page) => practiceResults(page).getByRole('group', {name: '
 
 async function open(page: Page) {
   await page.getByRole('button', {name: /^Probar este ejemplo:/}).click();
-  await expect(run(page)).toBeEnabled({timeout: 95_000});
+  const enabled = run(page).and(page.locator(':enabled'));
+  const failure = panel(page).getByRole('alert').filter({hasText: 'No se pudo preparar la práctica'});
+  await expect(enabled.or(failure).first()).toBeVisible({timeout: 95_000});
+  if (await failure.isVisible()) throw new Error(await failure.innerText());
   return (await openPracticeRegion(page, 'editor')).getByRole('textbox', {name: 'Código C#', exact: true});
 }
 
@@ -201,8 +204,9 @@ test('C# práctica: Ctrl+Espacio y Enter insertan sugerencias sin ejecutar el c�
       await editor.fill('using System.Collections.Generic;\nvar x = new List<int>();\nx.Ad');
       await editor.press('End');
       await editor.press('Control+Space');
-      await expect(panel(page).getByRole('option', {name: /^Add\b/})).toBeVisible();
-      await expect(panel(page).getByRole('option', {name: /^AddRange\b/})).toBeVisible();
+      const labels = panel(page).getByRole('option').locator('.cm-completionLabel');
+      await expect(labels.filter({hasText: /^Add$/})).toBeVisible();
+      await expect(labels.filter({hasText: /^AddRange$/})).toBeVisible();
       await editor.press('Escape');
     }
     await expect(practiceResults(page)).toHaveCount(0);

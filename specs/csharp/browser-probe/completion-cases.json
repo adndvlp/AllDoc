@@ -10,6 +10,16 @@
     "includes": ["Add", "AddRange"]
   },
   {
+    "id": "consola-en-edicion",
+    "marked": "using System;\n// 🧪\nConsole.«WriteL¦vie»",
+    "includes": ["WriteLine"]
+  },
+  {
+    "id": "lista-en-edicion",
+    "marked": "using System.Collections.Generic;\nvar x = new List<int>();\nx.«Ad¦»",
+    "includes": ["Add", "AddRange"]
+  },
+  {
     "id": "locales-en-alcance",
     "marked": "using System;\nint cantidad = 4;\n{ int cantidadFuera = 9; }\nConsole.WriteLine(«cant¦»);\nint cantidadPosterior = 7;",
     "includes": ["cantidad"],

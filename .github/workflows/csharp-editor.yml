@@ -18,6 +18,7 @@ on:
       - 'src/practice/editor-language.ts'
       - 'src/practice/editor-completion.ts'
       - 'src/practice/drafts.ts'
+      - 'src/practice/workspace-key.ts'
       - 'src/components/PracticePanel/**'
       - 'src/components/CsharpNotes/**'
       - 'src/content/notes/csharp/**'
