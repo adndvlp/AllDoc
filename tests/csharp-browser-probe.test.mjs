@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {copyFile, mkdtemp, rm} from 'node:fs/promises';
+import {copyFile, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {pathToFileURL} from 'node:url';
 import {controlProbe, probeInput} from '../specs/csharp/browser-probe/web/controller.mjs';
 import {bootResourceLoader} from '../specs/csharp/browser-probe/web/resources.mjs';
-import {appCsp, frameCsp, probeHandler, workerCsp} from '../scripts/lib/csharp-probe-http.mjs';
+import {appCsp, frameCsp, probeHandler, runtimePolicy} from '../scripts/lib/csharp-probe-http.mjs';
 
 test('el borrador UTF-8 y los datos de una corrida se comprueban antes de enviarlos', () => {
   assert.deepEqual(probeInput('Console.WriteLine(5);', {stdin: 'Ana\n', args: ['aula norte']}),
@@ -28,7 +28,7 @@ test('el inicio de .NET usa binarios verificados en memoria y URLs exactas para 
   assert.throws(() => load('dotnetjs', 'consulta', './dotnet.js?variante=extra'), /origen/);
 });
 
-test('el Worker informa un fallo al importar .NET durante la preparación', async t => {
+test('el Worker identifica un fallo al inicializar .NET después de cargar sus módulos', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-csharp-worker-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
   const web = new URL('../specs/csharp/browser-probe/web/', import.meta.url);
@@ -39,13 +39,20 @@ test('el Worker informa un fallo al importar .NET durante la preparación', asyn
   t.after(() => {delete globalThis.self; delete globalThis.postMessage;});
   t.mock.method(console, 'error', () => {});
 
+  await mkdir(join(directory, '_framework'));
+  await writeFile(join(directory, '_framework/dotnet.js'), `export const dotnet = {
+    withResourceLoader() {
+      return {async create() {throw new Error('No arrancó el runtime');}};
+    },
+  };`);
+
   await import(pathToFileURL(join(directory, 'worker.mjs')).href);
   await self.onmessage({data: {type: 'resources', entries: []}});
   await self.onmessage({data: {type: 'prepare'}});
   assert.equal(posted.length, 1);
   assert.equal(posted[0].type, 'error');
-  assert.match(posted[0].error, /módulos de \.NET/);
-  assert.match(posted[0].error, /dotnet\.js/);
+  assert.match(posted[0].error, /Inicializar \.NET/);
+  assert.match(posted[0].error, /No arrancó el runtime/);
 });
 
 test('la portada del prototipo se abre como HTML al navegar a la raíz', () => {
@@ -64,7 +71,10 @@ test('la entrega del Worker bloquea conexiones y el servidor solo sirve rutas es
   const runtime = 'http://localhost:39005';
   assert.ok(appCsp(runtime).includes('frame-src ' + runtime));
   assert.ok(frameCsp(app).includes('frame-ancestors ' + app));
-  const handler = probeHandler(new Map([['/worker.mjs', {body: Buffer.from('export {};')}]]), () => workerCsp);
+  const paths = new Map(['/worker.mjs', '/frame.mjs', '/resources.mjs', '/_framework/dotnet.js', '/_framework/dotnet.runtime.js',
+    '/_framework/dotnet.native.wasm'].map(path => [path, {body: Buffer.from('export {};')}]));
+  const policy = runtimePolicy(app, runtime, paths.keys());
+  const handler = probeHandler(paths, policy);
   function request(method, url) {
     const reply = {writeHead(status, headers) {Object.assign(this, {status, headers}); return this;},
       end(body) {this.body = body;}};
@@ -73,7 +83,15 @@ test('la entrega del Worker bloquea conexiones y el servidor solo sirve rutas es
   }
   const worker = request('GET', '/worker.mjs');
   assert.equal(worker.status, 200);
-  assert.match(worker.headers['Content-Security-Policy'], /connect-src 'none'/);
+  const workerCsp = worker.headers['Content-Security-Policy'];
+  assert.match(workerCsp, /connect-src 'none'/);
+  const sources = ['/resources.mjs', '/_framework/dotnet.js', '/_framework/dotnet.runtime.js'].map(path => runtime + path);
+  const directives = workerCsp.split('; ');
+  assert.equal(directives.find(rule => rule.startsWith('worker-src ')), 'worker-src ' + sources.join(' '));
+  assert.equal(directives.find(rule => rule.startsWith('script-src ')), "script-src 'wasm-unsafe-eval' " + sources.join(' '));
+  assert.equal(request('GET', '/resources.mjs').headers['Content-Security-Policy'], workerCsp);
+  assert.equal(request('GET', '/_framework/dotnet.runtime.js').headers['Content-Security-Policy'], workerCsp);
+  assert.equal(request('GET', '/frame.mjs').headers['Content-Security-Policy'], frameCsp(app));
   assert.equal(worker.body.toString(), 'export {};');
   assert.equal(request('GET', '/worker.mjs?variante=extra').status, 404);
   assert.equal(request('GET', '/otro.mjs').status, 404);

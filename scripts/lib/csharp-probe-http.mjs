@@ -4,9 +4,18 @@ import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {maxAssetBytes, sha256} from './csharp-probe-assets.mjs';
 
-export const workerCsp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'none'; worker-src 'none'; base-uri 'none'";
 export const frameCsp = app => `default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; frame-ancestors ${app}; base-uri 'none'`;
 export const appCsp = runtime => `default-src 'none'; script-src 'self'; frame-src ${runtime}; frame-ancestors 'none'; base-uri 'none'`;
+
+export function runtimePolicy(app, runtime, paths) {
+  const modules = new Set(['/resources.mjs', ...Array.from(paths).filter(path =>
+    path.startsWith('/_framework/') && /\.[cm]?js$/.test(path))]);
+  const allowed = Array.from(modules, path => runtime + path).join(' ');
+  // WebKit aplica worker-src a los imports estáticos del Worker de módulo.
+  const worker = `default-src 'none'; script-src 'wasm-unsafe-eval' ${allowed}; connect-src 'none'; worker-src ${allowed}; base-uri 'none'`;
+  const frame = frameCsp(app);
+  return path => path === '/worker.mjs' || modules.has(path) ? worker : frame;
+}
 
 function mime(path) {
   if (path === '/' || path.endsWith('.html')) return 'text/html; charset=utf-8';
@@ -66,7 +75,7 @@ export async function withCsharpProbeServer({directory, manifest}, run) {
     sandbox = await listen();
     const app = 'http://127.0.0.1:' + site.address().port;
     const runtime = 'http://127.0.0.1:' + sandbox.address().port;
-    sandbox.on('request', probeHandler(runtimePaths, path => path === '/worker.mjs' ? workerCsp : frameCsp(app)));
+    sandbox.on('request', probeHandler(runtimePaths, runtimePolicy(app, runtime, runtimePaths.keys())));
     const html = '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
       + '<title>Medición de C#</title><button>Abrir prototipo</button><iframe title="Prototipo C#" hidden sandbox="allow-scripts allow-same-origin"'
       + ` data-src="${runtime}/frame.html"></iframe><script type="module" src="/open.mjs"></script></html>`;
