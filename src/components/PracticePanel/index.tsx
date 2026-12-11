@@ -48,6 +48,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const [surface,setSurface]=useState<'stacked'|'compact'>('compact');
   const [choices,setChoices]=useState<Record<string,Partial<Record<'data'|'input'|'editor'|'results',boolean>>>>({});
   const workspaceKey=practice.context?.workspaceKey??'';
+  const linkDiagnostics = (arm || compiled) && workspace?.id === workspaceKey;
   const opened={data:choices[workspaceKey]?.data??(cFiles || surface==='stacked'),input:choices[workspaceKey]?.input??!cpp,
     editor:choices[workspaceKey]?.editor??true,results:choices[workspaceKey]?.results??true};
   const choose=(region:'data'|'input'|'editor'|'results',open:boolean)=>setChoices(previous=>({...previous,[workspaceKey]:{...previous[workspaceKey],[region]:open}}));
@@ -259,10 +260,10 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       {hasResults&&<div ref={result} data-practice-run={runId}><Region name="results" label="Resultado" open={opened.results} onToggle={()=>choose('results',!opened.results)}>
         <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults
           events={practice.state.events} revision={workspace?.revision??0} showChannels={channelOutput}
-          diagnosticFiles={workspace?.id === workspaceKey
-            ? c ? workspace.files.map(file => file.path) : arm || csharp ? [workspace.activeFile] : undefined
+          diagnosticFiles={linkDiagnostics
+            ? c ? workspace.files.map(file => file.path) : [workspace.activeFile]
             : undefined}
-          onDiagnostic={(arm || c || csharp) && workspace?.id === workspaceKey ? position => {
+          onDiagnostic={linkDiagnostics ? position => {
             if (c && position.file !== workspace.activeFile && !practice.manager?.selectFile(position.file)) return;
             choose('editor', true);
             setDiagnostic({...position, workspaceId: workspace.id, revision: workspace.revision});

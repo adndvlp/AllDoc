@@ -58,8 +58,18 @@ test('C++ práctica: carga bajo demanda, ejecuta la edición completa offline y 
     await run(page).click();
     await expect(practiceResults(page).getByRole('alert')).toContainText('no_declarada');
     await expect(result(page, 'stdout')).toHaveCount(0);
-    await practiceResults(page).getByRole('button', {name: 'Ir a main.cpp, línea 1'}).click();
+    const diagnostic = practiceResults(page).getByRole('button', {name: 'Ir a main.cpp, línea 1'});
+    await expect(diagnostic).toBeVisible();
+    await diagnostic.click();
     await expect(editor).toBeFocused();
+    expect(await editor.evaluate(element => {
+      const selection = window.getSelection();
+      if (!selection?.anchorNode || !element.contains(selection.anchorNode)) return null;
+      const prefix = document.createRange();
+      prefix.selectNodeContents(element);
+      prefix.setEnd(selection.anchorNode, selection.anchorOffset);
+      return prefix.toString();
+    })).toBe('int main() { /*🧪*/ return ');
     expect(downloads).toHaveLength(before);
   } finally {await context.setOffline(false);}
 });
