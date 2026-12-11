@@ -7807,6 +7807,2341 @@ c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
     ./ejemplo
 ```
 
+## Plantillas
+
+**Clave** `plantillas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una plantilla define una familia de entidades a partir de parámetros conocidos al compilar, como tipos y valores.
+**Búsqueda** plantilla, template, programación genérica, parametrización
+**Para recordar** La misma definición sirve para varias instancias si cada tipo cumple las operaciones que usa el código.
+
+#### Reutiliza una operación con dos tipos
+
+**Clave** `comprobar-definicion`
+**Objetivo** Observa cómo una sola función produce dos instancias con operaciones válidas para cada tipo.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8 3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+template<class T>
+T duplicar(T valor) {
+    return valor + valor;
+}
+
+int main() {
+    std::cout << duplicar(4) << ' ' << duplicar(1.5) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Plantillas de función
+
+**Clave** `funcion-template`
+**Definición** Una plantilla de función permite declarar parámetros genéricos. Los argumentos de plantilla pueden deducirse de los parámetros de la llamada.
+**Búsqueda** plantilla de función, function template, template<class T>, función genérica
+**Para recordar** Si dos parámetros usan el mismo `T`, la deducción debe producir un tipo compatible para ambos. Puedes indicar un tipo explícito cuando haga falta.
+
+#### Compara valores con el mismo parámetro de tipo
+
+**Clave** `elegir-mayor`
+**Objetivo** Prueba la deducción con enteros y la elección explícita de `double` cuando las expresiones tienen tipos distintos.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8 4.5\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+template<class T>
+T mayor(T primero, T segundo) {
+    return primero < segundo ? segundo : primero;
+}
+
+int main() {
+    std::cout << mayor(3, 8) << ' ' << mayor<double>(2, 4.5) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Plantillas de clase
+
+**Clave** `clase-template`
+**Definición** Una plantilla de clase genera tipos. Cada lista de argumentos puede producir un tipo distinto con sus propios miembros.
+**Búsqueda** plantilla de clase, class template, tipo parametrizado, Caja<T>
+**Para recordar** Al declarar fuera de la clase un método de la plantilla, escribe sus parámetros y califica el método con el tipo de plantilla.
+
+#### Define un miembro fuera de la plantilla
+
+**Clave** `construir-caja`
+**Objetivo** Crea una caja de entero y otra de doble y consulta sus valores con la misma interfaz.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 2.5\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+template<class T>
+struct Caja {
+    T valor;
+    T leer() const;
+};
+
+template<class T>
+T Caja<T>::leer() const {
+    return valor;
+}
+
+int main() {
+    const Caja<int> unidades{7};
+    const Caja<double> voltaje{2.5};
+    std::cout << unidades.leer() << ' ' << voltaje.leer() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Parámetros de tipo, valor y plantilla
+
+**Clave** `parametros`
+**Definición** Un parámetro de plantilla puede representar un tipo, un valor conocido al compilar o una plantilla con una forma compatible.
+**Búsqueda** parámetro de tipo, parámetro de valor, non-type template parameter, template template parameter
+**Para recordar** Coloca el tamaño en un parámetro de valor cuando deba formar parte del tipo. Un parámetro de plantilla permite variar el contenedor interno.
+
+#### Combina los tres tipos de parámetro
+
+**Clave** `parametrizar-lote`
+**Objetivo** Usa un tipo para los datos, un valor para el tamaño y una plantilla para el contenedor.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 6\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <cstddef>
+#include <iostream>
+
+template<class T, std::size_t N, template<class, std::size_t> class Contenedor>
+struct Lote {
+    Contenedor<T, N> datos;
+};
+
+int main() {
+    const Lote<int, 3, std::array> lote{{2, 4, 6}};
+    std::cout << lote.datos.size() << ' ' << lote.datos.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Deducción de argumentos y CTAD
+
+**Clave** `deduccion`
+**Definición** La deducción obtiene argumentos de plantilla a partir de los argumentos de una llamada o, para una clase, de su inicialización. Esta última se conoce como CTAD.
+**Búsqueda** CTAD, class template argument deduction, deducción de argumentos, deduction guide
+**Para recordar** Una guía describe qué argumentos se deducen. `auto` al declarar el objeto puede coexistir con la deducción del tipo de clase.
+
+#### Deduce el tipo de una clase sin escribirlo
+
+**Clave** `deducir-medida`
+**Objetivo** Comprueba que `Medida{7}` produce `Medida<int>` y que `Medida{1.5}` produce `Medida<double>`.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+template<class T>
+struct Medida { T valor; };
+
+template<class T>
+Medida(T) -> Medida<T>;
+
+int main() {
+    auto conteo = Medida{7};
+    auto voltaje = Medida{1.5};
+    std::cout << std::boolalpha << std::is_same_v<decltype(conteo), Medida<int>>
+              << ' ' << std::is_same_v<decltype(voltaje), Medida<double>> << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Especialización
+
+**Clave** `especializacion`
+**Definición** Una especialización da otra definición a una selección de argumentos de la plantilla. Puede ser completa y, en clases y variables, también parcial.
+**Búsqueda** especialización, template specialization, especialización parcial, template<>
+**Para recordar** Usa sobrecargas para especializar parte del comportamiento de una familia de funciones. Las plantillas de función no admiten especialización parcial.
+
+#### Elige la definición general o la de puntero
+
+**Clave** `especializar-tipo`
+**Objetivo** Compara una instancia de entero con una que coincide con el patrón de puntero.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"valor puntero\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+template<class T>
+struct Categoria { static constexpr std::string_view nombre = "valor"; };
+
+template<class T>
+struct Categoria<T*> { static constexpr std::string_view nombre = "puntero"; };
+
+int main() {
+    std::cout << Categoria<int>::nombre << ' ' << Categoria<int*>::nombre << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Instanciación y visibilidad de definiciones
+
+**Clave** `instanciacion`
+**Definición** Al utilizar una plantilla con argumentos concretos, el compilador forma la especialización necesaria y comprueba las operaciones que dependen de esos argumentos.
+**Búsqueda** instanciación, template instantiation, definición visible, plantilla en cabecera
+**Para recordar** Pon la definición de la plantilla en una cabecera si distintos archivos deben instanciarla por su cuenta. La instanciación explícita es otra opción para tipos definidos de antemano.
+
+#### Instancia una operación con argumentos compatibles
+
+**Clave** `instanciar-suma`
+**Objetivo** Comprueba el resultado de la instancia explícita para enteros y contrástalo con el diagnóstico de la receta siguiente.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"14\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+template<class T>
+T sumar_doble(T valor) { return valor + valor; }
+
+template int sumar_doble<int>(int);
+
+int main() {
+    std::cout << sumar_doble(7) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Rechaza una instancia sin la operación de suma
+
+**Clave** `rechazo-instanciacion`
+**Objetivo** `Sensor` carece de un operador de suma compatible. Pasa un entero como en la receta anterior o define la suma para ese tipo antes de usar la plantilla.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":2,"fragment":"Sensor"}
+
+```cpp
+template<class T>
+T sumar_doble(T valor) { return valor + valor; }
+
+struct Sensor {};
+int main() { (void)sumar_doble(Sensor{}); }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Alias y plantillas de variable
+
+**Clave** `alias-variable`
+**Definición** Una plantilla de alias da un nombre a un tipo que depende de parámetros. Una plantilla de variable define un valor para cada lista de argumentos.
+**Búsqueda** plantilla de alias, alias template, variable template, using genérico
+**Para recordar** El alias conserva el tipo al que se refiere. `inline constexpr` ayuda a definir valores de plantilla que pueden compartirse en cabeceras.
+
+#### Expresa un tipo y un valor dependientes
+
+**Clave** `nombrar-serie`
+**Objetivo** Da un nombre a una familia de arrays y usa un valor de plantilla para decidir el tamaño.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 9\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <cstddef>
+#include <iostream>
+
+template<class T, std::size_t N>
+using Serie = std::array<T, N>;
+
+template<std::size_t N>
+inline constexpr auto doble = N * 2;
+
+int main() {
+    const Serie<int, doble<2>> valores{2, 4, 6, 9};
+    std::cout << valores.size() << ' ' << valores.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Plantillas variádicas
+
+**Clave** `variadicas`
+**Definición** Un paquete de parámetros representa cero o más argumentos de plantilla. La expansión aplica un patrón a cada elemento del paquete.
+**Búsqueda** plantilla variádica, variadic template, parameter pack, sizeof...
+**Para recordar** `sizeof...(Tipos)` cuenta argumentos sin recorrerlos. Un paquete puede estar vacío.
+
+#### Cuenta argumentos de tipos distintos
+
+**Clave** `contar-paquete`
+**Objetivo** Compara un paquete vacío y otro con tres valores de tipos diferentes.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0 3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+template<class... Tipos>
+constexpr auto cuenta(const Tipos&...) {
+    return sizeof...(Tipos);
+}
+
+int main() {
+    std::cout << cuenta() << ' ' << cuenta(7, "alarma", 2.5) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Fold expressions
+
+**Clave** `fold`
+**Definición** Una fold expression combina los elementos de un paquete aplicando un operador binario repetidamente.
+**Búsqueda** fold expression, expresión de plegado, fold izquierdo, paquete de argumentos
+**Para recordar** Una expresión con valor inicial permite representar el caso vacío. Al usar resta o división, el lado en que pliegas afecta el resultado.
+
+#### Suma un paquete con identidad cero
+
+**Clave** `sumar-paquete`
+**Objetivo** Comprueba que el caso sin argumentos devuelve cero y que los demás se acumulan.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0 14\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+template<class... Tipos>
+auto sumar(Tipos... valores) {
+    return (0 + ... + valores);
+}
+
+int main() {
+    std::cout << sumar() << ' ' << sumar(3, 4, 7) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Contenedores de la STL
+
+**Clave** `contenedores`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un contenedor almacena elementos y define cómo acceder a ellos, insertarlos y recorrerlos.
+**Búsqueda** STL, contenedores, contenedor secuencial, contenedor asociativo
+**Para recordar** Elige según el orden que necesites, la búsqueda por clave y las operaciones que harás más a menudo.
+**Ver también** `colecciones-basicas/vector`, `tipos-compuestos/std-array`, `contenedores/seleccion-contenedor`
+
+#### Reúne un historial en orden de llegada
+
+**Clave** `guardar-lecturas`
+**Objetivo** Agrega una lectura a la secuencia y consulta su primera y última posición.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 18 22\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> lecturas{18, 21};
+    lecturas.push_back(22);
+    std::cout << lecturas.size() << ' ' << lecturas.front() << ' ' << lecturas.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::deque`
+
+**Clave** `deque`
+**Definición** `std::deque` es una secuencia que permite acceso por índice y crecer en ambos extremos.
+**Búsqueda** std::deque, deque, double-ended queue, push_front, push_back
+**Para recordar** El acceso por índice es de tiempo constante. Las inserciones al comienzo o al final son de tiempo constante, aunque pueden invalidar iteradores.
+
+#### Agrega un registro en cada extremo
+
+**Clave** `agregar-extremos`
+**Objetivo** Inserta una lectura antigua y una nueva alrededor del valor que ya existe.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18 21 22\n","stderr":"","status":0}
+
+```cpp
+#include <deque>
+#include <iostream>
+
+int main() {
+    std::deque<int> lecturas{21};
+    lecturas.push_front(18);
+    lecturas.push_back(22);
+    std::cout << lecturas[0] << ' ' << lecturas[1] << ' ' << lecturas[2] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::list` y `forward_list`
+
+**Clave** `list`
+**Definición** `std::list` enlaza elementos en ambas direcciones. `std::forward_list` enlaza solo hacia delante.
+**Búsqueda** std::list, std::forward_list, singly linked list, splice, insert_after
+**Para recordar** Insertar en una posición ya conocida puede ser constante. Encontrar esa posición por recorrido puede ser lineal.
+
+#### Inserta en una posición conocida de dos listas
+
+**Clave** `insertar-listas`
+**Objetivo** Usa `insert` antes de la posición y `insert_after` después de ella.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 3 4\n9 8 7\n","stderr":"","status":0}
+
+```cpp
+#include <forward_list>
+#include <iostream>
+#include <iterator>
+#include <list>
+
+int main() {
+    std::list<int> orden{2, 4};
+    orden.insert(std::next(orden.begin()), 3);
+    for (auto it = orden.begin(); it != orden.end(); ++it) {
+        std::cout << (it == orden.begin() ? "" : " ") << *it;
+    }
+    std::cout << '\n';
+    std::forward_list<int> fila{9, 7};
+    fila.insert_after(fila.begin(), 8);
+    for (auto it = fila.begin(); it != fila.end(); ++it) {
+        std::cout << (it == fila.begin() ? "" : " ") << *it;
+    }
+    std::cout << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::stack`
+
+**Clave** `stack`
+**Definición** `std::stack` adapta una secuencia para retirar primero el último elemento que se agregó.
+**Búsqueda** std::stack, stack, pila, LIFO, top
+**Para recordar** `top` consulta y `pop` retira sin devolver el valor. Comprueba `empty` antes de usar cualquiera.
+
+#### Recupera la última acción antes de quitarla
+
+**Clave** `retirar-ultima-accion`
+**Objetivo** Coloca dos acciones en la pila y observa cuál queda accesible tras retirar la primera.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"editar crear\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <stack>
+#include <string>
+
+int main() {
+    std::stack<std::string> acciones;
+    acciones.push("crear");
+    acciones.push("editar");
+    const auto ultima = acciones.top();
+    acciones.pop();
+    std::cout << ultima << ' ' << acciones.top() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::queue`
+
+**Clave** `queue`
+**Definición** `std::queue` adapta una secuencia para retirar primero el elemento que llegó antes.
+**Búsqueda** std::queue, cola, queue, FIFO, front
+**Para recordar** `push` agrega al final. `front` consulta el primer elemento y `pop` lo retira.
+
+#### Atiende las solicitudes en orden de llegada
+
+**Clave** `atender-cola`
+**Objetivo** Agrega dos solicitudes, retira la primera y comprueba cuál sigue.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"21 22\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <queue>
+
+int main() {
+    std::queue<int> turnos;
+    turnos.push(21);
+    turnos.push(22);
+    const int atendido = turnos.front();
+    turnos.pop();
+    std::cout << atendido << ' ' << turnos.front() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::priority_queue`
+
+**Clave** `priority-queue`
+**Definición** `std::priority_queue` mantiene arriba el elemento que tiene mayor prioridad según el comparador.
+**Búsqueda** std::priority_queue, cola de prioridad, heap, top, std::greater
+**Para recordar** Consultar la cima es constante. Agregar y retirar suelen requerir un número logarítmico de comparaciones. Con `std::greater` queda arriba el menor.
+
+#### Atiende primero el plazo más corto
+
+**Clave** `usar-menor-prioridad`
+**Objetivo** Usa una cola con `std::greater` y observa cómo cambia la cima tras el primer retiro.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 5\n","stderr":"","status":0}
+
+```cpp
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::priority_queue<int, std::vector<int>, std::greater<int>> plazos;
+    for (int dias : {9, 2, 5}) plazos.push(dias);
+    const int primero = plazos.top();
+    plazos.pop();
+    std::cout << primero << ' ' << plazos.top() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::map` y `multimap`
+
+**Clave** `map`
+**Definición** `std::map` asocia claves únicas con valores y mantiene las claves ordenadas. `std::multimap` admite varias entradas para una clave.
+**Búsqueda** std::map, std::multimap, mapa ordenado, equal_range
+**Para recordar** La búsqueda de una clave es logarítmica. `operator[]` de `map` puede insertar una entrada ausente.
+
+#### Consulta una clave única y luego sus equivalentes
+
+**Clave** `consultar-mapas`
+**Objetivo** Busca una etiqueta en el mapa y cuenta cuántas veces aparece una prioridad en el multimapa.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor 2\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+    const std::map<int, std::string> equipos{{1, "Sensor"}, {2, "Cable"}};
+    const std::multimap<int, std::string> alertas{{2, "norte"}, {1, "sur"}, {2, "centro"}};
+    std::cout << equipos.at(1) << ' ' << alertas.count(2) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::set` y `multiset`
+
+**Clave** `set`
+**Definición** `std::set` mantiene claves únicas ordenadas. `std::multiset` mantiene el orden y conserva las ocurrencias repetidas.
+**Búsqueda** std::set, std::multiset, conjunto ordenado, claves repetidas
+**Para recordar** Usa `set` para pertenencia sin duplicados y `multiset` si la multiplicidad forma parte de los datos.
+
+#### Compara pertenencia y multiplicidad
+
+**Clave** `comprobar-conjuntos`
+**Objetivo** Construye ambos contenedores con los mismos valores y verifica cuántos doses conservan.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 2 1\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <set>
+
+int main() {
+    const std::set<int> ids{3, 2, 2, 1};
+    const std::multiset<int> conteos{3, 2, 2, 1};
+    std::cout << *ids.begin() << ' ' << conteos.count(2) << ' ' << ids.count(2) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::unordered_map`
+
+**Clave** `unordered-map`
+**Definición** `std::unordered_map` asocia claves únicas con valores mediante una tabla hash y no proporciona un recorrido ordenado por clave.
+**Búsqueda** std::unordered_map, tabla hash, mapa disperso, unordered map, hash
+**Para recordar** La búsqueda tiene coste constante promedio y lineal en el peor caso. Consulta claves concretas cuando el orden de salida importe.
+
+#### Acumula unidades por una clave
+
+**Clave** `contar-unidades`
+**Objetivo** Inicializa un conteo y acumula dos movimientos de la misma clave. Comprueba también una clave ausente.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 false\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+#include <unordered_map>
+
+int main() {
+    std::unordered_map<std::string, int> unidades;
+    unidades["SEN"] += 2;
+    unidades["SEN"] += 3;
+    std::cout << unidades.at("SEN") << ' ' << std::boolalpha << unidades.contains("USB") << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::unordered_set`
+
+**Clave** `unordered-set`
+**Definición** `std::unordered_set` guarda claves únicas y usa una función hash para buscar y comprobar pertenencia.
+**Búsqueda** std::unordered_set, hash set, conjunto hash, contains
+**Para recordar** La búsqueda tiene coste constante promedio y lineal en el peor caso. Usa un conjunto ordenado cuando necesites recorrer las claves en orden.
+
+#### Descarta un identificador repetido
+
+**Clave** `detectar-duplicado`
+**Objetivo** Comprueba el indicador devuelto por dos inserciones iguales y la pertenencia posterior.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <unordered_set>
+
+int main() {
+    std::unordered_set<int> vistos;
+    const bool nuevo = vistos.insert(7).second;
+    const bool repetido = vistos.insert(7).second;
+    std::cout << std::boolalpha << nuevo << ' ' << repetido << ' ' << vistos.contains(7) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::span`
+
+**Clave** `span`
+**Definición** `std::span` representa un tramo contiguo de elementos con tamaño conocido. La vista no posee esos elementos.
+**Búsqueda** std::span, span, subspan, vista contigua, préstamo
+**Para recordar** La fuente tiene que seguir viva y conservar el almacenamiento observado. El tramo permite pasar la longitud junto con la vista.
+
+#### Modifica una parte de un array sin copiarlo
+
+**Clave** `editar-subtramo`
+**Objetivo** Toma la vista del final del array y cambia un elemento a través de ella.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 8 9\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <span>
+
+int main() {
+    std::array<int, 3> datos{2, 4, 9};
+    std::span<int> vista{datos};
+    auto final = vista.subspan(1);
+    final[0] = 8;
+    std::cout << final.size() << ' ' << datos[1] << ' ' << final[1] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Selección de contenedores
+
+**Clave** `seleccion-contenedor`
+**Definición** Para elegir un contenedor compara acceso por posición, búsqueda por clave, orden de recorrido y cambios en los elementos.
+**Búsqueda** elegir contenedor, complejidad STL, secuencial y asociativo, selección de contenedores
+**Para recordar** `vector` encaja en una secuencia contigua que cambia de tamaño. `array` encaja con tamaño fijo y `map` cuando necesitas recorrer claves ordenadas.
+**Ver también** `colecciones-basicas/vector`, `tipos-compuestos/std-array`, `contenedores/map`
+
+#### Distingue una posición de una clave
+
+**Clave** `elegir-posicion-o-clave`
+**Objetivo** Lee la primera medida de una serie y luego consulta una etiqueta por su clave.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18 · sensor\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+int main() {
+    const std::vector<int> serie{18, 21, 22};
+    const std::map<int, std::string> etiquetas{{8, "sensor"}, {11, "cable"}};
+    std::cout << serie.front() << " · " << etiquetas.at(8) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Iteradores
+
+**Clave** `iteradores`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un iterador representa una posición en una secuencia. Permite que un algoritmo recorra elementos con una interfaz común a distintos contenedores.
+**Búsqueda** iterador, iterator, recorrido, intervalo semiabierto
+**Para recordar** Un intervalo se expresa como `[primero, último)`. La posición final se usa como límite y no se desreferencia.
+
+#### Reúne valores con un par de iteradores
+
+**Clave** `recorrer-intervalo`
+**Objetivo** Avanza desde el inicio hasta la posición final y suma solo los elementos del intervalo.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    const std::vector<int> medidas{2, 4, 6};
+    int total = 0;
+    for (auto it = medidas.begin(); it != medidas.end(); ++it) total += *it;
+    std::cout << total << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `begin`, `end`, `cbegin`, `cend`
+
+**Clave** `begin-end`
+**Definición** `begin` y `end` marcan el intervalo de un contenedor. `cbegin` y `cend` obtienen iteradores de lectura.
+**Búsqueda** begin, end, cbegin, cend, const_iterator
+**Para recordar** Comprueba si inicio y fin coinciden antes de leer el primer elemento. Coinciden para un intervalo vacío.
+
+#### Lee el primer elemento solo si existe
+
+**Clave** `leer-primer-elemento`
+**Objetivo** Usa iteradores constantes para distinguir una colección vacía de otra con mediciones.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"vacío\nPrimero: 21\n","stderr":"","status":0}
+
+```cpp
+#include <initializer_list>
+#include <iostream>
+#include <vector>
+
+int main() {
+    const std::vector<int> vacio, medidas{21, 22};
+    for (const auto* serie : {&vacio, &medidas}) {
+        const auto inicio = serie->cbegin();
+        if (inicio == serie->cend()) std::cout << "vacío\n";
+        else std::cout << "Primero: " << *inicio << '\n';
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Categorías y conceptos de iterador
+
+**Clave** `categorias`
+**Definición** Las categorías describen qué operaciones admite un iterador. Los conceptos de C++20 permiten comprobar requisitos como recorrido hacia delante, bidireccional o acceso aleatorio.
+**Búsqueda** categoría de iterador, iterator category, std::forward_iterator, std::random_access_iterator, contiguous iterator
+**Para recordar** Un algoritmo de ordenación como `std::sort` requiere acceso aleatorio. Los iteradores de `list` son bidireccionales.
+
+#### Comprueba tres capacidades de iterador
+
+**Clave** `distinguir-categorias`
+**Objetivo** Compara los requisitos que cumplen los iteradores de un vector, una lista y una lista de un solo enlace.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false true\n","stderr":"","status":0}
+
+```cpp
+#include <forward_list>
+#include <iostream>
+#include <iterator>
+#include <list>
+#include <vector>
+
+int main() {
+    std::cout << std::boolalpha << std::contiguous_iterator<std::vector<int>::iterator> << ' '
+              << std::random_access_iterator<std::list<int>::iterator> << ' '
+              << std::forward_iterator<std::forward_list<int>::iterator> << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `advance`, `next`, `distance`
+
+**Clave** `advance-distance`
+**Definición** `std::advance` modifica un iterador. `std::next` devuelve otro iterador y `std::distance` cuenta el desplazamiento entre dos posiciones.
+**Búsqueda** std::advance, std::next, std::distance, movimiento de iterador
+**Para recordar** El cálculo es constante para iteradores de acceso aleatorio y puede ser lineal en otras categorías. Respeta los límites de la secuencia.
+
+#### Avanza y mide lo que falta en una lista
+
+**Clave** `medir-desplazamiento`
+**Objetivo** Avanza con una copia y comprueba que el iterador original conserva su posición.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 5 2\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <iterator>
+#include <list>
+
+int main() {
+    const std::list<int> datos{3, 5, 8};
+    const auto primero = datos.cbegin();
+    auto segundo = std::next(primero);
+    std::cout << *primero << ' ' << *segundo << ' ' << std::distance(segundo, datos.cend()) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Iteradores inversos
+
+**Clave** `reverse-iterator`
+**Definición** Los iteradores inversos recorren una secuencia desde el último elemento hacia el primero. `rbegin` y `rend` delimitan ese recorrido.
+**Búsqueda** reverse iterator, iterador inverso, rbegin, rend
+**Para recordar** Incrementar el iterador inverso avanza hacia el comienzo de la secuencia original.
+
+#### Lee medidas del final al inicio
+
+**Clave** `recorrer-hacia-atras`
+**Objetivo** Recorre el mismo array en sentido inverso y compáralo con el orden inicial.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9 5 2\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 3> datos{2, 5, 9};
+    for (auto it = datos.rbegin(); it != datos.rend(); ++it) {
+        std::cout << (it == datos.rbegin() ? "" : " ") << *it;
+    }
+    std::cout << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Adaptadores de inserción
+
+**Clave** `insercion`
+**Definición** Adaptadores como `back_inserter` convierten escrituras por iterador en inserciones en el contenedor.
+**Búsqueda** back_inserter, front_inserter, inserter, insert iterator
+**Para recordar** `std::copy` hacia `back_inserter` puede agregar elementos en un vector inicialmente vacío.
+
+#### Copia a un destino que crece
+
+**Clave** `copiar-con-insercion`
+**Objetivo** Copia una serie fija a un vector vacío sin reservar posiciones de escritura de antemano.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 8\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    const std::array<int, 3> datos{2, 5, 8};
+    std::vector<int> destino;
+    std::copy(datos.begin(), datos.end(), std::back_inserter(destino));
+    std::cout << destino.size() << ' ' << destino.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Invalidación por operaciones de contenedor
+
+**Clave** `invalidacion`
+**Definición** Una modificación puede dejar iteradores, punteros y referencias sin validez según el contenedor y la operación.
+**Búsqueda** invalidación de iteradores, iterator invalidation, reallocation, vector reserve
+**Para recordar** Una reasignación del vector invalida sus iteradores anteriores. Guarda un índice solo si el orden y las posiciones que necesitas se conservan.
+
+#### Recupera la posición tras reasignar
+
+**Clave** `volver-a-obtener-iterador`
+**Objetivo** Fuerza una reserva mayor que la capacidad actual y utiliza un iterador nuevo para volver al segundo elemento.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> datos{2, 5};
+    const auto posicion = 1;
+    datos.reserve(datos.capacity() + 1);
+    datos.push_back(8);
+    const auto actual = datos.cbegin() + posicion;
+    std::cout << *actual << ' ' << datos.size() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Callables y lambdas
+
+**Clave** `callables`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un invocable es una entidad que puede llamarse con una lista de argumentos, como una función, una lambda o un objeto con `operator()`.
+**Búsqueda** callable, invocable, objeto invocable, función como argumento
+**Para recordar** Un algoritmo puede recibir una operación sin fijar de antemano qué función realizará el trabajo.
+
+#### Aplica una operación recibida como argumento
+
+**Clave** `aplicar-operacion`
+**Objetivo** Pasa una lambda a una función genérica y verifica el resultado del cálculo.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+template<class Operacion>
+int aplicar(int valor, Operacion operacion) {
+    return operacion(valor);
+}
+
+int main() {
+    const auto triple = [](int n) { return n * 3; };
+    std::cout << aplicar(4, triple) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Objetos función
+
+**Clave** `functors`
+**Definición** Un objeto función almacena estado y ofrece uno o más operadores de llamada.
+**Búsqueda** functor, objeto función, function object, operator()
+**Para recordar** Guarda en el objeto los parámetros que cambian entre configuraciones, como el umbral de un filtro.
+
+#### Filtra con un umbral almacenado
+
+**Clave** `usar-umbral`
+**Objetivo** Crea un objeto con un límite y comprueba una lectura que queda debajo y otra que llega al umbral.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"false true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Aceptar {
+    int umbral;
+    bool operator()(int valor) const { return valor >= umbral; }
+};
+
+int main() {
+    const Aceptar puede_pasar{20};
+    std::cout << std::boolalpha << puede_pasar(19) << ' ' << puede_pasar(20) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Lambdas y capturas
+
+**Clave** `lambdas`
+**Definición** Una lambda crea un objeto invocable. Su lista de capturas indica qué estado externo toma por valor o por referencia.
+**Búsqueda** lambda, captura, capture list, cierre, closure
+**Para recordar** La captura por valor conserva una copia. La captura por referencia usa el objeto original y exige que siga vivo.
+
+#### Compara las dos capturas sobre el mismo dato
+
+**Clave** `comparar-capturas`
+**Objetivo** Cambia la variable después de crear las lambdas y observa qué valor lee cada una.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    int umbral = 3;
+    const auto copia = [umbral] { return umbral; };
+    const auto consulta = [&umbral] { return umbral; };
+    umbral = 8;
+    std::cout << copia() << ' ' << consulta() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Lambdas genéricas y `mutable`
+
+**Clave** `lambdas-variantes`
+**Definición** Un parámetro `auto` hace que la llamada a una lambda pueda instanciarse con distintos tipos. `mutable` permite modificar las capturas por valor del objeto.
+**Búsqueda** lambda genérica, generic lambda, mutable, captura por valor
+**Para recordar** Modificar una captura por valor cambia el estado interno de esa lambda. La variable exterior conserva su valor.
+
+#### Reutiliza la operación y conserva un contador interno
+
+**Clave** `usar-auto-y-mutable`
+**Objetivo** Llama a la operación con valores de dos tipos y consulta el contador interno antes de leer su original.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8 3\n1 2 0\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    const auto doble = [](auto n) { return n + n; };
+    std::cout << doble(4) << ' ' << doble(1.5) << '\n';
+    int original = 0;
+    auto cuenta = [original]() mutable { return ++original; };
+    std::cout << cuenta() << ' ' << cuenta() << ' ' << original << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::function`
+
+**Clave** `function`
+**Definición** `std::function` envuelve un invocable compatible con una firma determinada. Permite cambiar de implementación manteniendo el mismo tipo de interfaz.
+**Búsqueda** std::function, function wrapper, borrado de tipo, type erasure
+**Para recordar** Comprueba si la envoltura tiene destino antes de llamarla. Una llamada sin destino lanza `std::bad_function_call`.
+
+#### Cambia el invocable conservando su firma
+
+**Clave** `cambiar-operacion`
+**Objetivo** Observa una envoltura vacía y después utilízala con dos lambdas distintas.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"vacía\n10 15\n","stderr":"","status":0}
+
+```cpp
+#include <functional>
+#include <iostream>
+
+int main() {
+    std::function<int(int)> operacion;
+    if (!operacion) std::cout << "vacía\n";
+    operacion = [](int n) { return n * 2; };
+    std::cout << operacion(5) << ' ';
+    operacion = [](int n) { return n * 3; };
+    std::cout << operacion(5) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::invoke`
+
+**Clave** `invoke`
+**Definición** `std::invoke` llama a invocables con una interfaz uniforme. También permite invocar un puntero a método pasando el objeto correspondiente.
+**Búsqueda** std::invoke, puntero a método, invoke, function object
+**Para recordar** Para un método, pasa primero el puntero al método y después el objeto y los argumentos de la llamada.
+
+#### Aplica un método a una instancia
+
+**Clave** `invocar-metodo`
+**Objetivo** Pasa una tarifa al puntero a método y comprueba el resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"350\n","stderr":"","status":0}
+
+```cpp
+#include <functional>
+#include <iostream>
+
+int main() {
+    struct Tarifa {
+        int por_unidad;
+        int calcular(int n) const { return por_unidad * n; }
+    };
+    const Tarifa preferente{70};
+    std::cout << std::invoke(&Tarifa::calcular, preferente, 5) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Predicados y comparadores
+
+**Clave** `predicados`
+**Definición** Un predicado decide si se cumple una condición. Un comparador de orden decide si un elemento debe ir antes que el otro.
+**Búsqueda** predicado, comparator, comparador, orden débil estricto
+**Para recordar** Para ordenar, mantén un orden débil estricto. Usa `<` para ordenar números ascendentemente, pues `<=` declararía que un valor va antes que sí mismo.
+
+#### Distingue un filtro de una regla de orden
+
+**Clave** `separar-filtro-y-orden`
+**Objetivo** Prueba una condición de disponibilidad y compárala con el criterio que ordena dos precios.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false true false\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+int main() {
+    const auto disponible = [](int unidades) { return unidades > 0; };
+    const auto mas_barato = [](int a, int b) { return a < b; };
+    std::cout << std::boolalpha << disponible(2) << ' ' << disponible(0) << ' '
+              << mas_barato(12, 17) << ' ' << mas_barato(12, 12) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Algoritmos estándar
+
+**Clave** `algoritmos-stl`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Los algoritmos estándar recorren intervalos de iteradores para buscar, ordenar, transformar o combinar elementos.
+**Búsqueda** algoritmo STL, standard algorithms, <algorithm>, rango de iteradores
+**Para recordar** Comprueba qué categoría de iterador exige cada algoritmo y si modifica el intervalo o escribe en otro destino.
+
+#### Ordena un intervalo y verifica su orden
+
+**Clave** `ordenar-intervalo`
+**Objetivo** Ordena las mediciones y comprueba que el intervalo resultante es ascendente.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18 22 true\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    std::array<int, 3> lecturas{22, 18, 21};
+    std::sort(lecturas.begin(), lecturas.end());
+    std::cout << lecturas.front() << ' ' << lecturas.back() << ' '
+              << std::boolalpha << std::is_sorted(lecturas.begin(), lecturas.end()) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `find` y `find_if`
+
+**Clave** `find`
+**Definición** `find` busca el primer valor igual al indicado. `find_if` busca el primer elemento que cumple un predicado.
+**Búsqueda** std::find, std::find_if, buscar por predicado, búsqueda lineal
+**Para recordar** Ambas búsquedas son lineales y devuelven el iterador final si no encuentran una coincidencia.
+
+#### Busca un valor ausente y un umbral presente
+
+**Clave** `encontrar-o-llegar-al-fin`
+**Objetivo** Comprueba que 99 no aparece y recupera la primera lectura que pasa de 20.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"ausente\n22\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 4> datos{18, 17, 22, 25};
+    if (std::find(datos.cbegin(), datos.cend(), 99) == datos.cend()) std::cout << "ausente\n";
+    const auto elegido = std::find_if(datos.cbegin(), datos.cend(), [](int n) { return n > 20; });
+    if (elegido != datos.cend()) std::cout << *elegido << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `count` y `count_if`
+
+**Clave** `count`
+**Definición** `count` cuenta coincidencias de un valor. `count_if` cuenta los elementos que cumplen una condición.
+**Búsqueda** std::count, std::count_if, contar coincidencias, duplicados
+**Para recordar** El conteo examina el intervalo completo. Para comprobar solamente si hay una coincidencia, puedes usar `find` o `any_of`.
+
+#### Cuenta los duplicados y las lecturas altas
+
+**Clave** `contar-repeticiones`
+**Objetivo** Cuenta cuántas veces aparece 21 y mide las llamadas al predicado que identifica lecturas altas.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 3 0\n4 llamadas al predicado\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 4> datos{18, 21, 21, 22};
+    int llamadas = 0;
+    const auto altas = std::count_if(datos.begin(), datos.end(), [&](int n) {
+        ++llamadas;
+        return n > 20;
+    });
+    std::cout << std::count(datos.begin(), datos.end(), 21) << ' ' << altas << ' '
+              << std::count(datos.begin(), datos.begin(), 21) << '\n';
+    std::cout << llamadas << " llamadas al predicado\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `all_of`, `any_of`, `none_of`
+
+**Clave** `predicados-rango`
+**Definición** `all_of`, `any_of` y `none_of` comprueban si todos, alguno o ninguno de los elementos cumplen el predicado.
+**Búsqueda** std::all_of, std::any_of, std::none_of, predicados sobre rango
+**Para recordar** En un intervalo vacío, `all_of` y `none_of` devuelven verdadero. `any_of` devuelve falso.
+
+#### Compara tres preguntas también en el caso vacío
+
+**Clave** `evaluar-intervalo`
+**Objetivo** Haz las mismas comprobaciones sobre lecturas mixtas y sobre un intervalo vacío.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"false true false\ntrue false true\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 3> datos{18, 21, 22};
+    const auto alta = [](int n) { return n > 20; };
+    const auto mostrar = [&](auto ultimo) {
+        std::cout << std::boolalpha << std::all_of(datos.begin(), ultimo, alta) << ' '
+                  << std::any_of(datos.begin(), ultimo, alta) << ' '
+                  << std::none_of(datos.begin(), ultimo, alta) << '\n';
+    };
+    mostrar(datos.end());
+    mostrar(datos.begin());
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `sort`, `stable_sort`
+
+**Clave** `sort`
+**Definición** `sort` ordena con un comparador y requiere iteradores de acceso aleatorio. `stable_sort` conserva el orden relativo de los elementos equivalentes según el comparador.
+**Búsqueda** std::sort, std::stable_sort, orden estable, desempate, O(n log n)
+**Para recordar** `sort` realiza O(n log n) comparaciones. Para fijar el orden de los empates, usa estabilidad o agrega un criterio secundario al comparador.
+
+#### Compara estabilidad con un desempate explícito
+
+**Clave** `ordenar-con-empates`
+**Objetivo** Ordena las mismas tres alertas por prioridad. Una variante conserva el orden de llegada y la otra desempata por identificador descendente.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"BAC\nBCA\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    struct Alerta { int prioridad; char id; };
+    std::array<Alerta, 3> estable{{{2, 'A'}, {1, 'B'}, {2, 'C'}}};
+    auto explicito = estable;
+    std::stable_sort(estable.begin(), estable.end(), [](Alerta a, Alerta b) { return a.prioridad < b.prioridad; });
+    std::sort(explicito.begin(), explicito.end(), [](Alerta a, Alerta b) {
+        if (a.prioridad != b.prioridad) return a.prioridad < b.prioridad;
+        return a.id > b.id;
+    });
+    for (const auto& alerta : estable) std::cout << alerta.id;
+    std::cout << '\n';
+    for (const auto& alerta : explicito) std::cout << alerta.id;
+    std::cout << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Reto de B3 · filtrar, ordenar y buscar productos
+
+**Clave** `biblioteca-generica`
+**Objetivo** Da a cada línea un identificador, nombre entre comillas, precio en centavos y unidades. Conserva los productos en stock con identificadores únicos, ordena por precio e id y busca el identificador 99 con una función genérica que devuelve `optional`.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 Cable USB 3500\n1 Sensor 12500\n99: ausente\n","stderr":"","status":0}
+**Entrada** "1 \"Sensor\" 12500 2\n2 \"Cable USB\" 3500 3\n3 \"Adaptador\" 12500 0\n"
+
+```cpp
+#include <algorithm>
+#include <iomanip>
+#include <iostream>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+struct Producto {
+    int id;
+    std::string nombre;
+    int precio_centavos;
+    int unidades;
+};
+
+template<class T, class Predicado>
+std::optional<T> buscar(const std::vector<T>& datos, Predicado coincide) {
+    const auto encontrado = std::find_if(datos.cbegin(), datos.cend(), coincide);
+    if (encontrado == datos.cend()) return std::nullopt;
+    return *encontrado;
+}
+
+int main() {
+    std::vector<Producto> inventario;
+    std::unordered_set<int> ids;
+    for (;;) {
+        std::cin >> std::ws;
+        if (std::cin.eof() && !std::cin.bad()) break;
+        Producto fila{};
+        if (!(std::cin >> fila.id >> std::quoted(fila.nombre) >> fila.precio_centavos >> fila.unidades)
+            || fila.id <= 0 || fila.nombre.empty() || fila.precio_centavos < 0 || fila.unidades < 0
+            || !ids.insert(fila.id).second) {
+            std::cerr << "Producto inválido\n";
+            return 1;
+        }
+        inventario.push_back(std::move(fila));
+    }
+
+    std::vector<Producto> disponibles;
+    std::copy_if(inventario.cbegin(), inventario.cend(), std::back_inserter(disponibles),
+        [](const Producto& fila) { return fila.unidades > 0; });
+    std::sort(disponibles.begin(), disponibles.end(), [](const Producto& a, const Producto& b) {
+        return std::pair{a.precio_centavos, a.id} < std::pair{b.precio_centavos, b.id};
+    });
+    for (const auto& fila : disponibles) {
+        std::cout << fila.id << ' ' << fila.nombre << ' ' << fila.precio_centavos << '\n';
+    }
+    const auto buscado = buscar(disponibles, [](const Producto& fila) { return fila.id == 99; });
+    std::cout << "99: " << (buscado ? buscado->nombre : "ausente") << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo <<'DATOS'
+1 "Sensor" 12500 2
+2 "Cable USB" 3500 3
+3 "Adaptador" 12500 0
+DATOS
+```
+
+### `lower_bound`, `upper_bound`, `binary_search`
+
+**Clave** `busqueda-ordenada`
+**Definición** `lower_bound` devuelve la primera posición que no precede al valor buscado y `upper_bound` la primera que lo supera. `binary_search` comprueba pertenencia.
+**Búsqueda** std::lower_bound, std::upper_bound, std::binary_search, búsqueda binaria, límites de duplicados
+**Para recordar** En una secuencia ordenada usa el mismo criterio para buscar. Las comparaciones son logarítmicas, aunque con iteradores no aleatorios los avances pueden ser lineales.
+
+#### Delimita los repetidos y comprueba un ausente
+
+**Clave** `delimitar-duplicados`
+**Objetivo** Obtén las posiciones que encierran el valor repetido y verifica que otro identificador no aparece.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1 3 2 false\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 5> ids{2, 4, 4, 7, 9};
+    const auto inicio = std::lower_bound(ids.cbegin(), ids.cend(), 4);
+    const auto fin = std::upper_bound(ids.cbegin(), ids.cend(), 4);
+    std::cout << inicio - ids.cbegin() << ' ' << fin - ids.cbegin() << ' ' << fin - inicio << ' '
+              << std::boolalpha << std::binary_search(ids.cbegin(), ids.cend(), 8) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `min_element`, `max_element`
+
+**Clave** `min-max`
+**Definición** `min_element` encuentra el primer elemento mínimo y `max_element` el primero máximo según el comparador.
+**Búsqueda** std::min_element, std::max_element, mínimo, máximo, rango vacío
+**Para recordar** El recorrido es lineal. Comprueba el iterador final antes de leer el resultado en un intervalo que pueda estar vacío.
+
+#### Consulta extremos y maneja un intervalo vacío
+
+**Clave** `leer-extremos`
+**Objetivo** Calcula el mínimo y máximo de lecturas. Repite la operación sobre un intervalo sin valores.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"17 25\nvacío\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 3> datos{21, 17, 25};
+    const auto mostrar = [&](auto fin) {
+        const auto minimo = std::min_element(datos.cbegin(), fin);
+        if (minimo == fin) {
+            std::cout << "vacío\n";
+            return;
+        }
+        std::cout << *minimo << ' ' << *std::max_element(datos.cbegin(), fin) << '\n';
+    };
+    mostrar(datos.cend());
+    mostrar(datos.cbegin());
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `transform`
+
+**Clave** `transform`
+**Definición** `transform` aplica una operación a cada elemento y escribe sus resultados en un intervalo de destino.
+**Búsqueda** std::transform, transformar, map operation, destino de transformación
+**Para recordar** Prepara espacio válido para todos los resultados o usa un iterador de inserción.
+
+#### Escala una serie en un destino independiente
+
+**Clave** `transformar-lecturas`
+**Objetivo** Convierte los valores a otra escala y comprueba que el origen conserva los valores iniciales.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 20 50\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array<int, 3> original{2, 3, 5};
+    std::array<int, 3> escalada{};
+    std::transform(original.begin(), original.end(), escalada.begin(), [](int n) { return n * 10; });
+    std::cout << original.back() << ' ' << escalada.front() << ' ' << escalada.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `copy`, `copy_if`
+
+**Clave** `copy`
+**Definición** `copy` transfiere todos los elementos. `copy_if` solo transfiere aquellos que cumplen un predicado y conserva su orden relativo.
+**Búsqueda** std::copy, std::copy_if, copiar, filtrar a destino
+**Para recordar** El destino necesita espacio suficiente o un adaptador que inserte elementos. No uses `copy` si el destino inicial cae dentro del intervalo de origen.
+
+#### Copia todas las lecturas y filtra las disponibles
+
+**Clave** `filtrar-a-vector`
+**Objetivo** Usa dos destinos y comprueba el tamaño de la copia completa y de los resultados filtrados.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 2 12 19\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <iterator>
+#include <vector>
+
+int main() {
+    const std::array<int, 4> datos{0, 12, 0, 19};
+    std::vector<int> todos, disponibles;
+    std::copy(datos.cbegin(), datos.cend(), std::back_inserter(todos));
+    std::copy_if(datos.cbegin(), datos.cend(), std::back_inserter(disponibles), [](int n) { return n > 0; });
+    std::cout << todos.size() << ' ' << disponibles.size() << ' '
+              << disponibles.front() << ' ' << disponibles.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `remove`, `remove_if` y erase
+
+**Clave** `erase-remove`
+**Definición** `remove` y `remove_if` desplazan los elementos conservados al frente y devuelven el nuevo final lógico. `erase` elimina el tramo restante del contenedor.
+**Búsqueda** erase remove, std::remove, std::remove_if, borrado de vector, erase-remove idiom
+**Para recordar** El algoritmo `remove` por sí solo no reduce `size()`. Borra desde el final lógico hasta el final real.
+
+#### Elimina ceros y valores negativos
+
+**Clave** `borrar-valores`
+**Objetivo** Quita los ceros mediante igualdad y luego elimina los negativos con un predicado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 4 9\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> datos{4, 0, -1, 6, 0, 9};
+    datos.erase(std::remove(datos.begin(), datos.end(), 0), datos.end());
+    datos.erase(std::remove_if(datos.begin(), datos.end(), [](int n) { return n < 0; }), datos.end());
+    std::cout << datos.size() << ' ' << datos.front() << ' ' << datos.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `unique`
+
+**Clave** `unique`
+**Definición** `unique` conserva un representante por cada tramo de elementos equivalentes consecutivos. Devuelve un nuevo final lógico.
+**Búsqueda** std::unique, duplicados consecutivos, deduplicar, nuevo final lógico
+**Para recordar** Ordena primero si quieres juntar todos los iguales y puedes cambiar el orden. Después de `unique`, usa `erase` si necesitas reducir el contenedor.
+
+#### Conserva valores iguales separados por otro dato
+
+**Clave** `compactar-consecutivos`
+**Objetivo** Elimina los duplicados seguidos y verifica que todavía hay un 2 a cada lado del 5.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 2 5 2\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> ids{2, 2, 5, 2, 2};
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+    std::cout << ids.size() << ' ' << ids[0] << ' ' << ids[1] << ' ' << ids[2] << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `for_each`
+
+**Clave** `for-each`
+**Definición** `for_each` llama a una operación con cada elemento de un intervalo. La operación puede modificarlo si recibe una referencia mutable.
+**Búsqueda** std::for_each, aplicar operación, recorrer, efecto por elemento
+**Para recordar** Usa un recorrido explícito o `find_if` si necesitas cortar al encontrar una coincidencia.
+
+#### Actualiza todos los valores por referencia
+
+**Clave** `ajustar-muestras`
+**Objetivo** Incrementa cada lectura sin crear otro contenedor y consulta los extremos.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"19 23\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    std::array<int, 3> lecturas{18, 21, 22};
+    std::for_each(lecturas.begin(), lecturas.end(), [](int& lectura) { ++lectura; });
+    std::cout << lecturas.front() << ' ' << lecturas.back() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `accumulate`
+
+**Clave** `accumulate`
+**Definición** `accumulate` combina los elementos en orden, comenzando con un valor inicial.
+**Búsqueda** std::accumulate, reducción secuencial, valor inicial, sumar elementos
+**Para recordar** El tipo del valor inicial determina el tipo del acumulador. Usa `0.0` para conservar fracciones al sumar dobles.
+
+#### Compara acumuladores entero y decimal
+
+**Clave** `sumar-fracciones`
+**Objetivo** Suma la misma secuencia con dos tipos de valor inicial y observa cuál conserva las fracciones.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 4.75\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <numeric>
+
+int main() {
+    const std::array<double, 3> medidas{1.25, 2.0, 1.5};
+    std::cout << std::accumulate(medidas.begin(), medidas.end(), 0) << ' '
+              << std::accumulate(medidas.begin(), medidas.end(), 0.0) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `reverse`, `rotate`
+
+**Clave** `reverse-rotate`
+**Definición** `reverse` invierte un intervalo. `rotate` reubica la posición indicada al frente y conserva el orden interno de los dos tramos.
+**Búsqueda** std::reverse, std::rotate, rotar, invertir
+**Para recordar** Para rotar una posición a la izquierda, elige como punto medio el segundo elemento si la secuencia tiene al menos dos.
+
+#### Invierte una cola y luego rota su primer elemento
+
+**Clave** `invertir-y-rotar`
+**Objetivo** Imprime la serie después de invertirla y otra vez después de rotarla a la izquierda.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4321\n3214\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    std::array<int, 4> datos{1, 2, 3, 4};
+    const auto imprimir = [&] {
+        for (int n : datos) std::cout << n;
+        std::cout << '\n';
+    };
+    std::reverse(datos.begin(), datos.end());
+    imprimir();
+    std::rotate(datos.begin(), datos.begin() + 1, datos.end());
+    imprimir();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Utilidades de biblioteca
+
+**Clave** `utilidades`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La biblioteca estándar ofrece tipos y funciones para representar resultados, agrupar valores y resolver operaciones frecuentes.
+**Búsqueda** utilidades STL, biblioteca estándar, vocabulary types, resultado opcional
+**Para recordar** Elige un tipo que exprese el contrato del resultado. Usa `optional` cuando una consulta pueda terminar sin un valor.
+**Ver también** `utilidades/optional`, `utilidades/variant`
+
+#### Devuelve el primer elemento solo si existe
+
+**Clave** `consultar-valor-opcional`
+**Objetivo** Consulta un array de medidas y un array vacío mediante la misma función.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"19\nsin lectura\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <optional>
+#include <span>
+
+int main() {
+    const auto primero = [](std::span<const int> datos) -> std::optional<int> {
+        if (datos.empty()) return std::nullopt;
+        return datos.front();
+    };
+    const std::array<int, 2> lecturas{19, 21};
+    const std::array<int, 0> vacio{};
+    for (auto valor : {primero(lecturas), primero(vacio)}) {
+        if (valor) std::cout << *valor << '\n';
+        else std::cout << "sin lectura\n";
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `pair` y `tuple`
+
+**Clave** `pair-tuple`
+**Definición** `pair` reúne dos valores y `tuple` agrupa una cantidad fija de valores que pueden tener tipos distintos.
+**Búsqueda** std::pair, std::tuple, std::get, tupla, structured binding
+**Para recordar** Usa nombres de miembros con `struct` si los campos requieren significado de dominio más allá de su posición.
+**Ver también** `tipos-compuestos/structured-bindings`
+
+#### Lee una pareja y descompón una tupla
+
+**Clave** `agrupar-datos`
+**Objetivo** Consulta la primera posición de la pareja y asigna nombres a los tres campos de la tupla.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18 · Sensor 21 true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+#include <tuple>
+#include <utility>
+
+int main() {
+    const std::pair extremos{18, 22};
+    const std::tuple datos{std::string{"Sensor"}, 21, true};
+    const auto& [nombre, grados, activo] = datos;
+    std::cout << extremos.first << " · " << nombre << ' ' << grados << ' ' << std::boolalpha << activo << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `optional`
+
+**Clave** `optional`
+**Definición** `optional<T>` contiene un valor de tipo T o representa su ausencia mediante `nullopt`.
+**Búsqueda** std::optional, std::nullopt, value_or, valor ausente, has_value
+**Para recordar** Consulta el estado antes de desreferenciar o usa `value_or` para proporcionar un valor de respaldo.
+
+#### Busca una medición presente y otra ausente
+
+**Clave** `elegir-valor-o-respaldo`
+**Objetivo** Muestra el dato encontrado y el valor de respaldo elegido cuando no hay coincidencia.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 -1\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <optional>
+
+int main() {
+    const std::array<int, 3> datos{4, 7, 12};
+    const auto buscar = [&](int clave) -> std::optional<int> {
+        const auto posicion = std::find(datos.begin(), datos.end(), clave);
+        if (posicion == datos.end()) return std::nullopt;
+        return *posicion;
+    };
+    std::cout << buscar(7).value_or(-1) << ' ' << buscar(99).value_or(-1) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `variant` y `visit`
+
+**Clave** `variant`
+**Definición** `variant` representa una de varias alternativas de tipos conocidas. `visit` aplica una operación a la alternativa activa.
+**Búsqueda** std::variant, std::visit, tagged union, alternativa activa
+**Para recordar** El visitante debe aceptar todas las alternativas posibles. Usa `get_if` si solo necesitas comprobar una en particular.
+
+#### Procesa una lectura numérica y un estado textual
+
+**Clave** `visitar-dos-alternativas`
+**Objetivo** Cambia la alternativa activa y deja que el mismo visitante imprima ambas formas.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"21\nsin señal\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+#include <variant>
+
+int main() {
+    std::variant<int, std::string> dato{21};
+    const auto mostrar = [](const auto& valor) { std::cout << valor << '\n'; };
+    std::visit(mostrar, dato);
+    dato = std::string{"sin señal"};
+    std::visit(mostrar, dato);
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `any`
+
+**Clave** `any`
+**Definición** `any` guarda un único valor copiable de un tipo que puede decidirse en ejecución. `any_cast` recupera el valor si el tipo coincide.
+**Búsqueda** std::any, std::any_cast, type erasure, bad_any_cast
+**Para recordar** La variante de `any_cast` que recibe un puntero devuelve nulo si el tipo no coincide. Si conoces todas las alternativas, considera `variant`.
+
+#### Consulta un valor sin lanzar ante un tipo distinto
+
+**Clave** `comprobar-tipo-guardado`
+**Objetivo** Extrae el entero y comprueba que una extracción como cadena no encuentra un valor compatible.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\nsin texto\n","stderr":"","status":0}
+
+```cpp
+#include <any>
+#include <iostream>
+#include <string>
+
+int main() {
+    const std::any resultado{7};
+    if (const auto* entero = std::any_cast<int>(&resultado)) std::cout << *entero << '\n';
+    if (!std::any_cast<std::string>(&resultado)) std::cout << "sin texto\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `<cmath>`
+
+**Clave** `cmath`
+**Definición** La cabecera `cmath` incluye funciones matemáticas como `sqrt`, `hypot`, `ceil` y `floor`.
+**Búsqueda** cmath, sqrt, hypot, ceil, floor, redondeo
+**Para recordar** Comprueba el dominio de la operación. Para presentar una cantidad decimal, elige una precisión de salida que tenga sentido para la medida.
+
+#### Calcula una diagonal y redondea hacia arriba
+
+**Clave** `medir-diagonal`
+**Objetivo** Calcula la diagonal de lados 3 y 4 y redondea hacia arriba un precio expresado en unidades.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 4\n","stderr":"","status":0}
+
+```cpp
+#include <cmath>
+#include <iostream>
+
+int main() {
+    const double diagonal = std::hypot(3.0, 4.0);
+    std::cout << diagonal << ' ' << std::ceil(3.2) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `<numeric>`
+
+**Clave** `numeric`
+**Definición** La cabecera `numeric` reúne operaciones como `iota`, `gcd`, `lcm` y `accumulate`.
+**Búsqueda** numeric, iota, gcd, lcm, máximo común divisor, mínimo común múltiplo
+**Para recordar** `iota` escribe valores consecutivos en un rango existente. `gcd` y `lcm` operan sobre enteros representables.
+**Ver también** `algoritmos-stl/accumulate`
+
+#### Rellena una serie y compara dos relaciones numéricas
+
+**Clave** `generar-serie`
+**Objetivo** Rellena el array desde 4 y calcula el divisor y múltiplo comunes de dos enteros pequeños.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4 6 6 36\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <numeric>
+
+int main() {
+    std::array<int, 3> ids{};
+    std::iota(ids.begin(), ids.end(), 4);
+    std::cout << ids.front() << ' ' << ids.back() << ' ' << std::gcd(18, 12) << ' ' << std::lcm(18, 12) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `<random>`
+
+**Clave** `random`
+**Definición** La cabecera `random` separa el motor que genera valores seudoaleatorios de la distribución que los transforma.
+**Búsqueda** random, mt19937, uniform_int_distribution, semilla, distribución
+**Para recordar** Una semilla fija ayuda a reproducir pruebas. La secuencia exacta de una distribución puede variar entre bibliotecas, así que comprueba propiedades como el intervalo.
+
+#### Comprueba límites y repetibilidad con semilla fija
+
+**Clave** `verificar-distribucion`
+**Objetivo** Crea dos motores y dos distribuciones iguales. Comprueba que las tiradas coinciden y siempre quedan entre 1 y 6.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <random>
+
+int main() {
+    std::mt19937 motor_a{47}, motor_b{47};
+    std::uniform_int_distribution<int> dado_a{1, 6}, dado_b{1, 6};
+    bool igual = true, en_intervalo = true;
+    for (int i = 0; i < 10; ++i) {
+        const int a = dado_a(motor_a);
+        const int b = dado_b(motor_b);
+        igual = igual && a == b;
+        en_intervalo = en_intervalo && a >= 1 && a <= 6;
+    }
+    std::cout << std::boolalpha << igual << ' ' << en_intervalo << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `<chrono>`
+
+**Clave** `chrono`
+**Definición** La cabecera `chrono` permite representar duraciones y puntos en el tiempo con unidades expresadas en los tipos.
+**Búsqueda** chrono, duration, duration_cast, milliseconds, steady_clock
+**Para recordar** Usa `steady_clock` para medir intervalos. Convertir a una unidad entera más gruesa descarta la fracción.
+
+#### Convierte una duración sin depender del reloj
+
+**Clave** `convertir-duracion`
+**Objetivo** Suma dos duraciones conocidas y compara el conteo en milisegundos y en segundos enteros.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1750 1\n","stderr":"","status":0}
+
+```cpp
+#include <chrono>
+#include <iostream>
+
+int main() {
+    using namespace std::chrono;
+    const auto total = milliseconds{1500} + milliseconds{250};
+    std::cout << total.count() << ' ' << duration_cast<seconds>(total).count() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `<regex>`
+
+**Clave** `regex`
+**Definición** Las expresiones regulares describen patrones de texto. `regex_match` exige que coincida el texto completo y `regex_search` puede encontrar una parte.
+**Búsqueda** regex, regex_match, regex_search, expresión regular, grupo de captura
+**Para recordar** Usa cadenas literales sin escapes de C++ para leer el patrón con facilidad. Consulta los grupos solo si la coincidencia fue válida.
+
+#### Valida un código y extrae el sufijo
+
+**Clave** `validar-codigo`
+**Objetivo** Captura dos dígitos en un código confirmado y comprueba que un carácter adicional impide la coincidencia completa.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"07 false\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <regex>
+
+int main() {
+    const std::regex patron{R"(SEN-([0-9]{2}))"};
+    std::cmatch partes;
+    if (!std::regex_match("SEN-07", partes, patron)) return 1;
+    std::cout << partes[1] << ' ' << std::boolalpha << std::regex_match("SEN-07X", patron) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `std::format` (C++20)
+
+**Clave** `format`
+**Definición** `std::format` construye texto a partir de una plantilla con campos de reemplazo. C++20 incorpora la función en la cabecera `format`.
+**Búsqueda** std::format, <format>, formato de texto, format specification, reemplazo
+**Para recordar** Los campos de formato permiten fijar ancho y precisión. Comprueba que la biblioteca estándar de tu compilador incluya `<format>`.
+
+#### Alinea un código y fija la precisión de una medida
+
+**Clave** `comprobar-format`
+**Objetivo** Rellena el identificador hasta cuatro dígitos con ceros y muestra el voltaje con un decimal.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y una biblioteca estándar que incluya <format>.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ref 0007 · 2.5 V\n","stderr":"","status":0}
+
+```cpp
+#include <format>
+#include <iostream>
+
+int main() {
+    const auto etiqueta = std::format("Ref {:04d} · {:.1f} V", 7, 2.5);
+    std::cout << etiqueta << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
 ## Fuentes
 
 - [SDD de C++ y bibliografía](cpp-sdd.md)
@@ -7821,3 +10156,7 @@ c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
 - [Borrador C++20 N4861, funciones virtuales](https://timsong-cpp.github.io/cppwp/n4861/class.virtual)
 - [Borrador C++20 N4861, sobrecarga de operadores](https://timsong-cpp.github.io/cppwp/n4861/over.oper)
 - [Borrador C++20 N4861, conversiones con dynamic_cast](https://timsong-cpp.github.io/cppwp/n4861/expr.dynamic.cast)
+- [Borrador C++20 N4861, argumentos explícitos de plantilla](https://timsong-cpp.github.io/cppwp/n4861/temp.arg.explicit)
+- [Borrador C++20 N4861, algoritmos de ordenación](https://timsong-cpp.github.io/cppwp/n4861/alg.sorting)
+- [Borrador C++20 N4861, búsquedas binarias](https://timsong-cpp.github.io/cppwp/n4861/alg.binary.search)
+- [Borrador C++20 N4861, formato de texto](https://timsong-cpp.github.io/cppwp/n4861/format)

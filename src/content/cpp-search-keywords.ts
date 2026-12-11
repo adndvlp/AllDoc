@@ -1293,5 +1293,395 @@ export const cppKeywords: Readonly<Record<string, readonly string[]>> = {
     "conversion operator",
     "explicit operator bool",
     "conversión contextual"
+  ],
+  "lenguajes/cpp/plantillas/definicion": [
+    "plantilla",
+    "template",
+    "programación genérica",
+    "parametrización"
+  ],
+  "lenguajes/cpp/plantillas/funcion-template": [
+    "plantilla de función",
+    "function template",
+    "template<class T>",
+    "función genérica"
+  ],
+  "lenguajes/cpp/plantillas/clase-template": [
+    "plantilla de clase",
+    "class template",
+    "tipo parametrizado",
+    "Caja<T>"
+  ],
+  "lenguajes/cpp/plantillas/parametros": [
+    "parámetro de tipo",
+    "parámetro de valor",
+    "non-type template parameter",
+    "template template parameter"
+  ],
+  "lenguajes/cpp/plantillas/deduccion": [
+    "CTAD",
+    "class template argument deduction",
+    "deducción de argumentos",
+    "deduction guide"
+  ],
+  "lenguajes/cpp/plantillas/especializacion": [
+    "especialización",
+    "template specialization",
+    "especialización parcial",
+    "template<>"
+  ],
+  "lenguajes/cpp/plantillas/instanciacion": [
+    "instanciación",
+    "template instantiation",
+    "definición visible",
+    "plantilla en cabecera"
+  ],
+  "lenguajes/cpp/plantillas/alias-variable": [
+    "plantilla de alias",
+    "alias template",
+    "variable template",
+    "using genérico"
+  ],
+  "lenguajes/cpp/plantillas/variadicas": [
+    "plantilla variádica",
+    "variadic template",
+    "parameter pack",
+    "sizeof..."
+  ],
+  "lenguajes/cpp/plantillas/fold": [
+    "fold expression",
+    "expresión de plegado",
+    "fold izquierdo",
+    "paquete de argumentos"
+  ],
+  "lenguajes/cpp/contenedores/definicion": [
+    "STL",
+    "contenedores",
+    "contenedor secuencial",
+    "contenedor asociativo"
+  ],
+  "lenguajes/cpp/contenedores/deque": [
+    "std::deque",
+    "deque",
+    "double-ended queue",
+    "push_front",
+    "push_back"
+  ],
+  "lenguajes/cpp/contenedores/list": [
+    "std::list",
+    "std::forward_list",
+    "singly linked list",
+    "splice",
+    "insert_after"
+  ],
+  "lenguajes/cpp/contenedores/stack": [
+    "std::stack",
+    "stack",
+    "pila",
+    "LIFO",
+    "top"
+  ],
+  "lenguajes/cpp/contenedores/queue": [
+    "std::queue",
+    "cola",
+    "queue",
+    "FIFO",
+    "front"
+  ],
+  "lenguajes/cpp/contenedores/priority-queue": [
+    "std::priority_queue",
+    "cola de prioridad",
+    "heap",
+    "top",
+    "std::greater"
+  ],
+  "lenguajes/cpp/contenedores/map": [
+    "std::map",
+    "std::multimap",
+    "mapa ordenado",
+    "equal_range"
+  ],
+  "lenguajes/cpp/contenedores/set": [
+    "std::set",
+    "std::multiset",
+    "conjunto ordenado",
+    "claves repetidas"
+  ],
+  "lenguajes/cpp/contenedores/unordered-map": [
+    "std::unordered_map",
+    "tabla hash",
+    "mapa disperso",
+    "unordered map",
+    "hash"
+  ],
+  "lenguajes/cpp/contenedores/unordered-set": [
+    "std::unordered_set",
+    "hash set",
+    "conjunto hash",
+    "contains"
+  ],
+  "lenguajes/cpp/contenedores/span": [
+    "std::span",
+    "span",
+    "subspan",
+    "vista contigua",
+    "préstamo"
+  ],
+  "lenguajes/cpp/contenedores/seleccion-contenedor": [
+    "elegir contenedor",
+    "complejidad STL",
+    "secuencial y asociativo",
+    "selección de contenedores"
+  ],
+  "lenguajes/cpp/iteradores/definicion": [
+    "iterador",
+    "iterator",
+    "recorrido",
+    "intervalo semiabierto"
+  ],
+  "lenguajes/cpp/iteradores/begin-end": [
+    "begin",
+    "end",
+    "cbegin",
+    "cend",
+    "const_iterator"
+  ],
+  "lenguajes/cpp/iteradores/categorias": [
+    "categoría de iterador",
+    "iterator category",
+    "std::forward_iterator",
+    "std::random_access_iterator",
+    "contiguous iterator"
+  ],
+  "lenguajes/cpp/iteradores/advance-distance": [
+    "std::advance",
+    "std::next",
+    "std::distance",
+    "movimiento de iterador"
+  ],
+  "lenguajes/cpp/iteradores/reverse-iterator": [
+    "reverse iterator",
+    "iterador inverso",
+    "rbegin",
+    "rend"
+  ],
+  "lenguajes/cpp/iteradores/insercion": [
+    "back_inserter",
+    "front_inserter",
+    "inserter",
+    "insert iterator"
+  ],
+  "lenguajes/cpp/iteradores/invalidacion": [
+    "invalidación de iteradores",
+    "iterator invalidation",
+    "reallocation",
+    "vector reserve"
+  ],
+  "lenguajes/cpp/callables/definicion": [
+    "callable",
+    "invocable",
+    "objeto invocable",
+    "función como argumento"
+  ],
+  "lenguajes/cpp/callables/functors": [
+    "functor",
+    "objeto función",
+    "function object",
+    "operator()"
+  ],
+  "lenguajes/cpp/callables/lambdas": [
+    "lambda",
+    "captura",
+    "capture list",
+    "cierre",
+    "closure"
+  ],
+  "lenguajes/cpp/callables/lambdas-variantes": [
+    "lambda genérica",
+    "generic lambda",
+    "mutable",
+    "captura por valor"
+  ],
+  "lenguajes/cpp/callables/function": [
+    "std::function",
+    "function wrapper",
+    "borrado de tipo",
+    "type erasure"
+  ],
+  "lenguajes/cpp/callables/invoke": [
+    "std::invoke",
+    "puntero a método",
+    "invoke",
+    "function object"
+  ],
+  "lenguajes/cpp/callables/predicados": [
+    "predicado",
+    "comparator",
+    "comparador",
+    "orden débil estricto"
+  ],
+  "lenguajes/cpp/algoritmos-stl/definicion": [
+    "algoritmo STL",
+    "standard algorithms",
+    "<algorithm>",
+    "rango de iteradores"
+  ],
+  "lenguajes/cpp/algoritmos-stl/find": [
+    "std::find",
+    "std::find_if",
+    "buscar por predicado",
+    "búsqueda lineal"
+  ],
+  "lenguajes/cpp/algoritmos-stl/count": [
+    "std::count",
+    "std::count_if",
+    "contar coincidencias",
+    "duplicados"
+  ],
+  "lenguajes/cpp/algoritmos-stl/predicados-rango": [
+    "std::all_of",
+    "std::any_of",
+    "std::none_of",
+    "predicados sobre rango"
+  ],
+  "lenguajes/cpp/algoritmos-stl/sort": [
+    "std::sort",
+    "std::stable_sort",
+    "orden estable",
+    "desempate",
+    "O(n log n)"
+  ],
+  "lenguajes/cpp/algoritmos-stl/busqueda-ordenada": [
+    "std::lower_bound",
+    "std::upper_bound",
+    "std::binary_search",
+    "búsqueda binaria",
+    "límites de duplicados"
+  ],
+  "lenguajes/cpp/algoritmos-stl/min-max": [
+    "std::min_element",
+    "std::max_element",
+    "mínimo",
+    "máximo",
+    "rango vacío"
+  ],
+  "lenguajes/cpp/algoritmos-stl/transform": [
+    "std::transform",
+    "transformar",
+    "map operation",
+    "destino de transformación"
+  ],
+  "lenguajes/cpp/algoritmos-stl/copy": [
+    "std::copy",
+    "std::copy_if",
+    "copiar",
+    "filtrar a destino"
+  ],
+  "lenguajes/cpp/algoritmos-stl/erase-remove": [
+    "erase remove",
+    "std::remove",
+    "std::remove_if",
+    "borrado de vector",
+    "erase-remove idiom"
+  ],
+  "lenguajes/cpp/algoritmos-stl/unique": [
+    "std::unique",
+    "duplicados consecutivos",
+    "deduplicar",
+    "nuevo final lógico"
+  ],
+  "lenguajes/cpp/algoritmos-stl/for-each": [
+    "std::for_each",
+    "aplicar operación",
+    "recorrer",
+    "efecto por elemento"
+  ],
+  "lenguajes/cpp/algoritmos-stl/accumulate": [
+    "std::accumulate",
+    "reducción secuencial",
+    "valor inicial",
+    "sumar elementos"
+  ],
+  "lenguajes/cpp/algoritmos-stl/reverse-rotate": [
+    "std::reverse",
+    "std::rotate",
+    "rotar",
+    "invertir"
+  ],
+  "lenguajes/cpp/utilidades/definicion": [
+    "utilidades STL",
+    "biblioteca estándar",
+    "vocabulary types",
+    "resultado opcional"
+  ],
+  "lenguajes/cpp/utilidades/pair-tuple": [
+    "std::pair",
+    "std::tuple",
+    "std::get",
+    "tupla",
+    "structured binding"
+  ],
+  "lenguajes/cpp/utilidades/optional": [
+    "std::optional",
+    "std::nullopt",
+    "value_or",
+    "valor ausente",
+    "has_value"
+  ],
+  "lenguajes/cpp/utilidades/variant": [
+    "std::variant",
+    "std::visit",
+    "tagged union",
+    "alternativa activa"
+  ],
+  "lenguajes/cpp/utilidades/any": [
+    "std::any",
+    "std::any_cast",
+    "type erasure",
+    "bad_any_cast"
+  ],
+  "lenguajes/cpp/utilidades/cmath": [
+    "cmath",
+    "sqrt",
+    "hypot",
+    "ceil",
+    "floor",
+    "redondeo"
+  ],
+  "lenguajes/cpp/utilidades/numeric": [
+    "numeric",
+    "iota",
+    "gcd",
+    "lcm",
+    "máximo común divisor",
+    "mínimo común múltiplo"
+  ],
+  "lenguajes/cpp/utilidades/random": [
+    "random",
+    "mt19937",
+    "uniform_int_distribution",
+    "semilla",
+    "distribución"
+  ],
+  "lenguajes/cpp/utilidades/chrono": [
+    "chrono",
+    "duration",
+    "duration_cast",
+    "milliseconds",
+    "steady_clock"
+  ],
+  "lenguajes/cpp/utilidades/regex": [
+    "regex",
+    "regex_match",
+    "regex_search",
+    "expresión regular",
+    "grupo de captura"
+  ],
+  "lenguajes/cpp/utilidades/format": [
+    "std::format",
+    "<format>",
+    "formato de texto",
+    "format specification",
+    "reemplazo"
   ]
 };

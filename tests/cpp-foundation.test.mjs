@@ -14,7 +14,7 @@ const flags = ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors
 const challengeId = 'cpp/control-flujo/patrones-secuencias/resumen-mediciones';
 const inventoryId = 'cpp/colecciones-basicas/definicion/valorar-inventario';
 const polymorphicId = 'cpp/polimorfismo/destructor-virtual/equipos-polimorficos';
-const objectGroups = new Set(['herencia', 'polimorfismo', 'sobrecarga-operadores']);
+const genericLibraryId = 'cpp/algoritmos-stl/sort/biblioteca-generica';
 
 test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio y dependencias previas', async () => {
   const markdown = await readFile(new URL('../specs/cpp-sdd.md', import.meta.url), 'utf8');
@@ -33,12 +33,12 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
     assert.equal(new Set(notes).size, notes.length, key);
     const ids = notes.map(note => `lenguajes/cpp/${key}/${note}`);
     groups.set(key, ids);
-    if (block === 'B1' || block === 'B2' || objectGroups.has(key)) published.push([key, ids]);
+    if (['B1', 'B2', 'B3'].includes(block)) published.push([key, ids]);
     totals.set(block, (totals.get(block) ?? 0) + notes.length);
   }
   assert.deepEqual([...totals.values()], [66, 103, 90, 35, 7]);
   assert.deepEqual(groupsPublished.slice(0, published.length).map(({key, children}) => [key, children.map(({meta}) => meta.id)]), published,
-    'B1, B2 y los tres grupos de orientación a objetos deben seguir el orden del SDD');
+    'Los bloques B1, B2 y B3 deben seguir el orden del SDD');
   for (const {key, children} of groupsPublished) {
     const planned = groups.get(key);
     assert.ok(planned, key);
@@ -48,7 +48,7 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
 });
 
 test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado y símbolos', async () => {
-  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 198);
+  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 259);
   const group = groupsPublished.find(({key}) => key === 'funciones');
   const {body, meta} = group.children.find(({meta}) => meta.id.endsWith('/referencias'));
   const [recipe] = body.examples;
@@ -91,6 +91,23 @@ test('el reto polimórfico conserva el despacho y el orden de destrucción obser
   const invalid = recipes.find(({id}) => id === 'cpp/polimorfismo/override-final/rechazo-firma-distinta');
   assert.equal(invalid?.resultKind, 'diagnostico');
   assert.equal(invalid?.expected.fragment, 'override');
+});
+
+test('B3 ordena inventario por precio e id, acredita la instanciación inválida y enlaza vector y array', () => {
+  const challenge = recipes.find(({id}) => id === genericLibraryId);
+  assert.ok(challenge, 'Falta el reto de biblioteca genérica');
+  assert.equal(challenge.external, true);
+  assert.equal(challenge.stdin, '1 "Sensor" 12500 2\n2 "Cable USB" 3500 3\n3 "Adaptador" 12500 0\n');
+  assert.deepEqual(challenge.expected, {stdout: '2 Cable USB 3500\n1 Sensor 12500\n99: ausente\n', stderr: '', status: 0});
+  const invalid = recipes.find(({id}) => id === 'cpp/plantillas/instanciacion/rechazo-instanciacion');
+  assert.equal(invalid?.resultKind, 'diagnostico');
+  assert.equal(invalid?.expected.line, 2);
+  const notes = groupsPublished.flatMap(group => group.children);
+  assert.deepEqual(notes.filter(({meta}) => /\/(vector|std-array)$/.test(meta.id)).map(({meta}) => meta.id),
+    ['lenguajes/cpp/tipos-compuestos/std-array', 'lenguajes/cpp/colecciones-basicas/vector']);
+  const containers = notes.find(({meta}) => meta.id === 'lenguajes/cpp/contenedores/definicion');
+  assert.ok(containers?.body.related.includes('lenguajes/cpp/tipos-compuestos/std-array'));
+  assert.ok(containers?.body.related.includes('lenguajes/cpp/colecciones-basicas/vector'));
 });
 
 test('el contrato de C++ rechaza fichas, recetas o resultados inválidos', () => {
@@ -197,6 +214,17 @@ int main() {`).replace('    for (const auto& equipo : equipos)',
           stdout: 'Sensor: 21 C\nActuador: encendido\nRepetidor: en línea\nDestruye repetidor\nDestruye actuador\nDestruye sensor\n',
           stderr: '', status: 0,
         });
+      }
+      if (recipe.id === genericLibraryId) {
+        for (const [input, stdout] of [
+          ['', '99: ausente\n'],
+          ['3 "Agotado" 1 0\n', '99: ausente\n'],
+          ['6 "B" 7 1\n3 "A" 7 2\n', '3 A 7\n6 B 7\n99: ausente\n'],
+          ['99 "Repuesto" 12 1\n', '99 Repuesto 12\n99: Repuesto\n'],
+        ]) assert.deepEqual(channels(run('./ejemplo', [], input)), {stdout, stderr: '', status: 0}, input);
+        for (const input of ['2 "Cable" x 3\n', '2 "Cable" 1 1\n2 "Otro" 2 1\n']) {
+          assert.deepEqual(channels(run('./ejemplo', [], input)), {stdout: '', stderr: 'Producto inválido\n', status: 1}, input);
+        }
       }
     }
     const reference = recipes.find(({id}) => id === 'cpp/funciones/referencias/modificar-valor');

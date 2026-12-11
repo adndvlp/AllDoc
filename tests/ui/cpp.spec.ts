@@ -33,9 +33,9 @@ test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async 
 test('cpp: grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="cpp"]');
-  await expect(topic).toContainText('198 conceptos');
+  await expect(topic).toContainText('259 conceptos');
   await topic.getByLabel('C++', {exact: true}).press('Enter');
-  await expect(topic.locator('[data-cpp-group]')).toHaveCount(19);
+  await expect(topic.locator('[data-cpp-group]')).toHaveCount(25);
   const flow = topic.locator('[data-cpp-group="control-flujo"]');
   await flow.getByLabel('Control de flujo', {exact: true}).press('Space');
   await flow.getByRole('link', {name: 'Validación, centinelas y acumuladores'}).click();
@@ -88,4 +88,22 @@ test('cpp: inventario multifichero y semilla de archivos disponibles desde sus r
   await products.getByText('Ejecutar en tu entorno', {exact: true}).click();
   await expect(products.getByRole('link', {name: 'Descargar datos/productos.csv'}))
     .toHaveAttribute('href', '/practice/cpp/datos/productos.csv');
+});
+
+test('cpp: contenedores enlaza las fichas originales y el reto genérico muestra orden y ausencia', async ({page}) => {
+  const containers = root + '/contenedores';
+  await page.goto(containers, {waitUntil: 'commit'});
+  await expect(page).toHaveURL(containers + '/definicion');
+  const note = page.locator('[data-cpp-concept]');
+  await expect(note.getByRole('link', {name: 'std::vector', exact: true}))
+    .toHaveAttribute('href', root + '/colecciones-basicas/vector');
+  await expect(note.getByRole('link', {name: 'std::array', exact: true}))
+    .toHaveAttribute('href', root + '/tipos-compuestos/std-array');
+
+  await page.goto(root + '/algoritmos-stl/sort');
+  const challenge = page.locator('[data-cpp-example="Reto de B3 · filtrar, ordenar y buscar productos"]');
+  await challenge.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(challenge.getByRole('region', {name: /^Resultado de/}))
+    .toContainText(/2 Cable USB 3500[\s\S]*1 Sensor 12500[\s\S]*99: ausente/);
+  await expect(challenge.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
 });

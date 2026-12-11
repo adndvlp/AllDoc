@@ -1103,5 +1103,346 @@ export const cppCurriculum = [
         "description": "Un operador de conversión es una función miembro que permite convertir el objeto a otro tipo. En la declaración, el tipo de destino aparece después de `operator`."
       }
     ]
+  },
+  {
+    "key": "plantillas",
+    "label": "Plantillas",
+    "children": [
+      {
+        "id": "lenguajes/cpp/plantillas/definicion",
+        "label": "Definición",
+        "description": "Una plantilla define una familia de entidades a partir de parámetros conocidos al compilar, como tipos y valores."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/funcion-template",
+        "label": "Plantillas de función",
+        "description": "Una plantilla de función permite declarar parámetros genéricos. Los argumentos de plantilla pueden deducirse de los parámetros de la llamada."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/clase-template",
+        "label": "Plantillas de clase",
+        "description": "Una plantilla de clase genera tipos. Cada lista de argumentos puede producir un tipo distinto con sus propios miembros."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/parametros",
+        "label": "Parámetros de tipo, valor y plantilla",
+        "description": "Un parámetro de plantilla puede representar un tipo, un valor conocido al compilar o una plantilla con una forma compatible."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/deduccion",
+        "label": "Deducción de argumentos y CTAD",
+        "description": "La deducción obtiene argumentos de plantilla a partir de los argumentos de una llamada o, para una clase, de su inicialización. Esta última se conoce como CTAD."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/especializacion",
+        "label": "Especialización",
+        "description": "Una especialización da otra definición a una selección de argumentos de la plantilla. Puede ser completa y, en clases y variables, también parcial."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/instanciacion",
+        "label": "Instanciación y visibilidad de definiciones",
+        "description": "Al utilizar una plantilla con argumentos concretos, el compilador forma la especialización necesaria y comprueba las operaciones que dependen de esos argumentos."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/alias-variable",
+        "label": "Alias y plantillas de variable",
+        "description": "Una plantilla de alias da un nombre a un tipo que depende de parámetros. Una plantilla de variable define un valor para cada lista de argumentos."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/variadicas",
+        "label": "Plantillas variádicas",
+        "description": "Un paquete de parámetros representa cero o más argumentos de plantilla. La expansión aplica un patrón a cada elemento del paquete."
+      },
+      {
+        "id": "lenguajes/cpp/plantillas/fold",
+        "label": "Fold expressions",
+        "description": "Una fold expression combina los elementos de un paquete aplicando un operador binario repetidamente."
+      }
+    ]
+  },
+  {
+    "key": "contenedores",
+    "label": "Contenedores de la STL",
+    "children": [
+      {
+        "id": "lenguajes/cpp/contenedores/definicion",
+        "label": "Definición",
+        "description": "Un contenedor almacena elementos y define cómo acceder a ellos, insertarlos y recorrerlos."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/deque",
+        "label": "std::deque",
+        "description": "`std::deque` es una secuencia que permite acceso por índice y crecer en ambos extremos."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/list",
+        "label": "std::list y forward_list",
+        "description": "`std::list` enlaza elementos en ambas direcciones. `std::forward_list` enlaza solo hacia delante."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/stack",
+        "label": "std::stack",
+        "description": "`std::stack` adapta una secuencia para retirar primero el último elemento que se agregó."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/queue",
+        "label": "std::queue",
+        "description": "`std::queue` adapta una secuencia para retirar primero el elemento que llegó antes."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/priority-queue",
+        "label": "std::priority_queue",
+        "description": "`std::priority_queue` mantiene arriba el elemento que tiene mayor prioridad según el comparador."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/map",
+        "label": "std::map y multimap",
+        "description": "`std::map` asocia claves únicas con valores y mantiene las claves ordenadas. `std::multimap` admite varias entradas para una clave."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/set",
+        "label": "std::set y multiset",
+        "description": "`std::set` mantiene claves únicas ordenadas. `std::multiset` mantiene el orden y conserva las ocurrencias repetidas."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/unordered-map",
+        "label": "std::unordered_map",
+        "description": "`std::unordered_map` asocia claves únicas con valores mediante una tabla hash y no proporciona un recorrido ordenado por clave."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/unordered-set",
+        "label": "std::unordered_set",
+        "description": "`std::unordered_set` guarda claves únicas y usa una función hash para buscar y comprobar pertenencia."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/span",
+        "label": "std::span",
+        "description": "`std::span` representa un tramo contiguo de elementos con tamaño conocido. La vista no posee esos elementos."
+      },
+      {
+        "id": "lenguajes/cpp/contenedores/seleccion-contenedor",
+        "label": "Selección de contenedores",
+        "description": "Para elegir un contenedor compara acceso por posición, búsqueda por clave, orden de recorrido y cambios en los elementos."
+      }
+    ]
+  },
+  {
+    "key": "iteradores",
+    "label": "Iteradores",
+    "children": [
+      {
+        "id": "lenguajes/cpp/iteradores/definicion",
+        "label": "Definición",
+        "description": "Un iterador representa una posición en una secuencia. Permite que un algoritmo recorra elementos con una interfaz común a distintos contenedores."
+      },
+      {
+        "id": "lenguajes/cpp/iteradores/begin-end",
+        "label": "begin, end, cbegin, cend",
+        "description": "`begin` y `end` marcan el intervalo de un contenedor. `cbegin` y `cend` obtienen iteradores de lectura."
+      },
+      {
+        "id": "lenguajes/cpp/iteradores/categorias",
+        "label": "Categorías y conceptos de iterador",
+        "description": "Las categorías describen qué operaciones admite un iterador. Los conceptos de C++20 permiten comprobar requisitos como recorrido hacia delante, bidireccional o acceso aleatorio."
+      },
+      {
+        "id": "lenguajes/cpp/iteradores/advance-distance",
+        "label": "advance, next, distance",
+        "description": "`std::advance` modifica un iterador. `std::next` devuelve otro iterador y `std::distance` cuenta el desplazamiento entre dos posiciones."
+      },
+      {
+        "id": "lenguajes/cpp/iteradores/reverse-iterator",
+        "label": "Iteradores inversos",
+        "description": "Los iteradores inversos recorren una secuencia desde el último elemento hacia el primero. `rbegin` y `rend` delimitan ese recorrido."
+      },
+      {
+        "id": "lenguajes/cpp/iteradores/insercion",
+        "label": "Adaptadores de inserción",
+        "description": "Adaptadores como `back_inserter` convierten escrituras por iterador en inserciones en el contenedor."
+      },
+      {
+        "id": "lenguajes/cpp/iteradores/invalidacion",
+        "label": "Invalidación por operaciones de contenedor",
+        "description": "Una modificación puede dejar iteradores, punteros y referencias sin validez según el contenedor y la operación."
+      }
+    ]
+  },
+  {
+    "key": "callables",
+    "label": "Callables y lambdas",
+    "children": [
+      {
+        "id": "lenguajes/cpp/callables/definicion",
+        "label": "Definición",
+        "description": "Un invocable es una entidad que puede llamarse con una lista de argumentos, como una función, una lambda o un objeto con `operator()`."
+      },
+      {
+        "id": "lenguajes/cpp/callables/functors",
+        "label": "Objetos función",
+        "description": "Un objeto función almacena estado y ofrece uno o más operadores de llamada."
+      },
+      {
+        "id": "lenguajes/cpp/callables/lambdas",
+        "label": "Lambdas y capturas",
+        "description": "Una lambda crea un objeto invocable. Su lista de capturas indica qué estado externo toma por valor o por referencia."
+      },
+      {
+        "id": "lenguajes/cpp/callables/lambdas-variantes",
+        "label": "Lambdas genéricas y mutable",
+        "description": "Un parámetro `auto` hace que la llamada a una lambda pueda instanciarse con distintos tipos. `mutable` permite modificar las capturas por valor del objeto."
+      },
+      {
+        "id": "lenguajes/cpp/callables/function",
+        "label": "std::function",
+        "description": "`std::function` envuelve un invocable compatible con una firma determinada. Permite cambiar de implementación manteniendo el mismo tipo de interfaz."
+      },
+      {
+        "id": "lenguajes/cpp/callables/invoke",
+        "label": "std::invoke",
+        "description": "`std::invoke` llama a invocables con una interfaz uniforme. También permite invocar un puntero a método pasando el objeto correspondiente."
+      },
+      {
+        "id": "lenguajes/cpp/callables/predicados",
+        "label": "Predicados y comparadores",
+        "description": "Un predicado decide si se cumple una condición. Un comparador de orden decide si un elemento debe ir antes que el otro."
+      }
+    ]
+  },
+  {
+    "key": "algoritmos-stl",
+    "label": "Algoritmos estándar",
+    "children": [
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/definicion",
+        "label": "Definición",
+        "description": "Los algoritmos estándar recorren intervalos de iteradores para buscar, ordenar, transformar o combinar elementos."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/find",
+        "label": "find y find_if",
+        "description": "`find` busca el primer valor igual al indicado. `find_if` busca el primer elemento que cumple un predicado."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/count",
+        "label": "count y count_if",
+        "description": "`count` cuenta coincidencias de un valor. `count_if` cuenta los elementos que cumplen una condición."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/predicados-rango",
+        "label": "all_of, any_of, none_of",
+        "description": "`all_of`, `any_of` y `none_of` comprueban si todos, alguno o ninguno de los elementos cumplen el predicado."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/sort",
+        "label": "sort, stable_sort",
+        "description": "`sort` ordena con un comparador y requiere iteradores de acceso aleatorio. `stable_sort` conserva el orden relativo de los elementos equivalentes según el comparador."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/busqueda-ordenada",
+        "label": "lower_bound, upper_bound, binary_search",
+        "description": "`lower_bound` devuelve la primera posición que no precede al valor buscado y `upper_bound` la primera que lo supera. `binary_search` comprueba pertenencia."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/min-max",
+        "label": "min_element, max_element",
+        "description": "`min_element` encuentra el primer elemento mínimo y `max_element` el primero máximo según el comparador."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/transform",
+        "label": "transform",
+        "description": "`transform` aplica una operación a cada elemento y escribe sus resultados en un intervalo de destino."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/copy",
+        "label": "copy, copy_if",
+        "description": "`copy` transfiere todos los elementos. `copy_if` solo transfiere aquellos que cumplen un predicado y conserva su orden relativo."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/erase-remove",
+        "label": "remove, remove_if y erase",
+        "description": "`remove` y `remove_if` desplazan los elementos conservados al frente y devuelven el nuevo final lógico. `erase` elimina el tramo restante del contenedor."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/unique",
+        "label": "unique",
+        "description": "`unique` conserva un representante por cada tramo de elementos equivalentes consecutivos. Devuelve un nuevo final lógico."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/for-each",
+        "label": "for_each",
+        "description": "`for_each` llama a una operación con cada elemento de un intervalo. La operación puede modificarlo si recibe una referencia mutable."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/accumulate",
+        "label": "accumulate",
+        "description": "`accumulate` combina los elementos en orden, comenzando con un valor inicial."
+      },
+      {
+        "id": "lenguajes/cpp/algoritmos-stl/reverse-rotate",
+        "label": "reverse, rotate",
+        "description": "`reverse` invierte un intervalo. `rotate` reubica la posición indicada al frente y conserva el orden interno de los dos tramos."
+      }
+    ]
+  },
+  {
+    "key": "utilidades",
+    "label": "Utilidades de biblioteca",
+    "children": [
+      {
+        "id": "lenguajes/cpp/utilidades/definicion",
+        "label": "Definición",
+        "description": "La biblioteca estándar ofrece tipos y funciones para representar resultados, agrupar valores y resolver operaciones frecuentes."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/pair-tuple",
+        "label": "pair y tuple",
+        "description": "`pair` reúne dos valores y `tuple` agrupa una cantidad fija de valores que pueden tener tipos distintos."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/optional",
+        "label": "optional",
+        "description": "`optional<T>` contiene un valor de tipo T o representa su ausencia mediante `nullopt`."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/variant",
+        "label": "variant y visit",
+        "description": "`variant` representa una de varias alternativas de tipos conocidas. `visit` aplica una operación a la alternativa activa."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/any",
+        "label": "any",
+        "description": "`any` guarda un único valor copiable de un tipo que puede decidirse en ejecución. `any_cast` recupera el valor si el tipo coincide."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/cmath",
+        "label": "<cmath>",
+        "description": "La cabecera `cmath` incluye funciones matemáticas como `sqrt`, `hypot`, `ceil` y `floor`."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/numeric",
+        "label": "<numeric>",
+        "description": "La cabecera `numeric` reúne operaciones como `iota`, `gcd`, `lcm` y `accumulate`."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/random",
+        "label": "<random>",
+        "description": "La cabecera `random` separa el motor que genera valores seudoaleatorios de la distribución que los transforma."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/chrono",
+        "label": "<chrono>",
+        "description": "La cabecera `chrono` permite representar duraciones y puntos en el tiempo con unidades expresadas en los tipos."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/regex",
+        "label": "<regex>",
+        "description": "Las expresiones regulares describen patrones de texto. `regex_match` exige que coincida el texto completo y `regex_search` puede encontrar una parte."
+      },
+      {
+        "id": "lenguajes/cpp/utilidades/format",
+        "label": "std::format (C++20)",
+        "description": "`std::format` construye texto a partir de una plantilla con campos de reemplazo. C++20 incorpora la función en la cabecera `format`."
+      }
+    ]
   }
 ];

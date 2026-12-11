@@ -18,7 +18,8 @@ const published = [['introduccion', 7], ['tipos-variables', 15], ['operadores', 
   ['entrada-salida', 9], ['control-flujo', 11], ['funciones', 13], ['tipos-compuestos', 10],
   ['cadenas', 11], ['colecciones-basicas', 9], ['punteros', 11], ['memoria', 9], ['clases', 13],
   ['copia-movimiento', 13], ['excepciones', 9], ['archivos', 9], ['preprocesador', 9], ['herencia', 8],
-  ['polimorfismo', 12], ['sobrecarga-operadores', 9]] as const;
+  ['polimorfismo', 12], ['sobrecarga-operadores', 9], ['plantillas', 10], ['contenedores', 12],
+  ['iteradores', 7], ['callables', 7], ['algoritmos-stl', 14], ['utilidades', 11]] as const;
 
 test('C++ registra Funciones en Lenguajes y cada ficha usa su ruta canónica sin asociar un motor', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'cpp');
@@ -63,7 +64,10 @@ test('el buscador resuelve sintaxis y términos de los grupos publicados de C++'
     ['std::weak_ptr', 'copia-movimiento/weak-ptr'], ['stack unwinding', 'excepciones/stack-unwinding'],
     ['std::filesystem', 'archivos/filesystem'], ['one definition rule', 'preprocesador/linkage-odr'],
     ['diamond inheritance', 'herencia/herencia-virtual'], ['dynamic_cast', 'polimorfismo/dynamic-cast'],
-    ['object slicing', 'polimorfismo/slicing'], ['<=>', 'sobrecarga-operadores/comparaciones']]) {
+    ['object slicing', 'polimorfismo/slicing'], ['<=>', 'sobrecarga-operadores/comparaciones'],
+    ['fold expression', 'plantillas/fold'], ['std::span', 'contenedores/span'],
+    ['iterator invalidation', 'iteradores/invalidacion'], ['std::invoke', 'callables/invoke'],
+    ['std::lower_bound', 'algoritmos-stl/busqueda-ordenada'], ['std::format', 'utilidades/format']]) {
     const result = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C++');
     assert.equal(result?.id, 'lenguajes/cpp/' + id, query);
   }
