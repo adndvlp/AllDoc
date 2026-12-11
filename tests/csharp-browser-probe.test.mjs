@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {controlProbe, probeInput} from '../specs/csharp/browser-probe/web/controller.mjs';
+import {bootResourceLoader} from '../specs/csharp/browser-probe/web/resources.mjs';
+import {appCsp, frameCsp, probeHandler, workerCsp} from '../scripts/lib/csharp-probe-http.mjs';
+
+test('el borrador UTF-8 y los datos de una corrida se comprueban antes de enviarlos', () => {
+  assert.deepEqual(probeInput('Console.WriteLine(5);', {stdin: 'Ana\n', args: ['aula norte']}),
+    {source: 'Console.WriteLine(5);', stdin: 'Ana\n', args: ['aula norte']});
+  assert.throws(() => probeInput('á'.repeat(32769)), /64 KiB/);
+  assert.throws(() => probeInput('', {stdin: 'x'.repeat(8193)}), /8 KiB/);
+  assert.throws(() => probeInput('', {args: ['x\0y']}), /argumentos/);
+});
+
+test('el inicio de .NET usa binarios verificados en memoria y URLs exactas para módulos', async () => {
+  const load = bootResourceLoader(new Map([['_framework/dotnet.native.wasm', Uint8Array.of(0, 97, 115, 109)]]),
+    'http://localhost:39005/_framework/dotnet.js');
+  assert.equal(load('manifest', 'dotnet.boot.js', './dotnet.boot.js'), 'http://localhost:39005/_framework/dotnet.boot.js');
+  const wasm = await load('dotnetwasm', 'runtime', './dotnet.native.wasm');
+  assert.equal(wasm.headers.get('Content-Type'), 'application/wasm');
+  assert.deepEqual(new Uint8Array(await wasm.arrayBuffer()), Uint8Array.of(0, 97, 115, 109));
+  assert.throws(() => load('assembly', 'falta', './falta.wasm'), /ausente/);
+  assert.throws(() => load('dotnetjs', 'externo', 'https://example.invalid/_framework/externo.js'), /origen/);
+  assert.throws(() => load('dotnetjs', 'consulta', './dotnet.js?variante=extra'), /origen/);
+});
+
+test('la entrega del Worker bloquea conexiones y el servidor solo sirve rutas estáticas sin consultas', () => {
+  const app = 'http://127.0.0.1:39004';
+  const runtime = 'http://localhost:39005';
+  assert.ok(appCsp(runtime).includes('frame-src ' + runtime));
+  assert.ok(frameCsp(app).includes('frame-ancestors ' + app));
+  const handler = probeHandler(new Map([['/worker.mjs', {body: Buffer.from('export {};')}]]), () => workerCsp);
+  function request(method, url) {
+    const reply = {writeHead(status, headers) {Object.assign(this, {status, headers}); return this;},
+      end(body) {this.body = body;}};
+    handler({method, url, headers: {}}, reply);
+    return reply;
+  }
+  const worker = request('GET', '/worker.mjs');
+  assert.equal(worker.status, 200);
+  assert.match(worker.headers['Content-Security-Policy'], /connect-src 'none'/);
+  assert.equal(worker.body.toString(), 'export {};');
+  assert.equal(request('GET', '/worker.mjs?variante=extra').status, 404);
+  assert.equal(request('GET', '/otro.mjs').status, 404);
+  assert.equal(request('POST', '/worker.mjs').status, 405);
+});
+
+test('cancelar o agotar el plazo termina el Worker y la siguiente corrida recibe una revisión propia', async () => {
+  const workers = [];
+  const create = () => {
+    const worker = new EventTarget();
+    worker.terminated = false;
+    worker.postMessage = message => {
+      if (message.type === 'prepare') queueMicrotask(() => worker.dispatchEvent(new MessageEvent('message', {
+        data: {type: 'ready', bootMs: 1, networkBlocked: true},
+      })));
+      worker.last = message;
+    };
+    worker.terminate = () => {worker.terminated = true;};
+    workers.push(worker);
+    return worker;
+  };
+  const engine = controlProbe(create, {preparation: 100, compilation: 30, execution: 30});
+  await engine.prepare();
+  const occupied = engine.run('while (true) {}');
+  assert.ok(engine.cancel());
+  assert.equal((await occupied).phase, 'cancelled');
+  assert.ok(workers[0].terminated);
+
+  await engine.prepare();
+  const expired = engine.run('while (true) {}');
+  assert.deepEqual(await expired, {phase: 'timeout', stage: 'compilation'});
+  assert.ok(workers[1].terminated);
+
+  await engine.prepare();
+  const executing = engine.run('while (true) {}');
+  workers[2].dispatchEvent(new MessageEvent('message', {data: {type: 'executing', id: workers[2].last.id}}));
+  assert.deepEqual(await executing, {phase: 'timeout', stage: 'execution'});
+  assert.ok(workers[2].terminated);
+
+  await engine.prepare();
+  const next = engine.run('Console.WriteLine(5);');
+  const reply = (index, stdout) => workers[index].dispatchEvent(new MessageEvent('message', {
+    data: {type: 'result', id: workers[index].last.id, result: {phase: 'execution', stdout}},
+  }));
+  reply(2, 'antiguo');
+  reply(3, '5\n');
+  assert.deepEqual(await next, {phase: 'execution', stdout: '5\n'});
+});

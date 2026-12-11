@@ -1,0 +1,55 @@
+name: Medir C# en navegador
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csharp-browser-probe.yml'
+      - 'specs/csharp/global.json'
+      - 'specs/csharp/browser-probe/**'
+      - 'scripts/prepare-csharp-browser.mjs'
+      - 'scripts/probe-csharp-browser.mjs'
+      - 'scripts/lib/csharp-probe-*.mjs'
+      - 'tests/csharp-browser-probe.test.mjs'
+      - 'tests/csharp-probe-managed.native.mjs'
+      - 'tests/fixtures/csharp-probe-managed.cs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: specs/csharp/global.json
+      - run: npm ci
+      - run: node --test tests/csharp-browser-probe.test.mjs tests/csharp-probe-managed.native.mjs
+      - name: Instalar la carga de trabajo WASM del SDK fijado
+        working-directory: specs/csharp/browser-probe
+        run: dotnet workload install wasm-tools --skip-manifest-update
+      - name: Construir el prototipo y registrar los recursos
+        shell: bash
+        run: |
+          mkdir -p tmp/csharp-browser-probe
+          npm run prepare:csharp:browser 2>&1 | tee tmp/csharp-browser-probe/prepare.log
+      - run: npx playwright install --with-deps chromium firefox webkit --only-shell
+      - run: npm run probe:csharp:browser
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: csharp-browser-evidence
+          if-no-files-found: ignore
+          path: |
+            tmp/csharp-browser-probe/prepare.log
+            tmp/csharp-browser-probe/evidence/

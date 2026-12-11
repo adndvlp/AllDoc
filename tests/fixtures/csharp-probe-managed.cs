@@ -1,0 +1,49 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using CSharpBrowserProbe;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+string[] names = ["System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll"];
+var engine = new ProbeEngine(names.Select(name => MetadataReference.CreateFromFile(Path.Combine(args[0], name))), LanguageVersion.Latest);
+var noInput = new ProbeInput("", []);
+
+void Check(bool value, string name) { if (!value) throw new Exception(name); }
+
+async System.Threading.Tasks.Task<ExecutionResult> Run(string source, ProbeInput? input = null)
+{
+    CompilationResult compiled = engine.Compile(source);
+    Check(compiled.Phase == "compiled", string.Join("; ", compiled.Diagnostics.Select(item => item.Message)));
+    return await engine.Execute(input ?? noInput);
+}
+
+Check((await Run("using System; Console.WriteLine(2 + 3);")).Stdout == "5\n", "Primera corrida");
+Check((await Run("using System; Console.WriteLine(2 + 8);")).Stdout == "10\n", "Código editado");
+string invalid = "using System; /* 🧪 */ int x = \"hola\"; Console.WriteLine(x);";
+CompilationResult failure = engine.Compile(invalid);
+ProbeDiagnostic diagnostic = failure.Diagnostics.Single(item => item.Id == "CS0029");
+Check(failure.Phase == "compilation" && diagnostic.Line == 1 && diagnostic.Column == invalid.IndexOf('"') + 1
+    && diagnostic.Start == invalid.IndexOf('"') && diagnostic.Length == 6, "Diagnóstico y rango UTF-16");
+try { await engine.Execute(noInput); throw new Exception("Aceptó el módulo anterior"); }
+catch (InvalidOperationException) { }
+
+ExecutionResult failed = await Run("using System; throw new InvalidOperationException(\"prueba\");");
+Check(failed.Phase == "runtime-error" && failed.Exception == "System.InvalidOperationException" && failed.Error == "prueba", "Excepción en ejecución");
+ExecutionResult asynchronous = await Run("using System; using System.Threading.Tasks; await Task.Delay(10); Console.WriteLine(\"fin\"); return 7;");
+Check(asynchronous.Stdout == "fin\n" && asynchronous.Exit == 7, "Punto de entrada async con código de salida");
+ExecutionResult explicitEntry = await Run(
+    "using System; using System.Threading.Tasks; namespace Prueba; class App { static async Task Main(string[] args) { await Task.Delay(10); Console.Error.Write(args[0]); Console.Write(Console.ReadLine()); } }",
+    new ProbeInput("Ana\n", ["aula norte"]));
+Check(explicitEntry.Stdout == "Ana" && explicitEntry.Stderr == "aula norte" && explicitEntry.Exit == 0, "Main explícito y canales");
+
+ExecutionResult bounded = await Run("using System; Console.Write(new string('x', 65532)); Console.Error.Write(\"🧪x\");");
+Check(Encoding.UTF8.GetByteCount(bounded.Stdout + bounded.Stderr) == 65536 && bounded.Stderr == "🧪" && bounded.Truncated, "Cuota UTF-8 compartida");
+Check(engine.Compile("unsafe { int* a = null; }").Diagnostics.Any(item => item.Id == "CS0227"), "Código unsafe rechazado");
+for (int index = 0; index < 20; index++)
+{
+    if (index % 2 == 0) Check((await Run($"System.Console.Write({index});")).Stdout == index.ToString(), "Estado de salida aislado");
+    else Check(engine.Compile(invalid).Phase == "compilation", "Diagnóstico en repetición");
+}
+Console.WriteLine("Roslyn " + typeof(CSharpCompilation).Assembly.GetName().Version + ": edición, diagnósticos, async, canales, límites y 20 corridas verificadas");

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="[5.0.0]" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Runtime.dll" LogicalName="Probe.System.Runtime.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Console.dll" LogicalName="Probe.System.Console.dll" />
+    <EmbeddedResource Include="$(ProbeReferences)/System.Threading.Tasks.dll" LogicalName="Probe.System.Threading.Tasks.dll" />
+  </ItemGroup>
+</Project>
