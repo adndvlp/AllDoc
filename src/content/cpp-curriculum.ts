@@ -1444,5 +1444,71 @@ export const cppCurriculum = [
         "description": "`std::format` construye texto a partir de una plantilla con campos de reemplazo. C++20 incorpora la función en la cabecera `format`."
       }
     ]
+  },
+  {
+    "key": "cpp-moderno",
+    "label": "C++ moderno avanzado",
+    "children": [
+      {
+        "id": "lenguajes/cpp/cpp-moderno/definicion",
+        "label": "Definición",
+        "description": "C++20 amplía las plantillas con restricciones y añade Rangos, módulos y corutinas. C++23 incorpora, entre otras utilidades, `std::expected` y las funciones de salida de `<print>`."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/if-constexpr",
+        "label": "if constexpr",
+        "description": "`if constexpr` usa una condición de compilación. En una plantilla, una rama descartada tras sustituir el tipo queda fuera de la instanciación."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/consteval-constinit",
+        "label": "consteval, constinit",
+        "description": "Las llamadas inmediatas a una función `consteval` deben evaluarse como expresiones constantes. `constinit` exige inicialización estática para una variable de duración estática o de hilo."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/type-traits",
+        "label": "Type traits",
+        "description": "Los type traits consultan o transforman un tipo durante la compilación. `is_integral_v<T>` produce un booleano y `remove_cvref_t<T>` quita la referencia y los calificadores de primer nivel."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/forward",
+        "label": "Perfect forwarding y std::forward",
+        "description": "Una plantilla con un parámetro `T&&` de tipo deducido puede reenviar argumentos con `std::forward<T>`. El reenvío preserva la categoría de valor al llamar a la función de destino."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/concepts",
+        "label": "Concepts y requires",
+        "description": "Un concept nombra una restricción comprobable en compilación. Una expresión `requires` comprueba que determinadas expresiones sean válidas y puede restringir su tipo de resultado."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/ranges",
+        "label": "Ranges",
+        "description": "Un rango tiene un inicio y un final. Los algoritmos de `std::ranges` aceptan el rango completo y varios admiten una proyección para operar con una propiedad de cada elemento."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/views",
+        "label": "Views y evaluación perezosa",
+        "description": "Los adaptadores de `std::views` permiten encadenar operaciones sobre un rango. Una vista con `filter` y `transform` produce los elementos conforme se recorre, sin construir una colección con todos los resultados."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/modules",
+        "label": "Módulos C++20",
+        "description": "Un módulo nombrado define una interfaz importable. `export module` identifica su unidad de interfaz principal y `export` marca lo que pueden usar los importadores."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/coroutines",
+        "label": "Coroutines: co_await, co_yield, co_return",
+        "description": "Una corutina puede suspenderse y conservar su estado hasta que alguien la reanude. `co_await` usa un awaiter, `co_yield` entrega un valor a través de la promesa y `co_return` termina el cuerpo."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/expected",
+        "label": "C++23: std::expected",
+        "description": "`std::expected<T, E>` contiene un valor de tipo `T` o un error de tipo `E`. Construye un error con `std::unexpected` y comprueba primero qué caso contiene el objeto."
+      },
+      {
+        "id": "lenguajes/cpp/cpp-moderno/print",
+        "label": "C++23: std::print, std::println",
+        "description": "`std::print` escribe una plantilla formateada en un flujo. `std::println` añade un salto de línea. Las sobrecargas de `<print>` pueden recibir un `FILE*` como `stderr`."
+      }
+    ]
   }
 ];

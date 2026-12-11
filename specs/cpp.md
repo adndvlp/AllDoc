@@ -10142,6 +10142,588 @@ c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
     ./ejemplo
 ```
 
+## C++ moderno avanzado
+
+**Clave** `cpp-moderno`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** C++20 amplía las plantillas con restricciones y añade Rangos, módulos y corutinas. C++23 incorpora, entre otras utilidades, `std::expected` y las funciones de salida de `<print>`.
+**Búsqueda** C++20, C++23, C++ moderno avanzado, estándar mínimo, soporte de biblioteca
+**Para recordar** Identifica el estándar mínimo y comprueba que tu biblioteca estándar incluya las cabeceras y las funciones de la receta.
+**Ver también** `plantillas/definicion`, `utilidades/definicion`
+
+#### Cuenta las lecturas del rango con un predicado
+
+**Clave** `contar-lecturas`
+**Objetivo** Pasa el arreglo completo al algoritmo y cuenta las lecturas de al menos 20.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2 de 4\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+int main() {
+    const std::array lecturas{18, 21, 24, 17};
+    const auto altas = std::ranges::count_if(lecturas, [](int n) { return n >= 20; });
+    std::cout << altas << " de " << lecturas.size() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `if constexpr`
+
+**Clave** `if-constexpr`
+**Definición** `if constexpr` usa una condición de compilación. En una plantilla, una rama descartada tras sustituir el tipo queda fuera de la instanciación.
+**Búsqueda** if constexpr, rama descartada, compilación condicional por tipo
+**Para recordar** Las dos ramas deben poder analizarse como código C++. Haz que las operaciones que dependen del tipo permanezcan en su rama.
+**Ver también** `plantillas/instanciacion`
+
+#### Selecciona la conversión que corresponde al tipo
+
+**Clave** `elegir-conversion`
+**Objetivo** Representa un entero con std::to_string y copia una vista de texto en la otra instanciación.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"24\nsensor\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+#include <string_view>
+#include <type_traits>
+
+template<class T>
+std::string etiqueta(const T& dato) {
+    if constexpr (std::is_integral_v<T>) {
+        return std::to_string(dato);
+    } else {
+        return std::string{dato};
+    }
+}
+
+int main() {
+    std::cout << etiqueta(24) << '\n' << etiqueta(std::string_view{"sensor"}) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `consteval`, `constinit`
+
+**Clave** `consteval-constinit`
+**Definición** Las llamadas inmediatas a una función `consteval` deben evaluarse como expresiones constantes. `constinit` exige inicialización estática para una variable de duración estática o de hilo.
+**Búsqueda** consteval, constinit, función inmediata, inicialización estática, evaluación constante
+**Para recordar** Usa `consteval` para exigir evaluación constante y `constinit` para controlar el momento de inicialización. Una variable `constinit` puede cambiar si su tipo permite escritura.
+**Ver también** `tipos-variables/constexpr`
+
+#### Inicializa un contador y luego cambia su valor
+
+**Clave** `inicializar-contador`
+**Objetivo** Evalúa una conversión en compilación, comprueba el resultado con static_assert y modifica el contador durante la ejecución.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\n9\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+consteval int canales_por_equipo(int equipos) { return equipos * 4; }
+
+static_assert(canales_por_equipo(2) == 8);
+constinit int canales = canales_por_equipo(2);
+
+int main() {
+    std::cout << canales << '\n';
+    ++canales;
+    std::cout << canales << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Type traits
+
+**Clave** `type-traits`
+**Definición** Los type traits consultan o transforman un tipo durante la compilación. `is_integral_v<T>` produce un booleano y `remove_cvref_t<T>` quita la referencia y los calificadores de primer nivel.
+**Búsqueda** type traits, type_traits, remove_cvref_t, is_same_v, is_integral_v
+**Para recordar** Normaliza el tipo cuando quieras clasificar el valor subyacente. Conserva los calificadores y referencias si son parte de la propiedad que buscas.
+**Ver también** `callables/lambdas-variantes`
+
+#### Compara el tipo original y su forma normalizada
+
+**Clave** `normalizar-tipo`
+**Objetivo** Comprueba que const int& es una referencia y que su tipo normalizado es int.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+int main() {
+    using Entrada = const int&;
+    using Valor = std::remove_cvref_t<Entrada>;
+    static_assert(std::is_same_v<Valor, int>);
+    std::cout << std::boolalpha
+              << std::is_reference_v<Entrada> << ' '
+              << std::is_integral_v<Entrada> << ' '
+              << std::is_integral_v<Valor> << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Perfect forwarding y `std::forward`
+
+**Clave** `forward`
+**Definición** Una plantilla con un parámetro `T&&` de tipo deducido puede reenviar argumentos con `std::forward<T>`. El reenvío preserva la categoría de valor al llamar a la función de destino.
+**Búsqueda** perfect forwarding, std::forward, forwarding reference, T&& deducido, categoría de valor
+**Para recordar** Un parámetro con nombre es una expresión lvalue. Usa el mismo `T` deducido al reenviar y deja que la función de destino decida si consume el argumento.
+**Ver también** `copia-movimiento/move`, `copia-movimiento/rvalue`
+
+#### Conserva la categoría al delegar la llamada
+
+**Clave** `reenviar-categoria`
+**Objetivo** Envía una cadena con nombre y una cadena temporal a la misma envoltura y observa qué sobrecarga recibe cada una.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"lvalue\nrvalue\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+const char* categoria(const std::string&) { return "lvalue"; }
+const char* categoria(std::string&&) { return "rvalue"; }
+
+template<class T>
+const char* delegar(T&& texto) {
+    return categoria(std::forward<T>(texto));
+}
+
+int main() {
+    const std::string sensor = "Temperatura";
+    std::cout << delegar(sensor) << '\n' << delegar(std::string{"Presión"}) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Concepts y `requires`
+
+**Clave** `concepts`
+**Definición** Un concept nombra una restricción comprobable en compilación. Una expresión `requires` comprueba que determinadas expresiones sean válidas y puede restringir su tipo de resultado.
+**Búsqueda** Concepts, requires, C++ concept, restricción de plantilla, compound requirement
+**Para recordar** Expresa en la interfaz el contrato que necesita tu algoritmo. Una llamada que incumple la restricción recibe un diagnóstico de resolución o de restricción.
+**Ver también** `plantillas/funcion-template`
+
+#### Lee un objeto cuyo método devuelve un entero
+
+**Clave** `leer-medida`
+**Objetivo** Combina un concept estándar con una expresión requires que comprueba la llamada y su tipo de resultado.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"21\n","stderr":"","status":0}
+
+```cpp
+#include <concepts>
+#include <iostream>
+
+template<class T>
+concept EnteroMedible = std::integral<T> && !std::same_as<T, bool>;
+
+template<class T>
+concept Medible = requires(const T& objeto) {
+    { objeto.valor() } -> EnteroMedible;
+};
+
+struct Sensor { int valor() const { return 21; } };
+struct Estado { bool valor() const { return true; } };
+
+int leer(const Medible auto& objeto) { return objeto.valor(); }
+
+static_assert(Medible<Sensor>);
+static_assert(!Medible<Estado>);
+
+int main() { std::cout << leer(Sensor{}) << '\n'; }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Rechaza un argumento de texto
+
+**Clave** `rechazar-texto`
+**Objetivo** Observa el rechazo de una llamada con texto. Sustituye "21" por 21 para satisfacer EnteroMedible.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":9,"fragment":"EnteroMedible"}
+
+```cpp
+#include <concepts>
+
+template<class T>
+concept EnteroMedible = std::integral<T> && !std::same_as<T, bool>;
+
+int tomar(EnteroMedible auto n) { return n; }
+
+int main() {
+    return tomar("21") == 21 ? 0 : 1;
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Ranges
+
+**Clave** `ranges`
+**Definición** Un rango tiene un inicio y un final. Los algoritmos de `std::ranges` aceptan el rango completo y varios admiten una proyección para operar con una propiedad de cada elemento.
+**Búsqueda** Ranges, std::ranges::sort, std::ranges::find, proyección, sentinel
+**Para recordar** Usa una proyección para ordenar o buscar por un miembro sin copiarlo a otro contenedor. Comprueba el iterador de fin antes de leer una coincidencia.
+**Ver también** `algoritmos-stl/sort`, `iteradores/begin-end`
+
+#### Ordena y localiza lecturas por su valor
+
+**Clave** `ordenar-proyeccion`
+**Objetivo** Ordena tres registros por su campo valor y busca la etiqueta de la lectura 18 por la misma proyección.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"18\n21\n24\nSensor B\n","stderr":"","status":0}
+
+```cpp
+#include <algorithm>
+#include <array>
+#include <iostream>
+
+struct Muestra { const char* sensor; int valor; };
+
+int main() {
+    std::array datos{Muestra{"A", 24}, Muestra{"B", 18}, Muestra{"C", 21}};
+    std::ranges::sort(datos, {}, &Muestra::valor);
+    for (const auto& lectura : datos) std::cout << lectura.valor << '\n';
+    const auto result = std::ranges::find(datos, 18, &Muestra::valor);
+    if (result != datos.end()) std::cout << "Sensor " << result->sensor << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Views y evaluación perezosa
+
+**Clave** `views`
+**Definición** Los adaptadores de `std::views` permiten encadenar operaciones sobre un rango. Una vista con `filter` y `transform` produce los elementos conforme se recorre, sin construir una colección con todos los resultados.
+**Búsqueda** views, std::views::filter, std::views::transform, evaluación perezosa, pipeline
+**Para recordar** Si la vista referencia un contenedor, conserva ese contenedor vivo mientras la uses. Materializa los valores si deben sobrevivir al rango de origen.
+**Ver también** `cpp-moderno/ranges`, `contenedores/span`
+
+#### Mide cuándo se ejecuta la transformación
+
+**Clave** `recorrer-vista`
+**Objetivo** Compón un filtro y una transformación, mide las llamadas antes del recorrido y compara los valores obtenidos.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Antes: 0\n9\n12\nDespués: 2\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <iostream>
+#include <ranges>
+
+int main() {
+    const std::array lecturas{11, 18, 21, 24};
+    int transformadas = 0;
+    auto vista = lecturas
+        | std::views::filter([](int n) { return n % 2 == 0; })
+        | std::views::transform([&transformadas](int n) {
+            ++transformadas;
+            return n / 2;
+        });
+    std::cout << "Antes: " << transformadas << '\n';
+    for (int valor : vista) std::cout << valor << '\n';
+    std::cout << "Después: " << transformadas << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Módulos C++20
+
+**Clave** `modules`
+**Definición** Un módulo nombrado define una interfaz importable. `export module` identifica su unidad de interfaz principal y `export` marca lo que pueden usar los importadores.
+**Búsqueda** módulos C++20, export module, import, archivo cppm, interfaz compilada, BMI, CMI, PCM
+**Para recordar** Construye la interfaz antes del importador y enlaza el código del módulo. Regenera la interfaz compilada si cambian el compilador, las opciones o las fuentes.
+**Ver también** `preprocesador/traduccion-enlazado`, `preprocesador/include`
+
+#### Importa un módulo desde dos archivos
+
+**Clave** `importar-mediciones`
+**Objetivo** Descarga ambos archivos y compila la interfaz de mediciones antes de ejecutar el importador.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC con -fmodules-ts o Clang con módulos de C++20. La receta incluye la opción comprobada en Apple Clang 21. Ejecuta los comandos en Bash desde la carpeta del ZIP.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Muestra: 17\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+import mediciones;
+
+int main() {
+    std::cout << "Muestra: " << lectura_base() << '\n';
+}
+```
+
+```cpp mediciones.cppm
+export module mediciones;
+
+namespace {
+constexpr int base = 17;
+}
+
+export int lectura_base() { return base; }
+```
+
+```bash
+(
+    compilador=${CXX:-c++}
+    version=$("$compilador" --version) || exit 1
+    case "$version" in
+        *clang*)
+            opciones=()
+            case "$version" in
+                *"Apple clang"*) opciones=(-Xclang -fcxx-modules) ;;
+            esac
+            "$compilador" -std=c++20 "${opciones[@]}" --precompile mediciones.cppm -o mediciones.pcm &&
+                "$compilador" -std=c++20 "${opciones[@]}" -fprebuilt-module-path=. main.cpp mediciones.pcm -o ejemplo
+            ;;
+        *)
+            "$compilador" -std=c++20 -fmodules-ts -x c++ -c mediciones.cppm -o mediciones.o &&
+                "$compilador" -std=c++20 -fmodules-ts main.cpp mediciones.o -o ejemplo
+            ;;
+    esac && ./ejemplo
+)
+```
+
+### Coroutines: `co_await`, `co_yield`, `co_return`
+
+**Clave** `coroutines`
+**Definición** Una corutina puede suspenderse y conservar su estado hasta que alguien la reanude. `co_await` usa un awaiter, `co_yield` entrega un valor a través de la promesa y `co_return` termina el cuerpo.
+**Búsqueda** coroutines, corutinas, co_await, co_yield, co_return, coroutine_handle, promise_type
+**Para recordar** El tipo de retorno define cómo se reanuda y destruye la corutina. Una corutina puede avanzar en el mismo hilo.
+**Ver también** `copia-movimiento/raii`
+
+#### Extrae dos lecturas de una corutina suspendida
+
+**Clave** `reanudar-lecturas`
+**Objetivo** Crea una corutina inicialmente suspendida, reanúdala bajo demanda y destruye su estado mediante RAII.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con corutinas de C++20 y la cabecera <coroutine>. La receta reanuda la corutina en el hilo que la consume.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Inicio\nPreparando\n18\n21\nFin\n","stderr":"","status":0}
+
+```cpp
+#include <coroutine>
+#include <exception>
+#include <iostream>
+#include <optional>
+#include <utility>
+
+class Lecturas {
+public:
+    struct promise_type;
+    using Handle = std::coroutine_handle<promise_type>;
+
+    struct promise_type {
+        std::optional<int> actual;
+        Lecturas get_return_object() { return Lecturas{Handle::from_promise(*this)}; }
+        std::suspend_always initial_suspend() noexcept { return {}; }
+        std::suspend_always final_suspend() noexcept { return {}; }
+        std::suspend_always yield_value(int dato) noexcept {
+            actual = dato;
+            return {};
+        }
+        void return_void() noexcept {}
+        void unhandled_exception() { std::terminate(); }
+    };
+
+    Lecturas(const Lecturas&) = delete;
+    Lecturas(Lecturas&& otra) noexcept : estado(std::exchange(otra.estado, {})) {}
+    ~Lecturas() { if (estado) estado.destroy(); }
+
+    std::optional<int> extraer() {
+        while (estado && !estado.done()) {
+            estado.promise().actual.reset();
+            estado.resume();
+            if (estado.promise().actual) return estado.promise().actual;
+        }
+        return std::nullopt;
+    }
+
+private:
+    explicit Lecturas(Handle h) : estado(h) {}
+    Handle estado;
+};
+
+Lecturas generar() {
+    std::cout << "Preparando\n";
+    co_await std::suspend_always{};
+    co_yield 18;
+    co_yield 21;
+    co_return;
+}
+
+int main() {
+    auto lecturas = generar();
+    std::cout << "Inicio\n";
+    while (const auto valor = lecturas.extraer()) std::cout << *valor << '\n';
+    std::cout << "Fin\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### C++23: `std::expected`
+
+**Clave** `expected`
+**Definición** `std::expected<T, E>` contiene un valor de tipo `T` o un error de tipo `E`. Construye un error con `std::unexpected` y comprueba primero qué caso contiene el objeto.
+**Búsqueda** std::expected, std::unexpected, C++23 expected, __cpp_lib_expected, manejo explícito de errores
+**Para recordar** Después de comprobar el resultado, usa `*` para leer el valor o `error()` para obtener el error. Para esta API, busca `__cpp_lib_expected` desde `<version>`.
+**Ver también** `utilidades/optional`, `excepciones/error-code`
+
+#### Valida una cantidad sin lanzar excepciones
+
+**Clave** `validar-entrada`
+**Objetivo** Devuelve el valor de una cantidad positiva o distingue un problema de lectura de un valor fuera del dominio.
+**Archivo** `main.cpp`
+**Perfil** `cpp23-hosted`
+**Requisitos** GCC o Clang con C++23 y una biblioteca que defina __cpp_lib_expected >= 202202L.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cantidad: 24\nError: entero inválido\nError: debe ser positiva\n","stderr":"","status":0}
+
+```cpp
+#include <charconv>
+#include <array>
+#include <expected>
+#include <iostream>
+#include <string_view>
+#include <system_error>
+
+std::expected<int, std::string_view> cantidad(std::string_view texto) {
+    if (texto.empty()) return std::unexpected{std::string_view{"entero inválido"}};
+    int valor{};
+    const char* fin = texto.data() + texto.size();
+    const auto [cursor, codigo] = std::from_chars(texto.data(), fin, valor);
+    if (codigo != std::errc{} || cursor != fin) {
+        return std::unexpected{std::string_view{"entero inválido"}};
+    }
+    if (valor <= 0) return std::unexpected{std::string_view{"debe ser positiva"}};
+    return valor;
+}
+
+int main() {
+    for (std::string_view texto : std::array<std::string_view, 3>{"24", "7x", "-1"}) {
+        const auto resultado = cantidad(texto);
+        if (resultado) std::cout << "Cantidad: " << *resultado << '\n';
+        else std::cout << "Error: " << resultado.error() << '\n';
+    }
+}
+```
+
+```bash
+c++ -std=c++23 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### C++23: `std::print`, `std::println`
+
+**Clave** `print`
+**Definición** `std::print` escribe una plantilla formateada en un flujo. `std::println` añade un salto de línea. Las sobrecargas de `<print>` pueden recibir un `FILE*` como `stderr`.
+**Búsqueda** std::print, std::println, <print>, C++23 print, __cpp_lib_print, salida formateada
+**Para recordar** El formato reutiliza los campos de `std::format`. Comprueba `__cpp_lib_print` desde `<version>` antes de depender de la función.
+**Ver también** `utilidades/format`, `entrada-salida/cerr-clog`
+
+#### Formatea una medida y separa los canales de salida
+
+**Clave** `formatear-salida`
+**Objetivo** Combina print con println y escribe un diagnóstico independiente en stderr.
+**Archivo** `main.cpp`
+**Perfil** `cpp23-hosted`
+**Requisitos** GCC o Clang con C++23 y una biblioteca que defina __cpp_lib_print >= 202207L. Con libstdc++ de GCC 14 en Windows, añade -lstdc++exp al enlace.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Equipo 007 · 2.5 V\n","stderr":"Canal diagnóstico\n","status":0}
+
+```cpp
+#include <cstdio>
+#include <print>
+
+int main() {
+    std::print("Equipo {:03d}", 7);
+    std::println(" · {:.1f} V", 2.5);
+    std::println(stderr, "Canal {}", "diagnóstico");
+}
+```
+
+```bash
+c++ -std=c++23 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
 ## Fuentes
 
 - [SDD de C++ y bibliografía](cpp-sdd.md)
@@ -10160,3 +10742,11 @@ c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
 - [Borrador C++20 N4861, algoritmos de ordenación](https://timsong-cpp.github.io/cppwp/n4861/alg.sorting)
 - [Borrador C++20 N4861, búsquedas binarias](https://timsong-cpp.github.io/cppwp/n4861/alg.binary.search)
 - [Borrador C++20 N4861, formato de texto](https://timsong-cpp.github.io/cppwp/n4861/format)
+- [Borrador C++20 N4861, restricciones y Concepts](https://timsong-cpp.github.io/cppwp/n4861/temp.constr)
+- [Borrador C++20 N4861, adaptadores de rangos](https://timsong-cpp.github.io/cppwp/n4861/range.adaptors)
+- [Borrador C++20 N4861, corutinas](https://timsong-cpp.github.io/cppwp/n4861/dcl.fct.def.coroutine)
+- [Clang, módulos de C++](https://clang.llvm.org/docs/StandardCPlusPlusModules.html)
+- [GCC 15.2, módulos de C++](https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/C_002b_002b-Modules.html)
+- [Borrador C++23 N4950, expected](https://timsong-cpp.github.io/cppwp/n4950/expected)
+- [Borrador C++23 N4950, funciones print](https://timsong-cpp.github.io/cppwp/n4950/print.fun)
+- [GCC 14, soporte de print](https://gcc.gnu.org/gcc-14/changes.html)

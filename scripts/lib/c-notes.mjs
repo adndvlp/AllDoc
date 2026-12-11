@@ -62,12 +62,13 @@ function parseInput(fields, id) {
   return input;
 }
 
-function parseSources(blocks, main, id) {
+function parseSources(blocks, main, id, tool) {
   const used = new Set([main]);
   return blocks.map(([, language, path, code]) => {
-    const expected = path === 'Makefile' ? 'makefile' : /\.cpp$/.test(path) ? 'cpp' : 'c';
+    const expected = path === 'Makefile' ? 'makefile' : /\.cppm?$/.test(path) ? 'cpp' : 'c';
     if (!path || used.has(path) || !code.trim() || language !== expected
-      || (path !== 'Makefile' && !/^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cpp)$/.test(path))) {
+      || (path.endsWith('.cppm') && tool !== 'cpp')
+      || (path !== 'Makefile' && !/^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cppm?)$/.test(path))) {
       throw new Error('Archivo de proyecto inválido en ' + id);
     }
     used.add(path);
@@ -75,7 +76,7 @@ function parseSources(blocks, main, id) {
   });
 }
 
-function parseCompiledExample(part, numberedId, {tool, label, profiles}) {
+function parseCompiledExample(part, numberedId, {tool, label, profiles, standards}) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const content = lines.join('\n');
   const fenced = [...content.matchAll(blocks)];
@@ -100,7 +101,12 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles}) {
     throw new Error(`Receta de ${label} incompleta en ${numberedId}`);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
-  const sourceFiles = parseSources(fenced, filename, id);
+  const standard = standards?.[profile];
+  if (standard) {
+    const modes = [...commands.matchAll(/(?:^|\s)-std=([^\s]+)/g)];
+    if (!modes.length || modes.some(([, mode]) => mode !== standard)) throw new Error('Estándar de compilación incompatible en ' + id);
+  }
+  const sourceFiles = parseSources(fenced, filename, id, tool);
   const archive = 'proyectos/' + id.slice(tool.length + 1) + '.zip';
   const expected = jsonField(fields, 'Resultado esperado');
   const libraries = fields.has('Bibliotecas') ? jsonField(fields, 'Bibliotecas') : [];

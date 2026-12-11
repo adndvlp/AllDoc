@@ -59,7 +59,8 @@ jobs:
       - run: node --test tests/c-publication.test.mjs
       - name: Cotejar el temario y compilar las fichas de C++
         env:
-          CXX: g++
+          CXX: g++-14
+          CPP23_CXX: g++-14
         run: node --test --test-concurrency=1 tests/cpp-foundation.test.mjs tests/cpp-navigation.test.ts
       - name: Verificar recetas de proyectos y depuración
         run: node --test --test-concurrency=1 tests/c-projects.test.mjs

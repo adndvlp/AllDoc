@@ -1,6 +1,7 @@
 import {parseCompiledSource, prepareCompiledSource} from './c-notes.mjs';
 
-const format = {tool: 'cpp', label: 'C++', profiles: new Set(['cpp20-hosted'])};
+const standards = {'cpp20-hosted': 'c++20', 'cpp23-hosted': 'c++23'};
+const format = {tool: 'cpp', label: 'C++', profiles: new Set(Object.keys(standards)), standards};
 
 export const parseCppSource = markdown => parseCompiledSource(markdown, format);
 export const prepareCppSource = markdown => prepareCompiledSource(markdown, format);

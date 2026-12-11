@@ -1683,5 +1683,93 @@ export const cppKeywords: Readonly<Record<string, readonly string[]>> = {
     "formato de texto",
     "format specification",
     "reemplazo"
+  ],
+  "lenguajes/cpp/cpp-moderno/definicion": [
+    "C++20",
+    "C++23",
+    "C++ moderno avanzado",
+    "estándar mínimo",
+    "soporte de biblioteca"
+  ],
+  "lenguajes/cpp/cpp-moderno/if-constexpr": [
+    "if constexpr",
+    "rama descartada",
+    "compilación condicional por tipo"
+  ],
+  "lenguajes/cpp/cpp-moderno/consteval-constinit": [
+    "consteval",
+    "constinit",
+    "función inmediata",
+    "inicialización estática",
+    "evaluación constante"
+  ],
+  "lenguajes/cpp/cpp-moderno/type-traits": [
+    "type traits",
+    "type_traits",
+    "remove_cvref_t",
+    "is_same_v",
+    "is_integral_v"
+  ],
+  "lenguajes/cpp/cpp-moderno/forward": [
+    "perfect forwarding",
+    "std::forward",
+    "forwarding reference",
+    "T&& deducido",
+    "categoría de valor"
+  ],
+  "lenguajes/cpp/cpp-moderno/concepts": [
+    "Concepts",
+    "requires",
+    "C++ concept",
+    "restricción de plantilla",
+    "compound requirement"
+  ],
+  "lenguajes/cpp/cpp-moderno/ranges": [
+    "Ranges",
+    "std::ranges::sort",
+    "std::ranges::find",
+    "proyección",
+    "sentinel"
+  ],
+  "lenguajes/cpp/cpp-moderno/views": [
+    "views",
+    "std::views::filter",
+    "std::views::transform",
+    "evaluación perezosa",
+    "pipeline"
+  ],
+  "lenguajes/cpp/cpp-moderno/modules": [
+    "módulos C++20",
+    "export module",
+    "import",
+    "archivo cppm",
+    "interfaz compilada",
+    "BMI",
+    "CMI",
+    "PCM"
+  ],
+  "lenguajes/cpp/cpp-moderno/coroutines": [
+    "coroutines",
+    "corutinas",
+    "co_await",
+    "co_yield",
+    "co_return",
+    "coroutine_handle",
+    "promise_type"
+  ],
+  "lenguajes/cpp/cpp-moderno/expected": [
+    "std::expected",
+    "std::unexpected",
+    "C++23 expected",
+    "__cpp_lib_expected",
+    "manejo explícito de errores"
+  ],
+  "lenguajes/cpp/cpp-moderno/print": [
+    "std::print",
+    "std::println",
+    "<print>",
+    "C++23 print",
+    "__cpp_lib_print",
+    "salida formateada"
   ]
 };

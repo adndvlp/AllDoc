@@ -72,6 +72,7 @@ jobs:
           CC: clang
           CXX: clang++
           C23_CC: clang-19
+          CPP23_CXX: g++-14
         run: |
           npm test
           npm run typecheck

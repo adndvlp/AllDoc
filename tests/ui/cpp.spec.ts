@@ -33,9 +33,9 @@ test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async 
 test('cpp: grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="cpp"]');
-  await expect(topic).toContainText('259 conceptos');
+  await expect(topic).toContainText('271 conceptos');
   await topic.getByLabel('C++', {exact: true}).press('Enter');
-  await expect(topic.locator('[data-cpp-group]')).toHaveCount(25);
+  await expect(topic.locator('[data-cpp-group]')).toHaveCount(26);
   const flow = topic.locator('[data-cpp-group="control-flujo"]');
   await flow.getByLabel('Control de flujo', {exact: true}).press('Space');
   await flow.getByRole('link', {name: 'Validación, centinelas y acumuladores'}).click();
@@ -106,4 +106,26 @@ test('cpp: contenedores enlaza las fichas originales y el reto genérico muestra
   await expect(challenge.getByRole('region', {name: /^Resultado de/}))
     .toContainText(/2 Cable USB 3500[\s\S]*1 Sensor 12500[\s\S]*99: ausente/);
   await expect(challenge.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+});
+
+test('cpp: C++ moderno descarga el módulo y muestra C++23 con instrucciones locales', async ({page}) => {
+  const group = root + '/cpp-moderno';
+  await page.goto(group, {waitUntil: 'commit'});
+  await expect(page).toHaveURL(group + '/definicion');
+  await page.goto(group + '/modules');
+  const module = page.locator('[data-cpp-example="Importa un módulo desde dos archivos"]');
+  await module.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(module.locator('pre').filter({hasText: '--precompile'})).toContainText('mediciones.cppm');
+  const download = page.waitForEvent('download');
+  await module.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('importar-mediciones.zip');
+
+  await page.goto(group + '/expected');
+  const expected = page.locator('[data-cpp-example="Valida una cantidad sin lanzar excepciones"]');
+  await expected.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(expected.locator('pre').filter({hasText: '-std=c++23'})).toBeVisible();
+  await expected.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(expected.getByRole('region', {name: /^Resultado de/})).toContainText('Cantidad: 24');
+  await expect(expected.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
