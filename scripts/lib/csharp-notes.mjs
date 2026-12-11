@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {parseCompiledSource, prepareCompiledSource} from './c-notes.mjs';
 import {fence, parseRelatedNotes} from './course-notes.mjs';
-import {readTodoConsoleExcerpt, todoConsoleArchive, zipTodoConsole} from './csharp-todo-console.mjs';
+import {findCsharpProject, readCsharpProjectExcerpt, zipCsharpProject} from './csharp-projects.mjs';
 import sdk from '../../specs/csharp/global.json' with {type: 'json'};
 
 const blocks = new RegExp(String.raw`^${fence}([^\n]+)\n([\s\S]*?)\n${fence}(?=\n|$)`, 'gm');
@@ -14,7 +14,7 @@ function parseJson(fields, label, id) {
   try {return JSON.parse(fields.get(label));} catch {throw new Error(`${label} inválido en ${id}`);}
 }
 
-function parseTodoConsoleExample({fields, id, title, commands, snippets}) {
+function parseProjectExample({fields, id, title, commands, snippets, project}) {
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
   const description = fields.get('Resultado esperado');
@@ -23,11 +23,11 @@ function parseTodoConsoleExample({fields, id, title, commands, snippets}) {
   if (!instructions || !requirements || !description || snippets.length !== 0 || (fields.has('Archivo') && !filename)
     || (fields.has('Método') && (!filename || !method))
     || fields.get('Tipo de resultado') !== '`proyecto`' || fields.has('Entrada') || fields.has('Argumentos')) {
-    throw new Error('Receta de todo-console incompleta en ' + id);
+    throw new Error(`Receta de ${project.folder} incompleta en ${id}`);
   }
-  const excerpt = filename ? readTodoConsoleExcerpt(filename, method) : {filename: 'Terminal', language: 'bash', code: commands};
+  const excerpt = filename ? readCsharpProjectExcerpt(project, filename, method) : {filename: 'Terminal', language: 'bash', code: commands};
   return {...excerpt, id, title, instructions, requirements, commands, profile: 'csharp', external: true,
-    projectArchive: todoConsoleArchive, resultKind: 'proyecto', expected: {description},
+    projectArchive: project.archive, resultKind: 'proyecto', expected: {description},
     textOutput: description, resultLabel: 'Ver resultado esperado'};
 }
 
@@ -52,8 +52,9 @@ function parseExample(part, numberedId) {
     throw new Error('Receta de C# incompleta en ' + numberedId);
   }
   const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
-  if (fields.get('Proyecto') === '`todo-console`') {
-    return parseTodoConsoleExample({fields, id, title, commands, snippets});
+  const namedProject = findCsharpProject(fields.get('Proyecto'));
+  if (namedProject) {
+    return parseProjectExample({fields, id, title, commands, snippets, project: namedProject});
   }
   const [, codeLanguage, code] = snippets.shift() ?? [];
   const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
@@ -67,7 +68,9 @@ function parseExample(part, numberedId) {
   }
   if (!/<Project Sdk="Microsoft\.NET\.Sdk">/.test(project) || !Object.entries(projectSettings).every(([name, value]) => {
     const elements = [...project.matchAll(new RegExp(`<${name}>([^<]+)</${name}>`, 'g'))];
-    return elements.length === 1 && elements[0][1].trim() === value;
+    const required = name === 'AllowUnsafeBlocks' && id === 'csharp/memoria-e-interoperabilidad/unsafe/modificar-un-entero-local'
+      ? 'true' : value;
+    return elements.length === 1 && elements[0][1].trim() === required;
   })) throw new Error('Proyecto .NET incompatible en ' + id);
 
   const expected = parseJson(fields, 'Resultado esperado', id);
@@ -115,8 +118,11 @@ const format = {tool: 'csharp', label: 'C#', parseExample, parseNote};
 export const parseCsharpSource = markdown => parseCompiledSource(markdown, format);
 export async function prepareCsharpSource(markdown) {
   const course = await prepareCompiledSource(markdown, format);
-  if (course.groups.some(({children}) => children.some(({body}) => body.examples.some(example => example.projectArchive)))) {
-    course.downloads[todoConsoleArchive] = await zipTodoConsole();
+  const archives = new Set(course.groups.flatMap(({children}) => children.flatMap(({body}) =>
+    body.examples.flatMap(example => example.projectArchive ? [example.projectArchive] : []))));
+  for (const archive of archives) {
+    const name = archive.slice('proyectos/'.length, -'.zip'.length);
+    course.downloads[archive] = await zipCsharpProject(findCsharpProject('`' + name + '`'));
   }
   return course;
 }

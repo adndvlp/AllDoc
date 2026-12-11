@@ -31,12 +31,44 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   const blockA = ['fundamentos', 'tipos-y-variables', 'operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas'];
   const blockB = ['clases-y-objetos', 'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos'];
   const blockC = ['patrones', 'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia'];
-  const blockD1 = ['proyectos-y-paquetes', 'pruebas'];
-  const required = [...blockA, ...blockB, ...blockC, ...blockD1];
+  const blockD = ['proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas'];
+  const required = [...blockA, ...blockB, ...blockC, ...blockD];
   assert.deepEqual(groups.slice(0, required.length).map(({key}) => key), required);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
     assert.deepEqual(required.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
+  }
+});
+
+test('D2 coteja salidas, scoped, unsafe local y los proyectos completos de Roslyn, interop y AOT', async () => {
+  const {groups, downloads} = await prepareCsharpSource(markdown);
+  const recipes = groups.filter(group => ['metaprogramacion', 'memoria-e-interoperabilidad'].includes(group.key))
+    .flatMap(group => group.children.flatMap(({body}) => body.examples));
+  const find = id => recipes.find(item => item.id === 'csharp/' + id);
+  for (const [id, stdout] of [
+    ['metaprogramacion/reflexion/inspeccionar-y-crear', 'Tipo: Tarea\nPropiedad: Titulo\nValor: Revisar\n'],
+    ['memoria-e-interoperabilidad/span/editar-una-porcion', '10,25,30\nPorción: 25,30\n'],
+    ['memoria-e-interoperabilidad/memory/conservar-una-porcion-al-esperar', 'Total: 50\n'],
+    ['memoria-e-interoperabilidad/unsafe/modificar-un-entero-local', '5\n'],
+  ]) assert.deepEqual(find(id)?.expected, {stdout, stderr: '', status: 0}, id);
+  const escape = find('memoria-e-interoperabilidad/ref-struct/rechazar-escape-scoped');
+  assert.deepEqual(escape?.expected, {id: 'CS8352', severity: 'error', line: 3});
+  for (const example of recipes) {
+    assert.equal(example.external, true);
+    if (!example.archive) continue;
+    const project = example.sourceFiles.find(file => file.path === 'Ejemplo.csproj').code;
+    assert.ok(project.includes(example.id.endsWith('/modificar-un-entero-local')
+      ? '<AllowUnsafeBlocks>true</AllowUnsafeBlocks>' : '<AllowUnsafeBlocks>false</AllowUnsafeBlocks>'));
+  }
+  for (const [name, files] of [
+    ['roslyn-lab', ['Program.cs', 'RoslynLab.csproj', 'Generador/Generador.csproj', 'Generador/GeneradorEtiqueta.cs']],
+    ['native-interop', ['Program.cs', 'NativeInterop.csproj', 'native/sum.c']],
+    ['native-aot', ['Program.cs', 'NativeAot.csproj']],
+  ]) {
+    const path = 'proyectos/' + name + '.zip';
+    const zip = await JSZip.loadAsync(downloads[path]);
+    for (const file of [...files, 'global.json', 'README.md']) assert.ok(zip.file(`${name}/${file}`), file);
+    assert.deepEqual(downloads[path], await readFile(new URL('../static/practice/csharp/' + path, import.meta.url)));
   }
 });
 

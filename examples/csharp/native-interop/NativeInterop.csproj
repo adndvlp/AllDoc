@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <SumLibrary Condition="$([MSBuild]::IsOSPlatform('OSX'))">liballdoc_sum.dylib</SumLibrary>
+    <SumLibrary Condition="$([MSBuild]::IsOSPlatform('Linux'))">liballdoc_sum.so</SumLibrary>
+    <SumLibrary Condition="$([MSBuild]::IsOSPlatform('Windows'))">alldoc_sum.dll</SumLibrary>
+  </PropertyGroup>
+  <Target Name="BuildSumLibrary" AfterTargets="Build"
+          Inputs="$(MSBuildProjectDirectory)/native/sum.c" Outputs="$(TargetDir)$(SumLibrary)"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(SumLibrary)' == ''" Text="Este ejemplo requiere Linux, macOS o Windows." />
+    <Exec Condition="$([MSBuild]::IsOSPlatform('OSX'))" WorkingDirectory="$(TargetDir)"
+          Command="cc -std=c17 -Wall -Wextra -Werror -dynamiclib &quot;$(MSBuildProjectDirectory)/native/sum.c&quot; -o $(SumLibrary)" />
+    <Exec Condition="$([MSBuild]::IsOSPlatform('Linux'))" WorkingDirectory="$(TargetDir)"
+          Command="cc -std=c17 -Wall -Wextra -Werror -shared -fPIC &quot;$(MSBuildProjectDirectory)/native/sum.c&quot; -o $(SumLibrary)" />
+    <Exec Condition="$([MSBuild]::IsOSPlatform('Windows'))" WorkingDirectory="$(TargetDir)"
+          Command="cl /nologo /std:c17 /W4 /WX /LD &quot;$(MSBuildProjectDirectory)/native/sum.c&quot; /link /OUT:$(SumLibrary)" />
+  </Target>
+</Project>

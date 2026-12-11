@@ -11,7 +11,7 @@ on:
       - 'examples/csharp/todo-console/**'
       - 'docs/lenguajes/csharp/**'
       - 'scripts/lib/csharp-notes.mjs'
-      - 'scripts/lib/csharp-todo-console.mjs'
+      - 'scripts/lib/csharp-projects.mjs'
       - 'scripts/prepare-csharp-notes.mjs'
       - 'src/components/CsharpNotes/**'
       - 'src/content/csharp-*.ts'

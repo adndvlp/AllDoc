@@ -42,6 +42,11 @@ for (const {id, archive, expected, resultKind, code, stdin, args = []} of exampl
     };
     if (resultKind === 'salida') {
       assert.doesNotMatch(build(), /warning CS\d{4}/);
+      if (id === 'csharp/metaprogramacion/xml-doc/documentar-un-metodo') {
+        const xml = await readFile(join(directory, 'bin', 'Debug', 'net10.0', 'Ejemplo.xml'), 'utf8');
+        assert.match(xml, /<member name="M:Mediciones.Sumar\(System.Int32,System.Int32\)">/);
+        assert.match(xml, /<summary>Suma dos mediciones.<\/summary>/);
+      }
       assert.deepEqual(run(['run', '--no-build', '--project', 'Ejemplo.csproj', '--', ...args], expected.status, stdin),
         {stdout: expected.stdout, stderr: expected.stderr});
     } else {

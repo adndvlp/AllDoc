@@ -1,0 +1,58 @@
+name: Verificar C# avanzado
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csharp-advanced.yml'
+      - 'examples/csharp/roslyn-lab/**'
+      - 'examples/csharp/native-interop/**'
+      - 'examples/csharp/native-aot/**'
+      - 'scripts/lib/csharp-projects.mjs'
+      - 'specs/csharp/global.json'
+      - 'static/practice/csharp/proyectos/roslyn-lab.zip'
+      - 'static/practice/csharp/proyectos/native-interop.zip'
+      - 'static/practice/csharp/proyectos/native-aot.zip'
+      - 'tests/csharp-advanced.native.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: specs/csharp/global.json
+      - run: npm ci
+      - name: Preparar las herramientas nativas en Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: Cotejar los ZIP con el código fuente
+        if: runner.os == 'Linux'
+        run: npm run prepare:csharp -- --check
+      - name: Ejecutar Roslyn, P/Invoke y Native AOT
+        if: runner.os != 'Windows'
+        run: node --test --test-concurrency=1 tests/csharp-advanced.native.mjs
+      - name: Ejecutar Roslyn, P/Invoke y Native AOT en Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          if not defined VSINSTALL exit /b 1
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          node --test --test-concurrency=1 tests/csharp-advanced.native.mjs

@@ -1515,6 +1515,110 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "breakpoint",
     "punto de interrupción"
   ],
+  "lenguajes/csharp/metaprogramacion/definicion": [
+    "metaprogramación",
+    "metadatos",
+    "typeof",
+    "inspeccionar tipos"
+  ],
+  "lenguajes/csharp/metaprogramacion/atributos": [
+    "atributos C#",
+    "AttributeUsage",
+    "GetCustomAttribute",
+    "metadatos"
+  ],
+  "lenguajes/csharp/metaprogramacion/reflexion": [
+    "reflexión C#",
+    "reflection",
+    "Activator.CreateInstance",
+    "GetProperty"
+  ],
+  "lenguajes/csharp/metaprogramacion/expression-trees": [
+    "expression trees",
+    "Expression<Func>",
+    "Compile",
+    "NodeType"
+  ],
+  "lenguajes/csharp/metaprogramacion/preprocesador": [
+    "directivas C#",
+    "preprocesador",
+    "#if DEBUG",
+    "#define"
+  ],
+  "lenguajes/csharp/metaprogramacion/xml-doc": [
+    "comentarios XML",
+    "summary",
+    "param",
+    "returns",
+    "GenerateDocumentationFile"
+  ],
+  "lenguajes/csharp/metaprogramacion/roslyn": [
+    "CSharpSyntaxTree",
+    "análisis estático C#",
+    "compilador Roslyn",
+    "CS1002"
+  ],
+  "lenguajes/csharp/metaprogramacion/generadores": [
+    "source generators",
+    "IIncrementalGenerator",
+    "DiagnosticAnalyzer",
+    "ALLDOC001"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/definicion": [
+    "memoria administrada",
+    "interoperabilidad",
+    "vistas de memoria"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/gc": [
+    "recolector de basura",
+    "garbage collection",
+    "GC.KeepAlive",
+    "WeakReference"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/span": [
+    "Span<T>",
+    "ReadOnlySpan<T>",
+    "Slice",
+    "AsSpan",
+    "porción de memoria"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/memory": [
+    "Memory<T>",
+    "ReadOnlyMemory<T>",
+    "AsMemory",
+    "búfer asíncrono"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/ref-struct": [
+    "ref struct",
+    "scoped Span",
+    "CS8352",
+    "seguridad de referencias"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/stackalloc": [
+    "stackalloc",
+    "memoria de pila",
+    "Span",
+    "búfer temporal"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/unsafe": [
+    "unsafe C#",
+    "punteros",
+    "AllowUnsafeBlocks",
+    "desreferenciar"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/p-invoke": [
+    "P/Invoke",
+    "DllImport",
+    "biblioteca nativa C",
+    "interoperabilidad C#"
+  ],
+  "lenguajes/csharp/memoria-e-interoperabilidad/trimming-aot": [
+    "trimming",
+    "Native AOT",
+    "PublishAot",
+    "código dinámico",
+    "recorte .NET"
+  ],
   "lenguajes/csharp/pruebas/definicion": [
     "pruebas de dominio",
     "pruebas C#",

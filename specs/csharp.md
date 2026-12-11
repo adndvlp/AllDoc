@@ -9142,6 +9142,650 @@ dotnet build Todo.slnx -c Debug --no-restore
 dotnet run --project Todo.Console/Todo.Console.csproj --no-build -- --configuracion
 ```
 
+## Metaprogramación
+
+**Clave** `metaprogramacion`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La metaprogramación usa información sobre el código y sus tipos para inspeccionarlos, interpretarlos o generar código.
+**Búsqueda** metaprogramación, metadatos, typeof, inspeccionar tipos
+**Para recordar** `typeof(T)` obtiene el tipo a partir de su declaración. `GetType()` obtiene el tipo de una instancia.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/reflection-and-attributes/
+
+#### Consultar el tipo de un valor
+
+**Clave** `obtener-tipo`
+**Objetivo** Compara el nombre del tipo conocido con el de la instancia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Tipo declarado: Int32\nTipo de la instancia: Int32\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int total = 3;
+Console.WriteLine($"Tipo declarado: {typeof(int).Name}");
+Console.WriteLine($"Tipo de la instancia: {total.GetType().Name}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Atributos
+
+**Clave** `atributos`
+**Definición** Un atributo añade metadatos a una declaración. Un consumidor puede leer esos metadatos y decidir qué hacer con ellos.
+**Búsqueda** atributos C#, AttributeUsage, GetCustomAttribute, metadatos
+**Para recordar** Declara los destinos con `AttributeUsage`. Define el comportamiento en quien lee el atributo.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/reflection-and-attributes/
+
+#### Leer la categoría de una clase
+
+**Clave** `leer-atributo`
+**Objetivo** Aplica un atributo propio a Tarea y recupera su valor con reflexión.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `12.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Categoría: planificación\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Reflection;
+
+var categoria = typeof(Tarea).GetCustomAttribute<CategoriaAttribute>();
+Console.WriteLine($"Categoría: {categoria?.Nombre}");
+
+[Categoria("planificación")]
+sealed class Tarea { }
+
+[AttributeUsage(AttributeTargets.Class)]
+sealed class CategoriaAttribute(string nombre) : Attribute
+{
+    public string Nombre { get; } = nombre;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Reflexión
+
+**Clave** `reflexion`
+**Definición** La reflexión inspecciona tipos y miembros en ejecución. También puede crear instancias y consultar propiedades cuya identidad se conoce al ejecutar.
+**Búsqueda** reflexión C#, reflection, Activator.CreateInstance, GetProperty
+**Para recordar** Comprueba si el miembro existe antes de usarlo. Al publicar con trimming, revisa qué metadatos necesita la aplicación.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/fundamentals/reflection/reflection
+**Ver también** `metaprogramacion/atributos`, `memoria-e-interoperabilidad/trimming-aot`
+
+#### Inspeccionar y crear una tarea
+
+**Clave** `inspeccionar-y-crear`
+**Objetivo** Crea una instancia del tipo Tarea y lee el valor de su propiedad pública Titulo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Tipo: Tarea\nPropiedad: Titulo\nValor: Revisar\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Type tipo = typeof(Tarea);
+object tarea = Activator.CreateInstance(tipo) ?? throw new InvalidOperationException();
+var propiedad = tipo.GetProperty(nameof(Tarea.Titulo)) ?? throw new InvalidOperationException();
+Console.WriteLine($"Tipo: {tipo.Name}");
+Console.WriteLine($"Propiedad: {propiedad.Name}");
+Console.WriteLine($"Valor: {propiedad.GetValue(tarea)}");
+
+public sealed class Tarea
+{
+    public string Titulo { get; } = "Revisar";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Árboles de expresión
+
+**Clave** `expression-trees`
+**Definición** Un árbol de expresión representa una lambda como nodos que describen sus operaciones. El código puede recorrerlos o convertir el árbol en un delegado.
+**Búsqueda** expression trees, Expression<Func>, Compile, NodeType
+**Para recordar** `Expression<Func<…>>` permite inspeccionar la estructura. Los proveedores LINQ solo traducen las expresiones que soportan.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/expression-trees/
+**Ver también** `linq/where`, `metaprogramacion/reflexion`
+
+#### Examinar y aplicar un filtro
+
+**Clave** `examinar-predicado`
+**Objetivo** Observa el nodo del operador y compila el árbol como un predicado local.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"GreaterThanOrEqual\nTrue\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq.Expressions;
+
+Expression<Func<int, bool>> filtro = puntos => puntos >= 3;
+Console.WriteLine(filtro.Body.NodeType);
+
+Func<int, bool> cumple = filtro.Compile();
+Console.WriteLine(cumple(4));
+Console.WriteLine(cumple(1));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Directivas de preprocesador
+
+**Clave** `preprocesador`
+**Definición** `#if` incluye un bloque durante la compilación cuando se cumple su condición sobre símbolos como `DEBUG`.
+**Búsqueda** directivas C#, preprocesador, #if DEBUG, #define
+**Para recordar** Cada compilación incorpora la rama que corresponde a sus símbolos. Puedes comparar las configuraciones Debug y Release.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/preprocessor-directives
+
+#### Identificar la compilación Debug
+
+**Clave** `distinguir-configuraciones`
+**Objetivo** Ejecuta el proyecto en Debug. Con la configuración Release, la salida cambia a Release.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Debug\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+#if DEBUG
+Console.WriteLine("Debug");
+#else
+Console.WriteLine("Release");
+#endif
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Comentarios XML
+
+**Clave** `xml-doc`
+**Definición** Los comentarios con `///` documentan tipos y miembros. El compilador puede recoger sus etiquetas en un archivo XML que consumen los editores y generadores de documentación.
+**Búsqueda** comentarios XML, summary, param, returns, GenerateDocumentationFile
+**Para recordar** Usa `summary` para el propósito del miembro y `param` para explicar cada argumento.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/xmldoc/
+
+#### Documentar una operación de suma
+
+**Clave** `documentar-un-metodo`
+**Objetivo** Ejecuta el proyecto y revisa el miembro de Sumar en el archivo Ejemplo.xml que produce la compilación.
+**Archivo** `Program.cs`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Mediciones.Sumar(2, 3));
+
+internal static class Mediciones
+{
+    /// <summary>Suma dos mediciones.</summary>
+    /// <param name="primera">Primera medición.</param>
+    /// <param name="segunda">Segunda medición.</param>
+    /// <returns>La suma de ambas mediciones.</returns>
+    internal static int Sumar(int primera, int segunda) => primera + segunda;
+}
+```
+
+```xml Ejemplo.csproj
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Roslyn y análisis estático
+
+**Clave** `roslyn`
+**Definición** Roslyn expone los árboles sintácticos, símbolos y diagnósticos del compilador. El análisis estático inspecciona el código sin ejecutar el programa analizado.
+**Búsqueda** CSharpSyntaxTree, análisis estático C#, compilador Roslyn, CS1002
+**Para recordar** El árbol sintáctico identifica declaraciones. Para resolver símbolos y tipos, consulta el modelo semántico de una compilación.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/get-started/syntax-analysis
+**Ver también** `metaprogramacion/generadores`
+
+#### Analizar dos fragmentos de C#
+
+**Clave** `analizar-codigo`
+**Objetivo** El proyecto analiza dos cadenas de código. La segunda tiene un punto y coma ausente.
+**Archivo** `Program.cs`
+**Proyecto** `roslyn-lab`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** El SDK indicado en `global.json` aporta las bibliotecas de Roslyn.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Métodos: Contar`, `Diagnóstico: CS1002` y `Etiqueta generada: tareas`.
+
+```bash
+dotnet run --project RoslynLab.csproj
+```
+
+### Source generators y analizadores
+
+**Clave** `generadores`
+**Definición** Un generador de código fuente aporta archivos a la compilación. Un analizador examina el código y emite diagnósticos sobre reglas concretas.
+**Búsqueda** source generators, IIncrementalGenerator, DiagnosticAnalyzer, ALLDOC001
+**Para recordar** Un generador incremental declara de dónde sale su código. Un analizador puede advertir sobre un símbolo y señalar la ubicación que lo originó.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/source-generators-overview
+**Ver también** `metaprogramacion/roslyn`
+
+#### Generar un tipo y comprobar un diagnóstico
+
+**Clave** `generar-etiqueta-y-analizar`
+**Objetivo** Ejecuta la consola. Luego añade `class Prueba { public void Temporal() {} }` al final de Program.cs y vuelve a compilar. El analizador está en Generador/AnalizadorNombres.cs.
+**Archivo** `Generador/GeneradorEtiqueta.cs`
+**Proyecto** `roslyn-lab`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** El SDK indicado en `global.json` actúa como host del generador y del analizador.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La consola imprime `Etiqueta generada: tareas`. Con el método `Temporal`, la compilación emite `ALLDOC001` y la advertencia desaparece al renombrarlo.
+
+```bash
+dotnet run --project RoslynLab.csproj
+dotnet build RoslynLab.csproj
+```
+
+## Memoria e interoperabilidad
+
+**Clave** `memoria-e-interoperabilidad`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una vista de memoria permite trabajar con una porción de datos existente. La interoperabilidad conecta un programa administrado con bibliotecas de otra plataforma o lenguaje.
+**Búsqueda** memoria administrada, interoperabilidad, vistas de memoria
+**Para recordar** Elige una vista para trabajar con una región de un búfer. Para llamar a una biblioteca nativa, comprueba su firma y su plataforma.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/write-safe-efficient-code
+
+#### Obtener una vista de parte de una cadena
+
+**Clave** `obtener-una-vista`
+**Objetivo** Toma el tramo desde el índice cuatro y escribe sus caracteres.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"C#\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+ReadOnlySpan<char> etiqueta = "SQL C#".AsSpan(4);
+Console.WriteLine(etiqueta.ToString());
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### GC y vida útil
+
+**Clave** `gc`
+**Definición** El recolector de basura recupera memoria administrada de objetos que ya no son alcanzables. La vida útil de recursos como archivos se gestiona además con sus contratos de liberación.
+**Búsqueda** recolector de basura, garbage collection, GC.KeepAlive, WeakReference
+**Para recordar** `GC.KeepAlive` mantiene un objeto alcanzable hasta ese punto. Para liberar un recurso de forma determinista, usa `Dispose` o `using`.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals
+
+#### Mantener alcanzable un objeto
+
+**Clave** `mantener-una-referencia`
+**Objetivo** Lee la referencia débil mientras `GC.KeepAlive` conserva el objeto alcanzable durante la comprobación.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Activa: True\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+object original = new();
+var referencia = new WeakReference<object>(original);
+Console.WriteLine($"Activa: {referencia.TryGetTarget(out _)}");
+GC.KeepAlive(original);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Span<T> y ReadOnlySpan<T>
+
+**Clave** `span`
+**Definición** `Span<T>` ofrece una vista mutable de memoria contigua. `ReadOnlySpan<T>` ofrece una vista de solo lectura de la misma región.
+**Búsqueda** Span<T>, ReadOnlySpan<T>, Slice, AsSpan, porción de memoria
+**Para recordar** Una porción hereda la vida útil del búfer. Cambiar una posición a través de `Span<T>` modifica el búfer original.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/
+**Ver también** `memoria-e-interoperabilidad/memory`
+
+#### Actualizar el arreglo a través de una porción
+
+**Clave** `editar-una-porcion`
+**Objetivo** Selecciona los elementos desde el índice uno, cambia el primero de la porción y lee el resultado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"10,25,30\nPorción: 25,30\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] datos = { 10, 20, 30 };
+Span<int> tramo = datos.AsSpan(1);
+tramo[0] = 25;
+
+ReadOnlySpan<int> lectura = tramo;
+Console.WriteLine(string.Join(",", datos));
+Console.WriteLine($"Porción: {lectura[0]},{lectura[1]}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Memory<T>
+
+**Clave** `memory`
+**Definición** `Memory<T>` representa una región que se puede guardar en un campo o conservar durante una operación asíncrona. Su propiedad `Span` abre una vista acotada para acceder a los datos.
+**Búsqueda** Memory<T>, ReadOnlyMemory<T>, AsMemory, búfer asíncrono
+**Para recordar** Conserva `Memory<T>` al cruzar un `await`. Pide el `Span<T>` cuando vayas a usarlo y mantén vigente el propietario del búfer.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/memory-t-usage-guidelines
+
+#### Leer una porción después de esperar
+
+**Clave** `conservar-una-porcion-al-esperar`
+**Objetivo** Conserva los dos últimos elementos de un arreglo durante una espera asíncrona y súmalos al reanudar.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Total: 50\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+int[] datos = { 10, 20, 30 };
+Console.WriteLine($"Total: {await SumarAsync(datos.AsMemory(1))}");
+
+static async Task<int> SumarAsync(ReadOnlyMemory<int> datos)
+{
+    await Task.Yield();
+    return datos.Span[0] + datos.Span[1];
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### ref struct y scoped
+
+**Clave** `ref-struct`
+**Definición** Un `ref struct` puede contener referencias cuya vida útil debe acotar el compilador. `scoped` indica que una referencia queda limitada al ámbito de la declaración o llamada.
+**Búsqueda** ref struct, scoped Span, CS8352, seguridad de referencias
+**Para recordar** Devuelve un valor calculado para sacar el resultado de un método. El compilador impide que una referencia `scoped` salga por el retorno.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/ref-struct
+
+#### Leer un búfer con un parámetro scoped
+
+**Clave** `consumir-un-buffer`
+**Objetivo** Pasa una vista sobre memoria de pila y devuelve el primer elemento como un valor entero.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `12.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Span<int> pila = stackalloc int[] { 4, 6 };
+Console.WriteLine(Primero(new Buffer(pila)));
+
+static int Primero(scoped Buffer buffer) => buffer.Datos[0];
+
+readonly ref struct Buffer(ReadOnlySpan<int> datos)
+{
+    public ReadOnlySpan<int> Datos { get; } = datos;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+#### Rechazar un retorno que escape de scoped
+
+**Clave** `rechazar-escape-scoped`
+**Objetivo** Intenta devolver la vista que el método recibió como scoped. Observa el diagnóstico del compilador en la expresión de retorno.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `11.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"id":"CS8352","severity":"error","line":3}
+
+```csharp
+using System;
+
+static Span<int> Escapar(scoped Span<int> datos) => datos;
+int[] valores = { 4, 6 };
+Console.WriteLine(Escapar(valores)[0]);
+```
+
+```bash
+dotnet build Ejemplo.csproj
+```
+
+### stackalloc
+
+**Clave** `stackalloc`
+**Definición** `stackalloc` reserva un bloque de duración acotada en la pila. Con `Span<T>` puedes usarlo desde código seguro.
+**Búsqueda** stackalloc, memoria de pila, Span, búfer temporal
+**Para recordar** Usa un tamaño pequeño y acotado. Inicializa los elementos que vas a leer y evita crear el bloque repetidamente dentro de un bucle.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/stackalloc
+
+#### Sumar tres valores en un búfer de pila
+
+**Clave** `sumar-un-buffer-pequeno`
+**Objetivo** Inicializa el bloque con tres valores y suma sus elementos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Span<int> bloque = stackalloc int[] { 2, 3, 4 };
+int total = 0;
+foreach (int valor in bloque) total += valor;
+Console.WriteLine(total);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### unsafe y punteros
+
+**Clave** `unsafe`
+**Definición** Un contexto `unsafe` habilita operaciones como tomar una dirección y desreferenciar un puntero. El proyecto que las compila debe permitir código unsafe.
+**Búsqueda** unsafe C#, punteros, AllowUnsafeBlocks, desreferenciar
+**Para recordar** Conserva la validez de la dirección durante todo el acceso. Usa `Span<T>` si te basta una vista con longitud.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code
+**Ver también** `memoria-e-interoperabilidad/span`, `memoria-e-interoperabilidad/p-invoke`
+
+#### Modificar un entero a través de su dirección
+
+**Clave** `modificar-un-entero-local`
+**Objetivo** Toma la dirección de una variable local y suma tres mientras la variable está en alcance. El proyecto habilita AllowUnsafeBlocks para este ejemplo local.
+**Archivo** `Program.cs`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+unsafe
+{
+    int valor = 2;
+    int* direccion = &valor;
+    *direccion += 3;
+    Console.WriteLine(valor);
+}
+```
+
+```xml Ejemplo.csproj
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### P/Invoke
+
+**Clave** `p-invoke`
+**Definición** P/Invoke permite que C# llame a una función exportada por una biblioteca nativa. La declaración debe coincidir con su ABI, incluidos los tipos de la firma y la convención de llamada.
+**Búsqueda** P/Invoke, DllImport, biblioteca nativa C, interoperabilidad C#
+**Para recordar** Compila la biblioteca para la arquitectura del proceso .NET y usa el mismo nombre de símbolo que exporta el código C.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/standard/native-interop/pinvoke
+**Ver también** `memoria-e-interoperabilidad/trimming-aot`
+
+#### Sumar desde C con DllImport
+
+**Clave** `sumar-con-biblioteca-c`
+**Objetivo** Ejecuta el proyecto. La compilación crea la biblioteca de C y la consola llama a la función alldoc_sum.
+**Archivo** `Program.cs`
+**Proyecto** `native-interop`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK fijado y compilador de C. En Windows, abre la terminal de desarrollo de Visual Studio con `cl`. El README indica los requisitos por sistema.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `2 + 3 = 5`.
+
+```bash
+dotnet run --project NativeInterop.csproj
+```
+
+### Trimming y AOT
+
+**Clave** `trimming-aot`
+**Definición** El trimming elimina código que el publicador considera inalcanzable. Native AOT compila a código nativo al publicar para una plataforma concreta.
+**Búsqueda** trimming, Native AOT, PublishAot, código dinámico, recorte .NET
+**Para recordar** Revisa las advertencias cuando una biblioteca dependa de reflexión o de generación dinámica de código. Ejecuta el artefacto publicado en su plataforma objetivo.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/
+
+#### Publicar y ejecutar un programa Native AOT
+
+**Clave** `publicar-un-binario-nativo`
+**Objetivo** Publica con la configuración del proyecto. Ejecuta publicado/NativeAot en macOS o Linux y publicado/NativeAot.exe en Windows.
+**Archivo** `NativeAot.csproj`
+**Proyecto** `native-aot`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK fijado, herramientas nativas y paquetes de publicación del sistema. Consulta el README del proyecto.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El binario imprime `Suma: 5` y `Código dinámico: False`.
+
+```bash
+dotnet publish NativeAot.csproj -c Release -o publicado
+```
+
 ## Pruebas
 
 **Clave** `pruebas`
@@ -9347,3 +9991,8 @@ dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedNam
 - [Proyectos y soluciones de .NET](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln)
 - [Referencias de NuGet y archivo de bloqueo](https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files)
 - [Pruebas con .NET y xUnit](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-csharp-with-xunit)
+- [Reflexión en .NET](https://learn.microsoft.com/en-us/dotnet/fundamentals/reflection/overview)
+- [Análisis sintáctico con Roslyn](https://learn.microsoft.com/en-us/dotnet/csharp/roslyn-sdk/get-started/syntax-analysis)
+- [Uso de Span y Memory](https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/)
+- [Carga de bibliotecas nativas](https://learn.microsoft.com/en-us/dotnet/standard/native-interop/cross-platform)
+- [Publicación con Native AOT](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/)

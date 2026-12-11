@@ -1256,6 +1256,103 @@ export const csharpCurriculum = [
     ]
   },
   {
+    "key": "metaprogramacion",
+    "label": "Metaprogramación",
+    "children": [
+      {
+        "id": "lenguajes/csharp/metaprogramacion/definicion",
+        "label": "Definición",
+        "description": "La metaprogramación usa información sobre el código y sus tipos para inspeccionarlos, interpretarlos o generar código."
+      },
+      {
+        "id": "lenguajes/csharp/metaprogramacion/atributos",
+        "label": "Atributos",
+        "description": "Un atributo añade metadatos a una declaración. Un consumidor puede leer esos metadatos y decidir qué hacer con ellos."
+      },
+      {
+        "id": "lenguajes/csharp/metaprogramacion/reflexion",
+        "label": "Reflexión",
+        "description": "La reflexión inspecciona tipos y miembros en ejecución. También puede crear instancias y consultar propiedades cuya identidad se conoce al ejecutar."
+      },
+      {
+        "id": "lenguajes/csharp/metaprogramacion/expression-trees",
+        "label": "Árboles de expresión",
+        "description": "Un árbol de expresión representa una lambda como nodos que describen sus operaciones. El código puede recorrerlos o convertir el árbol en un delegado."
+      },
+      {
+        "id": "lenguajes/csharp/metaprogramacion/preprocesador",
+        "label": "Directivas de preprocesador",
+        "description": "`#if` incluye un bloque durante la compilación cuando se cumple su condición sobre símbolos como `DEBUG`."
+      },
+      {
+        "id": "lenguajes/csharp/metaprogramacion/xml-doc",
+        "label": "Comentarios XML",
+        "description": "Los comentarios con `///` documentan tipos y miembros. El compilador puede recoger sus etiquetas en un archivo XML que consumen los editores y generadores de documentación."
+      },
+      {
+        "id": "lenguajes/csharp/metaprogramacion/roslyn",
+        "label": "Roslyn y análisis estático",
+        "description": "Roslyn expone los árboles sintácticos, símbolos y diagnósticos del compilador. El análisis estático inspecciona el código sin ejecutar el programa analizado."
+      },
+      {
+        "id": "lenguajes/csharp/metaprogramacion/generadores",
+        "label": "Source generators y analizadores",
+        "description": "Un generador de código fuente aporta archivos a la compilación. Un analizador examina el código y emite diagnósticos sobre reglas concretas."
+      }
+    ]
+  },
+  {
+    "key": "memoria-e-interoperabilidad",
+    "label": "Memoria e interoperabilidad",
+    "children": [
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/definicion",
+        "label": "Definición",
+        "description": "Una vista de memoria permite trabajar con una porción de datos existente. La interoperabilidad conecta un programa administrado con bibliotecas de otra plataforma o lenguaje."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/gc",
+        "label": "GC y vida útil",
+        "description": "El recolector de basura recupera memoria administrada de objetos que ya no son alcanzables. La vida útil de recursos como archivos se gestiona además con sus contratos de liberación."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/span",
+        "label": "Span<T> y ReadOnlySpan<T>",
+        "description": "`Span<T>` ofrece una vista mutable de memoria contigua. `ReadOnlySpan<T>` ofrece una vista de solo lectura de la misma región."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/memory",
+        "label": "Memory<T>",
+        "description": "`Memory<T>` representa una región que se puede guardar en un campo o conservar durante una operación asíncrona. Su propiedad `Span` abre una vista acotada para acceder a los datos."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/ref-struct",
+        "label": "ref struct y scoped",
+        "description": "Un `ref struct` puede contener referencias cuya vida útil debe acotar el compilador. `scoped` indica que una referencia queda limitada al ámbito de la declaración o llamada."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/stackalloc",
+        "label": "stackalloc",
+        "description": "`stackalloc` reserva un bloque de duración acotada en la pila. Con `Span<T>` puedes usarlo desde código seguro."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/unsafe",
+        "label": "unsafe y punteros",
+        "description": "Un contexto `unsafe` habilita operaciones como tomar una dirección y desreferenciar un puntero. El proyecto que las compila debe permitir código unsafe."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/p-invoke",
+        "label": "P/Invoke",
+        "description": "P/Invoke permite que C# llame a una función exportada por una biblioteca nativa. La declaración debe coincidir con su ABI, incluidos los tipos de la firma y la convención de llamada."
+      },
+      {
+        "id": "lenguajes/csharp/memoria-e-interoperabilidad/trimming-aot",
+        "label": "Trimming y AOT",
+        "description": "El trimming elimina código que el publicador considera inalcanzable. Native AOT compila a código nativo al publicar para una plataforma concreta."
+      }
+    ]
+  },
+  {
     "key": "pruebas",
     "label": "Pruebas",
     "children": [

@@ -31,7 +31,8 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ['colecciones', true, 12, tool + '/colecciones/definicion'], ['algoritmos', true, 9, tool + '/algoritmos/definicion'],
     ...[['patrones', 8], ['delegados-y-eventos', 10], ['linq', 16], ['excepciones-y-recursos', 9],
       ['biblioteca-estandar', 12], ['asincronia-y-concurrencia', 12], ['proyectos-y-paquetes', 12],
-      ['pruebas', 7]].map(([section, count]) => [section, true, count, tool + '/' + section + '/definicion']),
+      ['metaprogramacion', 8], ['memoria-e-interoperabilidad', 9], ['pruebas', 7]]
+      .map(([section, count]) => [section, true, count, tool + '/' + section + '/definicion']),
   ]);
   const item = createSidebars(catalog).lenguajes.find(entry => entry.label === 'C#');
   assert.equal(item?.collapsed, true);
@@ -48,13 +49,22 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ...['operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas', 'clases-y-objetos',
       'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos', 'patrones',
       'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia',
-      'proyectos-y-paquetes', 'pruebas']
+      'proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas']
       .map(key => [tool + '/' + key, tool + '/' + key + '/definicion'])]) {
     const html = await readFile(`static/apuntes/${shortcut}/index.html`, 'utf8');
     assert.ok(html.includes(`rel="canonical" href="/apuntes/${destination}"`));
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(route), null);
+});
+
+test('D2 dirige las consultas sobre Roslyn, memoria e interoperabilidad a las fichas locales', () => {
+  for (const [query, id] of [['CSharpSyntaxTree', 'metaprogramacion/roslyn'], ['Span<T>', 'memoria-e-interoperabilidad/span'],
+    ['P/Invoke', 'memoria-e-interoperabilidad/p-invoke'], ['Native AOT', 'memoria-e-interoperabilidad/trimming-aot']]) {
+    const path = '/apuntes/' + tool + '/' + id;
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href, path, query);
+    assert.equal(resolvePracticeEditorContext(path), null);
+  }
 });
 
 test('D1 encuentra la solución, el bloqueo de paquetes y las pruebas locales', () => {
