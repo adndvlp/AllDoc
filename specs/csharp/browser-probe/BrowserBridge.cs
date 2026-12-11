@@ -12,7 +12,8 @@ namespace CSharpBrowserProbe;
 public static partial class BrowserBridge
 {
     private static readonly JsonSerializerOptions WireFormat = new(JsonSerializerDefaults.Web);
-    private static readonly Lazy<ProbeEngine> Engine = new(() => new ProbeEngine(References(), LanguageVersion.CSharp14));
+    // En browser-wasm, Console.In no tiene un lector predeterminado. El Worker administra su propia entrada.
+    private static readonly Lazy<ProbeEngine> Engine = new(() => new ProbeEngine(References(), LanguageVersion.CSharp14, TextReader.Null));
 
     public static void Main() { }
 

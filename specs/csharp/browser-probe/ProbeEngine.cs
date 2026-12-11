@@ -16,7 +16,7 @@ internal sealed record CompilationResult(string Phase, ProbeDiagnostic[] Diagnos
 internal sealed record ExecutionResult(string Phase, string Stdout, string Stderr, int? Exit, bool Truncated, string? Exception, string? Error);
 internal sealed record ProbeInput(string Stdin, string[] Args);
 
-internal sealed class ProbeEngine(IEnumerable<MetadataReference> references, LanguageVersion language)
+internal sealed class ProbeEngine(IEnumerable<MetadataReference> references, LanguageVersion language, TextReader? inputAfterExecution = null)
 {
     // El runtime WASM de un solo hilo no puede esperar a los trabajos paralelos de Roslyn.
     internal static CSharpCompilationOptions CompilationOptions { get; } = new(OutputKind.ConsoleApplication,
@@ -52,7 +52,7 @@ internal sealed class ProbeEngine(IEnumerable<MetadataReference> references, Lan
             input.Args.Any(arg => arg.Length > 256 || arg.Contains('\0')))
             throw new ArgumentException("Entrada o argumentos fuera del límite.");
 
-        TextReader previousIn = Console.In;
+        TextReader previousIn = inputAfterExecution ?? Console.In;
         TextWriter previousOut = Console.Out;
         TextWriter previousError = Console.Error;
         var quota = new OutputQuota();

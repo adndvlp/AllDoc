@@ -125,7 +125,9 @@ async function runProfile(browser, browserType, profile, options, location, evid
       outcome => expectExecution(outcome, 'fin\n'));
     await execute('canales', 'using System; Console.Write(Console.ReadLine()); Console.Error.Write(args[0]); return 7;', outcome => {
       assert.deepEqual([outcome.stdout, outcome.stderr, outcome.exit], ['Ana', 'aula norte', 7]);
-    }, {stdin: 'Ana\n', args: ['aula norte']});
+    }, {stdin: 'Ana\nresto', args: ['aula norte']});
+    await execute('entrada-agotada', 'System.Console.Write(System.Console.ReadLine() ?? "EOF");',
+      outcome => expectExecution(outcome, 'EOF'));
     await execute('salida-limitada', 'using System; Console.Write(new string(\'x\', 65532)); Console.Error.Write("🧪x");', outcome => {
       assert.equal(new TextEncoder().encode(outcome.stdout + outcome.stderr).length, 65536);
       assert.equal(outcome.stderr, '🧪');

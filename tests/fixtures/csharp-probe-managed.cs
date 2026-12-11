@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 string[] names = ["System.Runtime.dll", "System.Console.dll", "System.Threading.Tasks.dll"];
-var engine = new ProbeEngine(names.Select(name => MetadataReference.CreateFromFile(Path.Combine(args[0], name))), LanguageVersion.Latest);
+MetadataReference[] references = names.Select(name => MetadataReference.CreateFromFile(Path.Combine(args[0], name))).ToArray();
+var engine = new ProbeEngine(references, LanguageVersion.Latest);
 var noInput = new ProbeInput("", []);
 
 void Check(bool value, string name) { if (!value) throw new Exception(name); }
@@ -23,6 +24,22 @@ async System.Threading.Tasks.Task<ExecutionResult> Run(string source, ProbeInput
 
 Check((await Run("using System; Console.WriteLine(2 + 3);")).Stdout == "5\n", "Primera corrida");
 Check((await Run("using System; Console.WriteLine(2 + 8);")).Stdout == "10\n", "Código editado");
+
+var workerEngine = new ProbeEngine(references, LanguageVersion.Latest, TextReader.Null);
+TextReader originalInput = Console.In;
+using var otherInput = new StringReader("entrada del host");
+Console.SetIn(otherInput);
+try
+{
+    const string ReadLine = "System.Console.Write(System.Console.ReadLine() ?? \"EOF\");";
+    Check(workerEngine.Compile(ReadLine).Phase == "compiled", "Programa de entrada del Worker");
+    Check((await workerEngine.Execute(new ProbeInput("Ana\nresto", []))).Stdout == "Ana", "Entrada propia del Worker");
+    Check(Console.In.ReadLine() is null, "El Worker debe restablecer su lector vacío sin restaurar la entrada del host");
+    Check(workerEngine.Compile(ReadLine).Phase == "compiled", "Programa sin entrada del Worker");
+    Check((await workerEngine.Execute(noInput)).Stdout == "EOF", "La siguiente ejecución recibe una entrada nueva");
+}
+finally { Console.SetIn(originalInput); }
+
 string invalid = "using System; /* 🧪 */ int x = \"hola\"; Console.WriteLine(x);";
 CompilationResult failure = engine.Compile(invalid);
 ProbeDiagnostic diagnostic = failure.Diagnostics.Single(item => item.Id == "CS0029");
