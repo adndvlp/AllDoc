@@ -25,6 +25,10 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ['operadores', true, 13, tool + '/operadores/definicion'], ['cadenas', true, 14, tool + '/cadenas/definicion'],
     ['control-de-flujo', true, 9, tool + '/control-de-flujo/definicion'], ['metodos', true, 11, tool + '/metodos/definicion'],
     ['arrays-y-tuplas', true, 10, tool + '/arrays-y-tuplas/definicion'],
+    ['clases-y-objetos', true, 16, tool + '/clases-y-objetos/definicion'],
+    ['herencia-e-interfaces', true, 12, tool + '/herencia-e-interfaces/definicion'],
+    ['tipos-definidos', true, 8, tool + '/tipos-definidos/definicion'], ['genericos', true, 6, tool + '/genericos/definicion'],
+    ['colecciones', true, 12, tool + '/colecciones/definicion'], ['algoritmos', true, 9, tool + '/algoritmos/definicion'],
   ]);
   const item = createSidebars(catalog).lenguajes.find(entry => entry.label === 'C#');
   assert.equal(item?.collapsed, true);
@@ -38,13 +42,24 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
   assert.equal(frontMatter.pagination_prev, group + '/nullable-valor');
   assert.equal(frontMatter.pagination_next, group + '/dynamic');
   for (const [shortcut, destination] of [[tool, tool + '/fundamentos/definicion'], [group, definition],
-    ...['operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas']
+    ...['operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas', 'clases-y-objetos',
+      'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos']
       .map(key => [tool + '/' + key, tool + '/' + key + '/definicion'])]) {
     const html = await readFile(`static/apuntes/${shortcut}/index.html`, 'utf8');
     assert.ok(html.includes(`rel="canonical" href="/apuntes/${destination}"`));
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(route), null);
+});
+
+test('B enlaza modelo, restricciones y árbol a sus fichas canónicas', () => {
+  for (const [query, id] of [['gestor de tareas en memoria', 'herencia-e-interfaces/composicion'],
+    ['CS0452', 'genericos/restricciones'], ['virtual override', 'herencia-e-interfaces/virtual-override'],
+    ['recorrido inorden', 'algoritmos/recorrido-arbol'], ['colecciones inmutables', 'colecciones/inmutables']]) {
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href,
+      '/apuntes/' + tool + '/' + id, query);
+  }
+  assert.equal(resolvePracticeEditorContext('/apuntes/' + tool + '/herencia-e-interfaces/composicion'), null);
 });
 
 test('el buscador enlaza los diagnósticos y las operaciones de A1 a su ficha C#', () => {

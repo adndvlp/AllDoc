@@ -466,5 +466,356 @@ export const csharpCurriculum = [
         "description": "Las tuplas de C# usan `ValueTuple` y permiten agrupar varios valores con nombres opcionales. La deconstrucción asigna cada posición a una variable."
       }
     ]
+  },
+  {
+    "key": "clases-y-objetos",
+    "label": "Clases y objetos",
+    "children": [
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/definicion",
+        "label": "Definición",
+        "description": "Una clase define un tipo con datos y operaciones. Un objeto es una instancia de ese tipo."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/class",
+        "label": "class y new",
+        "description": "`class` declara un tipo de referencia. `new` crea una instancia y ejecuta el constructor aplicable."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/campos",
+        "label": "Campos",
+        "description": "Un campo guarda datos directamente en la instancia o en el tipo si es estático."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/propiedades",
+        "label": "Propiedades y accesores",
+        "description": "Una propiedad expone un valor mediante accesores. `get` lo lee y `set` recibe el valor solicitado mediante `value`."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/constructores",
+        "label": "Constructores",
+        "description": "Un constructor inicializa la instancia creada por `new`. Lleva el nombre del tipo y carece de tipo de retorno."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/this",
+        "label": "this",
+        "description": "`this` representa la instancia actual dentro de un miembro de instancia."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/inicializadores",
+        "label": "Inicializadores de objetos",
+        "description": "Un inicializador de objeto asigna miembros accesibles después del constructor como parte de la expresión de creación."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/accesibilidad",
+        "label": "Encapsulación y accesibilidad",
+        "description": "Los modificadores de acceso delimitan dónde se puede usar un tipo o miembro. `private` limita el acceso al tipo y `public` expone el miembro."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/static",
+        "label": "Miembros y clases static",
+        "description": "Un miembro `static` pertenece al tipo. Un campo de instancia se guarda por separado en cada objeto."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/init-required",
+        "label": "init y required",
+        "description": "`init` permite asignar una propiedad durante la inicialización. `required` obliga al código de creación a inicializar el miembro según el contrato del constructor."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/indexadores",
+        "label": "Indexadores",
+        "description": "Un indexador permite acceder a una instancia con corchetes. Se declara como `this[...]` y puede tener accesores."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/sobrecarga-operadores",
+        "label": "Sobrecarga de operadores",
+        "description": "Un tipo propio puede definir qué significa un operador compatible para sus valores."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/partial",
+        "label": "partial",
+        "description": "`partial` permite declarar partes del mismo tipo. El compilador reúne esas declaraciones durante la compilación."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/primary-constructors",
+        "label": "Primary constructors",
+        "description": "Un constructor principal coloca sus parámetros en la declaración del tipo. Esos parámetros se pueden usar para inicializar miembros o desde miembros de instancia."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/igualdad",
+        "label": "Igualdad e identidad",
+        "description": "La identidad pregunta si dos referencias apuntan a la misma instancia. La igualdad puede comparar valores según el contrato del tipo."
+      },
+      {
+        "id": "lenguajes/csharp/clases-y-objetos/field",
+        "label": "field y propiedades",
+        "description": "`field` accede al campo de respaldo generado por el compilador desde un accesor de propiedad."
+      }
+    ]
+  },
+  {
+    "key": "herencia-e-interfaces",
+    "label": "Herencia e interfaces",
+    "children": [
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/definicion",
+        "label": "Definición",
+        "description": "La herencia define una relación entre una clase base y una derivada. Una interfaz expresa un contrato que pueden implementar distintos tipos."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/herencia",
+        "label": "Herencia y base",
+        "description": "Una clase derivada recibe los miembros heredables de su clase base. `base` permite acceder a miembros de la base que estén disponibles."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/constructores-base",
+        "label": "Orden de constructores",
+        "description": "El constructor de la clase base se ejecuta antes que el cuerpo del constructor derivado."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/virtual-override",
+        "label": "virtual y override",
+        "description": "`virtual` permite redefinir un miembro heredado. `override` reemplaza su implementación para las instancias de la clase derivada."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/abstract",
+        "label": "abstract",
+        "description": "Una clase `abstract` se usa como base. Un miembro abstracto declara la operación que una clase derivada concreta debe implementar."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/sealed",
+        "label": "sealed",
+        "description": "Una clase `sealed` no admite clases derivadas. Un `sealed override` conserva esa implementación para las clases que hereden después."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/ocultacion",
+        "label": "new y ocultación",
+        "description": "`new` puede ocultar un miembro de la base mediante otro miembro del mismo nombre."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/polimorfismo",
+        "label": "Polimorfismo",
+        "description": "El polimorfismo permite invocar un mismo contrato en objetos con comportamientos distintos."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/interface",
+        "label": "interface",
+        "description": "Una interfaz define operaciones o propiedades que pueden ofrecer tipos diferentes."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/implementacion-explicita",
+        "label": "Implementación explícita",
+        "description": "Una implementación explícita indica la interfaz a la que pertenece el miembro. Se invoca por medio de esa interfaz."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/default-interface",
+        "label": "Miembros predeterminados",
+        "description": "Una interfaz puede aportar un cuerpo predeterminado para un miembro."
+      },
+      {
+        "id": "lenguajes/csharp/herencia-e-interfaces/composicion",
+        "label": "Composición e inyección por constructor",
+        "description": "La composición construye un objeto a partir de otros. Con la inyección por constructor, el objeto recibe el colaborador del que depende."
+      }
+    ]
+  },
+  {
+    "key": "tipos-definidos",
+    "label": "Struct, enum y records",
+    "children": [
+      {
+        "id": "lenguajes/csharp/tipos-definidos/definicion",
+        "label": "Definición",
+        "description": "`struct` declara un tipo de valor, `enum` nombra un conjunto de valores enteros y `record` expresa datos con igualdad generada."
+      },
+      {
+        "id": "lenguajes/csharp/tipos-definidos/struct",
+        "label": "struct",
+        "description": "`struct` declara un tipo de valor. Al asignarlo a otra variable, se copian sus campos."
+      },
+      {
+        "id": "lenguajes/csharp/tipos-definidos/readonly-struct",
+        "label": "readonly struct",
+        "description": "`readonly struct` indica que los miembros de instancia no cambian el estado propio de la estructura."
+      },
+      {
+        "id": "lenguajes/csharp/tipos-definidos/enum",
+        "label": "enum y Flags",
+        "description": "`enum` da nombres a valores enteros. Con `Flags` se pueden representar combinaciones si cada indicador independiente ocupa un bit."
+      },
+      {
+        "id": "lenguajes/csharp/tipos-definidos/record-class",
+        "label": "record class",
+        "description": "`record class` es un tipo de referencia con igualdad por valor generada a partir de sus miembros."
+      },
+      {
+        "id": "lenguajes/csharp/tipos-definidos/record-struct",
+        "label": "record struct",
+        "description": "`record struct` combina copia por valor con los miembros generados de un record."
+      },
+      {
+        "id": "lenguajes/csharp/tipos-definidos/with",
+        "label": "with y copia no profunda",
+        "description": "`with` crea una copia con las modificaciones indicadas. En un record con miembros de referencia, la copia por defecto comparte los objetos referidos."
+      },
+      {
+        "id": "lenguajes/csharp/tipos-definidos/igualdad",
+        "label": "Igualdad estructural",
+        "description": "La igualdad generada de un record compara sus miembros mediante los comparadores de sus respectivos tipos."
+      }
+    ]
+  },
+  {
+    "key": "genericos",
+    "label": "Genéricos",
+    "children": [
+      {
+        "id": "lenguajes/csharp/genericos/definicion",
+        "label": "Definición",
+        "description": "Los genéricos permiten escribir tipos y métodos que trabajan con un tipo indicado al usarlos."
+      },
+      {
+        "id": "lenguajes/csharp/genericos/tipos-genericos",
+        "label": "Tipos genéricos",
+        "description": "Un tipo genérico puede usar su parámetro de tipo en campos, propiedades, parámetros y retornos."
+      },
+      {
+        "id": "lenguajes/csharp/genericos/metodos-genericos",
+        "label": "Métodos genéricos",
+        "description": "Un método genérico declara sus propios parámetros de tipo. El compilador puede inferirlos a partir de los argumentos de una llamada."
+      },
+      {
+        "id": "lenguajes/csharp/genericos/restricciones",
+        "label": "Restricciones where",
+        "description": "Una cláusula `where` declara capacidades o categorías que debe cumplir el argumento de tipo."
+      },
+      {
+        "id": "lenguajes/csharp/genericos/varianza",
+        "label": "Covarianza y contravarianza",
+        "description": "La covarianza permite usar un contrato productor de un tipo derivado donde se espera uno de base. La contravarianza permite usar un consumidor de base para valores derivados."
+      },
+      {
+        "id": "lenguajes/csharp/genericos/matematica-generica",
+        "label": "static abstract y matemática genérica",
+        "description": "Las interfaces con miembros estáticos abstractos permiten expresar operaciones como un operador disponible para un parámetro de tipo."
+      }
+    ]
+  },
+  {
+    "key": "colecciones",
+    "label": "Colecciones",
+    "children": [
+      {
+        "id": "lenguajes/csharp/colecciones/definicion",
+        "label": "Definición",
+        "description": "Las colecciones agrupan elementos y ofrecen operaciones específicas. Una lista usa posiciones y un diccionario permite buscar por clave."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/ienumerable",
+        "label": "IEnumerable e IEnumerator",
+        "description": "`IEnumerable<T>` proporciona un enumerador. En cada paso, `MoveNext()` indica si se puede consultar `Current`."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/list",
+        "label": "List<T>",
+        "description": "`List<T>` guarda elementos en orden y permite acceder por índice. Su tamaño varía al agregar o quitar elementos."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/dictionary",
+        "label": "Dictionary<TKey,TValue>",
+        "description": "`Dictionary<TKey,TValue>` asocia claves únicas con valores."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/hashset",
+        "label": "HashSet<T>",
+        "description": "`HashSet<T>` modela un conjunto de valores únicos según un comparador de igualdad."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/queue",
+        "label": "Queue<T>",
+        "description": "`Queue<T>` entrega primero el elemento que entró primero."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/stack",
+        "label": "Stack<T>",
+        "description": "`Stack<T>` entrega primero el elemento agregado en último lugar."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/linked-list",
+        "label": "LinkedList<T>",
+        "description": "`LinkedList<T>` guarda nodos enlazados en ambos sentidos. Se puede insertar con relación a un nodo que ya se conoce."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/ordenadas",
+        "label": "SortedDictionary y SortedSet",
+        "description": "`SortedDictionary` recorre pares ordenados por clave. `SortedSet` conserva elementos únicos y los recorre según su comparador."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/solo-lectura",
+        "label": "IReadOnlyCollection y solo lectura",
+        "description": "`IReadOnlyCollection<T>` expone el conteo y el recorrido. Una vista de solo lectura puede reflejar cambios realizados en la colección original."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/comparadores",
+        "label": "Igualdad y comparadores",
+        "description": "Un comparador de igualdad decide qué valores deben considerarse equivalentes. Un comparador de orden decide cuál va primero."
+      },
+      {
+        "id": "lenguajes/csharp/colecciones/inmutables",
+        "label": "Colecciones inmutables",
+        "description": "Una colección inmutable conserva su contenido. Una operación de cambio devuelve otra colección con el resultado."
+      }
+    ]
+  },
+  {
+    "key": "algoritmos",
+    "label": "Estructuras y algoritmos",
+    "children": [
+      {
+        "id": "lenguajes/csharp/algoritmos/definicion",
+        "label": "Definición",
+        "description": "Una estructura de datos organiza valores. Un algoritmo define pasos para resolver un problema sobre esos valores."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/busqueda",
+        "label": "Búsqueda lineal y binaria",
+        "description": "La búsqueda lineal revisa elementos en orden. La binaria reduce a la mitad el intervalo de búsqueda en cada paso cuando los datos están ordenados."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/ordenamiento",
+        "label": "Ordenamiento",
+        "description": "El ordenamiento por inserción recorre el array y coloca cada elemento en la posición que le corresponde dentro del prefijo ordenado."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/vectores-paralelos",
+        "label": "Vectores paralelos y objetos",
+        "description": "Los arrays paralelos asocian valores mediante la misma posición en varios arrays. Una colección de objetos reúne los datos de cada elemento en una sola entrada."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/lista-enlazada",
+        "label": "Lista enlazada manual",
+        "description": "Una lista enlazada guarda en cada nodo el valor y una referencia al siguiente nodo."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/pila-cola",
+        "label": "Pila y cola manual",
+        "description": "Una pila enlazada agrega y retira por la cabecera. Una cola enlazada agrega por el extremo final y retira por la cabecera."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/arbol-binario",
+        "label": "Árbol binario",
+        "description": "En un árbol binario de búsqueda, cada nodo tiene como máximo dos hijos. Los valores menores van a la izquierda y los mayores a la derecha según la regla elegida."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/recorrido-arbol",
+        "label": "Recorrido de árboles",
+        "description": "Inorden visita izquierda, raíz y derecha. Preorden visita la raíz antes de recorrer sus dos hijos."
+      },
+      {
+        "id": "lenguajes/csharp/algoritmos/complejidad",
+        "label": "Complejidad temporal y espacial",
+        "description": "La complejidad temporal describe cómo crece el trabajo con la entrada. La espacial describe cómo crece la memoria adicional."
+      }
+    ]
   }
 ];

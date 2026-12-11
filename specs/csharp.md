@@ -2894,7 +2894,7 @@ dotnet run --project Ejemplo.csproj
 **Definición** `Length` indica cuántos elementos contiene el array. Un recorrido puede leerlos por índice con `for` o recibir cada valor con `foreach`.
 **Búsqueda** Length, recorrer array, contar tareas, conteo de tareas, conteo tareas, completadas y pendientes, gestor de tareas, array vacío
 **Para recordar** Con `for`, limita el índice con `i < Length`. Para contar, inicia el acumulador en cero y aumenta solo cuando se cumple la condición.
-**Ver también** `control-de-flujo/foreach`, `metodos/firma`
+**Ver también** `control-de-flujo/foreach`, `metodos/firma`, `herencia-e-interfaces/composicion`
 **Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/arrays
 
 #### Recorrer un array por posición y acumular la suma
@@ -3220,6 +3220,2777 @@ Console.WriteLine($"{nombre}: {cantidad}");
 dotnet run --project Ejemplo.csproj
 ```
 
+## Clases y objetos
+
+**Clave** `clases-y-objetos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una clase define un tipo con datos y operaciones. Un objeto es una instancia de ese tipo.
+**Búsqueda** clase, objeto, instancia, POO, tipo de referencia
+**Para recordar** Las instancias pueden guardar estados distintos aunque compartan el mismo diseño.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/object-oriented/
+
+#### Comparar dos objetos de la misma clase
+
+**Clave** `observar-instancias`
+**Objetivo** Crea dos lotes y comprueba que cada uno conserva su cantidad.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\n3\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Lote cable = new Lote { Cantidad = 7 };
+Lote sensor = new Lote { Cantidad = 3 };
+Console.WriteLine(cable.Cantidad);
+Console.WriteLine(sensor.Cantidad);
+
+sealed class Lote
+{
+    public int Cantidad { get; set; }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### class y new
+
+**Clave** `class`
+**Definición** `class` declara un tipo de referencia. `new` crea una instancia y ejecuta el constructor aplicable.
+**Búsqueda** class, new, objeto, instanciar, identidad
+**Para recordar** Dos llamadas a `new` pueden producir objetos distintos con datos iguales.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/classes
+
+#### Crear dos objetos y comparar sus referencias
+
+**Clave** `crear-objetos`
+**Objetivo** Compara un alias del primer objeto con una segunda instancia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Caja primera = new Caja();
+Caja alias = primera;
+Caja segunda = new Caja();
+Console.WriteLine(ReferenceEquals(primera, alias));
+Console.WriteLine(ReferenceEquals(primera, segunda));
+
+sealed class Caja { }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Campos
+
+**Clave** `campos`
+**Definición** Un campo guarda datos directamente en la instancia o en el tipo si es estático.
+**Búsqueda** campo, fields, variable miembro, estado privado
+**Para recordar** Un campo privado queda accesible al código del tipo que lo declara.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/class
+
+#### Guardar un contador en un campo privado
+
+**Clave** `guardar-contador`
+**Objetivo** Comprueba cómo dos llamadas modifican el estado de la misma instancia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Contador contador = new Contador();
+contador.Aumentar();
+contador.Aumentar();
+Console.WriteLine(contador.Leer());
+
+sealed class Contador
+{
+    private int total;
+    public void Aumentar() => total++;
+    public int Leer() => total;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Propiedades y accesores
+
+**Clave** `propiedades`
+**Definición** Una propiedad expone un valor mediante accesores. `get` lo lee y `set` recibe el valor solicitado mediante `value`.
+**Búsqueda** propiedad, property, get, set, value, accesores
+**Para recordar** Una propiedad puede validar una escritura o calcular un valor al leerlo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/properties
+
+#### Limitar el valor con un accesor set
+
+**Clave** `validar-asignacion`
+**Objetivo** Asigna una cantidad negativa y observa qué valor acepta la propiedad.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Lote lote = new Lote();
+lote.Cantidad = 4;
+Console.WriteLine(lote.Cantidad);
+lote.Cantidad = -3;
+Console.WriteLine(lote.Cantidad);
+
+sealed class Lote
+{
+    private int cantidad;
+    public int Cantidad
+    {
+        get => cantidad;
+        set => cantidad = Math.Max(0, value);
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Constructores
+
+**Clave** `constructores`
+**Definición** Un constructor inicializa la instancia creada por `new`. Lleva el nombre del tipo y carece de tipo de retorno.
+**Búsqueda** constructor, constructores, new, inicializar, estado inicial
+**Para recordar** Recibe en el constructor los datos necesarios para empezar con un objeto utilizable.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/constructors
+
+#### Inicializar una tarea con su título
+
+**Clave** `crear-tarea-inicial`
+**Objetivo** Localiza dónde se valida el título y en qué momento queda disponible.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Revisar\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Tarea tarea = new Tarea("Revisar");
+Console.WriteLine(tarea.Titulo);
+
+sealed class Tarea
+{
+    public string Titulo { get; }
+
+    public Tarea(string titulo)
+    {
+        if (string.IsNullOrWhiteSpace(titulo))
+            throw new ArgumentException("Se requiere un título.", nameof(titulo));
+
+        Titulo = titulo;
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### this
+
+**Clave** `this`
+**Definición** `this` representa la instancia actual dentro de un miembro de instancia.
+**Búsqueda** this, instancia actual, desambiguar, parámetro con el mismo nombre
+**Para recordar** `this.nombre` distingue el miembro del parámetro `nombre`.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/this
+
+#### Distinguir un campo de un parámetro con el mismo nombre
+
+**Clave** `distinguir-campo`
+**Objetivo** Identifica qué nombre pertenece al objeto y cuál pertenece a la llamada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Urgente\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Etiqueta etiqueta = new Etiqueta("Urgente");
+Console.WriteLine(etiqueta.Texto);
+
+sealed class Etiqueta
+{
+    private readonly string texto;
+    public string Texto => texto;
+    public Etiqueta(string texto) => this.texto = texto;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Inicializadores de objetos
+
+**Clave** `inicializadores`
+**Definición** Un inicializador de objeto asigna miembros accesibles después del constructor como parte de la expresión de creación.
+**Búsqueda** inicializador de objeto, object initializer, propiedades, new
+**Para recordar** El constructor se ejecuta antes que las asignaciones del inicializador.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/how-to-initialize-objects-by-using-an-object-initializer
+
+#### Completar propiedades después de invocar el constructor
+
+**Clave** `inicializar-propiedades`
+**Objetivo** Observa qué valor viene del constructor y cuál se fija al inicializar.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Leer: 25\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Tarea tarea = new Tarea("Leer") { Minutos = 25 };
+Console.WriteLine($"{tarea.Titulo}: {tarea.Minutos}");
+
+sealed class Tarea
+{
+    public string Titulo { get; }
+    public int Minutos { get; set; }
+    public Tarea(string titulo) => Titulo = titulo;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Encapsulación y accesibilidad
+
+**Clave** `accesibilidad`
+**Definición** Los modificadores de acceso delimitan dónde se puede usar un tipo o miembro. `private` limita el acceso al tipo y `public` expone el miembro.
+**Búsqueda** accesibilidad, public, private, internal, protected, encapsulación
+**Para recordar** Expón operaciones que conservan las reglas del objeto y mantén privado su estado mutable.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/access-modifiers
+
+#### Proteger una cantidad detrás de una operación
+
+**Clave** `proteger-saldo`
+**Objetivo** Compara una retirada permitida con una que supera el saldo disponible.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n7\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var cuenta = new Cuenta();
+Console.WriteLine(cuenta.Retirar(3));
+Console.WriteLine(cuenta.Retirar(8));
+Console.WriteLine(cuenta.Saldo);
+
+sealed class Cuenta
+{
+    private int saldo = 10;
+    public int Saldo => saldo;
+
+    public bool Retirar(int cantidad)
+    {
+        if (cantidad <= 0 || cantidad > saldo) return false;
+        saldo -= cantidad;
+        return true;
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Miembros y clases static
+
+**Clave** `static`
+**Definición** Un miembro `static` pertenece al tipo. Un campo de instancia se guarda por separado en cada objeto.
+**Búsqueda** miembros estáticos, clase estática, campo static, estado compartido
+**Para recordar** Invoca los miembros estáticos mediante el nombre del tipo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/static
+
+#### Contar instancias desde un miembro estático
+
+**Clave** `contar-instancias`
+**Objetivo** Compara los números asignados a dos instancias con el contador del tipo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1\n2\n2\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var primero = new Turno();
+var segundo = new Turno();
+Console.WriteLine(primero.Numero);
+Console.WriteLine(segundo.Numero);
+Console.WriteLine(Turno.Total);
+
+sealed class Turno
+{
+    private static int total;
+    public static int Total => total;
+    public int Numero { get; } = ++total;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### init y required
+
+**Clave** `init-required`
+**Definición** `init` permite asignar una propiedad durante la inicialización. `required` obliga al código de creación a inicializar el miembro según el contrato del constructor.
+**Búsqueda** init, required, inicialización obligatoria, propiedad de solo inicialización
+**Para recordar** `required` comprueba que se inicialice el miembro. Para validar su contenido define una regla adicional.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/required
+
+#### Dar un título obligatorio al crear el objeto
+
+**Clave** `inicializar-dato-obligatorio`
+**Objetivo** Quita la inicialización del título y observa el diagnóstico del compilador.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `11.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Leer\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var tarea = new Tarea { Titulo = "Leer" };
+Console.WriteLine(tarea.Titulo);
+
+sealed class Tarea
+{
+    public required string Titulo { get; init; }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Indexadores
+
+**Clave** `indexadores`
+**Definición** Un indexador permite acceder a una instancia con corchetes. Se declara como `this[...]` y puede tener accesores.
+**Búsqueda** indexador, this[], corchetes, get, set
+**Para recordar** La clase decide cómo se interpreta el índice y cómo se comprueban los límites.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/indexers/
+
+#### Acceder a un catálogo por medio de un indexador
+
+**Clave** `consultar-indexador`
+**Objetivo** Consulta dos posiciones usando la misma sintaxis que un array.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ana\nLuis\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var catalogo = new Catalogo();
+Console.WriteLine(catalogo[0]);
+Console.WriteLine(catalogo[1]);
+
+sealed class Catalogo
+{
+    private readonly string[] nombres = { "Ana", "Luis" };
+    public string this[int indice] => nombres[indice];
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Sobrecarga de operadores
+
+**Clave** `sobrecarga-operadores`
+**Definición** Un tipo propio puede definir qué significa un operador compatible para sus valores.
+**Búsqueda** operator, sobrecarga de operadores, operador +, tipo definido por el usuario
+**Para recordar** Define una operación cuyo significado sea coherente con el operador conocido.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/operator-overloading
+
+#### Sumar dos distancias sin modificar las originales
+
+**Clave** `sumar-distancias`
+**Objetivo** Comprueba el resultado de `+` y el valor de uno de sus operandos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `10.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\n2\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var izquierda = new Distancia(2);
+var derecha = new Distancia(5);
+Console.WriteLine((izquierda + derecha).Metros);
+Console.WriteLine(izquierda.Metros);
+
+readonly record struct Distancia(int Metros)
+{
+    public static Distancia operator +(Distancia a, Distancia b) => new(a.Metros + b.Metros);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### partial
+
+**Clave** `partial`
+**Definición** `partial` permite declarar partes del mismo tipo. El compilador reúne esas declaraciones durante la compilación.
+**Búsqueda** partial, clase parcial, dividir tipo, varias declaraciones
+**Para recordar** Las partes deben representar el mismo tipo. Un miembro de una parte puede usar los miembros de las demás.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/partial-type
+
+#### Unir los datos y una operación de una clase parcial
+
+**Clave** `combinar-partes`
+**Objetivo** Observa cómo el método de la segunda declaración accede al estado de la primera.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Tarea: Revisar\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(new Tarea().Describir());
+
+sealed partial class Tarea
+{
+    private readonly string titulo = "Revisar";
+}
+
+sealed partial class Tarea
+{
+    public string Describir() => "Tarea: " + titulo;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Primary constructors
+
+**Clave** `primary-constructors`
+**Definición** Un constructor principal coloca sus parámetros en la declaración del tipo. Esos parámetros se pueden usar para inicializar miembros o desde miembros de instancia.
+**Búsqueda** primary constructor, constructor principal, C# 12, parámetros de clase
+**Para recordar** En una clase ordinaria, los parámetros del constructor principal no generan propiedades públicas automáticamente.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/whats-new/tutorials/primary-constructors
+
+#### Crear una propiedad desde un constructor principal
+
+**Clave** `inicializar-desde-parametro`
+**Objetivo** Localiza el parámetro y la propiedad pública que se inicializa con él.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `12.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Diseñar\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var tarea = new Tarea("Diseñar");
+Console.WriteLine(tarea.Titulo);
+
+sealed class Tarea(string titulo)
+{
+    public string Titulo { get; } = titulo;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Igualdad e identidad
+
+**Clave** `igualdad`
+**Definición** La identidad pregunta si dos referencias apuntan a la misma instancia. La igualdad puede comparar valores según el contrato del tipo.
+**Búsqueda** identidad, ReferenceEquals, Equals, igualdad, misma instancia
+**Para recordar** Usa `ReferenceEquals` si necesitas distinguir instancias independientemente de su contenido.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/expressions/equality
+
+#### Distinguir dos instancias de dos valores iguales
+
+**Clave** `comparar-identidad`
+**Objetivo** Compara dos records con el mismo contenido y luego sus referencias.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var primera = new Etiqueta("Ana");
+var segunda = new Etiqueta("Ana");
+Console.WriteLine(primera.Equals(segunda));
+Console.WriteLine(ReferenceEquals(primera, segunda));
+
+sealed record Etiqueta(string Texto);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### field y propiedades
+
+**Clave** `field`
+**Definición** `field` accede al campo de respaldo generado por el compilador desde un accesor de propiedad.
+**Búsqueda** field, propiedad, campo de respaldo, C# 14, accessor
+**Para recordar** Combina un `get` automático con un `set` que escribe en `field` para validar el valor.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/field
+
+#### Validar una propiedad con el campo de respaldo sintetizado
+
+**Clave** `validar-field`
+**Objetivo** Asigna un valor válido, intenta guardar un negativo y verifica el valor final.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `14.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Rechazada\n4\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var lote = new Lote { Cantidad = 4 };
+try
+{
+    lote.Cantidad = -1;
+}
+catch (ArgumentOutOfRangeException)
+{
+    Console.WriteLine("Rechazada");
+}
+Console.WriteLine(lote.Cantidad);
+
+sealed class Lote
+{
+    public int Cantidad
+    {
+        get;
+        set => field = value >= 0 ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Herencia e interfaces
+
+**Clave** `herencia-e-interfaces`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La herencia define una relación entre una clase base y una derivada. Una interfaz expresa un contrato que pueden implementar distintos tipos.
+**Búsqueda** herencia, interfaz, contrato, clase base, derivada
+**Para recordar** Usa una referencia al contrato cuando al resto del código le interese el comportamiento disponible.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/object-oriented/inheritance
+
+#### Usar un contrato desde dos implementaciones
+
+**Clave** `obtener-nombre-comun`
+**Objetivo** Llama a la misma operación a través de dos referencias del mismo tipo de interfaz.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Personal\nEquipo\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+IEtiqueta[] etiquetas = { new Personal(), new Equipo() };
+foreach (IEtiqueta etiqueta in etiquetas)
+{
+    Console.WriteLine(etiqueta.Nombre);
+}
+
+interface IEtiqueta { string Nombre { get; } }
+
+sealed class Personal : IEtiqueta { public string Nombre => "Personal"; }
+sealed class Equipo : IEtiqueta { public string Nombre => "Equipo"; }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Herencia y base
+
+**Clave** `herencia`
+**Definición** Una clase derivada recibe los miembros heredables de su clase base. `base` permite acceder a miembros de la base que estén disponibles.
+**Búsqueda** herencia, base, clase base, derivada, acceso protegido
+**Para recordar** Usa `base` cuando el método derivado deba reutilizar explícitamente el comportamiento heredado.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/base
+
+#### Extender un mensaje usando base
+
+**Clave** `reusar-metodo-base`
+**Objetivo** Observa qué parte del resultado viene de la clase base y cuál agrega la derivada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lote: Cable\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(new EtiquetaConPrefijo().Describir());
+
+class Etiqueta
+{
+    protected string Nombre() => "Cable";
+}
+
+sealed class EtiquetaConPrefijo : Etiqueta
+{
+    public string Describir() => "Lote: " + base.Nombre();
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Orden de constructores
+
+**Clave** `constructores-base`
+**Definición** El constructor de la clase base se ejecuta antes que el cuerpo del constructor derivado.
+**Búsqueda** constructor base, orden de constructores, base(...), inicialización derivada
+**Para recordar** Usa `: base(argumentos)` para seleccionar el constructor de la base.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/using-constructors
+
+#### Observar el orden de los cuerpos de los constructores
+
+**Clave** `trazar-constructores`
+**Objetivo** Compara la primera línea de salida con la segunda.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Base: Leer\nDerivada: Leer\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+_ = new Tarea("Leer");
+
+class Entidad
+{
+    protected Entidad(string titulo) => Console.WriteLine("Base: " + titulo);
+}
+
+sealed class Tarea : Entidad
+{
+    public Tarea(string titulo) : base(titulo)
+    {
+        Console.WriteLine("Derivada: " + titulo);
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### virtual y override
+
+**Clave** `virtual-override`
+**Definición** `virtual` permite redefinir un miembro heredado. `override` reemplaza su implementación para las instancias de la clase derivada.
+**Búsqueda** virtual override, virtual, override, despacho virtual, dispatch
+**Para recordar** Una llamada virtual se resuelve según el objeto real, aunque la variable esté declarada con el tipo base.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/virtual
+
+#### Llamar a una implementación derivada desde la referencia base
+
+**Clave** `resolver-virtual`
+**Objetivo** Identifica el tipo declarado de la variable y el tipo del objeto creado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Personal\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Etiqueta etiqueta = new Personal();
+Console.WriteLine(etiqueta.Nombre());
+
+class Etiqueta
+{
+    public virtual string Nombre() => "General";
+}
+
+sealed class Personal : Etiqueta
+{
+    public override string Nombre() => "Personal";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### abstract
+
+**Clave** `abstract`
+**Definición** Una clase `abstract` se usa como base. Un miembro abstracto declara la operación que una clase derivada concreta debe implementar.
+**Búsqueda** abstract, clase abstracta, método abstracto, implementación concreta
+**Para recordar** La declaración abstracta comparte un contrato y deja el cuerpo a cada implementación concreta.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/abstract
+
+#### Implementar una operación abstracta de cálculo
+
+**Clave** `implementar-operacion`
+**Objetivo** Localiza el método cuya implementación proporciona la clase derivada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Tarifa tarifa = new TarifaFija();
+Console.WriteLine(tarifa.Total(3));
+
+abstract class Tarifa
+{
+    public abstract int Total(int cantidad);
+}
+
+sealed class TarifaFija : Tarifa
+{
+    public override int Total(int cantidad) => 4 * cantidad;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### sealed
+
+**Clave** `sealed`
+**Definición** Una clase `sealed` no admite clases derivadas. Un `sealed override` conserva esa implementación para las clases que hereden después.
+**Búsqueda** sealed, clase sellada, sealed override, herencia
+**Para recordar** Sellar una implementación permite usarla a través de su base y mantener su comportamiento virtual final.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/sealed
+
+#### Llamar a una implementación sellada de una operación
+
+**Clave** `usar-implementacion-sellada`
+**Objetivo** Comprueba qué implementación se selecciona aunque la variable use el tipo base.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Fija\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Etiqueta etiqueta = new Fija();
+Console.WriteLine(etiqueta.Nombre());
+
+class Etiqueta
+{
+    public virtual string Nombre() => "General";
+}
+
+sealed class Fija : Etiqueta
+{
+    public override string Nombre() => "Fija";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### new y ocultación
+
+**Clave** `ocultacion`
+**Definición** `new` puede ocultar un miembro de la base mediante otro miembro del mismo nombre.
+**Búsqueda** new ocultación, member hiding, ocultar método, tipo estático
+**Para recordar** Con ocultación, el tipo declarado de la referencia decide qué miembro se usa.
+**Ver también** `herencia-e-interfaces/virtual-override`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/new-modifier
+
+#### Comparar la misma instancia mediante dos referencias
+
+**Clave** `comparar-ocultacion`
+**Objetivo** Predice la salida de la variable derivada y la de la variable base.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Derivada\nBase\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var derivada = new Detalle();
+Etiqueta baseEtiqueta = derivada;
+Console.WriteLine(derivada.Nombre());
+Console.WriteLine(baseEtiqueta.Nombre());
+
+class Etiqueta
+{
+    public string Nombre() => "Base";
+}
+
+sealed class Detalle : Etiqueta
+{
+    public new string Nombre() => "Derivada";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Polimorfismo
+
+**Clave** `polimorfismo`
+**Definición** El polimorfismo permite invocar un mismo contrato en objetos con comportamientos distintos.
+**Búsqueda** polimorfismo, despacho dinámico, método virtual, override
+**Para recordar** Guarda los objetos bajo el tipo base o la interfaz y deja que cada objeto responda a la llamada.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/object-oriented/polymorphism
+
+#### Recorrer implementaciones distintas mediante la base
+
+**Clave** `describir-fichas`
+**Objetivo** Compara la llamada compartida que devuelve un texto distinto para cada objeto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Texto\nVídeo\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Ficha[] fichas = { new Articulo(), new Video() };
+foreach (Ficha ficha in fichas) Console.WriteLine(ficha.Formato());
+
+abstract class Ficha { public abstract string Formato(); }
+sealed class Articulo : Ficha { public override string Formato() => "Texto"; }
+sealed class Video : Ficha { public override string Formato() => "Vídeo"; }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### interface
+
+**Clave** `interface`
+**Definición** Una interfaz define operaciones o propiedades que pueden ofrecer tipos diferentes.
+**Búsqueda** interface, contrato, implementación, tipos independientes
+**Para recordar** Si el código solo usa lo que declara la interfaz, otra implementación puede satisfacer la misma llamada.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/interface
+
+#### Invocar dos implementaciones de la misma interfaz
+
+**Clave** `intercambiar-etiqueta`
+**Objetivo** Observa cómo se intercambia el objeto sin cambiar el tipo de la variable.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Local\nImportada\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+IEtiqueta etiqueta = new Local();
+Console.WriteLine(etiqueta.Leer());
+etiqueta = new Remota();
+Console.WriteLine(etiqueta.Leer());
+
+interface IEtiqueta { string Leer(); }
+sealed class Local : IEtiqueta { public string Leer() => "Local"; }
+sealed class Remota : IEtiqueta { public string Leer() => "Importada"; }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Implementación explícita
+
+**Clave** `implementacion-explicita`
+**Definición** Una implementación explícita indica la interfaz a la que pertenece el miembro. Se invoca por medio de esa interfaz.
+**Búsqueda** implementación explícita, explicit interface implementation, colisión
+**Para recordar** Úsala cuando dos interfaces tengan un miembro del mismo nombre con significados diferentes.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/interfaces/explicit-interface-implementation
+
+#### Implementar dos miembros que se llaman igual
+
+**Clave** `resolver-dos-contratos`
+**Objetivo** Llama a Leer mediante ambas interfaces sobre el mismo objeto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"DOC\nDocumento\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var objeto = new Doble();
+Console.WriteLine(((ICorta)objeto).Leer());
+Console.WriteLine(((ILarga)objeto).Leer());
+
+interface ICorta { string Leer(); }
+interface ILarga { string Leer(); }
+
+sealed class Doble : ICorta, ILarga
+{
+    string ICorta.Leer() => "DOC";
+    string ILarga.Leer() => "Documento";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Miembros predeterminados
+
+**Clave** `default-interface`
+**Definición** Una interfaz puede aportar un cuerpo predeterminado para un miembro.
+**Búsqueda** miembros predeterminados, default interface methods, interfaz con cuerpo
+**Para recordar** Accede al cuerpo predeterminado por medio de una referencia de la interfaz.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/advanced-topics/interface-implementation/default-interface-methods-versions
+
+#### Invocar el cuerpo predeterminado de una interfaz
+
+**Clave** `usar-valor-predeterminado`
+**Objetivo** Comprueba el nombre que devuelve el contrato cuando la clase solo implementa su prefijo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Tarea local\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+IEtiqueta etiqueta = new Tarea();
+Console.WriteLine(etiqueta.Describir());
+
+interface IEtiqueta
+{
+    string Prefijo { get; }
+    string Describir() => Prefijo + " local";
+}
+
+sealed class Tarea : IEtiqueta
+{
+    public string Prefijo => "Tarea";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Composición e inyección por constructor
+
+**Clave** `composicion`
+**Definición** La composición construye un objeto a partir de otros. Con la inyección por constructor, el objeto recibe el colaborador del que depende.
+**Búsqueda** composición, inyección por constructor, gestor de tareas en memoria, ITodoService, InMemoryTodoService, gestor tareas memoria
+**Para recordar** Si el constructor pide una interfaz, el colaborador se puede sustituir sin cambiar la lógica que lo usa.
+**Ver también** `arrays-y-tuplas/recorrido`, `tipos-definidos/record-class`, `colecciones/dictionary`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/core/extensions/dependency-injection
+
+#### Recibir el origen de datos en el constructor
+
+**Clave** `inyectar-origen`
+**Objetivo** La vista consulta un contrato y el programa decide qué origen entregarle.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Leer\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var vista = new Vista(new Memoria());
+Console.WriteLine(vista.Titulo());
+
+interface IOrigen { string Leer(); }
+sealed class Memoria : IOrigen { public string Leer() => "Leer"; }
+
+sealed class Vista
+{
+    private readonly IOrigen origen;
+    public Vista(IOrigen origen) => this.origen = origen;
+    public string Titulo() => origen.Leer();
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+#### Gestor de tareas en memoria
+
+**Clave** `gestionar-tareas-en-memoria`
+**Objetivo** Recorre las seis tareas en orden de ID. Comprueba la semilla y observa el rechazo de un ID repetido, un propietario inexistente y un título vacío.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Usuarios: 3\nTareas: 6\nPendientes: 1,3,4,6\nPendientes de Ana: 2\nPendientes vencidas: 1\nHoras pendientes: 9.5\nPendientes con prioridad High: 3\nEva: 0 tareas\nTarea 99: ausente\nTítulo repetido: Leer\nFecha ausente: 4\nFecha empatada: 3,6\nID repetido: rechazado\nPropietario inexistente: rechazado\nTítulo vacío: rechazado\nColección vacía: 0\nTareas tras los rechazos: 6\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+var usuarios = new[]
+{
+    new User(1, "Ana"),
+    new User(2, "Luis"),
+    new User(3, "Eva"),
+};
+
+var semilla = new[]
+{
+    new TodoItem(1, 1, "Leer", Priority.High, false, Fecha(14), 2.0m),
+    new TodoItem(2, 1, "Probar", Priority.Medium, true, Fecha(15), 1.5m),
+    new TodoItem(3, 1, "Revisar", Priority.High, false, Fecha(16), 3.0m),
+    new TodoItem(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new TodoItem(5, 2, "Publicar", Priority.Medium, true, Fecha(17), 2.0m),
+    new TodoItem(6, 2, "Diseñar", Priority.High, false, Fecha(16), 4.0m),
+};
+
+ITodoService servicio = new InMemoryTodoService(usuarios, semilla);
+var reporte = new ReporteTareas(servicio);
+reporte.Mostrar(Fecha(15));
+ProbarRechazo("ID repetido", servicio, semilla[0]);
+ProbarRechazo("Propietario inexistente", servicio, semilla[0] with { Id = 7, UserId = 99 });
+ProbarRechazo("Título vacío", servicio, semilla[0] with { Id = 8, Title = " " });
+var vacio = new InMemoryTodoService(usuarios, Array.Empty<TodoItem>());
+Console.WriteLine($"Colección vacía: {vacio.CantidadTareas}");
+Console.WriteLine($"Tareas tras los rechazos: {servicio.CantidadTareas}");
+
+static DateTimeOffset Fecha(int dia) => new DateTimeOffset(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+static void ProbarRechazo(string caso, ITodoService servicio, TodoItem candidata)
+{
+    try
+    {
+        servicio.Agregar(candidata);
+        Console.WriteLine($"{caso}: aceptado");
+    }
+    catch (ArgumentException)
+    {
+        Console.WriteLine($"{caso}: rechazado");
+    }
+}
+
+enum Priority { Low, Medium, High }
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone,
+    DateTimeOffset? DueAt, decimal EstimatedHours);
+
+interface ITodoService
+{
+    int CantidadUsuarios { get; }
+    int CantidadTareas { get; }
+    IEnumerable<TodoItem> Tareas { get; }
+    TodoItem? Buscar(int id);
+    void Agregar(TodoItem tarea);
+}
+
+sealed class InMemoryTodoService : ITodoService
+{
+    private readonly Dictionary<int, User> usuarios = new();
+    private readonly SortedDictionary<int, TodoItem> tareas = new();
+
+    public InMemoryTodoService(IEnumerable<User> propietarios, IEnumerable<TodoItem> semilla)
+    {
+        foreach (User usuario in propietarios)
+        {
+            usuarios.Add(usuario.Id, usuario);
+        }
+        foreach (TodoItem tarea in semilla)
+        {
+            Agregar(tarea);
+        }
+    }
+
+    public int CantidadUsuarios => usuarios.Count;
+    public int CantidadTareas => tareas.Count;
+    public IEnumerable<TodoItem> Tareas => tareas.Values;
+    public TodoItem? Buscar(int id) => tareas.TryGetValue(id, out TodoItem? tarea) ? tarea : null;
+
+    public void Agregar(TodoItem tarea)
+    {
+        if (!usuarios.ContainsKey(tarea.UserId))
+            throw new ArgumentException("El propietario debe existir.", nameof(tarea));
+        if (string.IsNullOrWhiteSpace(tarea.Title))
+            throw new ArgumentException("La tarea necesita título.", nameof(tarea));
+
+        tareas.Add(tarea.Id, tarea);
+    }
+}
+
+sealed class ReporteTareas
+{
+    private readonly ITodoService servicio;
+
+    public ReporteTareas(ITodoService servicio)
+    {
+        this.servicio = servicio;
+    }
+
+    public void Mostrar(DateTimeOffset reloj)
+    {
+        var pendientes = new List<int>();
+        var sinFecha = new List<int>();
+        var fechaEmpatada = new List<int>();
+        int pendientesAna = 0;
+        int vencidas = 0;
+        int prioridadAlta = 0;
+        int tareasEva = 0;
+        decimal horas = 0;
+
+        foreach (TodoItem tarea in servicio.Tareas)
+        {
+            if (tarea.UserId == 3) tareasEva++;
+            if (tarea.DueAt is null) sinFecha.Add(tarea.Id);
+            if (tarea.DueAt == reloj.AddDays(1)) fechaEmpatada.Add(tarea.Id);
+            if (tarea.IsDone) continue;
+
+            pendientes.Add(tarea.Id);
+            if (tarea.UserId == 1) pendientesAna++;
+            if (tarea.DueAt is DateTimeOffset fecha && fecha < reloj) vencidas++;
+            if (tarea.Priority == Priority.High) prioridadAlta++;
+            horas += tarea.EstimatedHours;
+        }
+
+        Console.WriteLine($"Usuarios: {servicio.CantidadUsuarios}");
+        Console.WriteLine($"Tareas: {servicio.CantidadTareas}");
+        Console.WriteLine($"Pendientes: {string.Join(",", pendientes)}");
+        Console.WriteLine($"Pendientes de Ana: {pendientesAna}");
+        Console.WriteLine($"Pendientes vencidas: {vencidas}");
+        Console.WriteLine($"Horas pendientes: {horas.ToString("F1", CultureInfo.InvariantCulture)}");
+        Console.WriteLine($"Pendientes con prioridad High: {prioridadAlta}");
+        Console.WriteLine($"Eva: {tareasEva} tareas");
+        Console.WriteLine($"Tarea 99: {servicio.Buscar(99)?.Title ?? "ausente"}");
+
+        TodoItem? primera = servicio.Buscar(1);
+        TodoItem? cuarta = servicio.Buscar(4);
+        if (primera is not null && cuarta is not null && primera.Title == cuarta.Title)
+            Console.WriteLine($"Título repetido: {primera.Title}");
+        Console.WriteLine($"Fecha ausente: {string.Join(",", sinFecha)}");
+        Console.WriteLine($"Fecha empatada: {string.Join(",", fechaEmpatada)}");
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Struct, enum y records
+
+**Clave** `tipos-definidos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** `struct` declara un tipo de valor, `enum` nombra un conjunto de valores enteros y `record` expresa datos con igualdad generada.
+**Búsqueda** struct, enum, record, tipo definido, tipo de valor, igualdad
+**Para recordar** Elige el tipo según qué datos representa y cómo debe copiarse o compararse.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/
+
+#### Representar el estado y la cantidad con tipos propios
+
+**Clave** `combinar-tipos`
+**Objetivo** Consulta un valor de la enumeración guardado dentro del record.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\nDisponible\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var lote = new Lote(3, Estado.Disponible);
+Console.WriteLine(lote.Cantidad);
+Console.WriteLine(lote.Estado);
+
+enum Estado { Agotado, Disponible }
+sealed record Lote(int Cantidad, Estado Estado);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### struct
+
+**Clave** `struct`
+**Definición** `struct` declara un tipo de valor. Al asignarlo a otra variable, se copian sus campos.
+**Búsqueda** struct, estructura, tipo de valor, copia de una estructura
+**Para recordar** Cambiar una propiedad de una copia de una estructura no modifica esa propiedad del original.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/struct
+
+#### Cambiar una copia de un struct
+
+**Clave** `copiar-valor`
+**Objetivo** Compara la propiedad original con la misma propiedad tras modificar la copia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\n9\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Punto original = new Punto { X = 2 };
+Punto copia = original;
+copia.X = 9;
+Console.WriteLine(original.X);
+Console.WriteLine(copia.X);
+
+struct Punto
+{
+    public int X { get; set; }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### readonly struct
+
+**Clave** `readonly-struct`
+**Definición** `readonly struct` indica que los miembros de instancia no cambian el estado propio de la estructura.
+**Búsqueda** readonly struct, struct de solo lectura, inmutabilidad, campos
+**Para recordar** Una referencia guardada en la estructura puede referirse a un objeto que siga siendo mutable.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/struct#readonly-struct
+
+#### Calcular a partir de una estructura de solo lectura
+
+**Clave** `medir-desplazamiento`
+**Objetivo** Calcula otra medida y verifica que la instancia inicial conserva su valor.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\n8\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var origen = new Punto(3);
+Punto otro = origen.Mover(5);
+Console.WriteLine(origen.X);
+Console.WriteLine(otro.X);
+
+readonly struct Punto
+{
+    public int X { get; }
+    public Punto(int x) => X = x;
+    public Punto Mover(int delta) => new Punto(X + delta);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### enum y Flags
+
+**Clave** `enum`
+**Definición** `enum` da nombres a valores enteros. Con `Flags` se pueden representar combinaciones si cada indicador independiente ocupa un bit.
+**Búsqueda** enum, enumeración, Flags, bit, conjunto de permisos
+**Para recordar** Usa cero para ningún indicador y potencias de dos para los indicadores individuales.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/enum
+
+#### Combinar y consultar dos indicadores de una enumeración
+
+**Clave** `combinar-permisos`
+**Objetivo** Comprueba qué indicadores están presentes en una combinación.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Permiso asignado = Permiso.Leer | Permiso.Editar;
+Console.WriteLine(asignado.HasFlag(Permiso.Leer));
+Console.WriteLine(asignado.HasFlag(Permiso.Borrar));
+
+[Flags]
+enum Permiso
+{
+    Ninguno = 0,
+    Leer = 1,
+    Editar = 2,
+    Borrar = 4,
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### record class
+
+**Clave** `record-class`
+**Definición** `record class` es un tipo de referencia con igualdad por valor generada a partir de sus miembros.
+**Búsqueda** record class, record, referencia, igualdad por valor, record posicional
+**Para recordar** Dos instancias pueden ser iguales en contenido y tener identidades distintas.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/record
+
+#### Comparar dos records iguales con referencias distintas
+
+**Clave** `equivalencia-sin-identidad`
+**Objetivo** Compara la igualdad generada con `ReferenceEquals`.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var primera = new Etiqueta("DOC", 24);
+var segunda = new Etiqueta("DOC", 24);
+Console.WriteLine(primera == segunda);
+Console.WriteLine(ReferenceEquals(primera, segunda));
+
+sealed record class Etiqueta(string Prefijo, int Numero);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### record struct
+
+**Clave** `record-struct`
+**Definición** `record struct` combina copia por valor con los miembros generados de un record.
+**Búsqueda** record struct, record de valor, copia, propiedades posicionales, C# 10
+**Para recordar** Un record struct posicional tiene propiedades modificables por defecto. Usa `readonly` cuando deban quedar fijas después de la inicialización.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/record
+
+#### Modificar una copia de un record struct
+
+**Clave** `separar-copias`
+**Objetivo** Comprueba que la modificación de la copia deja igual la posición original.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `10.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\n9\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var original = new Punto(2);
+var copia = original;
+copia.X = 9;
+Console.WriteLine(original == new Punto(2));
+Console.WriteLine(copia.X);
+
+record struct Punto(int X);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### with y copia no profunda
+
+**Clave** `with`
+**Definición** `with` crea una copia con las modificaciones indicadas. En un record con miembros de referencia, la copia por defecto comparte los objetos referidos.
+**Búsqueda** with, copia superficial, copia no profunda, record, referencia compartida
+**Para recordar** Si necesitas datos internos independientes, crea copias también de esos objetos.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/record
+
+#### Observar una lista compartida después de copiar un record
+
+**Clave** `compartir-referencia`
+**Objetivo** Cambia el título en la copia y añade un elemento a la lista que ambas instancias comparten.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Original: 2\nCopia: 2\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var original = new Tarea("Lectura", new List<string> { "Inicio" });
+var copia = original with { Titulo = "Revisión" };
+copia.Notas.Add("Hecho");
+Console.WriteLine($"Original: {original.Notas.Count}");
+Console.WriteLine($"Copia: {copia.Notas.Count}");
+Console.WriteLine(ReferenceEquals(original.Notas, copia.Notas));
+
+sealed record Tarea(string Titulo, List<string> Notas);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Igualdad estructural
+
+**Clave** `igualdad`
+**Definición** La igualdad generada de un record compara sus miembros mediante los comparadores de sus respectivos tipos.
+**Búsqueda** igualdad estructural, Equals, record, comparador de miembros, igualdad por valor
+**Para recordar** Un array conserva su igualdad por referencia dentro de un record, salvo que definas otra estrategia.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/record
+
+#### Distinguir igualdad de un record de igualdad de una colección
+
+**Clave** `comparar-miembros`
+**Objetivo** Compara un miembro de texto y luego dos referencias a arrays con el mismo contenido.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(new Etiqueta("A") == new Etiqueta("A"));
+Console.WriteLine(new Grupo(new[] { 1 }) == new Grupo(new[] { 1 }));
+
+sealed record Etiqueta(string Nombre);
+sealed record Grupo(int[] Valores);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Genéricos
+
+**Clave** `genericos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Los genéricos permiten escribir tipos y métodos que trabajan con un tipo indicado al usarlos.
+**Búsqueda** genéricos, generic, parámetro de tipo, T, argumento de tipo
+**Para recordar** `T` representa un tipo. La llamada o la declaración del objeto indica qué tipo concreto se usa.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/generics
+
+#### Reutilizar un método con un entero y un texto
+
+**Clave** `devolver-dos-tipos`
+**Objetivo** Observa el resultado cuando cada llamada proporciona un tipo distinto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"24\nDOC\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Identidad(24));
+Console.WriteLine(Identidad("DOC"));
+
+static T Identidad<T>(T valor) => valor;
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Tipos genéricos
+
+**Clave** `tipos-genericos`
+**Definición** Un tipo genérico puede usar su parámetro de tipo en campos, propiedades, parámetros y retornos.
+**Búsqueda** tipo genérico, clase genérica, Caja<T>, parámetro de tipo
+**Para recordar** `Caja<int>` y `Caja<string>` son construcciones distintas de `Caja<T>`.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/generics/generic-classes
+
+#### Crear dos instancias de un tipo genérico
+
+**Clave** `crear-cajas-tipadas`
+**Objetivo** Compara los tipos guardados en una caja de enteros y en una caja de texto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\nLote\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var numero = new Caja<int>(7);
+var texto = new Caja<string>("Lote");
+Console.WriteLine(numero.Valor);
+Console.WriteLine(texto.Valor);
+
+sealed class Caja<T>
+{
+    public Caja(T valor) => Valor = valor;
+    public T Valor { get; }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Métodos genéricos
+
+**Clave** `metodos-genericos`
+**Definición** Un método genérico declara sus propios parámetros de tipo. El compilador puede inferirlos a partir de los argumentos de una llamada.
+**Búsqueda** método genérico, inferencia, argumento de tipo, Swap, T
+**Para recordar** Si los argumentos no permiten inferir el tipo requerido, puedes indicarlo explícitamente con corchetes angulares.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/generics/generic-methods
+
+#### Intercambiar dos valores con un método genérico
+
+**Clave** `intercambiar-valores`
+**Objetivo** Usa una llamada con inferencia y otra que indique el tipo explícitamente.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7,3\nLuis,Ana\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int izquierda = 3;
+int derecha = 7;
+Intercambiar(ref izquierda, ref derecha);
+Console.WriteLine($"{izquierda},{derecha}");
+
+string primero = "Ana";
+string segundo = "Luis";
+Intercambiar<string>(ref primero, ref segundo);
+Console.WriteLine($"{primero},{segundo}");
+
+static void Intercambiar<T>(ref T a, ref T b)
+{
+    (a, b) = (b, a);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Restricciones where
+
+**Clave** `restricciones`
+**Definición** Una cláusula `where` declara capacidades o categorías que debe cumplir el argumento de tipo.
+**Búsqueda** restricciones where, constraints, new(), class, CS0452, tipo de referencia
+**Para recordar** `where T : class, new()` exige un tipo de referencia con constructor público sin parámetros.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters
+
+#### Crear una instancia a partir de un tipo restringido
+
+**Clave** `construir-tipo-restringido`
+**Objetivo** Identifica qué restricción permite usar `new T()` en el método.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"DOC\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Crear<Etiqueta>().Nombre);
+
+static T Crear<T>() where T : class, new() => new T();
+
+sealed class Etiqueta
+{
+    public string Nombre => "DOC";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+#### Rechazar int cuando se requiere un tipo de referencia
+
+**Clave** `rechazar-tipo-valor`
+**Objetivo** Compila para observar que int no satisface la restricción class. Usa una clase con constructor público sin parámetros, como en la receta anterior.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"id":"CS0452","severity":"error","line":3}
+
+```csharp
+using System;
+
+Console.WriteLine(Crear<int>());
+static T Crear<T>() where T : class, new() => new T();
+```
+
+```bash
+dotnet build Ejemplo.csproj
+```
+
+### Covarianza y contravarianza
+
+**Clave** `varianza`
+**Definición** La covarianza permite usar un contrato productor de un tipo derivado donde se espera uno de base. La contravarianza permite usar un consumidor de base para valores derivados.
+**Búsqueda** varianza, covarianza, contravarianza, out, in, IEnumerable<T>, IComparer<T>
+**Para recordar** La varianza depende del contrato genérico y se aplica a tipos de referencia. `List<T>` sigue siendo invariante.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/concepts/covariance-contravariance/
+
+#### Adaptar un productor y un comparador mediante varianza
+
+**Clave** `usar-productor-y-comparador`
+**Objetivo** Observa el cambio de tipo en la secuencia productora y en el comparador consumidor.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ana\nLuis\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+IEnumerable<string> nombres = new[] { "Ana", "Luis" };
+IEnumerable<object> objetos = nombres;
+foreach (object nombre in objetos) Console.WriteLine(nombre);
+
+IComparer<object> general = Comparer<object>.Create((a, b) =>
+    StringComparer.Ordinal.Compare(a?.ToString(), b?.ToString()));
+IComparer<string> porTexto = general;
+Console.WriteLine(porTexto.Compare("Ana", "Luis") < 0);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### static abstract y matemática genérica
+
+**Clave** `matematica-generica`
+**Definición** Las interfaces con miembros estáticos abstractos permiten expresar operaciones como un operador disponible para un parámetro de tipo.
+**Búsqueda** static abstract, matemática genérica, IAdditionOperators, generic math, C# 11
+**Para recordar** Restringe T a la interfaz de la operación que quieres usar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/generics/math
+
+#### Sumar enteros y decimales con el mismo método
+
+**Clave** `sumar-tipos-numericos`
+**Objetivo** Comprueba cómo la restricción permite sumar dos valores de cada tipo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `11.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5\n3.5\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+using System.Numerics;
+
+Console.WriteLine(Sumar(2, 3));
+Console.WriteLine(Sumar(1.2m, 2.3m).ToString("F1", CultureInfo.InvariantCulture));
+
+static T Sumar<T>(T izquierda, T derecha) where T : IAdditionOperators<T, T, T>
+    => izquierda + derecha;
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Colecciones
+
+**Clave** `colecciones`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Las colecciones agrupan elementos y ofrecen operaciones específicas. Una lista usa posiciones y un diccionario permite buscar por clave.
+**Búsqueda** colecciones, lista, diccionario, conjunto, colección genérica
+**Para recordar** Elige la estructura por las operaciones que necesitas: recorrer, acceder por posición, buscar por clave o evitar duplicados.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/collections/
+
+#### Leer por posición y por clave
+
+**Clave** `comparar-accesos`
+**Objetivo** Identifica qué valor necesita un índice y cuál necesita una clave.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cable\nSensor\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var lista = new List<string> { "Cable", "Sensor" };
+var porCodigo = new Dictionary<int, string> { [7] = "Sensor" };
+Console.WriteLine(lista[0]);
+Console.WriteLine(porCodigo[7]);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### IEnumerable e IEnumerator
+
+**Clave** `ienumerable`
+**Definición** `IEnumerable<T>` proporciona un enumerador. En cada paso, `MoveNext()` indica si se puede consultar `Current`.
+**Búsqueda** IEnumerable, IEnumerator, MoveNext, Current, enumerador
+**Para recordar** Recorre con `foreach` en el uso habitual. Si manejas directamente un enumerador genérico, dispón de él al terminar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.ienumerator-1?view=net-10.0
+
+#### Recorrer manualmente una secuencia con MoveNext
+
+**Clave** `usar-enumerador`
+**Objetivo** Comprueba que el primer elemento se lee después de avanzar el enumerador.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ana\nLuis\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+IEnumerable<string> nombres = new[] { "Ana", "Luis" };
+using IEnumerator<string> cursor = nombres.GetEnumerator();
+while (cursor.MoveNext())
+{
+    Console.WriteLine(cursor.Current);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### List<T>
+
+**Clave** `list`
+**Definición** `List<T>` guarda elementos en orden y permite acceder por índice. Su tamaño varía al agregar o quitar elementos.
+**Búsqueda** List<T>, lista, Add, Remove, Count, índice
+**Para recordar** `Count` cuenta los elementos presentes. Los índices posteriores se desplazan al quitar un elemento.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.list-1?view=net-10.0
+
+#### Agregar y quitar elementos de una lista
+
+**Clave** `modificar-lista`
+**Objetivo** Observa qué elemento ocupa la primera posición al quitar el valor original.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\nLuis\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var nombres = new List<string> { "Ana", "Luis" };
+nombres.Add("Eva");
+nombres.Remove("Ana");
+Console.WriteLine(nombres.Count);
+Console.WriteLine(nombres[0]);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Dictionary<TKey,TValue>
+
+**Clave** `dictionary`
+**Definición** `Dictionary<TKey,TValue>` asocia claves únicas con valores.
+**Búsqueda** Dictionary<TKey,TValue>, diccionario, TryGetValue, clave, clave ausente
+**Para recordar** `TryGetValue` indica si la clave existe. Consulta el booleano antes de usar el valor devuelto.
+**Ver también** `herencia-e-interfaces/composicion`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.dictionary-2?view=net-10.0
+
+#### Leer una clave existente y otra ausente
+
+**Clave** `consultar-claves`
+**Objetivo** Comprueba que la clave ausente se maneja sin intentar acceder por el indexador.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ana\nausente\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var usuarios = new Dictionary<int, string> { [1] = "Ana", [2] = "Luis" };
+Console.WriteLine(usuarios.TryGetValue(1, out string? nombre) ? nombre : "ausente");
+Console.WriteLine(usuarios.TryGetValue(99, out nombre) ? nombre : "ausente");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### HashSet<T>
+
+**Clave** `hashset`
+**Definición** `HashSet<T>` modela un conjunto de valores únicos según un comparador de igualdad.
+**Búsqueda** HashSet<T>, conjunto, Add, Contains, duplicados, conjunto hash
+**Para recordar** `Add` devuelve `false` si ya hay un elemento equivalente.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.hashset-1?view=net-10.0
+
+#### Detectar un duplicado al agregar a un conjunto
+
+**Clave** `evitar-duplicados`
+**Objetivo** Agrega el mismo elemento dos veces y examina el booleano y la cantidad final.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\nTrue\n1\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var codigos = new HashSet<int>();
+Console.WriteLine(codigos.Add(7));
+Console.WriteLine(codigos.Add(7));
+Console.WriteLine(codigos.Contains(7));
+Console.WriteLine(codigos.Count);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Queue<T>
+
+**Clave** `queue`
+**Definición** `Queue<T>` entrega primero el elemento que entró primero.
+**Búsqueda** Queue<T>, cola, FIFO, Enqueue, Dequeue, TryDequeue
+**Para recordar** `TryDequeue` permite manejar el caso en que la cola está vacía.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.queue-1?view=net-10.0
+
+#### Atender dos solicitudes en orden de llegada
+
+**Clave** `atender-en-orden`
+**Objetivo** Compara el primer elemento atendido y el resultado al intentar atender otra vez con la cola vacía.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Ana\nLuis\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var cola = new Queue<string>();
+cola.Enqueue("Ana");
+cola.Enqueue("Luis");
+while (cola.TryDequeue(out string? nombre)) Console.WriteLine(nombre);
+Console.WriteLine(cola.TryDequeue(out _));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Stack<T>
+
+**Clave** `stack`
+**Definición** `Stack<T>` entrega primero el elemento agregado en último lugar.
+**Búsqueda** Stack<T>, pila, LIFO, Push, Pop, TryPop
+**Para recordar** Al deshacer acciones, la más reciente está arriba de la pila.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.stack-1?view=net-10.0
+
+#### Sacar acciones en orden inverso
+
+**Clave** `deshacer-acciones`
+**Objetivo** Compara la salida con el orden en que se agregaron las acciones.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Editar\nAbrir\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var acciones = new Stack<string>();
+acciones.Push("Abrir");
+acciones.Push("Editar");
+while (acciones.TryPop(out string? accion)) Console.WriteLine(accion);
+Console.WriteLine(acciones.TryPop(out _));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### LinkedList<T>
+
+**Clave** `linked-list`
+**Definición** `LinkedList<T>` guarda nodos enlazados en ambos sentidos. Se puede insertar con relación a un nodo que ya se conoce.
+**Búsqueda** LinkedList<T>, LinkedListNode, lista doblemente enlazada, AddAfter, AddBefore
+**Para recordar** Buscar un nodo y modificar enlaces son operaciones distintas. Conserva el nodo si vas a insertar junto a él.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.linkedlist-1?view=net-10.0
+
+#### Insertar una tarea después de un nodo conocido
+
+**Clave** `insertar-entre-nodos`
+**Objetivo** Sigue el orden después de insertar una tarea entre dos nodos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Leer / Revisar / Publicar\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var tareas = new LinkedList<string>();
+LinkedListNode<string> inicial = tareas.AddLast("Leer");
+tareas.AddLast("Publicar");
+tareas.AddAfter(inicial, "Revisar");
+Console.WriteLine(string.Join(" / ", tareas));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### SortedDictionary y SortedSet
+
+**Clave** `ordenadas`
+**Definición** `SortedDictionary` recorre pares ordenados por clave. `SortedSet` conserva elementos únicos y los recorre según su comparador.
+**Búsqueda** SortedDictionary, SortedSet, colecciones ordenadas, recorrer por orden
+**Para recordar** Un conjunto ordenado trata como equivalentes dos elementos si el comparador de orden devuelve cero para ese par.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.sorteddictionary-2?view=net-10.0
+
+#### Recorrer un diccionario y un conjunto en orden
+
+**Clave** `ordenar-al-recorrer`
+**Objetivo** Inserta valores fuera de orden y comprueba la secuencia al enumerarlos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1,6\n1,2,5\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var mapa = new SortedDictionary<int, string> { [6] = "Diseñar", [1] = "Leer" };
+var conjunto = new SortedSet<int> { 5, 2, 5, 1 };
+Console.WriteLine(string.Join(",", mapa.Keys));
+Console.WriteLine(string.Join(",", conjunto));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### IReadOnlyCollection y solo lectura
+
+**Clave** `solo-lectura`
+**Definición** `IReadOnlyCollection<T>` expone el conteo y el recorrido. Una vista de solo lectura puede reflejar cambios realizados en la colección original.
+**Búsqueda** IReadOnlyCollection, solo lectura, vista, AsReadOnly, Count
+**Para recordar** Si necesitas una instantánea independiente, copia los datos o usa una colección inmutable.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.ireadonlycollection-1?view=net-10.0
+
+#### Observar un cambio del origen desde una vista de solo lectura
+
+**Clave** `observar-vista`
+**Objetivo** Compara el conteo de la vista antes y después de modificar el origen.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1\n2\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var origen = new List<int> { 7 };
+IReadOnlyCollection<int> vista = origen.AsReadOnly();
+Console.WriteLine(vista.Count);
+origen.Add(8);
+Console.WriteLine(vista.Count);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Igualdad y comparadores
+
+**Clave** `comparadores`
+**Definición** Un comparador de igualdad decide qué valores deben considerarse equivalentes. Un comparador de orden decide cuál va primero.
+**Búsqueda** comparador, IEqualityComparer, IComparer, OrdinalIgnoreCase, igualdad en colecciones
+**Para recordar** Elige el comparador al construir la colección para que altas y consultas sigan la misma regla.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/base-types/best-practices-strings
+
+#### Reconocer códigos equivalentes sin distinguir mayúsculas
+
+**Clave** `comparar-codigos`
+**Objetivo** Agrega un código y consulta su variante en mayúsculas.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var codigos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+Console.WriteLine(codigos.Add("doc"));
+Console.WriteLine(codigos.Add("DOC"));
+Console.WriteLine(codigos.Contains("Doc"));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Colecciones inmutables
+
+**Clave** `inmutables`
+**Definición** Una colección inmutable conserva su contenido. Una operación de cambio devuelve otra colección con el resultado.
+**Búsqueda** colecciones inmutables, ImmutableArray, ImmutableList, instantánea
+**Para recordar** Conserva el valor devuelto por `Add`. La colección que tenías antes sigue representando la versión anterior.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.immutable.immutablearray?view=net-10.0
+
+#### Comparar un array inmutable con su nueva versión
+
+**Clave** `conservar-versiones`
+**Objetivo** Observa el tamaño original y el contenido después de agregar a una versión nueva.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\n1,2,3\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Immutable;
+
+ImmutableArray<int> original = ImmutableArray.Create(1, 2);
+ImmutableArray<int> ampliado = original.Add(3);
+Console.WriteLine(original.Length);
+Console.WriteLine(string.Join(",", ampliado));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Estructuras y algoritmos
+
+**Clave** `algoritmos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una estructura de datos organiza valores. Un algoritmo define pasos para resolver un problema sobre esos valores.
+**Búsqueda** algoritmo, estructura de datos, buscar, ordenar, recorrer
+**Para recordar** Especifica la entrada, el resultado esperado y qué sucede cuando no hay datos.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/collections/selecting-a-collection-class
+
+#### Buscar una posición y manejar una ausencia
+
+**Clave** `buscar-estado`
+**Objetivo** Prueba un valor presente y otro ausente en el mismo array.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1\n-1\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] ids = { 4, 7, 12 };
+Console.WriteLine(Array.IndexOf(ids, 7));
+Console.WriteLine(Array.IndexOf(ids, 99));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Búsqueda lineal y binaria
+
+**Clave** `busqueda`
+**Definición** La búsqueda lineal revisa elementos en orden. La binaria reduce a la mitad el intervalo de búsqueda en cada paso cuando los datos están ordenados.
+**Búsqueda** búsqueda lineal, búsqueda binaria, Array.BinarySearch, datos ordenados, ausencia
+**Para recordar** Para un valor ausente, comprueba que el resultado de BinarySearch sea negativo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.array.binarysearch?view=net-10.0
+
+#### Comparar la búsqueda lineal y binaria con el mismo array
+
+**Clave** `contrastar-busquedas`
+**Objetivo** Compara la posición de un valor presente y verifica que el ausente produce un resultado negativo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\n2\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] ids = { 1, 4, 7, 12 };
+Console.WriteLine(Array.IndexOf(ids, 7));
+Console.WriteLine(Array.BinarySearch(ids, 7));
+Console.WriteLine(Array.BinarySearch(ids, 99) < 0);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Ordenamiento
+
+**Clave** `ordenamiento`
+**Definición** El ordenamiento por inserción recorre el array y coloca cada elemento en la posición que le corresponde dentro del prefijo ordenado.
+**Búsqueda** ordenamiento, inserción, insertion sort, duplicados, estabilidad
+**Para recordar** Mueve a la derecha los valores estrictamente mayores para conservar el orden de los que son iguales.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.array.sort?view=net-10.0
+
+#### Insertar cada elemento en el prefijo ordenado
+
+**Clave** `ordenar-por-insercion`
+**Objetivo** Comprueba la salida con valores repetidos y con un array vacío.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1,2,4,4\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] lista = { 4, 1, 4, 2 };
+Ordenar(lista);
+Console.WriteLine(string.Join(",", lista));
+int[] vacio = Array.Empty<int>();
+Ordenar(vacio);
+Console.WriteLine(vacio.Length);
+
+static void Ordenar(int[] valores)
+{
+    for (int i = 1; i < valores.Length; i++)
+    {
+        int actual = valores[i];
+        int j = i - 1;
+        while (j >= 0 && valores[j] > actual)
+        {
+            valores[j + 1] = valores[j];
+            j--;
+        }
+        valores[j + 1] = actual;
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Vectores paralelos y objetos
+
+**Clave** `vectores-paralelos`
+**Definición** Los arrays paralelos asocian valores mediante la misma posición en varios arrays. Una colección de objetos reúne los datos de cada elemento en una sola entrada.
+**Búsqueda** vectores paralelos, arrays paralelos, colección de objetos, datos relacionados
+**Para recordar** Si reordenas objetos, sus datos asociados viajan juntos.
+**Ver también** `herencia-e-interfaces/composicion`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/
+
+#### Comparar una posición de dos arrays con un objeto reordenado
+
+**Clave** `mantener-datos-unidos`
+**Objetivo** Comprueba si el estado se conserva junto al título cuando cambia la posición de la tarea.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Probar: True\nProbar: True\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string[] titulos = { "Leer", "Probar" };
+bool[] estados = { false, true };
+Console.WriteLine($"{titulos[1]}: {estados[1]}");
+
+Tarea[] tareas = { new(titulos[0], estados[0]), new(titulos[1], estados[1]) };
+Array.Reverse(tareas);
+Console.WriteLine($"{tareas[0].Titulo}: {tareas[0].Completada}");
+
+sealed record Tarea(string Titulo, bool Completada);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Lista enlazada manual
+
+**Clave** `lista-enlazada`
+**Definición** Una lista enlazada guarda en cada nodo el valor y una referencia al siguiente nodo.
+**Búsqueda** lista enlazada manual, nodo, siguiente, cabecera, lista simple
+**Para recordar** Al insertar al inicio, el nodo nuevo enlaza con la cabecera anterior.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.linkedlist-1?view=net-10.0
+
+#### Insertar dos valores y recorrer los enlaces
+
+**Clave** `insertar-al-inicio`
+**Objetivo** Observa qué elemento queda primero al insertar siempre por la cabecera.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4\n7\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Nodo? inicio = null;
+inicio = Insertar(inicio, 7);
+inicio = Insertar(inicio, 4);
+
+for (Nodo? actual = inicio; actual is not null; actual = actual.Siguiente)
+{
+    Console.WriteLine(actual.Valor);
+}
+
+static Nodo Insertar(Nodo? inicio, int valor) => new Nodo(valor, inicio);
+sealed record Nodo(int Valor, Nodo? Siguiente);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Pila y cola manual
+
+**Clave** `pila-cola`
+**Definición** Una pila enlazada agrega y retira por la cabecera. Una cola enlazada agrega por el extremo final y retira por la cabecera.
+**Búsqueda** pila manual, cola manual, LIFO, FIFO, nodo, extremos
+**Para recordar** Al retirar el único nodo de una cola, limpia los dos extremos para poder volver a insertar.
+**Ver también** `colecciones/queue`, `colecciones/stack`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/collections/selecting-a-collection-class
+
+#### Contrastar pila y cola enlazadas y reutilizar una cola vacía
+
+**Clave** `mantener-extremos`
+**Objetivo** Inserta en el mismo orden y compara ambas salidas. Vacía la cola e inserta de nuevo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2,1\n1,2\nTrue\n3\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Nodo? cima = null;
+Nodo? primero = null;
+Nodo? ultimo = null;
+
+Apilar(1);
+Apilar(2);
+Encolar(1);
+Encolar(2);
+
+Console.WriteLine($"{SacarPila()},{SacarPila()}");
+Console.WriteLine($"{SacarCola()},{SacarCola()}");
+Console.WriteLine(SacarCola() is null);
+Encolar(3);
+Console.WriteLine(SacarCola());
+
+void Apilar(int valor) => cima = new Nodo(valor) { Siguiente = cima };
+
+int? SacarPila()
+{
+    if (cima is null) return null;
+    int valor = cima.Valor;
+    cima = cima.Siguiente;
+    return valor;
+}
+
+void Encolar(int valor)
+{
+    var nodo = new Nodo(valor);
+    if (ultimo is null) primero = nodo;
+    else ultimo.Siguiente = nodo;
+    ultimo = nodo;
+}
+
+int? SacarCola()
+{
+    if (primero is null) return null;
+    int valor = primero.Valor;
+    primero = primero.Siguiente;
+    if (primero is null) ultimo = null;
+    return valor;
+}
+
+sealed class Nodo
+{
+    public Nodo(int valor) => Valor = valor;
+    public int Valor { get; }
+    public Nodo? Siguiente { get; set; }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Árbol binario
+
+**Clave** `arbol-binario`
+**Definición** En un árbol binario de búsqueda, cada nodo tiene como máximo dos hijos. Los valores menores van a la izquierda y los mayores a la derecha según la regla elegida.
+**Búsqueda** árbol binario, árbol de búsqueda, BST, nodo, raíz, insertar
+**Para recordar** Define qué hacer con un duplicado antes de insertar. En este ejemplo se conserva una sola entrada.
+**Ver también** `algoritmos/recorrido-arbol`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.sortedset-1?view=net-10.0
+
+#### Insertar y buscar valores en un árbol binario
+
+**Clave** `insertar-en-arbol`
+**Objetivo** Busca un valor presente y uno ausente después de insertar también un duplicado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Nodo? raiz = null;
+foreach (int valor in new[] { 8, 4, 12, 4 }) raiz = Insertar(raiz, valor);
+Console.WriteLine(Existe(raiz, 4));
+Console.WriteLine(Existe(raiz, 99));
+
+static Nodo Insertar(Nodo? nodo, int valor)
+{
+    if (nodo is null) return new Nodo(valor);
+    if (valor < nodo.Valor) nodo.Izquierda = Insertar(nodo.Izquierda, valor);
+    if (valor > nodo.Valor) nodo.Derecha = Insertar(nodo.Derecha, valor);
+    return nodo;
+}
+
+static bool Existe(Nodo? nodo, int valor) =>
+    nodo is not null && (valor == nodo.Valor || Existe(valor < nodo.Valor ? nodo.Izquierda : nodo.Derecha, valor));
+
+sealed class Nodo
+{
+    public Nodo(int valor) => Valor = valor;
+    public int Valor { get; }
+    public Nodo? Izquierda { get; set; }
+    public Nodo? Derecha { get; set; }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Recorrido de árboles
+
+**Clave** `recorrido-arbol`
+**Definición** Inorden visita izquierda, raíz y derecha. Preorden visita la raíz antes de recorrer sus dos hijos.
+**Búsqueda** recorrido inorden, recorrido preorden, árboles, visitar nodo, traversal
+**Para recordar** En un árbol binario de búsqueda, el recorrido inorden entrega los valores ordenados.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.collections.generic.sortedset-1?view=net-10.0
+
+#### Comparar inorden y preorden con el mismo árbol
+
+**Clave** `recorrer-en-orden`
+**Objetivo** Observa dónde aparece la raíz en cada resultado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2,4,6,8,12\n8,4,2,6,12\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var raiz = new Nodo(8, new Nodo(4, new Nodo(2), new Nodo(6)), new Nodo(12));
+var enOrden = new List<int>();
+var preOrden = new List<int>();
+Inorden(raiz, enOrden);
+Preorden(raiz, preOrden);
+Console.WriteLine(string.Join(",", enOrden));
+Console.WriteLine(string.Join(",", preOrden));
+
+static void Inorden(Nodo? nodo, List<int> salida)
+{
+    if (nodo is null) return;
+    Inorden(nodo.Izquierda, salida);
+    salida.Add(nodo.Valor);
+    Inorden(nodo.Derecha, salida);
+}
+
+static void Preorden(Nodo? nodo, List<int> salida)
+{
+    if (nodo is null) return;
+    salida.Add(nodo.Valor);
+    Preorden(nodo.Izquierda, salida);
+    Preorden(nodo.Derecha, salida);
+}
+
+sealed record Nodo(int Valor, Nodo? Izquierda = null, Nodo? Derecha = null);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Complejidad temporal y espacial
+
+**Clave** `complejidad`
+**Definición** La complejidad temporal describe cómo crece el trabajo con la entrada. La espacial describe cómo crece la memoria adicional.
+**Búsqueda** complejidad, Big O, O(n), O(log n), memoria auxiliar, comparaciones
+**Para recordar** Una búsqueda binaria iterativa requiere datos ordenados. Su peor caso es O(log n) en tiempo y O(1) en espacio auxiliar.
+**Ver también** `algoritmos/busqueda`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.array.binarysearch?view=net-10.0
+
+#### Contar consultas en dos búsquedas del último valor
+
+**Clave** `contar-comparaciones`
+**Objetivo** Compara el trabajo de ambos algoritmos sobre el mismo array ordenado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lineal: 8\nBinaria: 4\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] numeros = { 1, 2, 3, 4, 5, 6, 7, 8 };
+int lineal = 0;
+foreach (int numero in numeros)
+{
+    lineal++;
+    if (numero == 8) break;
+}
+
+int binaria = 0;
+int izquierda = 0;
+int derecha = numeros.Length - 1;
+while (izquierda <= derecha)
+{
+    int medio = izquierda + (derecha - izquierda) / 2;
+    binaria++;
+    if (numeros[medio] == 8) break;
+    if (numeros[medio] < 8) izquierda = medio + 1;
+    else derecha = medio - 1;
+}
+
+Console.WriteLine($"Lineal: {lineal}");
+Console.WriteLine($"Binaria: {binaria}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
 ## Fuentes
 
 - [Tipos de C# en Microsoft Learn](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/)
@@ -3233,3 +6004,7 @@ dotnet run --project Ejemplo.csproj
 - [Parámetros y modificadores](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/method-parameters)
 - [Índices y rangos](https://learn.microsoft.com/es-es/dotnet/csharp/tutorials/ranges-indexes)
 - [Expresiones de colección](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/collection-expressions)
+- [Records](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/record)
+- [Restricciones de genéricos](https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters)
+- [Matemática genérica](https://learn.microsoft.com/es-es/dotnet/standard/generics/math)
+- [Palabra contextual field](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/field)

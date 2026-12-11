@@ -636,5 +636,437 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "deconstrucción",
     "varios resultados",
     "tupla con nombres"
+  ],
+  "lenguajes/csharp/clases-y-objetos/definicion": [
+    "clase",
+    "objeto",
+    "instancia",
+    "POO",
+    "tipo de referencia"
+  ],
+  "lenguajes/csharp/clases-y-objetos/class": [
+    "class",
+    "new",
+    "objeto",
+    "instanciar",
+    "identidad"
+  ],
+  "lenguajes/csharp/clases-y-objetos/campos": [
+    "campo",
+    "fields",
+    "variable miembro",
+    "estado privado"
+  ],
+  "lenguajes/csharp/clases-y-objetos/propiedades": [
+    "propiedad",
+    "property",
+    "get",
+    "set",
+    "value",
+    "accesores"
+  ],
+  "lenguajes/csharp/clases-y-objetos/constructores": [
+    "constructor",
+    "constructores",
+    "new",
+    "inicializar",
+    "estado inicial"
+  ],
+  "lenguajes/csharp/clases-y-objetos/this": [
+    "this",
+    "instancia actual",
+    "desambiguar",
+    "parámetro con el mismo nombre"
+  ],
+  "lenguajes/csharp/clases-y-objetos/inicializadores": [
+    "inicializador de objeto",
+    "object initializer",
+    "propiedades",
+    "new"
+  ],
+  "lenguajes/csharp/clases-y-objetos/accesibilidad": [
+    "accesibilidad",
+    "public",
+    "private",
+    "internal",
+    "protected",
+    "encapsulación"
+  ],
+  "lenguajes/csharp/clases-y-objetos/static": [
+    "miembros estáticos",
+    "clase estática",
+    "campo static",
+    "estado compartido"
+  ],
+  "lenguajes/csharp/clases-y-objetos/init-required": [
+    "init",
+    "required",
+    "inicialización obligatoria",
+    "propiedad de solo inicialización"
+  ],
+  "lenguajes/csharp/clases-y-objetos/indexadores": [
+    "indexador",
+    "this[]",
+    "corchetes",
+    "get",
+    "set"
+  ],
+  "lenguajes/csharp/clases-y-objetos/sobrecarga-operadores": [
+    "operator",
+    "sobrecarga de operadores",
+    "operador +",
+    "tipo definido por el usuario"
+  ],
+  "lenguajes/csharp/clases-y-objetos/partial": [
+    "partial",
+    "clase parcial",
+    "dividir tipo",
+    "varias declaraciones"
+  ],
+  "lenguajes/csharp/clases-y-objetos/primary-constructors": [
+    "primary constructor",
+    "constructor principal",
+    "C# 12",
+    "parámetros de clase"
+  ],
+  "lenguajes/csharp/clases-y-objetos/igualdad": [
+    "identidad",
+    "ReferenceEquals",
+    "Equals",
+    "igualdad",
+    "misma instancia"
+  ],
+  "lenguajes/csharp/clases-y-objetos/field": [
+    "field",
+    "propiedad",
+    "campo de respaldo",
+    "C# 14",
+    "accessor"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/definicion": [
+    "herencia",
+    "interfaz",
+    "contrato",
+    "clase base",
+    "derivada"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/herencia": [
+    "herencia",
+    "base",
+    "clase base",
+    "derivada",
+    "acceso protegido"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/constructores-base": [
+    "constructor base",
+    "orden de constructores",
+    "base(...)",
+    "inicialización derivada"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/virtual-override": [
+    "virtual override",
+    "virtual",
+    "override",
+    "despacho virtual",
+    "dispatch"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/abstract": [
+    "abstract",
+    "clase abstracta",
+    "método abstracto",
+    "implementación concreta"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/sealed": [
+    "sealed",
+    "clase sellada",
+    "sealed override",
+    "herencia"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/ocultacion": [
+    "new ocultación",
+    "member hiding",
+    "ocultar método",
+    "tipo estático"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/polimorfismo": [
+    "polimorfismo",
+    "despacho dinámico",
+    "método virtual",
+    "override"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/interface": [
+    "interface",
+    "contrato",
+    "implementación",
+    "tipos independientes"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/implementacion-explicita": [
+    "implementación explícita",
+    "explicit interface implementation",
+    "colisión"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/default-interface": [
+    "miembros predeterminados",
+    "default interface methods",
+    "interfaz con cuerpo"
+  ],
+  "lenguajes/csharp/herencia-e-interfaces/composicion": [
+    "composición",
+    "inyección por constructor",
+    "gestor de tareas en memoria",
+    "ITodoService",
+    "InMemoryTodoService",
+    "gestor tareas memoria"
+  ],
+  "lenguajes/csharp/tipos-definidos/definicion": [
+    "struct",
+    "enum",
+    "record",
+    "tipo definido",
+    "tipo de valor",
+    "igualdad"
+  ],
+  "lenguajes/csharp/tipos-definidos/struct": [
+    "struct",
+    "estructura",
+    "tipo de valor",
+    "copia de una estructura"
+  ],
+  "lenguajes/csharp/tipos-definidos/readonly-struct": [
+    "readonly struct",
+    "struct de solo lectura",
+    "inmutabilidad",
+    "campos"
+  ],
+  "lenguajes/csharp/tipos-definidos/enum": [
+    "enum",
+    "enumeración",
+    "Flags",
+    "bit",
+    "conjunto de permisos"
+  ],
+  "lenguajes/csharp/tipos-definidos/record-class": [
+    "record class",
+    "record",
+    "referencia",
+    "igualdad por valor",
+    "record posicional"
+  ],
+  "lenguajes/csharp/tipos-definidos/record-struct": [
+    "record struct",
+    "record de valor",
+    "copia",
+    "propiedades posicionales",
+    "C# 10"
+  ],
+  "lenguajes/csharp/tipos-definidos/with": [
+    "with",
+    "copia superficial",
+    "copia no profunda",
+    "record",
+    "referencia compartida"
+  ],
+  "lenguajes/csharp/tipos-definidos/igualdad": [
+    "igualdad estructural",
+    "Equals",
+    "record",
+    "comparador de miembros",
+    "igualdad por valor"
+  ],
+  "lenguajes/csharp/genericos/definicion": [
+    "genéricos",
+    "generic",
+    "parámetro de tipo",
+    "T",
+    "argumento de tipo"
+  ],
+  "lenguajes/csharp/genericos/tipos-genericos": [
+    "tipo genérico",
+    "clase genérica",
+    "Caja<T>",
+    "parámetro de tipo"
+  ],
+  "lenguajes/csharp/genericos/metodos-genericos": [
+    "método genérico",
+    "inferencia",
+    "argumento de tipo",
+    "Swap",
+    "T"
+  ],
+  "lenguajes/csharp/genericos/restricciones": [
+    "restricciones where",
+    "constraints",
+    "new()",
+    "class",
+    "CS0452",
+    "tipo de referencia"
+  ],
+  "lenguajes/csharp/genericos/varianza": [
+    "varianza",
+    "covarianza",
+    "contravarianza",
+    "out",
+    "in",
+    "IEnumerable<T>",
+    "IComparer<T>"
+  ],
+  "lenguajes/csharp/genericos/matematica-generica": [
+    "static abstract",
+    "matemática genérica",
+    "IAdditionOperators",
+    "generic math",
+    "C# 11"
+  ],
+  "lenguajes/csharp/colecciones/definicion": [
+    "colecciones",
+    "lista",
+    "diccionario",
+    "conjunto",
+    "colección genérica"
+  ],
+  "lenguajes/csharp/colecciones/ienumerable": [
+    "IEnumerable",
+    "IEnumerator",
+    "MoveNext",
+    "Current",
+    "enumerador"
+  ],
+  "lenguajes/csharp/colecciones/list": [
+    "List<T>",
+    "lista",
+    "Add",
+    "Remove",
+    "Count",
+    "índice"
+  ],
+  "lenguajes/csharp/colecciones/dictionary": [
+    "Dictionary<TKey",
+    "TValue>",
+    "diccionario",
+    "TryGetValue",
+    "clave",
+    "clave ausente"
+  ],
+  "lenguajes/csharp/colecciones/hashset": [
+    "HashSet<T>",
+    "conjunto",
+    "Add",
+    "Contains",
+    "duplicados",
+    "conjunto hash"
+  ],
+  "lenguajes/csharp/colecciones/queue": [
+    "Queue<T>",
+    "cola",
+    "FIFO",
+    "Enqueue",
+    "Dequeue",
+    "TryDequeue"
+  ],
+  "lenguajes/csharp/colecciones/stack": [
+    "Stack<T>",
+    "pila",
+    "LIFO",
+    "Push",
+    "Pop",
+    "TryPop"
+  ],
+  "lenguajes/csharp/colecciones/linked-list": [
+    "LinkedList<T>",
+    "LinkedListNode",
+    "lista doblemente enlazada",
+    "AddAfter",
+    "AddBefore"
+  ],
+  "lenguajes/csharp/colecciones/ordenadas": [
+    "SortedDictionary",
+    "SortedSet",
+    "colecciones ordenadas",
+    "recorrer por orden"
+  ],
+  "lenguajes/csharp/colecciones/solo-lectura": [
+    "IReadOnlyCollection",
+    "solo lectura",
+    "vista",
+    "AsReadOnly",
+    "Count"
+  ],
+  "lenguajes/csharp/colecciones/comparadores": [
+    "comparador",
+    "IEqualityComparer",
+    "IComparer",
+    "OrdinalIgnoreCase",
+    "igualdad en colecciones"
+  ],
+  "lenguajes/csharp/colecciones/inmutables": [
+    "colecciones inmutables",
+    "ImmutableArray",
+    "ImmutableList",
+    "instantánea"
+  ],
+  "lenguajes/csharp/algoritmos/definicion": [
+    "algoritmo",
+    "estructura de datos",
+    "buscar",
+    "ordenar",
+    "recorrer"
+  ],
+  "lenguajes/csharp/algoritmos/busqueda": [
+    "búsqueda lineal",
+    "búsqueda binaria",
+    "Array.BinarySearch",
+    "datos ordenados",
+    "ausencia"
+  ],
+  "lenguajes/csharp/algoritmos/ordenamiento": [
+    "ordenamiento",
+    "inserción",
+    "insertion sort",
+    "duplicados",
+    "estabilidad"
+  ],
+  "lenguajes/csharp/algoritmos/vectores-paralelos": [
+    "vectores paralelos",
+    "arrays paralelos",
+    "colección de objetos",
+    "datos relacionados"
+  ],
+  "lenguajes/csharp/algoritmos/lista-enlazada": [
+    "lista enlazada manual",
+    "nodo",
+    "siguiente",
+    "cabecera",
+    "lista simple"
+  ],
+  "lenguajes/csharp/algoritmos/pila-cola": [
+    "pila manual",
+    "cola manual",
+    "LIFO",
+    "FIFO",
+    "nodo",
+    "extremos"
+  ],
+  "lenguajes/csharp/algoritmos/arbol-binario": [
+    "árbol binario",
+    "árbol de búsqueda",
+    "BST",
+    "nodo",
+    "raíz",
+    "insertar"
+  ],
+  "lenguajes/csharp/algoritmos/recorrido-arbol": [
+    "recorrido inorden",
+    "recorrido preorden",
+    "árboles",
+    "visitar nodo",
+    "traversal"
+  ],
+  "lenguajes/csharp/algoritmos/complejidad": [
+    "complejidad",
+    "Big O",
+    "O(n)",
+    "O(log n)",
+    "memoria auxiliar",
+    "comparaciones"
   ]
 };

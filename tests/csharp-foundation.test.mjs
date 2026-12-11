@@ -29,10 +29,42 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   assert.deepEqual(counts, {A: 85, B: 63, C: 67, D: 36, E: 46, F: 8});
   const {groups} = parseCsharpSource(markdown);
   const blockA = ['fundamentos', 'tipos-y-variables', 'operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas'];
-  assert.deepEqual(groups.slice(0, blockA.length).map(({key}) => key), blockA);
+  const blockB = ['clases-y-objetos', 'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos'];
+  const required = [...blockA, ...blockB];
+  assert.deepEqual(groups.slice(0, required.length).map(({key}) => key), required);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
-    assert.deepEqual(blockA.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
+    assert.deepEqual(required.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
+  }
+});
+
+test('B conserva los oráculos de despacho, copia, igualdad, restricciones y árboles', () => {
+  const {groups} = parseCsharpSource(markdown);
+  const recipes = new Map(groups.flatMap(group => group.children.flatMap(({body}) => body.examples.map(example => [example.id, example]))));
+  const find = id => recipes.get('csharp/' + id);
+  for (const [id, stdout] of [
+    ['herencia-e-interfaces/virtual-override/resolver-virtual', 'Personal\n'],
+    ['tipos-definidos/struct/copiar-valor', '2\n9\n'],
+    ['tipos-definidos/record-class/equivalencia-sin-identidad', 'True\nFalse\n'],
+    ['tipos-definidos/with/compartir-referencia', 'Original: 2\nCopia: 2\nTrue\n'],
+    ['algoritmos/recorrido-arbol/recorrer-en-orden', '2,4,6,8,12\n8,4,2,6,12\n'],
+  ]) assert.deepEqual(find(id)?.expected, {stdout, stderr: '', status: 0}, id);
+  assert.deepEqual(find('genericos/restricciones/rechazar-tipo-valor')?.expected, {id: 'CS0452', severity: 'error', line: 3});
+  assert.equal(find('clases-y-objetos/field/validar-field').minimumLanguageVersion, '14.0');
+});
+
+test('el gestor en memoria usa la semilla completa y protege los invariantes de la colección', () => {
+  const {groups} = parseCsharpSource(markdown);
+  const recipe = groups.find(group => group.key === 'herencia-e-interfaces')?.children
+    .find(({meta}) => meta.id.endsWith('/composicion'))?.body.examples.find(item => item.id.endsWith('/gestionar-tareas-en-memoria'));
+  assert.equal(recipe?.expected.stdout, [
+    'Usuarios: 3', 'Tareas: 6', 'Pendientes: 1,3,4,6', 'Pendientes de Ana: 2', 'Pendientes vencidas: 1',
+    'Horas pendientes: 9.5', 'Pendientes con prioridad High: 3', 'Eva: 0 tareas', 'Tarea 99: ausente',
+    'Título repetido: Leer', 'Fecha ausente: 4', 'Fecha empatada: 3,6', 'ID repetido: rechazado',
+    'Propietario inexistente: rechazado', 'Título vacío: rechazado', 'Colección vacía: 0', 'Tareas tras los rechazos: 6', '',
+  ].join('\n'));
+  for (const marker of ['record TodoItem', 'record User', 'enum Priority', 'interface ITodoService', 'SortedDictionary<int, TodoItem>']) {
+    assert.ok(recipe.code.includes(marker), marker);
   }
 });
 

@@ -94,7 +94,8 @@ export const notes = [
     "remember": "Con `for`, limita el índice con `i < Length`. Para contar, inicia el acumulador en cero y aumenta solo cuando se cumple la condición.",
     "related": [
       "lenguajes/csharp/control-de-flujo/foreach",
-      "lenguajes/csharp/metodos/firma"
+      "lenguajes/csharp/metodos/firma",
+      "lenguajes/csharp/herencia-e-interfaces/composicion"
     ],
     "reference": "https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/arrays",
     "examples": [
