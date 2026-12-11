@@ -12,7 +12,7 @@ export function buildSearchIndex(areas: readonly CatalogArea[], keywords: Readon
       context: area.title + ' / ' + topic.label,
       href: concept.slug,
       keywords: [...(keywords[concept.id] ?? [])],
-      ...((topic.id === 'asm' || topic.id === 'c' || topic.id === 'cpp') && {preferExactKeywords: true}),
+      ...((topic.id === 'asm' || topic.id === 'c' || topic.id === 'cpp' || topic.id === 'csharp') && {preferExactKeywords: true}),
     }))));
 }
 

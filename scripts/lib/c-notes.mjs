@@ -140,10 +140,11 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles, standard
 }
 
 export function parseCompiledSource(markdown, format) {
-  const {tool, label, allowRelatedOnly} = format;
-  const course = parseCourse(markdown, tool, (part, id) => parseCompiledExample(part, id, format),
+  const {tool, label, allowRelatedOnly, parseNote = parseRelatedNotes,
+    parseExample = (part, id) => parseCompiledExample(part, id, format)} = format;
+  const course = parseCourse(markdown, tool, parseExample,
     undefined, section => parseFixtures(section, label),
-    {areaId: 'lenguajes', dataRequired: false, parseNote: parseRelatedNotes, allowRelatedOnly});
+    {areaId: 'lenguajes', dataRequired: false, parseNote, allowRelatedOnly});
   if (!course.groups.length) throw new Error(`Faltan fichas de ${label}`);
   const notes = course.groups.flatMap(group => group.children);
   const ids = new Set(notes.map(({meta}) => meta.id));

@@ -1,0 +1,68 @@
+import {parseCompiledSource, prepareCompiledSource} from './c-notes.mjs';
+import {fence, parseRelatedNotes} from './course-notes.mjs';
+import sdk from '../../specs/csharp/global.json' with {type: 'json'};
+
+const blocks = new RegExp(String.raw`^${fence}([^\n]+)\n([\s\S]*?)\n${fence}(?=\n|$)`, 'gm');
+const projectSettings = {OutputType: 'Exe', TargetFramework: 'net10.0', LangVersion: '14.0', Nullable: 'enable',
+  ImplicitUsings: 'disable', AllowUnsafeBlocks: 'false', TreatWarningsAsErrors: 'false'};
+
+function parseExample(part, numberedId) {
+  const [heading, ...lines] = part.trimEnd().split('\n');
+  const content = lines.join('\n');
+  const snippets = [...content.matchAll(blocks)];
+  const [[, codeLanguage, code] = [], [, projectHeader, project] = [], [, shell, commands] = []] = snippets;
+  const fields = new Map();
+  const prose = content.replace(blocks, '').replace(/^\*\*([^*]+)\*\* (.+)$/gm, (_, label, value) => {
+    if (fields.has(label)) throw new Error('Campo repetido ' + label + ' en ' + numberedId);
+    fields.set(label, value.trim());
+    return '';
+  });
+  const key = /^`([a-z0-9]+(?:-[a-z0-9]+)*)`$/.exec(fields.get('Clave') ?? '')?.[1];
+  const minimumLanguageVersion = /^`((?:[1-9]|1[0-4])\.0)`$/.exec(fields.get('C# mínimo') ?? '')?.[1];
+  const title = heading.slice(5).trim();
+  const instructions = fields.get('Objetivo');
+  const requirements = fields.get('Requisitos');
+  const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
+  if (!key || !minimumLanguageVersion || !title || !instructions || !requirements || !resultKind || prose.trim()
+    || fields.get('Archivo') !== '`Program.cs`' || fields.get('Perfil') !== '`csharp`' || fields.get('Modo') !== '`local`'
+    || snippets.length !== 3 || codeLanguage !== 'csharp' || !code?.trim()
+    || projectHeader !== 'xml Ejemplo.csproj' || shell !== 'bash' || !commands?.trim()) {
+    throw new Error('Receta de C# incompleta en ' + numberedId);
+  }
+  const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
+  if (!/<Project Sdk="Microsoft\.NET\.Sdk">/.test(project) || !Object.entries(projectSettings).every(([name, value]) => {
+    const elements = [...project.matchAll(new RegExp(`<${name}>([^<]+)</${name}>`, 'g'))];
+    return elements.length === 1 && elements[0][1].trim() === value;
+  })) throw new Error('Proyecto .NET incompatible en ' + id);
+
+  let expected;
+  try {expected = JSON.parse(fields.get('Resultado esperado'));} catch { /* Se valida el resultado a continuación. */ }
+  const metadata = {id, title, language: 'csharp', filename: 'Program.cs', code, commands, instructions, requirements,
+    profile: 'csharp', minimumLanguageVersion, languageVersion: projectSettings.LangVersion,
+    targetFramework: projectSettings.TargetFramework, external: true, resultKind, expected,
+    sourceFiles: [{path: 'Ejemplo.csproj', language: 'xml', code: project},
+      {path: 'global.json', language: 'json', code: JSON.stringify(sdk, null, 2)}],
+    archive: 'proyectos/' + id.slice('csharp/'.length) + '.zip'};
+  if (resultKind === 'diagnostico' && expected && Object.keys(expected).length === 3 && /^CS\d{4}$/.test(expected.id)
+    && expected.severity === 'advertencia' && Number.isInteger(expected.line) && expected.line >= 1
+    && expected.line <= code.split('\n').length) {
+    return {...metadata, textOutput: expected.id, resultLabel: 'Ver diagnóstico esperado'};
+  }
+  if (resultKind === 'salida' && expected && Object.keys(expected).length === 3 && typeof expected.stdout === 'string'
+    && typeof expected.stderr === 'string' && Number.isInteger(expected.status) && expected.status >= 0 && expected.status <= 255) {
+    return {...metadata, textOutput: expected.stdout, resultLabel: 'Ver salida esperada'};
+  }
+  throw new Error('Resultado esperado inválido en ' + id);
+}
+
+function parseNote(summary, id) {
+  const references = [...summary.matchAll(/^\*\*Referencia\*\* (.+)$/gm)];
+  if (references.length !== 1 || !/^https:\/\/learn\.microsoft\.com\//.test(references[0][1])) {
+    throw new Error('Referencia oficial de C# inválida en ' + id);
+  }
+  return {...parseRelatedNotes(summary, id), reference: references[0][1].trim()};
+}
+
+const format = {tool: 'csharp', label: 'C#', parseExample, parseNote};
+export const parseCsharpSource = markdown => parseCompiledSource(markdown, format);
+export const prepareCsharpSource = markdown => prepareCompiledSource(markdown, format);

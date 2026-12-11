@@ -29,6 +29,7 @@ import {asmKeywords} from './asm-search-keywords.ts';
 import {asmArmKeywords} from './asm-arm-search-keywords.ts';
 import {cKeywords} from './c-search-keywords.ts';
 import {cppKeywords} from './cpp-search-keywords.ts';
+import {csharpKeywords} from './csharp-search-keywords.ts';
 
 const legacy:Readonly<Record<string,readonly string[]>> = {
   'analisis-de-datos/sql/select': ['elegir', 'seleccionar', 'columnas', 'mostrar', 'consultar', 'tabla', 'from', 'origen', 'asterisco', 'todas', 'varias', 'coma', 'especificas', 'productos', 'nombre', 'precio', 'negocio'],
@@ -62,6 +63,7 @@ export const searchKeywords = Object.fromEntries(concepts.map(concept => [concep
     ?? pysparkKeywords[concept.id] ?? airflowKeywords[concept.id] ?? databricksKeywords[concept.id]
     ?? snowflakeKeywords[concept.id] ?? powerbiKeywords[concept.id]
     ?? tableauKeywords[concept.id] ?? rustKeywords[concept.id] ?? asmKeywords[concept.id] ?? asmArmKeywords[concept.id] ?? cKeywords[concept.id] ?? cppKeywords[concept.id]
+    ?? csharpKeywords[concept.id]
     ?? [concept.title, concept.label, concept.description,
     ...(sqlAliases[concept.id.replace('analisis-de-datos/sql/', '')] ?? [])],
 ])) as Record<ConceptId, readonly string[]>;

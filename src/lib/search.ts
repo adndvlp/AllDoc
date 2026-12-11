@@ -19,7 +19,7 @@ export function normalizeSearch(value: string): string {
 const auxiliaryWords = new Set(['como', 'que', 'es', 'el', 'la', 'los', 'las', 'un', 'una', 'de', 'del', 'en', 'para', 'con', 'al', 'y']);
 
 export function searchTerms(query: string): string[] {
-  return normalizeSearch(query).replace(/[¿¡]|\?(?!:)|(?<=[\p{L}\p{N}])!+(?=\s|$)/gu, ' ').split(/\s+/)
+  return normalizeSearch(query).replace(/[¿¡]|(?<!\?)\?(?![:?.])|(?<=[\p{L}\p{N}])!+(?=\s|$)/gu, ' ').split(/\s+/)
     .filter((term) => term.length > 0 && !auxiliaryWords.has(term));
 }
 
@@ -39,10 +39,12 @@ export function searchPreparedEntries(index: PreparedSearchIndex, query: string)
   const terms = searchTerms(query);
   if (terms.length === 0) return [];
   const phrase = terms.join(' ');
+  const literal = normalizeSearch(query);
+  const nullableType = terms.length === 1 && literal === phrase + '?';
   return index
     .map(({entry, position, title, keywords, text}) => {
       if (!terms.every((term) => text.includes(term))) return null;
-      const exactKeyword = title !== phrase && keywords.includes(phrase);
+      const exactKeyword = title !== phrase && (keywords.includes(phrase) || (nullableType && keywords.includes(literal)));
       const score = (title === phrase ? 1000 : title.startsWith(phrase) ? 100 : 0)
         + (exactKeyword ? (entry.preferExactKeywords ? 110 : 10) : 0) + terms.reduce(
         (sum, term) => sum + (title === term ? 10 : title.startsWith(term) ? 5 : 1),

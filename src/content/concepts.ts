@@ -31,6 +31,7 @@ import {asmCurriculum} from './asm-curriculum.ts';
 import {asmArmCurriculum} from './asm-arm-curriculum.ts';
 import {cCurriculum} from './c-curriculum.ts';
 import {cppCurriculum} from './cpp-curriculum.ts';
+import {csharpCurriculum} from './csharp-curriculum.ts';
 import {cppPracticeExample, cppPracticePreview, cppRuntimeId} from '../practice/adapters/cpp/environment.ts';
 import {cPracticeExample} from '../practice/adapters/c/examples.ts';
 import {asmRuntimeId} from '../practice/adapters/asm/environment.ts';
@@ -114,6 +115,7 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
   ...courseMetadata('c', cCurriculum, 'lenguajes').map(concept => ({...concept, practiceProfileId: cPracticeExample(concept.id) ? 'c-browsercc' : false as const})),
   ...courseMetadata('cpp', cppCurriculum, 'lenguajes').map(concept => ({...concept,
     practiceProfileId: cppPracticePreview && cppPracticeExample(concept.id) ? cppRuntimeId : false as const})),
+  ...courseMetadata('csharp', csharpCurriculum, 'lenguajes').map(concept => ({...concept, practiceProfileId: false as const})),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];

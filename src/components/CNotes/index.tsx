@@ -15,12 +15,18 @@ type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: strin
   sourceFiles?: readonly {path: string; language: string; code: string}[];
   archive?: string;
   expectedFiles?: Readonly<Record<string, string | readonly number[] | null>>;
+  minimumLanguageVersion?: string;
+  targetFramework?: string;
   expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string}
+    | {line: number; id: string}
     | {phase: string; fragment: string};
 };
-export type CompiledNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]};
+export type CompiledNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]; reference?: string};
 
 function formatExpected({expected, filename, expectedFiles}: CExample): string {
+  if ('id' in expected) {
+    return [`Advertencia de compilación ${expected.id}`, `${filename}, línea ${expected.line}`].join('\n');
+  }
   if ('line' in expected) {
     return ['Error de compilación', `${filename}, línea ${expected.line}`, `El mensaje menciona ${expected.fragment}`].join('\n');
   }
@@ -40,22 +46,29 @@ function formatExpected({expected, filename, expectedFiles}: CExample): string {
   return [`stdout ${channel(stdout)}`, `stderr ${channel(stderr)}`, `Código de salida ${status}`, ...files].join('\n');
 }
 
+const languageLabels = {c: 'C', cpp: 'C++', csharp: 'C#'};
+
 export function CompiledCourseCard({note, language, practiceExample}: {note?: CompiledNote;
-  language: 'c' | 'cpp'; practiceExample?: string}) {
+  language: keyof typeof languageLabels; practiceExample?: string}) {
   const fixtureBase = useBaseUrl(`/practice/${language}/`);
   const metadata = note && getConcept(note.id);
-  if (!note || !metadata) throw new Error(`Ficha desconocida de ${language === 'c' ? 'C' : 'C++'}`);
+  if (!note || !metadata) throw new Error(`Ficha desconocida de ${languageLabels[language]}`);
   const examples = note.examples.map(example => ({
     ...example, external: practiceExample !== example.id,
     hint: '', verbatimOutput: true, textOutput: formatExpected(example),
   }));
   return <ConceptNote concept={{...metadata, ...note, examples}} conceptId={note.id} kind={language} language={language}
-    formatText={inlineCode} afterContent={note.related && <RelatedNotes ids={note.related} />}
+    formatText={inlineCode} afterContent={<>
+      {note.related && <RelatedNotes ids={note.related} />}
+      {note.reference && <p><a href={note.reference}>Referencia oficial</a></p>}
+    </>}
     renderCode={example => <>
       <CodeBlock language={language} title={example.filename}>{example.code}</CodeBlock>
       <details className={styles.more}>
         <summary>Ejecutar en tu entorno</summary>
         <p>{example.requirements}</p>
+        {example.minimumLanguageVersion && example.targetFramework &&
+          <p>La sintaxis requiere C# {example.minimumLanguageVersion} o posterior. El proyecto usa <code>{example.targetFramework}</code>.</p>}
         {example.archive ? <>
           <p><a href={fixtureBase + example.archive} download>Descargar proyecto ZIP</a></p>
           <p>Descomprime el ZIP y abre una terminal en la carpeta del proyecto.</p>

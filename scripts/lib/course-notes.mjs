@@ -148,7 +148,7 @@ export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\
 }
 
 export async function emitCourse({
-  tool, component, dataset, parse, check, dataExtension = 'py', outputRoot = new URL('../../', import.meta.url),
+  tool, component, dataset, parse, check, shortcuts, dataExtension = 'py', outputRoot = new URL('../../', import.meta.url),
 }) {
   const {groups, bootstrap, download = bootstrap, downloads = {}} = await parse(await readFile(new URL('../../specs/' + tool + '.md', import.meta.url), 'utf8'));
   const generated = `// Generado desde specs/${tool}.md por scripts/prepare-${tool}-notes.mjs.\n`;
@@ -181,6 +181,33 @@ export async function emitCourse({
     for (const {meta} of group.children) {
       const mdx = `---\nhide_table_of_contents: true\n---\n\nimport {${component}CourseCard} from '@site/src/components/${component}Notes';\nimport {notes} from '@site/src/content/notes/${tool}/${group.key}';\n\n<${component}CourseCard note={notes.find(note => note.id === ${JSON.stringify(meta.id)})} />\n`;
       await emit(`docs/${meta.id}.mdx`, mdx);
+    }
+  }
+  if (shortcuts) {
+    const first = groups[0].children[0].meta.id;
+    const root = first.split('/').slice(0, 2).join('/');
+    const routes = [[root, first], ...groups.map(({key, children}) => [root + '/' + key, children[0].meta.id])];
+    for (const [source, target] of routes) {
+      const destination = '/apuntes/' + target;
+      await emit(`static/apuntes/${source}/index.html`, `<!doctype html>
+<!-- Generado desde specs/${tool}.md por scripts/prepare-${tool}-notes.mjs. -->
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>${shortcuts} · AllDoc</title>
+  <link rel="canonical" href="${destination}">
+  <meta http-equiv="refresh" content="0; url=${destination}">
+</head>
+<body>
+  <main>
+    <h1>${shortcuts}</h1>
+    <a href="${destination}">Abrir el apunte</a>
+  </main>
+</body>
+</html>
+`);
     }
   }
   return groups.reduce((count, group) => count + group.children.length, 0);

@@ -14,6 +14,7 @@
     "prepare:rust": "node scripts/prepare-rust-notes.mjs",
     "prepare:c": "node scripts/prepare-c-notes.mjs",
     "prepare:cpp": "node scripts/prepare-cpp-notes.mjs",
+    "prepare:csharp": "node scripts/prepare-csharp-notes.mjs",
     "prepare:c:browser": "node scripts/lib/c-browser-assets.mjs",
     "prepare:cpp:browser": "node scripts/prepare-cpp-browser.mjs",
     "verify:c:publication": "node --experimental-strip-types scripts/verify-c-publication.mjs",

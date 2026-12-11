@@ -1,0 +1,55 @@
+import {expect, test} from '@playwright/test';
+import {expectSelectedHeaderArea} from './header-helpers';
+
+const root = '/apuntes/lenguajes/csharp';
+const group = root + '/tipos-y-variables';
+const definition = group + '/definicion';
+const nullable = group + '/nullable-referencia';
+
+test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónica', async ({page}) => {
+  for (const path of [root, group]) {
+    await page.goto(path, {waitUntil: 'commit'});
+    await expect(page).toHaveURL(definition);
+    await expect(page.getByRole('heading', {level: 1, name: 'Tipos y variables'})).toBeVisible();
+  }
+  await page.goto('/apuntes/lenguajes');
+  const topic = page.locator('[data-catalog-item="csharp"]');
+  await expect(topic.locator('details[open]')).toHaveCount(0);
+  await topic.getByLabel('C#', {exact: true}).press('Enter');
+  await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
+  await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
+  await expect(page).toHaveURL(nullable);
+  await expectSelectedHeaderArea(page, 'Lenguajes');
+  const compact = page.viewportSize()!.width <= 996;
+  if (compact) await page.locator('.navbar__toggle').click();
+  const menu = page.locator(compact ? '.navbar-sidebar .theme-doc-sidebar-menu' : '.theme-doc-sidebar-container .theme-doc-sidebar-menu');
+  await expect(menu.getByRole('button', {name: 'C#', exact: true})).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu.getByRole('button', {name: 'Tipos y variables', exact: true})).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu.getByRole('link', {name: 'Referencias anulables', exact: true})).toHaveAttribute('aria-current', 'page');
+});
+
+test('csharp: CS8602 muestra el diagnóstico esperado, descarga el ZIP y conserva el favorito', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('CS8602');
+  const result = search.getByRole('link').first();
+  await expect(result).toHaveAttribute('href', nullable);
+  await result.click();
+  await expect(page.getByRole('heading', {level: 1, name: 'Referencias anulables'})).toBeVisible();
+  const diagnostic = page.locator('[data-csharp-example="Reconocer la advertencia CS8602"]');
+  await expect(diagnostic.locator('pre').first()).toContainText('Console.WriteLine(nombre.Length)');
+  await diagnostic.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  await expect(diagnostic.getByRole('region', {name: /^Resultado de/})).toContainText('Advertencia de compilación CS8602');
+  await diagnostic.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await diagnostic.getByText('Ejemplo.csproj', {exact: true}).click();
+  await expect(diagnostic.locator('pre').filter({hasText: '<TargetFramework>net10.0</TargetFramework>'})).toBeVisible();
+  const download = page.waitForEvent('download');
+  await diagnostic.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('advertencia-cs8602.zip');
+  await expect(page.getByRole('button', {name: /^Probar este ejemplo:|^Practicar C#$/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  await page.getByRole('button', {name: 'Guardar en favoritos', exact: true}).click();
+  await page.reload();
+  await expect(page.getByRole('button', {name: 'Quitar de favoritos', exact: true})).toHaveAttribute('aria-pressed', 'true');
+});
