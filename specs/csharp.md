@@ -8840,6 +8840,493 @@ dotnet run --project Ejemplo.csproj
 ```
 
 
+## Proyectos y paquetes
+
+**Clave** `proyectos-y-paquetes`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un proyecto de .NET reúne los archivos que se compilan juntos. Una solución agrupa proyectos para restaurarlos, compilarlos y probarlos como conjunto.
+**Búsqueda** todo-console, solución de tareas, proyectos .NET, biblioteca y consola
+**Para recordar** En `todo-console`, `Todo.Core` contiene el dominio, `Todo.Console` muestra el informe y `Todo.Tests` comprueba sus reglas.
+**Nota** Para empezar un proyecto aparte, `dotnet new console -n Ejemplo -o plantilla -f net10.0` crea los archivos de una consola en la carpeta nueva `plantilla`.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln
+**Ver también** `pruebas/definicion`, `proyectos-y-paquetes/soluciones`
+
+#### Ejecutar la solución todo-console
+
+**Clave** `definicion-todo-console`
+**Objetivo** Restaura las dependencias fijadas, compila los tres proyectos y ejecuta la consola desde la raíz del ZIP.
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Pendientes: 1,3,4,6`. Hay una tarea vencida y 9.5 horas pendientes. El orden por vencimiento es `1,3,6,4`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+dotnet run --project Todo.Console/Todo.Console.csproj --no-build
+```
+
+### Namespaces y using
+
+**Clave** `namespaces`
+**Definición** Un `namespace` agrupa tipos por nombre. `using` permite usar sus nombres cortos en el archivo que los importa.
+**Búsqueda** namespace, using, namespace de archivo, nombre cualificado
+**Para recordar** `Todo.Core.Models.TodoItem` es el nombre cualificado. Una referencia al proyecto permite acceder a sus tipos públicos.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/namespaces
+
+#### Leer el modelo TodoItem
+
+**Clave** `namespaces-todo-console`
+**Objetivo** Identifica `Todo.Core.Models` en el archivo y localiza su importación en `Todo.Console/GlobalUsings.cs`.
+**Archivo** `Todo.Core/Models/TodoItem.cs`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Todo.Core` y `Todo.Console` compilan. La declaración de `TodoItem` queda en `Todo.Core.Models`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+```
+
+### global using y aliases
+
+**Clave** `global-using`
+**Definición** Una directiva `global using` aplica a todo el proyecto. Un alias asigna un nombre corto a un tipo o espacio de nombres.
+**Búsqueda** global using, alias, alias de tipo, implicit usings
+**Para recordar** El alias `TaskItem` identifica a `TodoItem` en la consola y deja disponible el nombre `Task` para asincronía.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/using-directive
+
+#### Importar modelos en todos los archivos de consola
+
+**Clave** `global-using-todo-console`
+**Objetivo** Localiza `TaskItem[]` en `Todo.Console/Program.cs` y sigue el alias hasta el modelo de `Todo.Core`.
+**Archivo** `Todo.Console/GlobalUsings.cs`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Todo.Console` compila y el tipo de los elementos de `pending` es `Todo.Core.Models.TodoItem`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+```
+
+### csproj y TFM
+
+**Clave** `csproj`
+**Definición** El `.csproj` declara el SDK, el tipo de salida y las referencias. El TFM `net10.0` selecciona las API objetivo de .NET 10.
+**Búsqueda** csproj, TFM, TargetFramework, net10.0, Directory.Build.props
+**Para recordar** `TargetFramework` fija las API de destino. `LangVersion` controla la sintaxis y aquí se comparte en `Directory.Build.props`.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props
+
+#### Compilar el ejecutable net10.0
+
+**Clave** `csproj-todo-console`
+**Objetivo** Revisa `OutputType`, `TargetFramework` y la referencia a `Todo.Core`.
+**Archivo** `Todo.Console/Todo.Console.csproj`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Se crea `Todo.Console/bin/Debug/net10.0/Todo.Console.dll`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+```
+
+### SDK y global.json
+
+**Clave** `sdk`
+**Definición** `global.json` controla qué SDK selecciona la CLI al ejecutar comandos desde el proyecto.
+**Búsqueda** global.json, dotnet --version, SDK 10.0.405, rollForward
+**Para recordar** Con `rollForward` en `disable` necesitas instalar la versión indicada. Ejecuta `dotnet --version` en la carpeta descomprimida.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/tools/global-json
+
+#### Comprobar el SDK de la solución
+
+**Clave** `sdk-todo-console`
+**Objetivo** Ejecuta la consulta desde la carpeta `todo-console` para que se aplique su `global.json`.
+**Archivo** `global.json`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La CLI imprime `10.0.405`.
+
+```bash
+dotnet --version
+```
+
+### Soluciones y referencias
+
+**Clave** `soluciones`
+**Definición** La solución `.slnx` enumera los proyectos que se trabajan en conjunto. Cada `ProjectReference` declara una dependencia directa entre proyectos.
+**Búsqueda** slnx, ProjectReference, dotnet sln list, referencias entre proyectos
+**Para recordar** En `todo-console`, tanto la consola como las pruebas referencian a `Todo.Core` en sus `.csproj`.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln
+
+#### Listar los proyectos de la solución
+
+**Clave** `soluciones-todo-console`
+**Objetivo** Compara `Todo.slnx` con las referencias de `Todo.Console.csproj` y `Todo.Tests.csproj`.
+**Archivo** `Todo.slnx`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La lista incluye `Todo.Core`, `Todo.Console` y `Todo.Tests`.
+
+```bash
+dotnet sln Todo.slnx list
+```
+
+### dotnet restore, build y run
+
+**Clave** `cli`
+**Definición** `restore` resuelve dependencias, `build` compila y `run` ejecuta un proyecto de aplicación.
+**Búsqueda** dotnet restore build run, no-restore, no-build, argumentos
+**Para recordar** Después de compilar, `--no-build` ejecuta ese resultado. `--` separa las opciones de la CLI de los argumentos de la aplicación.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run
+
+#### Mostrar las tareas pendientes de Ana
+
+**Clave** `cli-todo-console`
+**Objetivo** Pasa el ID `1` como argumento de la consola tras restaurar y compilar.
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Pendientes: 1,3`, `Ana: 2 pendientes` y `Horas pendientes: 5.0`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+dotnet run --project Todo.Console/Todo.Console.csproj --no-build -- 1
+```
+
+### NuGet y PackageReference
+
+**Clave** `nuget`
+**Definición** `PackageReference` declara una dependencia NuGet en el `.csproj`. Al restaurar, NuGet incluye las dependencias transitivas de los paquetes.
+**Búsqueda** NuGet, PackageReference, lista de paquetes, dependencias transitivas
+**Para recordar** El lector de pruebas de Visual Studio se declara con `PrivateAssets` en `all` para que siga siendo una dependencia privada de `Todo.Tests`.
+**Referencia** https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files
+
+#### Inspeccionar los paquetes del proyecto de pruebas
+
+**Clave** `nuget-todo-console`
+**Objetivo** Identifica el paquete xUnit, el SDK de pruebas y el adaptador. Lista también las dependencias transitivas.
+**Archivo** `Todo.Tests/Todo.Tests.csproj`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Entre los paquetes directos aparecen `xunit` 2.9.3, `Microsoft.NET.Test.Sdk` 17.14.1 y `xunit.runner.visualstudio` 3.1.4.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet list Todo.Tests/Todo.Tests.csproj package --include-transitive --no-restore
+```
+
+### Versionado y lockfile
+
+**Clave** `versionado`
+**Definición** `packages.lock.json` registra el grafo resuelto, incluidas las versiones transitivas. `--locked-mode` comprueba que puede restaurarse ese mismo grafo.
+**Búsqueda** packages.lock.json, RestorePackagesWithLockFile, NuGet lockfile, dotnet restore --locked-mode
+**Para recordar** Los corchetes de `[2.9.3]` fijan una versión exacta. Al actualizarla, revisa también el cambio del lockfile.
+**Referencia** https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files
+
+#### Restaurar sin modificar las versiones fijadas
+
+**Clave** `versionado-todo-console`
+**Objetivo** Restaura la solución. Compara `Todo.Tests/packages.lock.json` con `Todo.Tests.csproj` para distinguir versiones solicitadas y resueltas.
+**Archivo** `Directory.Build.props`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La restauración termina correctamente y los archivos `packages.lock.json` conservan su contenido.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+```
+
+### File-based apps
+
+**Clave** `file-based-apps`
+**Definición** El SDK de .NET 10 permite ejecutar un archivo `.cs` directamente desde la CLI. Sirve para programas cortos con una entrada bien definida.
+**Búsqueda** file-based apps, dotnet run --file, archivo cs sin csproj
+**Para recordar** El script de ejemplo recibe títulos por argumentos. Usa la solución completa para practicar referencias y pruebas de dominio.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run
+
+#### Ejecutar una aplicación de archivo único
+
+**Clave** `file-based-apps-todo-console`
+**Objetivo** Pasa dos títulos al archivo `ContarTareas.cs`.
+**Archivo** `tools/ContarTareas.cs`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Tareas indicadas: 2`.
+
+```bash
+dotnet run --file tools/ContarTareas.cs -- Leer Revisar
+```
+
+### dotnet publish
+
+**Clave** `publish`
+**Definición** `dotnet publish` prepara una carpeta con la aplicación, sus dependencias y la configuración de ejecución.
+**Búsqueda** dotnet publish, Release, framework-dependent, publicar consola
+**Para recordar** Esta publicación depende del runtime .NET 10 en el destino. Puedes ejecutar la DLL desde la carpeta publicada.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish
+
+#### Publicar y ejecutar la versión Release
+
+**Clave** `publish-todo-console`
+**Objetivo** Genera la carpeta `publicado` y consulta con qué configuración quedó compilada la aplicación.
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Aparece `publicado/Todo.Console.dll` y la última orden imprime `Release`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet publish Todo.Console/Todo.Console.csproj -c Release --no-restore -o publicado
+dotnet publicado/Todo.Console.dll --configuracion
+```
+
+### Depuración
+
+**Clave** `depuracion`
+**Definición** Un punto de interrupción detiene temporalmente el programa para inspeccionar variables y recorrer la ejecución.
+**Búsqueda** depuración C#, Debug, breakpoint, punto de interrupción
+**Para recordar** Con el argumento `1`, un punto de interrupción en `GetPendingReport` permite inspeccionar las tareas de Ana y el reloj fijo.
+**Referencia** https://learn.microsoft.com/en-us/visualstudio/debugger/getting-started-with-the-debugger
+
+#### Preparar la configuración Debug
+
+**Clave** `depuracion-todo-console`
+**Objetivo** Verifica la configuración. Abre `Todo.slnx` en un IDE con depurador de .NET y arranca `Todo.Console` con el argumento `1`.
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La orden imprime `Debug`. Al detenerte en `GetPendingReport`, `ownerId` vale `1`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx -c Debug --no-restore
+dotnet run --project Todo.Console/Todo.Console.csproj --no-build -- --configuracion
+```
+
+## Pruebas
+
+**Clave** `pruebas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una prueba automatizada prepara un caso, ejecuta el código y comprueba su comportamiento con aserciones.
+**Búsqueda** pruebas de dominio, pruebas C#, todo-console tests, xUnit
+**Para recordar** En `todo-console` cada prueba crea su propio servicio con la misma semilla. Así los casos pueden ejecutarse en cualquier orden.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices
+**Ver también** `proyectos-y-paquetes/definicion`, `pruebas/dotnet-test`
+
+#### Verificar las reglas del gestor de tareas
+
+**Clave** `definicion-todo-console`
+**Objetivo** Restaura, compila y ejecuta las pruebas de `Todo.Tests` desde la raíz del ZIP.
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Pasan los 10 casos de xUnit. Incluyen propietario ajeno, ID repetido, títulos en blanco y cancelación.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+dotnet test Todo.slnx --no-build --no-restore
+```
+
+### Pruebas unitarias y AAA
+
+**Clave** `unitarias`
+**Definición** AAA organiza una prueba en preparar (`Arrange`), actuar (`Act`) y comprobar (`Assert`).
+**Búsqueda** AAA, Arrange Act Assert, pruebas unitarias
+**Para recordar** Fija el reloj y la fecha de vencimiento en la preparación. Al comprobar el informe, una tarea que vence en ese instante todavía cuenta como pendiente dentro de plazo.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices
+
+#### Probar el límite del vencimiento
+
+**Clave** `unitarias-todo-console`
+**Objetivo** Ejecuta el caso que coloca una tarea exactamente en el instante de referencia.
+**Archivo** `Todo.Tests/TodoServiceTests.cs`
+**Método** `DueAtTheReferenceTimeDoesNotCountAsOverdue`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Pasa una prueba. El informe tiene cero tareas vencidas.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedName~DueAtTheReferenceTimeDoesNotCountAsOverdue
+```
+
+### xUnit Fact y Theory
+
+**Clave** `xunit`
+**Definición** `[Fact]` define un caso individual. `[Theory]` ejecuta el mismo comportamiento para cada conjunto de datos, como los de `[InlineData]`.
+**Búsqueda** xUnit Fact Theory, InlineData, pruebas parametrizadas
+**Para recordar** Una teoría ayuda cuando varias entradas comparten la misma regla. Usa un `Fact` para un caso que necesita su propia preparación.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-csharp-with-xunit
+
+#### Rechazar un título vacío o compuesto de espacios
+
+**Clave** `xunit-todo-console`
+**Objetivo** Filtra la teoría por nombre y comprueba los dos valores suministrados por `InlineData`.
+**Archivo** `Todo.Tests/TodoServiceTests.cs`
+**Método** `RejectsBlankTitlesWithoutChangingTasks`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Pasan dos casos. En ambos se rechaza el alta y el propietario conserva tres tareas.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedName~RejectsBlankTitlesWithoutChangingTasks
+```
+
+### Dobles y dependencias
+
+**Clave** `dobles`
+**Definición** Un doble controlado sustituye una dependencia externa durante la prueba. Inyectar `TimeProvider` permite elegir el reloj del informe.
+**Búsqueda** dobles de prueba, fake, TimeProvider, reloj fijo, dependencias
+**Para recordar** Controlar el reloj evita que el resultado dependa de cuándo se ejecuta el test.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices
+
+#### Comprobar un tablero vacío con un reloj controlado
+
+**Clave** `dobles-todo-console`
+**Objetivo** Observa cómo `FixedClock` entrega la fecha de referencia de la semilla al servicio.
+**Archivo** `Todo.Tests/TodoServiceTests.cs`
+**Método** `AnEmptyBoardHasNoPendingTasks`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Pasa una prueba. El listado y el informe están vacíos y `OverdueCount` vale `0`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedName~AnEmptyBoardHasNoPendingTasks
+```
+
+### Pruebas de integración
+
+**Clave** `integracion`
+**Definición** Una prueba de integración verifica el comportamiento de componentes conectados a través de sus interfaces reales.
+**Búsqueda** prueba de integración, proceso consola, salida y código de salida
+**Para recordar** Al comprobar la consola, verifica su salida y su código de retorno. Eso cubre los argumentos, el modelo y el formato del informe.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/testing/
+**Ver también** `proyectos-y-paquetes/cli`
+
+#### Verificar la consola con el usuario sin tareas
+
+**Clave** `integracion-todo-console`
+**Objetivo** Ejecuta el proyecto armado y pasa el ID de Eva, `3`. La comprobación automatizada del ZIP verifica la misma salida.
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `Eva: 0 pendientes`, `Vencidas: 0`, `Horas pendientes: 0.0` y código de salida `0`.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+dotnet run --project Todo.Console/Todo.Console.csproj --no-build -- 3
+```
+
+### dotnet test
+
+**Clave** `dotnet-test`
+**Definición** `dotnet test` descubre y ejecuta las pruebas del proyecto o de la solución. `--filter` selecciona casos por una expresión.
+**Búsqueda** dotnet test, VSTest, filtro FullyQualifiedName, runner
+**Para recordar** Tras compilar, `--no-build --no-restore` usa los archivos ya preparados. Un filtro ayuda a repetir un fallo sin ejecutar toda la suite.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test
+
+#### Ejecutar las pruebas de Todo.Tests
+
+**Clave** `dotnet-test-todo-console`
+**Objetivo** Ejecuta todos los casos de la solución con el SDK de pruebas y el adaptador de xUnit fijados.
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El resumen de VSTest registra 10 casos aprobados y ningún fallo.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet build Todo.slnx --no-restore
+dotnet test Todo.slnx --no-build --no-restore
+```
+
+### TDD y regresiones
+
+**Clave** `tdd`
+**Definición** En TDD, escribes una prueba que falla por la regla que falta, implementas la regla y luego reorganizas el código manteniendo la prueba en verde.
+**Búsqueda** TDD, rojo verde refactor, regresión, cancelación de informe
+**Para recordar** Para comprobar una cancelación en curso, el reloj del test cancela el token durante la consulta. Así el caso reproduce el momento sin usar esperas arbitrarias.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices
+
+#### Proteger el informe cancelable contra regresiones
+
+**Clave** `tdd-todo-console`
+**Objetivo** Comprueba que cancelar la consulta devuelve una excepción con su token, conserva las tareas y permite consultar de nuevo.
+**Archivo** `Todo.Tests/TodoServiceTests.cs`
+**Método** `CancellationDuringAReportLeavesTasksUnchangedAndAllowsRetry`
+**Proyecto** `todo-console`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`. Para restaurar los paquetes de pruebas se requiere acceso a NuGet o una caché con esos paquetes.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Pasa una prueba. Tras cancelar, la consulta de Ana puede repetirse y sigue encontrando dos pendientes.
+
+```bash
+dotnet restore Todo.slnx --locked-mode
+dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedName~CancellationDuringAReportLeavesTasksUnchangedAndAllowsRetry
+```
+
 ## Fuentes
 
 - [Tipos de C# en Microsoft Learn](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/)
@@ -8857,3 +9344,6 @@ dotnet run --project Ejemplo.csproj
 - [Restricciones de genéricos](https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters)
 - [Matemática genérica](https://learn.microsoft.com/es-es/dotnet/standard/generics/math)
 - [Palabra contextual field](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/field)
+- [Proyectos y soluciones de .NET](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-sln)
+- [Referencias de NuGet y archivo de bloqueo](https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files)
+- [Pruebas con .NET y xUnit](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-csharp-with-xunit)

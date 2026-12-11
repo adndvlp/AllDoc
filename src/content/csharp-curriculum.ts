@@ -1188,5 +1188,112 @@ export const csharpCurriculum = [
         "description": "Las colecciones concurrentes ofrecen operaciones diseñadas para usarse desde varios hilos."
       }
     ]
+  },
+  {
+    "key": "proyectos-y-paquetes",
+    "label": "Proyectos y paquetes",
+    "children": [
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/definicion",
+        "label": "Definición",
+        "description": "Un proyecto de .NET reúne los archivos que se compilan juntos. Una solución agrupa proyectos para restaurarlos, compilarlos y probarlos como conjunto."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/namespaces",
+        "label": "Namespaces y using",
+        "description": "Un `namespace` agrupa tipos por nombre. `using` permite usar sus nombres cortos en el archivo que los importa."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/global-using",
+        "label": "global using y aliases",
+        "description": "Una directiva `global using` aplica a todo el proyecto. Un alias asigna un nombre corto a un tipo o espacio de nombres."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/csproj",
+        "label": "csproj y TFM",
+        "description": "El `.csproj` declara el SDK, el tipo de salida y las referencias. El TFM `net10.0` selecciona las API objetivo de .NET 10."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/sdk",
+        "label": "SDK y global.json",
+        "description": "`global.json` controla qué SDK selecciona la CLI al ejecutar comandos desde el proyecto."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/soluciones",
+        "label": "Soluciones y referencias",
+        "description": "La solución `.slnx` enumera los proyectos que se trabajan en conjunto. Cada `ProjectReference` declara una dependencia directa entre proyectos."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/cli",
+        "label": "dotnet restore, build y run",
+        "description": "`restore` resuelve dependencias, `build` compila y `run` ejecuta un proyecto de aplicación."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/nuget",
+        "label": "NuGet y PackageReference",
+        "description": "`PackageReference` declara una dependencia NuGet en el `.csproj`. Al restaurar, NuGet incluye las dependencias transitivas de los paquetes."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/versionado",
+        "label": "Versionado y lockfile",
+        "description": "`packages.lock.json` registra el grafo resuelto, incluidas las versiones transitivas. `--locked-mode` comprueba que puede restaurarse ese mismo grafo."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/file-based-apps",
+        "label": "File-based apps",
+        "description": "El SDK de .NET 10 permite ejecutar un archivo `.cs` directamente desde la CLI. Sirve para programas cortos con una entrada bien definida."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/publish",
+        "label": "dotnet publish",
+        "description": "`dotnet publish` prepara una carpeta con la aplicación, sus dependencias y la configuración de ejecución."
+      },
+      {
+        "id": "lenguajes/csharp/proyectos-y-paquetes/depuracion",
+        "label": "Depuración",
+        "description": "Un punto de interrupción detiene temporalmente el programa para inspeccionar variables y recorrer la ejecución."
+      }
+    ]
+  },
+  {
+    "key": "pruebas",
+    "label": "Pruebas",
+    "children": [
+      {
+        "id": "lenguajes/csharp/pruebas/definicion",
+        "label": "Definición",
+        "description": "Una prueba automatizada prepara un caso, ejecuta el código y comprueba su comportamiento con aserciones."
+      },
+      {
+        "id": "lenguajes/csharp/pruebas/unitarias",
+        "label": "Pruebas unitarias y AAA",
+        "description": "AAA organiza una prueba en preparar (`Arrange`), actuar (`Act`) y comprobar (`Assert`)."
+      },
+      {
+        "id": "lenguajes/csharp/pruebas/xunit",
+        "label": "xUnit Fact y Theory",
+        "description": "`[Fact]` define un caso individual. `[Theory]` ejecuta el mismo comportamiento para cada conjunto de datos, como los de `[InlineData]`."
+      },
+      {
+        "id": "lenguajes/csharp/pruebas/dobles",
+        "label": "Dobles y dependencias",
+        "description": "Un doble controlado sustituye una dependencia externa durante la prueba. Inyectar `TimeProvider` permite elegir el reloj del informe."
+      },
+      {
+        "id": "lenguajes/csharp/pruebas/integracion",
+        "label": "Pruebas de integración",
+        "description": "Una prueba de integración verifica el comportamiento de componentes conectados a través de sus interfaces reales."
+      },
+      {
+        "id": "lenguajes/csharp/pruebas/dotnet-test",
+        "label": "dotnet test",
+        "description": "`dotnet test` descubre y ejecuta las pruebas del proyecto o de la solución. `--filter` selecciona casos por una expresión."
+      },
+      {
+        "id": "lenguajes/csharp/pruebas/tdd",
+        "label": "TDD y regresiones",
+        "description": "En TDD, escribes una prueba que falla por la regla que falta, implementas la regla y luego reorganizas el código manteniendo la prueba en verde."
+      }
+    ]
   }
 ];

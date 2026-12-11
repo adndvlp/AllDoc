@@ -14,16 +14,19 @@ type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: strin
   inputFiles?: readonly string[];
   sourceFiles?: readonly {path: string; language: string; code: string}[];
   archive?: string;
+  projectArchive?: string;
   expectedFiles?: Readonly<Record<string, string | readonly number[] | null>>;
   minimumLanguageVersion?: string;
   targetFramework?: string;
   expected: {stdout: string; stderr: string; status: number} | {line: number; fragment: string}
     | {line: number; id: string; severity: string}
-    | {phase: string; fragment: string};
+    | {phase: string; fragment: string}
+    | {description: string};
 };
 export type CompiledNote = Omit<CourseNote, 'examples'> & {examples: readonly CExample[]; related?: readonly string[]; reference?: string};
 
 function formatExpected({expected, filename, expectedFiles}: CExample): string {
+  if ('description' in expected) return expected.description;
   if ('id' in expected) {
     const severity = expected.severity === 'error' ? 'Error' : 'Advertencia';
     return [`${severity} de compilación ${expected.id}`, `${filename}, línea ${expected.line}`].join('\n');
@@ -56,7 +59,7 @@ export function CompiledCourseCard({note, language, practiceExample}: {note?: Co
   if (!note || !metadata) throw new Error(`Ficha desconocida de ${languageLabels[language]}`);
   const examples = note.examples.map(example => ({
     ...example, external: practiceExample !== example.id,
-    hint: '', verbatimOutput: true, textOutput: formatExpected(example),
+    hint: '', verbatimOutput: !('description' in example.expected), textOutput: formatExpected(example),
   }));
   return <ConceptNote concept={{...metadata, ...note, examples}} conceptId={note.id} kind={language} language={language}
     formatText={inlineCode} afterContent={<>
@@ -64,13 +67,16 @@ export function CompiledCourseCard({note, language, practiceExample}: {note?: Co
       {note.reference && <p><a href={note.reference}>Referencia oficial</a></p>}
     </>}
     renderCode={example => <>
-      <CodeBlock language={language} title={example.filename}>{example.code}</CodeBlock>
+      <CodeBlock language={example.language ?? language} title={example.filename}>{example.code}</CodeBlock>
       <details className={styles.more}>
         <summary>Ejecutar en tu entorno</summary>
         <p>{example.requirements}</p>
         {example.minimumLanguageVersion && example.targetFramework &&
           <p>La sintaxis requiere C# {example.minimumLanguageVersion} o posterior. El proyecto usa <code>{example.targetFramework}</code>.</p>}
-        {example.archive ? <>
+        {example.projectArchive ? <>
+          <p><a href={fixtureBase + example.projectArchive} download>Descargar solución ZIP</a></p>
+          <p>Descomprime el ZIP y abre una terminal en la carpeta <code>todo-console</code>.</p>
+        </> : example.archive ? <>
           <p><a href={fixtureBase + example.archive} download>Descargar proyecto ZIP</a></p>
           <p>Descomprime el ZIP y abre una terminal en la carpeta del proyecto.</p>
           {example.sourceFiles?.map(file => <details key={file.path} className={styles.more}>
@@ -83,7 +89,7 @@ export function CompiledCourseCard({note, language, practiceExample}: {note?: Co
         {example.inputFiles && <ul>{example.inputFiles.map(path => <li key={path}>
           <a href={fixtureBase + path} download>Descargar {path}</a>
         </li>)}</ul>}
-        <CodeBlock language="bash">{example.commands}</CodeBlock>
+        {example.language !== 'bash' && <CodeBlock language="bash">{example.commands}</CodeBlock>}
       </details>
     </>} />;
 }

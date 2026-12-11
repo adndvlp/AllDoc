@@ -1442,5 +1442,117 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "ConcurrentQueue",
     "TryDequeue",
     "colecciones concurrentes"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/definicion": [
+    "todo-console",
+    "solución de tareas",
+    "proyectos .NET",
+    "biblioteca y consola"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/namespaces": [
+    "namespace",
+    "using",
+    "namespace de archivo",
+    "nombre cualificado"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/global-using": [
+    "global using",
+    "alias",
+    "alias de tipo",
+    "implicit usings"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/csproj": [
+    "csproj",
+    "TFM",
+    "TargetFramework",
+    "net10.0",
+    "Directory.Build.props"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/sdk": [
+    "global.json",
+    "dotnet --version",
+    "SDK 10.0.405",
+    "rollForward"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/soluciones": [
+    "slnx",
+    "ProjectReference",
+    "dotnet sln list",
+    "referencias entre proyectos"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/cli": [
+    "dotnet restore build run",
+    "no-restore",
+    "no-build",
+    "argumentos"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/nuget": [
+    "NuGet",
+    "PackageReference",
+    "lista de paquetes",
+    "dependencias transitivas"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/versionado": [
+    "packages.lock.json",
+    "RestorePackagesWithLockFile",
+    "NuGet lockfile",
+    "dotnet restore --locked-mode"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/file-based-apps": [
+    "file-based apps",
+    "dotnet run --file",
+    "archivo cs sin csproj"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/publish": [
+    "dotnet publish",
+    "Release",
+    "framework-dependent",
+    "publicar consola"
+  ],
+  "lenguajes/csharp/proyectos-y-paquetes/depuracion": [
+    "depuración C#",
+    "Debug",
+    "breakpoint",
+    "punto de interrupción"
+  ],
+  "lenguajes/csharp/pruebas/definicion": [
+    "pruebas de dominio",
+    "pruebas C#",
+    "todo-console tests",
+    "xUnit"
+  ],
+  "lenguajes/csharp/pruebas/unitarias": [
+    "AAA",
+    "Arrange Act Assert",
+    "pruebas unitarias"
+  ],
+  "lenguajes/csharp/pruebas/xunit": [
+    "xUnit Fact Theory",
+    "InlineData",
+    "pruebas parametrizadas"
+  ],
+  "lenguajes/csharp/pruebas/dobles": [
+    "dobles de prueba",
+    "fake",
+    "TimeProvider",
+    "reloj fijo",
+    "dependencias"
+  ],
+  "lenguajes/csharp/pruebas/integracion": [
+    "prueba de integración",
+    "proceso consola",
+    "salida y código de salida"
+  ],
+  "lenguajes/csharp/pruebas/dotnet-test": [
+    "dotnet test",
+    "VSTest",
+    "filtro FullyQualifiedName",
+    "runner"
+  ],
+  "lenguajes/csharp/pruebas/tdd": [
+    "TDD",
+    "rojo verde refactor",
+    "regresión",
+    "cancelación de informe"
   ]
 };

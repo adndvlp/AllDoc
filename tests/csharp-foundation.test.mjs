@@ -31,12 +31,40 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   const blockA = ['fundamentos', 'tipos-y-variables', 'operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas'];
   const blockB = ['clases-y-objetos', 'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos'];
   const blockC = ['patrones', 'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia'];
-  const required = [...blockA, ...blockB, ...blockC];
+  const blockD1 = ['proyectos-y-paquetes', 'pruebas'];
+  const required = [...blockA, ...blockB, ...blockC, ...blockD1];
   assert.deepEqual(groups.slice(0, required.length).map(({key}) => key), required);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
     assert.deepEqual(required.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
   }
+});
+
+test('D1 enlaza las 19 fichas con una solución ZIP reproducible y pruebas de dominio', async () => {
+  const {groups, downloads} = await prepareCsharpSource(markdown);
+  const examples = groups.filter(group => ['proyectos-y-paquetes', 'pruebas'].includes(group.key))
+    .flatMap(group => group.children.flatMap(({body}) => body.examples));
+  assert.equal(examples.length, 19);
+  const archive = 'proyectos/todo-console.zip';
+  const source = async name => (await readFile(new URL('../examples/csharp/todo-console/' + name, import.meta.url), 'utf8'))
+    .replaceAll('\r\n', '\n');
+  const zip = await JSZip.loadAsync(downloads[archive]);
+  for (const name of ['Todo.slnx', 'global.json', 'README.md', 'Todo.Core/Todo.Core.csproj',
+    'Todo.Console/Todo.Console.csproj', 'Todo.Tests/Todo.Tests.csproj', 'Todo.Tests/TodoServiceTests.cs',
+    ...['Core', 'Console', 'Tests'].map(name => `Todo.${name}/packages.lock.json`)]) {
+    assert.equal(await zip.file('todo-console/' + name).async('string'), await source(name), name);
+  }
+  assert.equal(await zip.file('todo-console/global.json').async('string'), (await read('csharp/global.json')).replaceAll('\r\n', '\n'));
+  for (const example of examples) {
+    assert.equal(example.projectArchive, archive);
+    assert.equal(example.external, true);
+    assert.ok(example.expected.description);
+    if (example.language === 'bash') continue;
+    const contents = await source(example.filename);
+    assert.ok(contents.includes(example.code) || contents.replace(/^    /gm, '').includes(example.code), example.id);
+  }
+  assert.ok(Object.keys(zip.files).every(name => !/\/(?:obj|bin)\//.test(name)));
+  assert.deepEqual(downloads[archive], await readFile(new URL('../static/practice/csharp/' + archive, import.meta.url)));
 });
 
 test('C conserva los oráculos de consulta diferida, semilla, validación, cancelación y recursos', () => {
@@ -137,7 +165,7 @@ test('las recetas C# conservan los IDs, el diagnóstico y todos los archivos del
   assert.deepEqual(nullable[2].expected, {id: 'CS8602', severity: 'advertencia', line: 9});
   assert.match(nullable[2].code.split('\n')[8], /nombre\.Length/);
   assert.deepEqual(nullable.map(example => example.minimumLanguageVersion), ['3.0', '8.0', '8.0']);
-  for (const example of examples) {
+  for (const example of examples.filter(example => !example.projectArchive)) {
     assert.deepEqual([example.filename, example.profile, example.languageVersion, example.targetFramework, example.external],
       ['Program.cs', 'csharp', '14.0', 'net10.0', true]);
     const zip = await JSZip.loadAsync(downloads[example.archive]);
@@ -162,5 +190,7 @@ test('el parser descarta variantes duplicadas, proyectos incompatibles y ejecuci
     [markdown.replace('**Argumentos** ["aula norte"]', '**Argumentos** [false]'), /Argumentos inválidos/],
     [markdown.replace('**Entrada** "Ana\\n"', '**Entrada** ["Ana"]'), /Entrada inválida/],
     [markdown.replace('**Ver también** `tipos-y-variables/nullable-referencia`', '**Ver también** `tipos-y-variables/ausente`'), /sin destino/],
+    [markdown.replace('**Archivo** `Todo.Core/Models/TodoItem.cs`', '**Archivo** `../csharp-sdd.md`'), /Archivo desconocido/],
+    [markdown.replace('**Método** `RejectsBlankTitlesWithoutChangingTasks`', '**Método** `NombreAusente`'), /Método de todo-console ausente/],
   ]) assert.throws(() => parseCsharpSource(changed), error);
 });

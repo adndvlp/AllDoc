@@ -1,0 +1,13 @@
+# C# P11 · Proyectos, paquetes y pruebas
+
+El bloque D1 añade 12 fichas de proyectos y paquetes y siete de pruebas. Las 19 fichas comparten un ZIP generado desde la solución `todo-console`. La descarga reúne el dominio `Todo.Core`, la consola `Todo.Console`, las pruebas `Todo.Tests`, el README y los archivos de bloqueo. Los ejemplos se ejecutan con el SDK .NET 10.0.405 y C# 14 en el entorno del lector. [Fichas](../csharp.md#proyectos-y-paquetes) · [README](../../examples/csharp/todo-console/README.md) · [ZIP](../../static/practice/csharp/proyectos/todo-console.zip)
+
+El informe toma como referencia el 15 de enero de 2026 a las 12:00 UTC. Devuelve cuatro tareas pendientes, una vencida y 9.5 horas. Las operaciones del servicio se limitan al propietario indicado. La consola permite consultar un usuario de la semilla o mostrar el informe general. [Contrato del dominio](../../examples/csharp/todo-console/Todo.Core/Services/ITodoService.cs)
+
+El 11 de diciembre de 2026, en macOS ARM64, las tres pruebas editoriales iniciales fallaron por las fichas, el archivo y las rutas ausentes. La primera ejecución de xUnit falló al compilar con CS0234 porque aún faltaban los modelos y el servicio.
+
+Con el dominio implementado, el ZIP extraído en una carpeta vacía pasó `dotnet restore --locked-mode`, `dotnet build --no-restore` y los diez casos de xUnit. La prueba del ZIP verificó el informe general, los informes de Ana y Eva, el rechazo de un identificador desconocido, la aplicación de archivo único, la plantilla de consola y el ejecutable publicado en Release. Un cambio de versión de xUnit en la copia de prueba fue rechazado con NU1004 y conservó los tres archivos de bloqueo. [Prueba del ZIP](../../tests/csharp-todo-console.native.mjs) · [Casos xUnit](../../examples/csharp/todo-console/Todo.Tests/TodoServiceTests.cs)
+
+El build local incluyó las 234 fichas de C#, la portada y el catálogo de Lenguajes. Se cotejaron las 19 rutas nuevas y su enlace al ZIP. Los 49 casos de Chromium pasaron en siete tamaños entre la primera corrida y la repetición de los siete que chocaron con el build local incompleto. El workflow de C# comprueba la descarga y ejecuta la verificación del ZIP en Linux con el SDK fijado. [Pruebas de navegador](../../tests/ui/csharp.spec.ts) · [Workflow](../../.github/workflows/csharp-docs.yml)
+
+La suite general registró 745 aprobadas, cinco omitidas y un fallo en una expectativa que aún excluía C++ y C# del catálogo de Lenguajes. Tras actualizar la lista esperada, pasaron las 39 pruebas repetidas de contenido, navegación, catálogo y búsqueda. [Aserción del catálogo](../../tests/sql-navigation.test.ts)

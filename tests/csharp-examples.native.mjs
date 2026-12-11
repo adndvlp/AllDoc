@@ -9,7 +9,7 @@ import {parseCsharpSource} from '../scripts/lib/csharp-notes.mjs';
 import sdk from '../specs/csharp/global.json' with {type: 'json'};
 
 const {groups} = parseCsharpSource(await readFile(new URL('../specs/csharp.md', import.meta.url), 'utf8'));
-const examples = groups.flatMap(group => group.children.flatMap(({body}) => body.examples));
+const examples = groups.flatMap(group => group.children.flatMap(({body}) => body.examples)).filter(example => !example.projectArchive);
 const normalize = value => value.replaceAll('\r\n', '\n');
 const repairs = {
   CS0029: ['int cantidad = "42";', 'int cantidad = 42;'],

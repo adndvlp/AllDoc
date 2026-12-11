@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {parseCompiledSource, prepareCompiledSource} from './c-notes.mjs';
 import {fence, parseRelatedNotes} from './course-notes.mjs';
+import {readTodoConsoleExcerpt, todoConsoleArchive, zipTodoConsole} from './csharp-todo-console.mjs';
 import sdk from '../../specs/csharp/global.json' with {type: 'json'};
 
 const blocks = new RegExp(String.raw`^${fence}([^\n]+)\n([\s\S]*?)\n${fence}(?=\n|$)`, 'gm');
@@ -13,11 +14,27 @@ function parseJson(fields, label, id) {
   try {return JSON.parse(fields.get(label));} catch {throw new Error(`${label} inválido en ${id}`);}
 }
 
+function parseTodoConsoleExample({fields, id, title, commands, snippets}) {
+  const instructions = fields.get('Objetivo');
+  const requirements = fields.get('Requisitos');
+  const description = fields.get('Resultado esperado');
+  const filename = /^`([^`]+)`$/.exec(fields.get('Archivo') ?? '')?.[1];
+  const method = /^`([A-Za-z][A-Za-z0-9]*)`$/.exec(fields.get('Método') ?? '')?.[1];
+  if (!instructions || !requirements || !description || snippets.length !== 0 || (fields.has('Archivo') && !filename)
+    || (fields.has('Método') && (!filename || !method))
+    || fields.get('Tipo de resultado') !== '`proyecto`' || fields.has('Entrada') || fields.has('Argumentos')) {
+    throw new Error('Receta de todo-console incompleta en ' + id);
+  }
+  const excerpt = filename ? readTodoConsoleExcerpt(filename, method) : {filename: 'Terminal', language: 'bash', code: commands};
+  return {...excerpt, id, title, instructions, requirements, commands, profile: 'csharp', external: true,
+    projectArchive: todoConsoleArchive, resultKind: 'proyecto', expected: {description},
+    textOutput: description, resultLabel: 'Ver resultado esperado'};
+}
+
 function parseExample(part, numberedId) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const content = lines.join('\n');
   const snippets = [...content.matchAll(blocks)];
-  const [, codeLanguage, code] = snippets.shift() ?? [];
   const [, shell, commands] = snippets.pop() ?? [];
   const fields = new Map();
   const prose = content.replace(blocks, '').replace(/^\*\*([^*]+)\*\* (.+)$/gm, (_, label, value) => {
@@ -30,17 +47,24 @@ function parseExample(part, numberedId) {
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
+  if (!key || !title || prose.trim() || fields.get('Perfil') !== '`csharp`' || fields.get('Modo') !== '`local`'
+    || shell !== 'bash' || !commands?.trim()) {
+    throw new Error('Receta de C# incompleta en ' + numberedId);
+  }
+  const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
+  if (fields.get('Proyecto') === '`todo-console`') {
+    return parseTodoConsoleExample({fields, id, title, commands, snippets});
+  }
+  const [, codeLanguage, code] = snippets.shift() ?? [];
   const resultKind = /^`(salida|diagnostico)`$/.exec(fields.get('Tipo de resultado') ?? '')?.[1];
   const [, projectHeader, inlineProject] = snippets[0] ?? [];
   const project = fields.has('Proyecto')
     ? fields.get('Proyecto') === `\`${projectFile}\`` && snippets.length === 0 && defaultProject
     : snippets.length === 1 && projectHeader === 'xml ' + projectFile && inlineProject;
-  if (!key || !minimumLanguageVersion || !title || !instructions || !requirements || !resultKind || prose.trim()
-    || fields.get('Archivo') !== '`Program.cs`' || fields.get('Perfil') !== '`csharp`' || fields.get('Modo') !== '`local`'
-    || codeLanguage !== 'csharp' || !code?.trim() || !project || shell !== 'bash' || !commands?.trim()) {
+  if (!minimumLanguageVersion || !instructions || !requirements || !resultKind
+    || fields.get('Archivo') !== '`Program.cs`' || codeLanguage !== 'csharp' || !code?.trim() || !project) {
     throw new Error('Receta de C# incompleta en ' + numberedId);
   }
-  const id = numberedId.slice(0, numberedId.lastIndexOf('/') + 1) + key;
   if (!/<Project Sdk="Microsoft\.NET\.Sdk">/.test(project) || !Object.entries(projectSettings).every(([name, value]) => {
     const elements = [...project.matchAll(new RegExp(`<${name}>([^<]+)</${name}>`, 'g'))];
     return elements.length === 1 && elements[0][1].trim() === value;
@@ -89,4 +113,10 @@ function parseNote(summary, id) {
 
 const format = {tool: 'csharp', label: 'C#', parseExample, parseNote};
 export const parseCsharpSource = markdown => parseCompiledSource(markdown, format);
-export const prepareCsharpSource = markdown => prepareCompiledSource(markdown, format);
+export async function prepareCsharpSource(markdown) {
+  const course = await prepareCompiledSource(markdown, format);
+  if (course.groups.some(({children}) => children.some(({body}) => body.examples.some(example => example.projectArchive)))) {
+    course.downloads[todoConsoleArchive] = await zipTodoConsole();
+  }
+  return course;
+}

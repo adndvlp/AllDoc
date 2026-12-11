@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Todo.Core/Todo.Core.csproj" />
+  <Project Path="Todo.Console/Todo.Console.csproj" />
+  <Project Path="Todo.Tests/Todo.Tests.csproj" />
+</Solution>
