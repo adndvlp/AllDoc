@@ -24,6 +24,17 @@ test('el inicio de .NET usa binarios verificados en memoria y URLs exactas para 
   assert.throws(() => load('dotnetjs', 'consulta', './dotnet.js?variante=extra'), /origen/);
 });
 
+test('la portada del prototipo se abre como HTML al navegar a la raíz', () => {
+  const body = Buffer.from('<!doctype html><title>Prototipo C#</title>');
+  const handler = probeHandler(new Map([['/', {body}]]), () => appCsp('http://127.0.0.1:39005'));
+  const response = {writeHead(status, headers) {Object.assign(this, {status, headers}); return this;},
+    end(content) {this.body = content;}};
+  handler({method: 'GET', url: '/', headers: {}}, response);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers['Content-Type'], 'text/html; charset=utf-8');
+  assert.equal(response.body, body);
+});
+
 test('la entrega del Worker bloquea conexiones y el servidor solo sirve rutas estáticas sin consultas', () => {
   const app = 'http://127.0.0.1:39004';
   const runtime = 'http://localhost:39005';

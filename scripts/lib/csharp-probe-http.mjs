@@ -9,7 +9,7 @@ export const frameCsp = app => `default-src 'none'; script-src 'self'; worker-sr
 export const appCsp = runtime => `default-src 'none'; script-src 'self'; frame-src ${runtime}; frame-ancestors 'none'; base-uri 'none'`;
 
 function mime(path) {
-  if (path.endsWith('.html')) return 'text/html; charset=utf-8';
+  if (path === '/' || path.endsWith('.html')) return 'text/html; charset=utf-8';
   if (/\.[cm]?js$/.test(path)) return 'text/javascript; charset=utf-8';
   if (path.endsWith('.wasm')) return 'application/wasm';
   if (path.endsWith('.json')) return 'application/json';
