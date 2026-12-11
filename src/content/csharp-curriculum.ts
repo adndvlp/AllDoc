@@ -817,5 +817,376 @@ export const csharpCurriculum = [
         "description": "La complejidad temporal describe cómo crece el trabajo con la entrada. La espacial describe cómo crece la memoria adicional."
       }
     ]
+  },
+  {
+    "key": "patrones",
+    "label": "Patrones",
+    "children": [
+      {
+        "id": "lenguajes/csharp/patrones/definicion",
+        "label": "Definición",
+        "description": "Un patrón prueba el tipo, valor o forma de una expresión con `is` o `switch`."
+      },
+      {
+        "id": "lenguajes/csharp/patrones/tipo-constante",
+        "label": "Patrones de tipo y constantes",
+        "description": "Un patrón de tipo comprueba compatibilidad. Un patrón constante reconoce un valor fijo como cero o `null`."
+      },
+      {
+        "id": "lenguajes/csharp/patrones/relacionales-logicos",
+        "label": "Patrones relacionales y lógicos",
+        "description": "Los patrones relacionales comparan con un límite constante. `and`, `or` y `not` combinan coincidencias."
+      },
+      {
+        "id": "lenguajes/csharp/patrones/propiedad",
+        "label": "Patrones de propiedad",
+        "description": "Un patrón de propiedad comprueba miembros por su nombre y requiere un valor exterior presente."
+      },
+      {
+        "id": "lenguajes/csharp/patrones/posicionales",
+        "label": "Patrones posicionales",
+        "description": "Un patrón posicional comprueba componentes en el orden de una tupla o de su deconstrucción."
+      },
+      {
+        "id": "lenguajes/csharp/patrones/lista",
+        "label": "Patrones de lista",
+        "description": "Un patrón de lista compara longitud y posiciones de una secuencia indexable. Una porción `..` permite elementos intermedios."
+      },
+      {
+        "id": "lenguajes/csharp/patrones/switch-expression",
+        "label": "switch expression y exhaustividad",
+        "description": "Una expresión `switch` devuelve el valor del primer brazo que coincide. El descarte `_` cubre valores restantes."
+      },
+      {
+        "id": "lenguajes/csharp/patrones/when",
+        "label": "Guards when",
+        "description": "La guarda `when` añade una condición booleana que se evalúa después del patrón."
+      }
+    ]
+  },
+  {
+    "key": "delegados-y-eventos",
+    "label": "Delegados y eventos",
+    "children": [
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/definicion",
+        "label": "Definición",
+        "description": "Un delegado representa operaciones que comparten una firma. Puedes guardarlo, pasarlo como argumento e invocarlo después."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/delegate",
+        "label": "delegate",
+        "description": "La declaración `delegate` crea un tipo con nombre y una firma propia. Los métodos compatibles se pueden asignar a ese tipo."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/action-func",
+        "label": "Action y Func",
+        "description": "`Action` describe una operación sin resultado. En `Func`, el último argumento de tipo identifica el resultado."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/predicate",
+        "label": "Predicate",
+        "description": "`Predicate<T>` recibe un elemento y devuelve una condición booleana. `Array.FindAll` acepta ese delegado como criterio de selección."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/lambda",
+        "label": "Expresiones lambda",
+        "description": "Una lambda declara una operación breve con una expresión o un bloque. El tipo de destino ayuda a inferir sus parámetros."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/closures",
+        "label": "Capturas y closures",
+        "description": "Una lambda puede capturar una variable de su entorno. Al invocarla observa el valor actual de esa variable."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/event",
+        "label": "Eventos y suscripción",
+        "description": "Un evento permite suscribirse a una notificación. La clase que lo declara decide cuándo emitirla."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/event-handler",
+        "label": "EventHandler",
+        "description": "`EventHandler<TEventArgs>` ofrece una firma común para identificar el emisor y enviar datos junto a un aviso."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/extension-methods",
+        "label": "Métodos de extensión",
+        "description": "Un método estático con `this` en el primer parámetro puede llamarse con sintaxis de instancia si está en ámbito."
+      },
+      {
+        "id": "lenguajes/csharp/delegados-y-eventos/extension-blocks",
+        "label": "Bloques de extensión",
+        "description": "C# 14 reúne miembros relacionados en un bloque `extension`. También permite definir propiedades de extensión."
+      }
+    ]
+  },
+  {
+    "key": "linq",
+    "label": "LINQ",
+    "children": [
+      {
+        "id": "lenguajes/csharp/linq/definicion",
+        "label": "Definición",
+        "description": "LINQ reúne operadores tipados para seleccionar, ordenar y combinar datos."
+      },
+      {
+        "id": "lenguajes/csharp/linq/sintaxis",
+        "label": "Sintaxis de consulta y de métodos",
+        "description": "Puedes escribir algunas consultas con cláusulas como `from` y `where`, o con métodos. El compilador traduce las cláusulas a llamadas."
+      },
+      {
+        "id": "lenguajes/csharp/linq/where",
+        "label": "Where",
+        "description": "`Where` selecciona los elementos que cumplen un predicado. En LINQ to Objects el filtro se aplica al recorrer la consulta."
+      },
+      {
+        "id": "lenguajes/csharp/linq/select",
+        "label": "Select y SelectMany",
+        "description": "`Select` proyecta un resultado por elemento. `SelectMany` concatena los elementos de las secuencias proyectadas."
+      },
+      {
+        "id": "lenguajes/csharp/linq/order-by",
+        "label": "OrderBy y ThenBy",
+        "description": "`OrderBy` establece el criterio principal y `ThenBy` agrega un criterio para los empates."
+      },
+      {
+        "id": "lenguajes/csharp/linq/group-by",
+        "label": "GroupBy",
+        "description": "`GroupBy` reúne elementos por una clave común. Cada grupo ofrece su clave y sus elementos."
+      },
+      {
+        "id": "lenguajes/csharp/linq/join",
+        "label": "Join y GroupJoin",
+        "description": "`Join` devuelve pares con claves coincidentes. `GroupJoin` asocia cada elemento izquierdo con su grupo, que puede estar vacío."
+      },
+      {
+        "id": "lenguajes/csharp/linq/conjuntos",
+        "label": "Distinct y operaciones de conjuntos",
+        "description": "`Distinct` elimina duplicados. `Union`, `Intersect` y `Except` combinan secuencias según un criterio de igualdad."
+      },
+      {
+        "id": "lenguajes/csharp/linq/any-all",
+        "label": "Any y All",
+        "description": "`Any` pregunta si hay una coincidencia. `All` pregunta si cada elemento cumple la condición."
+      },
+      {
+        "id": "lenguajes/csharp/linq/agregaciones",
+        "label": "Count y agregaciones",
+        "description": "`Count` devuelve la cantidad de elementos. `Sum`, `Min`, `Max` y `Average` resumen valores."
+      },
+      {
+        "id": "lenguajes/csharp/linq/first",
+        "label": "First y FirstOrDefault",
+        "description": "`First` obtiene el primer resultado y falla si falta. `FirstOrDefault` devuelve un valor predeterminado cuando no encuentra elementos."
+      },
+      {
+        "id": "lenguajes/csharp/linq/single",
+        "label": "Single y SingleOrDefault",
+        "description": "`Single` exige una coincidencia. `SingleOrDefault` admite cero coincidencias y rechaza las coincidencias múltiples."
+      },
+      {
+        "id": "lenguajes/csharp/linq/paginacion",
+        "label": "Skip y Take",
+        "description": "`Skip` descarta elementos de la secuencia y `Take` limita los siguientes."
+      },
+      {
+        "id": "lenguajes/csharp/linq/materializacion",
+        "label": "ToList, ToArray y ToDictionary",
+        "description": "Estos operadores ejecutan una consulta y guardan sus resultados en una lista, array o diccionario."
+      },
+      {
+        "id": "lenguajes/csharp/linq/ejecucion-diferida",
+        "label": "Ejecución diferida",
+        "description": "Una consulta diferida conserva las operaciones y lee la fuente al enumerarla. Una enumeración posterior puede observar cambios en la fuente."
+      },
+      {
+        "id": "lenguajes/csharp/linq/queryable",
+        "label": "IEnumerable e IQueryable",
+        "description": "`IEnumerable<T>` permite recorrer elementos. `IQueryable<T>` expone una expresión y un proveedor que puede interpretarla."
+      }
+    ]
+  },
+  {
+    "key": "excepciones-y-recursos",
+    "label": "Excepciones y recursos",
+    "children": [
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/definicion",
+        "label": "Definición",
+        "description": "Una excepción interrumpe el flujo habitual y se propaga hasta un controlador compatible."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/try-catch",
+        "label": "try y catch",
+        "description": "`try` delimita instrucciones que pueden fallar. `catch` maneja una excepción compatible con su tipo."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/catch-filtros",
+        "label": "Catch múltiple y filtros",
+        "description": "Puedes encadenar controladores y usar `when` para evaluar una condición adicional."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/finally",
+        "label": "finally",
+        "description": "`finally` ejecuta instrucciones de limpieza al salir del bloque por retorno, flujo normal o propagación de una excepción."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/throw",
+        "label": "throw y relanzamiento",
+        "description": "`throw` inicia una excepción. Dentro de su `catch`, `throw;` la vuelve a propagar conservando el punto original de la traza."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/excepciones-propias",
+        "label": "Excepciones propias",
+        "description": "Una excepción propia expresa un fallo que el llamador necesita distinguir por su tipo."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/using-dispose",
+        "label": "IDisposable y using",
+        "description": "`using` llama a `Dispose` al salir del ámbito del recurso, incluso si la operación falla."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/await-using",
+        "label": "IAsyncDisposable y await using",
+        "description": "`await using` espera a que se complete `DisposeAsync` al salir del ámbito."
+      },
+      {
+        "id": "lenguajes/csharp/excepciones-y-recursos/validacion",
+        "label": "Errores esperables y validación",
+        "description": "Un método `Try` permite informar que un dato esperado no pudo convertirse o no cumple un criterio."
+      }
+    ]
+  },
+  {
+    "key": "biblioteca-estandar",
+    "label": "Biblioteca estándar",
+    "children": [
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/definicion",
+        "label": "Definición",
+        "description": "La biblioteca estándar de .NET ofrece tipos y operaciones para trabajar con fechas, colecciones, formatos y entrada o salida."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/math",
+        "label": "Math y redondeo",
+        "description": "`Math` reúne operaciones numéricas. `Math.Round` admite distintas reglas para redondear un empate."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/fecha-hora",
+        "label": "DateTime y DateTimeOffset",
+        "description": "`DateTime` representa una fecha y hora con un `Kind`. `DateTimeOffset` conserva también el desplazamiento respecto a UTC."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/tiempo",
+        "label": "DateOnly, TimeOnly y TimeSpan",
+        "description": "`DateOnly` guarda una fecha de calendario, `TimeOnly` una hora del día y `TimeSpan` una duración."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/guid",
+        "label": "Guid",
+        "description": "Un `Guid` es un identificador de 128 bits con varias representaciones textuales."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/random",
+        "label": "Random y semilla",
+        "description": "`Random` produce números pseudoaleatorios. Una semilla fija permite repetir la secuencia bajo la misma implementación y llamadas."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/cultura",
+        "label": "CultureInfo",
+        "description": "`CultureInfo` representa convenciones regionales, como los separadores numéricos y los formatos de fecha."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/json",
+        "label": "JSON con System.Text.Json",
+        "description": "`JsonSerializer` convierte objetos de .NET en JSON y reconstruye objetos de un tipo conocido. Las opciones controlan detalles como el nombre de las propiedades."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/regex",
+        "label": "Expresiones regulares",
+        "description": "Una expresión regular describe un patrón de texto que puedes buscar o usar para validar una entrada."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/archivos",
+        "label": "Path, File y Directory",
+        "description": "`Path` compone rutas, `Directory` organiza directorios y `File` lee o escribe archivos."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/streams",
+        "label": "Stream y MemoryStream",
+        "description": "Un `Stream` transporta bytes. `MemoryStream` los guarda en memoria y permite reposicionar el cursor."
+      },
+      {
+        "id": "lenguajes/csharp/biblioteca-estandar/http-client",
+        "label": "HttpClient",
+        "description": "`HttpClient` envía peticiones HTTP y recibe respuestas. Quien llama decide cómo interpretar el estado y el contenido."
+      }
+    ]
+  },
+  {
+    "key": "asincronia-y-concurrencia",
+    "label": "Asincronía y concurrencia",
+    "children": [
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/definicion",
+        "label": "Definición",
+        "description": "La asincronía permite esperar una operación sin detener el flujo en una espera síncrona. Varias operaciones concurrentes pueden estar en curso."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/task",
+        "label": "Task y Task<T>",
+        "description": "`Task` representa la finalización de una operación. `Task<T>` representa además un valor devuelto."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/async-await",
+        "label": "async y await",
+        "description": "Un método `async` puede usar `await` para continuar cuando la operación esperada termina."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/when-all-any",
+        "label": "Task.WhenAll y WhenAny",
+        "description": "`WhenAll` termina cuando concluyen todas las tareas suministradas. `WhenAny` devuelve la tarea que acaba primero."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/cancelacion",
+        "label": "CancellationToken",
+        "description": "Un `CancellationToken` comunica una petición de cancelación. La operación coopera al consultar el token o pasarlo a una API que lo admite."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/errores-async",
+        "label": "Excepciones asíncronas",
+        "description": "Un método asíncrono que devuelve `Task` comunica el fallo por esa tarea. Al esperarla, el llamador puede capturarlo."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/async-streams",
+        "label": "IAsyncEnumerable y await foreach",
+        "description": "`IAsyncEnumerable<T>` permite producir elementos conforme están disponibles. El consumidor avanza con `await foreach`."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/value-task",
+        "label": "ValueTask",
+        "description": "`ValueTask<T>` puede contener un valor inmediato o una operación pendiente. Su utilidad depende de cuántas operaciones terminan de inmediato."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/task-run",
+        "label": "Task.Run y CPU",
+        "description": "`Task.Run` encola trabajo en el grupo de hilos. Sirve para apartar un cálculo cuando el llamador debe mantenerse receptivo."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/thread",
+        "label": "Thread y sincronización",
+        "description": "`Thread` representa un hilo administrado. `Start` lo inicia y `Join` espera su finalización de forma bloqueante."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/sincronizacion",
+        "label": "lock e Interlocked",
+        "description": "`lock` protege una sección crítica cuando todos los participantes usan el mismo bloqueo. `Interlocked` ofrece operaciones atómicas sobre una ubicación."
+      },
+      {
+        "id": "lenguajes/csharp/asincronia-y-concurrencia/concurrentes",
+        "label": "Colecciones concurrentes",
+        "description": "Las colecciones concurrentes ofrecen operaciones diseñadas para usarse desde varios hilos."
+      }
+    ]
   }
 ];

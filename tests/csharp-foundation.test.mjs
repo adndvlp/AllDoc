@@ -30,11 +30,35 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   const {groups} = parseCsharpSource(markdown);
   const blockA = ['fundamentos', 'tipos-y-variables', 'operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas'];
   const blockB = ['clases-y-objetos', 'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos'];
-  const required = [...blockA, ...blockB];
+  const blockC = ['patrones', 'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia'];
+  const required = [...blockA, ...blockB, ...blockC];
   assert.deepEqual(groups.slice(0, required.length).map(({key}) => key), required);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
     assert.deepEqual(required.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
+  }
+});
+
+test('C conserva los oráculos de consulta diferida, semilla, validación, cancelación y recursos', () => {
+  const {groups} = parseCsharpSource(markdown);
+  const recipes = new Map(groups.flatMap(group => group.children.flatMap(({body}) => body.examples.map(example => [example.id, example]))));
+  const find = id => recipes.get('csharp/' + id);
+  for (const [id, stdout] of [
+    ['linq/where/filtrar-pendientes', 'Pendientes: 1,3,4,6\nAna: 2\nVencidas: 1\n'],
+    ['linq/ejecucion-diferida/repetir-consulta', 'Primera: 2\nSegunda: 2,4\nCopia: 2\n'],
+    ['linq/join/conservar-usuarios-sin-tareas', 'Join: Ana,Luis\nAna: 1,2,3\nLuis: 4,5,6\nEva: ninguna\n'],
+    ['excepciones-y-recursos/await-using/liberar-recurso-asincrono', 'En uso\nLiberado\nFuera\n'],
+    ['asincronia-y-concurrencia/cancelacion/cancelar-espera', 'Preparada\nCancelada\n'],
+    ['asincronia-y-concurrencia/cancelacion/informe-cancelable-de-tareas', 'Usuarios: 3\nTareas: 6\nPendientes: 1,3,4,6\n'
+      + 'Ana: 2 pendientes\nEva: 0 pendientes\nVencidas: 1\nHoras pendientes: 9.5\nPrioridad High: 3\n'
+      + 'Por vencimiento: 1,3,6,4\nPendientes en JSON: [1,3,4,6]\n'
+      + 'Sin tareas: 0\nTítulo vacío: rechazado\nPropietario inexistente: rechazado\nID repetido: rechazado\n'
+      + 'Cambio ajeno: rechazado\nTareas tras los rechazos: 6\nInforme cancelado\n'],
+  ]) assert.deepEqual(find(id)?.expected, {stdout, stderr: '', status: 0}, id);
+  assert.equal(find('delegados-y-eventos/extension-blocks/agregar-propiedad-de-extension')?.minimumLanguageVersion, '14.0');
+  const exercise = find('asincronia-y-concurrencia/cancelacion/informe-cancelable-de-tareas');
+  for (const marker of ['CancellationToken', 'Timeout.Infinite', 'DateTimeOffset', 'record TodoItem', 'Where(', 'InvariantCulture']) {
+    assert.ok(exercise.code.includes(marker), marker);
   }
 });
 

@@ -1068,5 +1068,379 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "O(log n)",
     "memoria auxiliar",
     "comparaciones"
+  ],
+  "lenguajes/csharp/patrones/definicion": [
+    "pattern matching",
+    "patrones C#",
+    "is",
+    "switch"
+  ],
+  "lenguajes/csharp/patrones/tipo-constante": [
+    "patrón de tipo",
+    "patrón constante",
+    "null"
+  ],
+  "lenguajes/csharp/patrones/relacionales-logicos": [
+    "and",
+    "or",
+    "not",
+    "intervalos"
+  ],
+  "lenguajes/csharp/patrones/propiedad": [
+    "property pattern",
+    "propiedades",
+    "patrón recursivo"
+  ],
+  "lenguajes/csharp/patrones/posicionales": [
+    "positional pattern",
+    "Deconstruct",
+    "tupla"
+  ],
+  "lenguajes/csharp/patrones/lista": [
+    "list patterns",
+    "slice pattern",
+    "patrones de lista"
+  ],
+  "lenguajes/csharp/patrones/switch-expression": [
+    "switch expression",
+    "exhaustividad",
+    "descarte"
+  ],
+  "lenguajes/csharp/patrones/when": [
+    "when guard",
+    "guarda switch"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/definicion": [
+    "delegado C#",
+    "función como valor",
+    "firma"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/delegate": [
+    "delegate",
+    "grupo de métodos",
+    "delegado con nombre"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/action-func": [
+    "Action",
+    "Func",
+    "tipos de delegado"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/predicate": [
+    "Predicate",
+    "bool",
+    "FindAll"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/lambda": [
+    "lambda",
+    "=>",
+    "expresión o bloque"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/closures": [
+    "closure",
+    "captura",
+    "variable capturada"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/event": [
+    "event",
+    "suscripción",
+    "publicar",
+    "+=",
+    "-="
+  ],
+  "lenguajes/csharp/delegados-y-eventos/event-handler": [
+    "EventHandler",
+    "EventArgs",
+    "sender"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/extension-methods": [
+    "extension method",
+    "this",
+    "métodos de extensión"
+  ],
+  "lenguajes/csharp/delegados-y-eventos/extension-blocks": [
+    "extension blocks",
+    "extensión C# 14",
+    "propiedad de extensión"
+  ],
+  "lenguajes/csharp/linq/definicion": [
+    "LINQ",
+    "Language Integrated Query",
+    "consultas en memoria"
+  ],
+  "lenguajes/csharp/linq/sintaxis": [
+    "query syntax",
+    "method syntax",
+    "from where select"
+  ],
+  "lenguajes/csharp/linq/where": [
+    "Where",
+    "Enumerable.Where",
+    "filtrar pendientes",
+    "predicado",
+    "tareas vencidas"
+  ],
+  "lenguajes/csharp/linq/select": [
+    "Select",
+    "SelectMany",
+    "proyectar",
+    "aplanar"
+  ],
+  "lenguajes/csharp/linq/order-by": [
+    "OrderBy",
+    "ThenBy",
+    "ordenar",
+    "desempate",
+    "fechas nulas"
+  ],
+  "lenguajes/csharp/linq/group-by": [
+    "GroupBy",
+    "agrupación",
+    "IGrouping",
+    "prioridad"
+  ],
+  "lenguajes/csharp/linq/join": [
+    "Join",
+    "GroupJoin",
+    "Left Join",
+    "DefaultIfEmpty",
+    "Eva"
+  ],
+  "lenguajes/csharp/linq/conjuntos": [
+    "Distinct",
+    "Union",
+    "Intersect",
+    "Except",
+    "conjuntos"
+  ],
+  "lenguajes/csharp/linq/any-all": [
+    "Any",
+    "All",
+    "cuantificador",
+    "secuencia vacía"
+  ],
+  "lenguajes/csharp/linq/agregaciones": [
+    "Count",
+    "Sum",
+    "Min",
+    "Max",
+    "Average",
+    "agregaciones"
+  ],
+  "lenguajes/csharp/linq/first": [
+    "First",
+    "FirstOrDefault",
+    "primera fila",
+    "ausencia"
+  ],
+  "lenguajes/csharp/linq/single": [
+    "Single",
+    "SingleOrDefault",
+    "ID único",
+    "duplicados"
+  ],
+  "lenguajes/csharp/linq/paginacion": [
+    "Skip",
+    "Take",
+    "paginación",
+    "offset"
+  ],
+  "lenguajes/csharp/linq/materializacion": [
+    "ToList",
+    "ToArray",
+    "ToDictionary",
+    "materialización"
+  ],
+  "lenguajes/csharp/linq/ejecucion-diferida": [
+    "ejecución diferida",
+    "deferred execution",
+    "IEnumerable",
+    "snapshot"
+  ],
+  "lenguajes/csharp/linq/queryable": [
+    "IEnumerable",
+    "IQueryable",
+    "expression tree",
+    "proveedor LINQ"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/definicion": [
+    "excepciones",
+    "propagación",
+    "error de ejecución"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/try-catch": [
+    "try catch",
+    "FormatException",
+    "parse"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/catch-filtros": [
+    "catch múltiple",
+    "when",
+    "exception filters"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/finally": [
+    "finally",
+    "limpieza",
+    "return",
+    "try finally"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/throw": [
+    "throw",
+    "relanzamiento",
+    "stack trace"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/excepciones-propias": [
+    "custom exception",
+    "excepción propia",
+    "error de dominio"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/using-dispose": [
+    "IDisposable",
+    "using",
+    "liberar recursos",
+    "Dispose"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/await-using": [
+    "IAsyncDisposable",
+    "DisposeAsync",
+    "await using"
+  ],
+  "lenguajes/csharp/excepciones-y-recursos/validacion": [
+    "validación",
+    "TryParse",
+    "error esperado",
+    "dato inválido"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/definicion": [
+    "BCL",
+    "biblioteca estándar",
+    "APIs .NET"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/math": [
+    "Math.Round",
+    "MidpointRounding",
+    "decimal",
+    "redondeo"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/fecha-hora": [
+    "DateTime",
+    "DateTimeOffset",
+    "UTC",
+    "desplazamiento"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/tiempo": [
+    "DateOnly",
+    "TimeOnly",
+    "TimeSpan",
+    "duración"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/guid": [
+    "Guid",
+    "UUID",
+    "TryParse",
+    "identidad"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/random": [
+    "Random",
+    "semilla",
+    "pseudoaleatorio",
+    "reproducibilidad"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/cultura": [
+    "CultureInfo",
+    "InvariantCulture",
+    "separador decimal"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/json": [
+    "System.Text.Json",
+    "JsonSerializer",
+    "JSON",
+    "serialización"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/regex": [
+    "Regex",
+    "expresión regular",
+    "ancla",
+    "timeout"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/archivos": [
+    "Path.Combine",
+    "File",
+    "Directory",
+    "archivo temporal"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/streams": [
+    "Stream",
+    "MemoryStream",
+    "Position",
+    "UTF-8"
+  ],
+  "lenguajes/csharp/biblioteca-estandar/http-client": [
+    "HttpClient",
+    "HttpMessageHandler",
+    "HTTP",
+    "código de estado"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/definicion": [
+    "async",
+    "asincronía",
+    "concurrencia"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/task": [
+    "Task",
+    "Task<T>",
+    "Task.FromResult"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/async-await": [
+    "async await",
+    "Task.Yield",
+    "obtener resultado"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/when-all-any": [
+    "Task.WhenAll",
+    "Task.WhenAny",
+    "tareas simultáneas"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/cancelacion": [
+    "CancellationToken",
+    "CancellationTokenSource",
+    "informe cancelable de tareas",
+    "cancelación cooperativa"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/errores-async": [
+    "exception async",
+    "Task.IsFaulted",
+    "await try catch"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/async-streams": [
+    "IAsyncEnumerable",
+    "await foreach",
+    "async streams",
+    "EnumeratorCancellation"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/value-task": [
+    "ValueTask",
+    "ruta inmediata",
+    "resultado en caché"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/task-run": [
+    "Task.Run",
+    "thread pool",
+    "CPU bound"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/thread": [
+    "Thread",
+    "Start",
+    "Join",
+    "sincronización de hilos"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/sincronizacion": [
+    "lock",
+    "Interlocked.Increment",
+    "atomicidad"
+  ],
+  "lenguajes/csharp/asincronia-y-concurrencia/concurrentes": [
+    "ConcurrentQueue",
+    "TryDequeue",
+    "colecciones concurrentes"
   ]
 };

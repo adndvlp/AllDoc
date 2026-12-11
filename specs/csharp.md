@@ -5991,6 +5991,2855 @@ Console.WriteLine($"Binaria: {binaria}");
 dotnet run --project Ejemplo.csproj
 ```
 
+## Patrones
+
+**Clave** `patrones`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un patrón prueba el tipo, valor o forma de una expresión con `is` o `switch`.
+**Búsqueda** pattern matching, patrones C#, is, switch
+**Para recordar** Un patrón de declaración también extrae el valor convertido cuando coincide.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Distinguir texto de otros tipos
+
+**Clave** `observar-un-patron`
+**Objetivo** Distinguir texto de otros tipos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"DOC\nOtro\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (object entrada in new object[] { "DOC", 4 })
+    Console.WriteLine(entrada is string texto ? texto : "Otro");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Patrones de tipo y constantes
+
+**Clave** `tipo-constante`
+**Definición** Un patrón de tipo comprueba compatibilidad. Un patrón constante reconoce un valor fijo como cero o `null`.
+**Búsqueda** patrón de tipo, patrón constante, null
+**Para recordar** Comprueba la constante especial antes de la rama general del mismo tipo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Probar cero, entero y ausencia
+
+**Clave** `distinguir-cero`
+**Objetivo** Probar cero, entero y ausencia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cero\nEntero: 4\nAusente\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (object? valor in new object?[] { 0, 4, null })
+{
+    Console.WriteLine(valor switch
+    {
+        0 => "Cero",
+        int n => $"Entero: {n}",
+        null => "Ausente",
+        _ => "Otro"
+    });
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Patrones relacionales y lógicos
+
+**Clave** `relacionales-logicos`
+**Definición** Los patrones relacionales comparan con un límite constante. `and`, `or` y `not` combinan coincidencias.
+**Búsqueda** and, or, not, intervalos
+**Para recordar** `and` tiene mayor precedencia que `or`. Usa paréntesis al combinar intervalos.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Probar límites inclusivos
+
+**Clave** `clasificar-notas`
+**Objetivo** Probar límites inclusivos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Fuera\nEn curso\nAprobada\nFuera\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (int nota in new[] { -1, 0, 100, 101 })
+    Console.WriteLine(nota switch
+    {
+        < 0 or > 100 => "Fuera",
+        >= 60 and <= 100 => "Aprobada",
+        _ => "En curso"
+    });
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Patrones de propiedad
+
+**Clave** `propiedad`
+**Definición** Un patrón de propiedad comprueba miembros por su nombre y requiere un valor exterior presente.
+**Búsqueda** property pattern, propiedades, patrón recursivo
+**Para recordar** Puedes comprobar una constante y una relación en dos miembros del mismo objeto.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Identificar una cuenta activa con saldo negativo
+
+**Clave** `detectar-saldo-critico`
+**Objetivo** Identificar una cuenta activa con saldo negativo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (Cuenta? cuenta in new Cuenta?[] { new(true, -2), new(false, -2), null })
+    Console.WriteLine(cuenta is { Activa: true, Saldo: < 0 });
+
+sealed record Cuenta(bool Activa, decimal Saldo);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Patrones posicionales
+
+**Clave** `posicionales`
+**Definición** Un patrón posicional comprueba componentes en el orden de una tupla o de su deconstrucción.
+**Búsqueda** positional pattern, Deconstruct, tupla
+**Para recordar** Usa nombres de propiedades cuando el orden de los componentes resulte ambiguo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Distinguir origen, eje X y otro punto
+
+**Clave** `leer-coordenadas`
+**Objetivo** Distinguir origen, eje X y otro punto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Origen\nEje X: 4\nOtro punto\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (var punto in new[] { (0, 0), (4, 0), (4, 2) })
+    Console.WriteLine(punto switch
+    {
+        (0, 0) => "Origen",
+        (var x, 0) => $"Eje X: {x}",
+        _ => "Otro punto"
+    });
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Patrones de lista
+
+**Clave** `lista`
+**Definición** Un patrón de lista compara longitud y posiciones de una secuencia indexable. Una porción `..` permite elementos intermedios.
+**Búsqueda** list patterns, slice pattern, patrones de lista
+**Para recordar** `[1, .., 0]` requiere ambos extremos, incluso cuando no hay elementos intermedios.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Comprobar los extremos de cuatro secuencias
+
+**Clave** `reconocer-extremos`
+**Objetivo** Comprobar los extremos de cuatro secuencias.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `11.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nTrue\nFalse\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (int[] datos in new[] { new[] { 1, 0 }, new[] { 1, 9, 0 }, new[] { 1 }, Array.Empty<int>() })
+    Console.WriteLine(datos is [1, .., 0]);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### switch expression y exhaustividad
+
+**Clave** `switch-expression`
+**Definición** Una expresión `switch` devuelve el valor del primer brazo que coincide. El descarte `_` cubre valores restantes.
+**Búsqueda** switch expression, exhaustividad, descarte
+**Para recordar** Un enum puede contener números sin miembro nombrado. Decide qué resultado obtendrán.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Cubrir un valor de enum sin nombre
+
+**Clave** `agregar-caso-restante`
+**Objetivo** Cubrir un valor de enum sin nombre.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Nuevo\nCompletado\nDesconocido\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (Estado valor in new[] { Estado.Nuevo, Estado.Completado, (Estado)7 })
+    Console.WriteLine(valor switch { Estado.Nuevo => "Nuevo", Estado.Completado => "Completado", _ => "Desconocido" });
+
+enum Estado { Nuevo, Completado }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Guards when
+
+**Clave** `when`
+**Definición** La guarda `when` añade una condición booleana que se evalúa después del patrón.
+**Búsqueda** when guard, guarda switch
+**Para recordar** Si la guarda falla, se consideran los brazos siguientes.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/patterns
+
+#### Evaluar una guarda con un umbral
+
+**Clave** `aplicar-minimo-variable`
+**Objetivo** Evaluar una guarda con un umbral.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Aceptado\nInsuficiente\nInválido\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int minimo = 5;
+foreach (object valor in new object[] { 7, 2, "7" })
+    Console.WriteLine(valor switch
+    {
+        int n when n >= minimo => "Aceptado",
+        int => "Insuficiente",
+        _ => "Inválido"
+    });
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+
+## Delegados y eventos
+
+**Clave** `delegados-y-eventos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un delegado representa operaciones que comparten una firma. Puedes guardarlo, pasarlo como argumento e invocarlo después.
+**Búsqueda** delegado C#, función como valor, firma
+**Para recordar** Puedes cambiar la operación asociada sin cambiar cómo la invocas.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/delegates-overview
+
+#### Cambiar la operación guardada
+
+**Clave** `elegir-operacion`
+**Objetivo** Cambiar la operación guardada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6\n9\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Func<int, int> operar = n => n * 2;
+Console.WriteLine(operar(3));
+operar = n => n * n;
+Console.WriteLine(operar(3));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### delegate
+
+**Clave** `delegate`
+**Definición** La declaración `delegate` crea un tipo con nombre y una firma propia. Los métodos compatibles se pueden asignar a ese tipo.
+**Búsqueda** delegate, grupo de métodos, delegado con nombre
+**Para recordar** La firma fija cuántos argumentos recibe la operación y qué devuelve.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/delegates-overview
+
+#### Asignar un método a un delegado propio
+
+**Clave** `declarar-un-delegado`
+**Objetivo** Asignar un método a un delegado propio.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"9\n3\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Calculo combinar = Sumar;
+Console.WriteLine(combinar(6, 3));
+combinar = Restar;
+Console.WriteLine(combinar(6, 3));
+
+static int Sumar(int a, int b) => a + b;
+static int Restar(int a, int b) => a - b;
+
+delegate int Calculo(int izquierda, int derecha);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Action y Func
+
+**Clave** `action-func`
+**Definición** `Action` describe una operación sin resultado. En `Func`, el último argumento de tipo identifica el resultado.
+**Búsqueda** Action, Func, tipos de delegado
+**Para recordar** Separa la operación que calcula de la que usa o muestra su resultado.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/delegates-overview
+
+#### Calcular e imprimir con firmas distintas
+
+**Clave** `separar-calculo-y-salida`
+**Objetivo** Calcular e imprimir con firmas distintas.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Resultado: 12\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Func<int, int> triplicar = n => n * 3;
+Action<int> mostrar = n => Console.WriteLine($"Resultado: {n}");
+mostrar(triplicar(4));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Predicate
+
+**Clave** `predicate`
+**Definición** `Predicate<T>` recibe un elemento y devuelve una condición booleana. `Array.FindAll` acepta ese delegado como criterio de selección.
+**Búsqueda** Predicate, bool, FindAll
+**Para recordar** Una colección sin coincidencias produce una selección vacía.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/delegates-overview
+
+#### Pasar un criterio al mismo método dos veces
+
+**Clave** `elegir-pares`
+**Objetivo** Pasar un criterio al mismo método dos veces.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2,4\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Predicate<int> esPar = n => n % 2 == 0;
+Console.WriteLine(string.Join(",", Array.FindAll(new[] { 1, 2, 3, 4 }, esPar)));
+Console.WriteLine(Array.FindAll(new[] { 1, 3, 5 }, esPar).Length);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Expresiones lambda
+
+**Clave** `lambda`
+**Definición** Una lambda declara una operación breve con una expresión o un bloque. El tipo de destino ayuda a inferir sus parámetros.
+**Búsqueda** lambda, =>, expresión o bloque
+**Para recordar** En una lambda de bloque que devuelve un valor, la salida se indica con `return`.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/delegates-overview
+
+#### Usar una lambda de expresión y otra de bloque
+
+**Clave** `componer-lambdas`
+**Objetivo** Usar una lambda de expresión y otra de bloque.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"6\n10\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Func<int, int> sumarUno = n => n + 1;
+Func<int, int> duplicar = n =>
+{
+    int resultado = n * 2;
+    return resultado;
+};
+Console.WriteLine(sumarUno(5));
+Console.WriteLine(duplicar(5));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Capturas y closures
+
+**Clave** `closures`
+**Definición** Una lambda puede capturar una variable de su entorno. Al invocarla observa el valor actual de esa variable.
+**Búsqueda** closure, captura, variable capturada
+**Para recordar** Guarda una copia en otra variable si la llamada debe conservar el valor de partida.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/delegates-overview
+
+#### Comparar captura y valor guardado
+
+**Clave** `observar-captura-cambiante`
+**Objetivo** Comparar captura y valor guardado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int umbral = 4;
+int fijo = umbral;
+Func<int, bool> actual = n => n >= umbral;
+Func<int, bool> inicial = n => n >= fijo;
+
+Console.WriteLine(actual(5));
+umbral = 6;
+Console.WriteLine(actual(5));
+Console.WriteLine(inicial(5));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Eventos y suscripción
+
+**Clave** `event`
+**Definición** Un evento permite suscribirse a una notificación. La clase que lo declara decide cuándo emitirla.
+**Búsqueda** event, suscripción, publicar, +=, -=
+**Para recordar** Conserva el mismo delegado para retirar una suscripción con `-=`.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/delegates-overview
+
+#### Dejar de recibir notificaciones
+
+**Clave** `suscribir-y-quitar`
+**Objetivo** Dejar de recibir notificaciones.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Avisos: 1\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var contador = new Contador();
+int avisos = 0;
+Action escuchar = () => avisos++;
+contador.Cambio += escuchar;
+contador.Avisar();
+contador.Cambio -= escuchar;
+contador.Avisar();
+Console.WriteLine($"Avisos: {avisos}");
+
+sealed class Contador
+{
+    public event Action? Cambio;
+    public void Avisar() => Cambio?.Invoke();
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### EventHandler
+
+**Clave** `event-handler`
+**Definición** `EventHandler<TEventArgs>` ofrece una firma común para identificar el emisor y enviar datos junto a un aviso.
+**Búsqueda** EventHandler, EventArgs, sender
+**Para recordar** El emisor identifica el origen. Los argumentos describen lo que ocurrió.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.eventhandler-1
+
+#### Comprobar el emisor y el valor publicados
+
+**Clave** `recibir-datos-del-aviso`
+**Objetivo** Comprobar el emisor y el valor publicados.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `12.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Emisor correcto: True\nCantidad: 4\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var canal = new Canal();
+canal.Recibido += (emisor, dato) =>
+{
+    Console.WriteLine($"Emisor correcto: {ReferenceEquals(emisor, canal)}");
+    Console.WriteLine($"Cantidad: {dato.Cantidad}");
+};
+canal.Publicar(4);
+
+sealed class Dato(int cantidad) : EventArgs
+{
+    public int Cantidad { get; } = cantidad;
+}
+
+sealed class Canal
+{
+    public event EventHandler<Dato>? Recibido;
+    public void Publicar(int cantidad) => Recibido?.Invoke(this, new Dato(cantidad));
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Métodos de extensión
+
+**Clave** `extension-methods`
+**Definición** Un método estático con `this` en el primer parámetro puede llamarse con sintaxis de instancia si está en ámbito.
+**Búsqueda** extension method, this, métodos de extensión
+**Para recordar** El compilador resuelve la extensión al compilar. El método solo usa los miembros accesibles del receptor.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/extension-methods
+
+#### Comparar las dos formas de llamar a una extensión
+
+**Clave** `llamar-un-metodo-de-extension`
+**Objetivo** Comparar las dos formas de llamar a una extensión.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"DOC\nDOC\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(" doc ".Normalizar());
+Console.WriteLine(TextoExtensions.Normalizar(" doc "));
+
+static class TextoExtensions
+{
+    public static string Normalizar(this string texto) => texto.Trim().ToUpperInvariant();
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Bloques de extensión
+
+**Clave** `extension-blocks`
+**Definición** C# 14 reúne miembros relacionados en un bloque `extension`. También permite definir propiedades de extensión.
+**Búsqueda** extension blocks, extensión C# 14, propiedad de extensión
+**Para recordar** Declara el bloque en una clase estática no anidada. La propiedad se resuelve al compilar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/extension-methods
+
+#### Leer una propiedad de extensión con dos receptores
+
+**Clave** `agregar-propiedad-de-extension`
+**Objetivo** Leer una propiedad de extensión con dos receptores.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `14.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(" DOC ".LongitudUtil);
+Console.WriteLine("".LongitudUtil);
+
+static class TextoExtensions
+{
+    extension(string texto)
+    {
+        public int LongitudUtil => texto.Trim().Length;
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+
+## LINQ
+
+**Clave** `linq`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** LINQ reúne operadores tipados para seleccionar, ordenar y combinar datos.
+**Búsqueda** LINQ, Language Integrated Query, consultas en memoria
+**Para recordar** Cada operador transforma la secuencia según su contrato. Puedes decidir cuándo materializarla.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Filtrar y después proyectar
+
+**Clave** `encadenar-operadores`
+**Objetivo** Filtrar y después proyectar.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"20,40\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+int[] datos = { 1, 2, 3, 4 };
+Console.WriteLine(string.Join(",", datos.Where(n => n % 2 == 0).Select(n => n * 10)));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Sintaxis de consulta y de métodos
+
+**Clave** `sintaxis`
+**Definición** Puedes escribir algunas consultas con cláusulas como `from` y `where`, o con métodos. El compilador traduce las cláusulas a llamadas.
+**Búsqueda** query syntax, method syntax, from where select
+**Para recordar** Compara ambas formas manteniendo la fuente y las operaciones.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Comparar los resultados de ambas sintaxis
+
+**Clave** `comparar-sintaxis`
+**Objetivo** Comparar los resultados de ambas sintaxis.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"16,25\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+int[] datos = { 1, 4, 5 };
+var consulta = from n in datos where n > 2 select n * n;
+var metodos = datos.Where(n => n > 2).Select(n => n * n);
+Console.WriteLine(string.Join(",", consulta));
+Console.WriteLine(consulta.SequenceEqual(metodos));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Where
+
+**Clave** `where`
+**Definición** `Where` selecciona los elementos que cumplen un predicado. En LINQ to Objects el filtro se aplica al recorrer la consulta.
+**Búsqueda** Where, Enumerable.Where, filtrar pendientes, predicado, tareas vencidas
+**Para recordar** Filtra primero las pendientes y compara las fechas presentes con el reloj fijo UTC.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.linq.enumerable.where
+**Ver también** `linq/ejecucion-diferida`, `asincronia-y-concurrencia/cancelacion`
+
+#### Encontrar pendientes y vencidas en la semilla
+
+**Clave** `filtrar-pendientes`
+**Objetivo** Encontrar pendientes y vencidas en la semilla.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Pendientes: 1,3,4,6\nAna: 2\nVencidas: 1\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+DateTimeOffset reloj = Utc(15);
+int ana = usuarios.Single(user => user.Name == "Ana").Id;
+var pendientes = tareas.Where(tarea => !tarea.IsDone).OrderBy(tarea => tarea.Id).ToArray();
+
+Console.WriteLine("Pendientes: " + string.Join(",", pendientes.Select(tarea => tarea.Id)));
+Console.WriteLine($"Ana: {pendientes.Count(tarea => tarea.UserId == ana)}");
+Console.WriteLine($"Vencidas: {pendientes.Count(tarea => tarea.DueAt is { } vence && vence < reloj)}");
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Select y SelectMany
+
+**Clave** `select`
+**Definición** `Select` proyecta un resultado por elemento. `SelectMany` concatena los elementos de las secuencias proyectadas.
+**Búsqueda** Select, SelectMany, proyectar, aplanar
+**Para recordar** Una secuencia interna vacía aporta cero elementos al aplanar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Contrastar proyección y aplanado
+
+**Clave** `transformar-y-aplanar`
+**Objetivo** Contrastar proyección y aplanado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2,0,1\nAna,Luis,Eva\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+string[][] equipos = { new[] { "Ana", "Luis" }, Array.Empty<string>(), new[] { "Eva" } };
+Console.WriteLine(string.Join(",", equipos.Select(equipo => equipo.Length)));
+Console.WriteLine(string.Join(",", equipos.SelectMany(equipo => equipo)));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### OrderBy y ThenBy
+
+**Clave** `order-by`
+**Definición** `OrderBy` establece el criterio principal y `ThenBy` agrega un criterio para los empates.
+**Búsqueda** OrderBy, ThenBy, ordenar, desempate, fechas nulas
+**Para recordar** Decide dónde quedan las fechas nulas y usa el ID para desempatar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Ordenar fechas con empates y ausencias
+
+**Clave** `ordenar-por-fecha-e-id`
+**Objetivo** Ordenar fechas con empates y ausencias.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1,2,3,6,5,4\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+var ordenadas = tareas.OrderBy(tarea => tarea.DueAt is null)
+    .ThenBy(tarea => tarea.DueAt)
+    .ThenBy(tarea => tarea.Id);
+Console.WriteLine(string.Join(",", ordenadas.Select(tarea => tarea.Id)));
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### GroupBy
+
+**Clave** `group-by`
+**Definición** `GroupBy` reúne elementos por una clave común. Cada grupo ofrece su clave y sus elementos.
+**Búsqueda** GroupBy, agrupación, IGrouping, prioridad
+**Para recordar** Ordena las claves si importa el orden de salida.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Contar pendientes por prioridad
+
+**Clave** `agrupar-pendientes`
+**Objetivo** Contar pendientes por prioridad.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Low: 1\nHigh: 3\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+var grupos = tareas.Where(tarea => !tarea.IsDone).GroupBy(tarea => tarea.Priority).OrderBy(grupo => grupo.Key);
+foreach (var grupo in grupos)
+    Console.WriteLine($"{grupo.Key}: {grupo.Count()}");
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Join y GroupJoin
+
+**Clave** `join`
+**Definición** `Join` devuelve pares con claves coincidentes. `GroupJoin` asocia cada elemento izquierdo con su grupo, que puede estar vacío.
+**Búsqueda** Join, GroupJoin, Left Join, DefaultIfEmpty, Eva
+**Para recordar** Usa `DefaultIfEmpty` al aplanar si necesitas conservar los usuarios sin tareas.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/standard-query-operators/join-operations
+
+#### Comparar unión interna y unión externa
+
+**Clave** `conservar-usuarios-sin-tareas`
+**Objetivo** Comparar unión interna y unión externa.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Join: Ana,Luis\nAna: 1,2,3\nLuis: 4,5,6\nEva: ninguna\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+var interno = usuarios.Join(tareas, user => user.Id, tarea => tarea.UserId, (user, _) => user.Name);
+Console.WriteLine("Join: " + string.Join(",", interno.Distinct().OrderBy(nombre => nombre, StringComparer.Ordinal)));
+
+var externo = from user in usuarios
+              join tarea in tareas on user.Id equals tarea.UserId into grupo
+              from tarea in grupo.DefaultIfEmpty()
+              select (user.Name, TareaId: tarea?.Id);
+foreach (var grupo in externo.GroupBy(fila => fila.Name))
+{
+    var ids = grupo.Where(fila => fila.TareaId.HasValue).Select(fila => fila.TareaId).OrderBy(id => id).ToArray();
+    Console.WriteLine($"{grupo.Key}: {(ids.Length == 0 ? "ninguna" : string.Join(",", ids))}");
+}
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Distinct y operaciones de conjuntos
+
+**Clave** `conjuntos`
+**Definición** `Distinct` elimina duplicados. `Union`, `Intersect` y `Except` combinan secuencias según un criterio de igualdad.
+**Búsqueda** Distinct, Union, Intersect, Except, conjuntos
+**Para recordar** Si el orden forma parte de la salida, aplícalo explícitamente al resultado.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Consultar unión, intersección y diferencia
+
+**Clave** `comparar-conjuntos`
+**Objetivo** Consultar unión, intersección y diferencia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1,2\n1,2,3\n2\n1\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+int[] a = { 2, 1, 1 };
+int[] b = { 2, 3 };
+Console.WriteLine(string.Join(",", a.Distinct().OrderBy(n => n)));
+Console.WriteLine(string.Join(",", a.Union(b).OrderBy(n => n)));
+Console.WriteLine(string.Join(",", a.Intersect(b).OrderBy(n => n)));
+Console.WriteLine(string.Join(",", a.Except(b).OrderBy(n => n)));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Any y All
+
+**Clave** `any-all`
+**Definición** `Any` pregunta si hay una coincidencia. `All` pregunta si cada elemento cumple la condición.
+**Búsqueda** Any, All, cuantificador, secuencia vacía
+**Para recordar** En una secuencia vacía, `Any` devuelve `false` y `All` devuelve `true`.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Probar cuantificadores con entradas vacías
+
+**Clave** `evaluar-cuantificadores`
+**Objetivo** Probar cuantificadores con entradas vacías.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\nFalse\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+int[] datos = { 1, -1 };
+int[] vacio = Array.Empty<int>();
+Console.WriteLine(datos.Any(n => n > 0));
+Console.WriteLine(datos.All(n => n > 0));
+Console.WriteLine(vacio.Any());
+Console.WriteLine(vacio.All(n => n > 0));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Count y agregaciones
+
+**Clave** `agregaciones`
+**Definición** `Count` devuelve la cantidad de elementos. `Sum`, `Min`, `Max` y `Average` resumen valores.
+**Búsqueda** Count, Sum, Min, Max, Average, agregaciones
+**Para recordar** Comprueba el contrato para una entrada vacía antes de pedir un mínimo o promedio.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Contar y sumar horas pendientes
+
+**Clave** `resumir-horas`
+**Objetivo** Contar y sumar horas pendientes.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cantidad: 4\nSuma: 9.5\nPromedio: 2.375\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+using System.Globalization;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+var horas = tareas.Where(tarea => !tarea.IsDone).Select(tarea => tarea.EstimatedHours).ToArray();
+Console.WriteLine($"Cantidad: {horas.Length}");
+Console.WriteLine("Suma: " + horas.Sum().ToString("0.0", CultureInfo.InvariantCulture));
+Console.WriteLine("Promedio: " + horas.Average().ToString(CultureInfo.InvariantCulture));
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### First y FirstOrDefault
+
+**Clave** `first`
+**Definición** `First` obtiene el primer resultado y falla si falta. `FirstOrDefault` devuelve un valor predeterminado cuando no encuentra elementos.
+**Búsqueda** First, FirstOrDefault, primera fila, ausencia
+**Para recordar** Define un orden explícito antes de seleccionar la primera fila cuando la posición tiene significado.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Encontrar la primera pendiente y manejar ausencia
+
+**Clave** `encontrar-primera-tarea`
+**Objetivo** Encontrar la primera pendiente y manejar ausencia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Primera: 1\nEva: ninguna\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+var primera = tareas.OrderBy(tarea => tarea.Id).First(tarea => !tarea.IsDone);
+int eva = usuarios.Single(user => user.Name == "Eva").Id;
+var ausente = tareas.FirstOrDefault(tarea => tarea.UserId == eva);
+Console.WriteLine($"Primera: {primera.Id}");
+Console.WriteLine($"Eva: {ausente?.Title ?? "ninguna"}");
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Single y SingleOrDefault
+
+**Clave** `single`
+**Definición** `Single` exige una coincidencia. `SingleOrDefault` admite cero coincidencias y rechaza las coincidencias múltiples.
+**Búsqueda** Single, SingleOrDefault, ID único, duplicados
+**Para recordar** Elige una clave única cuando el contrato exige unicidad. En la semilla un título puede repetirse.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Distinguir ausencia y duplicados
+
+**Clave** `detectar-multiplicidad`
+**Objetivo** Distinguir ausencia y duplicados.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Por ID: Revisar\n99: ausente\nTítulo repetido\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+Console.WriteLine($"Por ID: {tareas.Single(tarea => tarea.Id == 3).Title}");
+Console.WriteLine($"99: {tareas.SingleOrDefault(tarea => tarea.Id == 99)?.Title ?? "ausente"}");
+try { _ = tareas.SingleOrDefault(tarea => tarea.Title == "Leer"); }
+catch (InvalidOperationException) { Console.WriteLine("Título repetido"); }
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Skip y Take
+
+**Clave** `paginacion`
+**Definición** `Skip` descarta elementos de la secuencia y `Take` limita los siguientes.
+**Búsqueda** Skip, Take, paginación, offset
+**Para recordar** Define el orden y calcula el desplazamiento con un índice de página de origen cero.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Tomar la segunda página de tareas
+
+**Clave** `obtener-pagina`
+**Objetivo** Tomar la segunda página de tareas.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3,4\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+const int tamaño = 2;
+const int indice = 1;
+var pagina = tareas.OrderBy(tarea => tarea.Id).Skip(indice * tamaño).Take(tamaño);
+Console.WriteLine(string.Join(",", pagina.Select(tarea => tarea.Id)));
+
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### ToList, ToArray y ToDictionary
+
+**Clave** `materializacion`
+**Definición** Estos operadores ejecutan una consulta y guardan sus resultados en una lista, array o diccionario.
+**Búsqueda** ToList, ToArray, ToDictionary, materialización
+**Para recordar** `ToDictionary` necesita una clave única. Materializar una secuencia de referencias conserva las referencias.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/linq/
+
+#### Guardar copias de las filas y buscar por clave
+
+**Clave** `materializar-tres-estructuras`
+**Objetivo** Guardar copias de las filas y buscar por clave.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lista: 2\nArray: 2\nClave 2: Luis\nDuplicado rechazado\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+using System.Collections.Generic;
+
+var origen = new List<(int Id, string Nombre)> { (1, "Ana"), (2, "Luis") };
+var lista = origen.ToList();
+var array = origen.ToArray();
+var diccionario = origen.ToDictionary(fila => fila.Id, fila => fila.Nombre);
+origen.Add((2, "Eva"));
+Console.WriteLine($"Lista: {lista.Count}");
+Console.WriteLine($"Array: {array.Length}");
+Console.WriteLine($"Clave 2: {diccionario[2]}");
+try { _ = origen.ToDictionary(fila => fila.Id); }
+catch (ArgumentException) { Console.WriteLine("Duplicado rechazado"); }
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Ejecución diferida
+
+**Clave** `ejecucion-diferida`
+**Definición** Una consulta diferida conserva las operaciones y lee la fuente al enumerarla. Una enumeración posterior puede observar cambios en la fuente.
+**Búsqueda** ejecución diferida, deferred execution, IEnumerable, snapshot
+**Para recordar** Materializa con `ToArray` o `ToList` para conservar el resultado de un recorrido.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/linq/deferred-execution-lazy-evaluation
+
+#### Comparar dos recorridos y una copia
+
+**Clave** `repetir-consulta`
+**Objetivo** Comparar dos recorridos y una copia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Primera: 2\nSegunda: 2,4\nCopia: 2\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+using System.Collections.Generic;
+
+var datos = new List<int> { 1, 2, 3 };
+var pares = datos.Where(n => n % 2 == 0);
+int[] copia = pares.ToArray();
+Console.WriteLine("Primera: " + string.Join(",", copia));
+datos.Add(4);
+Console.WriteLine("Segunda: " + string.Join(",", pares));
+Console.WriteLine("Copia: " + string.Join(",", copia));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### IEnumerable e IQueryable
+
+**Clave** `queryable`
+**Definición** `IEnumerable<T>` permite recorrer elementos. `IQueryable<T>` expone una expresión y un proveedor que puede interpretarla.
+**Búsqueda** IEnumerable, IQueryable, expression tree, proveedor LINQ
+**Para recordar** `AsQueryable` sobre un array sigue usando datos en memoria. Una traducción a SQL depende del proveedor.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.linq.iqueryable-1
+
+#### Examinar una consulta en memoria
+
+**Clave** `observar-expresion-queryable`
+**Objetivo** Examinar una consulta en memoria.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Where\n2,3\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+using System.Linq.Expressions;
+
+IQueryable<int> consulta = new[] { 1, 2, 3 }.AsQueryable().Where(n => n > 1);
+if (consulta.Expression is MethodCallExpression llamada)
+    Console.WriteLine(llamada.Method.Name);
+Console.WriteLine(string.Join(",", consulta));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+
+## Excepciones y recursos
+
+**Clave** `excepciones-y-recursos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una excepción interrumpe el flujo habitual y se propaga hasta un controlador compatible.
+**Búsqueda** excepciones, propagación, error de ejecución
+**Para recordar** Captura donde puedas recuperar la operación o informar del fallo con contexto.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/exception-handling-statements
+
+#### Capturar un fallo en el llamador
+
+**Clave** `propagar-hasta-el-controlador`
+**Objetivo** Capturar un fallo en el llamador.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Operación inválida\nContinúa\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+try { Procesar(); }
+catch (InvalidOperationException) { Console.WriteLine("Operación inválida"); }
+Console.WriteLine("Continúa");
+
+static void Procesar() => throw new InvalidOperationException("Sin elementos");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### try y catch
+
+**Clave** `try-catch`
+**Definición** `try` delimita instrucciones que pueden fallar. `catch` maneja una excepción compatible con su tipo.
+**Búsqueda** try catch, FormatException, parse
+**Para recordar** Mantén pequeño el bloque protegido y define la respuesta al tipo de error que capturas.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/exception-handling-statements
+
+#### Manejar un formato inválido
+
+**Clave** `capturar-formato`
+**Objetivo** Manejar un formato inválido.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"4\nFormato inválido\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+foreach (string texto in new[] { "4", "?" })
+{
+    try { Console.WriteLine(int.Parse(texto, CultureInfo.InvariantCulture)); }
+    catch (FormatException) { Console.WriteLine("Formato inválido"); }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Catch múltiple y filtros
+
+**Clave** `catch-filtros`
+**Definición** Puedes encadenar controladores y usar `when` para evaluar una condición adicional.
+**Búsqueda** catch múltiple, when, exception filters
+**Para recordar** Cuando el filtro falla, se prueba el siguiente controlador compatible.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/exception-handling-statements
+
+#### Elegir un controlador por el parámetro afectado
+
+**Clave** `distinguir-argumentos`
+**Objetivo** Elegir un controlador por el parámetro afectado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Título ausente\nOtro argumento\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+foreach (string nombre in new[] { "titulo", "id" })
+{
+    try { throw new ArgumentException("Valor requerido", nombre); }
+    catch (ArgumentException error) when (error.ParamName == "titulo") { Console.WriteLine("Título ausente"); }
+    catch (ArgumentException) { Console.WriteLine("Otro argumento"); }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### finally
+
+**Clave** `finally`
+**Definición** `finally` ejecuta instrucciones de limpieza al salir del bloque por retorno, flujo normal o propagación de una excepción.
+**Búsqueda** finally, limpieza, return, try finally
+**Para recordar** Usa el bloque para limpiar el estado adquirido por la operación.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/exception-handling-statements
+
+#### Limpiar al retornar de un método
+
+**Clave** `limpiar-antes-de-retornar`
+**Objetivo** Limpiar al retornar de un método.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Trabajo\nLimpieza\n7\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Procesar());
+
+static int Procesar()
+{
+    try
+    {
+        Console.WriteLine("Trabajo");
+        return 7;
+    }
+    finally { Console.WriteLine("Limpieza"); }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### throw y relanzamiento
+
+**Clave** `throw`
+**Definición** `throw` inicia una excepción. Dentro de su `catch`, `throw;` la vuelve a propagar conservando el punto original de la traza.
+**Búsqueda** throw, relanzamiento, stack trace
+**Para recordar** Relanza cuando el controlador pueda registrar contexto y el llamador deba resolver el fallo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/exception-handling-statements
+
+#### Registrar y relanzar la excepción
+
+**Clave** `relanzar-al-llamador`
+**Objetivo** Registrar y relanzar la excepción.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Registrada\nMisma excepción: True\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var original = new InvalidOperationException("Sin datos");
+try
+{
+    try { throw original; }
+    catch (InvalidOperationException)
+    {
+        Console.WriteLine("Registrada");
+        throw;
+    }
+}
+catch (InvalidOperationException recibida)
+{
+    Console.WriteLine($"Misma excepción: {ReferenceEquals(original, recibida)}");
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Excepciones propias
+
+**Clave** `excepciones-propias`
+**Definición** Una excepción propia expresa un fallo que el llamador necesita distinguir por su tipo.
+**Búsqueda** custom exception, excepción propia, error de dominio
+**Para recordar** Una propiedad puede transportar el ID afectado para que el llamador lo consulte directamente.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/exceptions/how-to-create-user-defined-exceptions
+
+#### Capturar un error con el ID afectado
+
+**Clave** `identificar-tarea-invalida`
+**Objetivo** Capturar un error con el ID afectado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Tarea inválida: 7\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+try { Registrar(7, " "); }
+catch (TituloInvalidoException error) { Console.WriteLine($"Tarea inválida: {error.TareaId}"); }
+
+static void Registrar(int id, string titulo)
+{
+    if (string.IsNullOrWhiteSpace(titulo)) throw new TituloInvalidoException(id);
+}
+
+sealed class TituloInvalidoException : Exception
+{
+    public int TareaId { get; }
+    public TituloInvalidoException(int id) : base("El título es obligatorio") => TareaId = id;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### IDisposable y using
+
+**Clave** `using-dispose`
+**Definición** `using` llama a `Dispose` al salir del ámbito del recurso, incluso si la operación falla.
+**Búsqueda** IDisposable, using, liberar recursos, Dispose
+**Para recordar** Reduce el ámbito del recurso para liberarlo al terminar de usarlo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/using
+
+#### Comprobar el cierre durante una excepción
+
+**Clave** `liberar-ante-un-fallo`
+**Objetivo** Comprobar el cierre durante una excepción.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"En uso\nLiberado\nCapturada\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+try
+{
+    using var recurso = new Recurso();
+    Console.WriteLine("En uso");
+    throw new InvalidOperationException();
+}
+catch (InvalidOperationException) { Console.WriteLine("Capturada"); }
+
+sealed class Recurso : IDisposable
+{
+    public void Dispose() => Console.WriteLine("Liberado");
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### IAsyncDisposable y await using
+
+**Clave** `await-using`
+**Definición** `await using` espera a que se complete `DisposeAsync` al salir del ámbito.
+**Búsqueda** IAsyncDisposable, DisposeAsync, await using
+**Para recordar** Es adecuado para recursos cuya limpieza hace trabajo asíncrono.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/garbage-collection/implementing-disposeasync
+**Ver también** `excepciones-y-recursos/using-dispose`
+
+#### Esperar la liberación del recurso
+
+**Clave** `liberar-recurso-asincrono`
+**Objetivo** Esperar la liberación del recurso.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"En uso\nLiberado\nFuera\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+await using (var recurso = new Recurso())
+{
+    Console.WriteLine("En uso");
+}
+Console.WriteLine("Fuera");
+
+sealed class Recurso : IAsyncDisposable
+{
+    public async ValueTask DisposeAsync()
+    {
+        await Task.Yield();
+        Console.WriteLine("Liberado");
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Errores esperables y validación
+
+**Clave** `validacion`
+**Definición** Un método `Try` permite informar que un dato esperado no pudo convertirse o no cumple un criterio.
+**Búsqueda** validación, TryParse, error esperado, dato inválido
+**Para recordar** Comprueba el indicador booleano antes de usar el valor de salida. Aplica por separado las restricciones de negocio.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.int32.tryparse
+**Ver también** `asincronia-y-concurrencia/cancelacion`
+
+#### Distinguir un dato inválido de una cantidad positiva
+
+**Clave** `validar-cantidad-positiva`
+**Objetivo** Distinguir un dato inválido de una cantidad positiva.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Inválida\nInválida\nCantidad: 4\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+foreach (string texto in new[] { "", "-1", "4" })
+{
+    if (int.TryParse(texto, NumberStyles.Integer, CultureInfo.InvariantCulture, out int cantidad) && cantidad > 0)
+        Console.WriteLine($"Cantidad: {cantidad}");
+    else
+        Console.WriteLine("Inválida");
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+
+## Biblioteca estándar
+
+**Clave** `biblioteca-estandar`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La biblioteca estándar de .NET ofrece tipos y operaciones para trabajar con fechas, colecciones, formatos y entrada o salida.
+**Búsqueda** BCL, biblioteca estándar, APIs .NET
+**Para recordar** Consulta los requisitos de cada API. Algunas necesitan funciones del sistema operativo o de la red.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/class-library-overview
+
+#### Combinar TimeSpan y Uri
+
+**Clave** `usar-tipos-de-biblioteca`
+**Objetivo** Combinar TimeSpan y Uri.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"45\nhttps\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(TimeSpan.FromMinutes(45).TotalMinutes);
+Console.WriteLine(new Uri("https://ejemplo.test/tareas").Scheme);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Math y redondeo
+
+**Clave** `math`
+**Definición** `Math` reúne operaciones numéricas. `Math.Round` admite distintas reglas para redondear un empate.
+**Búsqueda** Math.Round, MidpointRounding, decimal, redondeo
+**Para recordar** Expresa la regla de redondeo que necesita tu dominio y usa `decimal` cuando corresponda.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.math.round
+
+#### Comparar dos reglas en un empate
+
+**Clave** `comparar-reglas-de-redondeo`
+**Objetivo** Comparar dos reglas en un empate.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Par: 2\nLejos de cero: 3\nAbsoluto: 4\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine($"Par: {Math.Round(2.5m, MidpointRounding.ToEven)}");
+Console.WriteLine($"Lejos de cero: {Math.Round(2.5m, MidpointRounding.AwayFromZero)}");
+Console.WriteLine($"Absoluto: {Math.Abs(-4)}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### DateTime y DateTimeOffset
+
+**Clave** `fecha-hora`
+**Definición** `DateTime` representa una fecha y hora con un `Kind`. `DateTimeOffset` conserva también el desplazamiento respecto a UTC.
+**Búsqueda** DateTime, DateTimeOffset, UTC, desplazamiento
+**Para recordar** Necesitas una zona horaria para aplicar las reglas locales de una región.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/datetime/choosing-between-datetime
+
+#### Comparar dos representaciones del mismo instante
+
+**Clave** `comparar-instantes`
+**Objetivo** Comparar dos representaciones del mismo instante.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Utc\n12:00\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+var utc = new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Utc);
+var local = new DateTimeOffset(2026, 1, 15, 6, 0, 0, TimeSpan.FromHours(-6));
+Console.WriteLine(utc.Kind);
+Console.WriteLine(local.ToUniversalTime().ToString("HH:mm", CultureInfo.InvariantCulture));
+Console.WriteLine(new DateTimeOffset(utc) == local);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### DateOnly, TimeOnly y TimeSpan
+
+**Clave** `tiempo`
+**Definición** `DateOnly` guarda una fecha de calendario, `TimeOnly` una hora del día y `TimeSpan` una duración.
+**Búsqueda** DateOnly, TimeOnly, TimeSpan, duración
+**Para recordar** Si la zona se determina en otro lugar, modela la fecha y la hora de una cita por separado.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/datetime/how-to-use-dateonly-timeonly
+
+#### Desplazar la fecha y la hora
+
+**Clave** `mover-una-cita`
+**Objetivo** Desplazar la fecha y la hora.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2026-01-16\n09:15\n45\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+var fecha = new DateOnly(2026, 1, 15);
+var hora = new TimeOnly(8, 30);
+var bloque = TimeSpan.FromMinutes(45);
+Console.WriteLine(fecha.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+Console.WriteLine(hora.Add(bloque).ToString("HH:mm", CultureInfo.InvariantCulture));
+Console.WriteLine(bloque.TotalMinutes);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Guid
+
+**Clave** `guid`
+**Definición** Un `Guid` es un identificador de 128 bits con varias representaciones textuales.
+**Búsqueda** Guid, UUID, TryParse, identidad
+**Para recordar** Usa `TryParse` para entradas externas. `Guid.Empty` contiene todos los bits en cero.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.guid
+
+#### Leer un identificador válido y rechazar uno incompleto
+
+**Clave** `validar-identificador-guid`
+**Objetivo** Leer un identificador válido y rechazar uno incompleto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\n00112233445566778899aabbccddeeff\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Guid.TryParse("00112233-4455-6677-8899-aabbccddeeff", out Guid id));
+Console.WriteLine(id.ToString("N"));
+Console.WriteLine(Guid.TryParse("00112233", out _));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Random y semilla
+
+**Clave** `random`
+**Definición** `Random` produce números pseudoaleatorios. Una semilla fija permite repetir la secuencia bajo la misma implementación y llamadas.
+**Búsqueda** Random, semilla, pseudoaleatorio, reproducibilidad
+**Para recordar** Usa una semilla en pruebas y un generador criptográfico para decisiones de seguridad.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.random
+
+#### Comprobar igualdad y límites de rango
+
+**Clave** `repetir-una-secuencia`
+**Objetivo** Comprobar igualdad y límites de rango.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Iguales: True\nEn rango: True\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Linq;
+
+var primero = new Random(24);
+var segundo = new Random(24);
+int[] a = Enumerable.Range(0, 4).Select(_ => primero.Next(1, 7)).ToArray();
+int[] b = Enumerable.Range(0, 4).Select(_ => segundo.Next(1, 7)).ToArray();
+Console.WriteLine($"Iguales: {a.SequenceEqual(b)}");
+Console.WriteLine($"En rango: {a.All(n => n is >= 1 and < 7)}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### CultureInfo
+
+**Clave** `cultura`
+**Definición** `CultureInfo` representa convenciones regionales, como los separadores numéricos y los formatos de fecha.
+**Búsqueda** CultureInfo, InvariantCulture, separador decimal
+**Para recordar** Elige la cultura de entrada y un formato acordado para intercambiar el valor.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.globalization.cultureinfo
+
+#### Leer una coma decimal y producir un formato estable
+
+**Clave** `convertir-entre-culturas`
+**Objetivo** Leer una coma decimal y producir un formato estable.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y datos de globalización para es-ES.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Válido: True\nInvariante: 1.5\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+var cultura = CultureInfo.GetCultureInfo("es-ES");
+bool ok = decimal.TryParse("1,5", NumberStyles.AllowDecimalPoint, cultura, out decimal numero);
+Console.WriteLine($"Válido: {ok}");
+Console.WriteLine("Invariante: " + numero.ToString(CultureInfo.InvariantCulture));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### JSON con System.Text.Json
+
+**Clave** `json`
+**Definición** `JsonSerializer` convierte objetos de .NET en JSON y reconstruye objetos de un tipo conocido. Las opciones controlan detalles como el nombre de las propiedades.
+**Búsqueda** System.Text.Json, JsonSerializer, JSON, serialización
+**Para recordar** Tras deserializar, aplica las restricciones de tu aplicación al objeto obtenido.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/overview
+
+#### Recuperar un dato tipado y detectar JSON incompleto
+
+**Clave** `serializar-y-leer-una-tarea`
+**Objetivo** Recuperar un dato tipado y detectar JSON incompleto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Nombre en JSON: titulo\nRecuperada: Leer\nJSON inválido\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Text.Json;
+
+var opciones = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+string json = JsonSerializer.Serialize(new Tarea("Leer"), opciones);
+using var documento = JsonDocument.Parse(json);
+Console.WriteLine("Nombre en JSON: " + (documento.RootElement.TryGetProperty("titulo", out _) ? "titulo" : "ausente"));
+Console.WriteLine($"Recuperada: {JsonSerializer.Deserialize<Tarea>(json, opciones)?.Titulo}");
+try { _ = JsonSerializer.Deserialize<Tarea>("{", opciones); }
+catch (JsonException) { Console.WriteLine("JSON inválido"); }
+
+sealed record Tarea(string Titulo);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Expresiones regulares
+
+**Clave** `regex`
+**Definición** Una expresión regular describe un patrón de texto que puedes buscar o usar para validar una entrada.
+**Búsqueda** Regex, expresión regular, ancla, timeout
+**Para recordar** Ancla el patrón para validar el texto completo y fija un límite de tiempo al recibir texto externo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/base-types/best-practices-regex
+
+#### Validar un código completo
+
+**Clave** `validar-codigo-de-tarea`
+**Objetivo** Validar un código completo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Text.RegularExpressions;
+
+var patron = new Regex(@"\A[A-Z]{3}[0-9]{2}\z", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+foreach (string codigo in new[] { "DOC24", "doc24", "DOC24a" })
+    Console.WriteLine(patron.IsMatch(codigo));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Path, File y Directory
+
+**Clave** `archivos`
+**Definición** `Path` compone rutas, `Directory` organiza directorios y `File` lee o escribe archivos.
+**Búsqueda** Path.Combine, File, Directory, archivo temporal
+**Para recordar** Trabaja en un directorio temporal propio y limpia lo creado al finalizar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/io/
+
+#### Escribir y leer un archivo temporal
+
+**Clave** `escribir-en-directorio-temporal`
+**Objetivo** Escribir y leer un archivo temporal.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y acceso de escritura al directorio temporal.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"tarea.txt\nLeer\nLimpiado: True\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.IO;
+
+DirectoryInfo carpeta = Directory.CreateTempSubdirectory("alldoc-");
+string archivo = Path.Combine(carpeta.FullName, "tarea.txt");
+try
+{
+    File.WriteAllText(archivo, "Leer");
+    Console.WriteLine(Path.GetFileName(archivo));
+    Console.WriteLine(File.ReadAllText(archivo));
+}
+finally { carpeta.Delete(recursive: true); }
+Console.WriteLine($"Limpiado: {!File.Exists(archivo)}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Stream y MemoryStream
+
+**Clave** `streams`
+**Definición** Un `Stream` transporta bytes. `MemoryStream` los guarda en memoria y permite reposicionar el cursor.
+**Búsqueda** Stream, MemoryStream, Position, UTF-8
+**Para recordar** Después de escribir, vuelve al inicio para leer los bytes con la codificación elegida.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.io.memorystream
+
+#### Escribir bytes y volver al inicio
+
+**Clave** `leer-bytes-desde-memoria`
+**Objetivo** Escribir bytes y volver al inicio.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Bytes: 3\nsí\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.IO;
+using System.Text;
+
+using var memoria = new MemoryStream();
+byte[] datos = Encoding.UTF8.GetBytes("sí");
+memoria.Write(datos);
+Console.WriteLine($"Bytes: {memoria.Length}");
+memoria.Position = 0;
+using var lector = new StreamReader(memoria, Encoding.UTF8);
+Console.WriteLine(lector.ReadToEnd());
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### HttpClient
+
+**Clave** `http-client`
+**Definición** `HttpClient` envía peticiones HTTP y recibe respuestas. Quien llama decide cómo interpretar el estado y el contenido.
+**Búsqueda** HttpClient, HttpMessageHandler, HTTP, código de estado
+**Para recordar** El ejercicio usa un manejador en memoria sin un servicio externo. En aplicaciones, administra la vida del cliente para reutilizar conexiones.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/fundamentals/networking/http/httpclient-guidelines
+
+#### Interpretar una respuesta HTTP controlada
+
+**Clave** `leer-respuesta-controlada`
+**Objetivo** Interpretar una respuesta HTTP controlada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"GET\n200\nLeer\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+
+using var cliente = new HttpClient(new RespuestaEnMemoria());
+using var respuesta = await cliente.GetAsync("https://ejemplo.test/tareas/1");
+Console.WriteLine((int)respuesta.StatusCode);
+Console.WriteLine(await respuesta.Content.ReadAsStringAsync());
+
+sealed class RespuestaEnMemoria : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage solicitud, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        Console.WriteLine(solicitud.Method);
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("Leer")
+        });
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+
+## Asincronía y concurrencia
+
+**Clave** `asincronia-y-concurrencia`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La asincronía permite esperar una operación sin detener el flujo en una espera síncrona. Varias operaciones concurrentes pueden estar en curso.
+**Búsqueda** async, asincronía, concurrencia
+**Para recordar** Una continuación asíncrona puede ejecutarse en el mismo hilo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Observar una pausa asíncrona
+
+**Clave** `observar-continuacion`
+**Objetivo** Observar una pausa asíncrona.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Inicio\nContinuación\nFin\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+Console.WriteLine("Inicio");
+await ContinuarAsync();
+Console.WriteLine("Fin");
+
+static async Task ContinuarAsync()
+{
+    await Task.Yield();
+    Console.WriteLine("Continuación");
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Task y Task<T>
+
+**Clave** `task`
+**Definición** `Task` representa la finalización de una operación. `Task<T>` representa además un valor devuelto.
+**Búsqueda** Task, Task<T>, Task.FromResult
+**Para recordar** Usa `await` para obtener ese valor y observar errores o cancelación.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Obtener el valor de una tarea completada
+
+**Clave** `leer-resultado-de-tarea`
+**Objetivo** Obtener el valor de una tarea completada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Completada: True\nResultado: 7\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+Task<int> pendiente = Task.FromResult(7);
+Console.WriteLine($"Completada: {pendiente.IsCompletedSuccessfully}");
+Console.WriteLine($"Resultado: {await pendiente}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### async y await
+
+**Clave** `async-await`
+**Definición** Un método `async` puede usar `await` para continuar cuando la operación esperada termina.
+**Búsqueda** async await, Task.Yield, obtener resultado
+**Para recordar** Devuelve `Task` o `Task<T>` para que el llamador pueda esperar tu trabajo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Esperar y transformar un resultado
+
+**Clave** `encadenar-esperas`
+**Objetivo** Esperar y transformar un resultado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Total: 9\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+Console.WriteLine($"Total: {await CalcularAsync()}");
+
+static async Task<int> CalcularAsync()
+{
+    int baseCalculo = await LeerAsync();
+    return baseCalculo + 2;
+}
+
+static async Task<int> LeerAsync()
+{
+    await Task.Yield();
+    return 7;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Task.WhenAll y WhenAny
+
+**Clave** `when-all-any`
+**Definición** `WhenAll` termina cuando concluyen todas las tareas suministradas. `WhenAny` devuelve la tarea que acaba primero.
+**Búsqueda** Task.WhenAll, Task.WhenAny, tareas simultáneas
+**Para recordar** El resultado de `WhenAll` conserva el orden de las tareas de entrada.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Comparar orden de finalización y orden de entrada
+
+**Clave** `observar-primera-y-todas`
+**Objetivo** Comparar orden de finalización y orden de entrada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Primera: rápida\nTodas: tarde,rápida\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+var demora = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+Task<string> rapida = Task.FromResult("rápida");
+Task<string> primera = await Task.WhenAny(demora.Task, rapida);
+Console.WriteLine($"Primera: {await primera}");
+demora.SetResult("tarde");
+Console.WriteLine("Todas: " + string.Join(",", await Task.WhenAll(demora.Task, rapida)));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### CancellationToken
+
+**Clave** `cancelacion`
+**Definición** Un `CancellationToken` comunica una petición de cancelación. La operación coopera al consultar el token o pasarlo a una API que lo admite.
+**Búsqueda** CancellationToken, CancellationTokenSource, informe cancelable de tareas, cancelación cooperativa
+**Para recordar** Comprueba que la operación cancelada deja de producir resultados y que el código libera los recursos que administra.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/threading/cancellation-in-managed-threads
+**Ver también** `linq/where`, `linq/ejecucion-diferida`
+
+#### Cancelar una espera pendiente
+
+**Clave** `cancelar-espera`
+**Objetivo** Cancelar una espera pendiente.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Preparada\nCancelada\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+using var control = new CancellationTokenSource();
+Task espera = Task.Delay(Timeout.Infinite, control.Token);
+Console.WriteLine("Preparada");
+control.Cancel();
+try { await espera; }
+catch (OperationCanceledException error) when (error.CancellationToken == control.Token)
+{
+    Console.WriteLine("Cancelada");
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+#### Generar el informe cancelable de tareas
+
+**Clave** `informe-cancelable-de-tareas`
+**Objetivo** Filtra por propietario, ordena por fecha, agrupa por prioridad y serializa los IDs. Comprueba los cuatro rechazos y cancela la última consulta mientras espera.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Usuarios: 3\nTareas: 6\nPendientes: 1,3,4,6\nAna: 2 pendientes\nEva: 0 pendientes\nVencidas: 1\nHoras pendientes: 9.5\nPrioridad High: 3\nPor vencimiento: 1,3,6,4\nPendientes en JSON: [1,3,4,6]\nSin tareas: 0\nTítulo vacío: rechazado\nPropietario inexistente: rechazado\nID repetido: rechazado\nCambio ajeno: rechazado\nTareas tras los rechazos: 6\nInforme cancelado\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+User[] usuarios = { new(1, "Ana"), new(2, "Luis"), new(3, "Eva") };
+TodoItem[] tareas =
+{
+    new(1, 1, "Leer", Priority.High, false, Utc(14), 2.0m),
+    new(2, 1, "Probar", Priority.Medium, true, Utc(15), 1.5m),
+    new(3, 1, "Revisar", Priority.High, false, Utc(16), 3.0m),
+    new(4, 2, "Leer", Priority.Low, false, null, 0.5m),
+    new(5, 2, "Publicar", Priority.Medium, true, Utc(17), 2.0m),
+    new(6, 2, "Diseñar", Priority.High, false, Utc(16), 4.0m)
+};
+
+var tablero = new Tablero(usuarios, tareas);
+DateTimeOffset reloj = Utc(15);
+Resumen informe = await ConsultarAsync(tablero.Tareas, reloj, null, CederAsync, CancellationToken.None);
+Resumen ana = await ConsultarAsync(tablero.Tareas, reloj, 1, CederAsync, CancellationToken.None);
+Resumen eva = await ConsultarAsync(tablero.Tareas, reloj, 3, CederAsync, CancellationToken.None);
+Resumen vacio = await ConsultarAsync(Array.Empty<TodoItem>(), reloj, null, CederAsync, CancellationToken.None);
+
+Console.WriteLine($"Usuarios: {usuarios.Length}");
+Console.WriteLine($"Tareas: {tablero.Tareas.Count}");
+Console.WriteLine("Pendientes: " + string.Join(",", informe.Ids));
+Console.WriteLine($"Ana: {ana.Ids.Length} pendientes");
+Console.WriteLine($"Eva: {eva.Ids.Length} pendientes");
+Console.WriteLine($"Vencidas: {informe.Vencidas}");
+Console.WriteLine("Horas pendientes: " + informe.Horas.ToString("0.0", CultureInfo.InvariantCulture));
+Console.WriteLine($"Prioridad High: {informe.Prioridades[Priority.High]}");
+Console.WriteLine("Por vencimiento: " + string.Join(",", informe.PorVencimiento));
+string json = JsonSerializer.Serialize(informe.Ids);
+Console.WriteLine("Pendientes en JSON: " + json);
+Console.WriteLine($"Sin tareas: {vacio.Ids.Length}");
+
+Console.WriteLine("Título vacío: " + Estado(tablero.Registrar(tareas[0] with { Id = 7, Title = " " })));
+Console.WriteLine("Propietario inexistente: " + Estado(tablero.Registrar(tareas[0] with { Id = 7, UserId = 99 })));
+Console.WriteLine("ID repetido: " + Estado(tablero.Registrar(tareas[0])));
+Console.WriteLine("Cambio ajeno: " + Estado(tablero.Completar(1, 2)));
+Console.WriteLine($"Tareas tras los rechazos: {tablero.Tareas.Count}");
+
+using var control = new CancellationTokenSource();
+Task<Resumen> enCurso = ConsultarAsync(tablero.Tareas, reloj, null,
+    token => Task.Delay(Timeout.Infinite, token), control.Token);
+control.Cancel();
+try
+{
+    _ = await enCurso;
+    throw new InvalidOperationException("Se publicó un informe después de cancelar.");
+}
+catch (OperationCanceledException error) when (error.CancellationToken == control.Token)
+{
+    Console.WriteLine("Informe cancelado");
+}
+
+static async Task CederAsync(CancellationToken token)
+{
+    await Task.Yield();
+    token.ThrowIfCancellationRequested();
+}
+
+static async Task<Resumen> ConsultarAsync(IEnumerable<TodoItem> tareas, DateTimeOffset reloj,
+    int? propietario, Func<CancellationToken, Task> esperar, CancellationToken token)
+{
+    token.ThrowIfCancellationRequested();
+    await esperar(token);
+    token.ThrowIfCancellationRequested();
+
+    TodoItem[] pendientes = tareas.Where(tarea => !tarea.IsDone && (propietario is null || tarea.UserId == propietario))
+        .OrderBy(tarea => tarea.Id).ToArray();
+    var porVencimiento = pendientes.OrderBy(tarea => tarea.DueAt is null)
+        .ThenBy(tarea => tarea.DueAt).ThenBy(tarea => tarea.Id).Select(tarea => tarea.Id).ToArray();
+    var prioridades = pendientes.GroupBy(tarea => tarea.Priority).ToDictionary(grupo => grupo.Key, grupo => grupo.Count());
+    return new Resumen(pendientes.Select(tarea => tarea.Id).ToArray(),
+        pendientes.Count(tarea => tarea.DueAt is { } vence && vence < reloj),
+        pendientes.Sum(tarea => tarea.EstimatedHours), porVencimiento, prioridades);
+}
+
+static string Estado(bool correcto) => correcto ? "aceptado" : "rechazado";
+static DateTimeOffset Utc(int dia) => new(2026, 1, dia, 12, 0, 0, TimeSpan.Zero);
+
+sealed record User(int Id, string Name);
+sealed record TodoItem(int Id, int UserId, string Title, Priority Priority, bool IsDone, DateTimeOffset? DueAt, decimal EstimatedHours);
+enum Priority { Low, Medium, High }
+sealed record Resumen(int[] Ids, int Vencidas, decimal Horas, int[] PorVencimiento, IReadOnlyDictionary<Priority, int> Prioridades);
+
+sealed class Tablero
+{
+    private readonly HashSet<int> propietarios;
+    private readonly Dictionary<int, TodoItem> tareas;
+
+    public Tablero(IEnumerable<User> usuarios, IEnumerable<TodoItem> semilla)
+    {
+        propietarios = usuarios.Select(user => user.Id).ToHashSet();
+        tareas = semilla.ToDictionary(tarea => tarea.Id);
+    }
+
+    public IReadOnlyCollection<TodoItem> Tareas => tareas.Values;
+
+    public bool Registrar(TodoItem tarea) =>
+        !string.IsNullOrWhiteSpace(tarea.Title) && propietarios.Contains(tarea.UserId) && tareas.TryAdd(tarea.Id, tarea);
+
+    public bool Completar(int id, int propietario)
+    {
+        if (!tareas.TryGetValue(id, out TodoItem? tarea) || tarea.UserId != propietario) return false;
+        tareas[id] = tarea with { IsDone = true };
+        return true;
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Excepciones asíncronas
+
+**Clave** `errores-async`
+**Definición** Un método asíncrono que devuelve `Task` comunica el fallo por esa tarea. Al esperarla, el llamador puede capturarlo.
+**Búsqueda** exception async, Task.IsFaulted, await try catch
+**Para recordar** Pon el `await` dentro del `try` que maneja la excepción.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Capturar una excepción al esperar
+
+**Clave** `capturar-fallo-de-tarea`
+**Objetivo** Capturar una excepción al esperar.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sin tareas\nCon fallo: True\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+Task consulta = FallarAsync();
+try { await consulta; }
+catch (InvalidOperationException error) { Console.WriteLine(error.Message); }
+Console.WriteLine($"Con fallo: {consulta.IsFaulted}");
+
+static async Task FallarAsync()
+{
+    await Task.Yield();
+    throw new InvalidOperationException("Sin tareas");
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### IAsyncEnumerable y await foreach
+
+**Clave** `async-streams`
+**Definición** `IAsyncEnumerable<T>` permite producir elementos conforme están disponibles. El consumidor avanza con `await foreach`.
+**Búsqueda** IAsyncEnumerable, await foreach, async streams, EnumeratorCancellation
+**Para recordar** Propaga el token de cancelación cuando el consumidor pueda abandonar el recorrido.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/generate-consume-asynchronous-stream
+
+#### Recorrer dos elementos asíncronos
+
+**Clave** `leer-elementos-asincronos`
+**Objetivo** Recorrer dos elementos asíncronos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Tarea 1\nTarea 3\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+
+using var control = new CancellationTokenSource();
+await foreach (int id in LeerAsync().WithCancellation(control.Token))
+    Console.WriteLine($"Tarea {id}");
+
+static async IAsyncEnumerable<int> LeerAsync([EnumeratorCancellation] CancellationToken token = default)
+{
+    foreach (int id in new[] { 1, 3 })
+    {
+        await Task.Yield();
+        token.ThrowIfCancellationRequested();
+        yield return id;
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### ValueTask
+
+**Clave** `value-task`
+**Definición** `ValueTask<T>` puede contener un valor inmediato o una operación pendiente. Su utilidad depende de cuántas operaciones terminan de inmediato.
+**Búsqueda** ValueTask, ruta inmediata, resultado en caché
+**Para recordar** Consume un `ValueTask` de origen desconocido una sola vez. Usa `Task` como contrato habitual.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Esperar un valor inmediato y otro asíncrono
+
+**Clave** `usar-ruta-inmediata`
+**Objetivo** Esperar un valor inmediato y otro asíncrono.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Caché: 4\nLectura: 7\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+Console.WriteLine($"Caché: {await LeerAsync(true)}");
+Console.WriteLine($"Lectura: {await LeerAsync(false)}");
+
+static ValueTask<int> LeerAsync(bool enCache) => enCache ? new(4) : new(CargarAsync());
+
+static async Task<int> CargarAsync()
+{
+    await Task.Yield();
+    return 7;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Task.Run y CPU
+
+**Clave** `task-run`
+**Definición** `Task.Run` encola trabajo en el grupo de hilos. Sirve para apartar un cálculo cuando el llamador debe mantenerse receptivo.
+**Búsqueda** Task.Run, thread pool, CPU bound
+**Para recordar** Para operaciones de entrada o salida que ya son asíncronas, espera la operación directamente.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Esperar un cálculo en el grupo de hilos
+
+**Clave** `calcular-en-el-pool`
+**Objetivo** Esperar un cálculo en el grupo de hilos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y grupo de hilos del entorno local.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"14\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+int resultado = await Task.Run(() =>
+{
+    int suma = 0;
+    for (int n = 1; n <= 3; n++) suma += n * n;
+    return suma;
+});
+Console.WriteLine(resultado);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Thread y sincronización
+
+**Clave** `thread`
+**Definición** `Thread` representa un hilo administrado. `Start` lo inicia y `Join` espera su finalización de forma bloqueante.
+**Búsqueda** Thread, Start, Join, sincronización de hilos
+**Para recordar** Lee el resultado compartido después de sincronizarte con el hilo de trabajo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/
+
+#### Esperar a que termine un hilo
+
+**Clave** `esperar-fin-de-hilo`
+**Objetivo** Esperar a que termine un hilo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y soporte de hilos del sistema operativo.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Resultado: 9\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading;
+
+int resultado = 0;
+var hilo = new Thread(() => resultado = 3 * 3);
+hilo.Start();
+hilo.Join();
+Console.WriteLine($"Resultado: {resultado}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### lock e Interlocked
+
+**Clave** `sincronizacion`
+**Definición** `lock` protege una sección crítica cuando todos los participantes usan el mismo bloqueo. `Interlocked` ofrece operaciones atómicas sobre una ubicación.
+**Búsqueda** lock, Interlocked.Increment, atomicidad
+**Para recordar** Usa `lock` cuando debas mantener una relación entre varios valores. Usa `Interlocked` para un contador independiente.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/lock
+
+#### Proteger un total y contar operaciones
+
+**Clave** `actualizar-estado-compartido`
+**Objetivo** Proteger un total y contar operaciones.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y soporte de hilos del entorno local.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Total: 9\nOperaciones: 2\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+object puerta = new();
+int total = 0;
+int operaciones = 0;
+await Task.WhenAll(Task.Run(() => Agregar(4)), Task.Run(() => Agregar(5)));
+Console.WriteLine($"Total: {total}");
+Console.WriteLine($"Operaciones: {operaciones}");
+
+void Agregar(int cantidad)
+{
+    lock (puerta) { total += cantidad; }
+    Interlocked.Increment(ref operaciones);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Colecciones concurrentes
+
+**Clave** `concurrentes`
+**Definición** Las colecciones concurrentes ofrecen operaciones diseñadas para usarse desde varios hilos.
+**Búsqueda** ConcurrentQueue, TryDequeue, colecciones concurrentes
+**Para recordar** Comprueba el contenido después de esperar a los productores. El orden relativo de sus escrituras puede variar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/collections/thread-safe/
+
+#### Consumir valores de dos productores
+
+**Clave** `reunir-productores`
+**Objetivo** Consumir valores de dos productores.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y soporte de hilos del entorno local.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1,2\nVacía: True\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+var cola = new ConcurrentQueue<int>();
+await Task.WhenAll(Task.Run(() => cola.Enqueue(2)), Task.Run(() => cola.Enqueue(1)));
+var recibidos = new List<int>();
+while (cola.TryDequeue(out int valor)) recibidos.Add(valor);
+recibidos.Sort();
+Console.WriteLine(string.Join(",", recibidos));
+Console.WriteLine($"Vacía: {cola.IsEmpty}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+
 ## Fuentes
 
 - [Tipos de C# en Microsoft Learn](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/)

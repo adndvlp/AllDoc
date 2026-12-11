@@ -17,7 +17,7 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="csharp"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
-  await expect(topic).toContainText('148 conceptos');
+  await expect(topic).toContainText('215 conceptos');
   await topic.getByLabel('C#', {exact: true}).press('Enter');
   await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
   await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
@@ -52,6 +52,29 @@ test('csharp: el gestor en memoria muestra las invariantes y descarga el proyect
   const download = page.waitForEvent('download');
   await example.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
   expect((await download).suggestedFilename()).toBe('gestionar-tareas-en-memoria.zip');
+});
+
+test('csharp: el informe cancelable muestra la consulta y ofrece el proyecto local', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('informe cancelable de tareas');
+  const link = search.getByRole('link').first();
+  await expect(link).toHaveAttribute('href', root + '/asincronia-y-concurrencia/cancelacion');
+  await link.click();
+
+  const example = page.locator('[data-csharp-example="Generar el informe cancelable de tareas"]');
+  await example.getByText('Ver salida esperada', {exact: true}).click();
+  const output = example.getByRole('region', {name: /^Resultado de/});
+  for (const line of ['Pendientes: 1,3,4,6', 'Eva: 0 pendientes', 'Por vencimiento: 1,3,6,4',
+    'Pendientes en JSON: [1,3,4,6]', 'Cambio ajeno: rechazado', 'Informe cancelado']) {
+    await expect(output).toContainText(line);
+  }
+  await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const download = page.waitForEvent('download');
+  await example.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('informe-cancelable-de-tareas.zip');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
 
 test('csharp: el conteo de tareas muestra la semilla y los tres bordes y ofrece su ZIP local', async ({page}) => {

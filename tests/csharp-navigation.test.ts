@@ -29,6 +29,8 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ['herencia-e-interfaces', true, 12, tool + '/herencia-e-interfaces/definicion'],
     ['tipos-definidos', true, 8, tool + '/tipos-definidos/definicion'], ['genericos', true, 6, tool + '/genericos/definicion'],
     ['colecciones', true, 12, tool + '/colecciones/definicion'], ['algoritmos', true, 9, tool + '/algoritmos/definicion'],
+    ...[['patrones', 8], ['delegados-y-eventos', 10], ['linq', 16], ['excepciones-y-recursos', 9],
+      ['biblioteca-estandar', 12], ['asincronia-y-concurrencia', 12]].map(([section, count]) => [section, true, count, tool + '/' + section + '/definicion']),
   ]);
   const item = createSidebars(catalog).lenguajes.find(entry => entry.label === 'C#');
   assert.equal(item?.collapsed, true);
@@ -43,13 +45,25 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
   assert.equal(frontMatter.pagination_next, group + '/dynamic');
   for (const [shortcut, destination] of [[tool, tool + '/fundamentos/definicion'], [group, definition],
     ...['operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas', 'clases-y-objetos',
-      'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos']
+      'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos', 'patrones',
+      'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia']
       .map(key => [tool + '/' + key, tool + '/' + key + '/definicion'])]) {
     const html = await readFile(`static/apuntes/${shortcut}/index.html`, 'utf8');
     assert.ok(html.includes(`rel="canonical" href="/apuntes/${destination}"`));
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(route), null);
+});
+
+test('C encuentra LINQ y el informe cancelable en sus rutas locales', () => {
+  for (const [query, id] of [['Where', 'linq/where'], ['ejecución diferida', 'linq/ejecucion-diferida'],
+    ['IAsyncDisposable', 'excepciones-y-recursos/await-using'], ['informe cancelable de tareas', 'asincronia-y-concurrencia/cancelacion']]) {
+    const path = '/apuntes/' + tool + '/' + id;
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href, path, query);
+    assert.equal(resolvePracticeEditorContext(path), null);
+  }
+  assert.equal(searchEntries(entries, 'informe cancelable de tareas')[0]?.href,
+    '/apuntes/' + tool + '/asincronia-y-concurrencia/cancelacion');
 });
 
 test('B enlaza modelo, restricciones y árbol a sus fichas canónicas', () => {
