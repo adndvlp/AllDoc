@@ -3,6 +3,8 @@ import {counter, datasetReference, identifier, record, text} from './guards.ts';
 import {isWorkspaceKey} from './workspace-key.ts';
 import {cFile, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
 import {cppFile, cppRuntimeId, cppToolKey} from './adapters/cpp/environment.ts';
+import {csharpFile, csharpRuntimeId, csharpToolKey} from './adapters/csharp/environment.ts';
+import {readCsharpInput} from './adapters/csharp/input.ts';
 import {readCInput} from '../../scripts/lib/c-browser-input.mjs';
 
 export const MAX_CODE_BYTES = 1_048_576;
@@ -49,12 +51,14 @@ export function copyWorkspace(value: unknown): Workspace {
   });
   if (!paths.has(value.activeFile)) throw new Error('Archivo activo inexistente');
   const cpp = value.profileId === cppRuntimeId && value.toolKey === cppToolKey;
+  const csharp = value.profileId === csharpRuntimeId && value.toolKey === csharpToolKey;
   const c = value.profileId === cRuntimeId && value.toolKey === cToolKey;
   const cppFileMatches = files.length === 1 && files[0].languageId === 'cpp' && value.activeFile === cppFile;
   if (cpp && !cppFileMatches) throw new Error('Archivo de C++ incompatible');
-  if (value.input !== undefined && !(cpp && cppFileMatches
+  if (csharp && !(files.length === 1 && files[0].languageId === 'csharp' && value.activeFile === csharpFile)) throw new Error('Archivo de C# incompatible');
+  if (value.input !== undefined && !(csharp || cpp && cppFileMatches
     || c && files.length === 1 && files[0].languageId === 'c' && value.activeFile === cFile)) throw new Error('Entrada incompatible');
-  const input = value.input === undefined ? undefined : readCInput(value.input);
+  const input = value.input === undefined ? undefined : csharp ? readCsharpInput(value.input) : readCInput(value.input);
   return Object.freeze({id: value.id, toolKey: value.toolKey, profileId: value.profileId,
     dataset: Object.freeze({id: dataset.id, version: dataset.version}), files: Object.freeze(files),
     activeFile: value.activeFile, revision: value.revision, environmentVersion: value.environmentVersion, ...(input && {input})});

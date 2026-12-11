@@ -1,8 +1,8 @@
 export type RuntimeLocation = {appOrigin: string; runtimeOrigin: string};
 const loopback = (hostname: string) => ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
-export function validateLocalPreview(app: string, runtime: string) {
+export function validateLocalPreview(app: string, runtime: string, label = 'ASM ARM') {
   if (!loopback(new URL(app).hostname) || !loopback(new URL(runtime).hostname)) {
-    throw new Error('La vista previa de ASM ARM requiere orígenes locales');
+    throw new Error(`La vista previa de ${label} requiere orígenes locales`);
   }
 }
 export function validateRuntimeLocation(app: string, runtime: string): RuntimeLocation {

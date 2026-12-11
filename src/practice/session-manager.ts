@@ -8,6 +8,7 @@ import {cFile, cRuntimeId, cSourceBytes, isCFileDataset} from './adapters/c/envi
 import {cFileBytesLimit, type CFileSeed} from '../../scripts/lib/c-browser-files.mjs';
 import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
 import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
+import {csharpPracticeExample, csharpRuntimeId, csharpSourceBytes} from './adapters/csharp/environment.ts';
 import {cPracticeExample} from './adapters/c/examples.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
@@ -17,7 +18,7 @@ export type SessionSnapshot = Readonly<{
   context: PracticeEditorContext | null; openRequested: boolean; visible: boolean;
   phase: 'hidden' | 'collapsed' | 'loading' | 'ready' | 'running' | 'error';
   generation: number; draft: DraftState | null; schema: RuntimeSchema;
-  events: readonly RuntimeEvent[]; notice: string | null; error: string | null;
+  events: readonly RuntimeEvent[]; previousOutput?: readonly RuntimeEvent[]; notice: string | null; error: string | null;
   preparation?: PreparationProgress;
   dataFiles?: readonly CFileSeed[];
   codeAction?: number;
@@ -89,6 +90,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const end: RuntimeEvent = {protocolVersion: 1, runId: run.request.runId, generation: run.request.generation,
         revision: run.request.revision, type: 'end', status, environmentReset};
       publish({phase: phase(), events: Object.freeze([...state.events, Object.freeze(end)]),
+        ...(status === 'success' ? {previousOutput: undefined} : {}),
         ...(environmentReset ? {notice: `${state.notice ? state.notice + ' ' : ''}Entorno reiniciado; tu código se conserva.`} : {})});
     }
     run.resolve();
@@ -208,6 +210,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       && !confirm()) return false;
     const practiceSeed = ctx.profile.languageId === 'c' ? cPracticeExample(ctx.conceptId)
       : ctx.profile.languageId === 'cpp' ? cppPracticeExample(ctx.conceptId)
+      : ctx.profile.languageId === 'csharp' ? csharpPracticeExample(ctx.conceptId)
       : ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
       : isAsmArmLanguage(ctx.profile.languageId) ? ctx.profile.defaultExampleId : undefined;
     if (example && example.id === practiceSeed) {
@@ -246,7 +249,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const previous = state.context?.workspaceKey;
       // El borrador validado en memoria no depende de destruir o arrancar una VM.
       // La ejecución permanece bloqueada hasta preparar el motor del contexto nuevo.
-      invalidate({context, draft: context ? options.drafts.get(context.workspaceKey) ?? null : null, events: [], dataFiles: undefined,
+      invalidate({context, draft: context ? options.drafts.get(context.workspaceKey) ?? null : null, events: [], previousOutput: undefined, dataFiles: undefined,
         schema: {version: 0, entities: []}, error: null, notice: null,
         visible: context !== null && state.openRequested, phase: !context ? 'hidden' : state.openRequested ? 'loading' : 'collapsed'});
       // Encolar el último texto no bloquea publicar el contexto nuevo.
@@ -308,9 +311,10 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
       const c = state.context?.profile.runtimeId === cRuntimeId;
       const cpp = state.context.profile.runtimeId === cppRuntimeId;
-      if (c || cpp || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
+      const csharp = state.context.profile.runtimeId === csharpRuntimeId;
+      if (c || cpp || csharp || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
         selection = undefined;
-        const limit = c || cpp ? cSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
+        const limit = c || cpp ? cSourceBytes : csharp ? csharpSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
         const oversized = (c ? value.files : [file]).find(source => encoder.encode(source.content).byteLength > limit);
         if (oversized) {
           publish({notice: `${state.context.profile.label} admite hasta 64 KiB en ${oversized.path}.`});
@@ -333,8 +337,10 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const maxOutputBytes = options.maxOutputBytes ?? 1_048_576 + (filePractice ? cFileBytesLimit : 0);
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,
-        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (c || cpp ? 21_000 : 10_000))};
-      activeRun = run; publish({phase: 'running', events: [], notice: null, error: null});
+        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (c || cpp ? 21_000 : csharp ? 16_000 : 10_000))};
+      const previousOutput = csharp && state.events.some(event => event.type === 'end' && event.status === 'success')
+        ? Object.freeze(state.events.filter(event => event.type === 'stream')) : state.previousOutput;
+      activeRun = run; publish({phase: 'running', events: [], previousOutput, notice: null, error: null});
       void (async () => {
         try {
           for await (const event of target.runtime.run(request)) {
@@ -387,7 +393,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         try {
           await target.runtime.reset(target.controller.signal);
           if (live(generation) && resource === target) {
-            target.ready = true; publish({phase: 'ready', events: [], notice: 'Entorno reiniciado; tu código se conserva.'});
+            target.ready = true; publish({phase: 'ready', events: [], previousOutput: undefined, notice: 'Entorno reiniciado; tu código se conserva.'});
             void refresh(target, generation, sequence);
           }
         } catch (error) {

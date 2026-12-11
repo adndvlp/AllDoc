@@ -7,14 +7,14 @@ import {maxAssetBytes, sha256} from './csharp-probe-assets.mjs';
 export const frameCsp = app => `default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; frame-ancestors ${app}; base-uri 'none'`;
 export const appCsp = runtime => `default-src 'none'; script-src 'self'; frame-src ${runtime}; frame-ancestors 'none'; base-uri 'none'`;
 
-export function runtimePolicy(app, runtime, paths) {
-  const modules = new Set(['/resources.mjs', ...Array.from(paths).filter(path =>
-    path.startsWith('/_framework/') && /\.[cm]?js$/.test(path))]);
+export function runtimePolicy(app, runtime, paths, root = '/') {
+  const modules = new Set([root + 'resources.mjs', ...Array.from(paths).filter(path =>
+    path.startsWith(root + '_framework/') && /\.[cm]?js$/.test(path))]);
   const allowed = Array.from(modules, path => runtime + path).join(' ');
   // WebKit aplica worker-src a los imports estáticos del Worker de módulo.
   const worker = `default-src 'none'; script-src 'wasm-unsafe-eval' ${allowed}; connect-src 'none'; worker-src ${allowed}; base-uri 'none'`;
   const frame = frameCsp(app);
-  return path => path === '/worker.mjs' || modules.has(path) ? worker : frame;
+  return path => path === root + 'worker.mjs' || modules.has(path) ? worker : frame;
 }
 
 function mime(path) {
@@ -65,7 +65,7 @@ export async function withCsharpProbeServer({directory, manifest}, run) {
     }
     runtimePaths.set('/' + path, {body, gzip});
   }
-  for (const name of ['manifest.json', 'frame.html', 'frame.mjs', 'worker.mjs', 'controller.mjs', 'resources.mjs']) {
+  for (const name of ['manifest.json', 'frame.html', 'frame.mjs', 'worker.mjs', 'controller.mjs', 'engine.mjs', 'resources.mjs']) {
     runtimePaths.set('/' + name, {body: await readFile(join(directory, name))});
   }
 

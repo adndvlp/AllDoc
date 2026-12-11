@@ -21,10 +21,12 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN ?? 'http://127.0.0.1:3000',
   runtimeOrigin = process.env.PRACTICE_ORIGIN ?? 'http://localhost:3001', outDir = '.runtime-build',
   cppPreview = process.env.PRACTICE_CPP_PREVIEW === '1',
+  csharpPreview = process.env.PRACTICE_CSHARP_PREVIEW === '1',
   armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1',
   armPreviewA64 = process.env.PRACTICE_ASM_ARM_A64_PREVIEW === '1'} = {}) {
   const location = validateRuntimeLocation(appOrigin, runtimeOrigin);
   if (armPreview) validateLocalPreview(location.appOrigin, location.runtimeOrigin);
+  if (csharpPreview) validateLocalPreview(location.appOrigin, location.runtimeOrigin, 'C#');
   if (!compatiblePythonPin(require('pyodide/package.json').version, pythonPackages)) throw new Error('Cambió Pyodide. Ejecuta npm run prepare:python antes de compilar el runtime');
   const rLock = await readRLock(root);
   const rRepository = rRepoPath(rLock);
@@ -41,7 +43,8 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
       ]},
       plugins: [new webpack.DefinePlugin({__APP_ORIGIN__: JSON.stringify(location.appOrigin), __WEBR_REPO_PATH__: JSON.stringify(rRepository),
         __ASM_ARM_PREVIEW__: JSON.stringify(armPreview), __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreview && armPreviewA64),
-        __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview), __CPP_VERIFIED_RECIPES__: JSON.stringify(cppRecipes)}), {
+        __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview), __CPP_VERIFIED_RECIPES__: JSON.stringify(cppRecipes),
+        __CSHARP_PRACTICE_PREVIEW__: JSON.stringify(csharpPreview)}), {
         apply(compiler) {compiler.hooks.thisCompilation.tap('AllDocPythonPackages', (compilation) => {
           compilation.hooks.processAssets.tapPromise({name: 'AllDocPythonPackages', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL}, async () => {
             // La distribución ya está minificada. Volver a transformar el glue
@@ -110,9 +113,16 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
       framePolicies[name] = asmRuntimeCSP(location);
     }
   }
+  let csharp;
+  if (csharpPreview) {
+    const {publishCsharpRuntime} = await import('./lib/csharp-runtime-assets.mjs');
+    csharp = await publishCsharpRuntime(publish, location);
+    await publish('csharp/frame.html', frame);
+    Object.assign(framePolicies, csharp.framePolicies);
+  }
   const files = ['frame.html', ...assets, license, ...runtimeAssets];
   const integrity = Object.fromEntries(await Promise.all(files.map(async (name) => [name, createHash('sha256').update(await readFile(resolve(output, name))).digest('hex')])));
-  const manifest = {...location, csp: runtimeCSP(location), framePolicies, files, integrity};
+  const manifest = {...location, csp: runtimeCSP(location), framePolicies, files, integrity, ...(csharp && {noStore: csharp.noStore})};
   await writeFile(resolve(output, 'runtime-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const headers = `/*\n  Content-Security-Policy: ${manifest.csp}\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n`
     + `\n/asm/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${manifest.framePolicies['asm/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n\n/asm/:digest/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`
@@ -120,7 +130,8 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
     + (cppPreview ? `\n/cpp/frame*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${framePolicies['cpp/frame.html']}\n  ! Cache-Control\n  Cache-Control: no-store\n` : '')
     + cWorkers.map(name => `\n/${name}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${framePolicies[name]}\n`).join('')
     + compiledPrefixes.map(prefix => `\n/${prefix}manifest.json\n  ! Cache-Control\n  Cache-Control: no-store\n`).join('')
-    + cParts.map(name => `\n/${name}\n  ! Content-Type\n  Content-Type: application/octet-stream\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`).join('');
+    + cParts.map(name => `\n/${name}\n  ! Content-Type\n  Content-Type: application/octet-stream\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n`).join('')
+    + (csharp?.headers ?? '');
   await writeFile(resolve(output, '_headers'), headers);
   return manifest;
 }

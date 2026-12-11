@@ -49,6 +49,14 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     const language = StreamLanguage.define(cpp);
     return [language, language.data.of({autocomplete: cppSuggestions})];
   }
+  if (languageId === 'csharp') {
+    const [{csharp}, {csharpSuggestions}] = await Promise.all([
+      import(/* webpackChunkName: "practice-csharp-language" */ '@codemirror/legacy-modes/mode/clike'),
+      import(/* webpackChunkName: "practice-csharp-language" */ './adapters/csharp/completion.ts'),
+    ]);
+    const language = StreamLanguage.define(csharp);
+    return [language, language.data.of({autocomplete: csharpSuggestions})];
+  }
   if (languageId === 'nasm') return (await import('./adapters/asm/language.ts')).nasmLanguage;
   if (isAsmArmLanguage(languageId)) {
     const {armLanguage} = await import('./adapters/asm-arm/language.ts');

@@ -29,11 +29,12 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const spreadsheet = practice.context?.profile.runtimeId === 'ironcalc' ? practice.context.profile.defaultDataset.id : null;
   const c = practice.context?.profile.languageId === 'c';
   const cpp = practice.context?.profile.languageId === 'cpp';
-  const compiled = c || cpp;
+  const csharp = practice.context?.profile.languageId === 'csharp';
+  const compiled = c || cpp || csharp;
   const reference = practice.context?.profile.defaultDataset;
   const cFiles = c && reference && isCFileDataset(reference);
   const fileResult = practice.state.events.find(event => event.type === 'c-files');
-  const channelOutput = ['rust', 'nasm', 'c', 'cpp'].includes(practice.context?.profile.languageId ?? '');
+  const channelOutput = ['rust', 'nasm', 'c', 'cpp', 'csharp'].includes(practice.context?.profile.languageId ?? '');
   const arm = isAsmArmLanguage(practice.context?.profile.languageId);
   const dialog = useRef<HTMLDialogElement>(null); const programmaticCloses = useRef(0); const suspended = useRef(false);
   const latest = useRef({practice, layout}); latest.current = {practice, layout};
@@ -144,7 +145,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const status = practice.state.draft?.status;
   const saved = status === 'memory' ? 'Guardado en esta sesión' : status === 'conflict' ? 'Copia recuperable guardada' : status === 'dirty' || status === 'saving' ? 'Guardando…' : 'Guardado local';
   const error = practice.error ?? practice.state.error;
-  const preparation = cpp ? practice.state.preparation : undefined;
+  const preparation = cpp || csharp ? practice.state.preparation : undefined;
   const schema=useMemo(()=>unavailable&&data?{version:0,entities:data.tables.map(table=>({name:table.name,kind:'table' as const,columns:table.columns,rowCount:table.rows.length,preview:{columns:table.columns,rows:table.rows,truncated:false}}))}:practice.state.schema,[unavailable,data,practice.state.schema]);
   function goToResult(){
     choose('results',true);
@@ -218,7 +219,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
           <summary role="button" aria-label="Opciones de código" title="Opciones de código"><span aria-hidden="true">⋯</span></summary>
           <div role="region" aria-label="Opciones de código" className={styles.codeMenuBody}>
             <button type="button" disabled={!workspace || !practice.manager} onClick={() => codeAction(() => practice.manager?.restoreInitialCode(
-              c ? () => window.confirm('¿Restaurar el ejemplo inicial y reemplazar tu edición?') : undefined,
+              c || csharp ? () => window.confirm('¿Restaurar el ejemplo inicial y reemplazar tu edición?') : undefined,
             ))}>Restaurar código inicial</button>
             {practice.state.draft?.previous && <button type="button" onClick={() => codeAction(() => practice.manager?.restorePreviousCode())}>Recuperar código anterior</button>}
             {status === 'memory' && <button type="button" onClick={() => codeAction(() => practice.manager?.retrySave())}>Reintentar guardado</button>}
@@ -258,13 +259,17 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
         <div className={styles.results}>{running&&<p role="status">Ejecutando…</p>}{practice.state.events.length>0&&<PracticeResults
           events={practice.state.events} revision={workspace?.revision??0} showChannels={channelOutput}
           diagnosticFiles={workspace?.id === workspaceKey
-            ? c ? workspace.files.map(file => file.path) : arm ? [workspace.activeFile] : undefined
+            ? c ? workspace.files.map(file => file.path) : arm || csharp ? [workspace.activeFile] : undefined
             : undefined}
-          onDiagnostic={(arm || c) && workspace?.id === workspaceKey ? position => {
+          onDiagnostic={(arm || c || csharp) && workspace?.id === workspaceKey ? position => {
             if (c && position.file !== workspace.activeFile && !practice.manager?.selectFile(position.file)) return;
             choose('editor', true);
             setDiagnostic({...position, workspaceId: workspace.id, revision: workspace.revision});
           } : undefined}/>}
+          {csharp && !!practice.state.previousOutput?.length && <details>
+            <summary>Salida de la ejecución anterior</summary>
+            <PracticeResults events={practice.state.previousOutput} revision={workspace?.revision ?? 0} showChannels />
+          </details>}
           {cFiles && !!fileResult?.files.length && <button type="button" onClick={goToFiles}>Ver archivos en Datos</button>}
         </div>
       </Region></div>}

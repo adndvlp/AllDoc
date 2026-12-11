@@ -45,6 +45,9 @@ export default defineConfig({
     ...(process.env.PRACTICE_CPP_PREVIEW === '1' ? (['firefox', 'webkit'] as const).map(browserName => ({
       name: `cpp-${browserName}`, testMatch: '**/cpp-closing.spec.ts', use: {browserName},
     })) : []),
+    ...(process.env.PRACTICE_CSHARP_PREVIEW === '1' ? (['firefox', 'webkit'] as const).map(browserName => ({
+      name: `csharp-${browserName}`, testMatch: '**/csharp-practice.spec.ts', use: {browserName, viewport: {width: 1280, height: 800}},
+    })) : []),
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
     command: process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? serve : `npm run build:ui && ${serve}`,

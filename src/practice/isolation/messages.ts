@@ -4,6 +4,8 @@ import {isRuntimeEvent} from '../protocol.ts';
 import {rustFile, rustSourceBytes} from '../adapters/rust/environment.ts';
 import {cFile, cRuntimeId, isCDataset, isCFileDataset} from '../adapters/c/environment.ts';
 import {cppDataset, cppEnvironment, cppFile, cppPracticeExampleIds, cppRuntimeId, cppToolKey} from '../adapters/cpp/environment.ts';
+import {csharpDataset, csharpEnvironment, csharpFile, csharpPracticeExampleIds, csharpRuntimeId, csharpSourceBytes, csharpToolKey} from '../adapters/csharp/environment.ts';
+import {readCsharpInput} from '../adapters/csharp/input.ts';
 import {isCProjectExample} from '../adapters/c/examples.ts';
 import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
 import {isCFileSeed} from '../../../scripts/lib/c-browser-files.mjs';
@@ -23,11 +25,16 @@ export function isRunRequest(v: unknown): v is RunRequest {
     || !Array.isArray(v.files) || !v.files.length || v.files.length > 64 || !path(v.entryFile)) return false;
   const files = Array.from(v.files);
   if (!files.every((f) => record(f) && path(f.path)
-    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm', 'c', 'cpp'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
+    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm', 'c', 'cpp', 'csharp'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
     || new Set(files.map((f) => f.path)).size !== files.length
     || new Set(files.map((f) => f.languageId)).size !== 1
     || files.reduce((size, f) => size + new TextEncoder().encode(f.content).length, 0) > 1_048_576) return false;
   const file = files.find((f) => f.path === v.entryFile);
+  if (file?.languageId === 'csharp') {
+    if (v.input !== undefined) {try {readCsharpInput(v.input);} catch {return false;}}
+    return files.length === 1 && v.entryFile === csharpFile && v.selection === undefined
+      && new TextEncoder().encode(file.content).length <= csharpSourceBytes;
+  }
   if (v.input !== undefined) {
     if (file?.languageId !== 'c' && file?.languageId !== 'cpp') return false;
     try {readCInput(v.input);} catch {return false;}
@@ -70,6 +77,12 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
       && reference.version === cppDataset.version && Array.isArray(d.files) && !d.files.length
       && record(p.capabilities) && p.capabilities.multipleFiles === false
       && cppPracticeExampleIds.some(id => id === p.defaultExampleId))
+    || (p.runtimeId === csharpRuntimeId && p.languageId === 'csharp' && p.id === csharpRuntimeId && p.toolKey === csharpToolKey
+      && e.version === csharpEnvironment.version && reference?.id === csharpDataset.id && reference.version === csharpDataset.version
+      && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length && record(d.schema)
+      && d.schema.version === 0 && Array.isArray(d.schema.entities) && !d.schema.entities.length
+      && record(p.capabilities) && ['multipleFiles', 'tables', 'figures', 'preview'].every(key => (p.capabilities as Record<string, unknown>)[key] === false)
+      && csharpPracticeExampleIds.some(id => id === p.defaultExampleId))
     || (((p.runtimeId === 'rust-wasip1' && p.languageId === 'rust')
       || (p.runtimeId === asmRuntimeId && p.languageId === 'nasm')
       || (p.runtimeId === asmArmRuntimeId && p.languageId === asmArmLanguage)

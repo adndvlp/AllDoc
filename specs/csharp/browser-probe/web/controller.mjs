@@ -65,6 +65,7 @@ export function controlProbe(create, limits = {preparation: 45_000, compilation:
         clearTimeout(pending.timer);
         pending.stage = 'executing';
         pending.timer = setTimeout(() => finish({phase: 'timeout', stage: 'execution'}, true), limits.execution);
+        pending.onExecuting?.();
       }
       if (data.type === 'result') finish(data.result);
     });
@@ -72,12 +73,12 @@ export function controlProbe(create, limits = {preparation: 45_000, compilation:
     return promise;
   }
 
-  function run(source, input) {
+  function run(source, input, onExecuting) {
     const draft = probeInput(source, input);
     if (!prepared || pending) throw new Error('El Worker debe estar preparado y libre');
     const id = ++sequence;
     const {promise, resolve} = Promise.withResolvers();
-    pending = {id, resolve, stage: 'compiling',
+    pending = {id, resolve, stage: 'compiling', onExecuting,
       timer: setTimeout(() => finish({phase: 'timeout', stage: 'compilation'}, true), limits.compilation)};
     try {worker.postMessage({type: 'run', id, draft});}
     catch (error) {finish({phase: 'infrastructure', error: error.message}, true);}

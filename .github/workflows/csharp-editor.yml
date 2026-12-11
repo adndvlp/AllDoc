@@ -1,0 +1,74 @@
+name: Verificar editor de C#
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csharp-editor.yml'
+      - 'specs/csharp/browser-probe/**'
+      - 'scripts/lib/csharp-*.mjs'
+      - 'scripts/build-practice-runtime.mjs'
+      - 'docusaurus.config.ts'
+      - 'playwright.config.ts'
+      - 'src/practice/adapters/csharp/**'
+      - 'src/practice/isolation/**'
+      - 'src/practice/session-manager.ts'
+      - 'src/practice/editor-bootstrap.ts'
+      - 'src/practice/drafts.ts'
+      - 'src/components/PracticePanel/**'
+      - 'src/components/CsharpNotes/**'
+      - 'src/content/notes/csharp/**'
+      - 'tests/csharp-practice.test.ts'
+      - 'tests/ui/csharp-practice.spec.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DOCUSAURUS_NO_PERSISTENT_CACHE: '1'
+      PRACTICE_CSHARP_PREVIEW: '1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: specs/csharp/global.json
+      - run: npm ci
+      - run: npm run typecheck && npm run typecheck:tests
+      - run: node --test tests/csharp-practice.test.ts tests/csharp-browser-probe.test.mjs tests/runtime-http.test.mjs
+      - name: Instalar la carga de trabajo WASM
+        working-directory: specs/csharp/browser-probe
+        run: dotnet workload install wasm-tools --skip-manifest-update
+      - name: Preparar los motores de práctica
+        run: |
+          npm run prepare:csharp:browser
+          npm run prepare:python
+          npm run prepare:r
+          npm run prepare:rust:runtime
+          npm run prepare:c:browser
+      - run: npx playwright install --with-deps chromium firefox webkit --only-shell
+      - run: npm run build:ui
+      - name: Probar C# y los recorridos de regresión de SQLite y Rust
+        env:
+          PLAYWRIGHT_SKIP_BUILD: '1'
+        run: >-
+          npm run test:ui -- tests/ui/csharp-practice.spec.ts tests/ui/sqlite.spec.ts tests/ui/rust-practice.spec.ts
+          --project=celular --project=ipad --project=laptop --project=csharp-firefox --project=csharp-webkit
+          --workers=2 --retries=0 --max-failures=0
+          --grep 'C# práctica:|selección: el botón ejecuta solo la selección|rust práctica: abre bajo demanda'
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: csharp-editor-resultados
+          if-no-files-found: ignore
+          path: test-results/

@@ -7,6 +7,8 @@ import {pathToFileURL} from 'node:url';
 import {controlProbe, probeInput} from '../specs/csharp/browser-probe/web/controller.mjs';
 import {bootResourceLoader} from '../specs/csharp/browser-probe/web/resources.mjs';
 import {appCsp, frameCsp, probeHandler, runtimePolicy} from '../scripts/lib/csharp-probe-http.mjs';
+import {publishCsharpRuntime} from '../scripts/lib/csharp-runtime-assets.mjs';
+import {sha256} from '../scripts/lib/csharp-probe-assets.mjs';
 
 test('el borrador UTF-8 y los datos de una corrida se comprueban antes de enviarlos', () => {
   assert.deepEqual(probeInput('Console.WriteLine(5);', {stdin: 'Ana\n', args: ['aula norte']}),
@@ -96,6 +98,34 @@ test('la entrega del Worker bloquea conexiones y el servidor solo sirve rutas es
   assert.equal(request('GET', '/worker.mjs?variante=extra').status, 404);
   assert.equal(request('GET', '/otro.mjs').status, 404);
   assert.equal(request('POST', '/worker.mjs').status, 405);
+});
+
+test('el runtime integrado verifica los bytes y versiona las rutas con la política del Worker', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'alldoc-csharp-publication-'));
+  t.after(() => rm(directory, {recursive: true, force: true}));
+  const bytes = Buffer.from('export {};');
+  const module = '_framework/dotnet.js';
+  await mkdir(join(directory, '_framework'));
+  for (const name of [module, 'engine.mjs', 'controller.mjs', 'resources.mjs', 'worker.mjs']) {
+    await writeFile(join(directory, name), bytes);
+  }
+  const manifest = {assets: [{path: module, bytes: bytes.length, sha256: sha256(bytes)}]};
+  const runtimeOrigin = 'http://localhost:39005';
+  const location = {appOrigin: 'http://127.0.0.1:39004', runtimeOrigin};
+  const published = new Map();
+  const publish = async (name, content) => published.set(name, content);
+  const options = await publishCsharpRuntime(publish, location, async () => ({directory, manifest}));
+  const prefix = JSON.parse(published.get('csharp/release.json')).directory;
+  assert.match(prefix, /^\/csharp\/[a-f0-9]{64}\/$/);
+  assert.equal(published.get(prefix.slice(1) + module).toString(), bytes.toString());
+  assert.deepEqual(options.noStore, ['csharp/release.json']);
+  const worker = options.framePolicies[prefix.slice(1) + 'worker.mjs'];
+  assert.ok(worker.includes("connect-src 'none'"));
+  assert.ok(worker.includes(runtimeOrigin + prefix + module));
+  assert.equal(options.framePolicies[prefix.slice(1) + module], worker);
+  assert.equal(options.framePolicies['csharp/frame.html'], frameCsp(location.appOrigin));
+  await writeFile(join(directory, module), 'alterado');
+  await assert.rejects(publishCsharpRuntime(publish, location, async () => ({directory, manifest})), /Integridad incorrecta/);
 });
 
 test('cancelar o agotar el plazo termina el Worker y la siguiente corrida recibe una revisión propia', async () => {

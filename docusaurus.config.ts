@@ -14,6 +14,8 @@ if (practiceOrigin) validateRuntimeLocation(process.env.PRACTICE_APP_ORIGIN ?? (
 const cppPreview = process.env.PRACTICE_CPP_PREVIEW === '1';
 if (cppPreview && !practiceOrigin) throw new Error('La vista previa de C++ necesita un origen de práctica');
 const cppRecipes = cppPreview ? readVerifiedCppRecipes() : [];
+const csharpPreview = process.env.PRACTICE_CSHARP_PREVIEW === '1';
+if (csharpPreview) validateLocalPreview(process.env.PRACTICE_APP_ORIGIN ?? process.env.SITE_URL ?? 'http://127.0.0.1:3000', practiceOrigin, 'C#');
 const armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1';
 const armPreviewA64 = armPreview && process.env.PRACTICE_ASM_ARM_A64_PREVIEW === '1';
 if (armPreview) validateLocalPreview(process.env.SITE_URL ?? 'http://localhost:3000', practiceOrigin);
@@ -61,7 +63,7 @@ const config: Config = {
       configureWebpack(_config, isServer) {
         const plugins = [new webpack.DefinePlugin({__ASM_ARM_PREVIEW__: JSON.stringify(armPreview),
           __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreviewA64), __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview),
-          __CPP_VERIFIED_RECIPES__: JSON.stringify(cppRecipes)})];
+          __CPP_VERIFIED_RECIPES__: JSON.stringify(cppRecipes), __CSHARP_PRACTICE_PREVIEW__: JSON.stringify(csharpPreview)})];
         if (isServer) return {plugins};
         return {plugins, optimization: {splitChunks: {cacheGroups: {
           noteBodies: {

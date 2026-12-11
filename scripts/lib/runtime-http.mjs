@@ -13,7 +13,7 @@ export function createRuntimeHandler({directory, manifest}) {
     try {
       const bytes = await readFile(resolve(directory, name));
       const type = name.endsWith('.wasm') ? 'application/wasm' : /\.[cm]?js$/.test(name) ? 'text/javascript'
-        : /\.(?:zip|whl)$/.test(name) ? 'application/zip' : /\.(?:gz|tgz|so|elf|part-\d+)$/.test(name) ? 'application/octet-stream'
+        : /\.(?:zip|whl)$/.test(name) ? 'application/zip' : /\.(?:gz|tgz|so|elf|dll|dat|pdb|part-\d+)$/.test(name) ? 'application/octet-stream'
           : name.endsWith('.html') ? 'text/html' : name.endsWith('.json') ? 'application/json' : 'text/plain';
       response.writeHead(200, {'Content-Type': type, 'Content-Length': bytes.length, 'Content-Security-Policy': manifest.framePolicies?.[name] ?? manifest.csp,
         'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',

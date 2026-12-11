@@ -7,6 +7,7 @@ import {asmPracticeExample} from './adapters/asm/examples.ts';
 import {cDatasetForExample, cRuntimeId, isCFileDataset} from './adapters/c/environment.ts';
 import {cPracticeExample, isCProjectExample} from './adapters/c/examples.ts';
 import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
+import {csharpPracticeExample, csharpRuntimeId} from './adapters/csharp/environment.ts';
 import {encodeWorkspaceKey} from './workspace-key.ts';
 
 export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
@@ -14,6 +15,7 @@ export function workspaceKey(profile: PracticeProfile, conceptId?: string): stri
   // Se conserva la clave de los borradores existentes de Hello64.
   const example = !conceptId ? undefined : profile.runtimeId === cRuntimeId ? cPracticeExample(conceptId)
     : profile.runtimeId === cppRuntimeId ? cppPracticeExample(conceptId)
+      : profile.runtimeId === csharpRuntimeId ? csharpPracticeExample(conceptId)
       : profile.runtimeId === asmRuntimeId ? asmPracticeExample(conceptId) : undefined;
   return encodeWorkspaceKey(profile.toolKey, profile.id, profile.defaultDataset, example === asmHelloExample ? undefined : example);
 }
@@ -43,8 +45,8 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     if (!registered || registered.toolKey !== toolKey
       || (editing ? registered.editorAvailability ?? registered.availability : registered.availability) !== 'enabled') return null;
     let profile = registered;
-    if (registered.runtimeId === cppRuntimeId) {
-      const example = cppPracticeExample(entry.id);
+    if (registered.runtimeId === cppRuntimeId || registered.runtimeId === csharpRuntimeId) {
+      const example = registered.runtimeId === cppRuntimeId ? cppPracticeExample(entry.id) : csharpPracticeExample(entry.id);
       if (!example) return null;
       profile = Object.freeze({...registered, defaultExampleId: example});
     } else if (registered.runtimeId === cRuntimeId) {

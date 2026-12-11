@@ -59,7 +59,7 @@ export async function prepareCsharpProbe() {
     if (gzipped) await writeFile(target + '.gz', gzip);
     assets.push({path, bytes: bytes.length, sha256: sha256(bytes), httpBytes: gzipped ? gzip.length : bytes.length, gzipped});
   }
-  for (const name of ['frame.html', 'frame.mjs', 'controller.mjs', 'worker.mjs', 'resources.mjs']) {
+  for (const name of ['frame.html', 'frame.mjs', 'controller.mjs', 'engine.mjs', 'worker.mjs', 'resources.mjs']) {
     await copyFile(resolve(sourceDirectory, 'web', name), join(bundle, name));
   }
   const references = [];
