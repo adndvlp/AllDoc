@@ -1,6 +1,6 @@
 # C# P5 · Prueba de Roslyn y WebAssembly
 
-El prototipo y sus comprobaciones están en el repositorio. **Decisión pendiente** hasta ejecutar la matriz en navegador y medir los presupuestos del SDD. La verificación local del motor administrado pasó. La integración con el editor público se evalúa en P6. [SDD de C#](../csharp-sdd.md#prueba-técnica-acotada-p5-gono-go)
+**La matriz automatizada aprobó el prototipo** con el resultado `candidate-pending-physical-devices`. La integración con el editor público se evalúa en P6. Safari y Chrome en dispositivos físicos quedan pendientes de verificación. [SDD de C#](../csharp-sdd.md#prueba-técnica-acotada-p5-gono-go)
 
 ## Evidencia local
 
@@ -19,6 +19,10 @@ La segunda corrida abrió la portada. Chromium de escritorio y móvil emulado pr
 La tercera corrida registró que `worker-src 'none'` bloqueaba `resources.mjs` en WebKit. Firefox volvió a fallar durante el arranque y Chromium agotó el plazo de preparación con la importación dinámica de `dotnet.js`. Se recuperó la importación estática que había iniciado Chromium y se acotaron `script-src` y `worker-src` a las URLs de los módulos del inventario y `resources.mjs`. Cada módulo permitido recibe la misma política con `connect-src 'none'`. Las pruebas de regresión verifican esas cabeceras y que se informe un fallo al inicializar .NET. La matriz real sigue pendiente de CI. [Tercera corrida en CI](https://github.com/adndvlp/AllDoc/actions/runs/48751030880) · [Listas de URLs de CSP](https://www.w3.org/TR/CSP3/#source-lists)
 
 La cuarta corrida preparó .NET en los cuatro perfiles y falló en P5.1 con `Arg_PlatformNotSupported`. El puente leía `Console.In` antes de instalar el lector del ejercicio. En browser-wasm, el getter intenta abrir una entrada de consola que no existe. Se configuró el Worker con un lector de referencia vacío para evitar esa lectura. Cada ejecución instala su propio lector y lo sustituye por el vacío al terminar. La matriz conserva `Console.ReadLine()`, stderr, argumentos y código de salida, y comprueba que la siguiente ejecución recibe EOF. La regresión local falló antes del cambio por restaurar el lector del host. La validación posterior quedó bloqueada por falta de espacio al crear directorios temporales. [Cuarta corrida en CI](https://github.com/adndvlp/AllDoc/actions/runs/48754331944) · [Implementación de la consola de .NET para navegador](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Console/src/System/ConsolePal.Browser.cs)
+
+La corrida de `0b4bf81` completó P5.1–P5.8 en Chromium de escritorio y móvil emulado, Firefox y WebKit. El arranque en frío tardó 4,99 s, 5,01 s, 1,66 s y 1,89 s, respectivamente. El inventario completo contiene 206 recursos con 14 596 471 bytes comprimidos. El resultado de CI confirma que los perfiles completaron las pruebas dentro de los presupuestos observables. [Corrida aprobada en CI](https://github.com/adndvlp/AllDoc/actions/runs/48756716196)
+
+En el mismo commit, el workflow de apuntes aprobó 28 pruebas de código, 152 casos de los proyectos ZIP y los tipos. Alcanzó su límite de 15 minutos mientras Docusaurus generaba el sitio, antes de Playwright. Se amplió a 25 minutos y se excluyeron las rutas exclusivas del prototipo. La siguiente corrida de apuntes tiene pendiente la verificación del sitio. [Corrida cancelada](https://github.com/adndvlp/AllDoc/actions/runs/48756716187)
 
 La matriz ejecuta P5.1–P5.8 en Chromium de escritorio y móvil emulado, Firefox y WebKit de escritorio. Incluye compilación offline tras preparar, bloqueo de red del Worker, aislamiento respecto al padre, recuperación tras fallo de carga, cancelación y reciclado. Chromium configura 30 Mbps mediante CDP. Firefox y WebKit usan la red del runner.
 

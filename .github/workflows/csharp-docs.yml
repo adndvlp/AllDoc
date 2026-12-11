@@ -7,6 +7,7 @@ on:
       - '.github/workflows/csharp-docs.yml'
       - 'specs/csharp*.md'
       - 'specs/csharp/**'
+      - '!specs/csharp/browser-probe/**'
       - 'docs/lenguajes/csharp/**'
       - 'scripts/lib/csharp-notes.mjs'
       - 'scripts/prepare-csharp-notes.mjs'
@@ -16,6 +17,8 @@ on:
       - 'static/apuntes/lenguajes/csharp/**'
       - 'static/practice/csharp/**'
       - 'tests/csharp-*'
+      - '!tests/csharp-browser-probe.test.mjs'
+      - '!tests/csharp-probe-managed.native.mjs'
       - 'tests/ui/csharp.spec.ts'
   workflow_dispatch:
 
@@ -25,7 +28,7 @@ permissions:
 jobs:
   docs:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       DOCUSAURUS_NO_PERSISTENT_CACHE: '1'
       PLAYWRIGHT_DOCS_ONLY: '1'
