@@ -33,9 +33,9 @@ test('cpp: rutas de entrada, búsqueda T& y favoritos de la ficha local', async 
 test('cpp: grupos de fundamentos y reto de mediciones reproducible desde su ficha', async ({page}) => {
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="cpp"]');
-  await expect(topic).toContainText('169 conceptos');
+  await expect(topic).toContainText('198 conceptos');
   await topic.getByLabel('C++', {exact: true}).press('Enter');
-  await expect(topic.locator('[data-cpp-group]')).toHaveCount(16);
+  await expect(topic.locator('[data-cpp-group]')).toHaveCount(19);
   const flow = topic.locator('[data-cpp-group="control-flujo"]');
   await flow.getByLabel('Control de flujo', {exact: true}).press('Space');
   await flow.getByRole('link', {name: 'Validación, centinelas y acumuladores'}).click();
@@ -47,6 +47,26 @@ test('cpp: grupos de fundamentos y reto de mediciones reproducible desde su fich
   await challenge.getByText('Ver salida esperada', {exact: true}).click();
   await expect(challenge.getByRole('region', {name: /^Resultado de/})).toContainText('Suma: 28');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
+test('cpp: ruta de Polimorfismo, diagnóstico de override y reto de destrucción local', async ({page}) => {
+  const group = root + '/polimorfismo';
+  await page.goto(group, {waitUntil: 'commit'});
+  await expect(page).toHaveURL(group + '/definicion');
+  await page.goto(group + '/override-final');
+  const invalid = page.locator('[data-cpp-example="Rechaza una firma que pierde const"]');
+  await invalid.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(invalid.locator('pre').filter({hasText: '-fsyntax-only'})).toBeVisible();
+  await invalid.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  const diagnostic = invalid.getByRole('region', {name: /^Resultado de/});
+  await expect(diagnostic).toContainText('main.cpp, línea 5');
+  await expect(diagnostic).toContainText('override');
+
+  await page.goto(group + '/destructor-virtual');
+  const challenge = page.locator('[data-cpp-example="Reto de B3 · recorrer y liberar equipos polimórficos"]');
+  await challenge.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(challenge.getByRole('region', {name: /^Resultado de/})).toContainText(/Destruye actuador[\s\S]*Destruye sensor/);
+  await expect(challenge.getByRole('button', {name: /^Probar este ejemplo:/})).toHaveCount(0);
 });
 
 test('cpp: inventario multifichero y semilla de archivos disponibles desde sus rutas', async ({page}) => {

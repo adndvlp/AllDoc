@@ -6394,6 +6394,1419 @@ case "$(uname -s)" in
 esac && ./dinamico
 ```
 
+## Herencia
+
+**Clave** `herencia`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La herencia incorpora un subobjeto de la clase base en cada instancia de la derivada. Así puedes reutilizar estado y operaciones de la base.
+**Búsqueda** herencia, inheritance, clase base, clase derivada, relación es un
+**Para recordar** Usa herencia pública cuando un objeto derivado pueda cumplir el contrato de la base.
+
+#### Usa una operación heredada del equipo
+
+**Clave** `reutilizar-base`
+**Objetivo** Construye un sensor y consulta su nombre mediante la operación que hereda de `Equipo`.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"equipo: sala norte\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+struct Equipo {
+    std::string_view nombre;
+    void identificar() const { std::cout << "equipo: " << nombre << '\n'; }
+};
+
+struct Sensor : Equipo {
+    int temperatura;
+};
+
+int main() {
+    const Sensor sala{{"sala norte"}, 21};
+    sala.identificar();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Clase base y derivada
+
+**Clave** `base-derivada`
+**Definición** Una derivada contiene la parte base y puede declarar miembros propios. Con herencia pública puedes pasar la derivada a una función que recibe una referencia a la base.
+**Búsqueda** base y derivada, base class, derived class, referencia base
+**Para recordar** Una referencia a la base permite acceder a su interfaz y conserva el objeto completo.
+
+#### Consulta la base y la parte específica
+
+**Clave** `leer-dos-partes`
+**Objetivo** Pasa el sensor como referencia a `Equipo`. Luego lee el valor propio del sensor.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Serie: 42\nLectura: 19\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Equipo { int serie; };
+struct Sensor : Equipo { int lectura; };
+
+void identificar(const Equipo& equipo) {
+    std::cout << "Serie: " << equipo.serie << '\n';
+}
+
+int main() {
+    const Sensor exterior{{42}, 19};
+    identificar(exterior);
+    std::cout << "Lectura: " << exterior.lectura << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Herencia `public`, `protected`, `private`
+
+**Clave** `acceso-herencia`
+**Definición** El acceso de herencia determina cómo se ven los miembros públicos y protegidos de la base a través de la derivada.
+**Búsqueda** herencia public, herencia protected, herencia private, acceso a base
+**Para recordar** Con `public` los miembros conservan su acceso. `protected` los expone como protegidos y `private` como privados. Los miembros privados de la base siguen bajo control de la base.
+
+#### Compara conversiones accesibles desde fuera
+
+**Clave** `comprobar-conversiones`
+**Objetivo** Comprueba qué derivada se puede convertir a un puntero de la base desde un contexto externo a la jerarquía.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false false\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+struct Equipo {};
+struct Publico : public Equipo {};
+struct Protegido : protected Equipo {};
+struct Privado : private Equipo {};
+
+int main() {
+    std::cout << std::boolalpha << std::is_convertible_v<Publico*, Equipo*> << ' '
+              << std::is_convertible_v<Protegido*, Equipo*> << ' '
+              << std::is_convertible_v<Privado*, Equipo*> << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Rechaza convertir una base privada desde fuera
+
+**Clave** `rechazo-base-privada`
+**Objetivo** Localiza la conversión inaccesible. Si el sensor debe cumplir la interfaz pública de `Equipo`, declara la herencia como `public` y vuelve a compilar.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":4,"fragment":"base"}
+
+```cpp
+struct Equipo {};
+struct Sensor : private Equipo {};
+void usar(Equipo&) {}
+int main() { Sensor dispositivo; usar(dispositivo); }
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Construcción y destrucción en jerarquías
+
+**Clave** `orden-construccion`
+**Definición** Se construyen primero las bases y luego los miembros, antes del cuerpo de la derivada. Al destruir, se invierte el orden de construcción.
+**Búsqueda** orden de construcción, orden de destrucción, constructor base, destructor derivado
+**Para recordar** Entre bases directas no virtuales y entre miembros manda el orden de declaración, con independencia de cómo se escriba la lista de inicialización.
+
+#### Observa el orden de base, miembro y derivada
+
+**Clave** `trazar-jerarquia`
+**Objetivo** Crea un equipo derivado dentro de un bloque. La salida muestra cuándo se construye y destruye cada parte.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Construye base\nConstruye miembro\nConstruye derivada\nDestruye derivada\nDestruye miembro\nDestruye base\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Base {
+    Base() { std::cout << "Construye base\n"; }
+    ~Base() { std::cout << "Destruye base\n"; }
+};
+
+struct Miembro {
+    Miembro() { std::cout << "Construye miembro\n"; }
+    ~Miembro() { std::cout << "Destruye miembro\n"; }
+};
+
+struct Derivada : Base {
+    Miembro parte;
+    Derivada() { std::cout << "Construye derivada\n"; }
+    ~Derivada() { std::cout << "Destruye derivada\n"; }
+};
+
+int main() {
+    { const Derivada equipo; }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Ocultación de nombres y `using`
+
+**Clave** `ocultacion`
+**Definición** Un miembro declarado en la derivada puede ocultar todos los miembros homónimos de la base, incluso si sus parámetros son diferentes.
+**Búsqueda** ocultación, name hiding, using Base, sobrecargas heredadas
+**Para recordar** Usa `using Base::nombre` para incluir las variantes de la base al resolver la llamada en la derivada.
+
+#### Recupera una sobrecarga de la base
+
+**Clave** `recuperar-sobrecarga`
+**Objetivo** Compara la llamada con entero y la llamada con texto. Quita la declaración `using` para observar cuál deja de compilar.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Canal: 7\nEtiqueta: norte\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+struct Base {
+    void configurar(int n) const { std::cout << "Canal: " << n << '\n'; }
+};
+
+struct Sensor : Base {
+    using Base::configurar;
+    void configurar(std::string_view nombre) const { std::cout << "Etiqueta: " << nombre << '\n'; }
+};
+
+int main() {
+    const Sensor equipo;
+    equipo.configurar(7);
+    equipo.configurar("norte");
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Herencia múltiple
+
+**Clave** `herencia-multiple`
+**Definición** Una clase puede tener varias bases directas. Cada base puede contribuir con estado y con su propia interfaz.
+**Búsqueda** herencia múltiple, multiple inheritance, miembro ambiguo, calificación
+**Para recordar** Si dos bases ofrecen el mismo nombre, califica la llamada con la clase a la que quieres acceder.
+
+#### Distingue dos miembros homónimos
+
+**Clave** `calificar-llamadas`
+**Objetivo** Lee dos canales distintos usando el nombre de la base que controla cada uno.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Entrada: 5\nSalida: 8\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Entrada { int canal() const { return 5; } };
+struct Salida { int canal() const { return 8; } };
+struct Controlador : Entrada, Salida {};
+
+int main() {
+    const Controlador io;
+    std::cout << "Entrada: " << io.Entrada::canal() << '\n';
+    std::cout << "Salida: " << io.Salida::canal() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Bases virtuales y diamante
+
+**Clave** `herencia-virtual`
+**Definición** La herencia virtual hace que distintas ramas de una jerarquía compartan la misma base virtual en el objeto completo.
+**Búsqueda** base virtual, herencia virtual, diamante, diamond inheritance
+**Para recordar** La clase más derivada inicializa la base virtual. Sin herencia virtual, las dos ramas del ejemplo contendrían dos subobjetos de esa base.
+
+#### Comprueba que las dos ramas comparten la base
+
+**Clave** `compartir-base`
+**Objetivo** Compara las direcciones convertidas a puntero de la base sin imprimirlas. Las dos vistas observan el mismo número de serie.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true 17\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Identidad {
+    int serie;
+    explicit Identidad(int n) : serie(n) {}
+};
+struct Medicion : virtual Identidad { Medicion() : Identidad(1) {} };
+struct Control : virtual Identidad { Control() : Identidad(2) {} };
+struct Equipo : Medicion, Control { Equipo() : Identidad(17) {} };
+
+int main() {
+    const Equipo equipo;
+    const Medicion& medicion = equipo;
+    const Control& control = equipo;
+    const Identidad* a = &medicion;
+    const Identidad* b = &control;
+    std::cout << std::boolalpha << (a == b) << ' ' << b->serie << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Composición frente a herencia
+
+**Clave** `composicion-herencia`
+**Definición** Por composición un objeto contiene otro como miembro y delega tareas. La herencia pública expresa una relación en la que la derivada puede usarse como base.
+**Búsqueda** composición, herencia, composición frente a herencia, delegación
+**Para recordar** Si el equipo tiene un reloj, guarda el reloj como miembro. Expón solo las operaciones que necesita el equipo.
+
+#### Delega la consulta a un componente
+
+**Clave** `delegar-reloj`
+**Objetivo** Pide la hora al controlador y observa cómo la obtiene del reloj que contiene.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Hora: 9\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Reloj {
+    int hora;
+    int leer() const { return hora; }
+};
+
+class Controlador {
+    Reloj reloj;
+public:
+    explicit Controlador(int hora) : reloj{hora} {}
+    int hora() const { return reloj.leer(); }
+};
+
+int main() {
+    const Controlador central{9};
+    std::cout << "Hora: " << central.hora() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Polimorfismo
+
+**Clave** `polimorfismo`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El polimorfismo permite usar varios tipos concretos a través de una interfaz común. Con funciones virtuales se selecciona la implementación del objeto concreto en ejecución.
+**Búsqueda** polimorfismo, polymorphism, interfaz común, despacho dinámico
+**Para recordar** Conserva la identidad del objeto con referencias o punteros a la base cuando uses despacho dinámico.
+
+#### Invoca la misma operación en dos dispositivos
+
+**Clave** `describir-dispositivos`
+**Objetivo** Pasa cada instancia por la misma referencia de base. La operación elige la salida del dispositivo recibido.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor ambiente\nActuador activo\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+struct Equipo {
+    virtual std::string_view estado() const = 0;
+    virtual ~Equipo() = default;
+};
+
+struct Sensor : Equipo {
+    std::string_view estado() const override { return "Sensor ambiente"; }
+};
+
+struct Actuador : Equipo {
+    std::string_view estado() const override { return "Actuador activo"; }
+};
+
+void informar(const Equipo& equipo) {
+    std::cout << equipo.estado() << '\n';
+}
+
+int main() {
+    informar(Sensor{});
+    informar(Actuador{});
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Tipo estático y dinámico
+
+**Clave** `tipos-estatico-dinamico`
+**Definición** El tipo estático se deduce de cómo está declarada la expresión. El tipo dinámico corresponde al objeto concreto que designa la expresión.
+**Búsqueda** tipo estático, tipo dinámico, static type, dynamic type, decltype, typeid
+**Para recordar** Una referencia a `Equipo` puede designar un `Sensor`. Para consultar el tipo dinámico con `typeid` se necesita una expresión glvalue de tipo polimórfico.
+
+#### Distingue la referencia del objeto que designa
+
+**Clave** `comparar-tipos`
+**Objetivo** Comprueba el tipo declarado con `decltype` y el tipo del objeto en ejecución con `typeid`.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+#include <typeinfo>
+
+struct Equipo { virtual ~Equipo() = default; };
+struct Sensor : Equipo {};
+
+int main() {
+    Sensor sala;
+    Equipo& equipo = sala;
+    std::cout << std::boolalpha << std::is_same_v<decltype(equipo), Equipo&> << ' '
+              << (typeid(equipo) == typeid(Sensor)) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `virtual`
+
+**Clave** `virtual`
+**Definición** Una función miembro virtual permite seleccionar una implementación redefinida según el objeto que recibe la llamada.
+**Búsqueda** virtual, función virtual, virtual function, despacho dinámico
+**Para recordar** Una llamada calificada con el nombre de la clase selecciona explícitamente esa implementación. Una llamada virtual sin calificar usa el despacho dinámico.
+
+#### Compara despacho y llamada calificada
+
+**Clave** `comparar-despacho`
+**Objetivo** Llama al método por referencia dos veces. En la segunda llamada, califica el método con la clase base.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor\nEquipo\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+struct Equipo {
+    virtual std::string_view nombre() const { return "Equipo"; }
+    virtual ~Equipo() = default;
+};
+
+struct Sensor : Equipo {
+    std::string_view nombre() const override { return "Sensor"; }
+};
+
+int main() {
+    const Sensor sensor;
+    const Equipo& equipo = sensor;
+    std::cout << equipo.nombre() << '\n' << equipo.Equipo::nombre() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `override` y `final`
+
+**Clave** `override-final`
+**Definición** `override` exige que un método redefina una función virtual de la base. `final` impide una nueva redefinición de ese método o una nueva derivación de esa clase.
+**Búsqueda** override, final, sobrescritura, firma virtual, cv-qualifier
+**Para recordar** Conserva los calificadores de la firma, incluido `const` cuando aparece en el método base. Escribe `override` para que el compilador detecte discrepancias.
+
+#### Sobrescribe un método const y ciérralo
+
+**Clave** `redefinir-metodo`
+**Objetivo** Usa una referencia a la base y comprueba que se ejecuta la redefinición marcada con `final`.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"17\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Equipo {
+    virtual int medir() const { return 0; }
+    virtual ~Equipo() = default;
+};
+
+struct Sensor : Equipo {
+    int medir() const override final { return 17; }
+};
+
+int main() {
+    const Sensor sensor;
+    const Equipo& equipo = sensor;
+    std::cout << equipo.medir() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Rechaza una firma que pierde const
+
+**Clave** `rechazo-firma-distinta`
+**Objetivo** Localiza la función que declara `override` sin coincidencia con la base. Agrega `const` antes de `override`, como en la receta anterior.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":5,"fragment":"override"}
+
+```cpp
+struct Equipo {
+    virtual int medir() const { return 0; }
+};
+struct Sensor : Equipo {
+    int medir() override { return 17; }
+};
+int main() {}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+#### Rechaza una redefinición de un método final
+
+**Clave** `rechazo-metodo-final`
+**Objetivo** El segundo sensor intenta reemplazar un método cerrado. Quita esa redefinición para heredar la implementación. Cambia el contrato de la base solo si una extensión debe poder reemplazarlo.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":6,"fragment":"final"}
+
+```cpp
+struct Sensor {
+    virtual int medir() const final { return 17; }
+};
+
+struct SensorRemoto : Sensor {
+    int medir() const override { return 21; }
+};
+int main() {}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Funciones virtuales puras
+
+**Clave** `virtual-pura`
+**Definición** El especificador `= 0` marca una función virtual como pura. Un tipo con una función cuyo último override sigue siendo puro permanece abstracto.
+**Búsqueda** virtual pura, pure virtual, pure specifier, contrato obligatorio
+**Para recordar** Para crear una instancia concreta del ejemplo, implementa la operación que la base deja pendiente.
+
+#### Implementa una operación pendiente
+
+**Clave** `implementar-medicion`
+**Objetivo** Invoca `medir` desde la interfaz y observa la medición del objeto concreto.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"21\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Equipo {
+    virtual int medir() const = 0;
+    virtual ~Equipo() = default;
+};
+
+struct Sensor : Equipo {
+    int medir() const override { return 21; }
+};
+
+int main() {
+    const Sensor sala;
+    const Equipo& equipo = sala;
+    std::cout << equipo.medir() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Clases abstractas
+
+**Clave** `abstractas`
+**Definición** Una clase abstracta sirve de base e interfaz. Los objetos concretos pueden usarse mediante punteros o referencias a ella.
+**Búsqueda** clase abstracta, abstract class, interfaz, instanciar clase abstracta
+**Para recordar** Crea el objeto de un tipo concreto y usa la referencia a la base al definir el consumidor.
+
+#### Recibe un objeto concreto por su interfaz
+
+**Clave** `recibir-interfaz`
+**Objetivo** Comprueba los dos tipos con `std::is_abstract_v` y llama a una operación del tipo concreto mediante la interfaz.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true false\n42 W\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+struct Dispositivo {
+    virtual int potencia() const = 0;
+    virtual ~Dispositivo() = default;
+};
+
+struct Lampara : Dispositivo {
+    int potencia() const override { return 42; }
+};
+
+int main() {
+    const Lampara luz;
+    const Dispositivo& carga = luz;
+    std::cout << std::boolalpha << std::is_abstract_v<Dispositivo> << ' '
+              << std::is_abstract_v<Lampara> << '\n';
+    std::cout << carga.potencia() << " W\n";
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Rechaza una instancia abstracta
+
+**Clave** `rechazo-instancia-abstracta`
+**Objetivo** Detecta qué requisito queda pendiente. Declara una derivada que implemente `potencia() const` e instancia esa derivada.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":5,"fragment":"abstract"}
+
+```cpp
+struct Dispositivo {
+    virtual int potencia() const = 0;
+};
+int main() {
+    Dispositivo carga;
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Destructor virtual
+
+**Clave** `destructor-virtual`
+**Definición** Un destructor virtual permite destruir mediante un puntero de la base un objeto que en realidad pertenece a una derivada.
+**Búsqueda** destructor virtual, virtual destructor, unique_ptr base, destrucción polimórfica
+**Para recordar** Cuando el usuario puede destruir por medio de la interfaz, ofrece un destructor público virtual. `unique_ptr<Base>` usa la misma regla al liberar el objeto.
+**Ver también** `herencia/orden-construccion`, `copia-movimiento/raii`
+
+#### Libera un sensor por medio de su interfaz
+
+**Clave** `destruir-por-base`
+**Objetivo** Libera una instancia de la derivada a través de `unique_ptr<Equipo>`. Observa que primero termina la derivada.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Destruye sensor\nDestruye equipo\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+
+struct Equipo {
+    virtual ~Equipo() { std::cout << "Destruye equipo\n"; }
+};
+
+struct Sensor : Equipo {
+    ~Sensor() override { std::cout << "Destruye sensor\n"; }
+};
+
+int main() {
+    std::unique_ptr<Equipo> equipo = std::make_unique<Sensor>();
+    equipo.reset();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Reto de B3 · recorrer y liberar equipos polimórficos
+
+**Clave** `equipos-polimorficos`
+**Objetivo** Recorre el sensor y el actuador por la interfaz común. Agrega un tercer equipo con su propio mensaje sin cambiar el recorrido. Retira desde el final para observar el orden de destrucción.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor: 21 C\nActuador: encendido\nDestruye actuador\nDestruye sensor\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+class Equipo {
+public:
+    virtual void describir() const = 0;
+    virtual ~Equipo() = default;
+};
+
+class Sensor final : public Equipo {
+public:
+    void describir() const override { std::cout << "Sensor: 21 C\n"; }
+    ~Sensor() override { std::cout << "Destruye sensor\n"; }
+};
+
+class Actuador final : public Equipo {
+public:
+    void describir() const override { std::cout << "Actuador: encendido\n"; }
+    ~Actuador() override { std::cout << "Destruye actuador\n"; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Equipo>> equipos;
+    equipos.push_back(std::make_unique<Sensor>());
+    equipos.push_back(std::make_unique<Actuador>());
+    for (const auto& equipo : equipos) equipo->describir();
+    while (!equipos.empty()) equipos.pop_back();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Object slicing
+
+**Clave** `slicing`
+**Definición** El recorte de objeto ocurre al copiar la parte base de un objeto derivado a un nuevo objeto del tipo base. El nuevo objeto carece de la parte derivada.
+**Búsqueda** slicing, object slicing, recorte de objeto, copia por valor
+**Para recordar** Recibe por referencia a la base si quieres conservar el tipo dinámico del argumento.
+
+#### Compara pasar por valor y por referencia
+
+**Clave** `observar-recorte`
+**Objetivo** Envía el mismo sensor a dos funciones. La primera crea otra instancia de la base y la segunda conserva el sensor.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"valor: Equipo\nreferencia: Sensor\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+struct Equipo {
+    virtual std::string_view nombre() const { return "Equipo"; }
+    virtual ~Equipo() = default;
+};
+
+struct Sensor : Equipo {
+    std::string_view nombre() const override { return "Sensor"; }
+};
+
+void por_valor(Equipo equipo) {
+    std::cout << "valor: " << equipo.nombre() << '\n';
+}
+
+void por_referencia(const Equipo& equipo) {
+    std::cout << "referencia: " << equipo.nombre() << '\n';
+}
+
+int main() {
+    const Sensor sala;
+    por_valor(sala);
+    por_referencia(sala);
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `dynamic_cast`
+
+**Clave** `dynamic-cast`
+**Definición** `dynamic_cast` permite comprobar una conversión dentro de una jerarquía. Para bajar de una base a una derivada se usa una base polimórfica.
+**Búsqueda** dynamic_cast, downcast, bad_cast, conversión comprobada
+**Para recordar** Si el destino es un puntero, comprueba si el resultado es nulo. Si el destino es una referencia y la conversión falla, se lanza `std::bad_cast`.
+
+#### Observa éxito y fallo de la conversión
+
+**Clave** `comprobar-conversion`
+**Objetivo** Intenta recuperar el sensor desde dos dispositivos. Comprueba el resultado nulo del puntero y el fallo para la referencia.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor: 19\nSin sensor\nReferencia incompatible\n","stderr":"","status":0}
+
+```cpp
+#include <initializer_list>
+#include <iostream>
+#include <typeinfo>
+
+struct Equipo { virtual ~Equipo() = default; };
+struct Sensor : Equipo { int valor = 19; };
+struct Actuador : Equipo {};
+
+int main() {
+    const Sensor sensor;
+    const Actuador actuador;
+    for (const Equipo* equipo : {static_cast<const Equipo*>(&sensor), static_cast<const Equipo*>(&actuador)}) {
+        if (const auto* medicion = dynamic_cast<const Sensor*>(equipo)) {
+            std::cout << "Sensor: " << medicion->valor << '\n';
+        } else {
+            std::cout << "Sin sensor\n";
+        }
+    }
+    const Equipo& dispositivo = actuador;
+    try {
+        (void)dynamic_cast<const Sensor&>(dispositivo);
+    } catch (const std::bad_cast&) {
+        std::cout << "Referencia incompatible\n";
+    }
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### RTTI y `typeid`
+
+**Clave** `rtti`
+**Definición** RTTI permite consultar información de tipos en ejecución. Con `typeid` y una expresión que designa un objeto polimórfico se obtiene información sobre su tipo dinámico.
+**Búsqueda** RTTI, typeid, std::type_info, identificación de tipos, bad_typeid
+**Para recordar** Compara los resultados de `typeid` directamente. `name()` puede variar entre compiladores.
+
+#### Distingue el tipo del puntero y el del objeto
+
+**Clave** `identificar-tipo-dinamico`
+**Objetivo** Consulta el puntero y el objeto apuntado. Cada expresión tiene reglas de tipo distintas.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <typeinfo>
+
+struct Equipo { virtual ~Equipo() = default; };
+struct Sensor : Equipo {};
+
+int main() {
+    const Sensor sensor;
+    const Equipo* equipo = &sensor;
+    std::cout << std::boolalpha << (typeid(equipo) == typeid(const Equipo*)) << ' '
+              << (typeid(*equipo) == typeid(Sensor)) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Despacho en construcción/destrucción
+
+**Clave** `despacho-construccion`
+**Definición** Cuando un constructor o destructor llama a un método virtual sobre el objeto que está construyendo o destruyendo, el despacho se limita a la clase de ese constructor o destructor.
+**Búsqueda** despacho en constructor, despacho en destructor, virtual calls in constructor, class.cdtor
+**Para recordar** Prepara la parte derivada en su constructor. Si necesitas la operación más derivada, llámala cuando la instancia completa ya exista.
+
+#### Traza el despacho en las distintas etapas
+
+**Clave** `trazar-despacho-por-etapa`
+**Objetivo** Compara el método que se ejecuta desde la base, desde la derivada y cuando el objeto ya está completo.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Construye Equipo\nConstruye Sensor\nActivo Sensor\nDestruye Sensor\nDestruye Equipo\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <string_view>
+
+struct Equipo {
+    Equipo() { std::cout << "Construye " << tipo() << '\n'; }
+    virtual std::string_view tipo() const { return "Equipo"; }
+    virtual ~Equipo() { std::cout << "Destruye " << tipo() << '\n'; }
+};
+
+struct Sensor : Equipo {
+    Sensor() { std::cout << "Construye " << tipo() << '\n'; }
+    std::string_view tipo() const override { return "Sensor"; }
+    ~Sensor() override { std::cout << "Destruye " << tipo() << '\n'; }
+};
+
+int main() {
+    const Sensor sala;
+    const Equipo& equipo = sala;
+    std::cout << "Activo " << equipo.tipo() << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Colecciones polimórficas y `clone`
+
+**Clave** `clone`
+**Definición** Una operación virtual `clone` delega la copia al tipo concreto. El resultado puede vivir en la misma colección de punteros a la base.
+**Búsqueda** clone, copia polimórfica, polymorphic clone, vector unique_ptr
+**Para recordar** Devuelve `unique_ptr<Base>` en la interfaz y en la redefinición. La covarianza de retornos virtuales no convierte tipos distintos de `unique_ptr` en firmas equivalentes.
+
+#### Clona el objeto completo y modifica solo la copia
+
+**Clave** `clonar-sensor`
+**Objetivo** Agrega el clon a la misma colección. Actualiza un valor del clon y comprueba que el original sigue intacto.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Sensor: 21\nSensor: 24\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <utility>
+#include <vector>
+
+struct Equipo {
+    virtual std::unique_ptr<Equipo> clone() const = 0;
+    virtual void ajustar(int valor) = 0;
+    virtual void mostrar() const = 0;
+    virtual ~Equipo() = default;
+};
+
+class Sensor : public Equipo {
+    int grados;
+public:
+    explicit Sensor(int n) : grados(n) {}
+    std::unique_ptr<Equipo> clone() const override { return std::make_unique<Sensor>(*this); }
+    void ajustar(int valor) override { grados = valor; }
+    void mostrar() const override { std::cout << "Sensor: " << grados << '\n'; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Equipo>> equipos;
+    equipos.push_back(std::make_unique<Sensor>(21));
+    auto copia = equipos.front()->clone();
+    copia->ajustar(24);
+    equipos.push_back(std::move(copia));
+    for (const auto& equipo : equipos) equipo->mostrar();
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+## Sobrecarga de operadores
+
+**Clave** `sobrecarga-operadores`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La sobrecarga asigna una operación de un tipo propio a un operador que ya existe en C++.
+**Búsqueda** sobrecarga de operadores, operator overloading, operador para clases
+**Para recordar** Conserva la intención habitual del operador. Por ejemplo, `a + b` suele devolver un valor sin cambiar los operandos.
+
+#### Suma dos desplazamientos
+
+**Clave** `sumar-desplazamientos`
+**Objetivo** Comprueba que la suma produce un vector nuevo a partir de los componentes de cada operando.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7 5\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Desplazamiento { int x, y; };
+
+Desplazamiento operator+(Desplazamiento a, Desplazamiento b) {
+    return {a.x + b.x, a.y + b.y};
+}
+
+int main() {
+    const auto total = Desplazamiento{2, 4} + Desplazamiento{5, 1};
+    std::cout << total.x << ' ' << total.y << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Reglas y restricciones
+
+**Clave** `reglas`
+**Definición** Una función que sobrecarga un operador debe involucrar al menos un operando de clase o enumeración. Su sintaxis conserva precedencia, asociación y número de operandos.
+**Búsqueda** reglas de operadores, precedencia de operadores, operator overloading rules, tipos propios
+**Para recordar** La sobrecarga usa operadores existentes. Operadores como `.` y `::` no se pueden sobrecargar. Evita `&&` y `||` sobrecargados si dependes del cortocircuito.
+
+#### Suma un entero a un tipo propio
+
+**Clave** `sumar-a-tipo-propio`
+**Objetivo** Comprueba cómo el operando de tipo `Puntos` permite elegir la sobrecarga.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"19\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Puntos { int cantidad; };
+
+Puntos operator+(Puntos base, int extra) {
+    return {base.cantidad + extra};
+}
+
+int main() {
+    const Puntos total = Puntos{12} + 7;
+    std::cout << total.cantidad << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+#### Rechaza redefinir la suma de dos enteros
+
+**Clave** `rechazo-operador-enteros`
+**Objetivo** Observa el rechazo de `operator+`. Dale un tipo propio a uno de los operandos, como en la receta anterior, o usa una función con otro nombre para operar dos enteros.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"line":1,"fragment":"operator+"}
+
+```cpp
+int operator+(int a, int b) { return a - b; }
+int main() {}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors -fsyntax-only main.cpp
+```
+
+### Operadores unarios
+
+**Clave** `unarios`
+**Definición** Un operador unario toma un operando. Si se implementa como miembro, ese operando es el propio objeto.
+**Búsqueda** operador unario, unary operator, negación, operator-
+**Para recordar** Decide si la operación devuelve un valor nuevo o cambia el objeto, según el significado habitual del operador.
+
+#### Invierte el desplazamiento
+
+**Clave** `invertir-tramo`
+**Objetivo** Aplica la negación unaria y compara el valor nuevo con el original.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 -3\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Tramo {
+    int pasos;
+    Tramo operator-() const { return {-pasos}; }
+};
+
+int main() {
+    const Tramo ida{3};
+    const Tramo vuelta = -ida;
+    std::cout << ida.pasos << ' ' << vuelta.pasos << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Operadores binarios
+
+**Clave** `binarios`
+**Definición** Un operador binario toma dos operandos. Una función libre permite declarar ambos tipos explícitamente, mientras un operador miembro recibe el izquierdo como objeto.
+**Búsqueda** operador binario, binary operator, operator+, operator+=
+**Para recordar** Para implementar `+` puedes reutilizar `+=` sobre una copia del operando izquierdo.
+
+#### Reutiliza la suma que modifica el acumulador
+
+**Clave** `reutilizar-suma`
+**Objetivo** Suma dos cantidades sin alterar la primera. Comprueba que ambos resultados tienen valores distintos.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"350 475\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Centavos {
+    int valor;
+    Centavos& operator+=(Centavos otro) {
+        valor += otro.valor;
+        return *this;
+    }
+};
+
+Centavos operator+(Centavos izquierda, Centavos derecha) {
+    izquierda += derecha;
+    return izquierda;
+}
+
+int main() {
+    const Centavos base{350};
+    const Centavos total = base + Centavos{125};
+    std::cout << base.valor << ' ' << total.valor << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Prefijo y sufijo
+
+**Clave** `incremento-decremento`
+**Definición** La versión prefija no recibe parámetro extra y la sufija se distingue por un parámetro `int`. Por convención, el prefijo ofrece el valor actualizado y el sufijo conserva el anterior.
+**Búsqueda** operator++, operator--, prefijo, sufijo, postfix, prefix
+**Para recordar** Implementa la versión sufija guardando el estado previo y delegando la actualización a la prefija.
+
+#### Contrasta el valor anterior con el actualizado
+
+**Clave** `comparar-prefijo-sufijo`
+**Objetivo** Captura el resultado de cada variante antes de pasar a la siguiente y comprueba el estado final.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5 7 7 5 5\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+
+struct Contador {
+    int valor;
+    Contador& operator++() { ++valor; return *this; }
+    Contador operator++(int) {
+        const Contador anterior = *this;
+        ++*this;
+        return anterior;
+    }
+    Contador& operator--() { --valor; return *this; }
+    Contador operator--(int) {
+        const Contador anterior = *this;
+        --*this;
+        return anterior;
+    }
+};
+
+int main() {
+    Contador cuenta{5};
+    const auto anterior = cuenta++;
+    const auto vigente = ++cuenta;
+    const auto previo = cuenta--;
+    const auto final = --cuenta;
+    std::cout << anterior.valor << ' ' << vigente.valor << ' ' << previo.valor
+              << ' ' << final.valor << ' ' << cuenta.valor << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Comparaciones y `<=>` (C++20)
+
+**Clave** `comparaciones`
+**Definición** El operador `<=>` compara dos valores en tres direcciones. C++20 puede usar su resultado para resolver comparaciones relacionales como `<` y `>=`.
+**Búsqueda** <=>, spaceship operator, comparación de tres vías, operator<=>, comparación lexicográfica
+**Para recordar** Una comparación defaulted visita los miembros en su orden de declaración. Si declaras `<=> = default` y no declaras `operator==`, el compilador puede generarlo también.
+
+#### Ordena versiones por sus dos componentes
+
+**Clave** `comparar-versiones`
+**Objetivo** Comprueba una versión mayor, una igualdad y el resultado de tres vías al comparar versiones de la misma serie.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"true true true\n","stderr":"","status":0}
+
+```cpp
+#include <compare>
+#include <iostream>
+
+struct Version {
+    int mayor;
+    int menor;
+    auto operator<=>(const Version&) const = default;
+};
+
+int main() {
+    const Version anterior{1, 9}, siguiente{2, 0};
+    std::cout << std::boolalpha << (anterior < siguiente) << ' '
+              << (siguiente == Version{2, 0}) << ' '
+              << ((siguiente <=> Version{2, 1}) < 0) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `operator[]` y `operator()`
+
+**Clave** `acceso-llamada`
+**Definición** `operator[]` define acceso por índice. `operator()` permite llamar a un objeto como una función y puede aceptar varios argumentos.
+**Búsqueda** operator[], operator(), subíndice, objeto invocable, function object
+**Para recordar** El operador de acceso puede devolver una referencia si permite escribir. Valida límites cuando el índice proviene de fuera del objeto.
+
+#### Modifica por índice y combina mediante una llamada
+
+**Clave** `acceder-y-calcular`
+**Objetivo** Cambia una medición y comprueba que la llamada usa los valores actualizados.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"24 42\n","stderr":"","status":0}
+
+```cpp
+#include <array>
+#include <cstddef>
+#include <iostream>
+
+class Mediciones {
+    std::array<int, 3> grados{18, 20, 22};
+public:
+    int& operator[](std::size_t i) { return grados.at(i); }
+    int operator()(std::size_t a, std::size_t b) const {
+        return grados.at(a) + grados.at(b);
+    }
+};
+
+int main() {
+    Mediciones sala;
+    sala[1] = 24;
+    std::cout << sala[1] << ' ' << sala(0, 1) << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### `operator<<` y `operator>>`
+
+**Clave** `streams`
+**Definición** `operator<<` y `operator>>` permiten insertar o extraer un tipo propio en un flujo. Devuelven el flujo por referencia para poder encadenar operaciones.
+**Búsqueda** operator<<, operator>>, stream insertion, stream extraction, failbit
+**Para recordar** Al extraer un registro, lee primero en variables temporales y confirma la actualización cuando el registro sea válido.
+
+#### Lee un registro y conserva su estado ante un error
+
+**Clave** `leer-registro`
+**Objetivo** Extrae un registro con separador de dos puntos. Prueba un separador incorrecto y comprueba que el flujo falla y el objeto conserva el dato anterior.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12:19\nError: true\n12:19\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <sstream>
+
+struct Lectura { int id; int grados; };
+
+std::ostream& operator<<(std::ostream& salida, const Lectura& lectura) {
+    return salida << lectura.id << ':' << lectura.grados;
+}
+
+std::istream& operator>>(std::istream& entrada, Lectura& lectura) {
+    int id{}, grados{};
+    char separador{};
+    if (entrada >> id >> separador >> grados) {
+        if (separador == ':') lectura = {id, grados};
+        else entrada.setstate(std::ios::failbit);
+    }
+    return entrada;
+}
+
+int main() {
+    Lectura datos{};
+    std::istringstream valida{"12:19"};
+    if (!(valida >> datos)) return 1;
+    std::cout << datos << '\n';
+    std::istringstream invalida{"7/20"};
+    invalida >> datos;
+    std::cout << "Error: " << std::boolalpha << invalida.fail() << '\n' << datos << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
+### Operadores de conversión
+
+**Clave** `conversion`
+**Definición** Un operador de conversión es una función miembro que permite convertir el objeto a otro tipo. En la declaración, el tipo de destino aparece después de `operator`.
+**Búsqueda** operador de conversión, conversion operator, explicit operator bool, conversión contextual
+**Para recordar** `explicit operator bool` permite usar el objeto como condición de `if`, a la vez que limita las conversiones implícitas ordinarias.
+
+#### Consulta el estado con una conversión a bool
+
+**Clave** `probar-estado`
+**Objetivo** Usa el objeto en una condición y comprueba que `bool` no figura como conversión implícita general.
+**Archivo** `main.cpp`
+**Perfil** `cpp20-hosted`
+**Requisitos** GCC o Clang con C++20 y la biblioteca estándar de C++.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Conectado\nfalse\n","stderr":"","status":0}
+
+```cpp
+#include <iostream>
+#include <type_traits>
+
+struct Enlace {
+    bool activo;
+    explicit operator bool() const { return activo; }
+};
+
+int main() {
+    const Enlace red{true};
+    if (red) std::cout << "Conectado\n";
+    std::cout << std::boolalpha << std::is_convertible_v<Enlace, bool> << '\n';
+}
+```
+
+```bash
+c++ -std=c++20 -Wall -Wextra -Wpedantic -pedantic-errors main.cpp -o ejemplo &&
+    ./ejemplo
+```
+
 ## Fuentes
 
 - [SDD de C++ y bibliografía](cpp-sdd.md)
@@ -6404,3 +7817,7 @@ esac && ./dinamico
 - [Borrador C++20 N4861, destrucción durante excepciones](https://timsong-cpp.github.io/cppwp/n4861/except.ctor)
 - [Borrador C++20 N4861, regla de una definición](https://timsong-cpp.github.io/cppwp/n4861/basic.def.odr)
 - [Borrador C++20 N4861, flujos y archivos](https://timsong-cpp.github.io/cppwp/n4861/input.output)
+- [Borrador C++20 N4861, construcción y destrucción de clases](https://timsong-cpp.github.io/cppwp/n4861/class.cdtor)
+- [Borrador C++20 N4861, funciones virtuales](https://timsong-cpp.github.io/cppwp/n4861/class.virtual)
+- [Borrador C++20 N4861, sobrecarga de operadores](https://timsong-cpp.github.io/cppwp/n4861/over.oper)
+- [Borrador C++20 N4861, conversiones con dynamic_cast](https://timsong-cpp.github.io/cppwp/n4861/expr.dynamic.cast)

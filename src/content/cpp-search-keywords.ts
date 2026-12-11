@@ -1110,5 +1110,188 @@ export const cppKeywords: Readonly<Record<string, readonly string[]>> = {
     "ar",
     "shared library",
     "dylib"
+  ],
+  "lenguajes/cpp/herencia/definicion": [
+    "herencia",
+    "inheritance",
+    "clase base",
+    "clase derivada",
+    "relación es un"
+  ],
+  "lenguajes/cpp/herencia/base-derivada": [
+    "base y derivada",
+    "base class",
+    "derived class",
+    "referencia base"
+  ],
+  "lenguajes/cpp/herencia/acceso-herencia": [
+    "herencia public",
+    "herencia protected",
+    "herencia private",
+    "acceso a base"
+  ],
+  "lenguajes/cpp/herencia/orden-construccion": [
+    "orden de construcción",
+    "orden de destrucción",
+    "constructor base",
+    "destructor derivado"
+  ],
+  "lenguajes/cpp/herencia/ocultacion": [
+    "ocultación",
+    "name hiding",
+    "using Base",
+    "sobrecargas heredadas"
+  ],
+  "lenguajes/cpp/herencia/herencia-multiple": [
+    "herencia múltiple",
+    "multiple inheritance",
+    "miembro ambiguo",
+    "calificación"
+  ],
+  "lenguajes/cpp/herencia/herencia-virtual": [
+    "base virtual",
+    "herencia virtual",
+    "diamante",
+    "diamond inheritance"
+  ],
+  "lenguajes/cpp/herencia/composicion-herencia": [
+    "composición",
+    "herencia",
+    "composición frente a herencia",
+    "delegación"
+  ],
+  "lenguajes/cpp/polimorfismo/definicion": [
+    "polimorfismo",
+    "polymorphism",
+    "interfaz común",
+    "despacho dinámico"
+  ],
+  "lenguajes/cpp/polimorfismo/tipos-estatico-dinamico": [
+    "tipo estático",
+    "tipo dinámico",
+    "static type",
+    "dynamic type",
+    "decltype",
+    "typeid"
+  ],
+  "lenguajes/cpp/polimorfismo/virtual": [
+    "virtual",
+    "función virtual",
+    "virtual function",
+    "despacho dinámico"
+  ],
+  "lenguajes/cpp/polimorfismo/override-final": [
+    "override",
+    "final",
+    "sobrescritura",
+    "firma virtual",
+    "cv-qualifier"
+  ],
+  "lenguajes/cpp/polimorfismo/virtual-pura": [
+    "virtual pura",
+    "pure virtual",
+    "pure specifier",
+    "contrato obligatorio"
+  ],
+  "lenguajes/cpp/polimorfismo/abstractas": [
+    "clase abstracta",
+    "abstract class",
+    "interfaz",
+    "instanciar clase abstracta"
+  ],
+  "lenguajes/cpp/polimorfismo/destructor-virtual": [
+    "destructor virtual",
+    "virtual destructor",
+    "unique_ptr base",
+    "destrucción polimórfica"
+  ],
+  "lenguajes/cpp/polimorfismo/slicing": [
+    "slicing",
+    "object slicing",
+    "recorte de objeto",
+    "copia por valor"
+  ],
+  "lenguajes/cpp/polimorfismo/dynamic-cast": [
+    "dynamic_cast",
+    "downcast",
+    "bad_cast",
+    "conversión comprobada"
+  ],
+  "lenguajes/cpp/polimorfismo/rtti": [
+    "RTTI",
+    "typeid",
+    "std::type_info",
+    "identificación de tipos",
+    "bad_typeid"
+  ],
+  "lenguajes/cpp/polimorfismo/despacho-construccion": [
+    "despacho en constructor",
+    "despacho en destructor",
+    "virtual calls in constructor",
+    "class.cdtor"
+  ],
+  "lenguajes/cpp/polimorfismo/clone": [
+    "clone",
+    "copia polimórfica",
+    "polymorphic clone",
+    "vector unique_ptr"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/definicion": [
+    "sobrecarga de operadores",
+    "operator overloading",
+    "operador para clases"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/reglas": [
+    "reglas de operadores",
+    "precedencia de operadores",
+    "operator overloading rules",
+    "tipos propios"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/unarios": [
+    "operador unario",
+    "unary operator",
+    "negación",
+    "operator-"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/binarios": [
+    "operador binario",
+    "binary operator",
+    "operator+",
+    "operator+="
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/incremento-decremento": [
+    "operator++",
+    "operator--",
+    "prefijo",
+    "sufijo",
+    "postfix",
+    "prefix"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/comparaciones": [
+    "<=>",
+    "spaceship operator",
+    "comparación de tres vías",
+    "operator<=>",
+    "comparación lexicográfica"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/acceso-llamada": [
+    "operator[]",
+    "operator()",
+    "subíndice",
+    "objeto invocable",
+    "function object"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/streams": [
+    "operator<<",
+    "operator>>",
+    "stream insertion",
+    "stream extraction",
+    "failbit"
+  ],
+  "lenguajes/cpp/sobrecarga-operadores/conversion": [
+    "operador de conversión",
+    "conversion operator",
+    "explicit operator bool",
+    "conversión contextual"
   ]
 };

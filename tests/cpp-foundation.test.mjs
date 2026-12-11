@@ -13,6 +13,8 @@ const recipes = groupsPublished.flatMap(group => group.children.flatMap(({body})
 const flags = ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', '-pedantic-errors'];
 const challengeId = 'cpp/control-flujo/patrones-secuencias/resumen-mediciones';
 const inventoryId = 'cpp/colecciones-basicas/definicion/valorar-inventario';
+const polymorphicId = 'cpp/polimorfismo/destructor-virtual/equipos-polimorficos';
+const objectGroups = new Set(['herencia', 'polimorfismo', 'sobrecarga-operadores']);
 
 test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio y dependencias previas', async () => {
   const markdown = await readFile(new URL('../specs/cpp-sdd.md', import.meta.url), 'utf8');
@@ -31,12 +33,12 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
     assert.equal(new Set(notes).size, notes.length, key);
     const ids = notes.map(note => `lenguajes/cpp/${key}/${note}`);
     groups.set(key, ids);
-    if (block === 'B1' || block === 'B2') published.push([key, ids]);
+    if (block === 'B1' || block === 'B2' || objectGroups.has(key)) published.push([key, ids]);
     totals.set(block, (totals.get(block) ?? 0) + notes.length);
   }
   assert.deepEqual([...totals.values()], [66, 103, 90, 35, 7]);
   assert.deepEqual(groupsPublished.slice(0, published.length).map(({key, children}) => [key, children.map(({meta}) => meta.id)]), published,
-    'Los bloques B1 y B2 deben publicar todas las fichas en el orden del SDD');
+    'B1, B2 y los tres grupos de orientación a objetos deben seguir el orden del SDD');
   for (const {key, children} of groupsPublished) {
     const planned = groups.get(key);
     assert.ok(planned, key);
@@ -46,7 +48,7 @@ test('el árbol del SDD declara 30 grupos y 301 rutas, con Definición al inicio
 });
 
 test('el generador coteja las fichas de C++ y conserva clave, archivo, resultado y símbolos', async () => {
-  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 169);
+  assert.equal(await emitCourse({tool: 'cpp', component: 'Cpp', parse: prepareCppSource, check: true}), 198);
   const group = groupsPublished.find(({key}) => key === 'funciones');
   const {body, meta} = group.children.find(({meta}) => meta.id.endsWith('/referencias'));
   const [recipe] = body.examples;
@@ -78,6 +80,19 @@ test('el inventario de B2 publica la semilla, el resultado y las dos unidades de
   assert.equal(inventory.external, true);
 });
 
+test('el reto polimórfico conserva el despacho y el orden de destrucción observables', () => {
+  const challenge = recipes.find(({id}) => id === polymorphicId);
+  assert.ok(challenge, 'Falta el reto de equipos polimórficos');
+  assert.equal(challenge.external, true);
+  assert.equal(challenge.filename, 'main.cpp');
+  assert.deepEqual(challenge.expected, {
+    stdout: 'Sensor: 21 C\nActuador: encendido\nDestruye actuador\nDestruye sensor\n', stderr: '', status: 0,
+  });
+  const invalid = recipes.find(({id}) => id === 'cpp/polimorfismo/override-final/rechazo-firma-distinta');
+  assert.equal(invalid?.resultKind, 'diagnostico');
+  assert.equal(invalid?.expected.fragment, 'override');
+});
+
 test('el contrato de C++ rechaza fichas, recetas o resultados inválidos', () => {
   const start = source.indexOf('#### Modificar el valor original');
   const recipe = source.slice(start, source.indexOf('\n### ', start) + 1);
@@ -92,7 +107,7 @@ test('el contrato de C++ rechaza fichas, recetas o resultados inválidos', () =>
   ]) assert.throws(() => parseCppSource(markdown), pattern);
 });
 
-test('GCC y Clang ejecutan las recetas de B1 y B2 con sus entradas y archivos', {
+test('GCC y Clang cotejan las recetas publicadas de C++ con sus entradas, archivos y diagnósticos', {
   skip: process.platform === 'win32' ? 'Recorrido para GCC y Clang con terminal POSIX' : false,
 }, async t => {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-cpp-'));
@@ -168,6 +183,20 @@ test('GCC y Clang ejecutan las recetas de B1 y B2 con sus entradas y archivos', 
         const huge = ' "Máximo" 2147483647 2147483647\n';
         assert.deepEqual(channels(run('./ejemplo', [], '1' + huge + '2' + huge + '3' + huge)),
           {stdout: '', stderr: 'Valor fuera de rango\n', status: 1});
+      }
+      if (recipe.id === polymorphicId) {
+        const extended = recipe.code.replace('int main() {', `class Repetidor final : public Equipo {
+public:
+    void describir() const override { std::cout << "Repetidor: en línea\\n"; }
+    ~Repetidor() override { std::cout << "Destruye repetidor\\n"; }
+};
+
+int main() {`).replace('    for (const auto& equipo : equipos)',
+          '    equipos.push_back(std::make_unique<Repetidor>());\n    for (const auto& equipo : equipos)');
+        assert.deepEqual(channels(await execute(recipe, extended)), {
+          stdout: 'Sensor: 21 C\nActuador: encendido\nRepetidor: en línea\nDestruye repetidor\nDestruye actuador\nDestruye sensor\n',
+          stderr: '', status: 0,
+        });
       }
     }
     const reference = recipes.find(({id}) => id === 'cpp/funciones/referencias/modificar-valor');

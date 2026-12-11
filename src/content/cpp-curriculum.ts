@@ -940,5 +940,168 @@ export const cppCurriculum = [
         "description": "El enlazador extrae objetos de una biblioteca estática. Una biblioteca dinámica se carga de acuerdo con las reglas del sistema."
       }
     ]
+  },
+  {
+    "key": "herencia",
+    "label": "Herencia",
+    "children": [
+      {
+        "id": "lenguajes/cpp/herencia/definicion",
+        "label": "Definición",
+        "description": "La herencia incorpora un subobjeto de la clase base en cada instancia de la derivada. Así puedes reutilizar estado y operaciones de la base."
+      },
+      {
+        "id": "lenguajes/cpp/herencia/base-derivada",
+        "label": "Clase base y derivada",
+        "description": "Una derivada contiene la parte base y puede declarar miembros propios. Con herencia pública puedes pasar la derivada a una función que recibe una referencia a la base."
+      },
+      {
+        "id": "lenguajes/cpp/herencia/acceso-herencia",
+        "label": "Herencia public, protected, private",
+        "description": "El acceso de herencia determina cómo se ven los miembros públicos y protegidos de la base a través de la derivada."
+      },
+      {
+        "id": "lenguajes/cpp/herencia/orden-construccion",
+        "label": "Construcción y destrucción en jerarquías",
+        "description": "Se construyen primero las bases y luego los miembros, antes del cuerpo de la derivada. Al destruir, se invierte el orden de construcción."
+      },
+      {
+        "id": "lenguajes/cpp/herencia/ocultacion",
+        "label": "Ocultación de nombres y using",
+        "description": "Un miembro declarado en la derivada puede ocultar todos los miembros homónimos de la base, incluso si sus parámetros son diferentes."
+      },
+      {
+        "id": "lenguajes/cpp/herencia/herencia-multiple",
+        "label": "Herencia múltiple",
+        "description": "Una clase puede tener varias bases directas. Cada base puede contribuir con estado y con su propia interfaz."
+      },
+      {
+        "id": "lenguajes/cpp/herencia/herencia-virtual",
+        "label": "Bases virtuales y diamante",
+        "description": "La herencia virtual hace que distintas ramas de una jerarquía compartan la misma base virtual en el objeto completo."
+      },
+      {
+        "id": "lenguajes/cpp/herencia/composicion-herencia",
+        "label": "Composición frente a herencia",
+        "description": "Por composición un objeto contiene otro como miembro y delega tareas. La herencia pública expresa una relación en la que la derivada puede usarse como base."
+      }
+    ]
+  },
+  {
+    "key": "polimorfismo",
+    "label": "Polimorfismo",
+    "children": [
+      {
+        "id": "lenguajes/cpp/polimorfismo/definicion",
+        "label": "Definición",
+        "description": "El polimorfismo permite usar varios tipos concretos a través de una interfaz común. Con funciones virtuales se selecciona la implementación del objeto concreto en ejecución."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/tipos-estatico-dinamico",
+        "label": "Tipo estático y dinámico",
+        "description": "El tipo estático se deduce de cómo está declarada la expresión. El tipo dinámico corresponde al objeto concreto que designa la expresión."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/virtual",
+        "label": "virtual",
+        "description": "Una función miembro virtual permite seleccionar una implementación redefinida según el objeto que recibe la llamada."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/override-final",
+        "label": "override y final",
+        "description": "`override` exige que un método redefina una función virtual de la base. `final` impide una nueva redefinición de ese método o una nueva derivación de esa clase."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/virtual-pura",
+        "label": "Funciones virtuales puras",
+        "description": "El especificador `= 0` marca una función virtual como pura. Un tipo con una función cuyo último override sigue siendo puro permanece abstracto."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/abstractas",
+        "label": "Clases abstractas",
+        "description": "Una clase abstracta sirve de base e interfaz. Los objetos concretos pueden usarse mediante punteros o referencias a ella."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/destructor-virtual",
+        "label": "Destructor virtual",
+        "description": "Un destructor virtual permite destruir mediante un puntero de la base un objeto que en realidad pertenece a una derivada."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/slicing",
+        "label": "Object slicing",
+        "description": "El recorte de objeto ocurre al copiar la parte base de un objeto derivado a un nuevo objeto del tipo base. El nuevo objeto carece de la parte derivada."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/dynamic-cast",
+        "label": "dynamic_cast",
+        "description": "`dynamic_cast` permite comprobar una conversión dentro de una jerarquía. Para bajar de una base a una derivada se usa una base polimórfica."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/rtti",
+        "label": "RTTI y typeid",
+        "description": "RTTI permite consultar información de tipos en ejecución. Con `typeid` y una expresión que designa un objeto polimórfico se obtiene información sobre su tipo dinámico."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/despacho-construccion",
+        "label": "Despacho en construcción/destrucción",
+        "description": "Cuando un constructor o destructor llama a un método virtual sobre el objeto que está construyendo o destruyendo, el despacho se limita a la clase de ese constructor o destructor."
+      },
+      {
+        "id": "lenguajes/cpp/polimorfismo/clone",
+        "label": "Colecciones polimórficas y clone",
+        "description": "Una operación virtual `clone` delega la copia al tipo concreto. El resultado puede vivir en la misma colección de punteros a la base."
+      }
+    ]
+  },
+  {
+    "key": "sobrecarga-operadores",
+    "label": "Sobrecarga de operadores",
+    "children": [
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/definicion",
+        "label": "Definición",
+        "description": "La sobrecarga asigna una operación de un tipo propio a un operador que ya existe en C++."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/reglas",
+        "label": "Reglas y restricciones",
+        "description": "Una función que sobrecarga un operador debe involucrar al menos un operando de clase o enumeración. Su sintaxis conserva precedencia, asociación y número de operandos."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/unarios",
+        "label": "Operadores unarios",
+        "description": "Un operador unario toma un operando. Si se implementa como miembro, ese operando es el propio objeto."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/binarios",
+        "label": "Operadores binarios",
+        "description": "Un operador binario toma dos operandos. Una función libre permite declarar ambos tipos explícitamente, mientras un operador miembro recibe el izquierdo como objeto."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/incremento-decremento",
+        "label": "Prefijo y sufijo",
+        "description": "La versión prefija no recibe parámetro extra y la sufija se distingue por un parámetro `int`. Por convención, el prefijo ofrece el valor actualizado y el sufijo conserva el anterior."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/comparaciones",
+        "label": "Comparaciones y <=> (C++20)",
+        "description": "El operador `<=>` compara dos valores en tres direcciones. C++20 puede usar su resultado para resolver comparaciones relacionales como `<` y `>=`."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/acceso-llamada",
+        "label": "operator[] y operator()",
+        "description": "`operator[]` define acceso por índice. `operator()` permite llamar a un objeto como una función y puede aceptar varios argumentos."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/streams",
+        "label": "operator<< y operator>>",
+        "description": "`operator<<` y `operator>>` permiten insertar o extraer un tipo propio en un flujo. Devuelven el flujo por referencia para poder encadenar operaciones."
+      },
+      {
+        "id": "lenguajes/cpp/sobrecarga-operadores/conversion",
+        "label": "Operadores de conversión",
+        "description": "Un operador de conversión es una función miembro que permite convertir el objeto a otro tipo. En la declaración, el tipo de destino aparece después de `operator`."
+      }
+    ]
   }
 ];

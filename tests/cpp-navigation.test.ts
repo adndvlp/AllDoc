@@ -17,7 +17,8 @@ const route = '/apuntes/' + references;
 const published = [['introduccion', 7], ['tipos-variables', 15], ['operadores', 11],
   ['entrada-salida', 9], ['control-flujo', 11], ['funciones', 13], ['tipos-compuestos', 10],
   ['cadenas', 11], ['colecciones-basicas', 9], ['punteros', 11], ['memoria', 9], ['clases', 13],
-  ['copia-movimiento', 13], ['excepciones', 9], ['archivos', 9], ['preprocesador', 9]] as const;
+  ['copia-movimiento', 13], ['excepciones', 9], ['archivos', 9], ['preprocesador', 9], ['herencia', 8],
+  ['polimorfismo', 12], ['sobrecarga-operadores', 9]] as const;
 
 test('C++ registra Funciones en Lenguajes y cada ficha usa su ruta canónica sin asociar un motor', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'cpp');
@@ -55,12 +56,14 @@ test('las rutas cortas llevan a Introducción y a la Definición de cada grupo',
   }
 });
 
-test('el buscador resuelve sintaxis y términos de los bloques B1 y B2', () => {
+test('el buscador resuelve sintaxis y términos de los grupos publicados de C++', () => {
   for (const [query, id] of [['argv', 'introduccion/argumentos-main'], ['static_cast', 'tipos-variables/static-cast'],
     ['cortocircuito', 'operadores/logicos'], ['std::cin', 'entrada-salida/cin'],
     ['resumen de mediciones', 'control-flujo/patrones-secuencias'], ['std::string_view', 'cadenas/string-view'],
     ['std::weak_ptr', 'copia-movimiento/weak-ptr'], ['stack unwinding', 'excepciones/stack-unwinding'],
-    ['std::filesystem', 'archivos/filesystem'], ['one definition rule', 'preprocesador/linkage-odr']]) {
+    ['std::filesystem', 'archivos/filesystem'], ['one definition rule', 'preprocesador/linkage-odr'],
+    ['diamond inheritance', 'herencia/herencia-virtual'], ['dynamic_cast', 'polimorfismo/dynamic-cast'],
+    ['object slicing', 'polimorfismo/slicing'], ['<=>', 'sobrecarga-operadores/comparaciones']]) {
     const result = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C++');
     assert.equal(result?.id, 'lenguajes/cpp/' + id, query);
   }
