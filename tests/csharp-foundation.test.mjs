@@ -28,11 +28,11 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   assert.equal(planned.size, 28);
   assert.deepEqual(counts, {A: 85, B: 63, C: 67, D: 36, E: 46, F: 8});
   const {groups} = parseCsharpSource(markdown);
-  const a1 = ['fundamentos', 'tipos-y-variables', 'operadores'];
-  assert.deepEqual(groups.slice(0, a1.length).map(({key}) => key), a1);
+  const blockA = ['fundamentos', 'tipos-y-variables', 'operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas'];
+  assert.deepEqual(groups.slice(0, blockA.length).map(({key}) => key), blockA);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
-    assert.deepEqual(a1.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
+    assert.deepEqual(blockA.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf)), published, key);
   }
 });
 
@@ -49,6 +49,24 @@ test('A1 distingue el error CS0029, la advertencia CS8602 y los resultados de co
   assert.equal(input?.stdin, 'Ana\n');
   assert.deepEqual(input?.args, ['aula norte']);
   assert.equal(input?.expected.stdout, 'aula norte: Ana\n');
+});
+
+test('A2 fija oráculos para cadenas, entrada con EOF, ref/out/in, arrays, recursividad y el conteo de tareas', () => {
+  const {groups} = parseCsharpSource(markdown);
+  const recipes = new Map(groups.flatMap(group => group.children.flatMap(({body}) => body.examples.map(example => [example.id, example]))));
+  const find = id => recipes.get('csharp/' + id);
+  for (const [id, stdout] of [
+    ['cadenas/substring/extraer-segmentos', 'DOC\n24\nTrue\n'],
+    ['control-de-flujo/while/sumar-hasta-fin', '3\n'],
+    ['metodos/parametros-referencia/mover-valores', '8\nTrue\n15\n8\nFalse\n0\n'],
+    ['metodos/recursividad/sumar-hasta-cero', '0\n1\n15\nFuera de dominio\n'],
+    ['arrays-y-tuplas/collection-expressions/combinar-elementos', '1,2,3\n0\n'],
+    ['arrays-y-tuplas/recorrido/contar-tareas', 'Semilla: 2 completadas, 4 pendientes\nVacío: 0 completadas, 0 pendientes\n'
+      + 'Todas completadas: 2 completadas, 0 pendientes\nTodas pendientes: 0 completadas, 2 pendientes\n'],
+  ]) assert.deepEqual(find(id)?.expected, {stdout, stderr: '', status: 0}, id);
+  assert.equal(find('control-de-flujo/while/sumar-hasta-fin').stdin, '5\n?\n-2\n');
+  assert.equal(find('cadenas/literales-multilinea/escribir-raw').minimumLanguageVersion, '11.0');
+  assert.equal(find('arrays-y-tuplas/collection-expressions/combinar-elementos').minimumLanguageVersion, '12.0');
 });
 
 test('las recetas C# conservan los IDs, el diagnóstico y todos los archivos del proyecto descargable', async () => {

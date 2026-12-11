@@ -222,5 +222,249 @@ export const csharpCurriculum = [
         "description": "`is` comprueba un patrón y puede capturar un valor del tipo probado. `as` intenta una conversión admitida a una referencia o un tipo nullable y devuelve `null` si falla."
       }
     ]
+  },
+  {
+    "key": "cadenas",
+    "label": "Cadenas",
+    "children": [
+      {
+        "id": "lenguajes/csharp/cadenas/definicion",
+        "label": "Definición",
+        "description": "Una cadena guarda texto como una secuencia inmutable de unidades UTF-16."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/literales",
+        "label": "Literales y escape",
+        "description": "Las comillas dobles delimitan un literal de cadena. Dentro puedes usar escapes como `\\n`, `\\t` y `\\\\`."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/literales-multilinea",
+        "label": "Verbatim y raw strings",
+        "description": "Un literal verbatim conserva las barras inversas. Un literal raw puede incluir comillas y saltos de línea sin escapes ordinarios."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/interpolacion",
+        "label": "Interpolación",
+        "description": "Una cadena que empieza con `$` puede evaluar expresiones entre llaves e incluir sus resultados."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/longitud-e-indices",
+        "label": "Longitud e índices",
+        "description": "`Length` cuenta unidades UTF-16. El índice cero corresponde a la primera unidad de una cadena con contenido."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/substring",
+        "label": "Substring y rangos",
+        "description": "`Substring(inicio, longitud)` recibe una posición y una cantidad. Un rango `inicio..fin` excluye la posición final."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/buscar",
+        "label": "Contains, StartsWith y EndsWith",
+        "description": "`Contains` busca un fragmento en cualquier posición. `StartsWith` y `EndsWith` lo comprueban al inicio o al final."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/index-of",
+        "label": "IndexOf",
+        "description": "`IndexOf` devuelve la posición de la primera coincidencia. Si no encuentra el fragmento, devuelve `-1`."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/replace",
+        "label": "Replace",
+        "description": "`Replace` devuelve una cadena en la que se sustituyen las coincidencias encontradas."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/split-y-join",
+        "label": "Split y Join",
+        "description": "`Split` separa el texto en partes. `Join` intercala un separador entre los elementos y devuelve una cadena."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/trim",
+        "label": "Trim y espacios",
+        "description": "`Trim` elimina los espacios en blanco de los extremos. `TrimStart` aplica el recorte al inicio y `TrimEnd` al final."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/comparacion",
+        "label": "Comparación ordinal y cultural",
+        "description": "La comparación ordinal usa el valor de las unidades de texto. Las comparaciones culturales aplican las reglas de ordenación de una cultura."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/formato",
+        "label": "Formato de valores",
+        "description": "Una cadena de formato controla cómo se representa un valor como texto. El valor almacenado conserva su tipo y su precisión."
+      },
+      {
+        "id": "lenguajes/csharp/cadenas/string-builder",
+        "label": "StringBuilder",
+        "description": "`StringBuilder` acumula texto en un búfer mutable. `ToString()` devuelve el contenido como cadena."
+      }
+    ]
+  },
+  {
+    "key": "control-de-flujo",
+    "label": "Control de flujo",
+    "children": [
+      {
+        "id": "lenguajes/csharp/control-de-flujo/definicion",
+        "label": "Definición",
+        "description": "El control de flujo decide qué instrucciones se ejecutan, cuántas veces se repiten y cuándo terminan."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/if-else",
+        "label": "if y else",
+        "description": "`if` ejecuta un bloque si la condición es cierta. `else` ejecuta el bloque alternativo si la condición es falsa."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/switch",
+        "label": "switch",
+        "description": "`switch` selecciona un bloque según el valor o patrón que coincida. El caso `default` sirve para valores no reconocidos."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/while",
+        "label": "while",
+        "description": "`while` comprueba una condición antes de cada vuelta. Si la condición inicial es falsa, el cuerpo no se ejecuta."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/do-while",
+        "label": "do while",
+        "description": "`do while` ejecuta el cuerpo y después evalúa la condición para decidir si repite."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/for",
+        "label": "for",
+        "description": "`for` reúne la inicialización, la condición y la actualización de un bucle en una sola cabecera."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/foreach",
+        "label": "foreach",
+        "description": "`foreach` recorre los elementos de una secuencia y entrega uno en cada vuelta."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/break-continue",
+        "label": "break y continue",
+        "description": "`break` sale del bucle más cercano. `continue` omite el resto de la vuelta actual y continúa con la siguiente."
+      },
+      {
+        "id": "lenguajes/csharp/control-de-flujo/transferencia",
+        "label": "return y goto",
+        "description": "`return` termina la llamada actual y puede devolver un valor. `goto` transfiere el control a una etiqueta dentro del alcance permitido."
+      }
+    ]
+  },
+  {
+    "key": "metodos",
+    "label": "Métodos",
+    "children": [
+      {
+        "id": "lenguajes/csharp/metodos/definicion",
+        "label": "Definición",
+        "description": "Un método agrupa instrucciones bajo un nombre. Sus parámetros describen las entradas y su tipo de retorno indica qué valor entrega."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/firma",
+        "label": "Firma y retorno",
+        "description": "La firma de un método distingue su nombre y la forma de sus parámetros. El retorno indica qué entrega la llamada y no basta por sí solo para crear una sobrecarga."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/parametros-valor",
+        "label": "Parámetros por valor",
+        "description": "Por defecto un método recibe una copia del valor pasado. Si ese valor es una referencia, la copia puede apuntar al mismo objeto."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/parametros-referencia",
+        "label": "ref, out e in",
+        "description": "`ref` permite leer y cambiar la variable del llamador. `out` obliga al método a asignarla. `in` permite leerla mediante una referencia de solo lectura."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/params",
+        "label": "params",
+        "description": "`params` acepta una lista de argumentos de un mismo tipo en el último parámetro. Un caso habitual usa `params int[]`."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/parametros-opcionales",
+        "label": "Parámetros opcionales y nombrados",
+        "description": "Un parámetro opcional tiene un valor predeterminado. Un argumento nombrado indica explícitamente qué parámetro recibe el valor."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/sobrecarga",
+        "label": "Sobrecarga",
+        "description": "Una sobrecarga permite usar el mismo nombre de método con distintas listas de parámetros. El compilador selecciona la llamada aplicable."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/static",
+        "label": "Métodos estáticos",
+        "description": "Un método `static` pertenece al tipo y se puede llamar sin crear una instancia. Para usar datos de una instancia, necesita recibirla o tener acceso a ella."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/funciones-locales",
+        "label": "Funciones locales",
+        "description": "Una función local se declara dentro de otro bloque y solo se puede llamar desde el alcance habilitado por esa declaración."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/expression-body",
+        "label": "Miembros con cuerpo de expresión",
+        "description": "Un cuerpo de expresión define un miembro sencillo con `=>` y una expresión. En métodos con retorno, la expresión calcula el valor devuelto."
+      },
+      {
+        "id": "lenguajes/csharp/metodos/recursividad",
+        "label": "Recursividad",
+        "description": "Un método recursivo se llama a sí mismo con un problema más pequeño. Un caso base devuelve directamente un resultado."
+      }
+    ]
+  },
+  {
+    "key": "arrays-y-tuplas",
+    "label": "Arrays y tuplas",
+    "children": [
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/definicion",
+        "label": "Definición",
+        "description": "Un array contiene una cantidad fija de elementos de un mismo tipo. Una tupla agrupa un número pequeño de valores que pueden tener tipos distintos."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/array",
+        "label": "Array unidimensional",
+        "description": "Un array unidimensional tiene un solo índice. La primera posición es cero y la última es `Length - 1` si hay elementos."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/recorrido",
+        "label": "Length y recorrido",
+        "description": "`Length` indica cuántos elementos contiene el array. Un recorrido puede leerlos por índice con `for` o recibir cada valor con `foreach`."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/matrices",
+        "label": "Array multidimensional",
+        "description": "Un array rectangular `T[,]` guarda una cuadrícula. Todas sus filas tienen el mismo número de columnas."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/jagged-array",
+        "label": "Array dentado",
+        "description": "Un array dentado `T[][]` contiene arrays como elementos. Cada array interior puede tener una longitud diferente."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/index-range",
+        "label": "Índices y rangos",
+        "description": "`^1` empieza a contar desde el último elemento. Un rango como `1..^1` describe una sección con el extremo final excluido."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/ordenar",
+        "label": "Array.Sort y Array.Reverse",
+        "description": "`Array.Sort` ordena el array que recibe. `Array.Reverse` invierte el orden de ese mismo array."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/copia",
+        "label": "Copia y redimensionamiento",
+        "description": "`Array.Copy` copia elementos a otro array. `Array.Resize` cambia la variable pasada por `ref` para señalar un array con el tamaño solicitado."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/collection-expressions",
+        "label": "Collection expressions",
+        "description": "Una expresión de colección como `[1, 2]` crea una colección según el tipo que espera el contexto. `..` incorpora los elementos de otra secuencia."
+      },
+      {
+        "id": "lenguajes/csharp/arrays-y-tuplas/tuplas",
+        "label": "ValueTuple y deconstrucción",
+        "description": "Las tuplas de C# usan `ValueTuple` y permiten agrupar varios valores con nombres opcionales. La deconstrucción asigna cada posición a una variable."
+      }
+    ]
   }
 ];

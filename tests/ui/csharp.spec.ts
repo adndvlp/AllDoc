@@ -8,7 +8,8 @@ const nullable = group + '/nullable-referencia';
 
 test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónica', async ({page}) => {
   for (const [path, destination, heading] of [[root, root + '/fundamentos/definicion', 'Fundamentos'],
-    [group, definition, 'Tipos y variables'], [root + '/operadores', root + '/operadores/definicion', 'Operadores']]) {
+    [group, definition, 'Tipos y variables'], [root + '/operadores', root + '/operadores/definicion', 'Operadores'],
+    [root + '/arrays-y-tuplas', root + '/arrays-y-tuplas/definicion', 'Arrays y tuplas']]) {
     await page.goto(path, {waitUntil: 'commit'});
     await expect(page).toHaveURL(destination);
     await expect(page.getByRole('heading', {level: 1, name: heading})).toBeVisible();
@@ -16,7 +17,7 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="csharp"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
-  await expect(topic).toContainText('41 conceptos');
+  await expect(topic).toContainText('85 conceptos');
   await topic.getByLabel('C#', {exact: true}).press('Enter');
   await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
   await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
@@ -28,6 +29,28 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await expect(menu.getByRole('button', {name: 'C#', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', {name: 'Tipos y variables', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('link', {name: 'Referencias anulables', exact: true})).toHaveAttribute('aria-current', 'page');
+});
+
+test('csharp: el conteo de tareas muestra la semilla y los tres bordes y ofrece su ZIP local', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('conteo de tareas');
+  const link = search.getByRole('link').first();
+  await expect(link).toHaveAttribute('href', root + '/arrays-y-tuplas/recorrido');
+  await link.click();
+
+  const example = page.locator('[data-csharp-example="Contar las tareas completadas y pendientes"]');
+  await example.getByText('Ver salida esperada', {exact: true}).click();
+  const output = example.getByRole('region', {name: /^Resultado de/});
+  for (const line of ['Semilla: 2 completadas, 4 pendientes', 'Vacío: 0 completadas, 0 pendientes',
+    'Todas completadas: 2 completadas, 0 pendientes', 'Todas pendientes: 0 completadas, 2 pendientes']) {
+    await expect(output).toContainText(line);
+  }
+  await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const download = page.waitForEvent('download');
+  await example.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('contar-tareas.zip');
 });
 
 test('csharp: buscar CS0029 distingue el error y enlaza la práctica de división entera', async ({page}) => {

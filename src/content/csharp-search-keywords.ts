@@ -321,5 +321,320 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "patrón de tipo",
     "comprobación de tipo",
     "cast seguro"
+  ],
+  "lenguajes/csharp/cadenas/definicion": [
+    "cadenas",
+    "strings",
+    "texto",
+    "inmutabilidad",
+    "System.String"
+  ],
+  "lenguajes/csharp/cadenas/literales": [
+    "literal de cadena",
+    "escape",
+    "comillas",
+    "barra inversa",
+    "salto de línea",
+    "tabulación"
+  ],
+  "lenguajes/csharp/cadenas/literales-multilinea": [
+    "verbatim",
+    "raw strings",
+    "@",
+    "literal multilínea",
+    "triple comilla",
+    "cadena sin escape"
+  ],
+  "lenguajes/csharp/cadenas/interpolacion": [
+    "interpolación",
+    "cadena interpolada",
+    "formato",
+    "FormattableString.Invariant"
+  ],
+  "lenguajes/csharp/cadenas/longitud-e-indices": [
+    "string.Length",
+    "índice",
+    "UTF-16",
+    "cadena vacía",
+    "primer carácter"
+  ],
+  "lenguajes/csharp/cadenas/substring": [
+    "Substring",
+    "rangos de texto",
+    "inicio",
+    "longitud",
+    "sección",
+    "subcadena"
+  ],
+  "lenguajes/csharp/cadenas/buscar": [
+    "Contains",
+    "StartsWith",
+    "EndsWith",
+    "empieza por",
+    "termina en",
+    "buscar texto"
+  ],
+  "lenguajes/csharp/cadenas/index-of": [
+    "IndexOf",
+    "posición",
+    "primera coincidencia",
+    "posición ausente",
+    "buscar índice"
+  ],
+  "lenguajes/csharp/cadenas/replace": [
+    "Replace",
+    "sustituir",
+    "reemplazar",
+    "coincidencias",
+    "inmutable"
+  ],
+  "lenguajes/csharp/cadenas/split-y-join": [
+    "Split",
+    "Join",
+    "separar texto",
+    "delimitador",
+    "StringSplitOptions",
+    "partes vacías"
+  ],
+  "lenguajes/csharp/cadenas/trim": [
+    "Trim",
+    "TrimStart",
+    "TrimEnd",
+    "espacios",
+    "extremos",
+    "limpiar entradas"
+  ],
+  "lenguajes/csharp/cadenas/comparacion": [
+    "StringComparison.Ordinal",
+    "StringComparison.OrdinalIgnoreCase",
+    "cultura",
+    "comparar texto",
+    "InvariantCulture"
+  ],
+  "lenguajes/csharp/cadenas/formato": [
+    "ToString",
+    "formato",
+    "F2",
+    "D4",
+    "CultureInfo.InvariantCulture",
+    "decimales"
+  ],
+  "lenguajes/csharp/cadenas/string-builder": [
+    "StringBuilder",
+    "Append",
+    "ToString",
+    "construir texto",
+    "concatenar en un bucle"
+  ],
+  "lenguajes/csharp/control-de-flujo/definicion": [
+    "control de flujo",
+    "secuencia",
+    "condición",
+    "bucle",
+    "selección"
+  ],
+  "lenguajes/csharp/control-de-flujo/if-else": [
+    "if",
+    "else",
+    "else if",
+    "condición",
+    "bifurcación"
+  ],
+  "lenguajes/csharp/control-de-flujo/switch": [
+    "switch",
+    "case",
+    "default",
+    "selección",
+    "patrones"
+  ],
+  "lenguajes/csharp/control-de-flujo/while": [
+    "while",
+    "bucle",
+    "EOF",
+    "Console.ReadLine",
+    "repetir mientras",
+    "sumar entrada"
+  ],
+  "lenguajes/csharp/control-de-flujo/do-while": [
+    "do while",
+    "condición al final",
+    "al menos una vez",
+    "bucle poscondicional"
+  ],
+  "lenguajes/csharp/control-de-flujo/for": [
+    "for",
+    "contador",
+    "inicialización",
+    "incremento",
+    "iteración"
+  ],
+  "lenguajes/csharp/control-de-flujo/foreach": [
+    "foreach",
+    "recorrer",
+    "elemento",
+    "enumeración",
+    "secuencia"
+  ],
+  "lenguajes/csharp/control-de-flujo/break-continue": [
+    "break",
+    "continue",
+    "salir del bucle",
+    "saltar",
+    "iteración"
+  ],
+  "lenguajes/csharp/control-de-flujo/transferencia": [
+    "return",
+    "goto",
+    "etiqueta",
+    "transferencia de control",
+    "salida anticipada"
+  ],
+  "lenguajes/csharp/metodos/definicion": [
+    "método",
+    "función",
+    "llamada",
+    "argumento",
+    "parámetro",
+    "retorno"
+  ],
+  "lenguajes/csharp/metodos/firma": [
+    "firma",
+    "retorno",
+    "void",
+    "return",
+    "tipo de retorno",
+    "nombre de método"
+  ],
+  "lenguajes/csharp/metodos/parametros-valor": [
+    "paso por valor",
+    "parámetros por valor",
+    "copia",
+    "referencia copiada"
+  ],
+  "lenguajes/csharp/metodos/parametros-referencia": [
+    "ref out in",
+    "ref",
+    "out",
+    "in",
+    "pasar por referencia",
+    "asignación de salida"
+  ],
+  "lenguajes/csharp/metodos/params": [
+    "params",
+    "cantidad variable de argumentos",
+    "argumentos variables",
+    "params int[]"
+  ],
+  "lenguajes/csharp/metodos/parametros-opcionales": [
+    "parámetros opcionales",
+    "argumentos nombrados",
+    "valor por defecto",
+    "argumentos con nombre"
+  ],
+  "lenguajes/csharp/metodos/sobrecarga": [
+    "sobrecarga",
+    "overload",
+    "resolución de sobrecarga",
+    "métodos",
+    "parámetros"
+  ],
+  "lenguajes/csharp/metodos/static": [
+    "static",
+    "método estático",
+    "método de tipo",
+    "método sin instancia"
+  ],
+  "lenguajes/csharp/metodos/funciones-locales": [
+    "funciones locales",
+    "local functions",
+    "captura",
+    "alcance"
+  ],
+  "lenguajes/csharp/metodos/expression-body": [
+    "expression body",
+    "=>",
+    "cuerpo de expresión",
+    "método de una línea"
+  ],
+  "lenguajes/csharp/metodos/recursividad": [
+    "recursividad",
+    "caso base",
+    "pila",
+    "llamada recursiva",
+    "suma recursiva"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/definicion": [
+    "arrays",
+    "tuplas",
+    "arreglo",
+    "colección de longitud fija",
+    "valores agrupados"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/array": [
+    "array unidimensional",
+    "arreglo",
+    "índice",
+    "Length",
+    "asignar elemento"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/recorrido": [
+    "Length",
+    "recorrer array",
+    "contar tareas",
+    "conteo de tareas",
+    "conteo tareas",
+    "completadas y pendientes",
+    "gestor de tareas",
+    "array vacío"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/matrices": [
+    "matriz",
+    "array multidimensional",
+    "array rectangular",
+    "GetLength",
+    "filas y columnas"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/jagged-array": [
+    "array dentado",
+    "jagged array",
+    "filas irregulares",
+    "arrays dentro de arrays"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/index-range": [
+    "índices y rangos",
+    "Index",
+    "Range",
+    "^1",
+    "^0",
+    "slice",
+    "copiar segmento"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/ordenar": [
+    "Array.Sort",
+    "Array.Reverse",
+    "ordenar array",
+    "orden ascendente",
+    "invertir"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/copia": [
+    "Array.Copy",
+    "Array.Resize",
+    "clonar",
+    "redimensionar",
+    "copia superficial"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/collection-expressions": [
+    "collection expressions",
+    "expresiones de colección",
+    "spread",
+    "[]",
+    "C# 12"
+  ],
+  "lenguajes/csharp/arrays-y-tuplas/tuplas": [
+    "ValueTuple",
+    "tupla",
+    "deconstrucción",
+    "varios resultados",
+    "tupla con nombres"
   ]
 };

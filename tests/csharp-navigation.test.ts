@@ -22,7 +22,9 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
   assert.equal(topic?.label, 'C#', 'Falta C# en Lenguajes');
   assert.deepEqual(topic?.sections?.map(item => [item.id, item.collapsed, item.concepts.length, item.concepts[0].id]), [
     ['fundamentos', true, 9, tool + '/fundamentos/definicion'], ['tipos-y-variables', true, 19, definition],
-    ['operadores', true, 13, tool + '/operadores/definicion'],
+    ['operadores', true, 13, tool + '/operadores/definicion'], ['cadenas', true, 14, tool + '/cadenas/definicion'],
+    ['control-de-flujo', true, 9, tool + '/control-de-flujo/definicion'], ['metodos', true, 11, tool + '/metodos/definicion'],
+    ['arrays-y-tuplas', true, 10, tool + '/arrays-y-tuplas/definicion'],
   ]);
   const item = createSidebars(catalog).lenguajes.find(entry => entry.label === 'C#');
   assert.equal(item?.collapsed, true);
@@ -36,7 +38,8 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
   assert.equal(frontMatter.pagination_prev, group + '/nullable-valor');
   assert.equal(frontMatter.pagination_next, group + '/dynamic');
   for (const [shortcut, destination] of [[tool, tool + '/fundamentos/definicion'], [group, definition],
-    [tool + '/operadores', tool + '/operadores/definicion']]) {
+    ...['operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas']
+      .map(key => [tool + '/' + key, tool + '/' + key + '/definicion'])]) {
     const html = await readFile(`static/apuntes/${shortcut}/index.html`, 'utf8');
     assert.ok(html.includes(`rel="canonical" href="/apuntes/${destination}"`));
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
@@ -48,6 +51,15 @@ test('el buscador enlaza los diagnósticos y las operaciones de A1 a su ficha C#
   for (const [query, id] of [['CS0029', 'fundamentos/errores'], ['Console.ReadLine', 'fundamentos/entrada-consola'],
     ['división entera', 'operadores/division-y-resto'], ['conversiones implícitas', 'tipos-y-variables/conversiones'],
     ['TryParse', 'tipos-y-variables/parse-y-tryparse'], ['cortocircuito', 'operadores/logicos']]) {
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href,
+      '/apuntes/' + tool + '/' + id, query);
+  }
+});
+
+test('A2 indexa operaciones y el ejercicio de tareas en su ruta canónica', () => {
+  for (const [query, id] of [['raw strings', 'cadenas/literales-multilinea'], ['StringComparison.Ordinal', 'cadenas/comparacion'],
+    ['ref out in', 'metodos/parametros-referencia'], ['recursividad', 'metodos/recursividad'],
+    ['collection expressions', 'arrays-y-tuplas/collection-expressions'], ['conteo de tareas', 'arrays-y-tuplas/recorrido']]) {
     assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href,
       '/apuntes/' + tool + '/' + id, query);
   }

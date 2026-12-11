@@ -1531,6 +1531,1695 @@ Console.WriteLine((dato as Uri) is null);
 dotnet run --project Ejemplo.csproj
 ```
 
+## Cadenas
+
+**Clave** `cadenas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Una cadena guarda texto como una secuencia inmutable de unidades UTF-16.
+**Búsqueda** cadenas, strings, texto, inmutabilidad, System.String
+**Para recordar** Los métodos que transforman el texto devuelven otra cadena. Guarda ese resultado si vas a usarlo.
+**Ver también** `tipos-y-variables/string`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/reference-types#the-string-type
+
+#### Conservar el texto original al concatenar
+
+**Clave** `conservar-texto`
+**Objetivo** Identifica el valor de cada variable después de añadir un prefijo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Revisar\nTarea: Revisar\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string titulo = "Revisar";
+string mensaje = "Tarea: " + titulo;
+Console.WriteLine(titulo);
+Console.WriteLine(mensaje);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Literales y escape
+
+**Clave** `literales`
+**Definición** Las comillas dobles delimitan un literal de cadena. Dentro puedes usar escapes como `\n`, `\t` y `\\`.
+**Búsqueda** literal de cadena, escape, comillas, barra inversa, salto de línea, tabulación
+**Para recordar** Escribe `\\` para obtener una barra inversa y `\"` para obtener una comilla doble dentro de un literal ordinario.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/tokens/verbatim
+
+#### Escribir una barra inversa, una comilla y un tabulador
+
+**Clave** `escribir-escapes`
+**Objetivo** Compara lo escrito en el código con los caracteres que aparecen en consola.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"datos\\ventas\n\"Ana\"\t24\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string ruta = "datos\\ventas";
+string linea = "\"Ana\"\t24";
+Console.WriteLine(ruta);
+Console.WriteLine(linea);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Verbatim y raw strings
+
+**Clave** `literales-multilinea`
+**Definición** Un literal verbatim conserva las barras inversas. Un literal raw puede incluir comillas y saltos de línea sin escapes ordinarios.
+**Búsqueda** verbatim, raw strings, @, literal multilínea, triple comilla, cadena sin escape
+**Para recordar** Las comillas del delimitador raw deben ser más numerosas que cualquier secuencia de comillas del contenido. La sangría del cierre determina la que se quita de cada línea.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/tokens/raw-string
+
+#### Escribir una ruta y un párrafo con comillas
+
+**Clave** `escribir-raw`
+**Objetivo** Compara el literal verbatim de una línea con el raw de dos líneas.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `11.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"C:\\datos\\ventas\nLínea 1\nLínea \"2\"\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string ruta = @"C:\datos\ventas";
+string mensaje = """
+    Línea 1
+    Línea "2"
+    """;
+Console.WriteLine(ruta);
+Console.WriteLine(mensaje);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Interpolación
+
+**Clave** `interpolacion`
+**Definición** Una cadena que empieza con `$` puede evaluar expresiones entre llaves e incluir sus resultados.
+**Búsqueda** interpolación, cadena interpolada, formato, FormattableString.Invariant
+**Para recordar** Una especificación como `F2` controla el número de decimales. Fija la cultura cuando la salida se va a comparar o intercambiar.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/tutorials/string-interpolation
+
+#### Interpolar un total con dos decimales
+
+**Clave** `interpolar-total`
+**Objetivo** Cambia el número de unidades y conserva el formato de dos decimales.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cable: 7.50\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string producto = "Cable";
+int unidades = 3;
+decimal precio = 2.5m;
+Console.WriteLine(FormattableString.Invariant($"{producto}: {unidades * precio:F2}"));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Longitud e índices
+
+**Clave** `longitud-e-indices`
+**Definición** `Length` cuenta unidades UTF-16. El índice cero corresponde a la primera unidad de una cadena con contenido.
+**Búsqueda** string.Length, índice, UTF-16, cadena vacía, primer carácter
+**Para recordar** Antes de usar un índice, verifica que sea menor que `Length` y que no sea negativo.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/api/system.string.length?view=net-10.0
+
+#### Leer los extremos y comprobar el caso vacío
+
+**Clave** `consultar-extremos`
+**Objetivo** Consulta las unidades de una palabra y compara con una cadena vacía.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\nL\nz\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string palabra = "Luz";
+Console.WriteLine(palabra.Length);
+Console.WriteLine(palabra[0]);
+Console.WriteLine(palabra[palabra.Length - 1]);
+Console.WriteLine(string.Empty.Length);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Substring y rangos
+
+**Clave** `substring`
+**Definición** `Substring(inicio, longitud)` recibe una posición y una cantidad. Un rango `inicio..fin` excluye la posición final.
+**Búsqueda** Substring, rangos de texto, inicio, longitud, sección, subcadena
+**Para recordar** Un intervalo vacío produce una cadena vacía. Usa posiciones que estén dentro de los límites del texto.
+**Ver también** `arrays-y-tuplas/index-range`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/tutorials/ranges-indexes
+
+#### Extraer un prefijo, un sufijo y un segmento vacío
+
+**Clave** `extraer-segmentos`
+**Objetivo** Compara el resultado de `Substring` con la sintaxis de rango.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"DOC\n24\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string codigo = "DOC-24";
+Console.WriteLine(codigo.Substring(0, 3));
+Console.WriteLine(codigo[4..]);
+Console.WriteLine(codigo[0..0] == string.Empty);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Contains, StartsWith y EndsWith
+
+**Clave** `buscar`
+**Definición** `Contains` busca un fragmento en cualquier posición. `StartsWith` y `EndsWith` lo comprueban al inicio o al final.
+**Búsqueda** Contains, StartsWith, EndsWith, empieza por, termina en, buscar texto
+**Para recordar** Indica `StringComparison.Ordinal` en códigos y tokens cuya coincidencia debe ser exacta.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/base-types/best-practices-strings
+
+#### Comprobar un nombre al inicio, dentro y al final
+
+**Clave** `consultar-partes`
+**Objetivo** Distingue los tres lugares de búsqueda y observa el efecto de las mayúsculas.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string archivo = "DOC-24.txt";
+Console.WriteLine(archivo.Contains("24", StringComparison.Ordinal));
+Console.WriteLine(archivo.StartsWith("doc", StringComparison.Ordinal));
+Console.WriteLine(archivo.EndsWith(".txt", StringComparison.Ordinal));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### IndexOf
+
+**Clave** `index-of`
+**Definición** `IndexOf` devuelve la posición de la primera coincidencia. Si no encuentra el fragmento, devuelve `-1`.
+**Búsqueda** IndexOf, posición, primera coincidencia, posición ausente, buscar índice
+**Para recordar** Cero es una posición válida. Verifica `>= 0` antes de usar el resultado como índice.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.string.indexof
+
+#### Distinguir la primera posición de una coincidencia ausente
+
+**Clave** `localizar-coincidencia`
+**Objetivo** Busca un prefijo, un separador y un texto que no aparece.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0\n3\n-1\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string codigo = "DOC-24";
+Console.WriteLine(codigo.IndexOf("DOC", StringComparison.Ordinal));
+Console.WriteLine(codigo.IndexOf("-", StringComparison.Ordinal));
+Console.WriteLine(codigo.IndexOf("ZZ", StringComparison.Ordinal));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Replace
+
+**Clave** `replace`
+**Definición** `Replace` devuelve una cadena en la que se sustituyen las coincidencias encontradas.
+**Búsqueda** Replace, sustituir, reemplazar, coincidencias, inmutable
+**Para recordar** Guarda el resultado. La variable original sigue apuntando a la cadena anterior.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/api/system.string.replace?view=net-10.0
+
+#### Reemplazar separadores sin modificar el original
+
+**Clave** `sustituir-separador`
+**Objetivo** Observa cómo se cambian los dos guiones a la vez.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"lote-07-azul\nlote/07/azul\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string codigo = "lote-07-azul";
+string ruta = codigo.Replace('-', '/');
+Console.WriteLine(codigo);
+Console.WriteLine(ruta);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Split y Join
+
+**Clave** `split-y-join`
+**Definición** `Split` separa el texto en partes. `Join` intercala un separador entre los elementos y devuelve una cadena.
+**Búsqueda** Split, Join, separar texto, delimitador, StringSplitOptions, partes vacías
+**Para recordar** Combina `TrimEntries` y `RemoveEmptyEntries` si los campos vacíos y los espacios de borde no forman parte del dato.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/api/system.stringsplitoptions?view=net-10.0
+
+#### Separar y volver a unir nombres
+
+**Clave** `recomponer-lista`
+**Objetivo** Comprueba el número de nombres que queda después de limpiar los vacíos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\nAna / Luis / Eva\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string lista = " Ana, , Luis ,Eva,";
+string[] nombres = lista.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+Console.WriteLine(nombres.Length);
+Console.WriteLine(string.Join(" / ", nombres));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Trim y espacios
+
+**Clave** `trim`
+**Definición** `Trim` elimina los espacios en blanco de los extremos. `TrimStart` aplica el recorte al inicio y `TrimEnd` al final.
+**Búsqueda** Trim, TrimStart, TrimEnd, espacios, extremos, limpiar entradas
+**Para recordar** Después de recortar, una cadena compuesta solo por espacios puede quedar vacía.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/api/system.string.trim?view=net-10.0
+
+#### Recortar espacios exteriores y conservar el interior
+
+**Clave** `limpiar-extremos`
+**Objetivo** Usa los corchetes para ver qué espacios siguen presentes.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"[Ana María]\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string nombre = "  Ana María  ";
+Console.WriteLine($"[{nombre.Trim()}]");
+Console.WriteLine("   ".Trim().Length);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Comparación ordinal y cultural
+
+**Clave** `comparacion`
+**Definición** La comparación ordinal usa el valor de las unidades de texto. Las comparaciones culturales aplican las reglas de ordenación de una cultura.
+**Búsqueda** StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase, cultura, comparar texto, InvariantCulture
+**Para recordar** Para identificadores y formatos técnicos elige una comparación ordinal explícita. Para ordenación lingüística, elige la cultura apropiada.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/base-types/best-practices-strings
+
+#### Comparar por unidades de texto o por reglas culturales
+
+**Clave** `comparar-criterios`
+**Objetivo** Compara el orden de una minúscula y una mayúscula con los dos criterios.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nTrue\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(string.Compare("a", "B", StringComparison.Ordinal) > 0);
+Console.WriteLine(string.Compare("a", "B", StringComparison.InvariantCulture) < 0);
+Console.WriteLine(string.Equals("DOC", "doc", StringComparison.OrdinalIgnoreCase));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Formato de valores
+
+**Clave** `formato`
+**Definición** Una cadena de formato controla cómo se representa un valor como texto. El valor almacenado conserva su tipo y su precisión.
+**Búsqueda** ToString, formato, F2, D4, CultureInfo.InvariantCulture, decimales
+**Para recordar** `F2` muestra dos lugares decimales. `D4` da al entero un mínimo de cuatro dígitos.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/base-types/standard-numeric-format-strings
+
+#### Dar formato reproducible a un importe y un número de lote
+
+**Clave** `formatear-valores`
+**Objetivo** Compara el formato de punto fijo con el formato entero que añade ceros a la izquierda.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1250.50\n0023\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+decimal importe = 1250.5m;
+Console.WriteLine(importe.ToString("F2", CultureInfo.InvariantCulture));
+Console.WriteLine(23.ToString("D4", CultureInfo.InvariantCulture));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### StringBuilder
+
+**Clave** `string-builder`
+**Definición** `StringBuilder` acumula texto en un búfer mutable. `ToString()` devuelve el contenido como cadena.
+**Búsqueda** StringBuilder, Append, ToString, construir texto, concatenar en un bucle
+**Para recordar** Úsalo cuando vayas a hacer muchas modificaciones o a añadir fragmentos de forma repetida.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/standard/base-types/stringbuilder
+
+#### Construir un rótulo en varios pasos
+
+**Clave** `acumular-fragmentos`
+**Objetivo** Añade un fragmento y vuelve a obtener el texto completo.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lote 24 disponible\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Text;
+
+var texto = new StringBuilder("Lote ");
+texto.Append(24);
+texto.Append(" disponible");
+Console.WriteLine(texto.ToString());
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Control de flujo
+
+**Clave** `control-de-flujo`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** El control de flujo decide qué instrucciones se ejecutan, cuántas veces se repiten y cuándo terminan.
+**Búsqueda** control de flujo, secuencia, condición, bucle, selección
+**Para recordar** Empieza por identificar la condición, el bloque que puede ejecutarse y el punto en que continúa el programa.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/selection-statements
+
+#### Seguir el orden antes y después de una condición
+
+**Clave** `seguir-ejecucion`
+**Objetivo** Cambia la condición y observa qué línea puede omitirse.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Inicio\nProcesar\nFin\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+bool disponible = true;
+Console.WriteLine("Inicio");
+if (disponible)
+{
+    Console.WriteLine("Procesar");
+}
+Console.WriteLine("Fin");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### if y else
+
+**Clave** `if-else`
+**Definición** `if` ejecuta un bloque si la condición es cierta. `else` ejecuta el bloque alternativo si la condición es falsa.
+**Búsqueda** if, else, else if, condición, bifurcación
+**Para recordar** En una cadena `if / else if / else` se ejecuta la primera rama cuya condición se cumple, o la última si ninguna se cumple.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/selection-statements
+
+#### Clasificar una cantidad según su signo
+
+**Clave** `clasificar-cantidad`
+**Objetivo** Cambia el cero a un número negativo y a uno positivo para recorrer las otras ramas.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Cero\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int cantidad = 0;
+if (cantidad < 0)
+{
+    Console.WriteLine("Negativa");
+}
+else if (cantidad == 0)
+{
+    Console.WriteLine("Cero");
+}
+else
+{
+    Console.WriteLine("Positiva");
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### switch
+
+**Clave** `switch`
+**Definición** `switch` selecciona un bloque según el valor o patrón que coincida. El caso `default` sirve para valores no reconocidos.
+**Búsqueda** switch, case, default, selección, patrones
+**Para recordar** Un `break` al final de la rama sale del `switch`. También se puede terminar la rama mediante `return` cuando corresponda.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/selection-statements#the-switch-statement
+
+#### Elegir una acción según el estado de una tarea
+
+**Clave** `mostrar-estado`
+**Objetivo** Cambia el estado por uno desconocido para observar la rama `default`.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Revisar\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string estado = "pendiente";
+switch (estado)
+{
+    case "pendiente":
+        Console.WriteLine("Revisar");
+        break;
+    case "completada":
+        Console.WriteLine("Archivar");
+        break;
+    default:
+        Console.WriteLine("Estado desconocido");
+        break;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### while
+
+**Clave** `while`
+**Definición** `while` comprueba una condición antes de cada vuelta. Si la condición inicial es falsa, el cuerpo no se ejecuta.
+**Búsqueda** while, bucle, EOF, Console.ReadLine, repetir mientras, sumar entrada
+**Para recordar** Al leer de un flujo, deja que `null` termine el bucle. Una línea inválida se puede saltar sin abandonar las demás.
+**Ver también** `fundamentos/entrada-consola`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/iteration-statements#the-while-statement
+
+#### Sumar enteros hasta el fin de la entrada
+
+**Clave** `sumar-hasta-fin`
+**Objetivo** Envía dos números y una línea inválida. La suma incluye el valor negativo y el programa termina cuando se cierra la entrada.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Entrada** "5\n?\n-2\n"
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+int suma = 0;
+while (Console.ReadLine() is string linea)
+{
+    if (int.TryParse(linea, NumberStyles.Integer, CultureInfo.InvariantCulture, out int numero))
+    {
+        suma += numero;
+    }
+}
+Console.WriteLine(suma);
+```
+
+```bash
+printf '%s\n' '5' '?' '-2' | dotnet run --project Ejemplo.csproj
+```
+
+### do while
+
+**Clave** `do-while`
+**Definición** `do while` ejecuta el cuerpo y después evalúa la condición para decidir si repite.
+**Búsqueda** do while, condición al final, al menos una vez, bucle poscondicional
+**Para recordar** Usa `do while` cuando debas intentar la acción una vez antes de decidir si hace falta otra vuelta.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/iteration-statements#the-do-statement
+
+#### Ejecutar una comprobación con la condición inicial falsa
+
+**Clave** `comprobar-una-vez`
+**Objetivo** Observa cuántas veces se imprime la comprobación con el contador inicial en cero.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Comprobado\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int pendientes = 0;
+do
+{
+    Console.WriteLine("Comprobado");
+    if (pendientes > 0)
+    {
+        pendientes--;
+    }
+}
+while (pendientes > 0);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### for
+
+**Clave** `for`
+**Definición** `for` reúne la inicialización, la condición y la actualización de un bucle en una sola cabecera.
+**Búsqueda** for, contador, inicialización, incremento, iteración
+**Para recordar** Con `i < límite` se puede contar desde cero hasta la posición anterior al límite.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/iteration-statements#the-for-statement
+
+#### Contar tres turnos desde cero
+
+**Clave** `enumerar-turnos`
+**Objetivo** Identifica la primera iteración, la actualización y el valor que deja falsa la condición.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0\n1\n2\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+for (int i = 0; i < 3; i++)
+{
+    Console.WriteLine(i);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### foreach
+
+**Clave** `foreach`
+**Definición** `foreach` recorre los elementos de una secuencia y entrega uno en cada vuelta.
+**Búsqueda** foreach, recorrer, elemento, enumeración, secuencia
+**Para recordar** Elige `foreach` si necesitas cada elemento. Usa un índice cuando la posición forme parte del cálculo.
+**Ver también** `arrays-y-tuplas/recorrido`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/iteration-statements#the-foreach-statement
+
+#### Recorrer las unidades de una palabra
+
+**Clave** `recorrer-letras`
+**Objetivo** Compara el orden de la palabra con el orden en que se imprimen sus letras.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"A\nn\na\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string nombre = "Ana";
+foreach (char letra in nombre)
+{
+    Console.WriteLine(letra);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### break y continue
+
+**Clave** `break-continue`
+**Definición** `break` sale del bucle más cercano. `continue` omite el resto de la vuelta actual y continúa con la siguiente.
+**Búsqueda** break, continue, salir del bucle, saltar, iteración
+**Para recordar** Usa `continue` para saltar un dato y `break` cuando ya no debas examinar más datos.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/jump-statements
+
+#### Omitir una posición y detener el recorrido en otra
+
+**Clave** `omitir-y-detener`
+**Objetivo** Determina por qué primero falta un número y luego desaparecen todos los siguientes.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0\n2\n3\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+for (int i = 0; i < 6; i++)
+{
+    if (i == 1) continue;
+    if (i == 4) break;
+    Console.WriteLine(i);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### return y goto
+
+**Clave** `transferencia`
+**Definición** `return` termina la llamada actual y puede devolver un valor. `goto` transfiere el control a una etiqueta dentro del alcance permitido.
+**Búsqueda** return, goto, etiqueta, transferencia de control, salida anticipada
+**Para recordar** Una salida temprana puede resolver un caso inválido. Para una decisión ordinaria, un `if` o un `switch` suele dejar más claro el recorrido.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/statements/jump-statements
+
+#### Retornar de inmediato o continuar desde una etiqueta
+
+**Clave** `comparar-transferencias`
+**Objetivo** Sigue las dos llamadas y localiza en qué momento vuelve el control al código principal.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Inválida\nCompleta\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Revisar(-1));
+Console.WriteLine(Revisar(2));
+
+static string Revisar(int cantidad)
+{
+    if (cantidad < 0) return "Inválida";
+    if (cantidad == 2) goto Completa;
+    return "Pendiente";
+
+Completa:
+    return "Completa";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Métodos
+
+**Clave** `metodos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un método agrupa instrucciones bajo un nombre. Sus parámetros describen las entradas y su tipo de retorno indica qué valor entrega.
+**Búsqueda** método, función, llamada, argumento, parámetro, retorno
+**Para recordar** Un argumento es el valor de una llamada. Un parámetro es el nombre que usa la implementación para recibirlo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/methods
+
+#### Llamar dos veces a un método con argumentos distintos
+
+**Clave** `llamar-metodo`
+**Objetivo** Compara el resultado de ambas llamadas a la misma implementación.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5\n11\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Sumar(2, 3));
+Console.WriteLine(Sumar(7, 4));
+
+static int Sumar(int izquierda, int derecha)
+{
+    return izquierda + derecha;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Firma y retorno
+
+**Clave** `firma`
+**Definición** La firma de un método distingue su nombre y la forma de sus parámetros. El retorno indica qué entrega la llamada y no basta por sí solo para crear una sobrecarga.
+**Búsqueda** firma, retorno, void, return, tipo de retorno, nombre de método
+**Para recordar** `void` indica que la llamada no produce un valor. Un método con retorno `int` debe entregar un entero o terminar sin devolver normalmente.
+**Ver también** `arrays-y-tuplas/recorrido`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/methods
+
+#### Separar un cálculo de un método de salida
+
+**Clave** `devolver-y-mostrar`
+**Objetivo** Localiza el retorno del cálculo y observa dónde se escribe en consola.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Mostrar(CalcularTotal(3, 4));
+
+static int CalcularTotal(int unidades, int precio)
+{
+    return unidades * precio;
+}
+
+static void Mostrar(int total)
+{
+    Console.WriteLine(total);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Parámetros por valor
+
+**Clave** `parametros-valor`
+**Definición** Por defecto un método recibe una copia del valor pasado. Si ese valor es una referencia, la copia puede apuntar al mismo objeto.
+**Búsqueda** paso por valor, parámetros por valor, copia, referencia copiada
+**Para recordar** Reasignar un parámetro ordinario no reasigna la variable del llamador. Cambiar el objeto compartido sí puede observarse fuera del método.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/method-parameters
+
+#### Modificar una copia sin cambiar el entero del llamador
+
+**Clave** `observar-copia`
+**Objetivo** Observa el valor dentro del método y el que conserva la variable original.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\n4\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int unidades = 4;
+DuplicarCopia(unidades);
+Console.WriteLine(unidades);
+
+static void DuplicarCopia(int valor)
+{
+    valor *= 2;
+    Console.WriteLine(valor);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### ref, out e in
+
+**Clave** `parametros-referencia`
+**Definición** `ref` permite leer y cambiar la variable del llamador. `out` obliga al método a asignarla. `in` permite leerla mediante una referencia de solo lectura.
+**Búsqueda** ref out in, ref, out, in, pasar por referencia, asignación de salida
+**Para recordar** Inicializa la variable antes de pasarla con `ref` o `in`. Para `out`, comprueba el resultado del método antes de usar la salida.
+**Ver también** `tipos-y-variables/parse-y-tryparse`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/method-parameters
+
+#### Actualizar con ref, validar con out y leer con in
+
+**Clave** `mover-valores`
+**Objetivo** Compara los valores antes y después de normalizar. Observa qué ocurre al intentar leer un entero válido y otro inválido.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"8\nTrue\n15\n8\nFalse\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Globalization;
+
+int cantidad = 4;
+Duplicar(ref cantidad);
+Console.WriteLine(cantidad);
+
+bool valido = Leer("15", out int leido);
+Console.WriteLine(valido);
+Console.WriteLine(leido);
+Console.WriteLine(SoloLectura(in cantidad));
+
+valido = Leer("lote", out leido);
+Console.WriteLine(valido);
+Console.WriteLine(leido);
+
+static void Duplicar(ref int valor) => valor *= 2;
+static int SoloLectura(in int valor) => valor;
+static bool Leer(string texto, out int valor) =>
+    int.TryParse(texto, NumberStyles.Integer, CultureInfo.InvariantCulture, out valor);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### params
+
+**Clave** `params`
+**Definición** `params` acepta una lista de argumentos de un mismo tipo en el último parámetro. Un caso habitual usa `params int[]`.
+**Búsqueda** params, cantidad variable de argumentos, argumentos variables, params int[]
+**Para recordar** La llamada puede no proporcionar ningún elemento. El método debe decidir qué hacer con la colección vacía.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/method-parameters#params-modifier
+
+#### Sumar varios argumentos o una lista vacía
+
+**Clave** `sumar-lista-variable`
+**Objetivo** Compara una llamada con tres enteros con otra sin argumentos.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"10\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Sumar(2, 3, 5));
+Console.WriteLine(Sumar());
+
+static int Sumar(params int[] numeros)
+{
+    int suma = 0;
+    foreach (int numero in numeros)
+    {
+        suma += numero;
+    }
+    return suma;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Parámetros opcionales y nombrados
+
+**Clave** `parametros-opcionales`
+**Definición** Un parámetro opcional tiene un valor predeterminado. Un argumento nombrado indica explícitamente qué parámetro recibe el valor.
+**Búsqueda** parámetros opcionales, argumentos nombrados, valor por defecto, argumentos con nombre
+**Para recordar** Usa nombres cuando aclaren el significado de un argumento o permitan omitir un parámetro opcional anterior.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/named-and-optional-arguments
+
+#### Omitir un parámetro y nombrar otro
+
+**Clave** `usar-opcionales`
+**Objetivo** Compara la llamada que conserva todos los valores predeterminados con la que cambia la etiqueta.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3 piezas en A\n3 cables en A\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Describir(3));
+Console.WriteLine(Describir(3, etiqueta: "cables"));
+
+static string Describir(int cantidad, string ubicacion = "A", string etiqueta = "piezas")
+{
+    return $"{cantidad} {etiqueta} en {ubicacion}";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Sobrecarga
+
+**Clave** `sobrecarga`
+**Definición** Una sobrecarga permite usar el mismo nombre de método con distintas listas de parámetros. El compilador selecciona la llamada aplicable.
+**Búsqueda** sobrecarga, overload, resolución de sobrecarga, métodos, parámetros
+**Para recordar** Cambiar solo el tipo de retorno no crea otra sobrecarga. Usa entradas que distingan cuál debe ejecutarse.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/methods
+
+#### Elegir una sobrecarga por el tipo de argumento
+
+**Clave** `elegir-sobrecarga`
+**Objetivo** Compara qué método recibe un entero y cuál recibe una cadena.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Número 24\nTexto Ana\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Etiquetas.Describir(24));
+Console.WriteLine(Etiquetas.Describir("Ana"));
+
+static class Etiquetas
+{
+    public static string Describir(int valor) => $"Número {valor}";
+    public static string Describir(string valor) => $"Texto {valor}";
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Métodos estáticos
+
+**Clave** `static`
+**Definición** Un método `static` pertenece al tipo y se puede llamar sin crear una instancia. Para usar datos de una instancia, necesita recibirla o tener acceso a ella.
+**Búsqueda** static, método estático, método de tipo, método sin instancia
+**Para recordar** Llama a un método estático por el nombre del tipo cuando esté definido en otro tipo.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/static
+
+#### Llamar un método estático por el nombre de su tipo
+
+**Clave** `invocar-estatico`
+**Objetivo** Cambia el número enviado al método sin crear un objeto de la clase.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"700\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Unidades.ACentavos(7));
+
+static class Unidades
+{
+    public static int ACentavos(int unidades) => unidades * 100;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Funciones locales
+
+**Clave** `funciones-locales`
+**Definición** Una función local se declara dentro de otro bloque y solo se puede llamar desde el alcance habilitado por esa declaración.
+**Búsqueda** funciones locales, local functions, captura, alcance
+**Para recordar** Una función local sin `static` puede usar variables del bloque que la contiene. Con `static` debes pasarle el dato que necesita.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/local-functions
+
+#### Usar una función local que lee un límite
+
+**Clave** `capturar-umbral`
+**Objetivo** Cambia el límite entre dos llamadas y observa qué valor consulta la función.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"True\nFalse\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int minimo = 5;
+Console.WriteLine(SuperaMinimo(6));
+minimo = 8;
+Console.WriteLine(SuperaMinimo(6));
+
+bool SuperaMinimo(int valor) => valor > minimo;
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Miembros con cuerpo de expresión
+
+**Clave** `expression-body`
+**Definición** Un cuerpo de expresión define un miembro sencillo con `=>` y una expresión. En métodos con retorno, la expresión calcula el valor devuelto.
+**Búsqueda** expression body, =>, cuerpo de expresión, método de una línea
+**Para recordar** Usa un bloque si necesitas varias instrucciones o si la expresión deja de ser clara.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/statements-expressions-operators/expression-bodied-members
+
+#### Definir un cálculo con un cuerpo de expresión
+
+**Clave** `expresar-doble`
+**Objetivo** Predice el valor que devuelve la expresión sin introducir una variable intermedia.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Triplicar(4));
+
+static int Triplicar(int numero) => numero * 3;
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Recursividad
+
+**Clave** `recursividad`
+**Definición** Un método recursivo se llama a sí mismo con un problema más pequeño. Un caso base devuelve directamente un resultado.
+**Búsqueda** recursividad, caso base, pila, llamada recursiva, suma recursiva
+**Para recordar** Comprueba que cada llamada se acerca al caso base y valida el dominio. Para entradas muy grandes, considera una iteración.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/classes-and-structs/methods
+
+#### Sumar recursivamente con caso base y dominio explícito
+
+**Clave** `sumar-hasta-cero`
+**Objetivo** Prueba los casos cero, uno, una entrada pequeña positiva y una entrada fuera del dominio.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"0\n1\n15\nFuera de dominio\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(SumarHasta(0));
+Console.WriteLine(SumarHasta(1));
+Console.WriteLine(SumarHasta(5));
+try
+{
+    Console.WriteLine(SumarHasta(-1));
+}
+catch (ArgumentOutOfRangeException)
+{
+    Console.WriteLine("Fuera de dominio");
+}
+
+static int SumarHasta(int numero)
+{
+    if (numero < 0) throw new ArgumentOutOfRangeException(nameof(numero));
+    if (numero == 0) return 0;
+    return numero + SumarHasta(numero - 1);
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+## Arrays y tuplas
+
+**Clave** `arrays-y-tuplas`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Un array contiene una cantidad fija de elementos de un mismo tipo. Una tupla agrupa un número pequeño de valores que pueden tener tipos distintos.
+**Búsqueda** arrays, tuplas, arreglo, colección de longitud fija, valores agrupados
+**Para recordar** El array deja cambiar sus elementos. La tupla sirve para agrupar valores y dar nombre a sus posiciones.
+**Ver también** `arrays-y-tuplas/recorrido`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/arrays
+
+#### Guardar posiciones en un array y datos distintos en una tupla
+
+**Clave** `comparar-agrupaciones`
+**Objetivo** Compara el acceso por índice con el acceso por nombre al elemento de la tupla.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"7\nCable\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] posiciones = { 7, 11 };
+(string Nombre, int Codigo) lote = ("Cable", 7);
+Console.WriteLine(posiciones[0]);
+Console.WriteLine(lote.Nombre);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Array unidimensional
+
+**Clave** `array`
+**Definición** Un array unidimensional tiene un solo índice. La primera posición es cero y la última es `Length - 1` si hay elementos.
+**Búsqueda** array unidimensional, arreglo, índice, Length, asignar elemento
+**Para recordar** Cambiar un elemento conserva el tamaño del array. Para un tamaño distinto se necesita otro array.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/arrays
+
+#### Cambiar el primer elemento de un array
+
+**Clave** `actualizar-elemento`
+**Objetivo** Compara el contenido original con la primera posición después de cambiarla.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"bajo\nmínimo\n3\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+string[] niveles = { "bajo", "medio", "alto" };
+Console.WriteLine(niveles[0]);
+niveles[0] = "mínimo";
+Console.WriteLine(niveles[0]);
+Console.WriteLine(niveles.Length);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Length y recorrido
+
+**Clave** `recorrido`
+**Definición** `Length` indica cuántos elementos contiene el array. Un recorrido puede leerlos por índice con `for` o recibir cada valor con `foreach`.
+**Búsqueda** Length, recorrer array, contar tareas, conteo de tareas, conteo tareas, completadas y pendientes, gestor de tareas, array vacío
+**Para recordar** Con `for`, limita el índice con `i < Length`. Para contar, inicia el acumulador en cero y aumenta solo cuando se cumple la condición.
+**Ver también** `control-de-flujo/foreach`, `metodos/firma`
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/arrays
+
+#### Recorrer un array por posición y acumular la suma
+
+**Clave** `sumar-elementos`
+**Objetivo** Calcula la suma y la longitud con un bucle cuyo límite viene del propio array.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\n5\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] valores = { 4, 1, 0 };
+int suma = 0;
+for (int i = 0; i < valores.Length; i++)
+{
+    suma += valores[i];
+}
+Console.WriteLine(valores.Length);
+Console.WriteLine(suma);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+#### Contar las tareas completadas y pendientes
+
+**Clave** `contar-tareas`
+**Objetivo** Usa los seis estados de la semilla y compara con tres bordes. Cambia un estado y verifica que el total de completadas y pendientes sigue siendo la longitud del array.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Semilla: 2 completadas, 4 pendientes\nVacío: 0 completadas, 0 pendientes\nTodas completadas: 2 completadas, 0 pendientes\nTodas pendientes: 0 completadas, 2 pendientes\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+bool[] tareas = { false, true, false, false, true, false };
+MostrarResumen("Semilla", tareas);
+MostrarResumen("Vacío", Array.Empty<bool>());
+MostrarResumen("Todas completadas", new[] { true, true });
+MostrarResumen("Todas pendientes", new[] { false, false });
+
+static void MostrarResumen(string caso, bool[] estados)
+{
+    int completadas = ContarCompletadas(estados);
+    int pendientes = estados.Length - completadas;
+    Console.WriteLine($"{caso}: {completadas} completadas, {pendientes} pendientes");
+}
+
+static int ContarCompletadas(bool[] estados)
+{
+    int total = 0;
+    foreach (bool completada in estados)
+    {
+        if (completada)
+        {
+            total++;
+        }
+    }
+    return total;
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Array multidimensional
+
+**Clave** `matrices`
+**Definición** Un array rectangular `T[,]` guarda una cuadrícula. Todas sus filas tienen el mismo número de columnas.
+**Búsqueda** matriz, array multidimensional, array rectangular, GetLength, filas y columnas
+**Para recordar** `GetLength(0)` obtiene el tamaño de la primera dimensión. `Length` cuenta todos los elementos de todas las dimensiones.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/arrays
+
+#### Consultar dimensiones y una celda de una matriz
+
+**Clave** `leer-cuadricula`
+**Objetivo** Comprueba el número de filas, el número de columnas y la celda de fila uno y columna cero.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\n3\n6\n5\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[,] tabla = { { 2, 3, 4 }, { 5, 6, 7 } };
+Console.WriteLine(tabla.GetLength(0));
+Console.WriteLine(tabla.GetLength(1));
+Console.WriteLine(tabla.Length);
+Console.WriteLine(tabla[1, 0]);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Array dentado
+
+**Clave** `jagged-array`
+**Definición** Un array dentado `T[][]` contiene arrays como elementos. Cada array interior puede tener una longitud diferente.
+**Búsqueda** array dentado, jagged array, filas irregulares, arrays dentro de arrays
+**Para recordar** `filas[i].Length` da la longitud de esa fila. Usa dos accesos separados para leer una celda.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/arrays
+
+#### Consultar dos filas de diferente longitud
+
+**Clave** `recorrer-filas-dispares`
+**Objetivo** Observa cómo el tamaño de la primera fila difiere del de la segunda.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1\n3\n8\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[][] filas = { new[] { 2 }, new[] { 4, 6, 8 } };
+Console.WriteLine(filas[0].Length);
+Console.WriteLine(filas[1].Length);
+Console.WriteLine(filas[1][2]);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Índices y rangos
+
+**Clave** `index-range`
+**Definición** `^1` empieza a contar desde el último elemento. Un rango como `1..^1` describe una sección con el extremo final excluido.
+**Búsqueda** índices y rangos, Index, Range, ^1, ^0, slice, copiar segmento
+**Para recordar** `^0` señala el final que ya queda fuera de los elementos. Un rango sobre un array crea otro array con la sección.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/tutorials/ranges-indexes
+
+#### Extraer una sección y comprobar que es una copia
+
+**Clave** `copiar-segmento`
+**Objetivo** Cambia la sección extraída y verifica que la posición original sigue igual.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"13\n9\n99\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] valores = { 7, 9, 11, 13 };
+int[] centro = valores[1..^1];
+centro[0] = 99;
+Console.WriteLine(valores[^1]);
+Console.WriteLine(valores[1]);
+Console.WriteLine(centro[0]);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Array.Sort y Array.Reverse
+
+**Clave** `ordenar`
+**Definición** `Array.Sort` ordena el array que recibe. `Array.Reverse` invierte el orden de ese mismo array.
+**Búsqueda** Array.Sort, Array.Reverse, ordenar array, orden ascendente, invertir
+**Para recordar** Para conservar la secuencia original, crea una copia antes de ordenarla o invertirla.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/api/system.array.sort
+
+#### Ordenar un array y después invertir el orden
+
+**Clave** `ordenar-e-invertir`
+**Objetivo** Compara los dos órdenes que toma el mismo array.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1,2,3\n3,2,1\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] valores = { 3, 1, 2 };
+Array.Sort(valores);
+Console.WriteLine(string.Join(",", valores));
+Array.Reverse(valores);
+Console.WriteLine(string.Join(",", valores));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Copia y redimensionamiento
+
+**Clave** `copia`
+**Definición** `Array.Copy` copia elementos a otro array. `Array.Resize` cambia la variable pasada por `ref` para señalar un array con el tamaño solicitado.
+**Búsqueda** Array.Copy, Array.Resize, clonar, redimensionar, copia superficial
+**Para recordar** Al ampliar un array con `Resize`, los elementos nuevos reciben el valor predeterminado. Otras referencias siguen apuntando al array anterior.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/api/system.array.resize?view=net-10.0
+
+#### Copiar valores y ampliar sin cambiar el array anterior
+
+**Clave** `copiar-y-ampliar`
+**Objetivo** Observa que la copia conserva sus posiciones y que los nuevos enteros empiezan en cero.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"5,7\n8,7,0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] original = { 5, 7 };
+int[] copia = new int[original.Length];
+Array.Copy(original, copia, original.Length);
+Array.Resize(ref copia, 3);
+copia[0] = 8;
+Console.WriteLine(string.Join(",", original));
+Console.WriteLine(string.Join(",", copia));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Collection expressions
+
+**Clave** `collection-expressions`
+**Definición** Una expresión de colección como `[1, 2]` crea una colección según el tipo que espera el contexto. `..` incorpora los elementos de otra secuencia.
+**Búsqueda** collection expressions, expresiones de colección, spread, [], C# 12
+**Para recordar** En `int[] datos = []` el lado izquierdo fija el tipo. Sin un tipo de destino, `var datos = [1, 2]` no se puede inferir.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/collection-expressions
+
+#### Combinar valores y crear un array vacío con corchetes
+
+**Clave** `combinar-elementos`
+**Objetivo** Comprueba el orden de la expansión y la longitud del array vacío.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `12.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"1,2,3\n0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[] inicio = [1, 2];
+int[] completo = [..inicio, 3];
+int[] vacio = [];
+Console.WriteLine(string.Join(",", completo));
+Console.WriteLine(vacio.Length);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### ValueTuple y deconstrucción
+
+**Clave** `tuplas`
+**Definición** Las tuplas de C# usan `ValueTuple` y permiten agrupar varios valores con nombres opcionales. La deconstrucción asigna cada posición a una variable.
+**Búsqueda** ValueTuple, tupla, deconstrucción, varios resultados, tupla con nombres
+**Para recordar** Da nombres a los elementos cuando el orden no baste para entenderlos. Una tupla es un tipo de valor.
+**Referencia** https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/value-tuples
+
+#### Leer por nombre y deconstruir una tupla
+
+**Clave** `deconstruir-lote`
+**Objetivo** Compara el acceso a `Cantidad` con las variables que salen de la deconstrucción.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**Perfil** `csharp`
+**Modo** `local`
+**C# mínimo** `9.0`
+**Requisitos** SDK .NET indicado en global.json y biblioteca estándar.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"3\nCarpeta: 3\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+(string Nombre, int Cantidad) lote = ("Carpeta", 3);
+Console.WriteLine(lote.Cantidad);
+var (nombre, cantidad) = lote;
+Console.WriteLine($"{nombre}: {cantidad}");
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
 ## Fuentes
 
 - [Tipos de C# en Microsoft Learn](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/)
@@ -1540,3 +3229,7 @@ dotnet run --project Ejemplo.csproj
 - [Operadores aritméticos y división](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/arithmetic-operators)
 - [Conversiones numéricas integradas](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/builtin-types/numeric-conversions)
 - [Error de compilación CS0029](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/compiler-messages/cs0029)
+- [Comparación de cadenas en .NET](https://learn.microsoft.com/es-es/dotnet/standard/base-types/best-practices-strings)
+- [Parámetros y modificadores](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/keywords/method-parameters)
+- [Índices y rangos](https://learn.microsoft.com/es-es/dotnet/csharp/tutorials/ranges-indexes)
+- [Expresiones de colección](https://learn.microsoft.com/es-es/dotnet/csharp/language-reference/operators/collection-expressions)
