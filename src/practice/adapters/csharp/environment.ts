@@ -1,6 +1,7 @@
 import type {DatasetAdapter, DatasetReference, EnabledPracticeProfile, EnvironmentManifest, RuntimeSchema} from '../../contracts.ts';
 import {csharpBlockB} from './block-b.ts';
 import {csharpBlockC} from './block-c.ts';
+import {csharpCoreRecipes} from './core-recipes.ts';
 import {csharpTaskSchema} from './task-seed.ts';
 
 declare const __CSHARP_PRACTICE_PREVIEW__: boolean;
@@ -19,14 +20,10 @@ export const csharpSchema: RuntimeSchema = {version: 0, entities: []};
 export const csharpEnvironment: EnvironmentManifest = {version: 'roslyn-5.0.0/net10.0.16/csharp14/browser-wasm/v3',
   runtime: {id: csharpRuntimeId, version: '10.0.16'}, packages: [{name: 'Microsoft.CodeAnalysis.CSharp', version: '5.0.0'}]};
 
-export const csharpPracticeExampleIds = [
-  'csharp/fundamentos/definicion/saludar-consola',
-  'csharp/fundamentos/entrada-consola/leer-nombre',
-  'csharp/fundamentos/errores/error-cs0029',
-  'csharp/operadores/division-y-resto/comparar-cocientes',
-  ...[...csharpBlockB, ...csharpBlockC].flatMap(({id}) => typeof __CSHARP_VERIFIED_RECIPES__ !== 'undefined'
-    && __CSHARP_VERIFIED_RECIPES__.includes(id) ? [id] : []),
-] as const;
+export const csharpPracticeExampleIds = typeof __CSHARP_VERIFIED_RECIPES__ === 'undefined'
+  ? csharpCoreRecipes.map(({id}) => id)
+  : [...csharpCoreRecipes, ...csharpBlockB, ...csharpBlockC].flatMap(({id}) =>
+    __CSHARP_VERIFIED_RECIPES__.includes(id) ? [id] : []);
 const byConcept = new Map(csharpPracticeExampleIds.map(id => ['lenguajes/' + id.slice(0, id.lastIndexOf('/')), id]));
 export const csharpPracticeExample = (conceptId: string) => byConcept.get(conceptId);
 export const csharpDatasetForExample = (id: string) => csharpBlockC.some(recipe =>
@@ -43,7 +40,7 @@ export const csharpProfile: EnabledPracticeProfile = {
   completionId: csharpCompletionVerified ? 'csharp-roslyn' : 'csharp-lexical',
   completionDescription: 'C# 14 · Roslyn 5.0.0 · .NET 10.0.16 · '
     + (csharpCompletionVerified ? 'Sugerencias semánticas verificadas' : 'Sugerencias básicas'),
-  defaultExampleId: csharpPracticeExampleIds[0], defaultDataset: csharpDataset,
+  defaultExampleId: csharpCoreRecipes[0].id, defaultDataset: csharpDataset,
   executionLocation: 'browser', availability: 'enabled', editorAvailability: 'enabled',
   capabilities: {multipleFiles: false, tables: false, figures: false, preview: false, network: 'none'},
 };

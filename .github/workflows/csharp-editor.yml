@@ -6,8 +6,10 @@ on:
     paths:
       - '.github/workflows/csharp-editor.yml'
       - 'specs/csharp/browser-probe/**'
+      - 'specs/csharp/verification*.mjs'
       - 'scripts/lib/csharp-*.mjs'
       - 'scripts/verify-csharp-recipes.mjs'
+      - 'scripts/verify-csharp-publication.mjs'
       - 'scripts/build-practice-runtime.mjs'
       - 'docusaurus.config.ts'
       - 'playwright.config.ts'
@@ -20,6 +22,7 @@ on:
       - 'src/practice/drafts.ts'
       - 'src/practice/workspace-key.ts'
       - 'src/components/PracticePanel/**'
+      - 'src/components/PracticeProvider/**'
       - 'src/components/CsharpNotes/**'
       - 'src/content/notes/csharp/**'
       - 'tests/csharp-practice.test.ts'
@@ -75,15 +78,21 @@ jobs:
           name: csharp-recetas-navegadores
           if-no-files-found: ignore
           path: tmp/csharp-browser-probe/evidence/recipes.json
-      - run: npm run build:ui
+      - run: npm run build:ui -- --config specs/csharp/verification.config.mjs
       - name: Probar C# y los recorridos de regresión de SQLite y Rust
         env:
           PLAYWRIGHT_SKIP_BUILD: '1'
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/results.json
         run: >-
           npm run test:ui -- tests/ui/csharp-practice.spec.ts tests/ui/sqlite.spec.ts tests/ui/rust-practice.spec.ts
           --project=celular --project=ipad --project=laptop --project=csharp-firefox --project=csharp-webkit
-          --workers=2 --retries=0 --max-failures=0
+          --workers=2 --retries=0 --max-failures=0 --reporter=dot,github,html,json
           --grep 'C# práctica:|selección: el botón ejecuta solo la selección|rust práctica: abre bajo demanda'
+      - name: Auditar la vista previa y el runtime de C#
+        env:
+          CSHARP_PUBLICATION_REPORT: test-results/csharp-preview-publication.json
+        run: npm run verify:csharp:publication -- .ui-build .runtime-build
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

@@ -14,6 +14,10 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
   t.after(() => rm(workspace, {recursive: true, force: true}));
   const cwd = join(workspace, 'todo-web');
   const archive = await readFile(new URL('../static/practice/csharp/proyectos/todo-web.zip', import.meta.url));
+  const container = await JSZip.loadAsync(await readFile(new URL('../static/practice/csharp/proyectos/todo-deploy.zip', import.meta.url)));
+  const dockerfile = await container.file('todo-deploy/Dockerfile').async('string');
+  const bindVariable = /^ENV ([A-Z_]+)=http:\/\/0\.0\.0\.0:8080\s/m.exec(dockerfile)?.[1];
+  assert.ok(bindVariable, 'El contenedor debe configurar el puerto interno 8080');
   const {files} = await JSZip.loadAsync(archive);
   for (const file of Object.values(files)) {
     if (file.dir) continue;
@@ -27,6 +31,7 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
   const env = {
     ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1', DOTNET_CLI_UI_LANGUAGE: 'en-US',
     MSBUILDDISABLENODEREUSE: '1',
+    [bindVariable]: 'http://127.0.0.1:0',
     ConnectionStrings__Todo: `Data Source="${join(cwd, 'integration.db')}";Foreign Keys=True`,
   };
   const password = randomBytes(18).toString('hex') + 'Aa1!';
@@ -89,7 +94,7 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
 });
 
 async function withTodoServer(cwd, env, check) {
-  const server = spawn('dotnet', ['bin/Debug/net10.0/Todo.Web.dll', '--urls', 'http://127.0.0.1:0'], {
+  const server = spawn('dotnet', ['bin/Debug/net10.0/Todo.Web.dll'], {
     cwd: join(cwd, 'Todo.Web'), env: {...env, ASPNETCORE_ENVIRONMENT: 'Development'}, stdio: ['ignore', 'pipe', 'pipe'],
   });
   const closed = new Promise(resolve => server.once('close', resolve));
@@ -108,6 +113,7 @@ async function withTodoServer(cwd, env, check) {
       });
     });
     clearTimeout(startupTimer);
+    assert.notEqual(new URL(origin).port, '5050', 'La variable del Dockerfile debe tener prioridad sobre appsettings.json');
     await check(createTodoClient(origin));
   } finally {
     clearTimeout(startupTimer);

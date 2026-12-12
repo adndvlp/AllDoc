@@ -51,6 +51,7 @@
     "probe:cpp:browser": "node scripts/probe-cpp-browser.mjs",
     "probe:csharp:browser": "node scripts/probe-csharp-browser.mjs",
     "verify:csharp:recipes": "node scripts/verify-csharp-recipes.mjs",
+    "verify:csharp:publication": "node scripts/verify-csharp-publication.mjs",
     "verify:cpp:recipes": "node scripts/verify-cpp-recipes.mjs",
     "verify:cpp:publication": "node scripts/verify-cpp-publication.mjs",
     "test:rust:wasi": "node scripts/verify-rust-wasip1-examples.mjs",

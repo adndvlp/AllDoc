@@ -9,6 +9,15 @@ const panel = (page: Page) => page.getByRole('dialog', {name: 'Práctica C#', ex
 const run = (page: Page) => panel(page).getByRole('button', {name: 'Ejecutar', exact: true});
 const output = (page: Page) => practiceResults(page).getByRole('group', {name: 'stdout', exact: true});
 
+test('C# práctica: sin Worker quedan disponibles las instrucciones y el ZIP', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'Worker', {value: undefined}));
+  await page.goto(root + '/fundamentos/definicion');
+  await page.getByText('Ejecutar en tu entorno', {exact: true}).first().click();
+  await expect(page.getByRole('link', {name: 'Descargar proyecto ZIP', exact: true})).toBeVisible();
+  await expect(page.getByRole('button', {name: /^Probar este ejemplo:|^Practicar C#$/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
+
 async function open(page: Page) {
   await page.getByRole('button', {name: /^Probar este ejemplo:/}).click();
   const enabled = run(page).and(page.locator(':enabled'));
@@ -211,4 +220,55 @@ test('C# práctica: Ctrl+Espacio y Enter insertan sugerencias sin ejecutar el c�
     }
     await expect(practiceResults(page)).toHaveCount(0);
   } finally {await context.setOffline(false);}
+});
+
+test('C# práctica: cierre por teclado al 200 %, ejecución sin red y acceso local a C# 15', async ({page, context}) => {
+  test.setTimeout(145_000);
+  await page.setViewportSize({width: 320, height: 760});
+  const downloads: string[] = [];
+  context.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/csharp/')) downloads.push(request.url());
+  });
+  await page.goto(root + '/fundamentos/definicion');
+  await page.addStyleTag({content: 'html {font-size: 200% !important}'});
+  await expect.poll(() => page.evaluate(() => Math.max(document.body.scrollWidth,
+    document.documentElement.scrollWidth) - innerWidth)).toBeLessThanOrEqual(1);
+  const trigger = page.getByRole('button', {name: 'Practicar C#', exact: true});
+  await expect(trigger).toBeVisible();
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  expect(downloads).toHaveLength(0);
+
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const dialog = panel(page);
+  await expect(dialog).toHaveAttribute('data-layout', 'modal');
+  await expect(run(page)).toBeEnabled({timeout: 95_000});
+  const editor = (await openPracticeRegion(page, 'editor')).getByRole('textbox', {name: 'Código C#', exact: true});
+  await editor.focus();
+  await expect(editor).toBeFocused();
+  await expect.poll(() => editor.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(27);
+  await expect.poll(() => dialog.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Tab');
+  await expect(editor).not.toBeFocused();
+  expect(downloads.some(url => url.endsWith('/release.json'))).toBe(true);
+
+  const prepared = downloads.length;
+  await context.setOffline(true);
+  try {
+    await editor.fill('using System; Console.WriteLine(6 * 7);');
+    await editor.press('ControlOrMeta+Enter');
+    await expect(output(page).locator('pre')).toHaveText('42', {timeout: 20_000});
+    expect(downloads).toHaveLength(prepared);
+  } finally {await context.setOffline(false);}
+
+  await dialog.getByRole('button', {name: 'Volver al apunte', exact: true}).focus();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await page.goto(root + '/versiones/union-types');
+  await expect(page.getByRole('heading', {level: 1, name: 'C# 15 — union types'})).toBeVisible();
+  await expect(page.getByRole('button', {name: /^Probar este ejemplo:|^Practicar C#$/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  expect(downloads).toHaveLength(prepared);
 });

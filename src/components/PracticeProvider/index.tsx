@@ -13,19 +13,24 @@ type Example = {id: string; code: string; languageId: string};
 const empty: SessionSnapshot = {context: null, openRequested: false, visible: false, phase: 'hidden', generation: 0,
   draft: null, schema: {version: 0, entities: []}, events: [], notice: null, error: null};
 const getEmpty = () => empty; const subscribeEmpty = () => () => {};
+const canUseCsharpPractice = () => typeof globalThis.WebAssembly?.compile === 'function'
+  && typeof Worker === 'function' && typeof MessageChannel === 'function'
+  && typeof globalThis.crypto?.subtle?.digest === 'function';
 
 function usePracticeController() {
   const {pathname} = useLocation();
   const rustSupported = useSyncExternalStore(subscribeEmpty, canUseRustPractice, () => false);
   const cSupported = useSyncExternalStore(subscribeEmpty, canUseCPractice, () => false);
   const asmSupported = useSyncExternalStore(subscribeEmpty, canUseAsmPractice, () => false);
+  const csharpSupported = useSyncExternalStore(subscribeEmpty, canUseCsharpPractice, () => false);
   const context = useMemo(() => {
     const result = resolvePracticeEditorContext(pathname);
     const language = result?.profile.languageId;
     if ((language === 'rust' && !rustSupported) || ((language === 'c' || language === 'cpp') && !cSupported)
-      || ((language === 'nasm' || isAsmArmLanguage(language)) && !asmSupported)) return null;
+      || ((language === 'nasm' || isAsmArmLanguage(language)) && !asmSupported)
+      || (language === 'csharp' && !csharpSupported)) return null;
     return result;
-  }, [pathname, rustSupported, cSupported, asmSupported]);
+  }, [pathname, rustSupported, cSupported, asmSupported, csharpSupported]);
   const [session, setSession] = useState<Session | null>(null);
   const [requested, setRequested] = useState(false); const [error, setError] = useState<string | null>(null);
   const current = useRef({context, requested}); current.current = {context, requested};

@@ -53,7 +53,7 @@ async function runProfile(browser, browserType, profile, options, location, evid
   context.on('requestfinished', request => {
     const row = requests.get(request);
     if (row) transfers.push(request.sizes().then(size => {
-      row.bodyBytes = size.responseBodySize;
+      row.bodyBytes = size.responseBodySize >= 0 ? size.responseBodySize : null;
       row.timing = request.timing();
     }, () => {}));
   });
@@ -175,8 +175,11 @@ async function runProfile(browser, browserType, profile, options, location, evid
   } finally {
     await Promise.all(transfers);
     evidence.traffic = traffic;
-    evidence.coldBytes = traffic.filter(row => row.stage === 'cold').reduce((size, row) => size + (row.bodyBytes ?? 0), 0);
-    evidence.warmBytes = traffic.filter(row => row.stage === 'warm-prepare').reduce((size, row) => size + (row.bodyBytes ?? 0), 0);
+    for (const [stage, label] of [['cold', 'cold'], ['warm-prepare', 'warm']]) {
+      const requests = traffic.filter(row => row.stage === stage);
+      evidence[label + 'Bytes'] = requests.reduce((bytes, row) => bytes + (row.bodyBytes ?? 0), 0);
+      evidence[label + 'UnknownSizes'] = requests.filter(row => row.bodyBytes == null).length;
+    }
     const available = Object.values(cases).map(result => result.linearMemoryBytes).filter(value => typeof value === 'number');
     evidence.memory = {linearMaxBytes: available.length ? Math.max(...available) : null, processBytes: null};
     await context.close();
@@ -218,7 +221,8 @@ await mkdir(outputDirectory, {recursive: true});
 const report = {browsers: [], errors: [], decision: 'pending', os: process.platform, osRelease: release(),
   arch: process.arch, hostMemoryBytes: totalmem()};
 try {await main(report);} catch (error) {report.errors.push({message: error.message});}
-const failed = report.browsers.length !== 4 || report.browsers.some(row => row.stage !== 'complete') || report.errors.length;
+const failed = report.browsers.length !== 4 || report.browsers.some(row => row.stage !== 'complete' || row.coldUnknownSizes > 0)
+  || report.errors.length > 0;
 const budgetExceeded = report.browsers.some(row => row.coldBytes > 25 * 1024 ** 2 ||
   (row.downloadLimitMbps && row.cold?.elapsedMs > 10_000) || row.cases['P5.2']?.compileMs > 3_000 ||
   row.memory?.linearMaxBytes > 256 * 1024 ** 2);

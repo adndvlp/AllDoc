@@ -1,0 +1,6 @@
+import sidebars from '../../sidebars.ts';
+
+export default {
+  analisisDeDatos: sidebars.analisisDeDatos.filter(item => item.label === 'SQL'),
+  lenguajes: sidebars.lenguajes.filter(item => ['C#', 'Rust', 'SQL'].includes(item.label)),
+};

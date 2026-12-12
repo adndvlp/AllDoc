@@ -113,6 +113,7 @@ jobs:
           npm run build:runtime
           npm run verify:c:publication -- build .runtime-build
           npm run verify:cpp:publication -- build .runtime-build
+          npm run verify:csharp:publication -- build .runtime-build
           npm run verify:asm-arm:publication -- build .runtime-build
 
       - name: Publicar en Cloudflare
@@ -135,3 +136,9 @@ jobs:
           PRACTICE_ORIGIN: https://alldoc-practica.andngdv-lpr.workers.dev
         run: |
           npm run verify:asm-arm:publication -- --production
+
+      - name: Comprobar fichas y descargas de C# en producción
+        env:
+          SITE_URL: https://alldoc-dmo.pages.dev
+          PRACTICE_ORIGIN: https://alldoc-practica.andngdv-lpr.workers.dev
+        run: npm run verify:csharp:publication -- --production

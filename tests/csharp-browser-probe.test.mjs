@@ -12,10 +12,12 @@ import {csharpReferenceNames, sha256} from '../scripts/lib/csharp-probe-assets.m
 import {csharpCompletionBudgetMs, csharpCompletionCases, csharpCompletionPassed, csharpRecipeEngines, csharpRecipePassed,
   csharpWebRecipes, verifiedCsharpCompletion, verifiedCsharpRecipes} from '../scripts/lib/csharp-web-recipes.mjs';
 
-test('B y C requieren evidencia vigente de la fuente original y editada sin red en los tres motores', async () => {
+test('cada receta C# requiere evidencia vigente de la fuente original y editada sin red en los tres motores', async () => {
   const recipes = await csharpWebRecipes();
-  assert.equal(recipes.length, 28);
+  assert.equal(recipes.length, 32);
   assert.equal(new Set(recipes.map(recipe => recipe.id)).size, recipes.length);
+  const input = recipes.find(recipe => recipe.id === 'csharp/fundamentos/entrada-consola/leer-nombre');
+  assert.deepEqual(input?.input, {stdin: 'Ana\n', args: ['aula norte']});
   const fingerprint = 'a'.repeat(64);
   const report = {format: 1, fingerprint, engines: csharpRecipeEngines.map(name => ({name, offline: true,
     cases: recipes.map(({id}) => ({id, original: {passed: true}, edited: {passed: true}}))}))};
@@ -149,7 +151,8 @@ test('el runtime integrado verifica los bytes y versiona las rutas con la polít
   for (const name of [module, 'engine.mjs', 'controller.mjs', 'resources.mjs', 'worker.mjs']) {
     await writeFile(join(directory, name), bytes);
   }
-  const manifest = {assets: [{path: module, bytes: bytes.length, sha256: sha256(bytes)}]};
+  const manifest = {frameworkVersion: '10.0.16', roslyn: '5.0.0',
+    assets: [{path: module, bytes: bytes.length, sha256: sha256(bytes)}]};
   const runtimeOrigin = 'http://localhost:39005';
   const location = {appOrigin: 'http://127.0.0.1:39004', runtimeOrigin};
   const published = new Map();
@@ -158,12 +161,19 @@ test('el runtime integrado verifica los bytes y versiona las rutas con la polít
   const prefix = JSON.parse(published.get('csharp/release.json')).directory;
   assert.match(prefix, /^\/csharp\/[a-f0-9]{64}\/$/);
   assert.equal(published.get(prefix.slice(1) + module).toString(), bytes.toString());
+  for (const name of ['dotnet-license.txt', 'dotnet-notices.txt', 'roslyn-license.txt', 'roslyn-notices.txt']) {
+    assert.ok(published.has(prefix.slice(1) + 'licenses/' + name), 'Falta el aviso ' + name);
+  }
   assert.deepEqual(options.noStore, ['csharp/release.json']);
   const worker = options.framePolicies[prefix.slice(1) + 'worker.mjs'];
   assert.ok(worker.includes("connect-src 'none'"));
   assert.ok(worker.includes(runtimeOrigin + prefix + module));
   assert.equal(options.framePolicies[prefix.slice(1) + module], worker);
   assert.equal(options.framePolicies['csharp/frame.html'], frameCsp(location.appOrigin));
+  const frameRules = options.headers.trim().split('\n\n').filter(rule => rule.startsWith('/csharp/frame*\n'));
+  assert.equal(frameRules.length, 1);
+  assert.ok(frameRules[0].includes('Content-Security-Policy: ' + frameCsp(location.appOrigin)));
+  assert.ok(frameRules[0].includes('Cache-Control: no-store'));
   await writeFile(join(directory, module), 'alterado');
   await assert.rejects(publishCsharpRuntime(publish, location, async () => ({directory, manifest})), /Integridad incorrecta/);
 });

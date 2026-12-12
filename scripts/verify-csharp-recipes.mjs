@@ -36,6 +36,7 @@ async function runCases(browser, row, location, prepared) {
       for (const variant of ['original', 'edited']) {
         const {source, expected} = recipe[variant];
         await editor.fill(source);
+        if (recipe.input) await frame.evaluate(value => csharpProbe.input(value), recipe.input);
         await execute.click({timeout: 12_000});
         const observed = await frame.evaluate(() => csharpProbe.result());
         const passed = csharpRecipePassed(observed, expected);

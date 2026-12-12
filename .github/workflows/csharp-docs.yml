@@ -14,6 +14,7 @@ on:
       - 'scripts/lib/csharp-notes.mjs'
       - 'scripts/lib/csharp-projects.mjs'
       - 'scripts/prepare-csharp-notes.mjs'
+      - 'scripts/verify-csharp-publication.mjs'
       - 'src/components/CsharpNotes/**'
       - 'src/content/csharp-*.ts'
       - 'src/content/notes/csharp/**'
@@ -53,6 +54,7 @@ jobs:
       - run: npm ci
       - run: npm run prepare:csharp -- --check
       - run: node --test tests/csharp-foundation.test.mjs tests/csharp-navigation.test.ts tests/catalog.test.ts tests/search-store.test.ts
+      - run: node --test tests/csharp-publication.test.mjs
       - name: Restaurar y probar por HTTP el ZIP de todo-web
         run: node --test tests/csharp-todo-web.native.mjs
       - name: Compilar y ejecutar los proyectos ZIP con el SDK fijado
@@ -61,8 +63,12 @@ jobs:
         run: node --test tests/csharp-todo-console.native.mjs
       - run: npm run typecheck && npm run typecheck:tests
       - run: npx playwright install --with-deps chromium --only-shell
-      - name: Generar la versión estática
-        run: npm run build -- --out-dir .ui-build
+      - name: Compilar las fichas que cubren las pruebas de C#
+        run: npm run build -- --config specs/csharp/verification.config.mjs --out-dir .ui-build
+      - name: Auditar fichas y descargas de C#
+        env:
+          CSHARP_PUBLICATION_REPORT: test-results/csharp-publication.json
+        run: npm run verify:csharp:publication -- .ui-build
       - name: Probar las fichas, descargas y navegación de C#
         run: npm run test:ui -- tests/ui/csharp.spec.ts --workers=1 --retries=0 --max-failures=0
       - name: Capturar la entrada a Lenguajes con C#
@@ -77,3 +83,4 @@ jobs:
           path: |
             tests/ui/__screenshots__/*/sql-languages-area.png
             test-results/artifacts/
+            test-results/csharp-publication.json

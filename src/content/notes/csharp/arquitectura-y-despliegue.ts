@@ -222,7 +222,7 @@ export const notes = [
       {
         "filename": "Dockerfile",
         "language": "text",
-        "code": "FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build\nWORKDIR /src\nCOPY todo-web/ ./\nRUN dotnet restore Todo.Web/Todo.Web.csproj --locked-mode\nRUN dotnet publish Todo.Web/Todo.Web.csproj -c Release --no-restore -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:10.0.16\nWORKDIR /app\nCOPY --from=build /out/ ./\nRUN mkdir -p /data/.keys \\\n    && chown -R \"$APP_UID\" /data \\\n    && chmod 700 /data /data/.keys \\\n    && ln -s /data/.keys /app/.keys\nENV ASPNETCORE_URLS=http://0.0.0.0:8080 \\\n    ConnectionStrings__Todo=\"Data Source=/data/todo.db;Foreign Keys=True\"\nEXPOSE 8080\nUSER $APP_UID\nENTRYPOINT [\"dotnet\", \"Todo.Web.dll\"]",
+        "code": "FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build\nWORKDIR /src\nCOPY todo-web/ ./\nRUN dotnet restore Todo.Web/Todo.Web.csproj --locked-mode\nRUN dotnet publish Todo.Web/Todo.Web.csproj -c Release --no-restore -o /out\n\nFROM mcr.microsoft.com/dotnet/aspnet:10.0.16\nWORKDIR /app\nCOPY --from=build /out/ ./\nRUN mkdir -p /data/.keys \\\n    && chown -R \"$APP_UID\" /data \\\n    && chmod 700 /data /data/.keys \\\n    && ln -s /data/.keys /app/.keys\nENV URLS=http://0.0.0.0:8080 \\\n    ConnectionStrings__Todo=\"Data Source=/data/todo.db;Foreign Keys=True\"\nEXPOSE 8080\nUSER $APP_UID\nENTRYPOINT [\"dotnet\", \"Todo.Web.dll\"]",
         "id": "csharp/arquitectura-y-despliegue/docker/docker-proyecto",
         "title": "Construir la imagen de todo-web",
         "instructions": "Desde el ZIP de todo-deploy, construye el servicio. Sigue COPY, dotnet restore y dotnet publish en el Dockerfile.",

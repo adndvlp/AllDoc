@@ -2,16 +2,18 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {csharpBlockB} from '../../src/practice/adapters/csharp/block-b.ts';
 import {csharpBlockC} from '../../src/practice/adapters/csharp/block-c.ts';
+import {csharpCoreRecipes} from '../../src/practice/adapters/csharp/core-recipes.ts';
 import {loadCsharpExample} from '../../src/practice/adapters/csharp/catalog.ts';
 import {csharpReferenceNames, probeDirectory, sha256} from './csharp-probe-assets.mjs';
 import completionCases from '../../specs/csharp/browser-probe/completion-cases.json' with {type: 'json'};
 
 export const csharpRecipeReport = join(probeDirectory, 'evidence', 'recipes.json');
 export const csharpRecipeEngines = ['chromium', 'firefox', 'webkit'];
-const registered = [...csharpBlockB, ...csharpBlockC];
+const registered = [...csharpCoreRecipes, ...csharpBlockB, ...csharpBlockC];
 const groups = new Set(registered.map(({id}) => id.split('/')[1]));
 const recipePaths = [
   '../../src/practice/adapters/csharp/block-b.ts', '../../src/practice/adapters/csharp/block-c.ts',
+  '../../src/practice/adapters/csharp/core-recipes.ts', '../../src/practice/adapters/csharp/environment.ts',
   '../../src/practice/adapters/csharp/catalog.ts', './csharp-probe-assets.mjs',
   ...Array.from(groups, group => `../../src/content/notes/csharp/${group}.ts`),
   '../../specs/csharp/browser-probe/ProbeEngine.cs', '../../specs/csharp/browser-probe/BrowserBridge.cs',
@@ -42,11 +44,12 @@ export function csharpCompletionPassed(outcome, expected) {
 export async function csharpWebRecipes() {
   return Promise.all(registered.map(async ({id, before, after, stdout, diagnostics}) => {
     const {code, expected, minimumLanguageVersion, resultKind, args, stdin} = await loadCsharpExample(id);
-    if (!code.includes(before) || code.indexOf(before) !== code.lastIndexOf(before) || stdin !== undefined || args !== undefined
+    if (!code.includes(before) || code.indexOf(before) !== code.lastIndexOf(before)
       || (resultKind !== 'salida' && !(resultKind === 'diagnostico' && expected?.severity === 'error'))) {
       throw new Error('Receta o edición de C# incompatible: ' + id);
     }
-    return {id, minimumLanguageVersion, original: {source: code, expected},
+    return {id, minimumLanguageVersion, ...(stdin !== undefined || args !== undefined ? {input: {stdin, args}} : {}),
+      original: {source: code, expected},
       edited: {source: code.replace(before, after), expected: {stdout, stderr: '', status: 0, ...(diagnostics && {diagnostics})}}};
   }));
 }
