@@ -145,7 +145,12 @@ test('árbol accesible: 320 px al 200%, controles por teclado y sin desbordar el
 test('entrada de Lenguajes: catálogo cerrado y editor y WASM diferidos',async({page})=>{
  const loaded:string[]=[];page.on('request',r=>loaded.push(r.url()));
  await go(page,'/apuntes/lenguajes');await expectSelectedHeaderArea(page,'Lenguajes');
- const catalog=page.locator('[data-catalog="lenguajes"]');await expect(catalog.locator('[data-catalog-item]')).toHaveCount(9);
+ const catalog=page.locator('[data-catalog="lenguajes"]');await expect(catalog.locator('[data-catalog-item]')).toHaveCount(10);
+ await expect(catalog.locator('[data-catalog-item="java"]')).toHaveCount(1);
+ if((page.viewportSize()?.width??0)>996){
+   const sidebar=page.locator('.theme-doc-sidebar-container .theme-doc-sidebar-menu');
+   await expect(sidebar.locator(':scope > li')).toHaveCount(10);
+ }
  await expect(catalog.locator('details[open]')).toHaveCount(0);await expect(page.locator('.cm-editor')).toHaveCount(0);
  expect(loaded.filter(url=>/practice-editor|practice-session|\.wasm(?:\?|$)/.test(url))).toEqual([]);
  await expect(page.getByRole('button',{name:/^Practicar (SQL|R|Rust)$/})).toHaveCount(0);

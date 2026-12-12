@@ -16,6 +16,7 @@
     "prepare:cpp": "node scripts/prepare-cpp-notes.mjs",
     "prepare:csharp": "node scripts/prepare-csharp-notes.mjs",
     "prepare:go": "node scripts/prepare-go-notes.mjs",
+    "prepare:java": "node scripts/prepare-java-notes.mjs",
     "prepare:csharp:browser": "node scripts/prepare-csharp-browser.mjs",
     "prepare:c:browser": "node scripts/lib/c-browser-assets.mjs",
     "prepare:cpp:browser": "node scripts/prepare-cpp-browser.mjs",

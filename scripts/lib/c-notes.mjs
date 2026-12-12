@@ -1,9 +1,10 @@
 import {createCourseArchive, fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 import {validCArgs, validCStdin} from './c-browser-input.mjs';
 
-const blocks = new RegExp('^' + fence + '(c|cpp|go|cmake|makefile|bash|text)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+const blocks = new RegExp('^' + fence + '(c|cpp|go|java|cmake|makefile|bash|text)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
 const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
+const compiledFilename = /^`((?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:c|cpp|go))`$/;
 const cFormat = {tool: 'c', label: 'C', profiles: new Set([
   'c99-hosted', 'c11-hosted', 'c17-hosted', 'c23-hosted', 'c11-threads',
   'c17-posix', 'c17-win32', 'c17-glib', 'c17-freestanding', 'c17-wasm32',
@@ -88,7 +89,9 @@ function parseSources(blocks, main, id, tool) {
   });
 }
 
-function parseCompiledExample(part, numberedId, {tool, label, profiles, standards}) {
+function parseCompiledExample(part, numberedId, {
+  tool, label, profiles, standards, filenamePattern = compiledFilename, readExampleMetadata,
+}) {
   const [heading, ...lines] = part.trimEnd().split('\n');
   const content = lines.join('\n');
   const fenced = [...content.matchAll(blocks)];
@@ -101,7 +104,7 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles, standard
     return '';
   });
   const key = /^`([a-z0-9]+(?:-[a-z0-9]+)*)`$/.exec(fields.get('Clave') ?? '')?.[1];
-  const filename = /^`((?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:c|cpp|go))`$/.exec(fields.get('Archivo') ?? '')?.[1];
+  const filename = filenamePattern.exec(fields.get('Archivo') ?? '')?.[1];
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');
@@ -129,7 +132,8 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles, standard
     throw new Error('Bibliotecas inválidas en ' + id);
   }
   const metadata = {id, title, language, code, filename, commands, instructions, requirements, profile,
-    external: true, resultKind, expected, ...(libraries.length && {libraries}), ...(sourceFiles.length && {sourceFiles, archive})};
+    external: true, resultKind, expected, ...(libraries.length && {libraries}), ...(sourceFiles.length && {sourceFiles, archive}),
+    ...readExampleMetadata?.({fields, id, filename, commands, sourceFiles})};
   if (resultKind === 'diagnostico') {
     if (['Entrada', 'Argumentos', 'Archivos de entrada', 'Archivos esperados'].some(key => fields.has(key))) {
       throw new Error('Un diagnóstico de compilación no recibe datos: ' + id);

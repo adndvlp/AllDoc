@@ -33,6 +33,7 @@ import {cCurriculum} from './c-curriculum.ts';
 import {cppCurriculum} from './cpp-curriculum.ts';
 import {csharpCurriculum} from './csharp-curriculum.ts';
 import {goCurriculum} from './go-curriculum.ts';
+import {javaCurriculum} from './java-curriculum.ts';
 import {cppPracticeExample, cppPracticePreview, cppRuntimeId} from '../practice/adapters/cpp/environment.ts';
 import {csharpPracticeExample, csharpPracticePreview, csharpRuntimeId} from '../practice/adapters/csharp/environment.ts';
 import {cPracticeExample} from '../practice/adapters/c/examples.ts';
@@ -120,6 +121,7 @@ export const concepts = [...publishedSqlMetadata, ...pandasMetadata, ...dataCour
   ...courseMetadata('csharp', csharpCurriculum, 'lenguajes').map(concept => ({...concept,
     practiceProfileId: csharpPracticePreview && csharpPracticeExample(concept.id) ? csharpRuntimeId : false as const})),
   ...courseMetadata('go', goCurriculum, 'lenguajes'),
+  ...courseMetadata('java', javaCurriculum, 'lenguajes'),
 ] as const satisfies readonly ConceptMeta[];
 
 export type Concept = (typeof concepts)[number];

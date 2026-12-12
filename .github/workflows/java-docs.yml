@@ -1,0 +1,43 @@
+name: Verificar apuntes y ejemplos de Java
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/java-docs.yml'
+      - 'specs/java.md'
+      - 'specs/java-sdd.md'
+      - 'scripts/prepare-java-notes.mjs'
+      - 'scripts/lib/java-notes.mjs'
+      - 'scripts/lib/c-notes.mjs'
+      - 'scripts/lib/course-notes.mjs'
+      - 'docs/lenguajes/java/**'
+      - 'src/components/JavaNotes/**'
+      - 'src/content/java-*.ts'
+      - 'src/content/notes/java/**'
+      - 'static/apuntes/lenguajes/java/**'
+      - 'tests/java-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run prepare:java -- --check
+      - run: node --test --test-concurrency=1 tests/java-foundation.test.mjs tests/java-navigation.test.ts tests/java-examples.native.mjs

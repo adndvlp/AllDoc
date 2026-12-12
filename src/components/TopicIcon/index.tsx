@@ -35,6 +35,7 @@ import {
 } from 'react-icons/si';
 import {PiMicrosoftExcelLogoFill} from 'react-icons/pi';
 import {IoLogoTableau} from 'react-icons/io5';
+import {FaJava} from 'react-icons/fa';
 import styles from './styles.module.css';
 
 type TopicIconDefinition = {
@@ -73,6 +74,7 @@ export const topicIcons: Record<string, TopicIconDefinition> = {
   'C++': {icon: SiCplusplus, kind: 'brand'},
   'C#': {icon: SiDotnet, kind: 'related-brand'},
   Go: {icon: SiGo, kind: 'brand'},
+  Java: {icon: FaJava, kind: 'brand'},
   'ASM x86/x64': {icon: LuCpu, kind: 'generic'},
   'ASM ARM': {icon: LuCpu, kind: 'generic'},
   'Power BI': {src: '/img/topics/power-bi.svg', kind: 'brand'},
