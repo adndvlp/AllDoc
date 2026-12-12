@@ -1,0 +1,87 @@
+import type {PreparationProgress, RunRequest, RuntimeContext} from '../../contracts.ts';
+import {isBridgeRequest, type BridgeReply} from '../../isolation/messages.ts';
+import {encodeWorkspaceKey} from '../../workspace-key.ts';
+import {goFile, goRuntimeId, goSchema} from './environment.ts';
+import {goEvents, goIdentity, type GoOutcome, type GoStage} from './events.ts';
+
+type GoEngine = {
+  prepare(signal: AbortSignal, progress: (value: PreparationProgress) => void): Promise<number>;
+  run(source: string, phase: (stage: GoStage) => void): Promise<GoOutcome>;
+  cancel(): void;
+};
+type Payload<T = BridgeReply> = T extends BridgeReply ? Omit<T, 'version' | 'session' | 'id'> : never;
+const phases: Record<GoStage, string> = {
+  check: 'Comprobando main.go…', compile: 'Compilando Go…', link: 'Enlazando para WASI…', execute: 'Ejecutando Go en WASI…',
+};
+
+async function loadEngine(signal: AbortSignal): Promise<GoEngine> {
+  const response = await fetch('/go/release.json', {credentials: 'omit', redirect: 'error', signal});
+  if (!response.ok) throw new Error('No se encontró el runtime de Go');
+  const {directory} = await response.json();
+  if (typeof directory !== 'string' || !/^\/go\/[a-f0-9]{64}\/$/.test(directory)) throw new Error('Versión de Go inválida');
+  const url = new URL(directory + 'go-browser-engine.mjs', location.origin);
+  const {createGoEngine} = await import(/* webpackIgnore: true */ url.href);
+  return createGoEngine() as GoEngine;
+}
+
+export function connectGoBridge(port: MessagePort, session: string, prepareEngine = loadEngine) {
+  const lifetime = new AbortController();
+  let engine: GoEngine | undefined;
+  let workspace: string | undefined;
+  let prepared = false;
+  let lastId = -1;
+  let active: {run: RunRequest; done: Promise<void>} | undefined;
+  const send = (id: number, payload: Payload) => {
+    if (!lifetime.signal.aborted) port.postMessage({version: 1, session, id, ...payload});
+  };
+  const close = () => {lifetime.abort(); engine?.cancel(); port.close();};
+
+  port.onmessage = ({data}) => {
+    if (lifetime.signal.aborted || !isBridgeRequest(data, session) || data.id <= lastId) return;
+    const {id, command, payload} = data;
+    lastId = id;
+    void (async () => {
+      if (command === 'init') {
+        const {profile, dataset} = payload as RuntimeContext;
+        if (workspace || profile.runtimeId !== goRuntimeId) throw new Error('Contexto de Go incompatible');
+        workspace = encodeWorkspaceKey(profile.toolKey, profile.id, dataset.reference, profile.defaultExampleId);
+        engine = await prepareEngine(lifetime.signal);
+        lifetime.signal.throwIfAborted();
+        await engine.prepare(lifetime.signal, progress => send(id, {kind: 'preparation', progress}));
+        lifetime.signal.throwIfAborted();
+        prepared = true;
+        send(id, {kind: 'result'});
+        return;
+      }
+      if (command === 'dispose') {send(id, {kind: 'result'}); close(); return;}
+      if (!engine || !prepared) throw new Error('Motor de Go sin preparar');
+      if (command === 'inspect') {send(id, {kind: 'result', value: goSchema}); return;}
+      if (command === 'cancel') {
+        if (active && active.run.runId === payload) {
+          engine.cancel();
+          await active.done;
+        }
+        send(id, {kind: 'result', value: {environmentReset: false}});
+        return;
+      }
+      if (command === 'reset' && !active) {send(id, {kind: 'result'}); return;}
+      if (command !== 'run') throw new Error('Operación de Go incompatible');
+      const run = payload as RunRequest;
+      if (active || run.workspaceId !== workspace || run.entryFile !== goFile || run.files[0].languageId !== 'go') {
+        throw new Error('Ejecución de Go incompatible');
+      }
+      const identity = goIdentity(run);
+      const done = engine.run(run.files[0].content, phase => send(id, {kind: 'event',
+        event: {...identity, type: 'progress', phase: phases[phase]}}))
+        .catch((error: unknown): GoOutcome => ({phase: 'infrastructure', detail: error instanceof Error ? error.message : String(error)}))
+        .then(result => {
+          for (const event of goEvents(run, result)) send(id, {kind: 'event', event});
+          send(id, {kind: 'result'});
+        }).finally(() => {active = undefined;});
+      active = {run, done};
+      await done;
+    })().catch(error => send(id, {kind: 'failure', message: error instanceof Error ? error.message : String(error)}));
+  };
+  port.start();
+  return close;
+}

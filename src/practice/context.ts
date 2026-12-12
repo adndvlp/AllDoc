@@ -8,6 +8,7 @@ import {cDatasetForExample, cRuntimeId, isCFileDataset} from './adapters/c/envir
 import {cPracticeExample, isCProjectExample} from './adapters/c/examples.ts';
 import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
 import {csharpDatasetForExample, csharpPracticeExample, csharpRuntimeId} from './adapters/csharp/environment.ts';
+import {goPracticeExample, goRuntimeId} from './adapters/go/environment.ts';
 import {encodeWorkspaceKey} from './workspace-key.ts';
 
 export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
@@ -17,7 +18,8 @@ export function workspaceKey(profile: PracticeProfile, conceptId?: string): stri
     : profile.runtimeId === cppRuntimeId ? cppPracticeExample(conceptId)
       : profile.runtimeId === csharpRuntimeId ? csharpPracticeExample(conceptId)
       : profile.runtimeId === asmRuntimeId ? asmPracticeExample(conceptId) : undefined;
-  return encodeWorkspaceKey(profile.toolKey, profile.id, profile.defaultDataset, example === asmHelloExample ? undefined : example);
+  const recipe = profile.runtimeId === goRuntimeId ? profile.defaultExampleId : example;
+  return encodeWorkspaceKey(profile.toolKey, profile.id, profile.defaultDataset, recipe === asmHelloExample ? undefined : recipe);
 }
 
 function createResolver({registry, entries = concepts}: {registry: PracticeRegistry; entries?: readonly ConceptMeta[]}, editing: boolean) {
@@ -45,7 +47,11 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     if (!registered || registered.toolKey !== toolKey
       || (editing ? registered.editorAvailability ?? registered.availability : registered.availability) !== 'enabled') return null;
     let profile = registered;
-    if (registered.runtimeId === cppRuntimeId || registered.runtimeId === csharpRuntimeId) {
+    if (registered.runtimeId === goRuntimeId) {
+      const example = goPracticeExample(entry.id);
+      if (!example) return null;
+      profile = Object.freeze({...registered, defaultExampleId: example});
+    } else if (registered.runtimeId === cppRuntimeId || registered.runtimeId === csharpRuntimeId) {
       const example = registered.runtimeId === cppRuntimeId ? cppPracticeExample(entry.id) : csharpPracticeExample(entry.id);
       if (!example) return null;
       profile = Object.freeze({...registered, defaultExampleId: example,

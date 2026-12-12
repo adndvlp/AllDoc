@@ -4,6 +4,7 @@ import {rustDataset, rustRuntimeId} from './adapters/rust/environment.ts';
 import {cDataset, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
 import {cppPracticePreview, cppProfile} from './adapters/cpp/environment.ts';
 import {csharpPracticePreview, csharpProfile} from './adapters/csharp/environment.ts';
+import {goPracticePreview, goProfile} from './adapters/go/environment.ts';
 import {cPracticeExampleIds} from './adapters/c/examples.ts';
 import {asmDataset, asmHelloExample, asmRuntimeId, asmToolKey} from './adapters/asm/environment.ts';
 import {asmArmPreviewExercises, asmArmRuntimeId} from './adapters/asm-arm/environment.ts';
@@ -61,6 +62,11 @@ export const practiceRegistry = createPracticeRegistry([
     runtime: () => import('./adapters/csharp/browser.ts').then(module => module.createCsharpRuntime),
     completion: () => import('./adapters/csharp/browser.ts').then(module => module.createCsharpCompletion),
     dataset: () => import('./adapters/csharp/environment.ts').then(module => module.createCsharpDataset),
+  }}] : []),
+  ...(goPracticePreview ? [{profile: goProfile, loaders: {
+    runtime: () => import('./adapters/go/browser.ts').then(module => module.createGoRuntime),
+    completion: () => import('./adapters/c/browser.ts').then(module => module.createCCompletion),
+    dataset: () => import('./adapters/go/environment.ts').then(module => module.createGoDataset),
   }}] : []),
   ...asmArmPreviewExercises.map(({profile, target}) => ({profile, defaultForTool: profile.id === asmArmRuntimeId, loaders: {
     runtime: () => import('./adapters/asm-arm/browser.ts').then(module => () => module.createAsmArmRuntime(target)),

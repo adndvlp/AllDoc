@@ -7,6 +7,7 @@ import {practiceSurface,type PracticeLayout} from '@site/src/practice/layout';
 import {canExecutePractice} from '@site/src/practice/interaction';
 import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
 import {isCFileDataset} from '@site/src/practice/adapters/c/environment';
+import {goEnvironment} from '@site/src/practice/adapters/go/environment';
 import type {RunRequest, Workspace} from '@site/src/practice/contracts';
 import type {EditorLocation} from '@site/src/practice/editor-driver';
 import type {PracticeDataset} from '@site/src/practice/datasets/types';
@@ -30,11 +31,12 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const c = practice.context?.profile.languageId === 'c';
   const cpp = practice.context?.profile.languageId === 'cpp';
   const csharp = practice.context?.profile.languageId === 'csharp';
-  const compiled = c || cpp || csharp;
+  const go = practice.context?.profile.languageId === 'go';
+  const compiled = c || cpp || csharp || go;
   const reference = practice.context?.profile.defaultDataset;
   const cFiles = c && reference && isCFileDataset(reference);
   const fileResult = practice.state.events.find(event => event.type === 'c-files');
-  const channelOutput = ['rust', 'nasm', 'c', 'cpp', 'csharp'].includes(practice.context?.profile.languageId ?? '');
+  const channelOutput = ['rust', 'nasm', 'c', 'cpp', 'csharp', 'go'].includes(practice.context?.profile.languageId ?? '');
   const arm = isAsmArmLanguage(practice.context?.profile.languageId);
   const dialog = useRef<HTMLDialogElement>(null); const programmaticCloses = useRef(0); const suspended = useRef(false);
   const latest = useRef({practice, layout}); latest.current = {practice, layout};
@@ -146,7 +148,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const status = practice.state.draft?.status;
   const saved = status === 'memory' ? 'Guardado en esta sesión' : status === 'conflict' ? 'Copia recuperable guardada' : status === 'dirty' || status === 'saving' ? 'Guardando…' : 'Guardado local';
   const error = practice.error ?? practice.state.error;
-  const preparation = cpp || csharp ? practice.state.preparation : undefined;
+  const preparation = cpp || csharp || go ? practice.state.preparation : undefined;
   const schema=useMemo(()=>unavailable&&data?{version:0,entities:data.tables.map(table=>({name:table.name,kind:'table' as const,columns:table.columns,rowCount:table.rows.length,preview:{columns:table.columns,rows:table.rows,truncated:false}}))}:practice.state.schema,[unavailable,data,practice.state.schema]);
   function goToResult(){
     choose('results',true);
@@ -221,7 +223,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
           <summary role="button" aria-label="Opciones de código" title="Opciones de código"><span aria-hidden="true">⋯</span></summary>
           <div role="region" aria-label="Opciones de código" className={styles.codeMenuBody}>
             <button type="button" disabled={!workspace || !practice.manager} onClick={() => codeAction(() => practice.manager?.restoreInitialCode(
-              c || csharp ? () => window.confirm('¿Restaurar el ejemplo inicial y reemplazar tu edición?') : undefined,
+              c || csharp || go ? () => window.confirm('¿Restaurar el ejemplo inicial y reemplazar tu edición?') : undefined,
             ))}>Restaurar código inicial</button>
             {practice.state.draft?.previous && <button type="button" onClick={() => codeAction(() => practice.manager?.restorePreviousCode())}>Recuperar código anterior</button>}
             {status === 'memory' && <button type="button" onClick={() => codeAction(() => practice.manager?.retrySave())}>Reintentar guardado</button>}
@@ -284,6 +286,10 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
         {compiled && practice.state.phase === 'loading' && <button type="button" onClick={practice.collapse}>Cancelar preparación</button>}
         <span>{saved}</span><span className={styles.scope}>{(practice.state.phase === 'running' ? practice.context?.profile.busyCompletionDescription : undefined)
           ?? practice.context?.profile.completionDescription ?? 'Sugerencias según el perfil'}</span>
+        {go && <details className={styles.runtimePackages}>
+          <summary>Paquetes disponibles</summary>
+          <p>{goEnvironment.packages.map(({name}) => name).join(', ')}</p>
+        </details>}
         {(message || practice.state.notice) && <p role="status">{message ?? practice.state.notice}</p>}
       </div>
     </div>

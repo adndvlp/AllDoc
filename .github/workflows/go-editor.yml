@@ -1,0 +1,78 @@
+name: Verificar editor de Go
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/go-editor.yml'
+      - 'specs/go/verification*.mjs'
+      - 'scripts/lib/go-*.mjs'
+      - 'scripts/build-practice-runtime.mjs'
+      - 'src/practice/adapters/go/**'
+      - 'src/practice/isolation/**'
+      - 'src/practice/workspace-key.ts'
+      - 'src/practice/drafts.ts'
+      - 'src/practice/session-manager.ts'
+      - 'src/practice/editor-*.ts'
+      - 'src/components/GoNotes/**'
+      - 'src/components/PracticePanel/**'
+      - 'src/components/PracticeProvider/**'
+      - 'src/content/notes/go/fundamentos.ts'
+      - 'tests/go-practice.test.ts'
+      - 'tests/ui/go-practice.spec.ts'
+      - 'playwright.config.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    env:
+      PRACTICE_GO_PREVIEW: '1'
+      DOCUSAURUS_NO_PERSISTENT_CACHE: '1'
+      PLAYWRIGHT_DOWNLOAD_HOST: https://cdn.playwright.dev
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.4'
+          cache: false
+      - run: npm ci
+      - run: npm run typecheck && npm run typecheck:tests
+      - run: >-
+          node --test tests/go-practice.test.ts tests/go-browser-probe.test.mjs tests/practice-bridge.test.ts
+          tests/practice-session.test.ts tests/practice-drafts.test.ts tests/practice-isolation.test.ts
+      - name: Preparar los motores y el navegador
+        run: |
+          npm run prepare:go:browser
+          npm run prepare:python
+          npm run prepare:r
+          npm run prepare:rust:runtime
+          npm run prepare:c:browser
+          npx playwright install --with-deps chromium firefox webkit --only-shell
+      - run: npm run build:ui -- --config specs/go/verification.config.mjs
+      - name: Probar Go en el sitio y repetir los recorridos de SQL y Rust
+        env:
+          PLAYWRIGHT_SKIP_BUILD: '1'
+        run: >-
+          npm run test:ui -- tests/ui/go-practice.spec.ts tests/ui/sqlite.spec.ts tests/ui/rust-practice.spec.ts tests/ui/personal-library.spec.ts
+          --project=celular-pequeno --project=celular --project=ipad --project=laptop --project=go-firefox --project=go-webkit
+          --workers=1 --retries=0 --max-failures=0 --reporter=dot,github,html
+          --grep 'Go práctica:|selección: el botón ejecuta solo la selección|rust práctica: abre bajo demanda|favorito accesible:|recientes: entrada directa'
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: go-editor-resultados
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore

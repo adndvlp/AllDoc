@@ -44,6 +44,7 @@ const courseExamples = new Map([
 
 /** Solo se importa al abrir práctica. No crea ni simula un motor. */
 export async function editorBootstrap(context: PracticeEditorContext) {
+  if (context.profile.languageId === 'go') return (await import('./adapters/go/notes.ts')).bootstrapGo(context);
   if (context.profile.languageId === 'csharp') return (await import('./adapters/csharp/notes.ts')).bootstrapCsharp(context);
   if (context.profile.languageId === 'cpp') return (await import('./adapters/cpp/notes.ts')).bootstrapCpp(context);
   if (context.profile.languageId === 'c') {

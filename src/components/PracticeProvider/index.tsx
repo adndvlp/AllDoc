@@ -7,6 +7,7 @@ import {canUseRustPractice} from '@site/src/practice/adapters/rust/support';
 import {canUseCPractice} from '@site/src/practice/adapters/c/environment';
 import {canUseAsmPractice} from '@site/src/practice/adapters/asm/environment';
 import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
+import {canUseGoPractice} from '@site/src/practice/adapters/go/environment';
 
 type Session = ReturnType<typeof createBrowserPracticeSession>;
 type Example = {id: string; code: string; languageId: string};
@@ -23,14 +24,15 @@ function usePracticeController() {
   const cSupported = useSyncExternalStore(subscribeEmpty, canUseCPractice, () => false);
   const asmSupported = useSyncExternalStore(subscribeEmpty, canUseAsmPractice, () => false);
   const csharpSupported = useSyncExternalStore(subscribeEmpty, canUseCsharpPractice, () => false);
+  const goSupported = useSyncExternalStore(subscribeEmpty, canUseGoPractice, () => false);
   const context = useMemo(() => {
     const result = resolvePracticeEditorContext(pathname);
     const language = result?.profile.languageId;
     if ((language === 'rust' && !rustSupported) || ((language === 'c' || language === 'cpp') && !cSupported)
       || ((language === 'nasm' || isAsmArmLanguage(language)) && !asmSupported)
-      || (language === 'csharp' && !csharpSupported)) return null;
+      || (language === 'csharp' && !csharpSupported) || (language === 'go' && !goSupported)) return null;
     return result;
-  }, [pathname, rustSupported, cSupported, asmSupported, csharpSupported]);
+  }, [pathname, rustSupported, cSupported, asmSupported, csharpSupported, goSupported]);
   const [session, setSession] = useState<Session | null>(null);
   const [requested, setRequested] = useState(false); const [error, setError] = useState<string | null>(null);
   const current = useRef({context, requested}); current.current = {context, requested};

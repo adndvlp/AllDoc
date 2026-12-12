@@ -33,6 +33,14 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     const language = StreamLanguage.define(rust);
     return [language, language.data.of({autocomplete: rustSuggestions})];
   }
+  if (languageId === 'go') {
+    const [{go}, {goSuggestions}] = await Promise.all([
+      import(/* webpackChunkName: "practice-go-language" */ '@codemirror/legacy-modes/mode/go'),
+      import(/* webpackChunkName: "practice-go-language" */ './adapters/go/completion.ts'),
+    ]);
+    const language = StreamLanguage.define(go);
+    return [language, language.data.of({autocomplete: goSuggestions})];
+  }
   if (languageId === 'c') {
     const [{c}, {cSuggestions}] = await Promise.all([
       import(/* webpackChunkName: "practice-c-language" */ '@codemirror/legacy-modes/mode/clike'),

@@ -9,6 +9,7 @@ import {cFileBytesLimit, type CFileSeed} from '../../scripts/lib/c-browser-files
 import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
 import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
 import {csharpPracticeExample, csharpRuntimeId, csharpSourceBytes} from './adapters/csharp/environment.ts';
+import {goPracticeExample, goRuntimeId, goSourceBytes} from './adapters/go/environment.ts';
 import {cPracticeExample} from './adapters/c/examples.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
@@ -211,6 +212,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     const practiceSeed = ctx.profile.languageId === 'c' ? cPracticeExample(ctx.conceptId)
       : ctx.profile.languageId === 'cpp' ? cppPracticeExample(ctx.conceptId)
       : ctx.profile.languageId === 'csharp' ? csharpPracticeExample(ctx.conceptId)
+      : ctx.profile.languageId === 'go' ? goPracticeExample(ctx.conceptId)
       : ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
       : isAsmArmLanguage(ctx.profile.languageId) ? ctx.profile.defaultExampleId : undefined;
     if (example && example.id === practiceSeed) {
@@ -312,9 +314,10 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const c = state.context?.profile.runtimeId === cRuntimeId;
       const cpp = state.context.profile.runtimeId === cppRuntimeId;
       const csharp = state.context.profile.runtimeId === csharpRuntimeId;
-      if (c || cpp || csharp || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
+      const go = state.context.profile.runtimeId === goRuntimeId;
+      if (c || cpp || csharp || go || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
         selection = undefined;
-        const limit = c || cpp ? cSourceBytes : csharp ? csharpSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
+        const limit = c || cpp ? cSourceBytes : csharp ? csharpSourceBytes : go ? goSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
         const oversized = (c ? value.files : [file]).find(source => encoder.encode(source.content).byteLength > limit);
         if (oversized) {
           publish({notice: `${state.context.profile.label} admite hasta 64 KiB en ${oversized.path}.`});
@@ -337,7 +340,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const maxOutputBytes = options.maxOutputBytes ?? 1_048_576 + (filePractice ? cFileBytesLimit : 0);
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,
-        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (c || cpp ? 21_000 : csharp ? 16_000 : 10_000))};
+        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (c || cpp ? 21_000 : csharp || go ? 16_000 : 10_000))};
       const previousOutput = csharp && state.events.some(event => event.type === 'end' && event.status === 'success')
         ? Object.freeze(state.events.filter(event => event.type === 'stream')) : state.previousOutput;
       activeRun = run; publish({phase: 'running', events: [], previousOutput, notice: null, error: null});

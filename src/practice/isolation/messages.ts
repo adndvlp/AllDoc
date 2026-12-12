@@ -7,6 +7,7 @@ import {cppDataset, cppEnvironment, cppFile, cppPracticeExampleIds, cppRuntimeId
 import {csharpDatasetForExample, csharpEnvironment, csharpFile, csharpPracticeExampleIds, csharpRuntimeId, csharpSchemaForDataset,
   csharpSourceBytes, csharpToolKey} from '../adapters/csharp/environment.ts';
 import {readCsharpInput} from '../adapters/csharp/input.ts';
+import {goDataset, goEnvironment, goFile, goPracticeExampleIds, goRuntimeId, goSchema, goSourceBytes, goToolKey} from '../adapters/go/environment.ts';
 import {isCProjectExample} from '../adapters/c/examples.ts';
 import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
 import {isCFileSeed} from '../../../scripts/lib/c-browser-files.mjs';
@@ -26,7 +27,7 @@ export function isRunRequest(v: unknown): v is RunRequest {
     || !Array.isArray(v.files) || !v.files.length || v.files.length > 64 || !path(v.entryFile)) return false;
   const files = Array.from(v.files);
   if (!files.every((f) => record(f) && path(f.path)
-    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm', 'c', 'cpp', 'csharp'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
+    && (['sql', 'python', 'excel', 'r', 'rust', 'nasm', 'c', 'cpp', 'csharp', 'go'].includes(f.languageId as string) || isAsmArmLanguage(f.languageId)) && text(f.content))
     || new Set(files.map((f) => f.path)).size !== files.length
     || new Set(files.map((f) => f.languageId)).size !== 1
     || files.reduce((size, f) => size + new TextEncoder().encode(f.content).length, 0) > 1_048_576) return false;
@@ -42,6 +43,8 @@ export function isRunRequest(v: unknown): v is RunRequest {
   }
   if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
     && new TextEncoder().encode(file.content).length <= rustSourceBytes;
+  if (file?.languageId === 'go') return files.length === 1 && v.entryFile === goFile && v.selection === undefined
+    && new TextEncoder().encode(file.content).length <= goSourceBytes;
   if (file?.languageId === 'c') return v.entryFile === cFile && v.selection === undefined && isCProject(files);
   if (file?.languageId === 'cpp') return v.entryFile === cppFile && v.selection === undefined && isCProject(files, 'c++20');
   if (file?.languageId === 'nasm' || isAsmArmLanguage(file?.languageId)) return file && files.length === 1
@@ -78,6 +81,13 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
     || (p.runtimeId === 'pyodide' && p.languageId === 'python')
     || (p.runtimeId === 'ironcalc' && p.languageId === 'excel')
     || (p.runtimeId === 'webr' && p.languageId === 'r')
+    || (p.runtimeId === goRuntimeId && p.languageId === 'go' && p.id === goRuntimeId && p.toolKey === goToolKey
+      && e.version === goEnvironment.version && record(e.runtime) && e.runtime.version === goEnvironment.runtime.version
+      && reference?.id === goDataset.id && reference.version === goDataset.version
+      && goPracticeExampleIds.some(id => id === p.defaultExampleId)
+      && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length
+      && record(d.schema) && d.schema.version === goSchema.version && Array.isArray(d.schema.entities) && !d.schema.entities.length
+      && record(p.capabilities) && ['multipleFiles', 'tables', 'figures', 'preview'].every(key => (p.capabilities as Record<string, unknown>)[key] === false))
     || (p.runtimeId === cRuntimeId && p.languageId === 'c' && d.bootstrap === '' && reference !== undefined
       && isCDataset(reference) && isCFileSeed(d.files) && (isCFileDataset(reference) || !d.files.length)
       && record(p.capabilities) && p.capabilities.multipleFiles === isCProjectExample(p.defaultExampleId))

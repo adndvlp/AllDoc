@@ -5,6 +5,7 @@ import {cFile, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
 import {cppFile, cppRuntimeId, cppToolKey} from './adapters/cpp/environment.ts';
 import {csharpFile, csharpRuntimeId, csharpToolKey} from './adapters/csharp/environment.ts';
 import {readCsharpInput} from './adapters/csharp/input.ts';
+import {goFile, goRuntimeId, goToolKey} from './adapters/go/environment.ts';
 import {readCInput} from '../../scripts/lib/c-browser-input.mjs';
 
 export const MAX_CODE_BYTES = 1_048_576;
@@ -56,6 +57,8 @@ export function copyWorkspace(value: unknown): Workspace {
   const cppFileMatches = files.length === 1 && files[0].languageId === 'cpp' && value.activeFile === cppFile;
   if (cpp && !cppFileMatches) throw new Error('Archivo de C++ incompatible');
   if (csharp && !(files.length === 1 && files[0].languageId === 'csharp' && value.activeFile === csharpFile)) throw new Error('Archivo de C# incompatible');
+  if (value.profileId === goRuntimeId && value.toolKey === goToolKey
+    && !(files.length === 1 && files[0].languageId === 'go' && value.activeFile === goFile)) throw new Error('Archivo de Go incompatible');
   if (value.input !== undefined && !(csharp || cpp && cppFileMatches
     || c && files.length === 1 && files[0].languageId === 'c' && value.activeFile === cFile)) throw new Error('Entrada incompatible');
   const input = value.input === undefined ? undefined : csharp ? readCsharpInput(value.input) : readCInput(value.input);

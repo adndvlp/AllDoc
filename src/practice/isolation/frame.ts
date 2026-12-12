@@ -4,6 +4,7 @@ import {trustedMessageOrigin} from './policy.ts';
 declare const __APP_ORIGIN__: string;
 declare const __CPP_PRACTICE_PREVIEW__: boolean;
 declare const __CSHARP_PRACTICE_PREVIEW__: boolean;
+declare const __GO_PRACTICE_PREVIEW__: boolean;
 declare const __ASM_ARM_PREVIEW__: boolean;
 declare const __ASM_ARM_A64_PREVIEW__: boolean;
 let connected = false;
@@ -14,6 +15,13 @@ window.addEventListener('message', (event) => {
     || data.session.length > 256 || !data.session || event.ports.length !== 1) return;
   connected = true;
   const port = event.ports[0]; const session: string = data.session;
+  if (__GO_PRACTICE_PREVIEW__ && (location.pathname === '/go/frame.html' || location.pathname === '/go/frame')) {
+    void import('../adapters/go/bridge.ts').then(({connectGoBridge}) => {
+      const close = connectGoBridge(port, session);
+      window.addEventListener('pagehide', close, {once: true});
+    });
+    return;
+  }
   if (__CSHARP_PRACTICE_PREVIEW__ && (location.pathname === '/csharp/frame.html' || location.pathname === '/csharp/frame')) {
     void import('../adapters/csharp/bridge.ts').then(({connectCsharpBridge}) => {
       const close = connectCsharpBridge(port, session);

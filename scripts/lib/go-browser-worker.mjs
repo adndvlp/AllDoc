@@ -4,6 +4,7 @@ import {runGoWasi} from './go-browser-wasi.mjs';
 const encoder = new TextEncoder();
 
 function run({stage, module, source, library, object}) {
+  if (stage === 'warmup') return {ready: true};
   if (stage === 'execute') {
     const guest = new WebAssembly.Module(limitGoMemory(object, stages.execute.pages));
     return runGoWasi(guest, {args: ['main.wasm'], stage});

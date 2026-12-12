@@ -10,7 +10,7 @@ import {prepareBrowserWasiShim, revision, sha256} from './rust-browser-assets.mj
 export const directory = fileURLToPath(new URL('../../tmp/go-browser-probe/', import.meta.url));
 export const dist = join(directory, 'dist');
 const files = ['go-browser-contract.mjs', 'go-browser-wasi.mjs', 'go-browser-worker.mjs',
-  'go-browser-frame.mjs', 'asm-browser-limits.mjs', 'c-browser-contract.mjs'];
+  'go-browser-frame.mjs', 'go-browser-engine.mjs', 'asm-browser-limits.mjs', 'c-browser-contract.mjs'];
 const buildArgs = ['build', '-p=1', '-trimpath', '-buildvcs=false', '-ldflags=-s -w'];
 
 export async function prepareGoAssets(go = process.env.ALLDOC_GO_BIN ?? 'go') {

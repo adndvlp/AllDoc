@@ -18,6 +18,8 @@ const cppRecipes = cppPreview ? readVerifiedCppRecipes() : [];
 const csharpPreview = process.env.PRACTICE_CSHARP_PREVIEW === '1';
 if (csharpPreview) validateLocalPreview(process.env.PRACTICE_APP_ORIGIN ?? process.env.SITE_URL ?? 'http://127.0.0.1:3000', practiceOrigin, 'C#');
 const csharpEvidence = csharpPreview ? readCsharpBrowserEvidence() : {recipes: [], completion: false};
+const goPreview = process.env.PRACTICE_GO_PREVIEW === '1';
+if (goPreview) validateLocalPreview(process.env.PRACTICE_APP_ORIGIN ?? process.env.SITE_URL ?? 'http://127.0.0.1:3000', practiceOrigin, 'Go');
 const armPreview = process.env.PRACTICE_ASM_ARM_PREVIEW === '1';
 const armPreviewA64 = armPreview && process.env.PRACTICE_ASM_ARM_A64_PREVIEW === '1';
 if (armPreview) validateLocalPreview(process.env.SITE_URL ?? 'http://localhost:3000', practiceOrigin);
@@ -64,6 +66,7 @@ const config: Config = {
       name: 'alldoc-note-bodies',
       configureWebpack(_config, isServer) {
         const plugins = [new webpack.DefinePlugin({__ASM_ARM_PREVIEW__: JSON.stringify(armPreview),
+          __GO_PRACTICE_PREVIEW__: JSON.stringify(goPreview),
           __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreviewA64), __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview),
           __CPP_VERIFIED_RECIPES__: JSON.stringify(cppRecipes), __CSHARP_PRACTICE_PREVIEW__: JSON.stringify(csharpPreview),
           __CSHARP_VERIFIED_RECIPES__: JSON.stringify(csharpEvidence.recipes),
