@@ -14,6 +14,9 @@ const chapters = new Map<string, () => Promise<Chapter>>([
   ['interfaces', () => import('../../../content/notes/go/interfaces.ts')],
   ['errores', () => import('../../../content/notes/go/errores.ts')],
   ['genericos', () => import('../../../content/notes/go/genericos.ts')],
+  ['concurrencia', () => import('../../../content/notes/go/concurrencia.ts')],
+  ['canales', () => import('../../../content/notes/go/canales.ts')],
+  ['tiempo-cancelacion', () => import('../../../content/notes/go/tiempo-cancelacion.ts')],
 ]);
 
 export async function bootstrapGo(context: PracticeEditorContext) {

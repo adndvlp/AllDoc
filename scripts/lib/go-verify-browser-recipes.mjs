@@ -8,7 +8,29 @@ import {goVersion} from './go-browser-contract.mjs';
 const edits = [
   {id: 'go/texto/utf8-range/contar-cafe', before: '"Café"', after: '"Piña"', stdout: '5 bytes, 4 runas\n0:P 1:i 2:ñ 4:a\n'},
   {id: 'go/slices/append/agregar-elementos', before: 'append(existencias, 4, 7)', after: 'append(existencias, 4, 9)', stdout: '[4 9] 2 3\n'},
+  {id: 'go/canales/worker-pool/procesar-inventario', before: '{{1, 4}, {2, 0}, {3, 7}, {4, 4}, {5, 1}}',
+    after: '{{3, 7}, {1, 4}, {5, 1}, {2, 0}, {4, 6}}', stdout: 'IDs: [1 2 3 4 5]\nUnidades: 18\n'},
+  {id: 'go/tiempo-cancelacion/timeout/limitar-espera', before: 'time.After(0)',
+    after: 'time.After(5 * time.Millisecond)', stdout: 'Plazo agotado\n'},
 ];
+const cancellationMain = `func main() {
+  ctx, cancel := context.WithCancel(context.Background())
+  defer cancel()
+  started := make(chan int, 2)
+  finished := make(chan []Resultado, 1)
+  go func() {
+    finished <- procesar(ctx, inventario, func(ctx context.Context, producto Producto) Resultado {
+      started <- producto.ID
+      <-ctx.Done()
+      return contar(ctx, producto)
+    })
+  }()
+  ids := []int{<-started, <-started}
+  slices.Sort(ids)
+  cancel()
+  fmt.Println("Iniciados:", ids)
+  fmt.Println("Entregados:", len(<-finished))
+}`;
 const source = (body, preamble = 'import "fmt"') => `package main\n${preamble}\nfunc main() { ${body} }\n`;
 const completionCases = [
   {id: 'local', marked: source('stock := 4; fmt.Println(«sto¦ckAnterior»)'), includes: ['stock']},
@@ -25,6 +47,10 @@ const completionCases = [
   {id: 'paquete-sombreado', marked: source('fmt := Producto{}; _ = fmt.«Pr¦»',
     'type Producto struct { Precio int }'), includes: ['Precio'], excludes: ['Println']},
   {id: 'import-no-permitido', marked: source('os.«Rea¦»()', 'import "os"'), includes: []},
+  {id: 'contexto', marked: source('context.«WithCa¦»(context.Background())', 'import "context"'),
+    includes: ['WithCancel'], detail: ['WithCancel', 'CancelFunc']},
+  {id: 'grupo-de-goroutines', marked: source('var grupo sync.WaitGroup; grupo.«G¦»(func() {})', 'import "sync"'),
+    includes: ['Go'], detail: ['Go', 'func()']},
 ];
 
 export function recipeVerdict(observed, expected, native) {
@@ -35,7 +61,8 @@ export function recipeVerdict(observed, expected, native) {
   }
   const {fragment, line, phase} = expected.expected;
   if (phase === 'ejecucion') {
-    return observed.phase === 'execute' && observed.exit === 2 && observed.stderr?.startsWith('panic: ')
+    const prefix = fragment.startsWith('all goroutines are asleep') ? 'fatal error: ' : 'panic: ';
+    return observed.phase === 'execute' && observed.exit === 2 && observed.stderr?.startsWith(prefix)
       && observed.stderr?.split('\n')[0].includes(fragment) && (!native || native.stdout === observed.stdout);
   }
   return observed.phase === 'compile' && typeof observed.exit === 'number' && observed.exit !== 0
@@ -57,7 +84,14 @@ export async function nativeRecipeOutcomes(go, directory) {
     return {...recipe, id: id + '/editado', kind: 'salida', source: recipe.source.replace(before, after),
       expected: {status: 0, stdout, stderr: ''}};
   });
-  const scratch = await mkdtemp(join(directory, 'b23-'));
+  const inventory = recipes.find(({id}) => id === 'go/canales/worker-pool/procesar-inventario');
+  const entry = inventory?.source.indexOf('\nfunc main() {');
+  assert.ok(inventory && entry > 0 && entry === inventory.source.lastIndexOf('\nfunc main() {'),
+    'Falta el main.go verificable del inventario');
+  variants.push({...inventory, id: inventory.id + '/cancelado',
+    source: inventory.source.slice(0, entry + 1) + cancellationMain,
+    expected: {status: 0, stdout: 'Iniciados: [1 2]\nEntregados: 0\n', stderr: ''}});
+  const scratch = await mkdtemp(join(directory, 'recetas-'));
   const executable = join(scratch, process.platform === 'win32' ? 'main.exe' : 'main');
   const env = {...process.env, GOENV: 'off', GOWORK: 'off', GOFLAGS: '', GOTOOLCHAIN: 'local', GOPROXY: 'off',
     GOSUMDB: 'off', GOMAXPROCS: '2', GOTRACEBACK: 'single', CGO_ENABLED: '0', GOOS: '', GOARCH: ''};

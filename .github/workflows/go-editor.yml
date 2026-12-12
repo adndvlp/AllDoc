@@ -24,6 +24,7 @@ on:
       - 'src/content/notes/go/**'
       - 'tests/go-practice.test.ts'
       - 'tests/go-b23.test.mjs'
+      - 'tests/go-b5.test.mjs'
       - 'tests/ui/go-practice.spec.ts'
       - 'playwright.config.ts'
   workflow_dispatch:
@@ -54,7 +55,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck && npm run typecheck:tests
       - run: >-
-          node --test tests/go-practice.test.ts tests/go-b23.test.mjs tests/go-browser-probe.test.mjs tests/practice-bridge.test.ts
+          node --test tests/go-practice.test.ts tests/go-b23.test.mjs tests/go-b5.test.mjs tests/go-browser-probe.test.mjs tests/practice-bridge.test.ts
           tests/practice-session.test.ts tests/practice-drafts.test.ts tests/practice-isolation.test.ts
       - name: Preparar los motores y el navegador
         run: |

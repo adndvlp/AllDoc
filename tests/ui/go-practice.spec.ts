@@ -36,7 +36,7 @@ test('Go práctica: carga diferida, sugerencias, archivo completo sin red y diag
   await expect(practiceResults(page)).toHaveCount(0);
   const packages = panel(page).getByText('Paquetes disponibles', {exact: true});
   await packages.click();
-  await expect(panel(page).getByText(/bytes, encoding\/json, errors, fmt, io, iter, maps/)).toBeVisible();
+  await expect(panel(page).getByText(/bytes, cmp, context, encoding\/json, errors, fmt/)).toBeVisible();
   await packages.click();
   const frame = page.frames().find(item => item.url().endsWith('/go/frame.html'))!;
   expect(await frame.evaluate(() => {
@@ -144,14 +144,61 @@ test('Go práctica: recupera un fallo de descarga y conserva las recetas locales
   await expect(run(page)).toBeEnabled({timeout: 45_000});
   await run(page).click();
   await expect(stdout(page)).toHaveText('Inventario listo');
-  await page.goto(root + '/concurrencia/goroutines');
+  await page.goto(root + '/concurrencia/race');
   await expect(example(page)).toHaveCount(0);
+  await expect(page.getByRole('button', {name: 'Practicar Go', exact: true})).toHaveCount(0);
   await expect(page.getByText('Ejecutar en tu entorno', {exact: true}).first()).toBeVisible();
   await page.addInitScript(() => {Object.defineProperty(window, 'WebAssembly', {value: undefined});});
   await page.goto(home);
   await expect(example(page)).toHaveCount(0);
   await page.getByText('Ejecutar en tu entorno', {exact: true}).first().click();
   await expect(page.locator('pre').filter({hasText: 'go run main.go'})).toBeVisible();
+});
+
+test('Go práctica: B5 conserva los IDs y el total del inventario al editarlo sin red', async ({page, context}) => {
+  test.setTimeout(90_000);
+  await page.goto(root + '/canales/worker-pool');
+  await page.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(page.getByRole('link', {name: 'Descargar proyecto ZIP'})).toHaveAttribute('href', /procesar-inventario\.zip$/);
+  const editor = await open(page);
+  const {notes} = await import('../../src/content/notes/go/canales');
+  const program = notes.find(note => note.id === 'lenguajes/go/canales/worker-pool')!.examples[0].code;
+  const edited = program.replace('{{1, 4}, {2, 0}, {3, 7}, {4, 4}, {5, 1}}', '{{3, 7}, {1, 4}, {5, 1}, {2, 0}, {4, 6}}');
+  expect(edited).not.toBe(program);
+  await context.setOffline(true);
+  try {
+    await run(page).click();
+    await expect(stdout(page)).toHaveText('IDs: [1 2 3 4 5]\nUnidades: 16');
+    await editor.fill(edited);
+    await run(page).click();
+    await expect(stdout(page)).toHaveText('IDs: [1 2 3 4 5]\nUnidades: 18');
+  } finally {await context.setOffline(false);}
+});
+
+test('Go práctica: B5 cancela un contexto y permite detener, agotar el plazo y volver a ejecutar', async ({page, context}) => {
+  test.setTimeout(90_000);
+  await page.goto(root + '/tiempo-cancelacion/with-cancel');
+  const editor = await open(page);
+  const program = (await editor.locator('.cm-line').allTextContents()).join('\n');
+  const waiting = 'package main\nimport "time"\nfunc main() { <-time.After(8 * time.Second) }';
+  await context.setOffline(true);
+  try {
+    await run(page).click();
+    await expect(stdout(page)).toHaveText('context canceled\nterminado');
+    await expect(practiceResults(page).getByText('Código de salida 0')).toBeVisible();
+    await editor.fill(waiting);
+    await run(page).click();
+    await expect(practiceResults(page).getByText('Ejecutando Go en WASI…', {exact: true})).toBeVisible();
+    await panel(page).getByRole('button', {name: 'Detener', exact: true}).click();
+    await expect(practiceResults(page)).toContainText('Ejecución detenida');
+    expect((await editor.locator('.cm-line').allTextContents()).join('\n')).toBe(waiting);
+    await run(page).click();
+    await expect(practiceResults(page)).toContainText('Plazo de ejecución agotado', {timeout: 15_000});
+    await expect(practiceResults(page)).toContainText('Se alcanzó el tiempo máximo');
+    await editor.fill(program);
+    await run(page).click();
+    await expect(stdout(page)).toHaveText('context canceled\nterminado');
+  } finally {await context.setOffline(false);}
 });
 
 test('Go práctica: B2 y B3 ejecutan recetas acreditadas y completan campos con UTF-8', async ({page, context}) => {

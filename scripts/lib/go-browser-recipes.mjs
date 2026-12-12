@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 import {parseGoSource} from './go-notes.mjs';
 import {goPackages, goTarget, goVersion} from './go-browser-contract.mjs';
 
-const groups = new Set(['texto', 'arrays', 'slices', 'mapas', 'punteros', 'estructuras', 'metodos', 'interfaces', 'errores', 'genericos']);
+const groups = new Set(['texto', 'arrays', 'slices', 'mapas', 'punteros', 'estructuras', 'metodos', 'interfaces', 'errores',
+  'genericos', 'concurrencia', 'canales', 'tiempo-cancelacion']);
+const inventory = 'go/canales/worker-pool/procesar-inventario';
 export const goRecipeEvidence = new URL('../../specs/go/browser-recipes.json', import.meta.url);
 const hash = input => createHash('sha256').update(input).digest('hex');
 
@@ -18,14 +20,17 @@ export function goRecipeFingerprint() {
 
 export function goRecipeCases() {
   const course = parseGoSource(readFileSync(new URL('../../specs/go.md', import.meta.url), 'utf8'));
-  return course.groups.filter(group => groups.has(group.key)).flatMap(group => group.children
-    .flatMap(({body}) => body.examples.map(recipe => {
-      assert.ok(recipe.filename === 'main.go' && recipe.commands === 'go run main.go' && !recipe.sourceFiles && !recipe.inputFiles,
-        'Formato no admitido por la matriz de Go: ' + recipe.id);
+  return course.groups.filter(group => groups.has(group.key)).flatMap(group => group.children.flatMap(({body}) => body.examples))
+    .filter(({id}) => !id.startsWith('go/concurrencia/race/')).map(recipe => {
       const {id, code: source, expected, resultKind: kind} = recipe;
+      const singleFile = recipe.commands === 'go run main.go' && !recipe.sourceFiles;
+      const inventoryMain = id === inventory && recipe.commands === 'go test ./...\ngo run .'
+        && recipe.sourceFiles?.map(file => file.path).sort().join(',') === 'go.mod,inventario_test.go';
+      assert.ok(recipe.filename === 'main.go' && !recipe.inputFiles && (singleFile || inventoryMain),
+        'Formato no admitido por la matriz de Go: ' + id);
       assert.ok(kind === 'salida' || kind === 'diagnostico', 'Resultado no verificable de Go: ' + id);
       return {id, source, expected, kind, sha256: hash(JSON.stringify([id, source, expected, kind]))};
-    })));
+    });
 }
 
 export function verifiedGoRecipes(evidence, recipes = goRecipeCases()) {

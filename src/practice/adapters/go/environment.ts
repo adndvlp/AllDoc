@@ -18,8 +18,9 @@ const core = [
   'go/fundamentos/salida-fmt/imprimir-existencias',
 ] as const;
 const byConcept = new Map<string, string>();
-const supportedGroup = /^go\/(?:texto|arrays|slices|mapas|punteros|estructuras|metodos|interfaces|errores|genericos)\/[a-z0-9-]+\/[a-z0-9-]+$/;
-const admitted = typeof __GO_VERIFIED_RECIPES__ === 'undefined' ? [] : __GO_VERIFIED_RECIPES__.filter(id => supportedGroup.test(id));
+const supportedGroup = /^go\/(?:texto|arrays|slices|mapas|punteros|estructuras|metodos|interfaces|errores|genericos|concurrencia|canales|tiempo-cancelacion)\/[a-z0-9-]+\/[a-z0-9-]+$/;
+const admitted = typeof __GO_VERIFIED_RECIPES__ === 'undefined' ? [] : __GO_VERIFIED_RECIPES__
+  .filter(id => supportedGroup.test(id) && !id.startsWith('go/concurrencia/race/'));
 for (const id of [...core, ...admitted]) {
   const concept = 'lenguajes/' + id.slice(0, id.lastIndexOf('/'));
   if (!byConcept.has(concept)) byConcept.set(concept, id);

@@ -3,8 +3,8 @@ export {boundedOutput as goOutput, readAsset, readSysroot, sourceLimit} from './
 
 export const goVersion = '1.27.4';
 export const goTarget = 'wasip1/wasm';
-export const goPackages = Object.freeze(['bytes', 'encoding/json', 'errors', 'fmt', 'io', 'iter', 'maps', 'math',
-  'slices', 'sort', 'strconv', 'strings', 'unicode', 'unicode/utf8']);
+export const goPackages = Object.freeze(['bytes', 'cmp', 'context', 'encoding/json', 'errors', 'fmt', 'io', 'iter',
+  'maps', 'math', 'runtime', 'slices', 'sort', 'strconv', 'strings', 'sync', 'sync/atomic', 'time', 'unicode', 'unicode/utf8']);
 export const goAssets = Object.freeze(['checker', 'compile', 'link', 'library', 'analyzer']);
 export const goAnalysis = Object.freeze({pages: 1024, timeout: 1_500});
 

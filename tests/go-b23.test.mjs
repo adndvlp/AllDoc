@@ -4,7 +4,7 @@ import {test} from 'node:test';
 test('la vista previa ofrece solo recetas B2–B3 acreditadas y carga su propio capítulo', async () => {
   const ids = ['go/slices/append/agregar-elementos', 'go/interfaces/nil-tipado/detectar-nil-tipado'];
   Object.assign(globalThis, {__GO_PRACTICE_PREVIEW__: true, __GO_VERIFIED_RECIPES__: [...ids,
-    'go/concurrencia/goroutines/arrancar-worker']});
+    'go/pruebas/testing/ajena']});
   const {resolvePracticeEditorContext} = await import('../src/practice/context.ts');
   const {editorBootstrap} = await import('../src/practice/editor-bootstrap.ts');
   const {copyWorkspace} = await import('../src/practice/drafts.ts');
@@ -19,11 +19,12 @@ test('la vista previa ofrece solo recetas B2–B3 acreditadas y carga su propio 
   }
   assert.equal(resolvePracticeEditorContext('/apuntes/lenguajes/go/arrays/definicion'), null);
   assert.equal(resolvePracticeEditorContext('/apuntes/lenguajes/go/concurrencia/goroutines'), null);
+  assert.equal(resolvePracticeEditorContext('/apuntes/lenguajes/go/pruebas/testing'), null);
 });
 
 test('la acreditación comprueba cada receta y descarta evidencia ajena, desactualizada o parcial', async () => {
   const {goRecipeCases, verifiedGoRecipes, goRecipeFingerprint} = await import('../scripts/lib/go-browser-recipes.mjs');
-  const recipes = goRecipeCases();
+  const recipes = goRecipeCases().filter(({id}) => !/^go\/(?:concurrencia|canales|tiempo-cancelacion)\//.test(id));
   assert.equal(recipes.length, 93);
   assert.equal(recipes.filter(({kind}) => kind === 'diagnostico').length, 4);
   const recipe = recipes.find(({id}) => id === 'go/genericos/metodos-genericos/transformar-caja');
