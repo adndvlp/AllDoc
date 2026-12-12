@@ -3,7 +3,14 @@
 ## Datos compartidos
 
 ```json
-{"dependencias.zip":[80,75,3,4,20,0,0,0,8,0,0,0,33,40,164,51,104,94,9,0,0,0,7,0,0,0,41,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,108,105,115,116,43,51,212,51,208,51,224,2,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,152,158,148,184,48,0,0,0,46,0,0,0,47,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,109,111,100,203,205,79,41,205,73,85,72,173,72,204,45,200,73,213,75,206,207,213,79,204,201,73,201,79,214,79,45,201,44,44,77,45,73,228,226,74,207,87,48,212,51,50,215,51,224,2,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,150,205,111,243,46,0,0,0,51,0,0,0,48,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,105,110,102,111,171,86,10,75,45,42,206,204,207,83,178,82,42,51,212,51,208,51,80,210,81,10,201,204,77,5,242,141,12,140,204,116,13,12,129,40,196,192,192,10,140,162,148,106,185,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,120,25,81,74,41,1,0,0,251,1,0,0,47,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,122,105,112,11,240,102,102,17,97,96,96,224,0,98,69,141,25,243,166,236,48,0,178,244,128,88,19,136,83,43,18,115,11,114,82,245,146,243,115,245,19,115,114,82,242,147,245,83,75,50,11,75,83,75,18,29,202,12,245,12,244,12,244,211,243,245,114,243,83,78,159,245,215,60,235,25,234,177,214,227,140,238,9,207,171,222,231,206,95,245,63,115,210,243,164,255,53,127,221,147,58,58,190,186,158,79,30,121,157,15,55,184,98,108,116,221,248,1,19,67,0,138,181,43,213,181,100,243,129,172,86,168,213,68,88,11,227,235,165,231,235,158,118,228,107,10,224,105,121,184,213,246,104,139,232,49,150,111,114,7,76,195,43,236,184,20,157,186,183,198,74,60,94,105,209,36,222,124,100,251,172,163,246,247,103,125,82,238,229,249,246,82,242,77,231,138,220,194,224,232,73,138,171,247,220,121,84,123,69,242,219,109,155,52,215,243,28,7,179,110,185,151,229,102,112,156,100,189,178,232,244,93,9,246,89,41,54,211,143,182,251,29,147,83,91,177,235,208,186,21,5,7,255,251,197,223,98,12,240,102,100,18,97,198,29,102,48,208,192,200,64,74,8,162,27,139,30,38,8,99,203,73,14,161,0,111,86,54,144,94,38,32,220,12,164,141,192,78,3,0,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,164,51,104,94,9,0,0,0,7,0,0,0,41,0,0,0,0,0,0,0,0,0,0,0,128,1,0,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,108,105,115,116,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,152,158,148,184,48,0,0,0,46,0,0,0,47,0,0,0,0,0,0,0,0,0,0,0,128,1,80,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,109,111,100,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,150,205,111,243,46,0,0,0,51,0,0,0,48,0,0,0,0,0,0,0,0,0,0,0,128,1,205,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,105,110,102,111,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,120,25,81,74,41,1,0,0,251,1,0,0,47,0,0,0,0,0,0,0,0,0,0,0,128,1,73,1,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,122,105,112,80,75,5,6,0,0,0,0,4,0,4,0,111,1,0,0,191,2,0,0,0,0]}
+{
+  "dependencias.zip": [80,75,3,4,20,0,0,0,8,0,0,0,33,40,164,51,104,94,9,0,0,0,7,0,0,0,41,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,108,105,115,116,43,51,212,51,208,51,224,2,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,152,158,148,184,48,0,0,0,46,0,0,0,47,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,109,111,100,203,205,79,41,205,73,85,72,173,72,204,45,200,73,213,75,206,207,213,79,204,201,73,201,79,214,79,45,201,44,44,77,45,73,228,226,74,207,87,48,212,51,50,215,51,224,2,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,150,205,111,243,46,0,0,0,51,0,0,0,48,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,105,110,102,111,171,86,10,75,45,42,206,204,207,83,178,82,42,51,212,51,208,51,80,210,81,10,201,204,77,5,242,141,12,140,204,116,13,12,129,40,196,192,192,10,140,162,148,106,185,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,120,25,81,74,41,1,0,0,251,1,0,0,47,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,122,105,112,11,240,102,102,17,97,96,96,224,0,98,69,141,25,243,166,236,48,0,178,244,128,88,19,136,83,43,18,115,11,114,82,245,146,243,115,245,19,115,114,82,242,147,245,83,75,50,11,75,83,75,18,29,202,12,245,12,244,12,244,211,243,245,114,243,83,78,159,245,215,60,235,25,234,177,214,227,140,238,9,207,171,222,231,206,95,245,63,115,210,243,164,255,53,127,221,147,58,58,190,186,158,79,30,121,157,15,55,184,98,108,116,221,248,1,19,67,0,138,181,43,213,181,100,243,129,172,86,168,213,68,88,11,227,235,165,231,235,158,118,228,107,10,224,105,121,184,213,246,104,139,232,49,150,111,114,7,76,195,43,236,184,20,157,186,183,198,74,60,94,105,209,36,222,124,100,251,172,163,246,247,103,125,82,238,229,249,246,82,242,77,231,138,220,194,224,232,73,138,171,247,220,121,84,123,69,242,219,109,155,52,215,243,28,7,179,110,185,151,229,102,112,156,100,189,178,232,244,93,9,246,89,41,54,211,143,182,251,29,147,83,91,177,235,208,186,21,5,7,255,251,197,223,98,12,240,102,100,18,97,198,29,102,48,208,192,200,64,74,8,162,27,139,30,38,8,99,203,73,14,161,0,111,86,54,144,94,38,32,220,12,164,141,192,78,3,0,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,164,51,104,94,9,0,0,0,7,0,0,0,41,0,0,0,0,0,0,0,0,0,0,0,128,1,0,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,108,105,115,116,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,152,158,148,184,48,0,0,0,46,0,0,0,47,0,0,0,0,0,0,0,0,0,0,0,128,1,80,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,109,111,100,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,150,205,111,243,46,0,0,0,51,0,0,0,48,0,0,0,0,0,0,0,0,0,0,0,128,1,205,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,105,110,102,111,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,120,25,81,74,41,1,0,0,251,1,0,0,47,0,0,0,0,0,0,0,0,0,0,0,128,1,73,1,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,122,105,112,80,75,5,6,0,0,0,0,4,0,4,0,111,1,0,0,191,2,0,0,0,0],
+  "datos/entrada.txt": "4\n7\n",
+  "datos/productos.json": "[\n  {\n    \"id\": 1,\n    \"nombre\": \"Café\",\n    \"categoria\": \"bebidas\",\n    \"stock\": 4,\n    \"precio_centavos\": 2500\n  },\n  {\n    \"id\": 2,\n    \"nombre\": \"Té\",\n    \"categoria\": \"bebidas\",\n    \"stock\": 0,\n    \"precio_centavos\": 1800\n  },\n  {\n    \"id\": 3,\n    \"nombre\": \"Pan\",\n    \"categoria\": \"alimentos\",\n    \"stock\": 7,\n    \"precio_centavos\": 1200\n  },\n  {\n    \"id\": 4,\n    \"nombre\": \"Agua\",\n    \"categoria\": \"bebidas\",\n    \"stock\": 4,\n    \"precio_centavos\": 1000\n  },\n  {\n    \"id\": 5,\n    \"nombre\": \"Café descafeinado\",\n    \"categoria\": \"bebidas\",\n    \"stock\": 1,\n    \"precio_centavos\": 2600\n  }\n]\n",
+  "datos/productos.csv": "id,nombre,categoria,stock,precio_centavos\n1,Café,bebidas,4,2500\n2,Té,bebidas,0,1800\n3,Pan,alimentos,7,1200\n4,Agua,bebidas,4,1000\n5,Café descafeinado,bebidas,1,2600\n",
+  "datos/productos-invalido.json": "[{\"id\":3,\"nombre\":\"Pan\",}]\n",
+  "datos/productos-invalido.csv": "id,nombre,categoria,stock,precio_centavos\n3,Pan,alimentos\n"
+}
 ```
 
 ## Fundamentos
@@ -8603,6 +8610,1840 @@ go run main.go
 ```
 
 **Resultado esperado** {"stdout":"context canceled\n2 goroutines cerradas\n","stderr":"","status":0}
+
+## Entrada, salida y archivos
+**Clave** `entrada-salida`
+
+### Definición
+**Clave** `definicion`
+**Definición** Los programas reciben bytes de una entrada y escriben bytes en una salida. La terminal, un archivo y un valor en memoria pueden implementar las mismas interfaces.
+**Búsqueda** entrada salida Go, stdin stdout stderr, os.Stdin os.Stdout os.Stderr
+**Para recordar** Usa la entrada estándar para datos, la salida estándar para resultados y la salida de errores para avisos.
+**Ver también** `entrada-salida/io`
+**Referencia** https://go.dev/pkg/os/
+
+#### Separar resultado y aviso
+**Clave** `separar-flujos`
+**Objetivo** Compara los dos flujos por separado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	fmt.Fprintln(os.Stdout, "Inventario listo")
+	fmt.Fprintln(os.Stderr, "Aviso: hay un producto agotado")
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Inventario listo\n","stderr":"Aviso: hay un producto agotado\n","status":0}
+
+### fmt.Scan y Fscan
+**Clave** `scan`
+**Definición** fmt.Scan lee valores separados por espacios desde la entrada estándar. fmt.Fscan aplica el mismo formato a un io.Reader.
+**Búsqueda** fmt.Scan, fmt.Fscan, entrada estándar Go, leer enteros
+**Para recordar** Comprueba cuántos valores se leyeron y el error antes de operar con ellos.
+**Ver también** `entrada-salida/bufio`
+**Referencia** https://go.dev/pkg/fmt/#Fscan
+
+#### Sumar dos cantidades desde la entrada estándar
+**Clave** `sumar-entrada`
+**Objetivo** Lee dos enteros de datos/entrada.txt redirigido a la terminal.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Usa una terminal POSIX o introduce 4 y 7 al ejecutar go run main.go.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Entrada** "4\n7\n"
+**Archivos de entrada** ["datos/entrada.txt"]
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	var a, b int
+	n, err := fmt.Scan(&a, &b)
+	if err != nil || n != 2 {
+		fmt.Fprintln(os.Stderr, "Se requieren dos enteros")
+		os.Exit(1)
+	}
+	fmt.Println(a + b)
+}
+```
+
+```bash
+go run main.go < datos/entrada.txt
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+#### Leer los mismos valores desde un Reader
+**Clave** `leer-desde-reader`
+**Objetivo** Pasa un lector de texto a fmt.Fscan y comprueba la lectura.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	r := strings.NewReader("4\n7\n")
+	var a, b int
+	if _, err := fmt.Fscan(r, &a, &b); err != nil {
+		panic(err)
+	}
+	fmt.Println(a + b)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+### bufio.Scanner y Reader
+**Clave** `bufio`
+**Definición** Scanner recorre tokens, por defecto líneas. Reader permite controlar delimitadores y conservar el fragmento recibido al llegar a EOF.
+**Búsqueda** bufio.Scanner, bufio.Reader, ScanLines, ReadString, Scanner.Err
+**Para recordar** Consulta Scanner.Err después del bucle. Para tokens grandes, configura Scanner.Buffer o usa un Reader.
+**Ver también** `entrada-salida/open-close`
+**Referencia** https://go.dev/pkg/bufio/
+
+#### Recorrer líneas y conservar la última sin salto
+**Clave** `leer-lineas`
+**Objetivo** Compara Scanner y ReadString al leer una entrada que termina sin salto.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"strings"
+)
+
+func main() {
+	input := "Café\nPan"
+	scanner := bufio.NewScanner(strings.NewReader(input))
+	for scanner.Scan() {
+		fmt.Println(scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		panic(err)
+	}
+
+	reader := bufio.NewReader(strings.NewReader(input))
+	for {
+		line, err := reader.ReadString('\n')
+		if line != "" {
+			fmt.Printf("%q\n", line)
+		}
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			panic(err)
+		}
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café\nPan\n\"Café\\n\"\n\"Pan\"\n","stderr":"","status":0}
+
+### os.Args y flag
+**Clave** `argumentos`
+**Definición** os.Args contiene el nombre del ejecutable seguido de sus argumentos. flag convierte las opciones a tipos Go y permite consultar los argumentos restantes.
+**Búsqueda** os.Args, flag.Parse, flag.Int, argumentos CLI Go
+**Para recordar** Declara las opciones antes de llamar a flag.Parse y valida el dominio de los valores.
+**Ver también** `entrada-salida/scan`
+**Referencia** https://go.dev/pkg/flag/
+
+#### Buscar un producto con la opción -id
+**Clave** `buscar-por-id`
+**Objetivo** Ejecuta el comando con -id 3 y prueba una clave ausente.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `cmd/inventario/main.go`
+**Tipo de resultado** `salida`
+**Argumentos** ["-id","3"]
+
+```go
+package main
+
+import (
+	"example.com/alldoc/cli-bandera/internal/inventario"
+	"flag"
+	"fmt"
+	"os"
+)
+
+func main() {
+	id := flag.Int("id", 0, "identificador del producto")
+	flag.Parse()
+	if *id <= 0 {
+		fmt.Fprintln(os.Stderr, "Indica un ID positivo con -id")
+		os.Exit(2)
+	}
+
+	producto, ok := inventario.Buscar(*id)
+	if !ok {
+		fmt.Println("sin producto")
+		return
+	}
+	fmt.Println(producto.Nombre, producto.Stock)
+}
+```
+
+```text go.mod
+module example.com/alldoc/cli-bandera
+
+go 1.27.0
+```
+
+```go internal/inventario/productos.go
+package inventario
+
+type Producto struct {
+	Nombre string
+	Stock  int
+}
+
+func Buscar(id int) (Producto, bool) {
+	productos := map[int]Producto{1: {"Café", 4}, 3: {"Pan", 7}}
+	producto, existe := productos[id]
+	return producto, existe
+}
+```
+
+```bash
+go run ./cmd/inventario -id 3
+```
+
+**Resultado esperado** {"stdout":"Pan 7\n","stderr":"","status":0}
+
+### io.Copy e io.ReadAll
+**Clave** `io`
+**Definición** io.Copy transfiere datos entre un Reader y un Writer. io.ReadAll reúne los bytes disponibles hasta EOF.
+**Búsqueda** io.Copy, io.ReadAll, io.LimitReader, io.Reader io.Writer
+**Para recordar** Para entradas grandes, copia en flujo. Si necesitas cargar todo en memoria, pon un límite a la lectura.
+**Ver también** `entrada-salida/buffers`
+**Referencia** https://go.dev/pkg/io/
+
+#### Copiar un informe y leer una muestra
+**Clave** `copiar-y-leer`
+**Objetivo** Cuenta los bytes transferidos y lee hasta tres bytes de otro flujo.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"strings"
+)
+
+func main() {
+	var report bytes.Buffer
+	n, err := io.Copy(&report, strings.NewReader("Pan\n"))
+	if err != nil {
+		panic(err)
+	}
+	prefix, err := io.ReadAll(io.LimitReader(strings.NewReader("stock=7"), 3))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%d bytes: %q\n", n, report.String())
+	fmt.Printf("muestra: %s\n", prefix)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 bytes: \"Pan\\n\"\nmuestra: sto\n","stderr":"","status":0}
+
+### bytes.Buffer y strings.Reader
+**Clave** `buffers`
+**Definición** bytes.Buffer acumula bytes y permite consumir su contenido. strings.Reader ofrece operaciones de lectura sobre una cadena existente.
+**Búsqueda** bytes.Buffer, strings.NewReader, Reader Seek, memoria Go
+**Para recordar** Pasa estos tipos a funciones que reciben io.Reader o io.Writer para probar la E/S en memoria.
+**Ver también** `entrada-salida/io`
+**Referencia** https://go.dev/pkg/bytes/#Buffer
+
+#### Construir un informe en memoria
+**Clave** `armar-informe`
+**Objetivo** Combina un encabezado y una línea leída sin abrir archivos.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"strings"
+)
+
+func main() {
+	input := strings.NewReader("Pan: 7\n")
+	var report bytes.Buffer
+	report.WriteString("Existencias\n")
+	if _, err := io.Copy(&report, input); err != nil {
+		panic(err)
+	}
+	fmt.Print(report.String())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Existencias\nPan: 7\n","stderr":"","status":0}
+
+### os.ReadFile y WriteFile
+**Clave** `archivos`
+**Definición** ReadFile y WriteFile sirven para cargar y guardar archivos completos. WriteFile crea el archivo o reemplaza su contenido.
+**Búsqueda** os.ReadFile, os.WriteFile, permisos 0600, archivos Go
+**Para recordar** Revisa el error de cada operación. Para escrituras que deban ser atómicas, usa un archivo temporal y un renombrado con las garantías del sistema.
+**Ver también** `entrada-salida/open-close`
+**Referencia** https://go.dev/pkg/os/#WriteFile
+
+#### Escribir y volver a leer un resumen
+**Clave** `guardar-resumen`
+**Objetivo** Ejecuta en un directorio de prueba. Se crea o reemplaza resumen.txt.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos esperados** {"resumen.txt":"Pan: 7\n"}
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	if err := os.WriteFile("resumen.txt", []byte("Pan: 7\n"), 0o600); err != nil {
+		panic(err)
+	}
+	data, err := os.ReadFile("resumen.txt")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Print(string(data))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Pan: 7\n","stderr":"","status":0}
+
+### os.Open y Close
+**Clave** `open-close`
+**Definición** os.Open devuelve un descriptor para leer por partes. Cierra el archivo al terminar para liberar el recurso.
+**Búsqueda** os.Open, Close, defer f.Close, leer archivo de entrada
+**Para recordar** Después de abrir con éxito, registra defer f.Close(). En archivos que escribes, comprueba también el error de cierre.
+**Ver también** `entrada-salida/archivos`
+**Referencia** https://go.dev/pkg/os/#Open
+
+#### Leer un archivo línea por línea
+**Clave** `leer-archivo-lineas`
+**Objetivo** Abre el archivo descargado en datos/entrada.txt y comprueba el error de Scanner.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/entrada.txt"]
+
+```go
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
+
+func main() {
+	file, err := os.Open("datos/entrada.txt")
+	if err != nil {
+		panic(err)
+	}
+	defer file.Close()
+
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		fmt.Println(scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		panic(err)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4\n7\n","stderr":"","status":0}
+
+### io/fs y embed
+**Clave** `fs-embed`
+**Definición** io/fs define una interfaz de solo lectura para sistemas de archivos. La directiva //go:embed incorpora archivos al binario durante la compilación.
+**Búsqueda** io/fs, embed.FS, go:embed, fs.ReadFile, empaquetar datos Go
+**Para recordar** Las rutas de fs.FS usan barras /. Los archivos incorporados deben existir al compilar.
+**Ver también** `plataformas/distribucion`
+**Referencia** https://go.dev/pkg/embed/
+
+#### Incorporar la entrada a un binario
+**Clave** `incorporar-archivo`
+**Objetivo** Guarda datos/entrada.txt junto con main.go y lee el archivo incorporado al compilar.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/entrada.txt"]
+
+```go
+package main
+
+import (
+	"embed"
+	"fmt"
+	"io/fs"
+)
+
+//go:embed datos/entrada.txt
+var fixtures embed.FS
+
+func main() {
+	data, err := fs.ReadFile(fixtures, "datos/entrada.txt")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Print(string(data))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4\n7\n","stderr":"","status":0}
+
+### filepath y directorios
+**Clave** `rutas`
+**Definición** path/filepath maneja rutas del sistema operativo. filepath.Join construye rutas y os.ReadDir enumera entradas de un directorio en orden de nombre.
+**Búsqueda** filepath.Join, filepath.Base, os.ReadDir, rutas directorios Go
+**Para recordar** Construye rutas de archivos locales con filepath. Usa path para rutas con separador /, como las de io/fs.
+**Ver también** `entrada-salida/fs-embed`
+**Referencia** https://go.dev/pkg/path/filepath/
+
+#### Localizar y listar el archivo de entrada
+**Clave** `listar-directorio`
+**Objetivo** Construye una ruta portátil a datos/entrada.txt y lee el directorio correspondiente.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/entrada.txt"]
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+func main() {
+	path := filepath.Join("datos", "entrada.txt")
+	entries, err := os.ReadDir(filepath.Dir(path))
+	if err != nil {
+		panic(err)
+	}
+	for _, entry := range entries {
+		fmt.Println(entry.Name(), entry.IsDir())
+	}
+	fmt.Println(filepath.Base(path))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"entrada.txt false\nentrada.txt\n","stderr":"","status":0}
+
+## Biblioteca estándar aplicada
+**Clave** `biblioteca`
+
+### Definición
+**Clave** `definicion`
+**Definición** Go incluye paquetes para transformar datos, validar texto y serializar valores. Se importan desde la biblioteca de la toolchain.
+**Búsqueda** biblioteca estándar Go, paquetes estándar, transformación inventario
+**Para recordar** Elige el paquete por el contrato de los datos. Acumula importes de inventario en centavos enteros.
+**Ver también** `biblioteca/ordenacion`
+**Referencia** https://go.dev/doc/
+
+#### Resumir unidades y valor en centavos
+**Clave** `resumir-inventario`
+**Objetivo** Calcula un total con datos de inventario en memoria.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+)
+
+func main() {
+	productos := []struct{ stock, centavos int }{{4, 2500}, {0, 1800}, {7, 1200}, {4, 1000}, {1, 2600}}
+	stock, valor := 0, 0
+	for _, producto := range productos {
+		stock += producto.stock
+		valor += producto.stock * producto.centavos
+	}
+	fmt.Printf("%d unidades, %d centavos\n", stock, valor)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"16 unidades, 25000 centavos\n","stderr":"","status":0}
+
+### Ordenación sort y slices
+**Clave** `ordenacion`
+**Definición** sort.Ints ordena enteros. slices.SortFunc ordena slices con un comparador que indica el orden de dos valores.
+**Búsqueda** sort.Ints, slices.SortFunc, cmp.Compare, ordenación Go
+**Para recordar** La ordenación modifica el slice. Clónalo primero si necesitas conservar la secuencia original.
+**Ver también** `slices/aliasing`
+**Referencia** https://go.dev/pkg/slices/#SortFunc
+
+#### Ordenar cantidades y productos por ID
+**Clave** `ordenar-stock`
+**Objetivo** Aplica una ordenación simple y una basada en el ID de una estructura.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"cmp"
+	"fmt"
+	"slices"
+	"sort"
+)
+
+func main() {
+	cantidades := []int{7, 4, 0}
+	sort.Ints(cantidades)
+
+	type producto struct {
+		id     int
+		nombre string
+	}
+	productos := []producto{{3, "Pan"}, {1, "Café"}}
+	slices.SortFunc(productos, func(a, b producto) int {
+		return cmp.Compare(a.id, b.id)
+	})
+	fmt.Println(cantidades)
+	fmt.Println(productos[0].nombre, productos[1].nombre)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[0 4 7]\nCafé Pan\n","stderr":"","status":0}
+
+### math
+**Clave** `math`
+**Definición** math proporciona funciones de punto flotante para raíces, potencias, redondeos y otras operaciones numéricas.
+**Búsqueda** math.Sqrt, math.Round, punto flotante Go
+**Para recordar** Elige el método de redondeo según el problema. Mantén los montos del inventario en enteros.
+**Ver también** `operadores/aritmeticos`
+**Referencia** https://go.dev/pkg/math/
+
+#### Calcular una distancia y redondear una medición
+**Clave** `calcular-distancia`
+**Objetivo** Calcula la diagonal de un rectángulo y redondea una medición.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func main() {
+	ancho, alto := 3.0, 4.0
+	diagonal := math.Hypot(ancho, alto)
+	fmt.Printf("diagonal: %.1f\n", diagonal)
+	fmt.Printf("medición: %.0f\n", math.Round(7.5))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"diagonal: 5.0\nmedición: 8\n","stderr":"","status":0}
+
+### math/rand/v2
+**Clave** `rand`
+**Definición** math/rand/v2 proporciona generadores pseudoaleatorios. Un generador local con semilla explícita permite reproducir una secuencia.
+**Búsqueda** math/rand/v2, rand.NewPCG, semilla, IntN
+**Para recordar** Usa un generador local con las mismas semillas en pruebas. Para secretos, usa crypto/rand.
+**Ver también** `biblioteca/definicion`
+**Referencia** https://go.dev/pkg/math/rand/v2/
+
+#### Repetir una selección con semilla fija
+**Clave** `repetir-muestra`
+**Objetivo** Verifica que dos generadores con la misma semilla obtienen la misma posición.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"math/rand/v2"
+)
+
+func main() {
+	a := rand.New(rand.NewPCG(1, 2))
+	b := rand.New(rand.NewPCG(1, 2))
+	primera, segunda := a.IntN(5), b.IntN(5)
+	fmt.Println(primera == segunda, primera >= 0 && primera < 5)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
+
+### regexp
+**Clave** `regexp`
+**Definición** regexp reconoce patrones usando la sintaxis de RE2. Compile devuelve un error para patrones inválidos.
+**Búsqueda** regexp.Compile, regexp.MatchString, validar SKU, RE2 Go
+**Para recordar** Ancla el patrón con ^ y $ cuando quieras validar el texto completo. Compila una vez si vas a reutilizarlo.
+**Ver también** `texto/definicion`
+**Referencia** https://go.dev/pkg/regexp/
+
+#### Validar identificadores de inventario
+**Clave** `validar-sku`
+**Objetivo** Comprueba el prefijo y tres dígitos en dos identificadores.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"regexp"
+)
+
+func main() {
+	sku, err := regexp.Compile("^[A-Z]{2}-[0-9]{3}$")
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(sku.MatchString("BE-003"), sku.MatchString("BE-99"))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false\n","stderr":"","status":0}
+
+### encoding/json
+**Clave** `json`
+**Definición** encoding/json traduce JSON a valores Go. Las etiquetas de estructura asocian campos exportados con nombres del documento.
+**Búsqueda** encoding/json, json.Unmarshal, json.Decoder, DisallowUnknownFields, SyntaxError
+**Para recordar** Valida el documento completo y las reglas del dominio. DisallowUnknownFields rechaza claves inesperadas al usar Decoder.
+**Ver también** `http/json-http`
+**Referencia** https://go.dev/pkg/encoding/json/
+
+#### Cargar el inventario JSON
+**Clave** `leer-inventario-json`
+**Objetivo** Conserva datos/productos.json en la ruta indicada y suma las existencias.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/productos.json"]
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+)
+
+type Producto struct {
+	ID             int    `json:"id"`
+	Nombre         string `json:"nombre"`
+	Categoria      string `json:"categoria"`
+	Stock          int    `json:"stock"`
+	PrecioCentavos int    `json:"precio_centavos"`
+}
+
+func main() {
+	data, err := os.ReadFile("datos/productos.json")
+	if err != nil {
+		panic(err)
+	}
+	var productos []Producto
+	if err := json.Unmarshal(data, &productos); err != nil {
+		panic(err)
+	}
+	unidades := 0
+	for _, producto := range productos {
+		unidades += producto.Stock
+	}
+	fmt.Printf("%d productos, %d unidades\n", len(productos), unidades)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"5 productos, 16 unidades\n","stderr":"","status":0}
+
+#### Detectar JSON mal formado y claves desconocidas
+**Clave** `rechazar-json`
+**Objetivo** Prueba dos formas de rechazo sin usar datos parciales.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/productos-invalido.json"]
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"strings"
+)
+
+func main() {
+	data, err := os.ReadFile("datos/productos-invalido.json")
+	if err != nil {
+		panic(err)
+	}
+	var productos []struct{ ID int }
+	var syntax *json.SyntaxError
+	if err := json.Unmarshal(data, &productos); errors.As(err, &syntax) {
+		fmt.Println("JSON inválido")
+	}
+
+	decoder := json.NewDecoder(strings.NewReader("{\"id\":3,\"stok\":7}"))
+	decoder.DisallowUnknownFields()
+	var producto struct{ ID, Stock int }
+	if err := decoder.Decode(&producto); err != nil {
+		fmt.Println(err)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"JSON inválido\njson: unknown field \"stok\"\n","stderr":"","status":0}
+
+### encoding/csv
+**Clave** `csv`
+**Definición** encoding/csv lee registros delimitados y respeta las comillas de los campos. Las columnas se reciben como texto.
+**Búsqueda** encoding/csv, csv.NewReader, csv.ErrFieldCount, strconv.Atoi
+**Para recordar** Comprueba el encabezado y el número de campos. Convierte las columnas numéricas con strconv y revisa el error de conversión.
+**Ver también** `biblioteca/json`
+**Referencia** https://go.dev/pkg/encoding/csv/
+
+#### Sumar stock desde el archivo CSV
+**Clave** `leer-inventario-csv`
+**Objetivo** Lee el CSV de cinco productos y convierte la columna stock a enteros.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/productos.csv"]
+
+```go
+package main
+
+import (
+	"encoding/csv"
+	"fmt"
+	"io"
+	"os"
+	"slices"
+	"strconv"
+)
+
+func main() {
+	file, err := os.Open("datos/productos.csv")
+	if err != nil {
+		panic(err)
+	}
+	defer file.Close()
+	reader := csv.NewReader(file)
+	header, err := reader.Read()
+	if err != nil {
+		panic(err)
+	}
+	if !slices.Equal(header, []string{"id", "nombre", "categoria", "stock", "precio_centavos"}) {
+		panic("encabezado inesperado")
+	}
+	productos, unidades := 0, 0
+	for {
+		row, err := reader.Read()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			panic(err)
+		}
+		stock, err := strconv.Atoi(row[3])
+		if err != nil {
+			panic(err)
+		}
+		productos++
+		unidades += stock
+	}
+	fmt.Printf("%d productos, %d unidades\n", productos, unidades)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"5 productos, 16 unidades\n","stderr":"","status":0}
+
+#### Detectar un registro CSV incompleto
+**Clave** `rechazar-csv`
+**Objetivo** Comprueba ErrFieldCount al leer una fila con columnas faltantes.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/productos-invalido.csv"]
+
+```go
+package main
+
+import (
+	"encoding/csv"
+	"errors"
+	"fmt"
+	"os"
+)
+
+func main() {
+	file, err := os.Open("datos/productos-invalido.csv")
+	if err != nil {
+		panic(err)
+	}
+	defer file.Close()
+
+	reader := csv.NewReader(file)
+	if _, err := reader.Read(); err != nil {
+		panic(err)
+	}
+	if _, err := reader.Read(); errors.Is(err, csv.ErrFieldCount) {
+		fmt.Println("CSV inválido: faltan columnas")
+	} else if err != nil {
+		panic(err)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"CSV inválido: faltan columnas\n","stderr":"","status":0}
+
+### log y log/slog
+**Clave** `logging`
+**Definición** log escribe mensajes de texto. log/slog añade niveles y atributos con nombres que un Handler puede serializar.
+**Búsqueda** log.New, log/slog, slog.NewJSONHandler, logging estructurado Go
+**Para recordar** Usa claves estables para poder filtrar eventos. En las pruebas, controla el destino y los campos variables.
+**Ver también** `entrada-salida/definicion`
+**Referencia** https://go.dev/pkg/log/slog/
+
+#### Comparar un mensaje y un evento estructurado
+**Clave** `registrar-consulta`
+**Objetivo** Quita marcas de tiempo para obtener un resultado reproducible.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"log"
+	"log/slog"
+	"os"
+)
+
+func main() {
+	log.New(os.Stderr, "inventario: ", 0).Print("consulta iniciada")
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{
+		ReplaceAttr: func(groups []string, attr slog.Attr) slog.Attr {
+			if len(groups) == 0 && attr.Key == slog.TimeKey {
+				return slog.Attr{}
+			}
+			return attr
+		},
+	}))
+	logger.Info("producto consultado", "id", 3, "stock", 7)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"","stderr":"inventario: consulta iniciada\n{\"level\":\"INFO\",\"msg\":\"producto consultado\",\"id\":3,\"stock\":7}\n","status":0}
+
+## HTTP y servicios
+**Clave** `http`
+
+### Definición
+**Clave** `definicion`
+**Definición** net/http representa una petición con método, URL y cabeceras, y una respuesta con estado, cabeceras y cuerpo.
+**Búsqueda** net/http Go, HTTP petición respuesta, estado, cabeceras cuerpo
+**Para recordar** Un servidor recibe peticiones con un Handler. Un cliente las envía y decide cómo manejar la respuesta.
+**Ver también** `http/cliente`, `http/handler`
+**Referencia** https://go.dev/pkg/net/http/
+
+#### Construir una petición GET
+**Clave** `construir-peticion`
+**Objetivo** Inspecciona método, ruta y cabeceras antes de enviar la petición.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+)
+
+func main() {
+	request, err := http.NewRequest(http.MethodGet, "http://127.0.0.1:8080/productos/3", nil)
+	if err != nil {
+		panic(err)
+	}
+	request.Header.Set("Accept", "application/json")
+	fmt.Println(request.Method, request.URL.Path, request.Header.Get("Accept"))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"GET /productos/3 application/json\n","stderr":"","status":0}
+
+### net/http cliente
+**Clave** `cliente`
+**Definición** http.Client ejecuta peticiones y devuelve una respuesta o un error de transporte. Un estado 404 llega como una respuesta HTTP.
+**Búsqueda** http.Client, http.NewRequestWithContext, Client.Timeout, Response.Body.Close
+**Para recordar** Configura un timeout, cierra Response.Body y decide qué estados acepta tu programa.
+**Ver también** `http/servidor`, `tiempo-cancelacion/deadline`
+**Referencia** https://go.dev/pkg/net/http/#Client
+
+#### Hacer una petición a un servidor local de prueba
+**Clave** `consultar-local`
+**Objetivo** Inicia un servidor efímero y consulta un producto ausente.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. El sistema debe permitir conexiones HTTP por loopback.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"time"
+)
+
+func main() {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+
+	client := &http.Client{Timeout: 2 * time.Second}
+	response, err := client.Get(server.URL + "/productos/99")
+	if err != nil {
+		panic(err)
+	}
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(response.StatusCode, strings.TrimSpace(string(body)))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"404 404 page not found\n","stderr":"","status":0}
+
+### http.Handler y ServeMux
+**Clave** `handler`
+**Definición** Handler recibe un ResponseWriter y una Request. ServeMux elige un handler a partir del patrón de método y ruta.
+**Búsqueda** http.Handler, http.ServeMux, ServeHTTP, Request.PathValue, GET /productos/{id}
+**Para recordar** Registra patrones concretos y lee sus segmentos variables con Request.PathValue.
+**Ver también** `http/httptest`
+**Referencia** https://go.dev/pkg/net/http/#ServeMux
+
+#### Extraer el ID de una ruta
+**Clave** `despachar-ruta`
+**Objetivo** Envía una petición en memoria al mux y muestra el segmento capturado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+)
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /productos/{id}", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, r.PathValue("id"))
+	})
+
+	request := httptest.NewRequest(http.MethodGet, "/productos/3", nil)
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, request)
+	fmt.Printf("%d %s", recorder.Code, recorder.Body.String())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"200 3\n","stderr":"","status":0}
+
+### Servidor local y rutas
+**Clave** `servidor`
+**Definición** Un http.Server escucha en una dirección y entrega las peticiones a un Handler. Este proyecto carga el inventario desde JSON y sirve GET /productos/{id}.
+**Búsqueda** http.Server, servidor local Go, 127.0.0.1:8080, API inventario, rutas HTTP
+**Para recordar** Ejecuta go run ./cmd/servidor para abrir el servicio en 127.0.0.1:8080 y detenlo con Ctrl+C. Prueba /productos/3 y /productos/99.
+**Nota** El modo -comprobar usa un puerto efímero y termina. La ruta de datos es relativa a la raíz del proyecto.
+**Ver también** `http/json-http`, `http/httptest`
+**Referencia** https://go.dev/pkg/net/http/#Server
+
+#### Servir el inventario y comprobar dos rutas
+**Clave** `servir-inventario`
+**Objetivo** Ejecuta las pruebas y consulta el mismo handler a través de un socket local.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. El sistema debe permitir conexiones HTTP por loopback. El modo interactivo usa el puerto 8080.
+**Perfil** `go-native`
+**Archivo** `cmd/servidor/main.go`
+**Tipo de resultado** `salida`
+**Argumentos** ["-comprobar"]
+**Archivos de entrada** ["datos/productos.json"]
+
+```go
+package main
+
+import (
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"net/http/httptest"
+	"time"
+
+	"example.com/alldoc/http-inventario/internal/httpapi"
+)
+
+func comprobar(handler http.Handler) error {
+	servidor := httptest.NewServer(handler)
+	defer servidor.Close()
+	cliente := servidor.Client()
+	cliente.Timeout = 2 * time.Second
+
+	for _, ruta := range []string{"/productos/3", "/productos/99"} {
+		respuesta, err := cliente.Get(servidor.URL + ruta)
+		if err != nil {
+			return err
+		}
+		cuerpo, err := io.ReadAll(respuesta.Body)
+		cierre := respuesta.Body.Close()
+		if err != nil {
+			return err
+		}
+		if cierre != nil {
+			return cierre
+		}
+		fmt.Printf("%d %s", respuesta.StatusCode, cuerpo)
+	}
+	return nil
+}
+
+func main() {
+	prueba := flag.Bool("comprobar", false, "consulta local y finaliza")
+	flag.Parse()
+	handler, err := httpapi.Cargar("datos/productos.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if *prueba {
+		if err := comprobar(handler); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
+	servidor := &http.Server{
+		Addr:              "127.0.0.1:8080",
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	log.Println("Inventario en http://" + servidor.Addr)
+	log.Fatal(servidor.ListenAndServe())
+}
+```
+
+```text go.mod
+module example.com/alldoc/http-inventario
+
+go 1.27.0
+```
+
+```go internal/httpapi/productos.go
+package httpapi
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"strconv"
+)
+
+type Producto struct {
+	ID     int    `json:"id"`
+	Nombre string `json:"nombre"`
+	Stock  int    `json:"stock"`
+}
+
+func Cargar(path string) (http.Handler, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var productos []Producto
+	if err := json.Unmarshal(data, &productos); err != nil {
+		return nil, err
+	}
+
+	porID := make(map[int]Producto, len(productos))
+	for _, producto := range productos {
+		if producto.ID <= 0 || producto.Stock < 0 || producto.Nombre == "" {
+			return nil, fmt.Errorf("producto inválido: %d", producto.ID)
+		}
+		if _, duplicado := porID[producto.ID]; duplicado {
+			return nil, fmt.Errorf("ID duplicado: %d", producto.ID)
+		}
+		porID[producto.ID] = producto
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /productos/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.Atoi(r.PathValue("id"))
+		if err != nil || id <= 0 {
+			http.Error(w, "ID inválido", http.StatusBadRequest)
+			return
+		}
+		producto, existe := porID[id]
+		if !existe {
+			http.Error(w, "producto no encontrado", http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		// Producto contiene tipos que json puede serializar.
+		// Al fallar la escritura, la conexión ya no admite una segunda respuesta.
+		_ = json.NewEncoder(w).Encode(producto)
+	})
+	return mux, nil
+}
+```
+
+```go internal/httpapi/productos_test.go
+package httpapi
+
+import (
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestProductos(t *testing.T) {
+	handler, err := Cargar(filepath.Join("..", "..", "datos", "productos.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	type caso struct {
+		ruta         string
+		estado       int
+		tipo, cuerpo string
+	}
+	casos := []caso{
+		{"/productos/3", 200, "application/json", "{\"id\":3,\"nombre\":\"Pan\",\"stock\":7}\n"},
+		{"/productos/99", 404, "text/plain; charset=utf-8", "producto no encontrado\n"},
+		{"/productos/abc", 400, "text/plain; charset=utf-8", "ID inválido\n"},
+	}
+	verificar := func(t *testing.T, respuesta *http.Response, want caso) {
+		t.Helper()
+		defer respuesta.Body.Close()
+		cuerpo, err := io.ReadAll(respuesta.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if respuesta.StatusCode != want.estado || respuesta.Header.Get("Content-Type") != want.tipo || string(cuerpo) != want.cuerpo {
+			t.Fatalf("%s: %d %v %q", want.ruta, respuesta.StatusCode, respuesta.Header, cuerpo)
+		}
+	}
+	t.Run("recorder", func(t *testing.T) {
+		for _, caso := range casos {
+			recorder := httptest.NewRecorder()
+			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, caso.ruta, nil))
+			verificar(t, recorder.Result(), caso)
+		}
+	})
+	t.Run("loopback", func(t *testing.T) {
+		server := httptest.NewServer(handler)
+		defer server.Close()
+		client := server.Client()
+		client.Timeout = 2 * time.Second
+		for _, caso := range casos {
+			respuesta, err := client.Get(server.URL + caso.ruta)
+			if err != nil {
+				t.Fatal(err)
+			}
+			verificar(t, respuesta, caso)
+		}
+	})
+}
+```
+
+```bash
+go test ./...
+go run ./cmd/servidor -comprobar
+```
+
+**Resultado esperado** {"stdout":"200 {\"id\":3,\"nombre\":\"Pan\",\"stock\":7}\n404 producto no encontrado\n","stderr":"","status":0}
+
+### JSON y códigos HTTP
+**Clave** `json-http`
+**Definición** En una respuesta JSON, el Content-Type describe el cuerpo y el código HTTP describe el resultado de la petición.
+**Búsqueda** Content-Type application/json, http.StatusCreated, WriteHeader, json.NewEncoder
+**Para recordar** Fija las cabeceras antes de WriteHeader o de escribir el cuerpo. Usa códigos distintos para una petición inválida y un recurso ausente.
+**Ver también** `http/servidor`, `biblioteca/json`
+**Referencia** https://go.dev/pkg/net/http/#ResponseWriter
+
+#### Emitir una respuesta JSON con estado 201
+**Clave** `responder-json`
+**Objetivo** Comprueba el estado, el tipo de contenido y el cuerpo por separado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+)
+
+func main() {
+	recorder := httptest.NewRecorder()
+	recorder.Header().Set("Content-Type", "application/json")
+	recorder.WriteHeader(http.StatusCreated)
+	if err := json.NewEncoder(recorder).Encode(map[string]int{"id": 3}); err != nil {
+		panic(err)
+	}
+	fmt.Println(recorder.Code, recorder.Header().Get("Content-Type"))
+	fmt.Print(recorder.Body.String())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"201 application/json\n{\"id\":3}\n","stderr":"","status":0}
+
+### httptest
+**Clave** `httptest`
+**Definición** ResponseRecorder captura lo que escribe un handler en memoria. NewServer abre un servidor de prueba en loopback para comprobar el viaje HTTP completo.
+**Búsqueda** httptest.NewRecorder, ResponseRecorder, httptest.NewServer, probar handler Go
+**Para recordar** Usa NewRecorder para probar estado, cabeceras y cuerpo. Cierra NewServer al terminar una prueba de integración.
+**Ver también** `http/servidor`, `pruebas/definicion`
+**Referencia** https://go.dev/pkg/net/http/httptest/
+
+#### Probar un handler sin abrir un puerto
+**Clave** `grabar-respuesta`
+**Objetivo** Llama a ServeHTTP directamente y revisa la respuesta grabada.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+)
+
+func main() {
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Inventario", "disponible")
+		fmt.Fprintln(w, "Pan 7")
+	})
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/productos/3", nil))
+	fmt.Printf("%d %s\n%s", recorder.Code, recorder.Header().Get("X-Inventario"), recorder.Body.String())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"200 disponible\nPan 7\n","stderr":"","status":0}
+
+### database/sql y driver
+**Clave** `database-sql`
+**Definición** database/sql ofrece una API común para consultar bases de datos. El driver registra el motor y convierte las llamadas a su protocolo.
+**Búsqueda** database/sql, sql.ErrNoRows, QueryRowContext, mattn/go-sqlite3, SQLite Go
+**Para recordar** Pasa parámetros a QueryRowContext y comprueba sql.ErrNoRows al llamar a Scan. Limita el pool al compartir una sola base SQLite en memoria.
+**Nota** El proyecto fija github.com/mattn/go-sqlite3 v1.14.32 (MIT) y usa SQLite en memoria con los productos del JSON descargado. go mod download prepara la dependencia; la consulta se ejecuta localmente.
+**Ver también** `plataformas/cgo`, `biblioteca/json`
+**Referencia** https://go.dev/pkg/database/sql/
+
+#### Consultar el inventario con un driver SQLite
+**Clave** `consultar-sqlite`
+**Objetivo** Carga los cinco productos y consulta los ID 3 y 99 con parámetros.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Compilador de C en PATH y CGO habilitado. Red al preparar la dependencia por primera vez. Los comandos usan una terminal POSIX.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/productos.json"]
+
+```go
+package main
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"os"
+	"time"
+
+	_ "github.com/mattn/go-sqlite3"
+)
+
+type producto struct {
+	ID     int    `json:"id"`
+	Nombre string `json:"nombre"`
+	Stock  int    `json:"stock"`
+}
+
+func sembrar(ctx context.Context, db *sql.DB, productos []producto) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "CREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, stock INTEGER NOT NULL)"); err != nil {
+		return err
+	}
+	for _, p := range productos {
+		if _, err := tx.ExecContext(ctx, "INSERT INTO productos VALUES (?, ?, ?)", p.ID, p.Nombre, p.Stock); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+func consultar() error {
+	data, err := os.ReadFile("datos/productos.json")
+	if err != nil {
+		return err
+	}
+	var productos []producto
+	if err := json.Unmarshal(data, &productos); err != nil {
+		return err
+	}
+
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	ctx, cancelar := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancelar()
+	if err := sembrar(ctx, db, productos); err != nil {
+		return err
+	}
+	for _, id := range []int{3, 99} {
+		var nombre string
+		var stock int
+		err := db.QueryRowContext(ctx, "SELECT nombre, stock FROM productos WHERE id = ?", id).Scan(&nombre, &stock)
+		if errors.Is(err, sql.ErrNoRows) {
+			fmt.Println("sin producto")
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		fmt.Println(nombre, stock)
+	}
+	return nil
+}
+
+func main() {
+	if err := consultar(); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+```text go.mod
+module example.com/alldoc/sql-inventario
+
+go 1.27.0
+
+require github.com/mattn/go-sqlite3 v1.14.32
+```
+
+```text go.sum
+github.com/mattn/go-sqlite3 v1.14.32 h1:JD12Ag3oLy1zQA+BNn74xRgaBbdhbNIDYvQUEuuErjs=
+github.com/mattn/go-sqlite3 v1.14.32/go.mod h1:Uh1q+B4BYcTPb+yiD3kU8Ct7aC0hY9fxUwlHK0RXw+Y=
+```
+
+```bash
+go mod download github.com/mattn/go-sqlite3
+go mod verify
+CGO_ENABLED=1 go run .
+```
+
+**Resultado esperado** {"stdout":"Pan 7\nsin producto\n","stderr":"","status":0}
+
+## Plataformas y despliegue
+**Clave** `plataformas`
+
+### Definición
+**Clave** `definicion`
+**Definición** El sistema operativo y la arquitectura de destino determinan el binario que produce Go. El runtime expone esos valores como GOOS y GOARCH.
+**Búsqueda** plataforma Go, runtime.GOOS, runtime.GOARCH, destinos Go
+**Para recordar** Si tu código depende de archivos, llamadas al sistema o un compilador C, comprueba cada destino por separado.
+**Ver también** `plataformas/cross-compilation`
+**Referencia** https://go.dev/pkg/runtime/
+
+#### Identificar el destino dentro del binario
+**Clave** `identificar-plataforma`
+**Objetivo** Comprueba que el runtime conoce el sistema y la arquitectura con los que se construyó.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"runtime"
+)
+
+func main() {
+	fmt.Println("sistema definido:", runtime.GOOS != "")
+	fmt.Println("arquitectura definida:", runtime.GOARCH != "")
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"sistema definido: true\narquitectura definida: true\n","stderr":"","status":0}
+
+### GOOS, GOARCH y cross-compilation
+**Clave** `cross-compilation`
+**Definición** GOOS indica el sistema de destino y GOARCH su arquitectura. Go puede compilar un binario de biblioteca estándar para otro destino desde el equipo de desarrollo.
+**Búsqueda** GOOS, GOARCH, cross-compilation, linux arm64, windows amd64, go version -m
+**Para recordar** Inspecciona el archivo con go version -m y ejecuta cada binario en un sistema compatible. CGO requiere también un compilador C para el destino.
+**Nota** El primer archivo declara GOOS=linux y GOARCH=arm64. El segundo declara GOOS=windows y GOARCH=amd64. go version -m imprime esos metadatos.
+**Ver también** `plataformas/cgo`, `plataformas/distribucion`
+**Referencia** https://go.dev/doc/install/source#environment
+
+#### Construir binarios para Linux y Windows
+**Clave** `compilar-dos-destinos`
+**Objetivo** Genera los binarios y comprueba sus metadatos con go version -m.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Los comandos usan una terminal POSIX. La comprobación del destino lee los binarios sin ejecutarlos.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+)
+
+func main() {
+	fmt.Println("Inventario listo")
+}
+```
+
+```bash
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o inventario-linux-arm64 main.go
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o inventario-windows-amd64.exe main.go
+go version -m inventario-linux-arm64
+go version -m inventario-windows-amd64.exe
+```
+
+**Resultado esperado** {"stdout":"","stderr":"","status":0}
+
+### WASM para navegador y syscall/js
+**Clave** `wasm-js`
+**Definición** GOOS=js y GOARCH=wasm compilan Go para un host JavaScript. syscall/js permite llamar a sus APIs, incluido el DOM cuando el host es un navegador.
+**Búsqueda** GOOS=js, GOARCH=wasm, syscall/js, wasm_exec.js, WebAssembly Go DOM
+**Para recordar** Usa el wasm_exec.js de tu toolchain. Ejecuta el módulo con Go.run desde el host JavaScript.
+**Nota** Para abrir la página en el navegador, sirve la carpeta del proyecto con python3 -m http.server 8080 --bind 127.0.0.1 y abre http://127.0.0.1:8080. El comando de Node comprueba la salida sin DOM y fija GOMAXPROCS=1 para el destino WebAssembly.
+**Ver también** `plataformas/wasi`
+**Referencia** https://go.dev/wiki/WebAssembly
+
+#### Ejecutar Go con un host JavaScript
+**Clave** `compilar-wasm-js`
+**Objetivo** Construye el WASM, copia el puente de Go y ejecuta en Node. La página incluida muestra el mismo texto en el navegador.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Node.js 26 para la comprobación en terminal POSIX. Para la página, navegador con WebAssembly y Python 3 para servir los archivos por HTTP local.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"syscall/js"
+)
+
+func main() {
+	mensaje := "Inventario WASM"
+	documento := js.Global().Get("document")
+	if !documento.IsUndefined() && !documento.IsNull() {
+		documento.Call("getElementById", "resultado").Set("textContent", mensaje)
+	}
+	fmt.Println(mensaje)
+}
+```
+
+```text index.html
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8">
+  <title>Inventario WASM</title>
+  <p id="resultado">Cargando inventario</p>
+  <script src="wasm_exec.js"></script>
+  <script type="module">
+    const resultado = document.getElementById('resultado');
+    try {
+      const go = new Go();
+      go.env.GOMAXPROCS = '1';
+      const response = await fetch('inventario.wasm');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const {instance} = await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
+      await go.run(instance);
+    } catch (error) {
+      resultado.textContent = 'Error al iniciar Go: ' + error.message;
+    }
+  </script>
+</html>
+```
+
+```bash
+GOOS=js GOARCH=wasm go build -o inventario.wasm main.go
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
+GOMAXPROCS=1 node "$(go env GOROOT)/lib/wasm/wasm_exec_node.js" inventario.wasm
+```
+
+**Resultado esperado** {"stdout":"Inventario WASM\n","stderr":"","status":0}
+
+### WASI y wasip1
+**Clave** `wasi`
+**Definición** GOOS=wasip1 y GOARCH=wasm producen un programa que usa WASI Preview 1 para operaciones como escribir a la salida del host.
+**Búsqueda** GOOS=wasip1, GOARCH=wasm, WASI Preview 1, wasmtime, node:wasi
+**Para recordar** Ejecuta ese módulo con un host que implemente WASI Preview 1. El acceso al sistema depende de los recursos que el host le proporcione.
+**Nota** El lanzador incluido ejecuta este módulo de confianza con Node. También se puede ejecutar con un runtime que implemente WASI Preview 1.
+**Ver también** `plataformas/wasm-js`
+**Referencia** https://go.dev/blog/wasi
+
+#### Ejecutar un programa WASI en la terminal
+**Clave** `ejecutar-wasi-local`
+**Objetivo** Compila para WASI Preview 1 y usa el lanzador de este proyecto para leer su salida.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Node.js 26 con node:wasi. Los comandos usan una terminal POSIX.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+)
+
+func main() {
+	fmt.Println("Inventario WASI", 4+7)
+}
+```
+
+```text ejecutar.mjs
+import {readFile} from 'node:fs/promises';
+import {WASI} from 'node:wasi';
+
+const wasi = new WASI({version: 'preview1', args: ['inventario'], env: {GOMAXPROCS: '1'}, returnOnExit: true});
+const bytes = await readFile(new URL('inventario.wasm', import.meta.url));
+const {instance} = await WebAssembly.instantiate(bytes, wasi.getImportObject());
+process.exitCode = wasi.start(instance);
+```
+
+```bash
+GOOS=wasip1 GOARCH=wasm go build -o inventario.wasm main.go
+node --disable-warning=ExperimentalWarning ejecutar.mjs
+```
+
+**Resultado esperado** {"stdout":"Inventario WASI 11\n","stderr":"","status":0}
+
+### CGO y dependencias nativas
+**Clave** `cgo`
+**Definición** CGO permite declarar y llamar funciones C desde Go. Al compilar un paquete con import "C", Go incorpora las fuentes C del mismo directorio.
+**Búsqueda** CGO_ENABLED=1, import "C", cgo Go C, sum.c sum.h, compilador C
+**Para recordar** Usa una cabecera para declarar la interfaz, compila el paquete completo y habilita CGO con un compilador C disponible.
+**Nota** En PowerShell, asigna $env:CGO_ENABLED a 1 antes de go run . y usa un compilador C compatible en PATH.
+**Ver también** `plataformas/cross-compilation`, `http/database-sql`
+**Referencia** https://go.dev/cmd/cgo/
+
+#### Llamar una función definida en C
+**Clave** `sumar-desde-c`
+**Objetivo** Descarga los cuatro archivos y compila el módulo desde la raíz.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Compilador C compatible en PATH. El comando mostrado usa una terminal POSIX.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+// #include "sum.h"
+import "C"
+
+import "fmt"
+
+func main() {
+	fmt.Println(int(C.sumar(2, 3)))
+}
+```
+
+```text go.mod
+module example.com/alldoc/suma-c
+
+go 1.27.0
+```
+
+```c sum.h
+#ifndef ALLDOC_SUM_H
+#define ALLDOC_SUM_H
+int sumar(int a, int b);
+#endif
+```
+
+```c sum.c
+#include "sum.h"
+
+int sumar(int a, int b) {
+    return a + b;
+}
+```
+
+```bash
+CGO_ENABLED=1 go run .
+```
+
+**Resultado esperado** {"stdout":"5\n","stderr":"","status":0}
+
+### Binarios y distribución
+**Clave** `distribucion`
+**Definición** go build -o fija el nombre del ejecutable. go version -m muestra versión de Go, módulo y opciones de compilación incluidas en el binario.
+**Búsqueda** go build -trimpath, go version -m, distribuir binarios Go, ejecutable
+**Para recordar** Distribuye un binario por sistema y arquitectura. Documenta requisitos dinámicos y verifica el artefacto antes de publicarlo.
+**Nota** En Windows usa -o inventario.exe y ejecuta .\inventario.exe desde PowerShell.
+**Ver también** `plataformas/cross-compilation`, `entrada-salida/fs-embed`
+**Referencia** https://go.dev/cmd/go/#hdr-Compile_packages_and_dependencies
+
+#### Construir y comprobar un ejecutable local
+**Clave** `empaquetar-binario`
+**Objetivo** Compila con -trimpath, consulta los metadatos y ejecuta el archivo generado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. El comando mostrado usa una terminal POSIX.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+)
+
+func main() {
+	fmt.Println("Inventario listo")
+}
+```
+
+```text go.mod
+module example.com/alldoc/binario-inventario
+
+go 1.27.0
+```
+
+```bash
+go build -trimpath -o inventario .
+go version -m inventario
+./inventario
+```
+
+**Resultado esperado** {"stdout":"Inventario listo\n","stderr":"","status":0}
 
 ## Fuentes
 

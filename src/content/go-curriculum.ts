@@ -1105,5 +1105,184 @@ export const goCurriculum = [
         "description": "Cancelar un contexto cancela también sus contextos derivados. Cada goroutine debe responder a la señal para terminar y liberar sus recursos."
       }
     ]
+  },
+  {
+    "key": "entrada-salida",
+    "label": "Entrada, salida y archivos",
+    "children": [
+      {
+        "id": "lenguajes/go/entrada-salida/definicion",
+        "label": "Definición",
+        "description": "Los programas reciben bytes de una entrada y escriben bytes en una salida. La terminal, un archivo y un valor en memoria pueden implementar las mismas interfaces."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/scan",
+        "label": "fmt.Scan y Fscan",
+        "description": "fmt.Scan lee valores separados por espacios desde la entrada estándar. fmt.Fscan aplica el mismo formato a un io.Reader."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/bufio",
+        "label": "bufio.Scanner y Reader",
+        "description": "Scanner recorre tokens, por defecto líneas. Reader permite controlar delimitadores y conservar el fragmento recibido al llegar a EOF."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/argumentos",
+        "label": "os.Args y flag",
+        "description": "os.Args contiene el nombre del ejecutable seguido de sus argumentos. flag convierte las opciones a tipos Go y permite consultar los argumentos restantes."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/io",
+        "label": "io.Copy e io.ReadAll",
+        "description": "io.Copy transfiere datos entre un Reader y un Writer. io.ReadAll reúne los bytes disponibles hasta EOF."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/buffers",
+        "label": "bytes.Buffer y strings.Reader",
+        "description": "bytes.Buffer acumula bytes y permite consumir su contenido. strings.Reader ofrece operaciones de lectura sobre una cadena existente."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/archivos",
+        "label": "os.ReadFile y WriteFile",
+        "description": "ReadFile y WriteFile sirven para cargar y guardar archivos completos. WriteFile crea el archivo o reemplaza su contenido."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/open-close",
+        "label": "os.Open y Close",
+        "description": "os.Open devuelve un descriptor para leer por partes. Cierra el archivo al terminar para liberar el recurso."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/fs-embed",
+        "label": "io/fs y embed",
+        "description": "io/fs define una interfaz de solo lectura para sistemas de archivos. La directiva //go:embed incorpora archivos al binario durante la compilación."
+      },
+      {
+        "id": "lenguajes/go/entrada-salida/rutas",
+        "label": "filepath y directorios",
+        "description": "path/filepath maneja rutas del sistema operativo. filepath.Join construye rutas y os.ReadDir enumera entradas de un directorio en orden de nombre."
+      }
+    ]
+  },
+  {
+    "key": "biblioteca",
+    "label": "Biblioteca estándar aplicada",
+    "children": [
+      {
+        "id": "lenguajes/go/biblioteca/definicion",
+        "label": "Definición",
+        "description": "Go incluye paquetes para transformar datos, validar texto y serializar valores. Se importan desde la biblioteca de la toolchain."
+      },
+      {
+        "id": "lenguajes/go/biblioteca/ordenacion",
+        "label": "Ordenación sort y slices",
+        "description": "sort.Ints ordena enteros. slices.SortFunc ordena slices con un comparador que indica el orden de dos valores."
+      },
+      {
+        "id": "lenguajes/go/biblioteca/math",
+        "label": "math",
+        "description": "math proporciona funciones de punto flotante para raíces, potencias, redondeos y otras operaciones numéricas."
+      },
+      {
+        "id": "lenguajes/go/biblioteca/rand",
+        "label": "math/rand/v2",
+        "description": "math/rand/v2 proporciona generadores pseudoaleatorios. Un generador local con semilla explícita permite reproducir una secuencia."
+      },
+      {
+        "id": "lenguajes/go/biblioteca/regexp",
+        "label": "regexp",
+        "description": "regexp reconoce patrones usando la sintaxis de RE2. Compile devuelve un error para patrones inválidos."
+      },
+      {
+        "id": "lenguajes/go/biblioteca/json",
+        "label": "encoding/json",
+        "description": "encoding/json traduce JSON a valores Go. Las etiquetas de estructura asocian campos exportados con nombres del documento."
+      },
+      {
+        "id": "lenguajes/go/biblioteca/csv",
+        "label": "encoding/csv",
+        "description": "encoding/csv lee registros delimitados y respeta las comillas de los campos. Las columnas se reciben como texto."
+      },
+      {
+        "id": "lenguajes/go/biblioteca/logging",
+        "label": "log y log/slog",
+        "description": "log escribe mensajes de texto. log/slog añade niveles y atributos con nombres que un Handler puede serializar."
+      }
+    ]
+  },
+  {
+    "key": "http",
+    "label": "HTTP y servicios",
+    "children": [
+      {
+        "id": "lenguajes/go/http/definicion",
+        "label": "Definición",
+        "description": "net/http representa una petición con método, URL y cabeceras, y una respuesta con estado, cabeceras y cuerpo."
+      },
+      {
+        "id": "lenguajes/go/http/cliente",
+        "label": "net/http cliente",
+        "description": "http.Client ejecuta peticiones y devuelve una respuesta o un error de transporte. Un estado 404 llega como una respuesta HTTP."
+      },
+      {
+        "id": "lenguajes/go/http/handler",
+        "label": "http.Handler y ServeMux",
+        "description": "Handler recibe un ResponseWriter y una Request. ServeMux elige un handler a partir del patrón de método y ruta."
+      },
+      {
+        "id": "lenguajes/go/http/servidor",
+        "label": "Servidor local y rutas",
+        "description": "Un http.Server escucha en una dirección y entrega las peticiones a un Handler. Este proyecto carga el inventario desde JSON y sirve GET /productos/{id}."
+      },
+      {
+        "id": "lenguajes/go/http/json-http",
+        "label": "JSON y códigos HTTP",
+        "description": "En una respuesta JSON, el Content-Type describe el cuerpo y el código HTTP describe el resultado de la petición."
+      },
+      {
+        "id": "lenguajes/go/http/httptest",
+        "label": "httptest",
+        "description": "ResponseRecorder captura lo que escribe un handler en memoria. NewServer abre un servidor de prueba en loopback para comprobar el viaje HTTP completo."
+      },
+      {
+        "id": "lenguajes/go/http/database-sql",
+        "label": "database/sql y driver",
+        "description": "database/sql ofrece una API común para consultar bases de datos. El driver registra el motor y convierte las llamadas a su protocolo."
+      }
+    ]
+  },
+  {
+    "key": "plataformas",
+    "label": "Plataformas y despliegue",
+    "children": [
+      {
+        "id": "lenguajes/go/plataformas/definicion",
+        "label": "Definición",
+        "description": "El sistema operativo y la arquitectura de destino determinan el binario que produce Go. El runtime expone esos valores como GOOS y GOARCH."
+      },
+      {
+        "id": "lenguajes/go/plataformas/cross-compilation",
+        "label": "GOOS, GOARCH y cross-compilation",
+        "description": "GOOS indica el sistema de destino y GOARCH su arquitectura. Go puede compilar un binario de biblioteca estándar para otro destino desde el equipo de desarrollo."
+      },
+      {
+        "id": "lenguajes/go/plataformas/wasm-js",
+        "label": "WASM para navegador y syscall/js",
+        "description": "GOOS=js y GOARCH=wasm compilan Go para un host JavaScript. syscall/js permite llamar a sus APIs, incluido el DOM cuando el host es un navegador."
+      },
+      {
+        "id": "lenguajes/go/plataformas/wasi",
+        "label": "WASI y wasip1",
+        "description": "GOOS=wasip1 y GOARCH=wasm producen un programa que usa WASI Preview 1 para operaciones como escribir a la salida del host."
+      },
+      {
+        "id": "lenguajes/go/plataformas/cgo",
+        "label": "CGO y dependencias nativas",
+        "description": "CGO permite declarar y llamar funciones C desde Go. Al compilar un paquete con import \"C\", Go incorpora las fuentes C del mismo directorio."
+      },
+      {
+        "id": "lenguajes/go/plataformas/distribucion",
+        "label": "Binarios y distribución",
+        "description": "go build -o fija el nombre del ejecutable. go version -m muestra versión de Go, módulo y opciones de compilación incluidas en el binario."
+      }
+    ]
   }
 ];

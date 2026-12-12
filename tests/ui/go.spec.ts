@@ -207,3 +207,38 @@ test('Go: inventario concurrente y diagnóstico de carrera con corrección', asy
   const fixed = page.locator('[data-go-example="Proteger el mismo contador con un mutex"]');
   await expect(fixed.locator('pre').first()).toContainText('mu.Lock()');
 });
+
+test('Go: busca HTTP, descarga sus datos y abre una receta de CGO para ejecución local', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('servidor local Go');
+  const route = root + '/http/servidor';
+  await search.locator(`a[href="${route}"]`).click();
+  await expect(page).toHaveURL(route);
+  const server = page.locator('[data-go-example="Servir el inventario y comprobar dos rutas"]');
+  await server.getByText('Ver salida esperada', {exact: true}).click();
+  const output = server.getByRole('region', {name: /^Resultado de/});
+  await expect(output).toContainText('404 producto no encontrado');
+  await expect(output).toContainText('Pan');
+  await server.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(server).toContainText('go run ./cmd/servidor -comprobar');
+  const [json] = await Promise.all([
+    page.waitForEvent('download'),
+    server.getByRole('link', {name: 'Descargar datos/productos.json', exact: true}).click(),
+  ]);
+  expect(json.suggestedFilename()).toBe('productos.json');
+
+  await page.goto(root + '/plataformas/cgo');
+  const cgo = page.locator('[data-go-example="Llamar una función definida en C"]');
+  await cgo.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await cgo.locator('summary').filter({hasText: /^sum\.h$/}).click();
+  await expect(cgo.locator('pre').filter({hasText: 'int sumar(int a, int b);'})).toBeVisible();
+  const [project] = await Promise.all([
+    page.waitForEvent('download'),
+    cgo.getByRole('link', {name: 'Descargar proyecto ZIP', exact: true}).click(),
+  ]);
+  expect(project.suggestedFilename()).toBe('sumar-desde-c.zip');
+  await expect(page.getByRole('button', {name: /^Probar este ejemplo:|^Practicar Go$/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});

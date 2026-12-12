@@ -67,8 +67,9 @@ function parseSources(blocks, main, id, tool) {
   return blocks.map(([, language, path, code]) => {
     if (tool === 'go') {
       const manifest = /^(?:[a-z0-9][a-z0-9_-]*\/)*go\.(?:mod|sum|work(?:\.sum)?)$/.test(path);
-      const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.go$/.test(path);
-      if ((!manifest && !source) || language !== (manifest ? 'text' : 'go') || !code.trim()
+      const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:go|c|h|html|mjs)$/.test(path);
+      const expected = /\.go$/.test(path) ? 'go' : /\.[ch]$/.test(path) ? 'c' : 'text';
+      if ((!manifest && !source) || language !== expected || !code.trim()
         || [...used].some(name => name === path || name.startsWith(path + '/') || path.startsWith(name + '/'))) {
         throw new Error('Archivo de proyecto inválido en ' + id);
       }

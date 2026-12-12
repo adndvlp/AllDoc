@@ -1,0 +1,6 @@
+id,nombre,categoria,stock,precio_centavos
+1,Café,bebidas,4,2500
+2,Té,bebidas,0,1800
+3,Pan,alimentos,7,1200
+4,Agua,bebidas,4,1000
+5,Café descafeinado,bebidas,1,2600

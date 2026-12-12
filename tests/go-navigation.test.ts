@@ -13,7 +13,7 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica B1 a B5 en Lenguajes y conserva la ficha canónica de append', async () => {
+test('Go publica B1 a B6 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
   assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
@@ -38,6 +38,10 @@ test('Go publica B1 a B5 en Lenguajes y conserva la ficha canónica de append', 
     ['concurrencia', true, 11, root + '/concurrencia/definicion'],
     ['canales', true, 9, root + '/canales/definicion'],
     ['tiempo-cancelacion', true, 8, root + '/tiempo-cancelacion/definicion'],
+    ['entrada-salida', true, 10, root + '/entrada-salida/definicion'],
+    ['biblioteca', true, 8, root + '/biblioteca/definicion'],
+    ['http', true, 7, root + '/http/definicion'],
+    ['plataformas', true, 6, root + '/plataformas/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -57,6 +61,21 @@ test('Go publica B1 a B5 en Lenguajes y conserva la ficha canónica de append', 
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(href), null);
+});
+
+test('B6 se encuentra por sintaxis y conserva las recetas locales', () => {
+  for (const [query, path] of [
+    ['fmt.Fscan', 'entrada-salida/scan'],
+    ['DisallowUnknownFields', 'biblioteca/json'],
+    ['httptest.NewRecorder', 'http/httptest'],
+    ['database/sql', 'http/database-sql'],
+    ['GOOS=wasip1', 'plataformas/wasi'],
+    ['import "C"', 'plataformas/cgo'],
+  ]) {
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);
+    assert.equal(resolvePracticeEditorContext(hit.href), null);
+  }
 });
 
 test('la sintaxis y los diagnósticos llevan a sus fichas del bloque B1', () => {

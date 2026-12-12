@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "nombre": "Café",
+    "categoria": "bebidas",
+    "stock": 4,
+    "precio_centavos": 2500
+  },
+  {
+    "id": 2,
+    "nombre": "Té",
+    "categoria": "bebidas",
+    "stock": 0,
+    "precio_centavos": 1800
+  },
+  {
+    "id": 3,
+    "nombre": "Pan",
+    "categoria": "alimentos",
+    "stock": 7,
+    "precio_centavos": 1200
+  },
+  {
+    "id": 4,
+    "nombre": "Agua",
+    "categoria": "bebidas",
+    "stock": 4,
+    "precio_centavos": 1000
+  },
+  {
+    "id": 5,
+    "nombre": "Café descafeinado",
+    "categoria": "bebidas",
+    "stock": 1,
+    "precio_centavos": 2600
+  }
+]

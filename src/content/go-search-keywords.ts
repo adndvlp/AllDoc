@@ -1282,5 +1282,199 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "contexto padre hijo",
     "context.Done cierre",
     "WaitGroup cancelación"
+  ],
+  "lenguajes/go/entrada-salida/definicion": [
+    "entrada salida Go",
+    "stdin stdout stderr",
+    "os.Stdin os.Stdout os.Stderr"
+  ],
+  "lenguajes/go/entrada-salida/scan": [
+    "fmt.Scan",
+    "fmt.Fscan",
+    "entrada estándar Go",
+    "leer enteros"
+  ],
+  "lenguajes/go/entrada-salida/bufio": [
+    "bufio.Scanner",
+    "bufio.Reader",
+    "ScanLines",
+    "ReadString",
+    "Scanner.Err"
+  ],
+  "lenguajes/go/entrada-salida/argumentos": [
+    "os.Args",
+    "flag.Parse",
+    "flag.Int",
+    "argumentos CLI Go"
+  ],
+  "lenguajes/go/entrada-salida/io": [
+    "io.Copy",
+    "io.ReadAll",
+    "io.LimitReader",
+    "io.Reader io.Writer"
+  ],
+  "lenguajes/go/entrada-salida/buffers": [
+    "bytes.Buffer",
+    "strings.NewReader",
+    "Reader Seek",
+    "memoria Go"
+  ],
+  "lenguajes/go/entrada-salida/archivos": [
+    "os.ReadFile",
+    "os.WriteFile",
+    "permisos 0600",
+    "archivos Go"
+  ],
+  "lenguajes/go/entrada-salida/open-close": [
+    "os.Open",
+    "Close",
+    "defer f.Close",
+    "leer archivo de entrada"
+  ],
+  "lenguajes/go/entrada-salida/fs-embed": [
+    "io/fs",
+    "embed.FS",
+    "go:embed",
+    "fs.ReadFile",
+    "empaquetar datos Go"
+  ],
+  "lenguajes/go/entrada-salida/rutas": [
+    "filepath.Join",
+    "filepath.Base",
+    "os.ReadDir",
+    "rutas directorios Go"
+  ],
+  "lenguajes/go/biblioteca/definicion": [
+    "biblioteca estándar Go",
+    "paquetes estándar",
+    "transformación inventario"
+  ],
+  "lenguajes/go/biblioteca/ordenacion": [
+    "sort.Ints",
+    "slices.SortFunc",
+    "cmp.Compare",
+    "ordenación Go"
+  ],
+  "lenguajes/go/biblioteca/math": [
+    "math.Sqrt",
+    "math.Round",
+    "punto flotante Go"
+  ],
+  "lenguajes/go/biblioteca/rand": [
+    "math/rand/v2",
+    "rand.NewPCG",
+    "semilla",
+    "IntN"
+  ],
+  "lenguajes/go/biblioteca/regexp": [
+    "regexp.Compile",
+    "regexp.MatchString",
+    "validar SKU",
+    "RE2 Go"
+  ],
+  "lenguajes/go/biblioteca/json": [
+    "encoding/json",
+    "json.Unmarshal",
+    "json.Decoder",
+    "DisallowUnknownFields",
+    "SyntaxError"
+  ],
+  "lenguajes/go/biblioteca/csv": [
+    "encoding/csv",
+    "csv.NewReader",
+    "csv.ErrFieldCount",
+    "strconv.Atoi"
+  ],
+  "lenguajes/go/biblioteca/logging": [
+    "log.New",
+    "log/slog",
+    "slog.NewJSONHandler",
+    "logging estructurado Go"
+  ],
+  "lenguajes/go/http/definicion": [
+    "net/http Go",
+    "HTTP petición respuesta",
+    "estado",
+    "cabeceras cuerpo"
+  ],
+  "lenguajes/go/http/cliente": [
+    "http.Client",
+    "http.NewRequestWithContext",
+    "Client.Timeout",
+    "Response.Body.Close"
+  ],
+  "lenguajes/go/http/handler": [
+    "http.Handler",
+    "http.ServeMux",
+    "ServeHTTP",
+    "Request.PathValue",
+    "GET /productos/{id}"
+  ],
+  "lenguajes/go/http/servidor": [
+    "http.Server",
+    "servidor local Go",
+    "127.0.0.1:8080",
+    "API inventario",
+    "rutas HTTP"
+  ],
+  "lenguajes/go/http/json-http": [
+    "Content-Type application/json",
+    "http.StatusCreated",
+    "WriteHeader",
+    "json.NewEncoder"
+  ],
+  "lenguajes/go/http/httptest": [
+    "httptest.NewRecorder",
+    "ResponseRecorder",
+    "httptest.NewServer",
+    "probar handler Go"
+  ],
+  "lenguajes/go/http/database-sql": [
+    "database/sql",
+    "sql.ErrNoRows",
+    "QueryRowContext",
+    "mattn/go-sqlite3",
+    "SQLite Go"
+  ],
+  "lenguajes/go/plataformas/definicion": [
+    "plataforma Go",
+    "runtime.GOOS",
+    "runtime.GOARCH",
+    "destinos Go"
+  ],
+  "lenguajes/go/plataformas/cross-compilation": [
+    "GOOS",
+    "GOARCH",
+    "cross-compilation",
+    "linux arm64",
+    "windows amd64",
+    "go version -m"
+  ],
+  "lenguajes/go/plataformas/wasm-js": [
+    "GOOS=js",
+    "GOARCH=wasm",
+    "syscall/js",
+    "wasm_exec.js",
+    "WebAssembly Go DOM"
+  ],
+  "lenguajes/go/plataformas/wasi": [
+    "GOOS=wasip1",
+    "GOARCH=wasm",
+    "WASI Preview 1",
+    "wasmtime",
+    "node:wasi"
+  ],
+  "lenguajes/go/plataformas/cgo": [
+    "CGO_ENABLED=1",
+    "import \"C\"",
+    "cgo Go C",
+    "sum.c sum.h",
+    "compilador C"
+  ],
+  "lenguajes/go/plataformas/distribucion": [
+    "go build -trimpath",
+    "go version -m",
+    "distribuir binarios Go",
+    "ejecutable"
   ]
 };

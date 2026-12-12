@@ -28,7 +28,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
-    if (['B1', 'B2', 'B3', 'B4', 'B5'].includes(block)) required.set(key, block);
+    if (block !== 'B7') required.set(key, block);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
@@ -40,6 +40,42 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
   for (const {key, children} of groups) {
     const actual = children.map(({meta}) => meta.id.split('/').at(-1));
     assert.deepEqual(actual, planned.get(key).filter(leaf => actual.includes(leaf)), key);
+  }
+});
+
+test('B6 publica datos descargables y proyectos nativos de HTTP, SQLite, WebAssembly y CGO', async () => {
+  const {groups, downloads} = await prepareGoSource(source);
+  const recipes = path => {
+    const note = groups.flatMap(({children}) => children).find(({meta}) => meta.id === 'lenguajes/go/' + path);
+    assert.ok(note, 'Falta la ficha ' + path);
+    return note.body.examples;
+  };
+  const [scan] = recipes('entrada-salida/scan');
+  assert.equal(scan.stdin, '4\n7\n');
+  assert.equal(scan.expected.stdout, '11\n');
+  assert.equal(downloads['datos/entrada.txt'].toString(), scan.stdin);
+  assert.deepEqual(JSON.parse(downloads['datos/productos.json']).map(product => product.id), [1, 2, 3, 4, 5]);
+  assert.match(downloads['datos/productos.csv'].toString(), /^id,nombre,categoria,stock,precio_centavos\n/);
+  for (const kind of ['json', 'csv']) {
+    const [valid, invalid] = recipes('biblioteca/' + kind);
+    assert.deepEqual(valid.inputFiles, ['datos/productos.' + kind]);
+    assert.equal(valid.expected.stdout, '5 productos, 16 unidades\n');
+    assert.match(invalid.expected.stdout, /inválid[oa]/);
+  }
+  const [http] = recipes('http/servidor');
+  assert.match(http.expected.stdout, /^200 \{"id":3,"nombre":"Pan","stock":7\}\n404 /);
+  assert.ok(http.sourceFiles.some(file => file.path.endsWith('_test.go') && file.code.includes('httptest.NewServer')));
+  const [sql] = recipes('http/database-sql');
+  assert.match(sql.sourceFiles.find(file => file.path === 'go.mod').code, /require github\.com\/mattn\/go-sqlite3 v1\.14\.32/);
+  assert.ok(sql.sourceFiles.some(file => file.path === 'go.sum'));
+  assert.equal(sql.expected.stdout, 'Pan 7\nsin producto\n');
+  assert.match(recipes('plataformas/wasm-js')[0].commands, /GOOS=js GOARCH=wasm/);
+  assert.match(recipes('plataformas/wasi')[0].commands, /GOOS=wasip1 GOARCH=wasm/);
+  const [cgo] = recipes('plataformas/cgo');
+  assert.equal(cgo.expected.stdout, '5\n');
+  const zip = await JSZip.loadAsync(downloads[cgo.archive]);
+  for (const path of ['main.go', 'sum.c', 'sum.h', 'go.mod']) {
+    assert.ok(zip.file(cgo.archive.split('/').at(-1).slice(0, -4) + '/' + path), path);
   }
 });
 
