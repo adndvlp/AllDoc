@@ -12,7 +12,9 @@ execute.addEventListener('click', () => {
   execute.disabled = true;
   stop.disabled = false;
   transcript.textContent = '';
-  state.pending = run(editor.value, stage => {feedback.textContent = stage;}).catch(error => ({phase: 'infrastructure', detail: error.message})).then(result => {
+  const execution = state.execution;
+  state.execution = undefined;
+  state.pending = run(editor.value, stage => {feedback.textContent = stage;}, execution).catch(error => ({phase: 'infrastructure', detail: error.message})).then(result => {
     feedback.textContent = result.phase;
     transcript.textContent = [result.stdout, result.stderr, result.trap, result.detail,
       result.truncated ? 'Salida truncada' : undefined].filter(Boolean).join('\n');

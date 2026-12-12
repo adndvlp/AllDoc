@@ -158,6 +158,30 @@ export const notes = [
         ],
         "textOutput": "Pan 7\n",
         "resultLabel": "Ver salida esperada"
+      },
+      {
+        "id": "go/entrada-salida/argumentos/leer-argumentos",
+        "title": "Leer la opción -id del programa",
+        "language": "go",
+        "code": "package main\n\nimport (\n\t\"flag\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tid := flag.Int(\"id\", 0, \"identificador del producto\")\n\tflag.Parse()\n\tfmt.Println(\"ID:\", *id)\n}",
+        "filename": "main.go",
+        "commands": "go run main.go -id 3",
+        "instructions": "Cambia el ID recibido del entorno y distingue los argumentos de la ruta del ejecutable.",
+        "requirements": "Go 1.27 o posterior. Verificado con Go 1.27.4.",
+        "profile": "go-native",
+        "external": true,
+        "resultKind": "salida",
+        "expected": {
+          "stdout": "ID: 3\n",
+          "stderr": "",
+          "status": 0
+        },
+        "args": [
+          "-id",
+          "3"
+        ],
+        "textOutput": "ID: 3\n",
+        "resultLabel": "Ver salida esperada"
       }
     ]
   },

@@ -10,6 +10,9 @@ on:
       - 'specs/go/verification*.mjs'
       - 'scripts/lib/go-*.mjs'
       - 'scripts/lib/go-browser-*.go'
+      - 'scripts/lib/c-browser-vfs.mjs'
+      - 'scripts/lib/c-browser-files.mjs'
+      - 'scripts/lib/c-browser-input.mjs'
       - 'scripts/probe-go-browser.mjs'
       - 'scripts/build-practice-runtime.mjs'
       - 'src/practice/adapters/go/**'
@@ -25,6 +28,7 @@ on:
       - 'tests/go-practice.test.ts'
       - 'tests/go-b23.test.mjs'
       - 'tests/go-b5.test.mjs'
+      - 'tests/go-b6.test.mjs'
       - 'tests/ui/go.spec.ts'
       - 'tests/ui/go-practice.spec.ts'
       - 'playwright.config.ts'
@@ -56,7 +60,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck && npm run typecheck:tests
       - run: >-
-          node --test tests/go-practice.test.ts tests/go-b23.test.mjs tests/go-b5.test.mjs tests/go-browser-probe.test.mjs tests/practice-bridge.test.ts
+          node --test tests/go-practice.test.ts tests/go-b23.test.mjs tests/go-b5.test.mjs tests/go-b6.test.mjs tests/go-browser-probe.test.mjs tests/practice-bridge.test.ts
           tests/practice-session.test.ts tests/practice-drafts.test.ts tests/practice-isolation.test.ts
       - name: Preparar los motores y el navegador
         run: |

@@ -1,7 +1,11 @@
 import type {PracticeEditorContext, Workspace} from '../../contracts.ts';
 import {goEnvironment, goFile, goPracticeExample, goSchema} from './environment.ts';
 
-type Chapter = {notes: readonly {id: string; examples: readonly {id: string; filename: string; code: string}[]}[]};
+import {goB6Recipe} from '../../../../scripts/lib/go-b6-recipes.mjs';
+import {readCInput, type CInput} from '../../../../scripts/lib/c-browser-input.mjs';
+
+type Example = {id: string; filename: string; code: string; stdin?: string; args?: CInput['args']};
+type Chapter = {notes: readonly {id: string; examples: readonly Example[]}[]};
 const chapters = new Map<string, () => Promise<Chapter>>([
   ['fundamentos', () => import('../../../content/notes/go/fundamentos.ts')],
   ['texto', () => import('../../../content/notes/go/texto.ts')],
@@ -17,6 +21,9 @@ const chapters = new Map<string, () => Promise<Chapter>>([
   ['concurrencia', () => import('../../../content/notes/go/concurrencia.ts')],
   ['canales', () => import('../../../content/notes/go/canales.ts')],
   ['tiempo-cancelacion', () => import('../../../content/notes/go/tiempo-cancelacion.ts')],
+  ['entrada-salida', () => import('../../../content/notes/go/entrada-salida.ts')],
+  ['biblioteca', () => import('../../../content/notes/go/biblioteca.ts')],
+  ['http', () => import('../../../content/notes/go/http.ts')],
 ]);
 
 export async function bootstrapGo(context: PracticeEditorContext) {
@@ -27,8 +34,11 @@ export async function bootstrapGo(context: PracticeEditorContext) {
   if (!example || id !== context.profile.defaultExampleId || example.filename !== goFile) {
     throw new Error('Ejemplo inicial de Go no disponible');
   }
+  const inputKey = goB6Recipe(id)?.input;
+  const input = inputKey === undefined ? undefined : readCInput({[inputKey]: example[inputKey]});
+  if (inputKey && input?.[inputKey] === undefined) throw new Error('Falta la entrada de la receta de Go');
   const workspace: Workspace = {id: context.workspaceKey, toolKey: context.toolKey, profileId: context.profile.id,
     dataset: context.profile.defaultDataset, files: [{path: goFile, languageId: 'go', content: example.code}],
-    activeFile: goFile, revision: 0, environmentVersion: goEnvironment.version};
+    activeFile: goFile, revision: 0, environmentVersion: goEnvironment.version, ...(input && {input})};
   return {workspace, environment: goEnvironment, schema: goSchema};
 }

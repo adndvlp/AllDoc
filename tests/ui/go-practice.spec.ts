@@ -21,6 +21,60 @@ async function open(page: Page) {
   return (await openPracticeRegion(page, 'editor')).getByRole('textbox', {name: 'Código Go', exact: true});
 }
 
+test('Go práctica: stdin editable, EOF y borrador persistente', async ({page}) => {
+  test.setTimeout(90_000);
+  await page.goto(root + '/entrada-salida/scan');
+  await open(page);
+  const stdin = panel(page).getByRole('textbox', {name: 'Entrada estándar', exact: true});
+  await expect(stdin).toHaveValue('4\n7\n');
+  await run(page).click();
+  await expect(stdout(page)).toHaveText('11');
+  await stdin.fill('9\n13');
+  await expect(practiceResults(page).getByText('Este resultado corresponde a una versión anterior del código.')).toBeVisible();
+  await run(page).click();
+  await expect(stdout(page)).toHaveText('22');
+  await stdin.fill('9\n');
+  await run(page).click();
+  await expect(practiceResults(page).getByRole('group', {name: 'stderr'}).locator('pre')).toHaveText('Se requieren dos enteros');
+  await expect(panel(page).getByText('Guardado local', {exact: true})).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', {name: 'Practicar Go', exact: true}).click();
+  await expect(stdin).toHaveValue('9\n');
+});
+
+test('Go práctica: datos descargables, escritura efímera y Recorder sin red', async ({page, context}) => {
+  test.setTimeout(100_000);
+  await page.goto(root + '/biblioteca/json');
+  await open(page);
+  const inputs = await openPracticeRegion(page, 'data');
+  await inputs.locator('summary').filter({hasText: 'datos/productos.json'}).click();
+  await expect(inputs.getByLabel('Vista previa de datos/productos.json')).toContainText('Café');
+  await run(page).click();
+  await expect(stdout(page)).toHaveText('5 productos, 16 unidades');
+
+  await page.goto(root + '/entrada-salida/archivos');
+  const editor = await open(page);
+  await run(page).click();
+  await expect(stdout(page)).toHaveText('Pan: 7');
+  const outputs = await openPracticeRegion(page, 'data');
+  const report = outputs.locator('summary').filter({hasText: 'resumen.txt'});
+  await report.click();
+  await expect(outputs.getByLabel('Vista previa de resumen.txt')).toHaveText('Pan: 7');
+  await editor.fill('package main\nimport ("fmt"; "os")\nfunc main() { _, err := os.ReadFile("resumen.txt"); fmt.Println(os.IsNotExist(err)) }');
+  await run(page).click();
+  await expect(stdout(page)).toHaveText('true');
+  await expect(report).toHaveCount(0);
+
+  await page.goto(root + '/http/httptest');
+  await open(page);
+  await context.setOffline(true);
+  try {
+    await run(page).click();
+    await expect(stdout(page)).toContainText('200 disponible\nPan 7');
+    await expect(stdout(page)).toContainText('404');
+  } finally {await context.setOffline(false);}
+});
+
 test('Go práctica: carga diferida, sugerencias, archivo completo sin red y diagnóstico navegable', async ({page, context}) => {
   test.setTimeout(90_000);
   const traffic: string[] = [];
@@ -36,7 +90,7 @@ test('Go práctica: carga diferida, sugerencias, archivo completo sin red y diag
   await expect(practiceResults(page)).toHaveCount(0);
   const packages = panel(page).getByText('Paquetes disponibles', {exact: true});
   await packages.click();
-  await expect(panel(page).getByText(/bytes, cmp, context, encoding\/json, errors, fmt/)).toBeVisible();
+  await expect(panel(page).getByText(/bufio, bytes, cmp, context, encoding\/csv, encoding\/json/)).toBeVisible();
   await packages.click();
   const frame = page.frames().find(item => item.url().endsWith('/go/frame.html'))!;
   expect(await frame.evaluate(() => {

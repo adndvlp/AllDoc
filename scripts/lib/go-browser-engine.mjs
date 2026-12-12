@@ -78,7 +78,7 @@ export function createGoEngine() {
     });
   }
 
-  async function run(source, phase = () => {}) {
+  async function run(source, phase = () => {}, execution) {
     if (job) throw new Error('Ya hay una ejecución de Go en curso');
     if (encoder.encode(source).length > sourceLimit) return {phase: 'rejected', detail: 'main.go supera 64 KiB'};
     const task = {cancelled: false};
@@ -96,7 +96,8 @@ export function createGoEngine() {
         if (timeout <= 0) return {phase: 'timeout', stage, measurements};
         phase(stage);
         const library = stage === 'compile' || stage === 'link' ? binaries.library : undefined;
-        const {artifact, ...result} = await runStage(stage, {module: binaries[name], source, library, object}, timeout, task);
+        const {artifact, ...result} = await runStage(stage, {module: binaries[name], source, library, object,
+          ...(stage === 'execute' && {execution})}, timeout, task);
         if (task.cancelled || result.cancelled) return {phase: 'cancelled', stage, measurements};
         const {ms, memoryBytes} = result;
         if (ms !== undefined) measurements[stage] = {ms, memoryBytes};

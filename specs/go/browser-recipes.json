@@ -1,7 +1,7 @@
 {
   "version": "1.27.4",
   "target": "wasip1/wasm",
-  "fingerprint": "2ae1dadce8be382ece1d6fd9074acf2b8bbae289f9317474e573a56d0ce2c2a9",
+  "fingerprint": "137cb1f0aa76b4b11f33a9c641446b7b4ab1823406037b3a8cf53ef4def8095b",
   "native": true,
   "engines": {
     "chromium": "159.0.8154.6",
@@ -129,6 +129,27 @@
     "go/tiempo-cancelacion/context/consultar-contexto": "d7467f6a7bbb12d0c0f0f19eca01100f4984362fd13d57911bf8b9cca9f0f625",
     "go/tiempo-cancelacion/with-cancel/confirmar-cancelacion": "25996b3984e040681b8ae64d28e4bf8fc3760c059e9f533c722681de5f8b18a2",
     "go/tiempo-cancelacion/deadline/comprobar-deadline": "f0b9ee203a49b192384608c00cdc2430da6364c7045a9f774b20016a2b3ada4e",
-    "go/tiempo-cancelacion/propagacion/cancelar-desde-el-padre": "738cc13cf828cc5fd70fb6acfe6d59b2c4d965ce767f6e04b88e8df690fe0669"
+    "go/tiempo-cancelacion/propagacion/cancelar-desde-el-padre": "738cc13cf828cc5fd70fb6acfe6d59b2c4d965ce767f6e04b88e8df690fe0669",
+    "go/entrada-salida/definicion/separar-flujos": "b44d21770f22f78188d598f22bf4dafb18f4164da155b1d35748afbf921af11d",
+    "go/entrada-salida/scan/sumar-entrada": "d0674a34ff0d3a3d55ec1f859de67bd5fee024b1da1383185c08239f8fbd8188",
+    "go/entrada-salida/scan/leer-desde-reader": "5b33110dfeb18475b30299b174c6ce6fa21727f19fb3811ff349f8c29079777c",
+    "go/entrada-salida/bufio/leer-lineas": "b2df6722c82cef32ab384de54e7072fe1feda56b4720b8d200a6664f608d78af",
+    "go/entrada-salida/argumentos/leer-argumentos": "de584e7ae013b639dae6fbc5408362d7e08d4834ec652d3f8d94aaa5c5e65094",
+    "go/entrada-salida/io/copiar-y-leer": "f9dc89337564c8077428dcf156728064a616bdddc397551a56244eb468f45113",
+    "go/entrada-salida/buffers/armar-informe": "cf432f4ecf5309c4c98e4cf9becb2ef3c62a788bab5f2397480f51046abb9b78",
+    "go/entrada-salida/archivos/guardar-resumen": "62c47ba47369d28c2505b803ca02f47274f9123b90c8e6a20f2b0800f5b0bf43",
+    "go/entrada-salida/open-close/leer-archivo-lineas": "704efb3eb5068a7a50c92a7a6c612db219b0a5473c717599a7eb8c49de2c963c",
+    "go/biblioteca/definicion/resumir-inventario": "7d288e66e61e9d45ad89d5b756902ce410bb326be20944a45433b744133d8519",
+    "go/biblioteca/ordenacion/ordenar-stock": "4bd5f41364157ac65481ca549986ec636c5f131246a361e41d87966d34ef426e",
+    "go/biblioteca/math/calcular-distancia": "32f387642c230b44ab68e16506a4a92001f04f449b6012e77efd3b5cace227ba",
+    "go/biblioteca/rand/repetir-muestra": "23bae39dcfafbec8d2bee6fb58f410cb651276e6032dacc52ad45f9c280e2c33",
+    "go/biblioteca/regexp/validar-sku": "e79ee1f83d3a636fefaa8c142db118211e8af40fe37f70b691b064b2008bbaa5",
+    "go/biblioteca/json/leer-inventario-json": "eb0423cc05ec7effc1a95f0a222c7dde385da9567eecb96bdafc726209563cd0",
+    "go/biblioteca/json/rechazar-json": "46945b3aff896ec9f59b675cde57eac92e26fef419471e214c4c3c33778e9c41",
+    "go/biblioteca/csv/leer-inventario-csv": "a2f0e37a52bb1dd5d3fa6a27293c0574c7e446820e71885c37eaa38f15f83a0d",
+    "go/biblioteca/csv/rechazar-csv": "0f04957ead57cf7f2416861c350b49babd82fa9824356f4e9bf0ac5ab80d5121",
+    "go/biblioteca/logging/registrar-consulta": "9fb13c10fcfb64f39458514bfafa754e0af00a74a12d9c323a33b452be1b3831",
+    "go/http/handler/despachar-ruta": "f1e3051de2fd7a39ad0abf47b9211bfe504e9b8c9cbf0415055070a52842dee1",
+    "go/http/httptest/grabar-respuesta": "92448d998de8695f3a710a4114c7d5b118339a0fc62debbd800c9b65d8a9eb3f"
   }
 }

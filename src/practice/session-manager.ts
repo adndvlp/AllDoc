@@ -9,7 +9,7 @@ import {cFileBytesLimit, type CFileSeed} from '../../scripts/lib/c-browser-files
 import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
 import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
 import {csharpPracticeExample, csharpRuntimeId, csharpSourceBytes} from './adapters/csharp/environment.ts';
-import {goPracticeExample, goRuntimeId, goSourceBytes} from './adapters/go/environment.ts';
+import {goPracticeExample, goRuntimeId, goSourceBytes, isGoFileDataset} from './adapters/go/environment.ts';
 import {cPracticeExample} from './adapters/c/examples.ts';
 import {asmSourceBytes} from './adapters/asm/environment.ts';
 import {asmPracticeExample} from './adapters/asm/examples.ts';
@@ -155,7 +155,8 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         if (!live(generation) || abort.signal.aborted) return;
         if (retirementError) throw retirementError;
         if (dataset.reference.id !== ctx.profile.defaultDataset.id || dataset.reference.version !== ctx.profile.defaultDataset.version) throw new Error('Dataset incompatible');
-        if (ctx.profile.runtimeId === cRuntimeId && isCFileDataset(dataset.reference)) publish({dataFiles: dataset.files});
+        if (ctx.profile.runtimeId === cRuntimeId && isCFileDataset(dataset.reference)
+          || ctx.profile.runtimeId === goRuntimeId && isGoFileDataset(dataset.reference)) publish({dataFiles: dataset.files});
         // Publicar el recurso antes de await init permite disponer una inicialización cancelada.
         allocatedRuntime = factories.createRuntime();
         allocatedCompletion = factories.createCompletion(allocatedRuntime);
@@ -336,7 +337,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         workspaceId: value.id, revision: value.revision, files: value.files, entryFile: c ? cFile : value.activeFile,
         ...(value.input && {input: value.input}),
         ...(selection ? {selection: Object.freeze({...selection})} : {})});
-      const filePractice = state.context.profile.runtimeId === cRuntimeId && isCFileDataset(value.dataset);
+      const filePractice = c && isCFileDataset(value.dataset) || go && isGoFileDataset(value.dataset);
       const maxOutputBytes = options.maxOutputBytes ?? 1_048_576 + (filePractice ? cFileBytesLimit : 0);
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,

@@ -1,0 +1,25 @@
+const recipes = new Map([
+  ['entrada-salida/definicion/separar-flujos', {}],
+  ['entrada-salida/scan/sumar-entrada', {input: 'stdin'}],
+  ['entrada-salida/scan/leer-desde-reader', {}],
+  ['entrada-salida/bufio/leer-lineas', {}],
+  ['entrada-salida/argumentos/leer-argumentos', {input: 'args'}],
+  ['entrada-salida/io/copiar-y-leer', {}],
+  ['entrada-salida/buffers/armar-informe', {}],
+  ['entrada-salida/archivos/guardar-resumen', {files: []}],
+  ['entrada-salida/open-close/leer-archivo-lineas', {files: ['datos/entrada.txt']}],
+  ['biblioteca/definicion/resumir-inventario', {}],
+  ['biblioteca/ordenacion/ordenar-stock', {}],
+  ['biblioteca/math/calcular-distancia', {}],
+  ['biblioteca/rand/repetir-muestra', {}],
+  ['biblioteca/regexp/validar-sku', {}],
+  ['biblioteca/json/leer-inventario-json', {files: ['datos/productos.json']}],
+  ['biblioteca/json/rechazar-json', {files: ['datos/productos-invalido.json']}],
+  ['biblioteca/csv/leer-inventario-csv', {files: ['datos/productos.csv']}],
+  ['biblioteca/csv/rechazar-csv', {files: ['datos/productos-invalido.csv']}],
+  ['biblioteca/logging/registrar-consulta', {}],
+  ['http/handler/despachar-ruta', {}],
+  ['http/httptest/grabar-respuesta', {}],
+]);
+
+export const goB6Recipe = id => typeof id === 'string' && id.startsWith('go/') ? recipes.get(id.slice(3)) : undefined;

@@ -192,20 +192,20 @@ export const notes = [
         "id": "go/http/httptest/grabar-respuesta",
         "title": "Probar un handler sin abrir un puerto",
         "language": "go",
-        "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc main() {\n\thandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tw.Header().Set(\"X-Inventario\", \"disponible\")\n\t\tfmt.Fprintln(w, \"Pan 7\")\n\t})\n\trecorder := httptest.NewRecorder()\n\thandler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, \"/productos/3\", nil))\n\tfmt.Printf(\"%d %s\\n%s\", recorder.Code, recorder.Header().Get(\"X-Inventario\"), recorder.Body.String())\n}",
+        "code": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n\t\"net/http/httptest\"\n)\n\nfunc main() {\n\thandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {\n\t\tif r.URL.Path != \"/productos/3\" {\n\t\t\tw.WriteHeader(http.StatusNotFound)\n\t\t\tfmt.Fprintln(w, \"producto no encontrado\")\n\t\t\treturn\n\t\t}\n\t\tw.Header().Set(\"X-Inventario\", \"disponible\")\n\t\tfmt.Fprintln(w, \"Pan 7\")\n\t})\n\tfor _, path := range []string{\"/productos/3\", \"/productos/99\"} {\n\t\trecorder := httptest.NewRecorder()\n\t\thandler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))\n\t\tif value := recorder.Header().Get(\"X-Inventario\"); value != \"\" {\n\t\t\tfmt.Println(recorder.Code, value)\n\t\t} else {\n\t\t\tfmt.Println(recorder.Code)\n\t\t}\n\t\tfmt.Print(recorder.Body.String())\n\t}\n}",
         "filename": "main.go",
         "commands": "go run main.go",
-        "instructions": "Llama a ServeHTTP directamente y revisa la respuesta grabada.",
+        "instructions": "Llama a ServeHTTP directamente y compara la respuesta del producto 3 con la del ID 99.",
         "requirements": "Go 1.27 o posterior. Verificado con Go 1.27.4.",
         "profile": "go-native",
         "external": true,
         "resultKind": "salida",
         "expected": {
-          "stdout": "200 disponible\nPan 7\n",
+          "stdout": "200 disponible\nPan 7\n404\nproducto no encontrado\n",
           "stderr": "",
           "status": 0
         },
-        "textOutput": "200 disponible\nPan 7\n",
+        "textOutput": "200 disponible\nPan 7\n404\nproducto no encontrado\n",
         "resultLabel": "Ver salida esperada"
       }
     ]

@@ -1,9 +1,11 @@
 import type {RunRequest, RuntimeEvent} from '../../contracts.ts';
 import {goFile} from './environment.ts';
+import type {CFileChange} from '../../../../scripts/lib/c-browser-files.mjs';
 
 export type GoStage = 'check' | 'compile' | 'link' | 'execute';
 export type GoOutcome = {phase: GoStage | 'timeout' | 'cancelled' | 'infrastructure' | 'rejected';
-  stage?: GoStage; stdout?: string; stderr?: string; exit?: number | null; trap?: string; detail?: string; truncated?: boolean};
+  stage?: GoStage; stdout?: string; stderr?: string; exit?: number | null; trap?: string; detail?: string; truncated?: boolean;
+  files?: readonly CFileChange[]};
 
 export const goIdentity = ({runId, generation, revision}: RunRequest) => ({protocolVersion: 1 as const, runId, generation, revision});
 
@@ -28,6 +30,7 @@ export function goEvents(request: RunRequest, result: GoOutcome): RuntimeEvent[]
   if (phase === 'execute') {
     if (stdout) events.push({...identity, type: 'stream', channel: 'stdout', text: stdout});
     if (stderr) events.push({...identity, type: 'stream', channel: 'stderr', text: stderr});
+    if (result.files?.length) events.push({...identity, type: 'c-files', files: result.files});
     if (exit !== 0) events.push({...identity, type: 'error', message: trap || 'El programa Go terminó con error'});
     if (typeof exit === 'number') events.push({...identity, type: 'progress', phase: 'Código de salida ' + exit});
   } else if (phase === 'check' || phase === 'compile' || phase === 'link') {

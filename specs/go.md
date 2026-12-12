@@ -8854,6 +8854,37 @@ go run ./cmd/inventario -id 3
 
 **Resultado esperado** {"stdout":"Pan 7\n","stderr":"","status":0}
 
+#### Leer la opción -id del programa
+
+**Clave** `leer-argumentos`
+**Objetivo** Cambia el ID recibido del entorno y distingue los argumentos de la ruta del ejecutable.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Argumentos** ["-id","3"]
+
+```go
+package main
+
+import (
+	"flag"
+	"fmt"
+)
+
+func main() {
+	id := flag.Int("id", 0, "identificador del producto")
+	flag.Parse()
+	fmt.Println("ID:", *id)
+}
+```
+
+```bash
+go run main.go -id 3
+```
+
+**Resultado esperado** {"stdout":"ID: 3\n","stderr":"","status":0}
+
 ### io.Copy e io.ReadAll
 **Clave** `io`
 **Definición** io.Copy transfiere datos entre un Reader y un Writer. io.ReadAll reúne los bytes disponibles hasta EOF.
@@ -10002,7 +10033,7 @@ go run main.go
 
 #### Probar un handler sin abrir un puerto
 **Clave** `grabar-respuesta`
-**Objetivo** Llama a ServeHTTP directamente y revisa la respuesta grabada.
+**Objetivo** Llama a ServeHTTP directamente y compara la respuesta del producto 3 con la del ID 99.
 **Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
 **Perfil** `go-native`
 **Archivo** `main.go`
@@ -10019,12 +10050,24 @@ import (
 
 func main() {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/productos/3" {
+			w.WriteHeader(http.StatusNotFound)
+			fmt.Fprintln(w, "producto no encontrado")
+			return
+		}
 		w.Header().Set("X-Inventario", "disponible")
 		fmt.Fprintln(w, "Pan 7")
 	})
-	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/productos/3", nil))
-	fmt.Printf("%d %s\n%s", recorder.Code, recorder.Header().Get("X-Inventario"), recorder.Body.String())
+	for _, path := range []string{"/productos/3", "/productos/99"} {
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
+		if value := recorder.Header().Get("X-Inventario"); value != "" {
+			fmt.Println(recorder.Code, value)
+		} else {
+			fmt.Println(recorder.Code)
+		}
+		fmt.Print(recorder.Body.String())
+	}
 }
 ```
 
@@ -10032,7 +10075,7 @@ func main() {
 go run main.go
 ```
 
-**Resultado esperado** {"stdout":"200 disponible\nPan 7\n","stderr":"","status":0}
+**Resultado esperado** {"stdout":"200 disponible\nPan 7\n404\nproducto no encontrado\n","stderr":"","status":0}
 
 ### database/sql y driver
 **Clave** `database-sql`

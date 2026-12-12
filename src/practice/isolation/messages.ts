@@ -7,7 +7,8 @@ import {cppDataset, cppEnvironment, cppFile, cppPracticeExampleIds, cppRuntimeId
 import {csharpDatasetForExample, csharpEnvironment, csharpFile, csharpPracticeExampleIds, csharpRuntimeId, csharpSchemaForDataset,
   csharpSourceBytes, csharpToolKey} from '../adapters/csharp/environment.ts';
 import {readCsharpInput} from '../adapters/csharp/input.ts';
-import {goDataset, goEnvironment, goFile, goPracticeExampleIds, goRuntimeId, goSchema, goSourceBytes, goToolKey} from '../adapters/go/environment.ts';
+import {goDatasetForExample, goEnvironment, goFile, goPracticeExampleIds, goRuntimeId, goSchema, goSourceBytes, goToolKey} from '../adapters/go/environment.ts';
+import {goB6Recipe} from '../../../scripts/lib/go-b6-recipes.mjs';
 import {isCProjectExample} from '../adapters/c/examples.ts';
 import {readCInput} from '../../../scripts/lib/c-browser-input.mjs';
 import {isCFileSeed} from '../../../scripts/lib/c-browser-files.mjs';
@@ -38,7 +39,7 @@ export function isRunRequest(v: unknown): v is RunRequest {
       && new TextEncoder().encode(file.content).length <= csharpSourceBytes;
   }
   if (v.input !== undefined) {
-    if (file?.languageId !== 'c' && file?.languageId !== 'cpp') return false;
+    if (file?.languageId !== 'c' && file?.languageId !== 'cpp' && file?.languageId !== 'go') return false;
     try {readCInput(v.input);} catch {return false;}
   }
   if (file?.languageId === 'rust') return files.length === 1 && v.entryFile === rustFile && v.selection === undefined
@@ -72,6 +73,14 @@ function isCsharpDataset(example: unknown, reference: DatasetReference | undefin
     && record(schema) && schema.version === seed.version && Array.isArray(schema.entities) && schema.entities.length === seed.entities.length;
 }
 
+function isGoDataset(example: unknown, reference: DatasetReference | undefined, files: unknown) {
+  if (typeof example !== 'string' || !goPracticeExampleIds.includes(example) || !reference || !isCFileSeed(files)) return false;
+  const expected = goDatasetForExample(example);
+  const paths = goB6Recipe(example)?.files ?? [];
+  return reference.id === expected.id && reference.version === expected.version
+    && paths.length === files.length && paths.every((path, index) => path === files[index].path);
+}
+
 export function isRuntimeContext(v: unknown): v is RuntimeContext {
   if (!record(v) || !record(v.profile) || !record(v.environment) || !record(v.dataset)) return false;
   const p = v.profile, e = v.environment, d = v.dataset;
@@ -83,9 +92,7 @@ export function isRuntimeContext(v: unknown): v is RuntimeContext {
     || (p.runtimeId === 'webr' && p.languageId === 'r')
     || (p.runtimeId === goRuntimeId && p.languageId === 'go' && p.id === goRuntimeId && p.toolKey === goToolKey
       && e.version === goEnvironment.version && record(e.runtime) && e.runtime.version === goEnvironment.runtime.version
-      && reference?.id === goDataset.id && reference.version === goDataset.version
-      && goPracticeExampleIds.some(id => id === p.defaultExampleId)
-      && d.bootstrap === '' && Array.isArray(d.files) && !d.files.length
+      && isGoDataset(p.defaultExampleId, reference, d.files) && d.bootstrap === ''
       && record(d.schema) && d.schema.version === goSchema.version && Array.isArray(d.schema.entities) && !d.schema.entities.length
       && record(p.capabilities) && ['multipleFiles', 'tables', 'figures', 'preview'].every(key => (p.capabilities as Record<string, unknown>)[key] === false))
     || (p.runtimeId === cRuntimeId && p.languageId === 'c' && d.bootstrap === '' && reference !== undefined

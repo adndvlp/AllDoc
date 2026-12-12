@@ -34,11 +34,22 @@ class VirtualFile extends OpenFile {
   fd_read(size) {
     return (this.rights & readRight) ? super.fd_read(size) : {ret: wasi.ERRNO_BADF, data: null};
   }
+  fd_pread(size, offset) {
+    if (!(this.rights & readRight)) return {ret: wasi.ERRNO_BADF, data: null};
+    if (offset < 0n) return {ret: wasi.ERRNO_INVAL, data: null};
+    return super.fd_pread(size, offset);
+  }
   fd_write(data) {
     if (!(this.rights & writeRight)) return {ret: wasi.ERRNO_BADF, nwritten: 0};
     if (this.flags & wasi.FDFLAGS_APPEND) this.file_pos = this.file.size;
     if (!this.canResize(this.file, this.file_pos + BigInt(data.byteLength))) return {ret: wasi.ERRNO_NOSPC, nwritten: 0};
     return super.fd_write(data);
+  }
+  fd_pwrite(data, offset) {
+    if (!(this.rights & writeRight)) return {ret: wasi.ERRNO_BADF, nwritten: 0};
+    if (offset < 0n) return {ret: wasi.ERRNO_INVAL, nwritten: 0};
+    if (!this.canResize(this.file, offset + BigInt(data.byteLength))) return {ret: wasi.ERRNO_NOSPC, nwritten: 0};
+    return super.fd_pwrite(data, offset);
   }
   fd_filestat_set_size(size) {
     if (!(this.rights & writeRight)) return wasi.ERRNO_BADF;
@@ -46,7 +57,7 @@ class VirtualFile extends OpenFile {
   }
 }
 
-export function createCVfs(seed, descriptors) {
+export function createCVfs(seed, descriptors, {preopen = '.'} = {}) {
   if (!isCFileSeed(seed)) throw new Error('Datos de C inválidos');
   const originals = new Map(seed.map(({path, bytes}) => [path, bytes]));
   const files = new Map(seed.map(({path, bytes}) => [path, new File(bytes)]));
@@ -67,7 +78,7 @@ export function createCVfs(seed, descriptors) {
 
   const root = new class extends Fd {
     fd_prestat_get() {
-      return {ret: wasi.ERRNO_SUCCESS, prestat: wasi.Prestat.dir('.')};
+      return {ret: wasi.ERRNO_SUCCESS, prestat: wasi.Prestat.dir(preopen)};
     }
     fd_fdstat_get() {
       const fdstat = new wasi.Fdstat(wasi.FILETYPE_DIRECTORY, 0);

@@ -57,9 +57,10 @@ export function copyWorkspace(value: unknown): Workspace {
   const cppFileMatches = files.length === 1 && files[0].languageId === 'cpp' && value.activeFile === cppFile;
   if (cpp && !cppFileMatches) throw new Error('Archivo de C++ incompatible');
   if (csharp && !(files.length === 1 && files[0].languageId === 'csharp' && value.activeFile === csharpFile)) throw new Error('Archivo de C# incompatible');
-  if (value.profileId === goRuntimeId && value.toolKey === goToolKey
+  const go = value.profileId === goRuntimeId && value.toolKey === goToolKey;
+  if (go
     && !(files.length === 1 && files[0].languageId === 'go' && value.activeFile === goFile)) throw new Error('Archivo de Go incompatible');
-  if (value.input !== undefined && !(csharp || cpp && cppFileMatches
+  if (value.input !== undefined && !(go || csharp || cpp && cppFileMatches
     || c && files.length === 1 && files[0].languageId === 'c' && value.activeFile === cFile)) throw new Error('Entrada incompatible');
   const input = value.input === undefined ? undefined : csharp ? readCsharpInput(value.input) : readCInput(value.input);
   return Object.freeze({id: value.id, toolKey: value.toolKey, profileId: value.profileId,

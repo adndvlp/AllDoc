@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtemp, rm, writeFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {dirname, join} from 'node:path';
 import {goRecipeCases} from './go-browser-recipes.mjs';
 import {goVersion} from './go-browser-contract.mjs';
 
@@ -46,18 +46,29 @@ const completionCases = [
   {id: 'unicode', marked: source('café := 4; fmt.Println("🦫", «ca¦féPrevio»)'), includes: ['café']},
   {id: 'paquete-sombreado', marked: source('fmt := Producto{}; _ = fmt.«Pr¦»',
     'type Producto struct { Precio int }'), includes: ['Precio'], excludes: ['Println']},
-  {id: 'import-no-permitido', marked: source('os.«Rea¦»()', 'import "os"'), includes: []},
+  {id: 'import-no-permitido', marked: source('os.«Rea¦»()', 'import os "os/exec"'), includes: []},
   {id: 'contexto', marked: source('context.«WithCa¦»(context.Background())', 'import "context"'),
     includes: ['WithCancel'], detail: ['WithCancel', 'CancelFunc']},
   {id: 'grupo-de-goroutines', marked: source('var grupo sync.WaitGroup; grupo.«G¦»(func() {})', 'import "sync"'),
     includes: ['Go'], detail: ['Go', 'func()']},
 ];
 
+function filesMatch(observed, recipe) {
+  if (recipe.files === undefined) return true;
+  const expected = Object.entries(recipe.expectedFiles ?? {});
+  return Array.isArray(observed.files) && observed.files.length === expected.length
+    && expected.every(([path, bytes]) => {
+      const match = observed.files.find(file => file.path === path);
+      return match !== undefined && (bytes === null ? match.bytes === null
+        : match.bytes instanceof Uint8Array && Buffer.from(bytes).equals(Buffer.from(match.bytes)));
+    });
+}
+
 export function recipeVerdict(observed, expected, native) {
   if (!observed) return false;
   if (expected.kind === 'salida') {
     return observed.phase === 'execute' && !observed.truncated && observed.exit === expected.expected.status
-      && observed.stdout === expected.expected.stdout && observed.stderr === expected.expected.stderr;
+      && observed.stdout === expected.expected.stdout && observed.stderr === expected.expected.stderr && filesMatch(observed, expected);
   }
   const {fragment, line, phase} = expected.expected;
   if (phase === 'ejecucion') {
@@ -73,6 +84,40 @@ function describeCompileFailure(result) {
   // El driver nativo agrega el nombre temporal y el encabezado del paquete.
   const stderr = result.stderr.replace(/^.*(?:[/\\])main\.go:/gm, 'main.go:');
   return {phase: 'compile', exit: result.status, stdout: result.stdout, stderr};
+}
+
+export function b6VariantCases(recipes) {
+  const scan = recipes.find(({id}) => id === 'go/entrada-salida/scan/sumar-entrada');
+  const argv = recipes.find(({id}) => id === 'go/entrada-salida/argumentos/leer-argumentos');
+  const files = recipes.find(({id}) => id === 'go/entrada-salida/archivos/guardar-resumen');
+  return [
+    {...scan, id: scan.id + '/stdin-editado', input: {stdin: '9\n13'},
+      expected: {status: 0, stdout: '22\n', stderr: ''}},
+    {...scan, id: scan.id + '/eof', input: {stdin: '9\n'},
+      expected: {status: 1, stdout: '', stderr: 'Se requieren dos enteros\n'}},
+    {...argv, id: argv.id + '/argv-editado', input: {args: ['-id', '5', 'Piña 🦫']},
+      source: argv.source.replace('fmt.Println("ID:", *id)', 'fmt.Println("ID:", *id, flag.Arg(0))'),
+      expected: {status: 0, stdout: 'ID: 5 Piña 🦫\n', stderr: ''}},
+    {...files, id: files.id + '/fs-limpio', expectedFiles: {},
+      source: source('_, err := os.ReadFile("resumen.txt"); fmt.Println(errors.Is(err, os.ErrNotExist))',
+        'import ("fmt"; "os"; "errors")'),
+      expected: {status: 0, stdout: 'true\n', stderr: ''}},
+  ];
+}
+
+async function nativeChanges(directory, item) {
+  const originals = new Map(item.files.map(({path, content}) => [path, Buffer.from(content)]));
+  const paths = new Set([...originals.keys(), ...Object.keys(item.expectedFiles ?? {})]);
+  const changes = [];
+  for (const path of paths) {
+    const bytes = await readFile(join(directory, path)).catch(error => {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    });
+    const previous = originals.get(path) ?? null;
+    if (previous ? !bytes?.equals(previous) : bytes !== null) changes.push({path, bytes});
+  }
+  return changes;
 }
 
 export async function nativeRecipeOutcomes(go, directory) {
@@ -91,12 +136,13 @@ export async function nativeRecipeOutcomes(go, directory) {
   variants.push({...inventory, id: inventory.id + '/cancelado',
     source: inventory.source.slice(0, entry + 1) + cancellationMain,
     expected: {status: 0, stdout: 'Iniciados: [1 2]\nEntregados: 0\n', stderr: ''}});
+  variants.push(...b6VariantCases(recipes));
   const scratch = await mkdtemp(join(directory, 'recetas-'));
   const executable = join(scratch, process.platform === 'win32' ? 'main.exe' : 'main');
   const env = {...process.env, GOENV: 'off', GOWORK: 'off', GOFLAGS: '', GOTOOLCHAIN: 'local', GOPROXY: 'off',
     GOSUMDB: 'off', GOMAXPROCS: '2', GOTRACEBACK: 'single', CGO_ENABLED: '0', GOOS: '', GOARCH: ''};
-  const launch = (program, args) => {
-    const result = spawnSync(program, args, {cwd: scratch, encoding: 'utf8', env, timeout: 30_000});
+  const launch = (program, args, {cwd = scratch, input} = {}) => {
+    const result = spawnSync(program, args, {cwd, input, encoding: 'utf8', env, timeout: 30_000});
     if (result.error) throw result.error;
     return result;
   };
@@ -108,8 +154,17 @@ export async function nativeRecipeOutcomes(go, directory) {
       const build = launch(go, ['build', '-p=1', '-o', executable, 'main.go']);
       let observed = describeCompileFailure(build);
       if (build.status === 0) {
-        const run = launch(executable, []);
-        observed = {phase: 'execute', stdout: run.stdout, stderr: run.stderr, exit: run.status};
+        const working = await mkdtemp(join(scratch, 'ejecucion-'));
+        try {
+          for (const {path, content} of item.files ?? []) {
+            const destination = join(working, path);
+            await mkdir(dirname(destination), {recursive: true});
+            await writeFile(destination, Buffer.from(content));
+          }
+          const run = launch(executable, item.input?.args ?? [], {cwd: working, input: item.input?.stdin ?? ''});
+          observed = {phase: 'execute', stdout: run.stdout, stderr: run.stderr, exit: run.status,
+            ...(item.files && {files: await nativeChanges(working, item)})};
+        } finally {await rm(working, {recursive: true, force: true});}
       }
       assert.ok(recipeVerdict(observed, item), item.id + ' · ' + JSON.stringify(observed));
       outcomes.push({...item, native: observed});
@@ -121,11 +176,14 @@ export async function nativeRecipeOutcomes(go, directory) {
 export async function browserRecipeOutcomes(frame, recipes) {
   const cases = [];
   for (const item of recipes) {
-    const result = await frame.evaluate(source => {
+    const result = await frame.evaluate(({source, input, files}) => {
       document.querySelector('textarea').value = source;
+      globalThis.goProbe.state.execution = {input, files: files?.map(({path, content}) => ({
+        path, bytes: typeof content === 'string' ? new TextEncoder().encode(content) : Uint8Array.from(content),
+      }))};
       document.querySelector('#run').click();
       return globalThis.goProbe.state.pending;
-    }, item.source);
+    }, {source: item.source, input: item.input, files: item.files});
     const passed = recipeVerdict(result, item, item.native);
     cases.push({id: item.id, passed, phase: result?.phase, exit: result?.exit,
       ...(passed ? {} : {stdout: result?.stdout, stderr: result?.stderr, detail: result?.detail})});

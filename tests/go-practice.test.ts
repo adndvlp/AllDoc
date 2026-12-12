@@ -34,7 +34,8 @@ test('Go abre solo recetas B1 acreditadas y aísla el borrador por ejemplo', asy
 test('el protocolo Go admite solo un main.go completo y limita las entradas en bytes', () => {
   assert.equal(isRunRequest(request), true);
   assert.equal(isRunRequest({...request, selection: {from: 0, to: 1}}), false);
-  assert.equal(isRunRequest({...request, input: {stdin: 'dato'}}), false);
+  assert.equal(isRunRequest({...request, input: {stdin: 'dato'}}), true);
+  assert.equal(isRunRequest({...request, input: {args: ['dato\0']}}), false);
   assert.equal(isRunRequest({...request, entryFile: 'other.go', files: [{...request.files[0], path: 'other.go'}]}), false);
   assert.equal(isRunRequest({...request, files: [{...request.files[0], content: 'é'.repeat(32_769)}]}), false);
   assert.equal(isRunRequest({...request, files: [...request.files, {...request.files[0], path: 'otro.go'}]}), false);
@@ -92,14 +93,16 @@ test('el puerto de Go ignora sesiones y solicitudes obsoletas, cancela y acepta 
   const run = {...request, workspaceId: workspace.id};
   send(2, 'run', {...run, workspaceId: 'ajeno'});
   assert.equal((await next()).kind, 'failure');
-  send(3, 'run', run);
+  send(3, 'run', {...run, input: {stdin: 'dato'}});
+  assert.equal((await next()).kind, 'failure');
+  send(4, 'run', run);
   assert.equal((await next()).event.phase, 'Ejecutando Go en WASI…');
-  send(4, 'cancel', run.runId);
+  send(5, 'cancel', run.runId);
   const cancelled = [];
-  for (let message = await next(); message.id !== 4; message = await next()) cancelled.push(message);
+  for (let message = await next(); message.id !== 5; message = await next()) cancelled.push(message);
   assert.ok(cancelled.some(item => item.event?.status === 'cancelled'));
   const following = {...run, runId: 'go-2', revision: 5, files: [{...run.files[0], content: 'package main\nfunc main() { println(10) }'}]};
-  send(5, 'run', following);
+  send(6, 'run', following);
   const events = [];
   for (let message = await next(); message.kind === 'event'; message = await next()) events.push(message.event);
   assert.ok(events.every(event => event.runId === 'go-2' && event.revision === 5));
@@ -107,9 +110,9 @@ test('el puerto de Go ignora sesiones y solicitudes obsoletas, cancela y acepta 
   assert.deepEqual(received, [run.files[0].content, following.files[0].content]);
   const completion = {requestId: 'go-comp-1', workspaceId: run.workspaceId, file: 'main.go',
     generation: run.generation, revision: following.revision, document: 'sto', position: 3, schema};
-  send(6, 'complete', {...completion, workspaceId: 'ajeno'});
+  send(7, 'complete', {...completion, workspaceId: 'ajeno'});
   assert.equal((await next()).kind, 'failure');
-  send(7, 'complete', completion);
+  send(8, 'complete', completion);
   assert.deepEqual((await next()).value, {requestId: completion.requestId, workspaceId: run.workspaceId, file: 'main.go',
     generation: run.generation, revision: following.revision, from: 0, to: 3,
     items: [{label: 'stock', insertText: 'stock', detail: 'int'}]});

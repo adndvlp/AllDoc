@@ -7,6 +7,7 @@ import {practiceSurface,type PracticeLayout} from '@site/src/practice/layout';
 import {canExecutePractice} from '@site/src/practice/interaction';
 import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
 import {isCFileDataset} from '@site/src/practice/adapters/c/environment';
+import {isGoFileDataset} from '@site/src/practice/adapters/go/environment';
 import {goEnvironment} from '@site/src/practice/adapters/go/environment';
 import type {RunRequest, Workspace} from '@site/src/practice/contracts';
 import type {EditorLocation} from '@site/src/practice/editor-driver';
@@ -34,7 +35,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const go = practice.context?.profile.languageId === 'go';
   const compiled = c || cpp || csharp || go;
   const reference = practice.context?.profile.defaultDataset;
-  const cFiles = c && reference && isCFileDataset(reference);
+  const virtualFiles = reference && (c && isCFileDataset(reference) || go && isGoFileDataset(reference));
   const fileResult = practice.state.events.find(event => event.type === 'c-files');
   const channelOutput = ['rust', 'nasm', 'c', 'cpp', 'csharp', 'go'].includes(practice.context?.profile.languageId ?? '');
   const arm = isAsmArmLanguage(practice.context?.profile.languageId);
@@ -51,7 +52,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
   const [choices,setChoices]=useState<Record<string,Partial<Record<'data'|'input'|'editor'|'results',boolean>>>>({});
   const workspaceKey=practice.context?.workspaceKey??'';
   const linkDiagnostics = (arm || compiled) && workspace?.id === workspaceKey;
-  const opened={data:choices[workspaceKey]?.data??(cFiles || surface==='stacked'),input:choices[workspaceKey]?.input??!cpp,
+  const opened={data:choices[workspaceKey]?.data??(virtualFiles || surface==='stacked'),input:choices[workspaceKey]?.input??!cpp,
     editor:choices[workspaceKey]?.editor??true,results:choices[workspaceKey]?.results??true};
   const choose=(region:'data'|'input'|'editor'|'results',open:boolean)=>setChoices(previous=>({...previous,[workspaceKey]:{...previous[workspaceKey],[region]:open}}));
   const toggleData=useCallback(()=>choose('data',!opened.data),[workspaceKey,opened.data]);
@@ -187,7 +188,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
       {spreadsheet ? practice.visible && <Suspense fallback={<p className={styles.message} role="status">Cargando el libro…</p>}><ExcelWorkbook key={workspaceKey} datasetId={spreadsheet} /></Suspense> : <>
       {(!channelOutput && !arm || csharp && schema.entities.length > 0) && <DataInspector schema={schema} workspaceKey={workspaceKey}
         open={opened.data} onToggle={toggleData} loading={practice.state.phase==='loading'} originalSeed={csharp}/>}
-      {cFiles && <CFileInspector key={workspaceKey} seed={practice.state.dataFiles} changes={fileResult?.files}
+      {virtualFiles && <CFileInspector key={workspaceKey} seed={practice.state.dataFiles} changes={fileResult?.files}
         previous={!!fileResult && fileResult.revision !== workspace?.revision} loading={practice.state.phase === 'loading'}
         open={opened.data} onToggle={toggleData} />}
       {compiled && workspace?.id === workspaceKey && workspace.input && <Region name="input" label="Entrada del programa"
@@ -274,7 +275,7 @@ export default function PracticePanel({layout}: {layout: PracticeLayout}) {
             <summary>Salida de la ejecución anterior</summary>
             <PracticeResults events={practice.state.previousOutput} revision={workspace?.revision ?? 0} showChannels />
           </details>}
-          {cFiles && !!fileResult?.files.length && <button type="button" onClick={goToFiles}>Ver archivos en Datos</button>}
+          {virtualFiles && !!fileResult?.files.length && <button type="button" onClick={goToFiles}>Ver archivos en Datos</button>}
         </div>
       </Region></div>}
       </>}

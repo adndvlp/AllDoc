@@ -27,7 +27,7 @@ const targetMetadata = new Map([
   ['go version -m inventario-windows-amd64.exe', {GOOS: 'windows', GOARCH: 'amd64', CGO_ENABLED: '0'}],
   ['go version -m inventario', {'-trimpath': 'true'}],
 ]);
-const argumentRuns = new Set(['go run ./cmd/inventario -id 3', 'go run ./cmd/servidor -comprobar']);
+const argumentRuns = new Set(['go run ./cmd/inventario -id 3', 'go run ./cmd/servidor -comprobar', 'go run main.go -id 3']);
 const stdinRun = 'go run main.go < datos/entrada.txt';
 const cgoRun = 'CGO_ENABLED=1 go run .';
 const wasiRun = 'node --disable-warning=ExperimentalWarning ejecutar.mjs';
@@ -114,7 +114,7 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
     ['go/errores/panic/interrumpir-inventario', 'liberar\n'],
     ['go/concurrencia/deadlocks/reproducir-bloqueo', ''],
   ]);
-  assert.equal(recipes.length, 240);
+  assert.equal(recipes.length, 241);
   assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 9);
   assert.deepEqual(recipes.filter(recipe => recipe.expected.phase === 'ejecucion').map(recipe => recipe.id).sort(),
     [...runtimeStdout.keys(), raceDiagnostic].sort());

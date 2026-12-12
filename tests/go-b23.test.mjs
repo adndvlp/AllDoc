@@ -24,7 +24,7 @@ test('la vista previa ofrece solo recetas B2–B3 acreditadas y carga su propio 
 
 test('la acreditación comprueba cada receta y descarta evidencia ajena, desactualizada o parcial', async () => {
   const {goRecipeCases, verifiedGoRecipes, goRecipeFingerprint} = await import('../scripts/lib/go-browser-recipes.mjs');
-  const recipes = goRecipeCases().filter(({id}) => !/^go\/(?:concurrencia|canales|tiempo-cancelacion)\//.test(id));
+  const recipes = goRecipeCases().filter(({id}) => /^go\/(?:texto|arrays|slices|mapas|punteros|estructuras|metodos|interfaces|errores|genericos)\//.test(id));
   assert.equal(recipes.length, 93);
   assert.equal(recipes.filter(({kind}) => kind === 'diagnostico').length, 4);
   const recipe = recipes.find(({id}) => id === 'go/genericos/metodos-genericos/transformar-caja');

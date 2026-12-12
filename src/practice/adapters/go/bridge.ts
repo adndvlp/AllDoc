@@ -4,10 +4,13 @@ import {isCompletionResult} from '../../protocol.ts';
 import {encodeWorkspaceKey} from '../../workspace-key.ts';
 import {goFile, goRuntimeId, goSchema, goSourceBytes} from './environment.ts';
 import {goEvents, goIdentity, type GoOutcome, type GoStage} from './events.ts';
+import {goB6Recipe} from '../../../../scripts/lib/go-b6-recipes.mjs';
+
+type Execution = {input?: RunRequest['input']; files?: RuntimeContext['dataset']['files']};
 
 type GoEngine = {
   prepare(signal: AbortSignal, progress: (value: PreparationProgress) => void): Promise<number>;
-  run(source: string, phase: (stage: GoStage) => void): Promise<GoOutcome>;
+  run(source: string, phase: (stage: GoStage) => void, execution?: Execution): Promise<GoOutcome>;
   complete(source: string, position: number): Promise<Pick<CompletionResult, 'items' | 'from' | 'to'> | null>;
   cancel(): void;
 };
@@ -30,6 +33,8 @@ export function connectGoBridge(port: MessagePort, session: string, prepareEngin
   const lifetime = new AbortController();
   let engine: GoEngine | undefined;
   let workspace: string | undefined;
+  let inputKey: 'stdin' | 'args' | undefined;
+  let files: Execution['files'];
   let prepared = false;
   let lastId = -1;
   let active: {run: RunRequest; done: Promise<void>} | undefined;
@@ -47,6 +52,9 @@ export function connectGoBridge(port: MessagePort, session: string, prepareEngin
         const {profile, dataset} = payload as RuntimeContext;
         if (workspace || profile.runtimeId !== goRuntimeId) throw new Error('Contexto de Go incompatible');
         workspace = encodeWorkspaceKey(profile.toolKey, profile.id, dataset.reference, profile.defaultExampleId);
+        const recipe = goB6Recipe(profile.defaultExampleId);
+        inputKey = recipe?.input;
+        if (recipe?.files) files = dataset.files;
         engine = await prepareEngine(lifetime.signal);
         lifetime.signal.throwIfAborted();
         await engine.prepare(lifetime.signal, progress => send(id, {kind: 'preparation', progress}));
@@ -84,9 +92,13 @@ export function connectGoBridge(port: MessagePort, session: string, prepareEngin
       if (active || run.workspaceId !== workspace || run.entryFile !== goFile || run.files[0].languageId !== 'go') {
         throw new Error('Ejecución de Go incompatible');
       }
+      if (inputKey ? run.input?.[inputKey] === undefined || Object.keys(run.input).length !== 1 : run.input !== undefined) {
+        throw new Error('Entrada incompatible para esta receta de Go');
+      }
+      const execution = run.input || files ? {input: run.input, files} : undefined;
       const identity = goIdentity(run);
       const done = engine.run(run.files[0].content, phase => send(id, {kind: 'event',
-        event: {...identity, type: 'progress', phase: phases[phase]}}))
+        event: {...identity, type: 'progress', phase: phases[phase]}}), execution)
         .catch((error: unknown): GoOutcome => ({phase: 'infrastructure', detail: error instanceof Error ? error.message : String(error)}))
         .then(result => {
           for (const event of goEvents(run, result)) send(id, {kind: 'event', event});
