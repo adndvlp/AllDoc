@@ -46,3 +46,25 @@ test('Go: búsqueda de append, receta local y favorito con la misma identidad', 
   await page.reload();
   await expect(page.getByRole('button', {name: 'Quitar de favoritos', exact: true})).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Go: := muestra el diagnóstico local y el programa corregido', async ({page}) => {
+  const short = root + '/variables-constantes/declaracion-corta';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill(':=');
+  await search.locator(`a[href="${short}"]`).click();
+  await expect(page).toHaveURL(short);
+
+  const rejected = page.locator('[data-go-example="Provocar una declaración sin nombres nuevos"]');
+  await rejected.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  const diagnostic = rejected.getByRole('region', {name: /^Resultado de/});
+  await expect(diagnostic).toContainText('main.go, línea 7');
+  await expect(diagnostic).toContainText('no new variables on left side of :=');
+
+  const corrected = page.locator('[data-go-example="Actualizar una variable existente con igual"]');
+  await expect(corrected.locator('pre').first()).toContainText('existencias = 7');
+  await corrected.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(corrected.getByRole('region', {name: /^Resultado de/})).toContainText('stdout "7\\n"');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});

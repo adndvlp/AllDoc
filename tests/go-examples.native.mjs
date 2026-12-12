@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {test} from 'node:test';
 import {parseGoSource} from '../scripts/lib/go-notes.mjs';
 
-test('las recetas iniciales de Go tienen formato gofmt y arrojan su resultado con Go 1.27.4', {timeout: 90_000}, async t => {
+test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {timeout: 180_000}, async t => {
   const workspace = await mkdtemp(join(tmpdir(), 'alldoc-go-'));
   t.after(() => rm(workspace, {recursive: true, force: true}));
   const env = {...process.env, GOENV: 'off', GOWORK: 'off', GOFLAGS: '', GOTOOLCHAIN: 'local', GOPROXY: 'off',
@@ -19,18 +19,47 @@ test('las recetas iniciales de Go tienen formato gofmt y arrojan su resultado co
   const version = run('go', ['version']);
   assert.equal(version.status, 0, version.stderr);
   assert.match(version.stdout, /^go version go1\.27\.4 \S+\/\S+\n$/);
+  const tools = new Map([
+    ['go version', ['go', 'version']],
+    ['go run main.go', ['go', 'run', 'main.go']],
+    ['go build main.go', ['go', 'build', 'main.go']],
+    ['gofmt -l main.go', ['gofmt', '-l', 'main.go']],
+    ['go fmt main.go', ['go', 'fmt', 'main.go']],
+  ]);
+  const successful = {stdout: '', stderr: '', status: 0};
+  const executable = process.platform === 'win32' ? 'main.exe' : 'main';
   const source = await readFile(new URL('../specs/go.md', import.meta.url), 'utf8');
   const {groups} = parseGoSource(source);
   const recipes = groups.flatMap(({children}) => children.flatMap(({body}) => body.examples));
-  assert.equal(recipes.length, 3);
+  assert.equal(recipes.length, 59);
+  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 2);
   for (const recipe of recipes) {
     const directory = join(workspace, recipe.id);
     await mkdir(directory, {recursive: true});
     await writeFile(join(directory, recipe.filename), recipe.code + '\n');
-    assert.equal(recipe.commands, 'go run main.go');
-    assert.deepEqual(run('gofmt', ['-l', recipe.filename], directory), {stdout: '', stderr: '', status: 0}, recipe.id);
-    const actual = run('go', ['run', recipe.filename], directory);
-    assert.deepEqual(actual, recipe.expected, recipe.id);
-    t.diagnostic(`${recipe.id} → ${actual.stdout.trimEnd()}`);
+    assert.deepEqual(run('gofmt', ['-l', recipe.filename], directory), successful, recipe.id);
+    const commands = recipe.commands.split('\n');
+    assert.ok(commands.includes('go run main.go'), recipe.id);
+    for (const command of commands) {
+      const invocation = tools.get(command);
+      assert.ok(invocation, `Comando sin verificación: ${command}`);
+      const [program, ...args] = invocation;
+      const actual = run(program, args, directory);
+      if (command === 'go run main.go' && recipe.resultKind === 'diagnostico') {
+        assert.equal(actual.status, 1, recipe.id);
+        assert.equal(actual.stdout, '', recipe.id);
+        assert.ok(actual.stderr.includes(`main.go:${recipe.expected.line}:`), actual.stderr);
+        assert.ok(actual.stderr.includes(recipe.expected.fragment), actual.stderr);
+        t.diagnostic(`${recipe.id} → código ${actual.status} · ${recipe.expected.fragment}`);
+      } else if (command === 'go run main.go') {
+        assert.deepEqual(actual, recipe.expected, recipe.id);
+        t.diagnostic(`${recipe.id} → código ${actual.status} · ${JSON.stringify(actual.stdout)}`);
+      } else {
+        assert.deepEqual(actual, command === 'go version' ? version : successful, `${recipe.id} · ${command}`);
+        if (command === 'go build main.go') {
+          assert.deepEqual(run(join(directory, executable), [], directory), recipe.expected, recipe.id);
+        }
+      }
+    }
   }
 });

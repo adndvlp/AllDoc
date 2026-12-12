@@ -10,6 +10,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
   const sdd = await readFile(new URL('go-sdd.md', specs), 'utf8');
   const outline = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato editorial')[0];
   const planned = new Map();
+  const blockOne = [];
   const totals = {};
   for (const section of outline.split(/^### /m).slice(1)) {
     const key = /^.+ — `([a-z0-9-]+)`\n/.exec(section)?.[1];
@@ -26,16 +27,37 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
+    if (block === 'B1') blockOne.push(key);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
   assert.deepEqual(totals, {B1: 55, B2: 49, B3: 39, B4: 25, B5: 28, B6: 31, B7: 5});
   const {groups} = parseGoSource(source);
   assert.deepEqual(groups.map(({key}) => key), [...planned.keys()].filter(key => groups.some(group => group.key === key)));
+  const published = new Map(groups.map(({key, children}) => [key, children.map(({meta}) => meta.id.split('/').at(-1))]));
+  for (const key of blockOne) assert.deepEqual(published.get(key), planned.get(key), `Bloque B1: ${key}`);
   for (const {key, children} of groups) {
     const actual = children.map(({meta}) => meta.id.split('/').at(-1));
     assert.deepEqual(actual, planned.get(key).filter(leaf => actual.includes(leaf)), key);
   }
+});
+
+test('la declaración corta explica el rechazo de := y la división distingue entero y float64', () => {
+  const {groups} = parseGoSource(source);
+  const notes = groups.flatMap(({children}) => children.map(({body}) => body));
+  const short = notes.find(note => note.id === 'lenguajes/go/variables-constantes/declaracion-corta');
+  assert.ok(short, 'Falta publicar la ficha de :=');
+  const rejected = short.examples.find(recipe => recipe.id.endsWith('/redeclarar'));
+  assert.equal(rejected?.resultKind, 'diagnostico');
+  assert.equal(rejected?.expected.fragment, 'no new variables on left side of :=');
+  assert.match(rejected.code.split('\n')[rejected.expected.line - 1], /existencias := 7/);
+  const corrected = short.examples.find(recipe => recipe.id.endsWith('/asignar'));
+  assert.match(corrected?.code, /existencias = 7/);
+  assert.deepEqual(corrected?.expected, {stdout: '7\n', stderr: '', status: 0});
+
+  const arithmetic = notes.find(note => note.id === 'lenguajes/go/operadores/aritmeticos');
+  const division = arithmetic?.examples.find(recipe => recipe.id.endsWith('/comparar-division'));
+  assert.deepEqual(division?.expected, {stdout: '2 -2 1 2.5\n', stderr: '', status: 0});
 });
 
 test('la muestra de append conserva código, receta local, resultado y referencia', () => {

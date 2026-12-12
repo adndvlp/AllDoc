@@ -13,12 +13,17 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica su muestra en Lenguajes y abre la ficha canónica de append', async () => {
+test('Go publica el bloque B1 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
-  assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.map(item => item.id)]), [
-    ['fundamentos', true, [root + '/fundamentos/definicion']],
-    ['slices', true, [root + '/slices/definicion', append]],
+  assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
+    ['fundamentos', true, 9, root + '/fundamentos/definicion'],
+    ['variables-constantes', true, 9, root + '/variables-constantes/definicion'],
+    ['tipos', true, 9, root + '/tipos/definicion'],
+    ['operadores', true, 7, root + '/operadores/definicion'],
+    ['control-flujo', true, 11, root + '/control-flujo/definicion'],
+    ['funciones', true, 10, root + '/funciones/definicion'],
+    ['slices', true, 2, root + '/slices/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -37,6 +42,22 @@ test('Go publica su muestra en Lenguajes y abre la ficha canónica de append', a
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(href), null);
+});
+
+test('la sintaxis y los diagnósticos llevan a sus fichas del bloque B1', () => {
+  for (const [query, path] of [
+    ['gofmt', 'fundamentos/formato'],
+    [':=', 'variables-constantes/declaracion-corta'],
+    ['no new variables on left side of :=', 'variables-constantes/declaracion-corta'],
+    ['byte rune Go', 'tipos/tipos-texto'],
+    ['división entera go', 'operadores/aritmeticos'],
+    ['&& ||', 'operadores/logicos'], ['&^', 'operadores/bits'],
+    ['fallthrough', 'control-flujo/fallthrough'], ['range sobre entero', 'control-flujo/range-entero'],
+    ['función variádica Go', 'funciones/variadicas'],
+  ]) {
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.id, root + '/' + path, query);
+  }
 });
 
 test('la búsqueda localiza Go por nombre y encuentra append por su propósito', () => {
