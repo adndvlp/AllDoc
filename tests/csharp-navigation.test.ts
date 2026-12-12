@@ -31,7 +31,7 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ['colecciones', true, 12, tool + '/colecciones/definicion'], ['algoritmos', true, 9, tool + '/algoritmos/definicion'],
     ...[['patrones', 8], ['delegados-y-eventos', 10], ['linq', 16], ['excepciones-y-recursos', 9],
       ['biblioteca-estandar', 12], ['asincronia-y-concurrencia', 12], ['proyectos-y-paquetes', 12],
-      ['metaprogramacion', 8], ['memoria-e-interoperabilidad', 9], ['pruebas', 7], ['aspnet-core', 12],
+      ['metaprogramacion', 8], ['memoria-e-interoperabilidad', 9], ['pruebas', 7], ['aspnet-core', 15],
       ['acceso-a-datos', 12]]
       .map(([section, count]) => [section, true, count, tool + '/' + section + '/definicion']),
   ]);
@@ -57,6 +57,15 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(route), null);
+});
+
+test('seguridad web dirige las búsquedas de Identity y antiforgery a las fichas locales', () => {
+  for (const [query, id] of [['SignInManager', 'identity'], ['propiedad de recursos', 'autorizacion'],
+    ['X-Todo-Antiforgery', 'seguridad']]) {
+    const path = '/apuntes/' + tool + '/aspnet-core/' + id;
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href, path, query);
+    assert.equal(resolvePracticeEditorContext(path), null);
+  }
 });
 
 test('E2 dirige migraciones, SQL parametrizado y tracking a sus fichas de C#', () => {

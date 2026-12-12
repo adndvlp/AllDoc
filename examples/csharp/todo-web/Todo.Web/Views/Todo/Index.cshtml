@@ -9,6 +9,10 @@
 <body>
     <main>
         <h1>@Model.Heading</h1>
+        <p>Sesión de @User.Identity?.Name</p>
+        <form asp-controller="Account" asp-action="EndSession" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
         @if (Model.Tasks.Count == 0)
         {
             <p>Este listado está vacío.</p>
@@ -20,7 +24,7 @@
                 {
                     <li>
                         @task.Title · @(task.IsDone ? "Completada" : "Pendiente")
-                        @if (!task.IsDone)
+                        @if (!task.IsDone && User.IsInRole(TodoAccess.EditorRole))
                         {
                             <form asp-action="Complete" asp-route-id="@task.Id" method="post">
                                 <button type="submit" aria-label="Completar @task.Title">Completar</button>
@@ -30,7 +34,10 @@
                 }
             </ul>
         }
-        <partial name="_AddItem" model="Model.Input" />
+        @if (User.IsInRole(TodoAccess.EditorRole))
+        {
+            <partial name="_AddItem" model="Model.Input" />
+        }
         <p><a href="/api/todo">Ver tareas en JSON</a></p>
     </main>
 </body>

@@ -20,9 +20,11 @@ public sealed class TodoDataTests
             new DbContextOptionsBuilder<TodoDbContext>().UseSqlite(fixture.ConnectionString).Options);
 
         await database.Database.MigrateAsync();
-        Assert.EndsWith("_InitialCreate", Assert.Single(await database.Database.GetAppliedMigrationsAsync()));
+        Assert.Collection(await database.Database.GetAppliedMigrationsAsync(),
+            migration => Assert.EndsWith("_InitialCreate", migration),
+            migration => Assert.EndsWith("_AddIdentity", migration));
         Assert.Equal(SeedData.Tasks, await database.TodoItems.AsNoTracking().OrderBy(task => task.Id).ToArrayAsync());
-        var counts = await database.Users.OrderBy(user => user.Id).Select(user => new
+        var counts = await database.DomainUsers.OrderBy(user => user.Id).Select(user => new
         {
             user.Name,
             Tasks = database.TodoItems.Count(task => task.UserId == user.Id)
@@ -46,7 +48,7 @@ public sealed class TodoDataTests
         commands.Clear();
         var service = new TodoService(database, Options.Create(new TodoOptions()), NullLogger<TodoService>.Instance);
 
-        var rows = await service.ListAsync(CancellationToken.None);
+        var rows = await service.ListAsync(1, CancellationToken.None);
 
         Assert.Equal(new[] { 1, 2, 3 }, rows.Select(task => task.Id));
         Assert.Empty(database.ChangeTracker.Entries());

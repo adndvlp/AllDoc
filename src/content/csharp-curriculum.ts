@@ -1453,6 +1453,21 @@ export const csharpCurriculum = [
         "description": "ASP.NET Core combina fuentes de configuración y permite enlazar una sección a un tipo de opciones. `ILogger<T>` registra eventos con una categoría y propiedades estructuradas."
       },
       {
+        "id": "lenguajes/csharp/aspnet-core/identity",
+        "label": "Autenticación e Identity",
+        "description": "La autenticación identifica a la persona que hace la petición. ASP.NET Core Identity administra cuentas, contraseñas y sesiones."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/autorizacion",
+        "label": "Autorización, roles y propiedad de recursos",
+        "description": "La autorización decide qué acción puede realizar una cuenta autenticada. Una política puede exigir un rol y una consulta puede restringir el acceso a las filas que pertenecen a esa cuenta."
+      },
+      {
+        "id": "lenguajes/csharp/aspnet-core/seguridad",
+        "label": "Seguridad HTTP y antiforgery",
+        "description": "Antiforgery comprueba que una petición con credenciales automáticas, como una cookie, presenta también un token asociado a la sesión. Ayuda a prevenir la falsificación de peticiones entre sitios (CSRF)."
+      },
+      {
         "id": "lenguajes/csharp/aspnet-core/pruebas-http",
         "label": "Pruebas HTTP",
         "description": "Una prueba de integración HTTP arranca la aplicación con un host de pruebas y verifica sus rutas con `HttpClient`."

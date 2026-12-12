@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
@@ -24,8 +25,10 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
 
   const env = {
     ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1', DOTNET_CLI_UI_LANGUAGE: 'en-US',
+    MSBUILDDISABLENODEREUSE: '1',
     ConnectionStrings__Todo: `Data Source="${join(cwd, 'integration.db')}";Foreign Keys=True`,
   };
+  const password = randomBytes(18).toString('hex') + 'Aa1!';
   function dotnet(args) {
     const result = spawnSync('dotnet', args, {cwd, env, encoding: 'utf8', timeout: 60_000});
     assert.ifError(result.error);
@@ -44,34 +47,39 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
   dotnet(['ef', 'migrations', 'has-pending-model-changes', '--project', 'Todo.Web/Todo.Web.csproj', '--no-build']);
   dotnet(['ef', 'database', 'update', '--project', 'Todo.Web/Todo.Web.csproj', '--no-build']);
   assert.match(dotnet(['test', 'Todo.Web.slnx', '--no-build', '--no-restore']),
-    /Failed:\s+0, Passed:\s+17, Skipped:\s+0/);
+    /Failed:\s+0, Passed:\s+24, Skipped:\s+0/);
 
-  await withTodoServer(cwd, env, async request => {
+  await withTodoServer(cwd, {...env, Todo__Passwords__Ana: password}, async request => {
     const health = await request('/health');
     assert.equal(health.status, 200);
     assert.equal(await health.text(), 'ok');
+    const unauthorized = await request('/api/todo');
+    assert.equal(unauthorized.status, 401);
+    await unauthorized.text();
+    const csrf = await signIn(request, password);
     const tasks = await request('/api/todo');
     assert.equal(tasks.status, 200);
     assert.deepEqual((await tasks.json()).map(task => task.id), [1, 2, 3]);
-    const invalid = await request('/api/todo', json('POST', {title: 'Leer', userId: 2}));
+    const invalid = await request('/api/todo', json('POST', {title: 'Leer', userId: 2}, csrf));
     assert.equal(invalid.status, 400);
     await invalid.text();
-    const created = await request('/api/todo', json('POST', {title: 'Informe integrado'}));
+    const created = await request('/api/todo', json('POST', {title: 'Informe integrado'}, csrf));
     assert.equal(created.status, 201);
     const location = created.headers.get('Location');
     assert.equal(location, '/api/todo/7');
     assert.deepEqual(await created.json(), {id: 7, title: 'Informe integrado', isDone: false});
-    const updated = await request(location, json('PUT', {title: 'Informe integrado', isDone: true}));
+    const updated = await request(location, json('PUT', {title: 'Informe integrado', isDone: true}, csrf));
     assert.equal(updated.status, 204);
   });
   await withTodoServer(cwd, env, async request => {
+    const csrf = await signIn(request, password);
     const item = await request('/api/todo/7');
     assert.equal(item.status, 200);
     assert.deepEqual(await item.json(), {id: 7, title: 'Informe integrado', isDone: true});
     const view = await request('/todo');
     assert.equal(view.status, 200);
     assert.match(await view.text(), /Informe integrado · Completada/);
-    const deleted = await request('/api/todo/7', {method: 'DELETE'});
+    const deleted = await request('/api/todo/7', {method: 'DELETE', headers: {'X-Todo-Antiforgery': csrf}});
     assert.equal(deleted.status, 204);
     const absent = await request('/api/todo/7');
     assert.equal(absent.status, 404);
@@ -79,8 +87,30 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
   });
 });
 
-function json(method, data) {
-  return {method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)};
+function json(method, data, csrf) {
+  return {
+    method, headers: {'Content-Type': 'application/json', 'X-Todo-Antiforgery': csrf},
+    body: JSON.stringify(data),
+  };
+}
+
+async function signIn(request, password) {
+  const page = await request('/cuenta/entrar');
+  assert.equal(page.status, 200);
+  const loginToken = /<input [^>]*name="__RequestVerificationToken"[^>]*value="([^"]+)"/.exec(await page.text())?.[1];
+  assert.ok(loginToken);
+  const session = await request('/cuenta/entrar', {
+    method: 'POST',
+    body: new URLSearchParams({UserName: 'Ana', Password: password, __RequestVerificationToken: loginToken}),
+  });
+  assert.equal(session.status, 302);
+  assert.equal(session.headers.get('Location'), '/todo');
+  await session.text();
+  const csrf = await request('/api/todo/antiforgery');
+  assert.equal(csrf.status, 200);
+  const {requestToken} = await csrf.json();
+  assert.ok(requestToken);
+  return requestToken;
 }
 
 async function withTodoServer(cwd, env, check) {
@@ -103,7 +133,18 @@ async function withTodoServer(cwd, env, check) {
       });
     });
     clearTimeout(startupTimer);
-    await check((path, options) => fetch(origin + path, {...options, signal: AbortSignal.timeout(5_000)}));
+    const cookies = new Map();
+    await check(async (path, options) => {
+      const headers = new Headers(options?.headers);
+      if (cookies.size) headers.set('Cookie', [...cookies.values()].join('; '));
+      const response = await fetch(origin + path, {...options, headers, redirect: 'manual', signal: AbortSignal.timeout(5_000)});
+      for (const cookie of response.headers.getSetCookie()) {
+        const pair = cookie.split(';', 1)[0];
+        const separator = pair.indexOf('=');
+        if (separator >= 0) cookies.set(pair.slice(0, separator), pair);
+      }
+      return response;
+    });
   } finally {
     clearTimeout(startupTimer);
     if (server.exitCode === null && server.signalCode === null) server.kill();

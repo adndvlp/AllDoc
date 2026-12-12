@@ -2,7 +2,7 @@
 export const notes = [
   {
     "id": "lenguajes/csharp/acceso-a-datos/definicion",
-    "remember": "Un archivo SQLite conserva las tareas entre reinicios. La semilla y el esquema se preparan con una migración.",
+    "remember": "Un archivo SQLite conserva las tareas entre reinicios. Las migraciones preparan el esquema y los datos iniciales.",
     "related": [
       "lenguajes/csharp/aspnet-core/definicion",
       "lenguajes/csharp/acceso-a-datos/migraciones"
@@ -12,12 +12,12 @@ export const notes = [
       {
         "filename": "Terminal",
         "language": "bash",
-        "code": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ncd Todo.Web\ndotnet tool restore\ndotnet ef database update --no-build\ndotnet run --no-build --no-launch-profile",
+        "code": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ncd Todo.Web\ndotnet tool restore\ndotnet ef database update --no-build\n# Inicializa la cuenta desde el README del ZIP antes de arrancar.\ndotnet run --no-build --no-launch-profile",
         "id": "csharp/acceso-a-datos/definicion/definicion-todo-web",
         "title": "Preparar todo-web con SQLite",
-        "instructions": "Crea el archivo de práctica con la migración inicial e inicia `todo-web` desde esa carpeta.",
+        "instructions": "Crea el archivo de práctica con las migraciones, inicia la aplicación y entra como Ana.",
         "requirements": "SDK .NET fijado en `global.json` y paquetes de la solución.",
-        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ncd Todo.Web\ndotnet tool restore\ndotnet ef database update --no-build\ndotnet run --no-build --no-launch-profile",
+        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ncd Todo.Web\ndotnet tool restore\ndotnet ef database update --no-build\n# Inicializa la cuenta desde el README del ZIP antes de arrancar.\ndotnet run --no-build --no-launch-profile",
         "profile": "csharp",
         "external": true,
         "projectArchive": "proyectos/todo-web.zip",
@@ -100,12 +100,12 @@ export const notes = [
       {
         "filename": "Terminal",
         "language": "bash",
-        "code": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ndotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile\n# En otra terminal\ncurl -i -H 'Content-Type: application/json' --data '{\"title\":\"Preparar informe\"}' http://127.0.0.1:5050/api/todo\ncurl -i http://127.0.0.1:5050/api/todo/7\ncurl -i -X PUT -H 'Content-Type: application/json' --data '{\"title\":\"Informe listo\",\"isDone\":true}' http://127.0.0.1:5050/api/todo/7\ncurl -i -X DELETE http://127.0.0.1:5050/api/todo/7\ncurl -i http://127.0.0.1:5050/api/todo/7",
+        "code": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\n# Inicializa la cuenta desde el README del ZIP antes de arrancar.\ndotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile",
         "id": "csharp/acceso-a-datos/crud/crud-todo-web",
         "title": "Crear, consultar, actualizar y borrar una tarea",
-        "instructions": "Usa una base SQLite nueva. En la segunda terminal, consulta `Location` del primer `POST`. El ejemplo usa el ID `7`.",
+        "instructions": "Inicia con una base SQLite nueva y entra como Ana. Ejecuta el bloque de API del README desde la consola del navegador. Sigue `Location` para reutilizar el ID asignado.",
         "requirements": "SDK .NET fijado en `global.json` y paquetes de la solución.",
-        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ndotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile\n# En otra terminal\ncurl -i -H 'Content-Type: application/json' --data '{\"title\":\"Preparar informe\"}' http://127.0.0.1:5050/api/todo\ncurl -i http://127.0.0.1:5050/api/todo/7\ncurl -i -X PUT -H 'Content-Type: application/json' --data '{\"title\":\"Informe listo\",\"isDone\":true}' http://127.0.0.1:5050/api/todo/7\ncurl -i -X DELETE http://127.0.0.1:5050/api/todo/7\ncurl -i http://127.0.0.1:5050/api/todo/7",
+        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\n# Inicializa la cuenta desde el README del ZIP antes de arrancar.\ndotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile",
         "profile": "csharp",
         "external": true,
         "projectArchive": "proyectos/todo-web.zip",
@@ -152,12 +152,12 @@ export const notes = [
       {
         "filename": "Todo.Web/Program.cs",
         "language": "csharp",
-        "code": "using System.Text.Json.Serialization;\nusing Microsoft.EntityFrameworkCore;\nusing Todo.Core;\nusing Todo.Web.Data;\nusing Todo.Web.Models;\nusing Todo.Web.Services;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllersWithViews();\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddValidation();\nbuilder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);\nbuilder.Services.ConfigureHttpJsonOptions(options =>\n    options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);\n\nbuilder.Services.AddOptions<TodoOptions>()\n    .BindConfiguration(\"Todo\")\n    .Validate(options => SeedData.Users.Any(user => user.Id == options.DemoUserId)\n        && !string.IsNullOrWhiteSpace(options.Heading), \"Configura un usuario de la semilla y un encabezado.\")\n    .ValidateOnStart();\nbuilder.Services.AddDbContext<TodoDbContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"Todo\")\n        ?? throw new InvalidOperationException(\"Configura ConnectionStrings:Todo.\")));\nbuilder.Services.AddScoped<TodoService>();\n\nvar app = builder.Build();\nawait using (var scope = app.Services.CreateAsyncScope())\n{\n    var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();\n    await database.Database.MigrateAsync();\n}\napp.UseExceptionHandler();\napp.UseStatusCodePages();\n\napp.MapGet(\"/\", () => TypedResults.Redirect(\"/todo\"));\napp.MapGet(\"/health\", () => TypedResults.Text(\"ok\"));\napp.MapControllers();\n\nconst string tasksPath = \"/api/todo\";\nvar api = app.MapGroup(tasksPath);\napi.MapGet(\"/\", async (TodoService tasks, CancellationToken token) => TypedResults.Ok(await tasks.ListAsync(token)));\napi.MapGet(\"/{id:int}\", async (int id, TodoService tasks, CancellationToken token) =>\n    await tasks.FindAsync(id, token) is { } task ? Results.Ok(task) : Results.NotFound());\napi.MapPost(\"/\", async (CreateTodoDto input, TodoService tasks, CancellationToken token) =>\n{\n    var task = await tasks.CreateAsync(input, token);\n    return TypedResults.Created($\"{tasksPath}/{task.Id}\", task);\n});\napi.MapPut(\"/{id:int}\", async (int id, UpdateTodoDto input, TodoService tasks, CancellationToken token) =>\n    await tasks.UpdateAsync(id, input, token) ? Results.NoContent() : Results.NotFound());\napi.MapDelete(\"/{id:int}\", async (int id, TodoService tasks, CancellationToken token) =>\n    await tasks.DeleteAsync(id, token) ? Results.NoContent() : Results.NotFound());\n\napp.Run();\n\npublic partial class Program { }",
+        "code": "using System.Security.Claims;\nusing System.Text.Json.Serialization;\nusing Microsoft.AspNetCore.Antiforgery;\nusing Microsoft.AspNetCore.DataProtection;\nusing Microsoft.AspNetCore.Identity;\nusing Microsoft.EntityFrameworkCore;\nusing Todo.Web.Data;\nusing Todo.Web.Models;\nusing Todo.Web.Services;\n\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllersWithViews();\nbuilder.Services.AddProblemDetails();\nbuilder.Services.AddValidation();\nbuilder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);\nbuilder.Services.ConfigureHttpJsonOptions(options =>\n    options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);\n\nbuilder.Services.AddOptions<TodoOptions>()\n    .BindConfiguration(\"Todo\")\n    .Validate(options => !string.IsNullOrWhiteSpace(options.Heading), \"Configura un encabezado.\")\n    .ValidateOnStart();\nbuilder.Services.AddDbContext<TodoDbContext>(options =>\n    options.UseSqlite(builder.Configuration.GetConnectionString(\"Todo\")\n        ?? throw new InvalidOperationException(\"Configura ConnectionStrings:Todo.\")));\nbuilder.Services.AddScoped<TodoService>();\nbuilder.Services.AddIdentity<IdentityUser<int>, IdentityRole<int>>(options => options.Password.RequiredLength = 12)\n    .AddEntityFrameworkStores<TodoDbContext>();\nbuilder.Services.ConfigureApplicationCookie(options =>\n{\n    options.LoginPath = \"/cuenta/entrar\";\n    options.Cookie.Name = \"AllDoc.TodoWeb\";\n    options.Events.OnRedirectToAccessDenied = context =>\n    {\n        context.Response.StatusCode = StatusCodes.Status403Forbidden;\n        return Task.CompletedTask;\n    };\n});\nbuilder.Services.AddAuthorization(options =>\n    options.AddPolicy(TodoAccess.EditPolicy, policy => policy.RequireRole(TodoAccess.EditorRole)));\nbuilder.Services.AddAntiforgery(options => options.HeaderName = TodoAccess.AntiforgeryHeader);\nbuilder.Services.AddDataProtection().SetApplicationName(\"AllDoc.TodoWeb\").PersistKeysToFileSystem(\n    new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, \".keys\")));\n\nvar app = builder.Build();\nawait using (var scope = app.Services.CreateAsyncScope())\n{\n    var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();\n    await database.Database.MigrateAsync();\n    await TodoAccounts.ProvisionAsync(scope.ServiceProvider, app.Configuration);\n}\napp.UseExceptionHandler();\napp.UseStatusCodePages();\napp.UseRouting();\napp.UseAuthentication();\napp.UseAuthorization();\n\napp.MapGet(\"/\", () => TypedResults.Redirect(\"/todo\"));\napp.MapGet(\"/health\", () => TypedResults.Text(\"ok\"));\napp.MapControllers();\n\nconst string tasksPath = \"/api/todo\";\nvar api = app.MapGroup(tasksPath).DisableCookieRedirect().RequireAuthorization();\napi.MapGet(\"/antiforgery\", (HttpContext context, IAntiforgery antiforgery) =>\n    TypedResults.Ok(new { requestToken = antiforgery.GetAndStoreTokens(context).RequestToken }));\napi.MapGet(\"/\", async (ClaimsPrincipal user, TodoService tasks, CancellationToken token) =>\n    TypedResults.Ok(await tasks.ListAsync(TodoAccess.OwnerId(user), token)));\napi.MapGet(\"/{id:int}\", async (int id, ClaimsPrincipal user, TodoService tasks, CancellationToken token) =>\n    await tasks.FindAsync(TodoAccess.OwnerId(user), id, token) is { } task ? Results.Ok(task) : Results.NotFound());\n\nvar edits = api.MapGroup(\"\").RequireAuthorization(TodoAccess.EditPolicy).AddEndpointFilter<TodoAntiforgeryFilter>();\nedits.MapPost(\"/\", async (CreateTodoDto input, ClaimsPrincipal user, TodoService tasks, CancellationToken token) =>\n{\n    var task = await tasks.CreateAsync(TodoAccess.OwnerId(user), input, token);\n    return TypedResults.Created($\"{tasksPath}/{task.Id}\", task);\n});\nedits.MapPut(\"/{id:int}\", async (int id, UpdateTodoDto input, ClaimsPrincipal user, TodoService tasks, CancellationToken token) =>\n    await tasks.UpdateAsync(TodoAccess.OwnerId(user), id, input, token) ? Results.NoContent() : Results.NotFound());\nedits.MapDelete(\"/{id:int}\", async (int id, ClaimsPrincipal user, TodoService tasks, CancellationToken token) =>\n    await tasks.DeleteAsync(TodoAccess.OwnerId(user), id, token) ? Results.NoContent() : Results.NotFound());\n\napp.Run();\n\npublic partial class Program { }",
         "id": "csharp/acceso-a-datos/ef-core/ef-core-todo-web",
         "title": "Conectar el contexto con SQLite",
-        "instructions": "Busca `AddDbContext` y `UseSqlite` en `Program.cs`. Inicia la aplicación y consulta el listado de la semilla.",
+        "instructions": "Busca `AddDbContext` y `UseSqlite` en `Program.cs`. Inicia la aplicación, entra como Ana y abre `/api/todo` en el mismo navegador.",
         "requirements": "SDK .NET fijado en `global.json` y paquetes de la solución.",
-        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ndotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile\n# En otra terminal\ncurl -i http://127.0.0.1:5050/api/todo",
+        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\n# Inicializa la cuenta desde el README del ZIP antes de arrancar.\ndotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile",
         "profile": "csharp",
         "external": true,
         "projectArchive": "proyectos/todo-web.zip",
@@ -178,7 +178,7 @@ export const notes = [
       {
         "filename": "Todo.Web/Data/TodoDbContext.cs",
         "language": "csharp",
-        "code": "using Microsoft.EntityFrameworkCore;\nusing Todo.Core;\nusing Todo.Core.Models;\n\nnamespace Todo.Web.Data;\n\npublic sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbContext(options)\n{\n    public DbSet<User> Users => Set<User>();\n    public DbSet<TodoItem> TodoItems => Set<TodoItem>();\n\n    protected override void OnModelCreating(ModelBuilder modelBuilder)\n    {\n        modelBuilder.Entity<User>().HasData(SeedData.Users);\n        modelBuilder.Entity<TodoItem>(entity =>\n        {\n            entity.Property(task => task.Title).HasMaxLength(120);\n            entity.HasOne<User>().WithMany().HasForeignKey(task => task.UserId).OnDelete(DeleteBehavior.Restrict);\n            entity.HasData(SeedData.Tasks);\n        });\n    }\n}",
+        "code": "using Microsoft.AspNetCore.Identity;\nusing Microsoft.AspNetCore.Identity.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore;\nusing Todo.Core;\nusing Todo.Core.Models;\n\nnamespace Todo.Web.Data;\n\npublic sealed class TodoDbContext(DbContextOptions<TodoDbContext> options)\n    : IdentityDbContext<IdentityUser<int>, IdentityRole<int>, int>(options)\n{\n    public DbSet<User> DomainUsers => Set<User>();\n    public DbSet<TodoItem> TodoItems => Set<TodoItem>();\n\n    protected override void OnModelCreating(ModelBuilder modelBuilder)\n    {\n        base.OnModelCreating(modelBuilder);\n        modelBuilder.Entity<User>().ToTable(\"Users\").HasData(SeedData.Users);\n        modelBuilder.Entity<IdentityUser<int>>(entity =>\n        {\n            entity.Property(user => user.Id).ValueGeneratedNever();\n            entity.HasOne<User>().WithOne().HasForeignKey<IdentityUser<int>>(user => user.Id)\n                .OnDelete(DeleteBehavior.Restrict);\n        });\n        modelBuilder.Entity<TodoItem>(entity =>\n        {\n            entity.Property(task => task.Title).HasMaxLength(120);\n            entity.HasOne<User>().WithMany().HasForeignKey(task => task.UserId).OnDelete(DeleteBehavior.Restrict);\n            entity.HasData(SeedData.Tasks);\n        });\n    }\n}",
         "id": "csharp/acceso-a-datos/db-set/db-set-todo-web",
         "title": "Comprobar la semilla y la clave externa de SQLite",
         "instructions": "Ejecuta la prueba que consulta la semilla y luego intenta añadir una tarea con un propietario que no existe.",
@@ -210,7 +210,7 @@ export const notes = [
         "language": "bash",
         "code": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ncd Todo.Web\ndotnet tool restore\ndotnet ef database update --no-build\ndotnet ef migrations list --no-build",
         "id": "csharp/acceso-a-datos/migraciones/migraciones-todo-web",
-        "title": "Aplicar InitialCreate desde la CLI",
+        "title": "Aplicar las migraciones desde la CLI",
         "instructions": "Ejecuta la migración sobre una base nueva y lista las migraciones desde el proyecto web.",
         "requirements": "SDK .NET fijado en `global.json` y paquetes de la solución.",
         "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ncd Todo.Web\ndotnet tool restore\ndotnet ef database update --no-build\ndotnet ef migrations list --no-build",
@@ -219,9 +219,9 @@ export const notes = [
         "projectArchive": "proyectos/todo-web.zip",
         "resultKind": "proyecto",
         "expected": {
-          "description": "SQLite crea `Users` y `TodoItems` y registra la migración `InitialCreate`. La lista muestra su identificador."
+          "description": "SQLite registra `InitialCreate`, que crea `Users` y `TodoItems`, y `AddIdentity`, que crea las tablas de cuentas y roles."
         },
-        "textOutput": "SQLite crea `Users` y `TodoItems` y registra la migración `InitialCreate`. La lista muestra su identificador.",
+        "textOutput": "SQLite registra `InitialCreate`, que crea `Users` y `TodoItems`, y `AddIdentity`, que crea las tablas de cuentas y roles.",
         "resultLabel": "Ver resultado esperado"
       }
     ]
@@ -234,7 +234,7 @@ export const notes = [
       {
         "filename": "Todo.Web.Tests/TodoDataTests.cs",
         "language": "csharp",
-        "code": "[Fact]\npublic async Task FiltersAndOrdersInSqliteWithoutTrackingReadResults()\n{\n    using var fixture = new TodoDatabase();\n    List<string> commands = [];\n    await using var database = new TodoDbContext(new DbContextOptionsBuilder<TodoDbContext>()\n        .UseSqlite(fixture.ConnectionString)\n        .LogTo(commands.Add, [RelationalEventId.CommandExecuted])\n        .Options);\n    await database.Database.MigrateAsync();\n    commands.Clear();\n    var service = new TodoService(database, Options.Create(new TodoOptions()), NullLogger<TodoService>.Instance);\n\n    var rows = await service.ListAsync(CancellationToken.None);\n\n    Assert.Equal(new[] { 1, 2, 3 }, rows.Select(task => task.Id));\n    Assert.Empty(database.ChangeTracker.Entries());\n    var select = Assert.Single(commands);\n    Assert.Contains(\"WHERE\", select);\n    Assert.Contains(\"\\\"UserId\\\" = @\", select);\n    Assert.Contains(\"ORDER BY\", select);\n}",
+        "code": "[Fact]\npublic async Task FiltersAndOrdersInSqliteWithoutTrackingReadResults()\n{\n    using var fixture = new TodoDatabase();\n    List<string> commands = [];\n    await using var database = new TodoDbContext(new DbContextOptionsBuilder<TodoDbContext>()\n        .UseSqlite(fixture.ConnectionString)\n        .LogTo(commands.Add, [RelationalEventId.CommandExecuted])\n        .Options);\n    await database.Database.MigrateAsync();\n    commands.Clear();\n    var service = new TodoService(database, Options.Create(new TodoOptions()), NullLogger<TodoService>.Instance);\n\n    var rows = await service.ListAsync(1, CancellationToken.None);\n\n    Assert.Equal(new[] { 1, 2, 3 }, rows.Select(task => task.Id));\n    Assert.Empty(database.ChangeTracker.Entries());\n    var select = Assert.Single(commands);\n    Assert.Contains(\"WHERE\", select);\n    Assert.Contains(\"\\\"UserId\\\" = @\", select);\n    Assert.Contains(\"ORDER BY\", select);\n}",
         "id": "csharp/acceso-a-datos/consultas/consultas-todo-web",
         "title": "Comprobar el filtro que se ejecuta en SQLite",
         "instructions": "Ejecuta el caso que captura el comando de lectura del servicio. Comprueba el filtro y el orden sin depender de un proveedor en memoria.",
@@ -263,12 +263,12 @@ export const notes = [
       {
         "filename": "Todo.Web/Services/TodoService.cs",
         "language": "csharp",
-        "code": "public async Task<TodoResponse> CreateAsync(CreateTodoDto input, CancellationToken token)\n{\n    var item = new TodoItem(0, settings.DemoUserId, input.Title.Trim(), Priority.Medium, false, null, 0m);\n    database.TodoItems.Add(item);\n    await database.SaveChangesAsync(token);\n    logger.LogInformation(\"Se agregó la tarea {TodoId}.\", item.Id);\n    return new TodoResponse(item.Id, item.Title, item.IsDone);\n}",
+        "code": "public async Task<TodoResponse> CreateAsync(int ownerId, CreateTodoDto input, CancellationToken token)\n{\n    var item = new TodoItem(0, ownerId, input.Title.Trim(), Priority.Medium, false, null, 0m);\n    database.TodoItems.Add(item);\n    await database.SaveChangesAsync(token);\n    logger.LogInformation(\"Se agregó la tarea {TodoId}.\", item.Id);\n    return new TodoResponse(item.Id, item.Title, item.IsDone);\n}",
         "id": "csharp/acceso-a-datos/guardar/guardar-todo-web",
         "title": "Guardar un alta y recuperar el ID generado",
-        "instructions": "Crea una tarea con SQLite y sigue la cabecera `Location`. Reinicia el proceso con el mismo `todo.db` y repite la consulta.",
+        "instructions": "Ejecuta la prueba que crea una tarea, sigue `Location` y reinicia el host con el mismo archivo SQLite. Después del reinicio, inicia sesión nuevamente y consulta la tarea.",
         "requirements": "SDK .NET fijado en `global.json` y paquetes de la solución.",
-        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ndotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile\n# En otra terminal\ncurl -i -H 'Content-Type: application/json' --data '{\"title\":\"Guardar informe\"}' http://127.0.0.1:5050/api/todo\ncurl -i http://127.0.0.1:5050/api/todo/7",
+        "commands": "dotnet restore Todo.Web.slnx --locked-mode\ndotnet build Todo.Web.slnx --no-restore\ndotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~CreationAndMvcCompletionSurviveAHostRestart",
         "profile": "csharp",
         "external": true,
         "projectArchive": "proyectos/todo-web.zip",
@@ -319,7 +319,7 @@ export const notes = [
       {
         "filename": "Todo.Web.Tests/TodoRoutesTests.cs",
         "language": "csharp",
-        "code": "[Fact]\npublic async Task CreationAndMvcCompletionSurviveAHostRestart()\n{\n    using (var first = database.CreateHost())\n    using (var client = first.CreateClient(ClientOptions))\n    {\n        using var created = await client.PostAsJsonAsync(\"/api/todo\", new { title = \"Guardar en SQLite\" });\n        Assert.Equal(HttpStatusCode.Created, created.StatusCode);\n        Assert.Equal(\"/api/todo/7\", created.Headers.Location?.OriginalString);\n        using var form = new FormUrlEncodedContent(new Dictionary<string, string>\n        {\n            [\"__RequestVerificationToken\"] = await ReadFormToken(client)\n        });\n        using var completed = await client.PostAsync(\"/todo/7/completar\", form);\n        Assert.Equal(HttpStatusCode.Redirect, completed.StatusCode);\n    }\n\n    using var restarted = database.CreateHost();\n    using var after = restarted.CreateClient(ClientOptions);\n    Assert.Equal(new TaskResponse(7, \"Guardar en SQLite\", true), await after.GetFromJsonAsync<TaskResponse>(\"/api/todo/7\"));\n    Assert.Contains(\"Guardar en SQLite · Completada\", await after.GetStringAsync(\"/todo\"));\n}",
+        "code": "[Fact]\npublic async Task CreationAndMvcCompletionSurviveAHostRestart()\n{\n    using (var first = database.CreateHost())\n    using (var client = await database.SignInAsync(first))\n    {\n        using var created = await client.PostAsJsonAsync(\"/api/todo\", new { title = \"Guardar en SQLite\" });\n        Assert.Equal(HttpStatusCode.Created, created.StatusCode);\n        Assert.Equal(\"/api/todo/7\", created.Headers.Location?.OriginalString);\n        using var form = new FormUrlEncodedContent(new Dictionary<string, string>\n        {\n            [\"__RequestVerificationToken\"] = await TodoDatabase.ReadFormTokenAsync(client, \"/todo\")\n        });\n        using var completed = await client.PostAsync(\"/todo/7/completar\", form);\n        Assert.Equal(HttpStatusCode.Redirect, completed.StatusCode);\n    }\n\n    using var restarted = database.CreateHost(provisionAccounts: false);\n    using var after = await database.SignInAsync(restarted);\n    Assert.Equal(new TaskResponse(7, \"Guardar en SQLite\", true), await after.GetFromJsonAsync<TaskResponse>(\"/api/todo/7\"));\n    Assert.Contains(\"Guardar en SQLite · Completada\", await after.GetStringAsync(\"/todo\"));\n}",
         "id": "csharp/acceso-a-datos/pruebas-datos/pruebas-datos-todo-web",
         "title": "Verificar SQLite con las pruebas del proyecto",
         "instructions": "Ejecuta la solución descomprimida. Revisa el caso que cierra y vuelve a abrir el host después de completar una tarea.",
@@ -330,9 +330,9 @@ export const notes = [
         "projectArchive": "proyectos/todo-web.zip",
         "resultKind": "proyecto",
         "expected": {
-          "description": "Pasan 17 casos. Incluyen migración, semilla, claves externas, SQL traducido, CRUD y persistencia al reiniciar."
+          "description": "Pasan 24 casos. Incluyen migraciones, semilla, claves externas, SQL traducido, CRUD y persistencia al reiniciar."
         },
-        "textOutput": "Pasan 17 casos. Incluyen migración, semilla, claves externas, SQL traducido, CRUD y persistencia al reiniciar.",
+        "textOutput": "Pasan 24 casos. Incluyen migraciones, semilla, claves externas, SQL traducido, CRUD y persistencia al reiniciar.",
         "resultLabel": "Ver resultado esperado"
       }
     ]

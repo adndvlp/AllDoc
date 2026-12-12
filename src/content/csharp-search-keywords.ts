@@ -1729,6 +1729,28 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "logging estructurado",
     "ILogger"
   ],
+  "lenguajes/csharp/aspnet-core/identity": [
+    "ASP.NET Core Identity",
+    "SignInManager",
+    "PasswordSignInAsync",
+    "cookies de sesión",
+    "iniciar sesión"
+  ],
+  "lenguajes/csharp/aspnet-core/autorizacion": [
+    "autorización ASP.NET Core",
+    "propiedad de recursos",
+    "roles Identity",
+    "política EditarTareas",
+    "403",
+    "404"
+  ],
+  "lenguajes/csharp/aspnet-core/seguridad": [
+    "antiforgery",
+    "CSRF",
+    "X-Todo-Antiforgery",
+    "ValidateAntiForgeryToken",
+    "seguridad HTTP ASP.NET Core"
+  ],
   "lenguajes/csharp/aspnet-core/pruebas-http": [
     "WebApplicationFactory",
     "TestServer",

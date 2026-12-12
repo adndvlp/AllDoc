@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="$(TodoCoreProject)" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="[10.0.16]" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="[10.0.16]" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="[10.0.16]" PrivateAssets="all"
                       IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />

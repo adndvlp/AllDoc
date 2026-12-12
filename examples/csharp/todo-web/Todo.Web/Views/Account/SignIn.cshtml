@@ -1,0 +1,28 @@
+@model SignInDto
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iniciar sesión</title>
+</head>
+<body>
+    <main>
+        <h1>Iniciar sesión</h1>
+        <form asp-action="SignIn" method="post">
+            <div asp-validation-summary="ModelOnly"></div>
+            <p>
+                <label asp-for="UserName"></label>
+                <input asp-for="UserName" autocomplete="username" required />
+                <span asp-validation-for="UserName"></span>
+            </p>
+            <p>
+                <label asp-for="Password"></label>
+                <input asp-for="Password" autocomplete="current-password" required />
+                <span asp-validation-for="Password"></span>
+            </p>
+            <button type="submit">Entrar</button>
+        </form>
+    </main>
+</body>
+</html>

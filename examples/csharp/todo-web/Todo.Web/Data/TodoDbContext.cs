@@ -1,17 +1,27 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Todo.Core;
 using Todo.Core.Models;
 
 namespace Todo.Web.Data;
 
-public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbContext(options)
+public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options)
+    : IdentityDbContext<IdentityUser<int>, IdentityRole<int>, int>(options)
 {
-    public DbSet<User> Users => Set<User>();
+    public DbSet<User> DomainUsers => Set<User>();
     public DbSet<TodoItem> TodoItems => Set<TodoItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<User>().HasData(SeedData.Users);
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<User>().ToTable("Users").HasData(SeedData.Users);
+        modelBuilder.Entity<IdentityUser<int>>(entity =>
+        {
+            entity.Property(user => user.Id).ValueGeneratedNever();
+            entity.HasOne<User>().WithOne().HasForeignKey<IdentityUser<int>>(user => user.Id)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
         modelBuilder.Entity<TodoItem>(entity =>
         {
             entity.Property(task => task.Title).HasMaxLength(120);

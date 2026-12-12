@@ -9987,7 +9987,7 @@ dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedNam
 #### Abrir el proyecto todo-web
 
 **Clave** `definicion-todo-web`
-**Objetivo** Restaura, compila e inicia la aplicación. Abre `/todo` y `/api/todo` en `http://127.0.0.1:5050`.
+**Objetivo** Restaura y compila. Inicializa la contraseña de práctica según el README del ZIP e inicia la aplicación. Entra como Ana desde `/cuenta/entrar` y abre `/todo` y `/api/todo`.
 **Proyecto** `todo-web`
 **Perfil** `csharp`
 **Modo** `local`
@@ -9998,6 +9998,7 @@ dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedNam
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 ```
 
@@ -10042,7 +10043,7 @@ curl -i http://127.0.0.1:5050/health
 #### Obtener detalles para un recurso ausente
 
 **Clave** `middleware-todo-web`
-**Objetivo** Observa `UseStatusCodePages` después de `Build`. Pide como JSON una tarea que no existe.
+**Objetivo** Observa `UseStatusCodePages` después de `Build`. Con la sesión de Ana abierta, consulta `/api/todo/99` en el navegador e inspecciona la respuesta HTTP.
 **Archivo** `Todo.Web/Program.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10054,9 +10055,8 @@ curl -i http://127.0.0.1:5050/health
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i -H 'Accept: application/problem+json' http://127.0.0.1:5050/api/todo/99
 ```
 
 ### Routing
@@ -10070,7 +10070,7 @@ curl -i -H 'Accept: application/problem+json' http://127.0.0.1:5050/api/todo/99
 #### Comparar una ruta válida y dos rutas sin resultado
 
 **Clave** `routing-todo-web`
-**Objetivo** Consulta un ID existente, un ID ausente y un segmento que no es un entero.
+**Objetivo** Con la sesión de Ana abierta, consulta `/api/todo/1`, `/api/todo/99` y `/api/todo/texto` en el navegador.
 **Archivo** `Todo.Web/Program.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10082,11 +10082,8 @@ curl -i -H 'Accept: application/problem+json' http://127.0.0.1:5050/api/todo/99
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i http://127.0.0.1:5050/api/todo/1
-curl -i http://127.0.0.1:5050/api/todo/99
-curl -i http://127.0.0.1:5050/api/todo/texto
 ```
 
 ### Minimal APIs
@@ -10101,7 +10098,7 @@ curl -i http://127.0.0.1:5050/api/todo/texto
 #### Crear una tarea y consultar la ubicación devuelta
 
 **Clave** `minimal-apis-todo-web`
-**Objetivo** Con el proceso recién iniciado, envía un título a la API y abre la ubicación que devuelve.
+**Objetivo** Ejecuta la prueba HTTP del alta. Lee el título que envía el cliente autenticado y sigue la cabecera `Location`.
 **Archivo** `Todo.Web/Program.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10113,10 +10110,7 @@ curl -i http://127.0.0.1:5050/api/todo/texto
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
-dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i -H 'Content-Type: application/json' --data '{"title":"Preparar informe"}' http://127.0.0.1:5050/api/todo
-curl -i http://127.0.0.1:5050/api/todo/7
+dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~JsonCreationReturnsLocationAndUpdatesTheMvcView
 ```
 
 ### MVC
@@ -10131,7 +10125,7 @@ curl -i http://127.0.0.1:5050/api/todo/7
 #### Crear una tarea desde el formulario MVC
 
 **Clave** `mvc-todo-web`
-**Objetivo** Abre `/todo`, escribe `Revisar formulario` y pulsa Agregar tarea. Luego consulta la API.
+**Objetivo** Entra como Ana, abre `/todo`, escribe `Revisar formulario` y pulsa Agregar tarea. Abre `/api/todo` en la misma sesión.
 **Archivo** `Todo.Web/Controllers/TodoController.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10143,9 +10137,8 @@ curl -i http://127.0.0.1:5050/api/todo/7
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i http://127.0.0.1:5050/api/todo
 ```
 
 ### Controladores y acciones
@@ -10159,7 +10152,7 @@ curl -i http://127.0.0.1:5050/api/todo
 #### Seguir el GET y el POST del controlador de tareas
 
 **Clave** `controladores-todo-web`
-**Objetivo** Abre `/todo`, revisa el método y el destino del formulario y envía un título. Consulta el estado en la pestaña Red del navegador.
+**Objetivo** Entra como Ana, abre `/todo`, revisa el método y el destino del formulario y envía un título. Consulta el estado en la pestaña Red del navegador.
 **Archivo** `Todo.Web/Controllers/TodoController.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10171,6 +10164,7 @@ curl -i http://127.0.0.1:5050/api/todo
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 ```
 
@@ -10185,7 +10179,7 @@ dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 #### Renderizar el listado y su formulario
 
 **Clave** `razor-todo-web`
-**Objetivo** Abre `/todo` y sigue el uso de `Model.Tasks` y la vista parcial `_AddItem`.
+**Objetivo** Entra como Ana, abre `/todo` y sigue el uso de `Model.Tasks` y la vista parcial `_AddItem`.
 **Archivo** `Todo.Web/Views/Todo/Index.cshtml`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10197,6 +10191,7 @@ dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 ```
 
@@ -10211,7 +10206,7 @@ dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 #### Rechazar un título en blanco
 
 **Clave** `model-binding-todo-web`
-**Objetivo** Envía un título con espacios. Prueba también el campo vacío en la página `/todo`.
+**Objetivo** Ejecuta las pruebas HTTP que envían cuerpos JSON inválidos y un título en blanco desde el formulario MVC.
 **Archivo** `Todo.Web/Models/CreateTodoDto.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10223,9 +10218,7 @@ dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
-dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i -H 'Content-Type: application/json' --data '{"title":"  "}' http://127.0.0.1:5050/api/todo
+dotnet test Todo.Web.slnx --no-build --no-restore --filter 'FullyQualifiedName~InvalidJsonDoesNotCreateATask|FullyQualifiedName~MvcRedisplaysValidationAndAcceptsAValidFormWithTheSameModel'
 ```
 
 ### DI y ciclos de vida
@@ -10240,7 +10233,7 @@ curl -i -H 'Content-Type: application/json' --data '{"title":"  "}' http://127.0
 #### Compartir servicio entre peticiones y entre las dos interfaces
 
 **Clave** `di-todo-web`
-**Objetivo** Sigue los registros de `TodoService` y `TodoDbContext` en Program.cs. Agrega una tarea desde `/todo` y consulta `/api/todo`.
+**Objetivo** Sigue los registros de `TodoService` y `TodoDbContext` en Program.cs. Con la sesión de Ana, agrega una tarea desde `/todo` y consulta `/api/todo` en el mismo navegador.
 **Archivo** `Todo.Web/Services/TodoService.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10252,9 +10245,8 @@ curl -i -H 'Content-Type: application/json' --data '{"title":"  "}' http://127.0
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i http://127.0.0.1:5050/api/todo
 ```
 
 ### Configuración y logging
@@ -10262,13 +10254,13 @@ curl -i http://127.0.0.1:5050/api/todo
 **Clave** `configuracion`
 **Definición** ASP.NET Core combina fuentes de configuración y permite enlazar una sección a un tipo de opciones. `ILogger<T>` registra eventos con una categoría y propiedades estructuradas.
 **Búsqueda** appsettings.json, IOptions, BindConfiguration, logging estructurado, ILogger
-**Para recordar** En este laboratorio, `Todo:DemoUserId` selecciona una persona de la semilla. `Logging:LogLevel` decide los mensajes que se muestran.
+**Para recordar** `Todo:Heading` controla el encabezado de la vista. `Logging:LogLevel` decide los mensajes que se muestran.
 **Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/?view=aspnetcore-10.0
 
-#### Cambiar el usuario del ejercicio y observar el log de alta
+#### Cambiar el encabezado y observar el log de alta
 
 **Clave** `configuracion-todo-web`
-**Objetivo** Cambia `DemoUserId` a `2` en `Todo.Web/appsettings.json` antes de iniciar y agrega una tarea desde `/todo`.
+**Objetivo** Cambia `Todo:Heading` a `Tareas de Luis`. Inicializa la cuenta de Luis según el README, inicia sesión y agrega una tarea.
 **Archivo** `Todo.Web/appsettings.json`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10280,7 +10272,90 @@ curl -i http://127.0.0.1:5050/api/todo
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+```
+
+### Autenticación e Identity
+
+**Clave** `identity`
+**Definición** La autenticación identifica a la persona que hace la petición. ASP.NET Core Identity administra cuentas, contraseñas y sesiones.
+**Búsqueda** ASP.NET Core Identity, SignInManager, PasswordSignInAsync, cookies de sesión, iniciar sesión
+**Para recordar** `SignInManager` comprueba la contraseña y emite una cookie de sesión. Identity guarda el hash en SQLite y el ID de la cuenta enlaza con el propietario de las tareas.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/security/authentication/customize-identity-model?view=aspnetcore-10.0
+**Ver también** `aspnet-core/autorizacion`, `aspnet-core/seguridad`
+
+#### Iniciar sesión con una cuenta del ejercicio
+
+**Clave** `identity-todo-web`
+**Objetivo** Inicializa a Ana según el README del ZIP. Abre `/cuenta/entrar`, inicia sesión, consulta la API y cierra la sesión desde el listado.
+**Archivo** `Todo.Web/Controllers/AccountController.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json`, paquetes de la solución y una contraseña de práctica introducida al iniciar el servidor.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Un inicio válido redirige a `/todo` y muestra las tareas de Ana. Después de cerrar la sesión, la API devuelve `401`.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+# En Bash o Zsh, escribe la contraseña de práctica cuando read espere.
+read -rs Todo__Passwords__Ana
+export Todo__Passwords__Ana
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+```
+
+### Autorización, roles y propiedad de recursos
+
+**Clave** `autorizacion`
+**Definición** La autorización decide qué acción puede realizar una cuenta autenticada. Una política puede exigir un rol y una consulta puede restringir el acceso a las filas que pertenecen a esa cuenta.
+**Búsqueda** autorización ASP.NET Core, propiedad de recursos, roles Identity, política EditarTareas, 403, 404
+**Para recordar** `Editor` permite escribir. La consulta compara el propietario con el ID de la sesión, incluso cuando dos personas tienen el mismo rol.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/security/authorization/roles?view=aspnetcore-10.0
+**Ver también** `aspnet-core/identity`, `acceso-a-datos/consultas`
+
+#### Comprobar un rol de lectura y una tarea de otra cuenta
+
+**Clave** `autorizacion-todo-web`
+**Objetivo** Ejecuta las pruebas de Eva y de los dos editores. Observa qué se comprueba antes de buscar la tarea y cómo se filtra la fila en SQLite.
+**Archivo** `Todo.Web/Services/TodoService.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La API devuelve `403` cuando Eva intenta escribir. Cuando Ana intenta acceder a la tarea de Luis, recibe `404` y la tarea de Luis conserva su estado.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet test Todo.Web.slnx --no-restore --filter 'FullyQualifiedName~ReadersCanList|FullyQualifiedName~AnEditorCannotRead'
+```
+
+### Seguridad HTTP y antiforgery
+
+**Clave** `seguridad`
+**Definición** Antiforgery comprueba que una petición con credenciales automáticas, como una cookie, presenta también un token asociado a la sesión. Ayuda a prevenir la falsificación de peticiones entre sitios (CSRF).
+**Búsqueda** antiforgery, CSRF, X-Todo-Antiforgery, ValidateAntiForgeryToken, seguridad HTTP ASP.NET Core
+**Para recordar** Los formularios MVC envían un campo oculto. El cliente JSON obtiene un token en `/api/todo/antiforgery` y lo envía en `X-Todo-Antiforgery` al escribir. La sesión y el token cumplen funciones distintas.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0
+**Ver también** `aspnet-core/autorizacion`, `aspnet-core/model-binding`
+
+#### Rechazar una escritura sin token válido
+
+**Clave** `seguridad-todo-web`
+**Objetivo** Comprueba las escrituras de un editor con el token ausente y con un valor alterado. Al final, el cliente lee las tareas originales.
+**Archivo** `Todo.Web/Services/TodoAntiforgeryFilter.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** MVC y la API devuelven `400` en ambos casos. SQLite conserva las mismas tareas.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet test Todo.Web.slnx --no-restore --filter FullyQualifiedName~WritesWithoutAValidAntiforgeryToken
 ```
 
 ### Pruebas HTTP
@@ -10303,7 +10378,7 @@ dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 **Modo** `local`
 **Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
 **Tipo de resultado** `proyecto`
-**Resultado esperado** Pasan 17 casos. Incluyen el listado, `201` y `Location`, entradas inválidas, `404`, la configuración y las comprobaciones de SQLite.
+**Resultado esperado** Pasan 24 casos. Incluyen sesión, roles, propiedad, antiforgery, entradas inválidas, CRUD y persistencia en SQLite.
 
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
@@ -10320,14 +10395,14 @@ dotnet test Todo.Web.slnx --no-build --no-restore
 **Clave** `definicion`
 **Definición** La capa de acceso a datos consulta y guarda el estado en un motor externo a los objetos del programa. En `todo-web`, EF Core usa un archivo SQLite.
 **Búsqueda** acceso a datos C#, persistencia SQLite, EF Core, todo-web base de datos
-**Para recordar** Un archivo SQLite conserva las tareas entre reinicios. La semilla y el esquema se preparan con una migración.
+**Para recordar** Un archivo SQLite conserva las tareas entre reinicios. Las migraciones preparan el esquema y los datos iniciales.
 **Referencia** https://learn.microsoft.com/en-us/ef/core/providers/sqlite/
 **Ver también** `aspnet-core/definicion`, `acceso-a-datos/migraciones`
 
 #### Preparar todo-web con SQLite
 
 **Clave** `definicion-todo-web`
-**Objetivo** Crea el archivo de práctica con la migración inicial e inicia `todo-web` desde esa carpeta.
+**Objetivo** Crea el archivo de práctica con las migraciones, inicia la aplicación y entra como Ana.
 **Proyecto** `todo-web`
 **Perfil** `csharp`
 **Modo** `local`
@@ -10341,6 +10416,7 @@ dotnet build Todo.Web.slnx --no-restore
 cd Todo.Web
 dotnet tool restore
 dotnet ef database update --no-build
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --no-build --no-launch-profile
 ```
 
@@ -10411,7 +10487,7 @@ dotnet run --project AdoSqlServer.csproj --no-build
 #### Crear, consultar, actualizar y borrar una tarea
 
 **Clave** `crud-todo-web`
-**Objetivo** Usa una base SQLite nueva. En la segunda terminal, consulta `Location` del primer `POST`. El ejemplo usa el ID `7`.
+**Objetivo** Inicia con una base SQLite nueva y entra como Ana. Ejecuta el bloque de API del README desde la consola del navegador. Sigue `Location` para reutilizar el ID asignado.
 **Proyecto** `todo-web`
 **Perfil** `csharp`
 **Modo** `local`
@@ -10422,13 +10498,8 @@ dotnet run --project AdoSqlServer.csproj --no-build
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i -H 'Content-Type: application/json' --data '{"title":"Preparar informe"}' http://127.0.0.1:5050/api/todo
-curl -i http://127.0.0.1:5050/api/todo/7
-curl -i -X PUT -H 'Content-Type: application/json' --data '{"title":"Informe listo","isDone":true}' http://127.0.0.1:5050/api/todo/7
-curl -i -X DELETE http://127.0.0.1:5050/api/todo/7
-curl -i http://127.0.0.1:5050/api/todo/7
 ```
 
 ### Transacciones
@@ -10468,7 +10539,7 @@ dotnet run --project AdoSqlServer.csproj --no-build
 #### Conectar el contexto con SQLite
 
 **Clave** `ef-core-todo-web`
-**Objetivo** Busca `AddDbContext` y `UseSqlite` en `Program.cs`. Inicia la aplicación y consulta el listado de la semilla.
+**Objetivo** Busca `AddDbContext` y `UseSqlite` en `Program.cs`. Inicia la aplicación, entra como Ana y abre `/api/todo` en el mismo navegador.
 **Archivo** `Todo.Web/Program.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
@@ -10480,9 +10551,8 @@ dotnet run --project AdoSqlServer.csproj --no-build
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
+# Inicializa la cuenta desde el README del ZIP antes de arrancar.
 dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i http://127.0.0.1:5050/api/todo
 ```
 
 ### DbSet y relaciones
@@ -10520,7 +10590,7 @@ dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~Ap
 **Referencia** https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/
 **Ver también** `acceso-a-datos/db-set`, `acceso-a-datos/pruebas-datos`
 
-#### Aplicar InitialCreate desde la CLI
+#### Aplicar las migraciones desde la CLI
 
 **Clave** `migraciones-todo-web`
 **Objetivo** Ejecuta la migración sobre una base nueva y lista las migraciones desde el proyecto web.
@@ -10529,7 +10599,7 @@ dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~Ap
 **Modo** `local`
 **Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
 **Tipo de resultado** `proyecto`
-**Resultado esperado** SQLite crea `Users` y `TodoItems` y registra la migración `InitialCreate`. La lista muestra su identificador.
+**Resultado esperado** SQLite registra `InitialCreate`, que crea `Users` y `TodoItems`, y `AddIdentity`, que crea las tablas de cuentas y roles.
 
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
@@ -10579,7 +10649,7 @@ dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~Fi
 #### Guardar un alta y recuperar el ID generado
 
 **Clave** `guardar-todo-web`
-**Objetivo** Crea una tarea con SQLite y sigue la cabecera `Location`. Reinicia el proceso con el mismo `todo.db` y repite la consulta.
+**Objetivo** Ejecuta la prueba que crea una tarea, sigue `Location` y reinicia el host con el mismo archivo SQLite. Después del reinicio, inicia sesión nuevamente y consulta la tarea.
 **Archivo** `Todo.Web/Services/TodoService.cs`
 **Método** `CreateAsync`
 **Proyecto** `todo-web`
@@ -10592,10 +10662,7 @@ dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~Fi
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
 dotnet build Todo.Web.slnx --no-restore
-dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
-# En otra terminal
-curl -i -H 'Content-Type: application/json' --data '{"title":"Guardar informe"}' http://127.0.0.1:5050/api/todo
-curl -i http://127.0.0.1:5050/api/todo/7
+dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~CreationAndMvcCompletionSurviveAHostRestart
 ```
 
 ### SQLite y SQL Server
@@ -10644,7 +10711,7 @@ dotnet run --project AdoSqlServer.csproj --no-build
 **Modo** `local`
 **Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
 **Tipo de resultado** `proyecto`
-**Resultado esperado** Pasan 17 casos. Incluyen migración, semilla, claves externas, SQL traducido, CRUD y persistencia al reiniciar.
+**Resultado esperado** Pasan 24 casos. Incluyen migraciones, semilla, claves externas, SQL traducido, CRUD y persistencia al reiniciar.
 
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
