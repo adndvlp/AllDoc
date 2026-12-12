@@ -810,5 +810,142 @@ export const goCurriculum = [
         "description": "Desde Go 1.23, `range` acepta funciones iteradoras. `iter.Seq[T]` recibe una función `yield` a la que entrega cada valor de tipo `T`."
       }
     ]
+  },
+  {
+    "key": "paquetes-modulos",
+    "label": "Paquetes y módulos",
+    "children": [
+      {
+        "id": "lenguajes/go/paquetes-modulos/definicion",
+        "label": "Definición",
+        "description": "Un paquete reúne archivos Go que se compilan juntos. Un módulo agrupa paquetes y declara en `go.mod` su ruta, la versión de Go y sus requisitos."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/paquetes",
+        "label": "Paquetes y archivos",
+        "description": "Los archivos Go del mismo directorio y con la misma declaración `package` forman un paquete. La compilación del paquete incorpora sus archivos aplicables."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/exportacion",
+        "label": "Exportación de identificadores",
+        "description": "Un identificador que empieza con una letra mayúscula se exporta si se declara en el bloque del paquete o es un campo o método."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/imports-variantes",
+        "label": "Imports con alias, _ y punto",
+        "description": "Un alias elige el nombre local de un paquete. `_` importa sus efectos de inicialización y el punto incorpora sus identificadores exportados al bloque del archivo."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/init",
+        "label": "Inicialización y funciones init",
+        "description": "Go inicializa los paquetes importados antes del paquete que los usa. Dentro de un paquete asigna sus variables y ejecuta sus funciones `init`."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/ciclos",
+        "label": "Importaciones cíclicas",
+        "description": "Las importaciones entre paquetes forman un grafo sin ciclos. Si un camino vuelve a un paquete que ya depende de él, Go rechaza la compilación."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/mod-init",
+        "label": "go mod init y go.mod",
+        "description": "`go mod init ruta` crea un `go.mod` en el directorio actual. La directiva `module` fija el prefijo de importación de los paquetes del proyecto."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/mod-tidy",
+        "label": "go.sum y go mod tidy",
+        "description": "`go mod tidy` ajusta los requisitos y sumas según los paquetes usados por el módulo. `go.sum` registra hashes de contenido y manifiestos descargados."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/go-get",
+        "label": "go get y versiones",
+        "description": "`go get módulo@versión` ajusta la versión requerida por el módulo actual. Go actualiza los archivos de dependencias."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/go-install",
+        "label": "go install",
+        "description": "`go install` compila comandos e instala su ejecutable en `GOBIN` o en el directorio de binarios por defecto de Go."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/internal-cmd",
+        "label": "Paquetes internal y cmd",
+        "description": "Un paquete en `internal` se importa desde el árbol de su directorio padre. La carpeta `cmd` es una convención para agrupar los ejecutables de un módulo."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/replace-vendor",
+        "label": "replace y vendor",
+        "description": "`replace` cambia la ubicación desde la que Go resuelve un módulo. `go mod vendor` reúne en `vendor` las fuentes necesarias para compilar y probar el módulo principal."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/go-work",
+        "label": "go.work",
+        "description": "Un workspace declara en `go.work` los directorios de varios módulos. La directiva `use` hace que Go los use juntos desde ese espacio."
+      },
+      {
+        "id": "lenguajes/go/paquetes-modulos/build-tags",
+        "label": "Build tags",
+        "description": "Una línea `//go:build` expresa cuándo se incluye un archivo en la compilación. Go combina etiquetas del destino con las que proporciona `-tags`."
+      }
+    ]
+  },
+  {
+    "key": "pruebas",
+    "label": "Pruebas y herramientas",
+    "children": [
+      {
+        "id": "lenguajes/go/pruebas/definicion",
+        "label": "Definición",
+        "description": "Las pruebas automatizan comprobaciones de un paquete. `go test` compila el paquete, incorpora sus archivos `_test.go` y ejecuta las pruebas seleccionadas."
+      },
+      {
+        "id": "lenguajes/go/pruebas/testing",
+        "label": "testing y archivos _test.go",
+        "description": "Una prueba ordinaria se declara como `func TestNombre(t *testing.T)` dentro de un archivo `_test.go`."
+      },
+      {
+        "id": "lenguajes/go/pruebas/table-driven",
+        "label": "Pruebas de tabla",
+        "description": "Una prueba de tabla reúne casos en un slice de estructuras. Cada fila contiene una entrada y su resultado esperado."
+      },
+      {
+        "id": "lenguajes/go/pruebas/subtests",
+        "label": "Subtests y t.Run",
+        "description": "`t.Run` registra una subprueba con su propio nombre y su propio `*testing.T`. El resultado aparece asociado a ese nombre."
+      },
+      {
+        "id": "lenguajes/go/pruebas/examples",
+        "label": "Examples y Output",
+        "description": "Una función `ExampleNombre` en un archivo de pruebas puede documentar el uso de una función. Si incluye `// Output:`, `go test` compara la salida con el texto del comentario."
+      },
+      {
+        "id": "lenguajes/go/pruebas/go-test",
+        "label": "go test y cobertura",
+        "description": "`go test ./...` ejecuta las pruebas de los paquetes del módulo. La cobertura indica qué sentencias ejecutaron esas pruebas."
+      },
+      {
+        "id": "lenguajes/go/pruebas/benchmarks",
+        "label": "Benchmarks",
+        "description": "Una función `BenchmarkNombre(b *testing.B)` mide una operación repetida. `go test -bench` selecciona los benchmarks por expresión regular."
+      },
+      {
+        "id": "lenguajes/go/pruebas/fuzzing",
+        "label": "Fuzzing",
+        "description": "Una función `FuzzNombre(f *testing.F)` declara un corpus inicial y una propiedad comprobable para cada entrada que pruebe el motor de fuzzing."
+      },
+      {
+        "id": "lenguajes/go/pruebas/vet",
+        "label": "go vet",
+        "description": "`go vet` analiza el código en busca de construcciones sospechosas, como formatos de impresión incompatibles con sus argumentos."
+      },
+      {
+        "id": "lenguajes/go/pruebas/go-doc",
+        "label": "go doc",
+        "description": "`go doc` muestra documentación de paquetes, tipos y símbolos. Desde un paquete, `go doc Total` consulta el símbolo local."
+      },
+      {
+        "id": "lenguajes/go/pruebas/depuracion-perfilado",
+        "label": "Depuración y pprof",
+        "description": "La depuración permite inspeccionar la ejecución con puntos de interrupción. Un perfil de CPU permite examinar en qué funciones se acumulan muestras de trabajo."
+      }
+    ]
   }
 ];

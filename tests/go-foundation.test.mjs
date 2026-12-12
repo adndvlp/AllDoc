@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
-import {parseGoSource} from '../scripts/lib/go-notes.mjs';
+import JSZip from 'jszip';
+import {parseGoSource, prepareGoSource} from '../scripts/lib/go-notes.mjs';
 
 const specs = new URL('../specs/', import.meta.url);
 const source = await readFile(new URL('go.md', specs), 'utf8');
@@ -27,7 +28,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
-    if (['B1', 'B2', 'B3'].includes(block)) required.set(key, block);
+    if (['B1', 'B2', 'B3', 'B4'].includes(block)) required.set(key, block);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
@@ -139,6 +140,62 @@ test('Genéricos distingue inferencia, constraints y requisitos de versión', ()
   assert.match(recipe('metodos-genericos/transformar-caja').code, /func \(c Caja\[T\]\) Transformar\[U any\]/);
   assert.match(recipe('receptor-generico/leer-caja').code, /func \(c Caja\[T\]\) Obtener\(\) T/);
   assert.match(recipe('iteradores/detener-recorrido').code, /if !yield\(cantidad\) \{\s*return/);
+});
+
+test('B4 publica el inventario modular, la variante de ciclo y el workspace', () => {
+  const {groups} = parseGoSource(source);
+  const note = path => groups.flatMap(group => group.children).find(({meta}) => meta.id === 'lenguajes/go/' + path)?.body;
+  const project = note('paquetes-modulos/internal-cmd')?.examples.find(example => example.id.endsWith('/inventario-modular'));
+  assert.ok(project, 'Falta el inventario modular');
+  assert.equal(project.filename, 'cmd/inventario/main.go');
+  assert.equal(project.archive, 'proyectos/paquetes-modulos/internal-cmd/inventario-modular.zip');
+  const files = Object.fromEntries(project.sourceFiles.map(({path, code}) => [path, code]));
+  assert.deepEqual(Object.keys(files).sort(), ['go.mod', 'internal/inventario/inventario.go', 'internal/inventario/inventario_test.go']);
+  assert.match(files['go.mod'], /^module example\.com\/alldoc\/inventario\n\ngo 1\.27\.0$/);
+  assert.match(files['internal/inventario/inventario_test.go'], /"semilla".*16/);
+  assert.match(files['internal/inventario/inventario_test.go'], /"vacio".*0/);
+  for (const command of ['go test ./...', 'go vet ./...', 'go run ./cmd/inventario', 'go build ./cmd/inventario']) {
+    assert.ok(project.commands.split('\n').includes(command), command);
+  }
+  assert.deepEqual(project.expected, {stdout: '16\n', stderr: '', status: 0});
+
+  const [cycle, corrected] = note('paquetes-modulos/ciclos').examples;
+  assert.deepEqual(cycle.expected, {phase: 'compilacion', fragment: 'import cycle not allowed'});
+  assert.deepEqual(corrected.expected, {stdout: '4\n', stderr: '', status: 0});
+  const [workspace] = note('paquetes-modulos/go-work').examples;
+  assert.deepEqual(workspace.sourceFiles.map(({path}) => path).sort(), ['app/go.mod', 'go.work', 'lib/cantidades.go', 'lib/go.mod']);
+  assert.match(workspace.commands, /go work sync\ngo run \.\/app/);
+  assert.deepEqual(workspace.expected, {stdout: '11\n', stderr: '', status: 0});
+  const [dependency] = note('paquetes-modulos/mod-tidy').examples;
+  const manifest = dependency.sourceFiles.find(file => file.path === 'go.mod').code;
+  const checksums = dependency.sourceFiles.find(file => file.path === 'go.sum').code;
+  assert.match(manifest, /require example\.com\/alldoc\/etiqueta v1\.0\.0/);
+  assert.match(checksums, /^example\.com\/alldoc\/etiqueta v1\.0\.0 h1:/m);
+  assert.match(dependency.commands, /go mod download/);
+});
+
+test('el contrato de Go admite fuentes, pruebas y manifiestos de un proyecto', () => {
+  const fixture = source.replace('```bash\ngo run main.go',
+    '```text go.mod\nmodule example.com/alldoc/fixture\n\ngo 1.27.0\n```\n\n```go extra_test.go\npackage main\n```\n\n```bash\ngo run main.go');
+  const example = parseGoSource(fixture).groups[0].children[0].body.examples[0];
+  assert.deepEqual(example.sourceFiles.map(({path, language}) => [path, language]), [['go.mod', 'text'], ['extra_test.go', 'go']]);
+  assert.throws(() => parseGoSource(fixture.replace('text go.mod', 'text ../go.mod')), /Archivo de proyecto inválido/);
+  assert.throws(() => parseGoSource(fixture.replace('go extra_test.go', 'go main.go')), /Archivo de proyecto inválido/);
+  assert.throws(() => parseGoSource(fixture.replace('go extra_test.go', 'c extra_test.go')), /Archivo de proyecto inválido/);
+});
+
+test('el ZIP publicado del inventario conserva rutas y bytes de la receta', async () => {
+  const {groups, downloads} = await prepareGoSource(source);
+  const project = groups.find(group => group.key === 'paquetes-modulos').children
+    .find(({meta}) => meta.id.endsWith('/internal-cmd')).body.examples[0];
+  const published = await readFile(new URL('../static/practice/go/' + project.archive, import.meta.url));
+  assert.deepEqual(published, downloads[project.archive]);
+  const zip = await JSZip.loadAsync(published);
+  const files = [{path: project.filename, code: project.code}, ...project.sourceFiles];
+  assert.equal(Object.keys(zip.files).length, files.length);
+  for (const file of files) {
+    assert.equal(await zip.file('inventario-modular/' + file.path).async('string'), file.code + '\n');
+  }
 });
 
 test('la muestra de append conserva código, receta local, resultado y referencia', () => {

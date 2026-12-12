@@ -1,4 +1,4 @@
-import {parseCompiledSource} from './c-notes.mjs';
+import {parseCompiledSource, prepareCompiledArchives} from './c-notes.mjs';
 import {parseRelatedNotes} from './course-notes.mjs';
 
 function parseNote(summary, id) {
@@ -22,3 +22,5 @@ export function parseGoSource(markdown) {
   }
   return course;
 }
+
+export const prepareGoSource = markdown => prepareCompiledArchives(parseGoSource(markdown));

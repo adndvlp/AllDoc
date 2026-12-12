@@ -36,7 +36,7 @@ function formatExpected({expected, filename, expectedFiles}: CExample): string {
   }
   if ('phase' in expected) {
     const labels: Readonly<Record<string, string>> = {enlace: 'Error de enlace', advertencia: 'Advertencia de compilación',
-      ejecucion: 'Diagnóstico de ejecución'};
+      ejecucion: 'Diagnóstico de ejecución', compilacion: 'Error de compilación'};
     return [labels[expected.phase], `El mensaje menciona ${expected.fragment}`].join('\n');
   }
   const {stdout, stderr, status} = expected;

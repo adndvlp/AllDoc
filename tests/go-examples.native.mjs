@@ -1,78 +1,137 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname, join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {test} from 'node:test';
-import {parseGoSource} from '../scripts/lib/go-notes.mjs';
+import JSZip from 'jszip';
+import {prepareGoSource} from '../scripts/lib/go-notes.mjs';
 
-test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {timeout: 180_000}, async t => {
-  const workspace = await mkdtemp(join(tmpdir(), 'alldoc-go-'));
+const localProxy = 'GOPROXY="file://$PWD/proxy" GOSUMDB=off ';
+const tools = new Set([
+  'go version', 'gofmt -l main.go', 'go fmt main.go', 'go fmt ./...',
+  'go run main.go', 'go run .', 'go run ./app', 'go run ./cmd/inventario', 'go run -tags detallado .', 'go run -mod=vendor .',
+  'go build main.go', 'go build .', 'go build ./cmd/inventario', 'go install .',
+  'go mod init example.com/alldoc/primero', 'go mod tidy', 'go mod verify', 'go mod vendor', 'go work sync',
+  localProxy + 'go mod download example.com/alldoc/etiqueta', localProxy + 'go get example.com/alldoc/etiqueta@v1.0.0',
+  'unzip -oq dependencias.zip', 'go test ./...', 'go vet ./...', 'go doc Total',
+  "go test -run '^TestVacio$'", "go test -run '^TestTotalTabla$'", "go test -v -run '^TestTotal$/^semilla$'",
+  "go test -run '^ExampleTotal$'", 'go test -coverprofile cobertura.out ./...', 'go tool cover -func cobertura.out',
+  "go test -run '^$' -bench '^BenchmarkTotal$' -benchtime=1x", "go test -run '^FuzzTotal$'",
+  "go test -run '^$' -fuzz '^FuzzTotal$' -fuzztime=10x -parallel=1",
+  "go test -run '^$' -bench '^BenchmarkTotal$' -benchtime=100ms -cpuprofile perfil.out", 'go tool pprof -top perfil.out',
+]);
+
+async function extractRecipe(directory, recipe, downloads) {
+  const paths = [recipe.filename, ...(recipe.sourceFiles ?? []).map(({path}) => path), ...(recipe.inputFiles ?? [])];
+  if (!recipe.archive) {
+    await writeFile(join(directory, recipe.filename), recipe.code + '\n');
+    return paths;
+  }
+  const zip = await JSZip.loadAsync(downloads[recipe.archive]);
+  const folder = recipe.archive.split('/').at(-1).slice(0, -4);
+  assert.deepEqual(Object.keys(zip.files).sort(), paths.map(path => `${folder}/${path}`).sort());
+  for (const path of paths) {
+    const destination = join(directory, path);
+    await mkdir(dirname(destination), {recursive: true});
+    await writeFile(destination, await zip.file(`${folder}/${path}`).async('nodebuffer'));
+  }
+  return paths;
+}
+
+function verifyToolOutput(command, actual, id, version) {
+  assert.equal(actual.status, 0, `${id} · ${command}\n${actual.stdout}\n${actual.stderr}`);
+  if (command === 'go version') assert.deepEqual(actual, version, id);
+  if (command.startsWith('go vet ')) assert.equal(actual.stderr, '', id);
+  if (command.startsWith('go test ')) assert.match(actual.stdout, /^ok\s|^PASS$/m, id);
+  if (command.includes('-bench ')) assert.match(actual.stdout, /^BenchmarkTotal(?:-\d+)?\s/m, id);
+  if (command.includes('-fuzz ')) assert.match(actual.stdout, /^fuzz:/m, id);
+  if (command.includes('^TestTotal$/^semilla$')) {
+    assert.match(actual.stdout, /--- PASS: TestTotal\/semilla/);
+    assert.doesNotMatch(actual.stdout, /TestTotal\/vacio/);
+  }
+  if (command.startsWith('go tool cover ')) assert.match(actual.stdout, /\bTotal\s+100\.0%/);
+  if (command.startsWith('go tool pprof ')) assert.match(actual.stdout, /^Type: cpu$/m);
+  if (command === 'go doc Total') assert.match(actual.stdout, /func Total\(stock \[\]int\) int/);
+  if (command === 'go mod verify') assert.match(actual.stdout, /^all modules verified$/m);
+}
+
+test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {timeout: 300_000}, async t => {
+  const workspace = await realpath(await mkdtemp(join(tmpdir(), 'alldoc-go-')));
   t.after(() => rm(workspace, {recursive: true, force: true}));
   const env = {...process.env, GOENV: 'off', GOWORK: 'off', GOFLAGS: '', GOTOOLCHAIN: 'local', GOPROXY: 'off',
-    GOSUMDB: 'off', GOCACHE: join(workspace, 'cache'), CGO_ENABLED: '0', GOMAXPROCS: '2', GOTRACEBACK: 'single'};
-  const run = (command, args, cwd = workspace) => {
-    const result = spawnSync(command, args, {cwd, env, encoding: 'utf8', timeout: 60_000});
+    GOSUMDB: 'off', GOCACHE: join(workspace, 'cache'), GOMODCACHE: join(workspace, 'modcache'),
+    CGO_ENABLED: '0', GOMAXPROCS: '2', GOTRACEBACK: 'single'};
+  const run = (command, args, cwd = workspace, overrides = {}) => {
+    const result = spawnSync(command, args, {cwd, env: {...env, ...overrides}, encoding: 'utf8', timeout: 60_000});
     assert.ifError(result.error);
     return {stdout: result.stdout, stderr: result.stderr, status: result.status};
   };
   const version = run('go', ['version']);
   assert.equal(version.status, 0, version.stderr);
   assert.match(version.stdout, /^go version go1\.27\.4 \S+\/\S+\n$/);
-  const tools = new Map([
-    ['go version', ['go', 'version']],
-    ['go run main.go', ['go', 'run', 'main.go']],
-    ['go build main.go', ['go', 'build', 'main.go']],
-    ['gofmt -l main.go', ['gofmt', '-l', 'main.go']],
-    ['go fmt main.go', ['go', 'fmt', 'main.go']],
-  ]);
   const successful = {stdout: '', stderr: '', status: 0};
-  const executable = process.platform === 'win32' ? 'main.exe' : 'main';
+  const executable = name => process.platform === 'win32' ? name + '.exe' : name;
   const source = await readFile(new URL('../specs/go.md', import.meta.url), 'utf8');
-  const {groups} = parseGoSource(source);
+  const {groups, downloads} = await prepareGoSource(source);
   const recipes = groups.flatMap(({children}) => children.flatMap(({body}) => body.examples));
   const runtimeStdout = new Map([
     ['go/interfaces/type-assertion/provocar-assertion-incorrecta', ''],
     ['go/errores/panic/interrumpir-inventario', 'liberar\n'],
   ]);
-  assert.equal(recipes.length, 150);
-  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 6);
+  assert.equal(recipes.length, 176);
+  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 7);
   assert.deepEqual(recipes.filter(recipe => recipe.expected.phase === 'ejecucion').map(recipe => recipe.id), [...runtimeStdout.keys()]);
   for (const recipe of recipes) {
     const directory = join(workspace, recipe.id);
     await mkdir(directory, {recursive: true});
-    await writeFile(join(directory, recipe.filename), recipe.code + '\n');
-    assert.deepEqual(run('gofmt', ['-l', recipe.filename], directory), successful, recipe.id);
-    if (recipe.resultKind === 'salida' || runtimeStdout.has(recipe.id)) {
-      assert.deepEqual(run('go', ['vet', recipe.filename], directory), successful, recipe.id);
+    const paths = await extractRecipe(directory, recipe, downloads);
+    assert.deepEqual(run('gofmt', ['-l', ...paths.filter(path => path.endsWith('.go'))], directory), successful, recipe.id);
+    const settings = {GOWORK: paths.includes('go.work') ? join(directory, 'go.work') : 'off', GOBIN: join(directory, 'bin')};
+    if (paths.includes('dependencias.zip')) {
+      settings.GOMODCACHE = join(workspace, 'dependencies', recipe.id);
+      settings.GOFLAGS = '-modcacherw';
     }
     const commands = recipe.commands.split('\n');
-    assert.ok(commands.includes('go run main.go'), recipe.id);
-    for (const command of commands) {
-      const invocation = tools.get(command);
-      assert.ok(invocation, `Comando sin verificación: ${command}`);
-      const [program, ...args] = invocation;
-      const actual = run(program, args, directory);
-      if (command === 'go run main.go' && recipe.resultKind === 'diagnostico') {
+    for (const [index, command] of commands.entries()) {
+      assert.ok(tools.has(command), `Comando sin verificación: ${command}`);
+      const proxy = command.startsWith(localProxy);
+      const executableCommand = proxy ? command.slice(localProxy.length) : command;
+      const [program, ...args] = executableCommand.match(/'[^']*'|[^ ]+/g).map(arg => arg.replace(/^'|'$/g, ''));
+      const overrides = proxy ? {...settings, GOPROXY: pathToFileURL(join(directory, 'proxy')).href} : settings;
+      const actual = run(program, args, directory, overrides);
+      if (recipe.resultKind === 'diagnostico' && index === commands.length - 1) {
         assert.equal(actual.status, 1, recipe.id);
         assert.equal(actual.stdout, runtimeStdout.get(recipe.id) ?? '', recipe.id);
         if (recipe.expected.phase === 'ejecucion') {
           assert.match(actual.stderr, /^panic: /);
           assert.match(actual.stderr, /^exit status 2$/m);
-        } else {
+        } else if ('line' in recipe.expected) {
           assert.ok(actual.stderr.includes(`main.go:${recipe.expected.line}:`), actual.stderr);
         }
         assert.ok(actual.stderr.includes(recipe.expected.fragment), actual.stderr);
         t.diagnostic(`${recipe.id} → código ${actual.status} · ${recipe.expected.fragment}`);
-      } else if (command === 'go run main.go') {
-        assert.deepEqual(actual, recipe.expected, recipe.id);
+      } else if (command.startsWith('go run ')) {
+        const expected = command === 'go run .' && commands.includes('go run -tags detallado .')
+          ? {...recipe.expected, stdout: 'resumen\n'} : recipe.expected;
+        assert.deepEqual(actual, expected, recipe.id);
         t.diagnostic(`${recipe.id} → código ${actual.status} · ${JSON.stringify(actual.stdout)}`);
       } else {
-        assert.deepEqual(actual, command === 'go version' ? version : successful, `${recipe.id} · ${command}`);
-        if (command === 'go build main.go') {
-          assert.deepEqual(run(join(directory, executable), [], directory), recipe.expected, recipe.id);
-        }
+        verifyToolOutput(command, actual, recipe.id, version);
+        const binary = {'go build main.go': 'main', 'go build ./cmd/inventario': 'inventario', 'go install .': 'bin/reporte'}[command];
+        if (binary) assert.deepEqual(run(join(directory, executable(binary)), [], directory, settings), recipe.expected, recipe.id);
       }
+    }
+    if (recipe.resultKind === 'salida' || runtimeStdout.has(recipe.id)) {
+      const vet = paths.includes('go.work') ? ['./app/...', './lib/...']
+        : paths.includes('go.mod') || commands.some(command => command.startsWith('go mod init ')) ? ['./...'] : [recipe.filename];
+      assert.deepEqual(run('go', ['vet', ...vet], directory, settings), successful, recipe.id);
+    }
+    if (paths.includes('dependencias.zip')) {
+      assert.match(await readFile(join(directory, 'go.mod'), 'utf8'), /require example\.com\/alldoc\/etiqueta v1\.0\.0/);
+      const expectedSums = recipe.sourceFiles.find(file => file.path === 'go.sum').code;
+      assert.equal(await readFile(join(directory, 'go.sum'), 'utf8'), expectedSums + '\n');
     }
   }
   const versions = [

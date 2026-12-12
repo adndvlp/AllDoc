@@ -1,7 +1,7 @@
 import {createCourseArchive, fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 import {validCArgs, validCStdin} from './c-browser-input.mjs';
 
-const blocks = new RegExp('^' + fence + '(c|cpp|go|cmake|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+const blocks = new RegExp('^' + fence + '(c|cpp|go|cmake|makefile|bash|text)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
 const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
 const cFormat = {tool: 'c', label: 'C', profiles: new Set([
@@ -65,6 +65,16 @@ function parseInput(fields, id) {
 function parseSources(blocks, main, id, tool) {
   const used = new Set([main]);
   return blocks.map(([, language, path, code]) => {
+    if (tool === 'go') {
+      const manifest = /^(?:[a-z0-9][a-z0-9_-]*\/)*go\.(?:mod|sum|work(?:\.sum)?)$/.test(path);
+      const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.go$/.test(path);
+      if ((!manifest && !source) || language !== (manifest ? 'text' : 'go') || !code.trim()
+        || [...used].some(name => name === path || name.startsWith(path + '/') || path.startsWith(name + '/'))) {
+        throw new Error('Archivo de proyecto inválido en ' + id);
+      }
+      used.add(path);
+      return {path, language, code};
+    }
     const cmake = path === 'CMakeLists.txt' || /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.cmake$/.test(path);
     const expected = cmake ? 'cmake' : path === 'Makefile' ? 'makefile' : /\.(?:cppm?|hpp)$/.test(path) ? 'cpp' : 'c';
     const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_.-]*\.(?:c|h|cppm?|hpp)$/.test(path);
@@ -124,7 +134,8 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles, standard
       throw new Error('Un diagnóstico de compilación no recibe datos: ' + id);
     }
     const location = Number.isInteger(expected?.line) && expected.line >= 1 && expected.line <= code.split('\n').length;
-    const phase = ['enlace', 'advertencia', 'ejecucion'].includes(expected?.phase);
+    const phase = ['enlace', 'advertencia', 'ejecucion'].includes(expected?.phase)
+      || (tool === 'go' && expected?.phase === 'compilacion');
     if (!expected || Object.keys(expected).length !== 2 || (!location && !phase) || typeof expected.fragment !== 'string'
       || !expected.fragment.trim() || /[\r\n]/.test(expected.fragment)) {
       throw new Error('Diagnóstico esperado inválido en ' + id);
@@ -173,8 +184,7 @@ export function parseCompiledSource(markdown, format) {
   return {...course, downloads};
 }
 
-export async function prepareCompiledSource(markdown, format) {
-  const course = parseCompiledSource(markdown, format);
+export async function prepareCompiledArchives(course) {
   for (const {children} of course.groups) {
     for (const {body} of children) {
       for (const example of body.examples) {
@@ -188,6 +198,8 @@ export async function prepareCompiledSource(markdown, format) {
   }
   return course;
 }
+
+export const prepareCompiledSource = (markdown, format) => prepareCompiledArchives(parseCompiledSource(markdown, format));
 
 export const parseCSource = markdown => parseCompiledSource(markdown, cFormat);
 export const prepareCSource = markdown => prepareCompiledSource(markdown, cFormat);

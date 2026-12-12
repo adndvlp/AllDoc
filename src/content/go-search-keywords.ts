@@ -940,5 +940,165 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "range func",
     "yield",
     "iter.Seq2"
+  ],
+  "lenguajes/go/paquetes-modulos/definicion": [
+    "paquetes y módulos Go",
+    "módulo Go",
+    "package go",
+    "import path",
+    "módulo frente a paquete"
+  ],
+  "lenguajes/go/paquetes-modulos/paquetes": [
+    "paquetes y archivos go",
+    "go run .",
+    "archivos mismo paquete Go",
+    "múltiples archivos go"
+  ],
+  "lenguajes/go/paquetes-modulos/exportacion": [
+    "exportación Go",
+    "identificador exportado Go",
+    "Exported identifiers",
+    "público en Go"
+  ],
+  "lenguajes/go/paquetes-modulos/imports-variantes": [
+    "import alias go",
+    "import _ go",
+    "import punto go",
+    "dot import",
+    "blank import"
+  ],
+  "lenguajes/go/paquetes-modulos/init": [
+    "init Go",
+    "inicialización de paquete",
+    "orden init go",
+    "variables de paquete"
+  ],
+  "lenguajes/go/paquetes-modulos/ciclos": [
+    "ciclo de importación Go",
+    "dependencias circulares",
+    "import cycle Go",
+    "evitar ciclos entre paquetes",
+    "import cycle not allowed"
+  ],
+  "lenguajes/go/paquetes-modulos/mod-init": [
+    "go mod init",
+    "go.mod",
+    "crear módulo Go",
+    "module path",
+    "ruta de módulo Go"
+  ],
+  "lenguajes/go/paquetes-modulos/mod-tidy": [
+    "go mod tidy",
+    "go.sum",
+    "go mod download",
+    "go mod verify",
+    "integridad de módulos Go"
+  ],
+  "lenguajes/go/paquetes-modulos/go-get": [
+    "go get versión Go",
+    "pin go get v1.0.0",
+    "actualizar dependencia go",
+    "go get módulo"
+  ],
+  "lenguajes/go/paquetes-modulos/go-install": [
+    "go install Go",
+    "GOBIN",
+    "instalar comando Go",
+    "binario Go"
+  ],
+  "lenguajes/go/paquetes-modulos/internal-cmd": [
+    "inventario modular go",
+    "internal cmd",
+    "go run ./cmd/inventario",
+    "estructura de proyecto Go"
+  ],
+  "lenguajes/go/paquetes-modulos/replace-vendor": [
+    "replace vendor Go",
+    "go mod vendor",
+    "go run -mod=vendor",
+    "dependencia local Go"
+  ],
+  "lenguajes/go/paquetes-modulos/go-work": [
+    "go.work",
+    "go work sync",
+    "workspaces Go",
+    "múltiples módulos Go"
+  ],
+  "lenguajes/go/paquetes-modulos/build-tags": [
+    "build tags Go",
+    "//go:build",
+    "go run -tags detallado",
+    "compilación condicional Go"
+  ],
+  "lenguajes/go/pruebas/definicion": [
+    "pruebas Go",
+    "testing Go",
+    "go test ./...",
+    "pruebas automatizadas Go"
+  ],
+  "lenguajes/go/pruebas/testing": [
+    "testing.T",
+    "_test.go",
+    "TestNombre go",
+    "t.Fatalf",
+    "prueba unitaria Go"
+  ],
+  "lenguajes/go/pruebas/table-driven": [
+    "pruebas de tabla Go",
+    "table-driven tests",
+    "casos de prueba tabla go"
+  ],
+  "lenguajes/go/pruebas/subtests": [
+    "t.Run",
+    "subtests Go",
+    "subpruebas go",
+    "go test -run Test/caso"
+  ],
+  "lenguajes/go/pruebas/examples": [
+    "Example Go",
+    "Output go test",
+    "ejemplo ejecutable Go",
+    "ExampleTotal"
+  ],
+  "lenguajes/go/pruebas/go-test": [
+    "go test cobertura",
+    "go test -cover",
+    "coverprofile",
+    "go tool cover",
+    "cobertura Go"
+  ],
+  "lenguajes/go/pruebas/benchmarks": [
+    "benchmark Go",
+    "benchmarking Go",
+    "testing.B",
+    "go test -bench",
+    "b.Loop"
+  ],
+  "lenguajes/go/pruebas/fuzzing": [
+    "fuzzing Go",
+    "go test -fuzz",
+    "testing.F",
+    "f.Add",
+    "f.Fuzz",
+    "corpus de semillas Go"
+  ],
+  "lenguajes/go/pruebas/vet": [
+    "go vet ./...",
+    "go vet Go",
+    "análisis estático Go",
+    "printf vet"
+  ],
+  "lenguajes/go/pruebas/go-doc": [
+    "go doc",
+    "go doc Total",
+    "documentación paquete Go",
+    "documentación de funciones Go"
+  ],
+  "lenguajes/go/pruebas/depuracion-perfilado": [
+    "go tool pprof",
+    "go test -cpuprofile",
+    "perfil CPU Go",
+    "depuración Go",
+    "Delve"
   ]
 };

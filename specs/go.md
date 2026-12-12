@@ -1,5 +1,11 @@
 # Go
 
+## Datos compartidos
+
+```json
+{"dependencias.zip":[80,75,3,4,20,0,0,0,8,0,0,0,33,40,164,51,104,94,9,0,0,0,7,0,0,0,41,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,108,105,115,116,43,51,212,51,208,51,224,2,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,152,158,148,184,48,0,0,0,46,0,0,0,47,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,109,111,100,203,205,79,41,205,73,85,72,173,72,204,45,200,73,213,75,206,207,213,79,204,201,73,201,79,214,79,45,201,44,44,77,45,73,228,226,74,207,87,48,212,51,50,215,51,224,2,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,150,205,111,243,46,0,0,0,51,0,0,0,48,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,105,110,102,111,171,86,10,75,45,42,206,204,207,83,178,82,42,51,212,51,208,51,80,210,81,10,201,204,77,5,242,141,12,140,204,116,13,12,129,40,196,192,192,10,140,162,148,106,185,0,80,75,3,4,20,0,0,0,8,0,0,0,33,40,120,25,81,74,41,1,0,0,251,1,0,0,47,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,122,105,112,11,240,102,102,17,97,96,96,224,0,98,69,141,25,243,166,236,48,0,178,244,128,88,19,136,83,43,18,115,11,114,82,245,146,243,115,245,19,115,114,82,242,147,245,83,75,50,11,75,83,75,18,29,202,12,245,12,244,12,244,211,243,245,114,243,83,78,159,245,215,60,235,25,234,177,214,227,140,238,9,207,171,222,231,206,95,245,63,115,210,243,164,255,53,127,221,147,58,58,190,186,158,79,30,121,157,15,55,184,98,108,116,221,248,1,19,67,0,138,181,43,213,181,100,243,129,172,86,168,213,68,88,11,227,235,165,231,235,158,118,228,107,10,224,105,121,184,213,246,104,139,232,49,150,111,114,7,76,195,43,236,184,20,157,186,183,198,74,60,94,105,209,36,222,124,100,251,172,163,246,247,103,125,82,238,229,249,246,82,242,77,231,138,220,194,224,232,73,138,171,247,220,121,84,123,69,242,219,109,155,52,215,243,28,7,179,110,185,151,229,102,112,156,100,189,178,232,244,93,9,246,89,41,54,211,143,182,251,29,147,83,91,177,235,208,186,21,5,7,255,251,197,223,98,12,240,102,100,18,97,198,29,102,48,208,192,200,64,74,8,162,27,139,30,38,8,99,203,73,14,161,0,111,86,54,144,94,38,32,220,12,164,141,192,78,3,0,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,164,51,104,94,9,0,0,0,7,0,0,0,41,0,0,0,0,0,0,0,0,0,0,0,128,1,0,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,108,105,115,116,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,152,158,148,184,48,0,0,0,46,0,0,0,47,0,0,0,0,0,0,0,0,0,0,0,128,1,80,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,109,111,100,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,150,205,111,243,46,0,0,0,51,0,0,0,48,0,0,0,0,0,0,0,0,0,0,0,128,1,205,0,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,105,110,102,111,80,75,1,2,20,3,20,0,0,0,8,0,0,0,33,40,120,25,81,74,41,1,0,0,251,1,0,0,47,0,0,0,0,0,0,0,0,0,0,0,128,1,73,1,0,0,112,114,111,120,121,47,101,120,97,109,112,108,101,46,99,111,109,47,97,108,108,100,111,99,47,101,116,105,113,117,101,116,97,47,64,118,47,118,49,46,48,46,48,46,122,105,112,80,75,5,6,0,0,0,0,4,0,4,0,111,1,0,0,191,2,0,0,0,0]}
+```
+
 ## Fundamentos
 **Clave** `fundamentos`
 
@@ -5679,6 +5685,1467 @@ go run main.go
 ```
 
 **Resultado esperado** {"stdout":"4\n7\nvisitados: 2\n","stderr":"","status":0}
+
+## Paquetes y módulos
+**Clave** `paquetes-modulos`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un paquete reúne archivos Go que se compilan juntos. Un módulo agrupa paquetes y declara en `go.mod` su ruta, la versión de Go y sus requisitos.
+**Búsqueda** paquetes y módulos Go, módulo Go, package go, import path, módulo frente a paquete
+**Para recordar** Ejecuta los comandos del proyecto desde el directorio donde está su `go.mod`.
+**Nota** En un ejecutable, la función `main` pertenece al paquete `main`.
+**Ver también** `paquetes-modulos/paquetes`, `paquetes-modulos/mod-init`
+**Referencia** https://go.dev/ref/mod
+
+#### Ejecutar el paquete raíz de un módulo
+**Clave** `abrir-modulo`
+**Objetivo** Ejecuta el paquete del directorio actual y comprueba que Go encuentra su manifiesto.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Módulo listo")
+}
+```
+
+```text go.mod
+module example.com/alldoc/primer-modulo
+
+go 1.27.0
+```
+
+```bash
+go run .
+```
+
+**Resultado esperado** {"stdout":"Módulo listo\n","stderr":"","status":0}
+
+### Paquetes y archivos
+**Clave** `paquetes`
+**Definición** Los archivos Go del mismo directorio y con la misma declaración `package` forman un paquete. La compilación del paquete incorpora sus archivos aplicables.
+**Búsqueda** paquetes y archivos go, go run ., archivos mismo paquete Go, múltiples archivos go
+**Para recordar** Usa `go run .` para ejecutar el paquete completo en un módulo.
+**Nota** Los archivos con restricciones de compilación se eligen según el destino y las etiquetas activas.
+**Ver también** `paquetes-modulos/build-tags`, `paquetes-modulos/definicion`
+**Referencia** https://go.dev/ref/spec#Packages
+
+#### Compartir una función entre dos archivos
+**Clave** `compartir-funcion`
+**Objetivo** Define el cálculo en un archivo y úsalo en main desde el mismo paquete.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Inventario:", sumar(4, 7))
+}
+```
+
+```go stock.go
+package main
+
+func sumar(a, b int) int {
+	return a + b
+}
+```
+
+```text go.mod
+module example.com/alldoc/dos-archivos
+
+go 1.27.0
+```
+
+```bash
+go run .
+```
+
+**Resultado esperado** {"stdout":"Inventario: 11\n","stderr":"","status":0}
+
+### Exportación de identificadores
+**Clave** `exportacion`
+**Definición** Un identificador que empieza con una letra mayúscula se exporta si se declara en el bloque del paquete o es un campo o método.
+**Búsqueda** exportación Go, identificador exportado Go, Exported identifiers, público en Go
+**Para recordar** Importa el paquete y antepone su nombre al identificador exportado para usarlo.
+**Nota** Los identificadores no exportados son accesibles desde los archivos del mismo paquete.
+**Ver también** `paquetes-modulos/paquetes`, `paquetes-modulos/internal-cmd`
+**Referencia** https://go.dev/ref/spec#Exported_identifiers
+
+#### Consumir una función de otro paquete
+**Clave** `usar-funcion-exportada`
+**Objetivo** Llama a una función exportada que usa internamente un detalle privado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"example.com/alldoc/exportacion/rotulo"
+	"fmt"
+)
+
+func main() {
+	fmt.Println(rotulo.Formar("Café"))
+}
+```
+
+```go rotulo/rotulo.go
+package rotulo
+
+const prefijo = "Producto: "
+
+func Formar(nombre string) string {
+	return prefijo + nombre
+}
+```
+
+```text go.mod
+module example.com/alldoc/exportacion
+
+go 1.27.0
+```
+
+```bash
+go run .
+```
+
+**Resultado esperado** {"stdout":"Producto: Café\n","stderr":"","status":0}
+
+### Imports con alias, _ y punto
+**Clave** `imports-variantes`
+**Definición** Un alias elige el nombre local de un paquete. `_` importa sus efectos de inicialización y el punto incorpora sus identificadores exportados al bloque del archivo.
+**Búsqueda** import alias go, import _ go, import punto go, dot import, blank import
+**Para recordar** Usa un alias para resolver colisiones y deja visible el paquete de origen al llamar a sus funciones.
+**Nota** Una importación con `_` es útil cuando el paquete documenta un registro por inicialización.
+**Ver también** `paquetes-modulos/init`, `fundamentos/import`
+**Referencia** https://go.dev/ref/spec#Import_declarations
+
+#### Importar un registro y usar un alias de paquete
+**Clave** `registrar-por-importacion`
+**Objetivo** Carga un paquete por su efecto de inicialización y usa un alias local de fmt.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	_ "example.com/alldoc/importaciones/registro"
+	salida "fmt"
+)
+
+func main() {
+	salida.Println("Café")
+}
+```
+
+```go registro/registro.go
+package registro
+
+import "fmt"
+
+func init() {
+	fmt.Println("Registro cargado")
+}
+```
+
+```text go.mod
+module example.com/alldoc/importaciones
+
+go 1.27.0
+```
+
+```bash
+go run .
+```
+
+**Resultado esperado** {"stdout":"Registro cargado\nCafé\n","stderr":"","status":0}
+
+### Inicialización y funciones init
+**Clave** `init`
+**Definición** Go inicializa los paquetes importados antes del paquete que los usa. Dentro de un paquete asigna sus variables y ejecuta sus funciones `init`.
+**Búsqueda** init Go, inicialización de paquete, orden init go, variables de paquete
+**Para recordar** Coloca en `init` la preparación de un paquete que deba completarse antes de llamar a sus funciones.
+**Nota** El compilador resuelve las dependencias entre las declaraciones para inicializar las variables.
+**Ver también** `paquetes-modulos/imports-variantes`
+**Referencia** https://go.dev/ref/spec#Package_initialization
+
+#### Observar variables de paquete, init y main
+**Clave** `observar-inicializacion`
+**Objetivo** Registra las tres etapas en stdout para ver en qué orden ocurren.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+var stock = cargar()
+
+func cargar() int {
+	fmt.Println("variable")
+	return 4
+}
+func init() {
+	fmt.Println("init")
+}
+func main() {
+	fmt.Println("main", stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"variable\ninit\nmain 4\n","stderr":"","status":0}
+
+### Importaciones cíclicas
+**Clave** `ciclos`
+**Definición** Las importaciones entre paquetes forman un grafo sin ciclos. Si un camino vuelve a un paquete que ya depende de él, Go rechaza la compilación.
+**Búsqueda** ciclo de importación Go, dependencias circulares, import cycle Go, evitar ciclos entre paquetes
+**Para recordar** Para romper un ciclo, cambia la dirección de una dependencia o mueve el contrato común a un paquete independiente.
+**Nota** El diagnóstico describe una cadena de importaciones que permite ubicar el ciclo.
+**Ver también** `paquetes-modulos/paquetes`
+**Referencia** https://go.dev/ref/spec#Import_declarations
+
+#### Reproducir un ciclo entre paquetes
+**Clave** `reproducir-ciclo`
+**Objetivo** Intenta compilar un proyecto donde entrada importa stock y stock vuelve a importar entrada.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `diagnostico`
+
+```go
+package main
+
+import "example.com/alldoc/ciclo/entrada"
+
+func main() {
+	_ = entrada.Leer()
+}
+```
+
+```go entrada/entrada.go
+package entrada
+
+import "example.com/alldoc/ciclo/stock"
+
+func Leer() int { return stock.Disponible() }
+```
+
+```go stock/stock.go
+package stock
+
+import "example.com/alldoc/ciclo/entrada"
+
+func Disponible() int { return entrada.Leer() }
+```
+
+```text go.mod
+module example.com/alldoc/ciclo
+
+go 1.27.0
+```
+
+```bash
+go build .
+```
+
+**Resultado esperado** {"phase":"compilacion","fragment":"import cycle not allowed"}
+
+#### Romper el ciclo con una dependencia en un solo sentido
+**Clave** `romper-ciclo`
+**Objetivo** El paquete stock ofrece el valor base y entrada lo usa sin crear un camino de vuelta.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"example.com/alldoc/sin-ciclo/entrada"
+	"fmt"
+)
+
+func main() {
+	fmt.Println(entrada.Leer())
+}
+```
+
+```go entrada/entrada.go
+package entrada
+
+import "example.com/alldoc/sin-ciclo/stock"
+
+func Leer() int { return stock.Disponible() }
+```
+
+```go stock/stock.go
+package stock
+
+func Disponible() int { return 4 }
+```
+
+```text go.mod
+module example.com/alldoc/sin-ciclo
+
+go 1.27.0
+```
+
+```bash
+go run .
+```
+
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+### go mod init y go.mod
+**Clave** `mod-init`
+**Definición** `go mod init ruta` crea un `go.mod` en el directorio actual. La directiva `module` fija el prefijo de importación de los paquetes del proyecto.
+**Búsqueda** go mod init, go.mod, crear módulo Go, module path, ruta de módulo Go
+**Para recordar** Usa una carpeta vacía y una ruta de módulo estable. El comando escribe la versión de Go en el manifiesto.
+**Nota** La versión declarada en `go.mod` informa qué lenguaje usa el módulo.
+**Ver también** `paquetes-modulos/definicion`, `paquetes-modulos/mod-tidy`
+**Referencia** https://go.dev/ref/mod#go-mod-init
+
+#### Inicializar un módulo y ejecutar su paquete
+**Clave** `inicializar-modulo`
+**Objetivo** Guarda main.go en una carpeta sin go.mod, inicializa el módulo y ejecútalo.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Módulo inicializado")
+}
+```
+
+```bash
+go mod init example.com/alldoc/primero
+go run .
+```
+
+**Resultado esperado** {"stdout":"Módulo inicializado\n","stderr":"","status":0}
+
+### go.sum y go mod tidy
+**Clave** `mod-tidy`
+**Definición** `go mod tidy` ajusta los requisitos y sumas según los paquetes usados por el módulo. `go.sum` registra hashes de contenido y manifiestos descargados.
+**Búsqueda** go mod tidy, go.sum, go mod download, go mod verify, integridad de módulos Go
+**Para recordar** Conserva `go.mod` y `go.sum` en el repositorio para reproducir y verificar dependencias.
+**Nota** El ZIP trae un proxy de archivos con una dependencia didáctica en `v1.0.0`. La descarga desde ese proxy verifica los hashes ya fijados en `go.sum`.
+**Ver también** `paquetes-modulos/go-get`, `paquetes-modulos/replace-vendor`
+**Referencia** https://go.dev/ref/mod#go-mod-tidy
+
+#### Descargar una versión fijada y verificar su contenido
+**Clave** `verificar-dependencia`
+**Objetivo** Descomprime el proxy de ejemplo, descarga la dependencia, ajusta el manifiesto y ejecuta el programa.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Terminal POSIX con unzip. El proxy local incluido se usa solo en el comando de descarga. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["dependencias.zip"]
+
+```go
+package main
+
+import (
+	"example.com/alldoc/etiqueta"
+	"fmt"
+)
+
+func main() {
+	fmt.Println(etiqueta.Formar("Café"))
+}
+```
+
+```text go.mod
+module example.com/alldoc/catalogo
+
+go 1.27.0
+
+require example.com/alldoc/etiqueta v1.0.0
+```
+
+```text go.sum
+example.com/alldoc/etiqueta v1.0.0 h1://Kw8lngnZnMfpQgDNuCJx9G5AMAnHB7YS2lPzSuKuQ=
+example.com/alldoc/etiqueta v1.0.0/go.mod h1:Kh67kmKnS9tym+hVVG/apWZQ0LbcY2tEO7TfBnAlZqA=
+```
+
+```bash
+unzip -oq dependencias.zip
+GOPROXY="file://$PWD/proxy" GOSUMDB=off go mod download example.com/alldoc/etiqueta
+go mod tidy
+go mod verify
+go run .
+```
+
+**Resultado esperado** {"stdout":"Producto: Café\n","stderr":"","status":0}
+
+### go get y versiones
+**Clave** `go-get`
+**Definición** `go get módulo@versión` ajusta la versión requerida por el módulo actual. Go actualiza los archivos de dependencias.
+**Búsqueda** go get versión Go, pin go get v1.0.0, actualizar dependencia go, go get módulo
+**Para recordar** Escribe una etiqueta de versión explícita para que la selección se pueda reproducir.
+**Nota** El proxy local de este ejercicio contiene `example.com/alldoc/etiqueta@v1.0.0`. Examina el requisito añadido en `go.mod` después del comando.
+**Ver también** `paquetes-modulos/mod-tidy`, `paquetes-modulos/go-install`
+**Referencia** https://go.dev/ref/mod#go-get
+
+#### Añadir una versión explícita a go.mod
+**Clave** `agregar-version`
+**Objetivo** Parte de un go.mod sin requisitos, añade la versión indicada y ejecuta el programa.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Terminal POSIX con unzip. Usa la copia inicial del proyecto para observar el cambio del manifiesto.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["dependencias.zip"]
+
+```go
+package main
+
+import (
+	"example.com/alldoc/etiqueta"
+	"fmt"
+)
+
+func main() {
+	fmt.Println(etiqueta.Formar("Pan"))
+}
+```
+
+```text go.mod
+module example.com/alldoc/consumir-etiqueta
+
+go 1.27.0
+```
+
+```text go.sum
+example.com/alldoc/etiqueta v1.0.0 h1://Kw8lngnZnMfpQgDNuCJx9G5AMAnHB7YS2lPzSuKuQ=
+example.com/alldoc/etiqueta v1.0.0/go.mod h1:Kh67kmKnS9tym+hVVG/apWZQ0LbcY2tEO7TfBnAlZqA=
+```
+
+```bash
+unzip -oq dependencias.zip
+GOPROXY="file://$PWD/proxy" GOSUMDB=off go get example.com/alldoc/etiqueta@v1.0.0
+go run .
+```
+
+**Resultado esperado** {"stdout":"Producto: Pan\n","stderr":"","status":0}
+
+### go install
+**Clave** `go-install`
+**Definición** `go install` compila comandos e instala su ejecutable en `GOBIN` o en el directorio de binarios por defecto de Go.
+**Búsqueda** go install Go, GOBIN, instalar comando Go, binario Go
+**Para recordar** Usa `go install .` desde el directorio del comando del módulo actual. Para comandos externos, puedes fijar una versión en la ruta.
+**Nota** Si `GOBIN` está vacío, el binario normalmente se coloca en `GOPATH/bin`.
+**Ver también** `paquetes-modulos/go-get`, `paquetes-modulos/internal-cmd`
+**Referencia** https://go.dev/ref/mod#go-install
+
+#### Instalar un comando del módulo
+**Clave** `instalar-reporte`
+**Objetivo** Instala el comando reporte y ejecuta el mismo paquete desde el directorio del proyecto.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run. Go también deja el ejecutable en el directorio de instalación.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Reporte listo")
+}
+```
+
+```text go.mod
+module example.com/alldoc/reporte
+
+go 1.27.0
+```
+
+```bash
+go install .
+go run .
+```
+
+**Resultado esperado** {"stdout":"Reporte listo\n","stderr":"","status":0}
+
+### Paquetes internal y cmd
+**Clave** `internal-cmd`
+**Definición** Un paquete en `internal` se importa desde el árbol de su directorio padre. La carpeta `cmd` es una convención para agrupar los ejecutables de un módulo.
+**Búsqueda** inventario modular go, internal cmd, go run ./cmd/inventario, estructura de proyecto Go
+**Para recordar** Coloca la lógica en un paquete y llama a sus funciones desde un paquete `main` pequeño.
+**Nota** El ejemplo usa cinco cantidades de inventario y comprueba también el caso vacío mediante subpruebas de tabla.
+**Ver también** `paquetes-modulos/paquetes`, `pruebas/table-driven`
+**Referencia** https://go.dev/doc/modules/layout
+
+#### Construir y probar el inventario modular
+**Clave** `inventario-modular`
+**Objetivo** Compila y verifica la lógica de un comando que suma 16 unidades de inventario.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Solo biblioteca estándar. La salida indicada corresponde a go run ./cmd/inventario.
+**Perfil** `go-native`
+**Archivo** `cmd/inventario/main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"example.com/alldoc/inventario/internal/inventario"
+	"fmt"
+)
+
+func main() {
+	fmt.Println(inventario.Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/inventario
+
+go 1.27.0
+```
+
+```go internal/inventario/inventario.go
+package inventario
+
+// Total suma las unidades de todas las posiciones del inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, cantidad := range stock {
+		total += cantidad
+	}
+	return total
+}
+```
+
+```go internal/inventario/inventario_test.go
+package inventario
+
+import "testing"
+
+func TestTotal(t *testing.T) {
+	for _, tc := range []struct {
+		nombre   string
+		stock    []int
+		esperado int
+	}{
+		{"semilla", []int{4, 0, 7, 4, 1}, 16},
+		{"vacio", nil, 0},
+	} {
+		t.Run(tc.nombre, func(t *testing.T) {
+			if total := Total(tc.stock); total != tc.esperado {
+				t.Fatalf("Total() = %d, esperado %d", total, tc.esperado)
+			}
+		})
+	}
+}
+```
+
+```bash
+go fmt ./...
+go test ./...
+go vet ./...
+go run ./cmd/inventario
+go build ./cmd/inventario
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### replace y vendor
+**Clave** `replace-vendor`
+**Definición** `replace` cambia la ubicación desde la que Go resuelve un módulo. `go mod vendor` reúne en `vendor` las fuentes necesarias para compilar y probar el módulo principal.
+**Búsqueda** replace vendor Go, go mod vendor, go run -mod=vendor, dependencia local Go
+**Para recordar** Un reemplazo local apunta a un directorio con su propio `go.mod`. Conserva la directiva `require` del módulo utilizado.
+**Nota** `-mod=vendor` selecciona la copia de las dependencias generada en `vendor`.
+**Ver también** `paquetes-modulos/go-work`, `paquetes-modulos/mod-tidy`
+**Referencia** https://go.dev/ref/mod#go-mod-vendor
+
+#### Crear vendor desde un reemplazo local
+**Clave** `generar-vendor`
+**Objetivo** Reemplaza una dependencia por un módulo incluido en el proyecto, copia sus fuentes a vendor y ejecuta el programa.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"example.com/alldoc/cantidades"
+	"fmt"
+)
+
+func main() {
+	fmt.Println(cantidades.Sumar(4, 7))
+}
+```
+
+```text go.mod
+module example.com/alldoc/con-vendor
+
+go 1.27.0
+
+require example.com/alldoc/cantidades v1.0.0
+
+replace example.com/alldoc/cantidades => ./local
+```
+
+```text local/go.mod
+module example.com/alldoc/cantidades
+
+go 1.27.0
+```
+
+```go local/cantidades.go
+package cantidades
+
+func Sumar(a, b int) int {
+	return a + b
+}
+```
+
+```bash
+go mod vendor
+go run -mod=vendor .
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+### go.work
+**Clave** `go-work`
+**Definición** Un workspace declara en `go.work` los directorios de varios módulos. La directiva `use` hace que Go los use juntos desde ese espacio.
+**Búsqueda** go.work, go work sync, workspaces Go, múltiples módulos Go
+**Para recordar** Ejecuta desde la raíz del workspace con la ruta del módulo, como `go run ./app`.
+**Nota** `go work sync` sincroniza versiones de dependencias con los módulos del workspace. En este ejercicio, `use` hace que la aplicación resuelva la biblioteca local de `lib`.
+**Ver también** `paquetes-modulos/replace-vendor`, `paquetes-modulos/definicion`
+**Referencia** https://go.dev/doc/tutorial/workspaces
+
+#### Ejecutar una aplicación con su biblioteca local
+**Clave** `ejecutar-dos-modulos`
+**Objetivo** Sincroniza un workspace con dos módulos y ejecuta la aplicación que consume la biblioteca.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `app/main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"example.com/alldoc/cantidades"
+	"fmt"
+)
+
+func main() {
+	fmt.Println(cantidades.Sumar(4, 7))
+}
+```
+
+```text go.work
+go 1.27.0
+
+use (
+	./app
+	./lib
+)
+```
+
+```text app/go.mod
+module example.com/alldoc/app
+
+go 1.27.0
+```
+
+```text lib/go.mod
+module example.com/alldoc/cantidades
+
+go 1.27.0
+```
+
+```go lib/cantidades.go
+package cantidades
+
+func Sumar(a, b int) int {
+	return a + b
+}
+```
+
+```bash
+go work sync
+go run ./app
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+### Build tags
+**Clave** `build-tags`
+**Definición** Una línea `//go:build` expresa cuándo se incluye un archivo en la compilación. Go combina etiquetas del destino con las que proporciona `-tags`.
+**Búsqueda** build tags Go, //go:build, go run -tags detallado, compilación condicional Go
+**Para recordar** Pon la restricción al principio del archivo y deja una línea en blanco antes de `package`.
+**Nota** Usa restricciones complementarias cuando dos archivos ofrecen la misma función para configuraciones diferentes.
+**Ver también** `paquetes-modulos/paquetes`
+**Referencia** https://go.dev/pkg/go/build/#hdr-Build_Constraints
+
+#### Elegir una implementación con una etiqueta
+**Clave** `elegir-configuracion`
+**Objetivo** Compara la salida de la configuración por defecto con la que activa la etiqueta detallado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a la segunda ejecución. La primera imprime resumen.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println(modo())
+}
+```
+
+```go modo.go
+//go:build !detallado
+
+package main
+
+func modo() string {
+	return "resumen"
+}
+```
+
+```go modo_detallado.go
+//go:build detallado
+
+package main
+
+func modo() string {
+	return "detallado"
+}
+```
+
+```text go.mod
+module example.com/alldoc/variantes
+
+go 1.27.0
+```
+
+```bash
+go run .
+go run -tags detallado .
+```
+
+**Resultado esperado** {"stdout":"detallado\n","stderr":"","status":0}
+
+## Pruebas y herramientas
+**Clave** `pruebas`
+
+### Definición
+**Clave** `definicion`
+**Definición** Las pruebas automatizan comprobaciones de un paquete. `go test` compila el paquete, incorpora sus archivos `_test.go` y ejecuta las pruebas seleccionadas.
+**Búsqueda** pruebas Go, testing Go, go test ./..., pruebas automatizadas Go
+**Para recordar** Incluye qué resultado esperas y compara el valor observado.
+**Nota** Los comandos del ejemplo prueban Total y después muestran el resultado de ejecutar el programa.
+**Ver también** `pruebas/testing`, `pruebas/go-test`
+**Referencia** https://go.dev/pkg/testing/
+
+#### Verificar el total antes de ejecutar el ejemplo
+**Clave** `verificar-total`
+**Objetivo** Ejecuta una prueba que comprueba las unidades y luego usa la misma función desde main.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-basicas
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func TestTotal(t *testing.T) {
+	if obtenido := Total([]int{4, 0, 7, 4, 1}); obtenido != 16 {
+		t.Fatalf("Total() = %d, esperado 16", obtenido)
+	}
+}
+```
+
+```bash
+go test ./...
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### testing y archivos _test.go
+**Clave** `testing`
+**Definición** Una prueba ordinaria se declara como `func TestNombre(t *testing.T)` dentro de un archivo `_test.go`.
+**Búsqueda** testing.T, _test.go, TestNombre go, t.Fatalf, prueba unitaria Go
+**Para recordar** Usa `t.Fatalf` para detener la prueba y mostrar valores que ayuden a explicar el fallo.
+**Nota** Los archivos `_test.go` se compilan durante `go test` y quedan fuera del ejecutable normal.
+**Ver también** `pruebas/definicion`, `pruebas/subtests`
+**Referencia** https://go.dev/pkg/testing/
+
+#### Comprobar el caso vacío con testing.T
+**Clave** `comprobar-vacio`
+**Objetivo** Ejecuta solo la prueba del slice vacío y después el programa de ejemplo.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/comprobar-vacio
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func TestVacio(t *testing.T) {
+	if obtenido := Total(nil); obtenido != 0 {
+		t.Fatalf("Total(nil) = %d, esperado 0", obtenido)
+	}
+}
+```
+
+```bash
+go test -run '^TestVacio$'
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### Pruebas de tabla
+**Clave** `table-driven`
+**Definición** Una prueba de tabla reúne casos en un slice de estructuras. Cada fila contiene una entrada y su resultado esperado.
+**Búsqueda** pruebas de tabla Go, table-driven tests, casos de prueba tabla go
+**Para recordar** Incluye casos representativos en la tabla y usa la misma comparación para cada fila.
+**Nota** Los nombres de fila dan contexto al error que imprime la prueba.
+**Ver también** `pruebas/subtests`, `paquetes-modulos/internal-cmd`
+**Referencia** https://go.dev/wiki/TableDrivenTests
+
+#### Probar tres casos de inventario
+**Clave** `recorrer-casos`
+**Objetivo** Comprueba la semilla, el caso vacío y un único producto.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-tabla
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func TestTotalTabla(t *testing.T) {
+	casos := []struct {
+		nombre   string
+		entradas []int
+		esperado int
+	}{
+		{"semilla", []int{4, 0, 7, 4, 1}, 16},
+		{"vacio", nil, 0},
+		{"unico", []int{4}, 4},
+	}
+	for _, caso := range casos {
+		if obtenido := Total(caso.entradas); obtenido != caso.esperado {
+			t.Errorf("%s: total = %d, esperado %d", caso.nombre, obtenido, caso.esperado)
+		}
+	}
+}
+```
+
+```bash
+go test -run '^TestTotalTabla$'
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### Subtests y t.Run
+**Clave** `subtests`
+**Definición** `t.Run` registra una subprueba con su propio nombre y su propio `*testing.T`. El resultado aparece asociado a ese nombre.
+**Búsqueda** t.Run, subtests Go, subpruebas go, go test -run Test/caso
+**Para recordar** Usa `-run` con los componentes del nombre separados por `/` para elegir una subprueba.
+**Nota** La función exterior se ejecuta al buscar la subprueba que coincide con el filtro.
+**Ver también** `pruebas/table-driven`
+**Referencia** https://go.dev/blog/subtests
+
+#### Ejecutar una sola subprueba de la tabla
+**Clave** `filtrar-subprueba`
+**Objetivo** Filtra el caso semilla y consulta su nombre en la salida detallada de go test.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-subtests
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func TestTotal(t *testing.T) {
+	casos := []struct {
+		nombre   string
+		entradas []int
+		esperado int
+	}{
+		{"semilla", []int{4, 0, 7, 4, 1}, 16},
+		{"vacio", nil, 0},
+	}
+	for _, caso := range casos {
+		t.Run(caso.nombre, func(t *testing.T) {
+			if obtenido := Total(caso.entradas); obtenido != caso.esperado {
+				t.Fatalf("Total() = %d, esperado %d", obtenido, caso.esperado)
+			}
+		})
+	}
+}
+```
+
+```bash
+go test -v -run '^TestTotal$/^semilla$'
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### Examples y Output
+**Clave** `examples`
+**Definición** Una función `ExampleNombre` en un archivo de pruebas puede documentar el uso de una función. Si incluye `// Output:`, `go test` compara la salida con el texto del comentario.
+**Búsqueda** Example Go, Output go test, ejemplo ejecutable Go, ExampleTotal
+**Para recordar** Usa resultados deterministas para que el ejemplo se pueda comprobar en cada ejecución.
+**Nota** El comentario `Output` contiene las líneas exactas que debe imprimir el ejemplo.
+**Ver también** `pruebas/testing`, `pruebas/go-doc`
+**Referencia** https://go.dev/blog/examples
+
+#### Ejecutar un Example con salida comprobada
+**Clave** `documentar-total`
+**Objetivo** Verifica que ExampleTotal imprime 11 y después ejecuta el programa con su conjunto de cinco cantidades.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-ejemplos
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "fmt"
+
+func ExampleTotal() {
+	fmt.Println(Total([]int{4, 7}))
+	// Output:
+	// 11
+}
+```
+
+```bash
+go test -run '^ExampleTotal$'
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### go test y cobertura
+**Clave** `go-test`
+**Definición** `go test ./...` ejecuta las pruebas de los paquetes del módulo. La cobertura indica qué sentencias ejecutaron esas pruebas.
+**Búsqueda** go test cobertura, go test -cover, coverprofile, go tool cover, cobertura Go
+**Para recordar** Guarda un perfil con `-coverprofile` y usa `go tool cover -func` para inspeccionar la cobertura por función.
+**Nota** Una función cubierta aún necesita casos que comprueben sus resultados.
+**Ver también** `pruebas/testing`, `pruebas/table-driven`
+**Referencia** https://go.dev/pkg/cmd/go/#hdr-Test_packages
+
+#### Medir la cobertura de la función Total
+**Clave** `consultar-cobertura`
+**Objetivo** Genera un perfil, inspecciona las funciones y comprueba la ejecución de Total.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-cobertura
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func TestTotal(t *testing.T) {
+	if obtenido := Total([]int{4, 7}); obtenido != 11 {
+		t.Fatalf("Total() = %d, esperado 11", obtenido)
+	}
+}
+```
+
+```bash
+go test -coverprofile cobertura.out ./...
+go tool cover -func cobertura.out
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### Benchmarks
+**Clave** `benchmarks`
+**Definición** Una función `BenchmarkNombre(b *testing.B)` mide una operación repetida. `go test -bench` selecciona los benchmarks por expresión regular.
+**Búsqueda** benchmark Go, benchmarking Go, testing.B, go test -bench, b.Loop
+**Para recordar** Usa `b.Loop()` para repetir el trabajo medido y deja la preparación de datos antes del bucle.
+**Nota** Los tiempos dependen del entorno. El ejemplo usa una iteración para comprobar el recorrido del benchmark.
+**Ver también** `pruebas/depuracion-perfilado`
+**Referencia** https://go.dev/pkg/testing/#hdr-Benchmarks
+
+#### Ejecutar el benchmark de Total
+**Clave** `medir-total`
+**Objetivo** Mide una iteración de la suma de existencias y prueba la salida funcional por separado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-benchmark
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func BenchmarkTotal(b *testing.B) {
+	stock := []int{4, 0, 7, 4, 1}
+	for b.Loop() {
+		Total(stock)
+	}
+}
+```
+
+```bash
+go test -run '^$' -bench '^BenchmarkTotal$' -benchtime=1x
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### Fuzzing
+**Clave** `fuzzing`
+**Definición** Una función `FuzzNombre(f *testing.F)` declara un corpus inicial y una propiedad comprobable para cada entrada que pruebe el motor de fuzzing.
+**Búsqueda** fuzzing Go, go test -fuzz, testing.F, f.Add, f.Fuzz, corpus de semillas Go
+**Para recordar** Usa `f.Add` para incluir casos importantes y un límite de iteraciones o tiempo para controlar la corrida.
+**Nota** En el ejemplo, cualquier par de bytes suma dentro del rango de un int. La propiedad compara Total con la suma explícita.
+**Ver también** `pruebas/testing`
+**Referencia** https://go.dev/doc/security/fuzz/
+
+#### Explorar una propiedad de suma con un corpus pequeño
+**Clave** `explorar-sumas`
+**Objetivo** Comprueba las semillas y ejecuta una exploración acotada a diez iteraciones.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-fuzz
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func FuzzTotal(f *testing.F) {
+	f.Add(byte(4), byte(7))
+	f.Add(byte(0), byte(0))
+	f.Fuzz(func(t *testing.T, a, b byte) {
+		esperado := int(a) + int(b)
+		if obtenido := Total([]int{int(a), int(b)}); obtenido != esperado {
+			t.Fatalf("Total() = %d, esperado %d", obtenido, esperado)
+		}
+	})
+}
+```
+
+```bash
+go test -run '^FuzzTotal$'
+go test -run '^$' -fuzz '^FuzzTotal$' -fuzztime=10x -parallel=1
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### go vet
+**Clave** `vet`
+**Definición** `go vet` analiza el código en busca de construcciones sospechosas, como formatos de impresión incompatibles con sus argumentos.
+**Búsqueda** go vet ./..., go vet Go, análisis estático Go, printf vet
+**Para recordar** Ejecuta `go vet ./...` y sigue usando pruebas para comprobar el comportamiento.
+**Nota** El comando termina con código cero cuando las comprobaciones seleccionadas pasan.
+**Ver también** `pruebas/go-test`
+**Referencia** https://go.dev/pkg/cmd/vet/
+
+#### Analizar las llamadas de formato con go vet
+**Clave** `cotejar-formato`
+**Objetivo** Comprueba el paquete con vet y ejecuta el programa para leer la salida.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Printf("%d unidades\n", 16)
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-vet
+
+go 1.27.0
+```
+
+```bash
+go vet ./...
+go run .
+```
+
+**Resultado esperado** {"stdout":"16 unidades\n","stderr":"","status":0}
+
+### go doc
+**Clave** `go-doc`
+**Definición** `go doc` muestra documentación de paquetes, tipos y símbolos. Desde un paquete, `go doc Total` consulta el símbolo local.
+**Búsqueda** go doc, go doc Total, documentación paquete Go, documentación de funciones Go
+**Para recordar** Escribe un comentario inmediatamente antes de la declaración exportada y empieza por el nombre del símbolo.
+**Nota** El comentario puede describir el resultado y los casos de entrada relevantes.
+**Ver también** `pruebas/examples`, `paquetes-modulos/exportacion`
+**Referencia** https://go.dev/pkg/cmd/go/#hdr-Show_documentation_for_package_or_symbol
+
+#### Consultar la firma de una función local
+**Clave** `consultar-simbolo`
+**Objetivo** Obtén la firma y el comentario de Total y ejecuta el programa.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-documentacion
+
+go 1.27.0
+```
+
+```bash
+go doc Total
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### Depuración y pprof
+**Clave** `depuracion-perfilado`
+**Definición** La depuración permite inspeccionar la ejecución con puntos de interrupción. Un perfil de CPU permite examinar en qué funciones se acumulan muestras de trabajo.
+**Búsqueda** go tool pprof, go test -cpuprofile, perfil CPU Go, depuración Go, Delve
+**Para recordar** Guarda un perfil durante una carga de trabajo representativa. Usa `go tool pprof -top` para inspeccionarlo desde la terminal.
+**Nota** Delve es un depurador para Go. El ejercicio usa el perfilador incluido con Go y se puede ejecutar desde la terminal.
+**Ver también** `pruebas/benchmarks`
+**Referencia** https://go.dev/doc/diagnostics
+
+#### Generar y abrir un perfil de CPU
+**Clave** `analizar-perfil-cpu`
+**Objetivo** Ejecuta un benchmark breve, guarda perfil.out y consulta su resumen.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida indicada corresponde a go run. Las muestras y los tiempos pueden variar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+// Total suma las unidades de inventario.
+func Total(stock []int) int {
+	total := 0
+	for _, unidades := range stock {
+		total += unidades
+	}
+	return total
+}
+
+func main() {
+	fmt.Println(Total([]int{4, 0, 7, 4, 1}))
+}
+```
+
+```text go.mod
+module example.com/alldoc/pruebas-perfil
+
+go 1.27.0
+```
+
+```go stock_test.go
+package main
+
+import "testing"
+
+func BenchmarkTotal(b *testing.B) {
+	stock := make([]int, 8192)
+	for i := range stock {
+		stock[i] = i % 17
+	}
+	for b.Loop() {
+		Total(stock)
+	}
+}
+```
+
+```bash
+go test -run '^$' -bench '^BenchmarkTotal$' -benchtime=100ms -cpuprofile perfil.out
+go tool pprof -top perfil.out
+go run .
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
 
 ## Fuentes
 

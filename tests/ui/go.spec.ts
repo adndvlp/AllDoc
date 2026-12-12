@@ -152,3 +152,26 @@ test('Go: constraint rechazado y versión del método genérico', async ({page})
   await compatible.getByText('Ejecutar en tu entorno', {exact: true}).click();
   await expect(compatible).toContainText('Go 1.18 o posterior.');
 });
+
+test('Go: inventario modular con manifiesto, pruebas y descarga del proyecto', async ({page}) => {
+  const inventory = root + '/paquetes-modulos/internal-cmd';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('inventario modular go');
+  await search.locator(`a[href="${inventory}"]`).click();
+  await expect(page).toHaveURL(inventory);
+
+  const recipe = page.locator('[data-go-example="Construir y probar el inventario modular"]');
+  await recipe.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(recipe).toContainText('go test ./...');
+  await expect(recipe).toContainText('go vet ./...');
+  await recipe.locator('summary').filter({hasText: /^go\.mod$/}).click();
+  await expect(recipe.locator('pre').filter({hasText: 'module example.com/alldoc/inventario'})).toBeVisible();
+
+  await recipe.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(recipe.getByRole('region', {name: /^Resultado de/})).toContainText('stdout "16\\n"');
+  const download = page.waitForEvent('download');
+  await recipe.getByRole('link', {name: 'Descargar proyecto ZIP', exact: true}).click();
+  expect((await download).suggestedFilename()).toBe('inventario-modular.zip');
+});

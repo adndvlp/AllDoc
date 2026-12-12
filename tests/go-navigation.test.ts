@@ -13,7 +13,7 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica B1 a B3 en Lenguajes y conserva la ficha canónica de append', async () => {
+test('Go publica B1 a B4 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
   assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
@@ -33,6 +33,8 @@ test('Go publica B1 a B3 en Lenguajes y conserva la ficha canónica de append', 
     ['interfaces', true, 11, root + '/interfaces/definicion'],
     ['errores', true, 11, root + '/errores/definicion'],
     ['genericos', true, 11, root + '/genericos/definicion'],
+    ['paquetes-modulos', true, 14, root + '/paquetes-modulos/definicion'],
+    ['pruebas', true, 11, root + '/pruebas/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -106,6 +108,20 @@ test('la búsqueda encuentra genéricos e iteradores por sintaxis, diagnóstico 
     ['receptor genérico Go', 'genericos/receptor-generico'],
     ['métodos genéricos Go 1.27', 'genericos/metodos-genericos'],
     ['range sobre función Go 1.23', 'genericos/iteradores'],
+  ]) {
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);
+  }
+});
+
+test('la búsqueda de B4 encuentra proyectos, ciclos y herramientas de Go', () => {
+  for (const [query, path] of [
+    ['import cycle not allowed', 'paquetes-modulos/ciclos'],
+    ['inventario modular go', 'paquetes-modulos/internal-cmd'],
+    ['go.work', 'paquetes-modulos/go-work'],
+    ['go mod tidy', 'paquetes-modulos/mod-tidy'],
+    ['pruebas de tabla Go', 'pruebas/table-driven'],
+    ['go tool pprof', 'pruebas/depuracion-perfilado'],
   ]) {
     const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
     assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);
