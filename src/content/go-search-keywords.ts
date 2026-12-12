@@ -365,6 +365,102 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "función recursiva",
     "suma recursiva"
   ],
+  "lenguajes/go/texto/definicion": [
+    "texto go",
+    "string go",
+    "texto y unicode",
+    "codificación utf-8"
+  ],
+  "lenguajes/go/texto/literales": [
+    "literales string go",
+    "string literal",
+    "raw string",
+    "comillas dobles",
+    "escapes",
+    "\\"
+  ],
+  "lenguajes/go/texto/indices-longitud": [
+    "índice string go",
+    "len string",
+    "slicing string",
+    "subcadena por bytes"
+  ],
+  "lenguajes/go/texto/utf8-range": [
+    "utf-8 range Go",
+    "range sobre string",
+    "Café",
+    "bytes y runas",
+    "índice UTF-8",
+    "contar runas"
+  ],
+  "lenguajes/go/texto/bytes-runas": [
+    "[]byte string",
+    "[]rune string",
+    "convertir string a bytes",
+    "convertir a runas"
+  ],
+  "lenguajes/go/texto/strings": [
+    "paquete strings go",
+    "strings.TrimSpace",
+    "strings.Split",
+    "strings.Join",
+    "strings.Contains"
+  ],
+  "lenguajes/go/texto/strconv": [
+    "strconv go",
+    "strconv.Atoi",
+    "strconv.Itoa",
+    "ParseInt",
+    "FormatInt"
+  ],
+  "lenguajes/go/texto/unicode": [
+    "unicode Go",
+    "unicode.IsLetter",
+    "unicode.ToUpper",
+    "utf8.ValidString",
+    "RuneCountInString"
+  ],
+  "lenguajes/go/texto/builder": [
+    "strings.Builder",
+    "WriteString",
+    "WriteRune",
+    "construir texto en Go"
+  ],
+  "lenguajes/go/arrays/definicion": [
+    "array go",
+    "arreglo go",
+    "longitud fija",
+    "[N]T"
+  ],
+  "lenguajes/go/arrays/declaracion": [
+    "[...]T",
+    "[N]T",
+    "[...]int",
+    "declarar array go",
+    "literal de array"
+  ],
+  "lenguajes/go/arrays/indices": [
+    "índice array go",
+    "len array",
+    "primer acceso array",
+    "límites array"
+  ],
+  "lenguajes/go/arrays/range": [
+    "range sobre array Go",
+    "iterar array go",
+    "for range array"
+  ],
+  "lenguajes/go/arrays/multidimensionales": [
+    "array multidimensional Go",
+    "matriz fija Go",
+    "array de arrays",
+    "[2][3]int"
+  ],
+  "lenguajes/go/arrays/copia-comparacion": [
+    "copia de array go",
+    "comparar arrays go",
+    "asignar array Go"
+  ],
   "lenguajes/go/slices/definicion": [
     "slice",
     "slices go",
@@ -376,6 +472,27 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "len",
     "cap"
   ],
+  "lenguajes/go/slices/literales-nil": [
+    "slice nil",
+    "slice vacío",
+    "literal slice go",
+    "[]int{}",
+    "nil vs slice vacío"
+  ],
+  "lenguajes/go/slices/make-len-cap": [
+    "capacidad slice Go",
+    "make slice",
+    "len cap go",
+    "reservar slice",
+    "longitud y capacidad"
+  ],
+  "lenguajes/go/slices/slicing": [
+    "slicing go",
+    "rebanar slice",
+    "slice de tres índices",
+    "full slice expression",
+    "limitar capacidad"
+  ],
   "lenguajes/go/slices/append": [
     "append",
     "append go",
@@ -383,5 +500,186 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "añadir a un slice",
     "crecer un slice",
     "insertar al final"
+  ],
+  "lenguajes/go/slices/copy": [
+    "copy go",
+    "copiar slice go",
+    "copia de slice",
+    "slices solapados"
+  ],
+  "lenguajes/go/slices/clear": [
+    "clear slice go",
+    "poner slice a cero",
+    "limpiar slice go",
+    "borrar elementos"
+  ],
+  "lenguajes/go/slices/aliasing": [
+    "aliasing slice go",
+    "array subyacente compartido",
+    "vista y copia",
+    "copiar sin alias"
+  ],
+  "lenguajes/go/slices/insercion-eliminacion": [
+    "insertar en slice go",
+    "eliminar en slice go",
+    "slices.Insert",
+    "slices.Delete"
+  ],
+  "lenguajes/go/slices/paquete-slices": [
+    "paquete slices Go",
+    "slices.Clone",
+    "slices.Sort",
+    "slices.Equal",
+    "slices.Contains"
+  ],
+  "lenguajes/go/mapas/definicion": [
+    "mapas go",
+    "diccionario go",
+    "map[K]V",
+    "clave valor"
+  ],
+  "lenguajes/go/mapas/creacion": [
+    "crear mapa go",
+    "inicializar map",
+    "map literal Go",
+    "make mapa"
+  ],
+  "lenguajes/go/mapas/lectura-escritura": [
+    "leer mapa go",
+    "escribir mapa go",
+    "actualizar clave go",
+    "acceso map"
+  ],
+  "lenguajes/go/mapas/comma-ok": [
+    "comma-ok",
+    "coma ok",
+    "clave existe go",
+    "dos valores mapa",
+    "value ok"
+  ],
+  "lenguajes/go/mapas/delete-clear": [
+    "delete mapa go",
+    "clear mapa go",
+    "borrar clave go",
+    "vaciar map"
+  ],
+  "lenguajes/go/mapas/mapa-nil": [
+    "mapa nil go",
+    "nil map",
+    "mapa cero",
+    "assignment to entry in nil map"
+  ],
+  "lenguajes/go/mapas/claves": [
+    "clave comparable mapa",
+    "tipo clave Go",
+    "array como clave",
+    "struct como clave",
+    "invalid map key type"
+  ],
+  "lenguajes/go/mapas/range-orden": [
+    "ordenar mapa go",
+    "range map go",
+    "orden determinista Go",
+    "sorted map keys"
+  ],
+  "lenguajes/go/mapas/paquete-maps": [
+    "paquete maps Go",
+    "maps.Clone",
+    "maps.Copy",
+    "maps.Equal",
+    "maps.Keys"
+  ],
+  "lenguajes/go/punteros/definicion": [
+    "punteros go",
+    "puntero a valor",
+    "*T",
+    "apuntador go"
+  ],
+  "lenguajes/go/punteros/direccion-desreferencia": [
+    "dirección go",
+    "desreferencia go",
+    "operador &",
+    "operador *",
+    "&x",
+    "*p"
+  ],
+  "lenguajes/go/punteros/puntero-nil": [
+    "puntero nil Go",
+    "nil pointer",
+    "comprobar puntero",
+    "invalid memory address"
+  ],
+  "lenguajes/go/punteros/new": [
+    "new(expr) Go",
+    "new(T)",
+    "new(4)",
+    "Go 1.26 new",
+    "puntero inicializado"
+  ],
+  "lenguajes/go/punteros/mutacion": [
+    "pasar puntero a función Go",
+    "mutar por puntero",
+    "parámetro *int"
+  ],
+  "lenguajes/go/punteros/aliasing": [
+    "aliasing puntero go",
+    "punteros compartidos",
+    "copiar puntero go",
+    "compartir variable"
+  ],
+  "lenguajes/go/estructuras/definicion": [
+    "estructuras go",
+    "structs go",
+    "grupo de campos",
+    "registro Go"
+  ],
+  "lenguajes/go/estructuras/struct": [
+    "type struct Go",
+    "declarar struct go",
+    "estructura con nombre",
+    "struct fields"
+  ],
+  "lenguajes/go/estructuras/literales-campos": [
+    "literal struct go",
+    "inicializar campos go",
+    "struct literal",
+    "campos omitidos"
+  ],
+  "lenguajes/go/estructuras/literales-selectores": [
+    "selectores en literales Go 1.27",
+    "campo promovido literal",
+    "clave de struct Go 1.27",
+    "literal selector"
+  ],
+  "lenguajes/go/estructuras/anonimas-anidadas": [
+    "struct anónimo go",
+    "struct anidado go",
+    "estructura sin nombre"
+  ],
+  "lenguajes/go/estructuras/embedding": [
+    "embedding go",
+    "campo embebido",
+    "campo promovido",
+    "composición struct"
+  ],
+  "lenguajes/go/estructuras/comparacion-copia": [
+    "comparar struct go",
+    "copia struct Go",
+    "estructura comparable",
+    "struct con slice"
+  ],
+  "lenguajes/go/estructuras/factorias": [
+    "factoría go",
+    "constructor Go",
+    "NewX",
+    "función New",
+    "inicializar estructura"
+  ],
+  "lenguajes/go/estructuras/tags": [
+    "struct tags go",
+    "etiquetas struct",
+    "json tag go",
+    "omitempty",
+    "encoding/json"
   ]
 };

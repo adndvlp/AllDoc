@@ -31,13 +31,14 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
   const source = await readFile(new URL('../specs/go.md', import.meta.url), 'utf8');
   const {groups} = parseGoSource(source);
   const recipes = groups.flatMap(({children}) => children.flatMap(({body}) => body.examples));
-  assert.equal(recipes.length, 59);
+  assert.equal(recipes.length, 106);
   assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 2);
   for (const recipe of recipes) {
     const directory = join(workspace, recipe.id);
     await mkdir(directory, {recursive: true});
     await writeFile(join(directory, recipe.filename), recipe.code + '\n');
     assert.deepEqual(run('gofmt', ['-l', recipe.filename], directory), successful, recipe.id);
+    if (recipe.resultKind === 'salida') assert.deepEqual(run('go', ['vet', recipe.filename], directory), successful, recipe.id);
     const commands = recipe.commands.split('\n');
     assert.ok(commands.includes('go run main.go'), recipe.id);
     for (const command of commands) {
@@ -62,4 +63,10 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
       }
     }
   }
+  const selectors = join(workspace, 'go/estructuras/literales-selectores/inicializar-stock-promovido');
+  const earlierLanguage = run('go', ['run', '-gcflags=-lang=go1.26', 'main.go'], selectors);
+  assert.equal(earlierLanguage.status, 1, earlierLanguage.stderr);
+  assert.equal(earlierLanguage.stdout, '');
+  assert.match(earlierLanguage.stderr, /promoted field Inventario\.Stock.*go1\.27/);
+  t.diagnostic('El compilador rechaza el literal con campo promovido al limitar el lenguaje a Go 1.26');
 });

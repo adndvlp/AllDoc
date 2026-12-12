@@ -312,6 +312,93 @@ export const goCurriculum = [
     ]
   },
   {
+    "key": "texto",
+    "label": "Texto y Unicode",
+    "children": [
+      {
+        "id": "lenguajes/go/texto/definicion",
+        "label": "Definición",
+        "description": "Una cadena de Go es una secuencia inmutable de bytes. Para representar texto, los literales suelen contener UTF-8."
+      },
+      {
+        "id": "lenguajes/go/texto/literales",
+        "label": "Literales interpretados y raw",
+        "description": "Las comillas dobles permiten secuencias de escape. En un literal raw, delimitado por acentos graves, una barra invertida es un byte ordinario."
+      },
+      {
+        "id": "lenguajes/go/texto/indices-longitud",
+        "label": "Índices, longitud y slicing",
+        "description": "`s[i]` devuelve un byte, `len(s)` cuenta bytes y `s[i:j]` toma el intervalo desde `i` hasta antes de `j`."
+      },
+      {
+        "id": "lenguajes/go/texto/utf8-range",
+        "label": "UTF-8 y range sobre string",
+        "description": "En una cadena, `range` decodifica UTF-8. Entrega el índice en bytes y el punto de código como `rune`."
+      },
+      {
+        "id": "lenguajes/go/texto/bytes-runas",
+        "label": "Conversión a []byte y []rune",
+        "description": "`[]byte(s)` obtiene los bytes de una cadena. `[]rune(s)` decodifica sus puntos de código."
+      },
+      {
+        "id": "lenguajes/go/texto/strings",
+        "label": "Paquete strings",
+        "description": "`strings` agrupa operaciones para buscar, limpiar, dividir y unir cadenas."
+      },
+      {
+        "id": "lenguajes/go/texto/strconv",
+        "label": "Paquete strconv",
+        "description": "`strconv` convierte entre cadenas y valores como enteros, booleanos y números de punto flotante."
+      },
+      {
+        "id": "lenguajes/go/texto/unicode",
+        "label": "Paquetes unicode y unicode/utf8",
+        "description": "`unicode` clasifica puntos de código y ofrece transformaciones simples de mayúsculas. `unicode/utf8` valida y decodifica secuencias UTF-8."
+      },
+      {
+        "id": "lenguajes/go/texto/builder",
+        "label": "strings.Builder",
+        "description": "`strings.Builder` acumula texto con métodos como `WriteString` y `WriteRune`. `String` entrega la cadena construida."
+      }
+    ]
+  },
+  {
+    "key": "arrays",
+    "label": "Arrays",
+    "children": [
+      {
+        "id": "lenguajes/go/arrays/definicion",
+        "label": "Definición",
+        "description": "Un array agrupa un número fijo de elementos del mismo tipo. La longitud forma parte del tipo."
+      },
+      {
+        "id": "lenguajes/go/arrays/declaracion",
+        "label": "Declaración [N]T y [...]T",
+        "description": "Un literal `[N]T{...}` fija la longitud. En `[...]T{...}`, el compilador la deduce del mayor índice inicializado."
+      },
+      {
+        "id": "lenguajes/go/arrays/indices",
+        "label": "Índice y len",
+        "description": "Los índices de un array van de cero hasta `len(a)-1`. La expresión `a[i]` accede al elemento de esa posición."
+      },
+      {
+        "id": "lenguajes/go/arrays/range",
+        "label": "range sobre array",
+        "description": "`range` recorre un array por índices crecientes. Con dos variables entrega también el valor de cada elemento."
+      },
+      {
+        "id": "lenguajes/go/arrays/multidimensionales",
+        "label": "Arrays multidimensionales",
+        "description": "`[2][3]int` declara un array de dos elementos, cada uno de tipo `[3]int`. Encadena índices para seleccionar una casilla."
+      },
+      {
+        "id": "lenguajes/go/arrays/copia-comparacion",
+        "label": "Copia y comparabilidad",
+        "description": "Asignar un array copia sus elementos. Dos arrays del mismo tipo se comparan con `==` si el tipo de sus elementos es comparable."
+      }
+    ]
+  },
+  {
     "key": "slices",
     "label": "Slices",
     "children": [
@@ -321,9 +408,187 @@ export const goCurriculum = [
         "description": "Un slice describe un tramo de un array. `len` cuenta los elementos visibles y `cap` indica cuántos caben desde el primer elemento del tramo hasta el final del array subyacente, salvo que el slicing haya reducido ese límite."
       },
       {
+        "id": "lenguajes/go/slices/literales-nil",
+        "label": "Literales y slice nil",
+        "description": "Un slice sin inicializar tiene valor `nil`. El literal `[]T{}` crea un slice vacío cuyo valor es distinto de `nil`."
+      },
+      {
+        "id": "lenguajes/go/slices/make-len-cap",
+        "label": "make, len y cap",
+        "description": "`make([]T, longitud, capacidad)` crea un slice con elementos inicializados al valor cero y reserva el espacio indicado."
+      },
+      {
+        "id": "lenguajes/go/slices/slicing",
+        "label": "Slicing y expresión de tres índices",
+        "description": "`s[bajo:alto]` describe un tramo. Con `s[bajo:alto:maximo]`, la longitud es `alto-bajo` y la capacidad queda limitada a `maximo-bajo`."
+      },
+      {
         "id": "lenguajes/go/slices/append",
         "label": "append",
         "description": "`append` agrega elementos al final de un slice y devuelve el slice con la longitud actualizada."
+      },
+      {
+        "id": "lenguajes/go/slices/copy",
+        "label": "copy",
+        "description": "`copy(destino, origen)` copia tantos elementos como permite el slice más corto y devuelve la cantidad copiada. Los dos slices pueden solaparse."
+      },
+      {
+        "id": "lenguajes/go/slices/clear",
+        "label": "clear",
+        "description": "`clear(s)` asigna el valor cero a cada elemento dentro de la longitud del slice."
+      },
+      {
+        "id": "lenguajes/go/slices/aliasing",
+        "label": "Array subyacente compartido",
+        "description": "Al copiar un slice o crear una vista, varios slices pueden referirse a los mismos elementos del array subyacente."
+      },
+      {
+        "id": "lenguajes/go/slices/insercion-eliminacion",
+        "label": "Inserción y eliminación",
+        "description": "`slices.Insert` agrega elementos en una posición. `slices.Delete` quita el tramo desde `i` hasta antes de `j`."
+      },
+      {
+        "id": "lenguajes/go/slices/paquete-slices",
+        "label": "Paquete slices",
+        "description": "`slices` ofrece operaciones como `Clone`, `Sort`, `Equal` y `Contains` sobre slices."
+      }
+    ]
+  },
+  {
+    "key": "mapas",
+    "label": "Mapas",
+    "children": [
+      {
+        "id": "lenguajes/go/mapas/definicion",
+        "label": "Definición",
+        "description": "Un mapa `map[K]V` asocia claves únicas de tipo `K` con valores de tipo `V`."
+      },
+      {
+        "id": "lenguajes/go/mapas/creacion",
+        "label": "Literales y make",
+        "description": "Un literal `map[K]V{...}` crea un mapa con los pares dados. `make(map[K]V)` prepara un mapa vacío que admite escrituras."
+      },
+      {
+        "id": "lenguajes/go/mapas/lectura-escritura",
+        "label": "Lectura y escritura",
+        "description": "`m[clave]` lee un valor y `m[clave] = valor` inserta o actualiza la entrada. Una clave ausente se lee como el valor cero."
+      },
+      {
+        "id": "lenguajes/go/mapas/comma-ok",
+        "label": "Comprobación comma-ok",
+        "description": "`valor, existe := m[clave]` entrega el valor asociado y un booleano que indica si la clave está presente."
+      },
+      {
+        "id": "lenguajes/go/mapas/delete-clear",
+        "label": "delete y clear",
+        "description": "`delete(m, clave)` quita una entrada. `clear(m)` quita todas las entradas del mapa."
+      },
+      {
+        "id": "lenguajes/go/mapas/mapa-nil",
+        "label": "Mapa nil",
+        "description": "Un mapa sin inicializar vale `nil`. Su longitud es cero y sus lecturas devuelven el valor cero del tipo."
+      },
+      {
+        "id": "lenguajes/go/mapas/claves",
+        "label": "Claves comparables",
+        "description": "El tipo de las claves debe admitir `==` y `!=`. Son opciones comunes los enteros, las cadenas y los arrays o estructuras cuyos componentes sean comparables."
+      },
+      {
+        "id": "lenguajes/go/mapas/range-orden",
+        "label": "range y orden explícito",
+        "description": "`range` recorre pares de clave y valor sin un orden garantizado. Para imprimir en orden, reúne las claves y ordénalas antes de consultar sus valores."
+      },
+      {
+        "id": "lenguajes/go/mapas/paquete-maps",
+        "label": "Paquete maps",
+        "description": "`maps` incluye operaciones como `Clone`, `Copy`, `Equal` y `Keys`."
+      }
+    ]
+  },
+  {
+    "key": "punteros",
+    "label": "Punteros",
+    "children": [
+      {
+        "id": "lenguajes/go/punteros/definicion",
+        "label": "Definición",
+        "description": "Un valor de tipo `*T` puede señalar una variable de tipo `T`. A través de ese puntero puedes consultar o modificar su valor."
+      },
+      {
+        "id": "lenguajes/go/punteros/direccion-desreferencia",
+        "label": "Dirección & y desreferencia *",
+        "description": "`&x` obtiene la dirección de una variable. `*p` accede a la variable señalada por un puntero válido."
+      },
+      {
+        "id": "lenguajes/go/punteros/puntero-nil",
+        "label": "Puntero nil",
+        "description": "Un puntero nil carece de una variable señalada. Compararlo con `nil` permite decidir si se puede desreferenciar."
+      },
+      {
+        "id": "lenguajes/go/punteros/new",
+        "label": "new(T) y new(expr)",
+        "description": "`new(T)` devuelve un puntero a una variable inicializada con el valor cero de `T`. Desde Go 1.26, `new(expr)` inicializa la variable con el valor de la expresión."
+      },
+      {
+        "id": "lenguajes/go/punteros/mutacion",
+        "label": "Mutación mediante parámetros",
+        "description": "Una función recibe una copia del puntero pasado como argumento. Ese puntero conserva acceso a la variable del llamador."
+      },
+      {
+        "id": "lenguajes/go/punteros/aliasing",
+        "label": "Valores compartidos y aliasing",
+        "description": "Dos punteros iguales que señalan una variable permiten observar los cambios de esa misma variable. Copiar un puntero conserva el acceso al valor señalado."
+      }
+    ]
+  },
+  {
+    "key": "estructuras",
+    "label": "Estructuras",
+    "children": [
+      {
+        "id": "lenguajes/go/estructuras/definicion",
+        "label": "Definición",
+        "description": "Una estructura agrupa campos, cada uno con su propio tipo. Los campos con nombre se consultan mediante un selector como `producto.Stock`."
+      },
+      {
+        "id": "lenguajes/go/estructuras/struct",
+        "label": "type y struct",
+        "description": "Con `type Producto struct { ... }` declaras un tipo con nombre. Cada campo de la estructura declara su tipo."
+      },
+      {
+        "id": "lenguajes/go/estructuras/literales-campos",
+        "label": "Literales y campos",
+        "description": "Un literal con claves, como `Producto{Nombre: \"Café\"}`, inicializa los campos indicados. Los demás reciben el valor cero."
+      },
+      {
+        "id": "lenguajes/go/estructuras/literales-selectores",
+        "label": "Selectores en literales de Go 1.27",
+        "description": "Desde Go 1.27, un literal de estructura puede inicializar un campo promovido mediante su nombre, como `Stock: 4` para un campo de `Inventario` embebido."
+      },
+      {
+        "id": "lenguajes/go/estructuras/anonimas-anidadas",
+        "label": "Estructuras anónimas y anidadas",
+        "description": "Puedes declarar una estructura sin asociarle un nombre de tipo. Un campo también puede tener su propio tipo de estructura, con nombre o anónimo."
+      },
+      {
+        "id": "lenguajes/go/estructuras/embedding",
+        "label": "Campos embebidos y promoción",
+        "description": "Un campo embebido se declara con un tipo y sin un nombre de campo explícito. Sus campos pueden promoverse y consultarse con un selector corto cuando el nombre se resuelve sin ambigüedad."
+      },
+      {
+        "id": "lenguajes/go/estructuras/comparacion-copia",
+        "label": "Comparación y copia de estructuras",
+        "description": "La asignación copia los valores de los campos de una estructura. Las estructuras de un mismo tipo se pueden comparar con `==` si todos sus campos son comparables."
+      },
+      {
+        "id": "lenguajes/go/estructuras/factorias",
+        "label": "Factorías NewX",
+        "description": "Una función con un nombre como `NuevoProducto` puede reunir la validación y la inicialización de un tipo. En paquetes Go es común el nombre `New` o `NewTipo`."
+      },
+      {
+        "id": "lenguajes/go/estructuras/tags",
+        "label": "Tags de campos",
+        "description": "Una etiqueta de campo es un literal de cadena unido a su declaración. Paquetes como `encoding/json` leen estas etiquetas para decidir cómo representar los datos."
       }
     ]
   }

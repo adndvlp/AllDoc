@@ -10,7 +10,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
   const sdd = await readFile(new URL('go-sdd.md', specs), 'utf8');
   const outline = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato editorial')[0];
   const planned = new Map();
-  const blockOne = [];
+  const required = new Map();
   const totals = {};
   for (const section of outline.split(/^### /m).slice(1)) {
     const key = /^.+ — `([a-z0-9-]+)`\n/.exec(section)?.[1];
@@ -27,7 +27,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
-    if (block === 'B1') blockOne.push(key);
+    if (block === 'B1' || block === 'B2') required.set(key, block);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
@@ -35,7 +35,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
   const {groups} = parseGoSource(source);
   assert.deepEqual(groups.map(({key}) => key), [...planned.keys()].filter(key => groups.some(group => group.key === key)));
   const published = new Map(groups.map(({key, children}) => [key, children.map(({meta}) => meta.id.split('/').at(-1))]));
-  for (const key of blockOne) assert.deepEqual(published.get(key), planned.get(key), `Bloque B1: ${key}`);
+  for (const [key, block] of required) assert.deepEqual(published.get(key), planned.get(key), `Bloque ${block}: ${key}`);
   for (const {key, children} of groups) {
     const actual = children.map(({meta}) => meta.id.split('/').at(-1));
     assert.deepEqual(actual, planned.get(key).filter(leaf => actual.includes(leaf)), key);
@@ -58,6 +58,28 @@ test('la declaración corta explica el rechazo de := y la división distingue en
   const arithmetic = notes.find(note => note.id === 'lenguajes/go/operadores/aritmeticos');
   const division = arithmetic?.examples.find(recipe => recipe.id.endsWith('/comparar-division'));
   assert.deepEqual(division?.expected, {stdout: '2 -2 1 2.5\n', stderr: '', status: 0});
+});
+
+test('B2 separa bytes, copia, aliasing, valores nil y selectores de Go 1.27', () => {
+  const {groups} = parseGoSource(source);
+  const notes = new Map(groups.flatMap(({children}) => children.map(({body}) => [body.id, body])));
+  for (const [path, stdout] of [
+    ['texto/utf8-range', '5 bytes, 4 runas\n0:C 1:a 2:f 3:é\n'],
+    ['arrays/copia-comparacion', 'true false [4 7] [9 7]\n'],
+    ['slices/aliasing', '[9 7 5] [9 7] [4 7]\n'],
+    ['slices/literales-nil', 'true false 0 0\n'],
+    ['mapas/mapa-nil', 'true 0 0 false\nfalse 4\n'],
+    ['punteros/puntero-nil', 'true false 4\n'],
+    ['estructuras/literales-selectores', 'Café 4 true\n'],
+  ]) {
+    const note = notes.get(`lenguajes/go/${path}`);
+    assert.ok(note, `Falta la ficha ${path}`);
+    assert.deepEqual(note.examples[0].expected, {stdout, stderr: '', status: 0}, path);
+  }
+  const selectors = notes.get('lenguajes/go/estructuras/literales-selectores').examples[0];
+  assert.match(selectors.requirements, /Go 1\.27/);
+  assert.match(selectors.code, /Producto\{Nombre: "Café", Stock: 4\}/);
+  assert.match(selectors.code, /Producto\{Nombre: "Café", Inventario: Inventario\{Stock: 4\}\}/);
 });
 
 test('la muestra de append conserva código, receta local, resultado y referencia', () => {

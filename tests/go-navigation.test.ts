@@ -13,7 +13,7 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica el bloque B1 en Lenguajes y conserva la ficha canónica de append', async () => {
+test('Go publica B1 y B2 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
   assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
@@ -23,7 +23,12 @@ test('Go publica el bloque B1 en Lenguajes y conserva la ficha canónica de appe
     ['operadores', true, 7, root + '/operadores/definicion'],
     ['control-flujo', true, 11, root + '/control-flujo/definicion'],
     ['funciones', true, 10, root + '/funciones/definicion'],
-    ['slices', true, 2, root + '/slices/definicion'],
+    ['texto', true, 9, root + '/texto/definicion'],
+    ['arrays', true, 6, root + '/arrays/definicion'],
+    ['slices', true, 10, root + '/slices/definicion'],
+    ['mapas', true, 9, root + '/mapas/definicion'],
+    ['punteros', true, 6, root + '/punteros/definicion'],
+    ['estructuras', true, 9, root + '/estructuras/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -34,9 +39,10 @@ test('Go publica el bloque B1 en Lenguajes y conserva la ficha canónica de appe
   const {frontMatter} = await parseConceptFrontMatter({filePath, fileContent,
     defaultParseFrontMatter: async () => ({frontMatter: {}, content: fileContent})});
   assert.equal(frontMatter.slug, '/' + append);
-  assert.equal(frontMatter.pagination_prev, root + '/slices/definicion');
-  const shortcuts = [[root, root + '/fundamentos/definicion'], [root + '/fundamentos', root + '/fundamentos/definicion'],
-    [root + '/slices', root + '/slices/definicion']];
+  assert.equal(frontMatter.pagination_prev, root + '/slices/slicing');
+  assert.equal(frontMatter.pagination_next, root + '/slices/copy');
+  const shortcuts = [[root, root + '/fundamentos/definicion'],
+    ...topic.sections!.map(({id}) => [root + '/' + id, root + '/' + id + '/definicion'])];
   for (const [shortcut, destination] of shortcuts) {
     const html = await readFile('static/apuntes/' + shortcut + '/index.html', 'utf8');
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
@@ -57,6 +63,20 @@ test('la sintaxis y los diagnósticos llevan a sus fichas del bloque B1', () => 
   ]) {
     const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
     assert.equal(hit?.id, root + '/' + path, query);
+  }
+});
+
+test('el buscador encuentra cada familia de B2 y conserva sus rutas', () => {
+  for (const [query, path] of [
+    ['utf-8 range Go', 'texto/utf8-range'],
+    ['array multidimensional Go', 'arrays/multidimensionales'],
+    ['capacidad slice Go', 'slices/make-len-cap'],
+    ['comma-ok', 'mapas/comma-ok'],
+    ['new(expr) Go', 'punteros/new'],
+    ['selectores en literales Go 1.27', 'estructuras/literales-selectores'],
+  ]) {
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);
   }
 });
 

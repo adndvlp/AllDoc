@@ -1984,6 +1984,562 @@ go run main.go
 
 **Resultado esperado** {"stdout":"10\n","stderr":"","status":0}
 
+## Texto y Unicode
+**Clave** `texto`
+
+### Definición
+**Clave** `definicion`
+**Definición** Una cadena de Go es una secuencia inmutable de bytes. Para representar texto, los literales suelen contener UTF-8.
+**Búsqueda** texto go, string go, texto y unicode, codificación utf-8
+**Para recordar** Distingue bytes, puntos de código y caracteres percibidos cuando cuentes texto.
+**Nota** Un string puede contener bytes que no formen UTF-8 válido.
+**Ver también** `tipos/tipos-texto`, `texto/utf8-range`
+**Referencia** https://go.dev/ref/spec#String_types
+
+#### Leer una etiqueta con acento
+**Clave** `mostrar-etiqueta`
+**Objetivo** Muestra el texto y lee su primer byte como un número.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	etiqueta := "Café"
+	fmt.Println(etiqueta, etiqueta[0])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café 67\n","stderr":"","status":0}
+
+### Literales interpretados y raw
+**Clave** `literales`
+**Definición** Las comillas dobles permiten secuencias de escape. En un literal raw, delimitado por acentos graves, una barra invertida es un byte ordinario.
+**Búsqueda** literales string go, string literal, raw string, comillas dobles, escapes, \
+**Para recordar** Usa un literal raw para conservar las barras invertidas de un texto.
+**Nota** Un literal raw admite saltos de línea y no puede contener su propio delimitador.
+**Referencia** https://go.dev/ref/spec#String_literals
+
+#### Comparar un salto con una barra literal
+**Clave** `comparar-escapes`
+**Objetivo** Muestra dos cadenas con formato entrecomillado para distinguir sus bytes.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Printf("%q %q\n", "fila\n2", `fila\n2`)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"\"fila\\n2\" \"fila\\\\n2\"\n","stderr":"","status":0}
+
+### Índices, longitud y slicing
+**Clave** `indices-longitud`
+**Definición** `s[i]` devuelve un byte, `len(s)` cuenta bytes y `s[i:j]` toma el intervalo desde `i` hasta antes de `j`.
+**Búsqueda** índice string go, len string, slicing string, subcadena por bytes
+**Para recordar** Usa límites en fronteras de UTF-8 si quieres mantener completo un punto de código.
+**Nota** Cortar en medio de una secuencia multibyte puede producir texto UTF-8 inválido.
+**Ver también** `texto/utf8-range`
+**Referencia** https://go.dev/ref/spec#Slice_expressions
+
+#### Recortar una etiqueta por bytes
+**Clave** `extraer-sufijo`
+**Objetivo** Extrae las tres letras ASCII y después la letra que ocupa dos bytes.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	etiqueta := "Café"
+	fmt.Println(len(etiqueta), etiqueta[3], etiqueta[:3], etiqueta[3:])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"5 195 Caf é\n","stderr":"","status":0}
+
+### UTF-8 y range sobre string
+**Clave** `utf8-range`
+**Definición** En una cadena, `range` decodifica UTF-8. Entrega el índice en bytes y el punto de código como `rune`.
+**Búsqueda** utf-8 range Go, range sobre string, Café, bytes y runas, índice UTF-8, contar runas
+**Para recordar** En `Café`, la `é` empieza en el byte 3 y ocupa dos bytes.
+**Nota** Una codificación inválida en la cadena produce la runa de reemplazo y avanza un byte. Una runa puede ser solo parte de un carácter percibido.
+**Ver también** `texto/indices-longitud`, `texto/unicode`
+**Referencia** https://go.dev/ref/spec#For_range
+
+#### Contar bytes y recorrer runas de Café
+**Clave** `contar-cafe`
+**Objetivo** Compara la longitud en bytes con el conteo de runas y muestra cada índice.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"strings"
+	"unicode/utf8"
+)
+
+func main() {
+	etiqueta := "Café"
+	fmt.Printf("%d bytes, %d runas\n", len(etiqueta), utf8.RuneCountInString(etiqueta))
+	posiciones := make([]string, 0)
+	for indice, runa := range etiqueta {
+		posiciones = append(posiciones, fmt.Sprintf("%d:%c", indice, runa))
+	}
+	fmt.Println(strings.Join(posiciones, " "))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"5 bytes, 4 runas\n0:C 1:a 2:f 3:é\n","stderr":"","status":0}
+
+### Conversión a []byte y []rune
+**Clave** `bytes-runas`
+**Definición** `[]byte(s)` obtiene los bytes de una cadena. `[]rune(s)` decodifica sus puntos de código.
+**Búsqueda** []byte string, []rune string, convertir string a bytes, convertir a runas
+**Para recordar** Modificar un elemento del slice deja intacta la cadena original.
+**Nota** Al convertir las runas de vuelta a `string`, Go codifica sus puntos de código en UTF-8.
+**Ver también** `texto/utf8-range`
+**Referencia** https://go.dev/ref/spec#Conversions_to_and_from_a_string_type
+
+#### Cambiar una letra en una copia
+**Clave** `editar-primera-runa`
+**Objetivo** Convierte la etiqueta a bytes y a runas, y reconstruye texto tras editar la primera runa.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	etiqueta := "Café"
+	bytes := []byte(etiqueta)
+	runas := []rune(etiqueta)
+	runas[0] = 'c'
+	fmt.Println(etiqueta, string(runas), len(bytes), len(runas))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café café 5 4\n","stderr":"","status":0}
+
+### Paquete strings
+**Clave** `strings`
+**Definición** `strings` agrupa operaciones para buscar, limpiar, dividir y unir cadenas.
+**Búsqueda** paquete strings go, strings.TrimSpace, strings.Split, strings.Join, strings.Contains
+**Para recordar** Recoge el resultado de la transformación para seguir trabajando con él.
+**Nota** `Split` usa el separador exacto. `Fields` separa por secuencias de espacios Unicode.
+**Ver también** `texto/builder`
+**Referencia** https://go.dev/pkg/strings/
+
+#### Limpiar y unir categorías
+**Clave** `limpiar-categorias`
+**Objetivo** Separa una lista por comas y recorta los espacios de cada campo.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	categorias := strings.Split(" bebidas , alimentos ", ",")
+	for i, categoria := range categorias {
+		categorias[i] = strings.TrimSpace(categoria)
+	}
+	fmt.Println(strings.Join(categorias, " | "))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"bebidas | alimentos\n","stderr":"","status":0}
+
+### Paquete strconv
+**Clave** `strconv`
+**Definición** `strconv` convierte entre cadenas y valores como enteros, booleanos y números de punto flotante.
+**Búsqueda** strconv go, strconv.Atoi, strconv.Itoa, ParseInt, FormatInt
+**Para recordar** Al leer un valor, comprueba el error antes de usar el resultado.
+**Nota** `Atoi` espera un entero decimal representable como `int`.
+**Referencia** https://go.dev/pkg/strconv/
+
+#### Validar un conteo escrito como texto
+**Clave** `validar-existencia`
+**Objetivo** Convierte un dato válido, reconvierte el total a texto y verifica un dato inválido.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func main() {
+	for _, entrada := range []string{"12", "siete"} {
+		cantidad, err := strconv.Atoi(entrada)
+		if err != nil {
+			fmt.Println("Dato inválido:", entrada)
+			continue
+		}
+		fmt.Println(strconv.Itoa(cantidad + 5))
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"17\nDato inválido: siete\n","stderr":"","status":0}
+
+### Paquetes unicode y unicode/utf8
+**Clave** `unicode`
+**Definición** `unicode` clasifica puntos de código y ofrece transformaciones simples de mayúsculas. `unicode/utf8` valida y decodifica secuencias UTF-8.
+**Búsqueda** unicode Go, unicode.IsLetter, unicode.ToUpper, utf8.ValidString, RuneCountInString
+**Para recordar** Valida UTF-8 antes de tratar bytes externos como texto.
+**Nota** La clasificación de una runa y la validez de una secuencia de bytes son comprobaciones distintas.
+**Ver también** `texto/utf8-range`
+**Referencia** https://go.dev/pkg/unicode/
+
+#### Clasificar una letra y validar sus bytes
+**Clave** `validar-etiqueta`
+**Objetivo** Prueba una letra con acento y una secuencia que contiene un byte inválido.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"unicode"
+	"unicode/utf8"
+)
+
+func main() {
+	fmt.Printf("%t %c %t %t\n", unicode.IsLetter('é'), unicode.ToUpper('é'), utf8.ValidString("Café"), utf8.ValidString("\xff"))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true É true false\n","stderr":"","status":0}
+
+### strings.Builder
+**Clave** `builder`
+**Definición** `strings.Builder` acumula texto con métodos como `WriteString` y `WriteRune`. `String` entrega la cadena construida.
+**Búsqueda** strings.Builder, WriteString, WriteRune, construir texto en Go
+**Para recordar** Usa su valor cero directamente y evita copiar un Builder que ya recibió contenido.
+**Ver también** `texto/strings`
+**Referencia** https://go.dev/pkg/strings/#Builder
+
+#### Construir una etiqueta de inventario
+**Clave** `armar-resumen`
+**Objetivo** Combina el nombre, un separador y un valor formateado.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"strings"
+)
+
+func main() {
+	var texto strings.Builder
+	texto.WriteString("Café")
+	texto.WriteRune(' ')
+	texto.WriteRune('·')
+	fmt.Fprintf(&texto, " %d unidades", 4)
+	fmt.Println(texto.String())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café · 4 unidades\n","stderr":"","status":0}
+
+## Arrays
+**Clave** `arrays`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un array agrupa un número fijo de elementos del mismo tipo. La longitud forma parte del tipo.
+**Búsqueda** array go, arreglo go, longitud fija, [N]T
+**Para recordar** `[2]int` y `[3]int` son tipos distintos.
+**Ver también** `slices/definicion`
+**Referencia** https://go.dev/ref/spec#Array_types
+
+#### Guardar cantidades de dos turnos
+**Clave** `guardar-turnos`
+**Objetivo** Declara un array de dos enteros y consulta su tipo y contenido.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	turnos := [2]int{4, 7}
+	fmt.Printf("%T %v\n", turnos, turnos)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[2]int [4 7]\n","stderr":"","status":0}
+
+### Declaración [N]T y [...]T
+**Clave** `declaracion`
+**Definición** Un literal `[N]T{...}` fija la longitud. En `[...]T{...}`, el compilador la deduce del mayor índice inicializado.
+**Búsqueda** [...]T, [N]T, [...]int, declarar array go, literal de array
+**Para recordar** Los elementos que no inicialices reciben el valor cero del tipo.
+**Ver también** `arrays/indices`
+**Referencia** https://go.dev/ref/spec#Composite_literals
+
+#### Declarar longitudes fijas e inferidas
+**Clave** `declarar-tamanos`
+**Objetivo** Combina un literal de tamaño explícito con uno que fija la última posición mediante un índice.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fijo := [3]int{4}
+	inferido := [...]int{2: 7}
+	fmt.Println(fijo, inferido, len(inferido))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[4 0 0] [0 0 7] 3\n","stderr":"","status":0}
+
+### Índice y len
+**Clave** `indices`
+**Definición** Los índices de un array van de cero hasta `len(a)-1`. La expresión `a[i]` accede al elemento de esa posición.
+**Búsqueda** índice array go, len array, primer acceso array, límites array
+**Para recordar** Comprueba `0 <= i && i < len(a)` antes de acceder con un índice recibido.
+**Nota** Un índice constante fuera de los límites se rechaza al compilar. Un índice variable fuera de rango provoca un panic al evaluarse.
+**Referencia** https://go.dev/ref/spec#Index_expressions
+
+#### Leer la última casilla
+**Clave** `leer-ultima`
+**Objetivo** Usa `len` para obtener el índice del último elemento y modificarlo.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	apartados := [3]int{4, 7, 9}
+	ultimo := len(apartados) - 1
+	anterior := apartados[ultimo]
+	apartados[ultimo] = 5
+	fmt.Println(ultimo, anterior, apartados)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"2 9 [4 7 5]\n","stderr":"","status":0}
+
+### range sobre array
+**Clave** `range`
+**Definición** `range` recorre un array por índices crecientes. Con dos variables entrega también el valor de cada elemento.
+**Búsqueda** range sobre array Go, iterar array go, for range array
+**Para recordar** Para modificar elementos, recorre índices y asigna mediante `a[i]`.
+**Nota** La variable del valor recibe una copia del elemento.
+**Ver también** `arrays/indices`
+**Referencia** https://go.dev/ref/spec#For_range
+
+#### Sumar los conteos de cada casilla
+**Clave** `sumar-casillas`
+**Objetivo** Enumera índice y cantidad, y acumula la suma.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	casillas := [3]int{4, 7, 9}
+	total := 0
+	for indice, cantidad := range casillas {
+		fmt.Printf("%d=%d ", indice, cantidad)
+		total += cantidad
+	}
+	fmt.Printf("total=%d\n", total)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"0=4 1=7 2=9 total=20\n","stderr":"","status":0}
+
+### Arrays multidimensionales
+**Clave** `multidimensionales`
+**Definición** `[2][3]int` declara un array de dos elementos, cada uno de tipo `[3]int`. Encadena índices para seleccionar una casilla.
+**Búsqueda** array multidimensional Go, matriz fija Go, array de arrays, [2][3]int
+**Para recordar** Cada dimensión tiene longitud fija y se puede consultar con `len`.
+**Ver también** `arrays/indices`
+**Referencia** https://go.dev/ref/spec#Array_types
+
+#### Consultar una casilla por fila y columna
+**Clave** `leer-estante`
+**Objetivo** Usa dos índices y muestra el número de filas y columnas.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	estantes := [2][3]int{{4, 7, 9}, {2, 5, 7}}
+	fmt.Println(len(estantes), len(estantes[0]), estantes[1][2])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"2 3 7\n","stderr":"","status":0}
+
+### Copia y comparabilidad
+**Clave** `copia-comparacion`
+**Definición** Asignar un array copia sus elementos. Dos arrays del mismo tipo se comparan con `==` si el tipo de sus elementos es comparable.
+**Búsqueda** copia de array go, comparar arrays go, asignar array Go
+**Para recordar** Si un elemento contiene una referencia, copiar su valor puede conservar acceso a datos compartidos.
+**Ver también** `slices/aliasing`, `mapas/claves`
+**Referencia** https://go.dev/ref/spec#Comparison_operators
+
+#### Comparar un array antes y después de cambiar la copia
+**Clave** `copiar-antes-de-ajustar`
+**Objetivo** Comprueba la igualdad, modifica solo un elemento de la copia y vuelve a comparar.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	actual := [2]int{4, 7}
+	ajuste := actual
+	iguales := actual == ajuste
+	ajuste[0] = 9
+	fmt.Println(iguales, actual == ajuste, actual, ajuste)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false [4 7] [9 7]\n","stderr":"","status":0}
+
 ## Slices
 **Clave** `slices`
 
@@ -2021,6 +2577,112 @@ go run main.go
 
 **Resultado esperado** {"stdout":"[7 9] 2 2\n","stderr":"","status":0}
 
+### Literales y slice nil
+**Clave** `literales-nil`
+**Definición** Un slice sin inicializar tiene valor `nil`. El literal `[]T{}` crea un slice vacío cuyo valor es distinto de `nil`.
+**Búsqueda** slice nil, slice vacío, literal slice go, []int{}, nil vs slice vacío
+**Para recordar** Ambos admiten `len`, `range` y `append`. Su longitud inicial es cero.
+**Ver también** `slices/make-len-cap`, `tipos/nil-comparabilidad`
+**Referencia** https://go.dev/ref/spec#Slice_types
+
+#### Distinguir un slice nil de un slice vacío
+**Clave** `comparar-dos-vacios`
+**Objetivo** Compara cada slice con nil y consulta su longitud.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var pendiente []int
+	atendido := []int{}
+	fmt.Println(pendiente == nil, atendido == nil, len(pendiente), len(atendido))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false 0 0\n","stderr":"","status":0}
+
+### make, len y cap
+**Clave** `make-len-cap`
+**Definición** `make([]T, longitud, capacidad)` crea un slice con elementos inicializados al valor cero y reserva el espacio indicado.
+**Búsqueda** capacidad slice Go, make slice, len cap go, reservar slice, longitud y capacidad
+**Para recordar** La longitud determina qué índices son accesibles. Reserva capacidad con longitud cero si vas a llenar el slice mediante `append`.
+**Nota** Con dos argumentos, la capacidad inicial de `make([]T, longitud)` coincide con la longitud.
+**Ver también** `slices/append`, `slices/slicing`
+**Referencia** https://go.dev/ref/spec#Making_slices_maps_and_channels
+
+#### Reservar espacio y ocupar solo una posición
+**Clave** `reservar-existencias`
+**Objetivo** Crea un slice con longitud uno y capacidad cuatro, y escribe en su primer elemento.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	existencias := make([]int, 1, 4)
+	existencias[0] = 7
+	fmt.Println(existencias, len(existencias), cap(existencias))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[7] 1 4\n","stderr":"","status":0}
+
+### Slicing y expresión de tres índices
+**Clave** `slicing`
+**Definición** `s[bajo:alto]` describe un tramo. Con `s[bajo:alto:maximo]`, la longitud es `alto-bajo` y la capacidad queda limitada a `maximo-bajo`.
+**Búsqueda** slicing go, rebanar slice, slice de tres índices, full slice expression, limitar capacidad
+**Para recordar** Cortar un slice comparte su array subyacente. Acotar la capacidad puede forzar otro array en un `append` posterior.
+**Nota** El tercer índice se admite en slices y arrays. En strings se usa la forma de dos índices.
+**Ver también** `slices/aliasing`, `slices/append`
+**Referencia** https://go.dev/ref/spec#Full_slice_expressions
+
+#### Limitar una vista antes de añadir
+**Clave** `limitar-crecimiento`
+**Objetivo** Recorta la capacidad a dos para que añadir un tercer elemento deje intacto el tramo siguiente del original.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	original := []int{4, 7, 9, 12}
+	tramo := original[:2:2]
+	fmt.Println(len(tramo), cap(tramo))
+	tramo = append(tramo, 5)
+	fmt.Println(original, tramo)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"2 2\n[4 7 9 12] [4 7 5]\n","stderr":"","status":0}
+
 ### `append`
 **Clave** `append`
 **Definición** `append` agrega elementos al final de un slice y devuelve el slice con la longitud actualizada.
@@ -2055,6 +2717,1132 @@ go run main.go
 ```
 
 **Resultado esperado** {"stdout":"[4 7] 2 3\n","stderr":"","status":0}
+
+### copy
+**Clave** `copy`
+**Definición** `copy(destino, origen)` copia tantos elementos como permite el slice más corto y devuelve la cantidad copiada. Los dos slices pueden solaparse.
+**Búsqueda** copy go, copiar slice go, copia de slice, slices solapados
+**Para recordar** Da longitud al destino antes de llamar a `copy`. La capacidad por sí sola no deja posiciones accesibles.
+**Ver también** `slices/make-len-cap`, `slices/aliasing`
+**Referencia** https://go.dev/ref/spec#Appending_and_copying_slices
+
+#### Copiar los primeros dos conteos
+**Clave** `copiar-prefijo`
+**Objetivo** Crea un destino de longitud dos y copia desde una fuente de tres elementos.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	origen := []int{4, 7, 9}
+	destino := make([]int, 2)
+	cantidad := copy(destino, origen)
+	fmt.Println(cantidad, destino)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"2 [4 7]\n","stderr":"","status":0}
+
+### clear
+**Clave** `clear`
+**Definición** `clear(s)` asigna el valor cero a cada elemento dentro de la longitud del slice.
+**Búsqueda** clear slice go, poner slice a cero, limpiar slice go, borrar elementos
+**Para recordar** `clear` conserva longitud y capacidad. Los slices que compartan los elementos limpiados ven el cambio.
+**Ver también** `slices/aliasing`, `mapas/delete-clear`
+**Referencia** https://go.dev/ref/spec#Clear
+
+#### Limpiar dos posiciones a través de una vista
+**Clave** `limpiar-vista`
+**Objetivo** Aplica clear a las dos primeras posiciones y consulta el array compartido desde el slice original.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	original := []int{4, 7, 9}
+	vista := original[:2]
+	clear(vista)
+	fmt.Println(original, len(vista), cap(vista))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[0 0 9] 2 3\n","stderr":"","status":0}
+
+### Array subyacente compartido
+**Clave** `aliasing`
+**Definición** Al copiar un slice o crear una vista, varios slices pueden referirse a los mismos elementos del array subyacente.
+**Búsqueda** aliasing slice go, array subyacente compartido, vista y copia, copiar sin alias
+**Para recordar** Crea un nuevo destino y usa `copy` cuando necesites editar los elementos de un slice de forma independiente.
+**Nota** La copia separa el almacenamiento del slice. Si sus elementos son referencias, los datos referenciados todavía pueden compartirse.
+**Ver también** `slices/copy`, `arrays/copia-comparacion`
+**Referencia** https://go.dev/ref/spec#Slice_types
+
+#### Comparar una vista y una copia
+**Clave** `comparar-vista-y-copia`
+**Objetivo** Copia los valores de la vista, cambia la vista y observa qué almacenamientos se modifican.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	original := []int{4, 7, 5}
+	vista := original[:2]
+	independiente := make([]int, len(vista))
+	copy(independiente, vista)
+	vista[0] = 9
+	fmt.Println(original, vista, independiente)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[9 7 5] [9 7] [4 7]\n","stderr":"","status":0}
+
+### Inserción y eliminación
+**Clave** `insercion-eliminacion`
+**Definición** `slices.Insert` agrega elementos en una posición. `slices.Delete` quita el tramo desde `i` hasta antes de `j`.
+**Búsqueda** insertar en slice go, eliminar en slice go, slices.Insert, slices.Delete
+**Para recordar** Conserva el slice devuelto por ambas funciones. Pueden desplazar elementos en el array subyacente.
+**Nota** Si otro slice comparte esos elementos, puede observar el desplazamiento.
+**Ver también** `slices/aliasing`
+**Referencia** https://go.dev/pkg/slices/#Delete
+
+#### Insertar un conteo y quitar el anterior
+**Clave** `mover-turno`
+**Objetivo** Inserta un 2 antes del 7 y elimina después el 7.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	conteos := []int{4, 7, 9}
+	conteos = slices.Insert(conteos, 1, 2)
+	conteos = slices.Delete(conteos, 2, 3)
+	fmt.Println(conteos)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[4 2 9]\n","stderr":"","status":0}
+
+### Paquete slices
+**Clave** `paquete-slices`
+**Definición** `slices` ofrece operaciones como `Clone`, `Sort`, `Equal` y `Contains` sobre slices.
+**Búsqueda** paquete slices Go, slices.Clone, slices.Sort, slices.Equal, slices.Contains
+**Para recordar** `Sort` modifica su argumento. Usa `Clone` antes si necesitas conservar el orden del original.
+**Nota** `Clone` copia elementos. Una referencia guardada dentro de un elemento conserva su propia semántica de copia.
+**Ver también** `slices/aliasing`, `mapas/range-orden`
+**Referencia** https://go.dev/pkg/slices/
+
+#### Ordenar una copia del inventario
+**Clave** `ordenar-copia`
+**Objetivo** Muestra la lista original, la lista ordenada y el resultado de buscar un valor.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	inventario := []int{9, 4, 7}
+	ordenado := slices.Clone(inventario)
+	slices.Sort(ordenado)
+	fmt.Println(inventario, ordenado, slices.Contains(ordenado, 7))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[9 4 7] [4 7 9] true\n","stderr":"","status":0}
+
+## Mapas
+**Clave** `mapas`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un mapa `map[K]V` asocia claves únicas de tipo `K` con valores de tipo `V`.
+**Búsqueda** mapas go, diccionario go, map[K]V, clave valor
+**Para recordar** Consulta con una clave. Go no garantiza el orden de recorrido de un mapa.
+**Ver también** `mapas/range-orden`, `mapas/comma-ok`
+**Referencia** https://go.dev/ref/spec#Map_types
+
+#### Consultar conteos por categoría
+**Clave** `consultar-categoria`
+**Objetivo** Declara dos claves y consulta un único valor de forma determinista.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	conteos := map[string]int{"bebidas": 4, "alimentos": 7}
+	fmt.Println(len(conteos), conteos["alimentos"])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"2 7\n","stderr":"","status":0}
+
+### Literales y make
+**Clave** `creacion`
+**Definición** Un literal `map[K]V{...}` crea un mapa con los pares dados. `make(map[K]V)` prepara un mapa vacío que admite escrituras.
+**Búsqueda** crear mapa go, inicializar map, map literal Go, make mapa
+**Para recordar** La capacidad opcional de `make` para un mapa sirve como estimación inicial.
+**Nota** Un mapa puede crecer más allá de esa estimación y `cap` no se aplica a mapas.
+**Ver también** `mapas/mapa-nil`, `mapas/lectura-escritura`
+**Referencia** https://go.dev/ref/spec#Making_slices_maps_and_channels
+
+#### Crear un mapa vacío y otro con un par
+**Clave** `crear-dos-mapas`
+**Objetivo** Consulta un valor inicial y registra el primer valor en el mapa vacío.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	base := map[string]int{"bebidas": 4}
+	ingreso := make(map[string]int, 2)
+	ingreso["bebidas"] = 7
+	fmt.Println(base["bebidas"], ingreso["bebidas"])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 7\n","stderr":"","status":0}
+
+### Lectura y escritura
+**Clave** `lectura-escritura`
+**Definición** `m[clave]` lee un valor y `m[clave] = valor` inserta o actualiza la entrada. Una clave ausente se lee como el valor cero.
+**Búsqueda** leer mapa go, escribir mapa go, actualizar clave go, acceso map
+**Para recordar** Si el valor cero es válido, usa la lectura con dos resultados para detectar ausencias.
+**Ver también** `mapas/comma-ok`, `mapas/mapa-nil`
+**Referencia** https://go.dev/ref/spec#Index_expressions
+
+#### Incrementar existencias y registrar una categoría
+**Clave** `recepcionar-stock`
+**Objetivo** Suma unidades a una clave existente y usa el valor cero inicial de una clave nueva.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	almacén := map[string]int{"bebidas": 4}
+	almacén["bebidas"] += 3
+	almacén["alimentos"] += 2
+	fmt.Println(almacén["bebidas"], almacén["alimentos"])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7 2\n","stderr":"","status":0}
+
+### Comprobación comma-ok
+**Clave** `comma-ok`
+**Definición** `valor, existe := m[clave]` entrega el valor asociado y un booleano que indica si la clave está presente.
+**Búsqueda** comma-ok, coma ok, clave existe go, dos valores mapa, value ok
+**Para recordar** Distingue una categoría con cero existencias de una categoría que aún no fue registrada.
+**Ver también** `mapas/lectura-escritura`
+**Referencia** https://go.dev/ref/spec#Index_expressions
+
+#### Distinguir cero de una clave ausente
+**Clave** `detectar-presencia`
+**Objetivo** Consulta primero una categoría registrada con cero y después una clave inexistente.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	stock := map[string]int{"alimentos": 0}
+	for _, categoria := range []string{"alimentos", "bebidas"} {
+		cantidad, existe := stock[categoria]
+		fmt.Println(cantidad, existe)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"0 true\n0 false\n","stderr":"","status":0}
+
+### delete y clear
+**Clave** `delete-clear`
+**Definición** `delete(m, clave)` quita una entrada. `clear(m)` quita todas las entradas del mapa.
+**Búsqueda** delete mapa go, clear mapa go, borrar clave go, vaciar map
+**Para recordar** Borrar una clave ausente es válido. Ambas operaciones también admiten un mapa nil.
+**Ver también** `mapas/comma-ok`, `slices/clear`
+**Referencia** https://go.dev/ref/spec#Deletion_of_map_elements
+
+#### Eliminar una entrada y vaciar el resto
+**Clave** `borrar-registros`
+**Objetivo** Comprueba la presencia después de borrar una clave y la longitud después de clear.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	stock := map[string]int{"bebidas": 4, "alimentos": 7}
+	delete(stock, "bebidas")
+	_, existe := stock["bebidas"]
+	fmt.Println(existe, len(stock))
+	clear(stock)
+	fmt.Println(len(stock))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"false 1\n0\n","stderr":"","status":0}
+
+### Mapa nil
+**Clave** `mapa-nil`
+**Definición** Un mapa sin inicializar vale `nil`. Su longitud es cero y sus lecturas devuelven el valor cero del tipo.
+**Búsqueda** mapa nil go, nil map, mapa cero, assignment to entry in nil map
+**Para recordar** Inicializa el mapa con `make` o un literal antes de escribir. Una asignación a un mapa nil provoca un panic.
+**Ver también** `mapas/creacion`, `mapas/comma-ok`
+**Referencia** https://go.dev/ref/spec#Map_types
+
+#### Leer un mapa nil y crearlo antes de escribir
+**Clave** `preparar-antes-de-escribir`
+**Objetivo** Comprueba una lectura ausente y luego inicializa el mapa para registrar existencias.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var stock map[string]int
+	cantidad, existe := stock["bebidas"]
+	fmt.Println(stock == nil, len(stock), cantidad, existe)
+	stock = make(map[string]int)
+	stock["bebidas"] = 4
+	fmt.Println(stock == nil, stock["bebidas"])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true 0 0 false\nfalse 4\n","stderr":"","status":0}
+
+### Claves comparables
+**Clave** `claves`
+**Definición** El tipo de las claves debe admitir `==` y `!=`. Son opciones comunes los enteros, las cadenas y los arrays o estructuras cuyos componentes sean comparables.
+**Búsqueda** clave comparable mapa, tipo clave Go, array como clave, struct como clave, invalid map key type
+**Para recordar** Usa un array o una estructura de campos comparables para combinar varios identificadores.
+**Nota** Con claves de tipo interfaz, el valor concreto de cada clave también debe ser comparable.
+**Ver también** `arrays/copia-comparacion`, `estructuras/comparacion-copia`
+**Referencia** https://go.dev/ref/spec#Map_types
+
+#### Consultar stock con una clave de dos enteros
+**Clave** `usar-clave-compuesta`
+**Objetivo** Identifica una casilla mediante un array con almacén y estante.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	ubicaciones := map[[2]int]int{{1, 3}: 7}
+	stock, existe := ubicaciones[[2]int{1, 3}]
+	fmt.Println(stock, existe)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7 true\n","stderr":"","status":0}
+
+### range y orden explícito
+**Clave** `range-orden`
+**Definición** `range` recorre pares de clave y valor sin un orden garantizado. Para imprimir en orden, reúne las claves y ordénalas antes de consultar sus valores.
+**Búsqueda** ordenar mapa go, range map go, orden determinista Go, sorted map keys
+**Para recordar** Ordena las claves para que un informe tenga la misma presentación entre ejecuciones.
+**Ver también** `slices/paquete-slices`, `mapas/paquete-maps`
+**Referencia** https://go.dev/ref/spec#For_range
+
+#### Imprimir categorías en orden alfabético
+**Clave** `imprimir-stock-ordenado`
+**Objetivo** Ordena las claves antes de imprimir el valor de cada categoría.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	stock := map[string]int{"bebidas": 4, "alimentos": 7}
+	categorias := make([]string, 0, len(stock))
+	for categoria := range stock {
+		categorias = append(categorias, categoria)
+	}
+	slices.Sort(categorias)
+	for _, categoria := range categorias {
+		fmt.Println(categoria, stock[categoria])
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"alimentos 7\nbebidas 4\n","stderr":"","status":0}
+
+### Paquete maps
+**Clave** `paquete-maps`
+**Definición** `maps` incluye operaciones como `Clone`, `Copy`, `Equal` y `Keys`.
+**Búsqueda** paquete maps Go, maps.Clone, maps.Copy, maps.Equal, maps.Keys
+**Para recordar** `Clone` crea un mapa separado y copia los pares. Los valores que dan acceso a otros datos pueden seguir compartiéndolos.
+**Nota** `Keys` devuelve un iterador desde Go 1.23. Su orden sigue siendo el del recorrido del mapa.
+**Ver también** `mapas/range-orden`
+**Referencia** https://go.dev/pkg/maps/
+
+#### Clonar y actualizar un inventario
+**Clave** `comparar-mapas`
+**Objetivo** Comprueba la igualdad de la copia y modifica un conteo en ella.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"maps"
+)
+
+func main() {
+	original := map[string]int{"bebidas": 4}
+	copia := maps.Clone(original)
+	iguales := maps.Equal(original, copia)
+	copia["bebidas"] = 9
+	fmt.Println(iguales, maps.Equal(original, copia), original["bebidas"], copia["bebidas"])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false 4 9\n","stderr":"","status":0}
+
+## Punteros
+**Clave** `punteros`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un valor de tipo `*T` puede señalar una variable de tipo `T`. A través de ese puntero puedes consultar o modificar su valor.
+**Búsqueda** punteros go, puntero a valor, *T, apuntador go
+**Para recordar** Usa un puntero cuando dos partes del programa necesiten acceder a la misma variable.
+**Nota** El valor cero de un puntero es `nil`.
+**Ver también** `punteros/direccion-desreferencia`, `punteros/puntero-nil`
+**Referencia** https://go.dev/ref/spec#Pointer_types
+
+#### Consultar las existencias mediante un puntero
+**Clave** `consultar-ubicacion`
+**Objetivo** Guarda la dirección de un entero y lee su valor a través del puntero.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	existencias := 4
+	ubicacion := &existencias
+	fmt.Printf("%T %d\n", ubicacion, *ubicacion)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"*int 4\n","stderr":"","status":0}
+
+### Dirección & y desreferencia *
+**Clave** `direccion-desreferencia`
+**Definición** `&x` obtiene la dirección de una variable. `*p` accede a la variable señalada por un puntero válido.
+**Búsqueda** dirección go, desreferencia go, operador &, operador *, &x, *p
+**Para recordar** Asignar a `*p` cambia la variable a la que apunta `p`.
+**Nota** Go admite tomar la dirección de un literal compuesto. El valor de otras expresiones debe ser direccionable según las reglas del lenguaje.
+**Ver también** `punteros/mutacion`
+**Referencia** https://go.dev/ref/spec#Address_operators
+
+#### Ajustar una cantidad a través de su dirección
+**Clave** `ajustar-existencias`
+**Objetivo** Actualiza mediante el puntero y observa el mismo valor desde ambos nombres.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	cantidad := 4
+	referencia := &cantidad
+	*referencia += 3
+	fmt.Println(cantidad, *referencia)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7 7\n","stderr":"","status":0}
+
+### Puntero nil
+**Clave** `puntero-nil`
+**Definición** Un puntero nil carece de una variable señalada. Compararlo con `nil` permite decidir si se puede desreferenciar.
+**Búsqueda** puntero nil Go, nil pointer, comprobar puntero, invalid memory address
+**Para recordar** Comprueba `p != nil` antes de usar `*p` cuando la referencia pueda faltar.
+**Nota** Desreferenciar un puntero nil provoca un panic.
+**Ver también** `tipos/nil-comparabilidad`, `punteros/new`
+**Referencia** https://go.dev/ref/spec#Address_operators
+
+#### Comprobar un puntero antes de leer
+**Clave** `comprobar-referencia`
+**Objetivo** Observa el estado inicial, asigna la dirección de una cantidad y solo entonces lee su valor.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var pendiente *int
+	faltaba := pendiente == nil
+	cantidad := 4
+	pendiente = &cantidad
+	fmt.Println(faltaba, pendiente == nil, *pendiente)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false 4\n","stderr":"","status":0}
+
+### new(T) y new(expr)
+**Clave** `new`
+**Definición** `new(T)` devuelve un puntero a una variable inicializada con el valor cero de `T`. Desde Go 1.26, `new(expr)` inicializa la variable con el valor de la expresión.
+**Búsqueda** new(expr) Go, new(T), new(4), Go 1.26 new, puntero inicializado
+**Para recordar** Con `new(expresión)`, la variable nueva guarda una copia del valor calculado.
+**Nota** Para versiones anteriores, asigna el valor a una variable y toma su dirección.
+**Ver también** `punteros/direccion-desreferencia`
+**Referencia** https://go.dev/ref/spec#Allocation
+
+#### Comparar valor cero y expresión
+**Clave** `comparar-inicializadores`
+**Objetivo** Crea un entero con new(int) y otro con el resultado de una suma.
+**Requisitos** Go 1.26 o posterior instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	base := 4
+	vacio := new(int)
+	total := new(base + 3)
+	fmt.Println(*vacio, *total, base)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"0 7 4\n","stderr":"","status":0}
+
+### Mutación mediante parámetros
+**Clave** `mutacion`
+**Definición** Una función recibe una copia del puntero pasado como argumento. Ese puntero conserva acceso a la variable del llamador.
+**Búsqueda** pasar puntero a función Go, mutar por puntero, parámetro *int
+**Para recordar** Si quieres cambiar la variable del llamador, modifica `*p`. Reasignar `p` dentro de la función cambia solo el parámetro.
+**Ver también** `funciones/paso-valor`, `punteros/aliasing`
+**Referencia** https://go.dev/ref/spec#Calls
+
+#### Sumar existencias desde una función
+**Clave** `registrar-entrega`
+**Objetivo** Pasa la dirección de un contador para que la función lo actualice.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func registrar(stock *int, unidades int) {
+	*stock += unidades
+}
+func main() {
+	stock := 4
+	registrar(&stock, 3)
+	fmt.Println(stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+### Valores compartidos y aliasing
+**Clave** `aliasing`
+**Definición** Dos punteros iguales que señalan una variable permiten observar los cambios de esa misma variable. Copiar un puntero conserva el acceso al valor señalado.
+**Búsqueda** aliasing puntero go, punteros compartidos, copiar puntero go, compartir variable
+**Para recordar** Copia el valor señalado para editar una variable independiente cuando el valor es escalar.
+**Nota** Imprimir direcciones no garantiza una salida reproducible. Comprueba la igualdad y el efecto de modificar los valores.
+**Ver también** `punteros/mutacion`, `slices/aliasing`
+**Referencia** https://go.dev/ref/spec#Pointer_types
+
+#### Comparar un puntero compartido y un valor copiado
+**Clave** `identificar-stock-compartido`
+**Objetivo** Cambia la cantidad mediante un alias y observa que la copia del entero conserva su valor.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	stock := 4
+	primero := &stock
+	segundo := primero
+	independiente := *primero
+	*segundo = 9
+	fmt.Println(primero == segundo, stock, *primero, independiente)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true 9 9 4\n","stderr":"","status":0}
+
+## Estructuras
+**Clave** `estructuras`
+
+### Definición
+**Clave** `definicion`
+**Definición** Una estructura agrupa campos, cada uno con su propio tipo. Los campos con nombre se consultan mediante un selector como `producto.Stock`.
+**Búsqueda** estructuras go, structs go, grupo de campos, registro Go
+**Para recordar** Usa una estructura para dar nombre a los datos que describen la misma entidad.
+**Ver también** `estructuras/literales-campos`
+**Referencia** https://go.dev/ref/spec#Struct_types
+
+#### Consultar el nombre y las existencias
+**Clave** `leer-producto`
+**Objetivo** Define un producto con dos campos y consulta ambos.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Nombre string
+	Stock  int
+}
+
+func main() {
+	producto := Producto{Nombre: "Café", Stock: 4}
+	fmt.Println(producto.Nombre, producto.Stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café 4\n","stderr":"","status":0}
+
+### type y struct
+**Clave** `struct`
+**Definición** Con `type Producto struct { ... }` declaras un tipo con nombre. Cada campo de la estructura declara su tipo.
+**Búsqueda** type struct Go, declarar struct go, estructura con nombre, struct fields
+**Para recordar** Una variable sin inicializador recibe el valor cero en cada campo.
+**Ver también** `estructuras/literales-campos`, `tipos/tipos-definidos-alias`
+**Referencia** https://go.dev/ref/spec#Struct_types
+
+#### Observar los campos de un producto nuevo
+**Clave** `observar-valor-cero`
+**Objetivo** Declara una variable sin inicializador y muestra su tipo, texto y número.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Nombre         string
+	PrecioCentavos int
+}
+
+func main() {
+	var pendiente Producto
+	fmt.Printf("%T %q %d\n", pendiente, pendiente.Nombre, pendiente.PrecioCentavos)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"main.Producto \"\" 0\n","stderr":"","status":0}
+
+### Literales y campos
+**Clave** `literales-campos`
+**Definición** Un literal con claves, como `Producto{Nombre: "Café"}`, inicializa los campos indicados. Los demás reciben el valor cero.
+**Búsqueda** literal struct go, inicializar campos go, struct literal, campos omitidos
+**Para recordar** Los nombres de campo dejan explícito qué se inicializa aunque luego cambie el orden de la declaración.
+**Nota** Si omites las claves, debes proporcionar todos los campos en su orden de declaración.
+**Ver también** `estructuras/literales-selectores`
+**Referencia** https://go.dev/ref/spec#Composite_literals
+
+#### Crear un producto con algunos campos
+**Clave** `crear-y-editar-producto`
+**Objetivo** Observa el stock inicial y después modifica ese campo con un selector.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Nombre string
+	Stock  int
+}
+
+func main() {
+	producto := Producto{Nombre: "Café"}
+	fmt.Println(producto.Nombre, producto.Stock)
+	producto.Stock = 4
+	fmt.Println(producto.Nombre, producto.Stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café 0\nCafé 4\n","stderr":"","status":0}
+
+### Selectores en literales de Go 1.27
+**Clave** `literales-selectores`
+**Definición** Desde Go 1.27, un literal de estructura puede inicializar un campo promovido mediante su nombre, como `Stock: 4` para un campo de `Inventario` embebido.
+**Búsqueda** selectores en literales Go 1.27, campo promovido literal, clave de struct Go 1.27, literal selector
+**Para recordar** Para compilar con Go 1.26 o anterior, inicializa explícitamente el campo exterior con su propio literal.
+**Nota** El camino hacia un campo promovido no puede atravesar un campo embebido de tipo puntero. Inicializar un campo y una parte de ese campo con claves separadas se rechaza.
+**Ver también** `estructuras/embedding`, `estructuras/literales-campos`
+**Referencia** https://go.dev/ref/spec#Composite_literals
+
+#### Inicializar el stock con una clave promovida
+**Clave** `inicializar-stock-promovido`
+**Objetivo** Compara el literal de Go 1.27 con la inicialización explícita del campo embebido.
+**Requisitos** Go 1.27 o posterior instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Inventario struct {
+	Stock int
+}
+type Producto struct {
+	Nombre string
+	Inventario
+}
+
+func main() {
+	directo := Producto{Nombre: "Café", Stock: 4}
+	explicito := Producto{Nombre: "Café", Inventario: Inventario{Stock: 4}}
+	fmt.Println(directo.Nombre, directo.Stock, directo == explicito)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café 4 true\n","stderr":"","status":0}
+
+### Estructuras anónimas y anidadas
+**Clave** `anonimas-anidadas`
+**Definición** Puedes declarar una estructura sin asociarle un nombre de tipo. Un campo también puede tener su propio tipo de estructura, con nombre o anónimo.
+**Búsqueda** struct anónimo go, struct anidado go, estructura sin nombre
+**Para recordar** Un campo anidado con nombre se recorre con selectores sucesivos, como `producto.Ubicacion.Estante`.
+**Ver también** `estructuras/embedding`
+**Referencia** https://go.dev/ref/spec#Struct_types
+
+#### Guardar una ubicación en una estructura anidada
+**Clave** `registrar-estante`
+**Objetivo** Define una forma de datos local con un campo anidado y asigna el estante.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var producto struct {
+		Nombre    string
+		Ubicacion struct {
+			Estante string
+		}
+	}
+	producto.Nombre = "Café"
+	producto.Ubicacion.Estante = "B2"
+	fmt.Println(producto.Nombre, producto.Ubicacion.Estante)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café B2\n","stderr":"","status":0}
+
+### Campos embebidos y promoción
+**Clave** `embedding`
+**Definición** Un campo embebido se declara con un tipo y sin un nombre de campo explícito. Sus campos pueden promoverse y consultarse con un selector corto cuando el nombre se resuelve sin ambigüedad.
+**Búsqueda** embedding go, campo embebido, campo promovido, composición struct
+**Para recordar** Con un campo embebido `Inventario`, `producto.Stock` puede seleccionar `producto.Inventario.Stock`.
+**Nota** Si el mismo nombre aparece a la misma profundidad en varios campos embebidos, usa el camino explícito para distinguirlos.
+**Ver también** `estructuras/literales-selectores`
+**Referencia** https://go.dev/ref/spec#Struct_types
+
+#### Leer un campo embebido por ambos caminos
+**Clave** `leer-campo-promovido`
+**Objetivo** Inicializa el campo exterior y compara el selector corto con el selector completo.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Inventario struct {
+	Stock int
+}
+type Producto struct {
+	Inventario
+}
+
+func main() {
+	producto := Producto{Inventario: Inventario{Stock: 4}}
+	fmt.Println(producto.Stock, producto.Inventario.Stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 4\n","stderr":"","status":0}
+
+### Comparación y copia de estructuras
+**Clave** `comparacion-copia`
+**Definición** La asignación copia los valores de los campos de una estructura. Las estructuras de un mismo tipo se pueden comparar con `==` si todos sus campos son comparables.
+**Búsqueda** comparar struct go, copia struct Go, estructura comparable, struct con slice
+**Para recordar** Copiar un campo slice, mapa o puntero conserva acceso al almacenamiento que referenciaba ese campo.
+**Nota** Una estructura con un campo slice o mapa no admite comparación con `==`.
+**Ver también** `arrays/copia-comparacion`, `slices/aliasing`
+**Referencia** https://go.dev/ref/spec#Comparison_operators
+
+#### Modificar una copia y comparar las dos estructuras
+**Clave** `comparar-dos-registros`
+**Objetivo** Compara dos estructuras que tienen campos comparables, antes y después de un cambio en la copia.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Nombre string
+	Stock  int
+}
+
+func main() {
+	original := Producto{"Café", 4}
+	copia := original
+	iguales := original == copia
+	copia.Stock = 9
+	fmt.Println(iguales, original == copia, original.Stock, copia.Stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false 4 9\n","stderr":"","status":0}
+
+### Factorías NewX
+**Clave** `factorias`
+**Definición** Una función con un nombre como `NuevoProducto` puede reunir la validación y la inicialización de un tipo. En paquetes Go es común el nombre `New` o `NewTipo`.
+**Búsqueda** factoría go, constructor Go, NewX, función New, inicializar estructura
+**Para recordar** Haz explícito en la firma si devuelves un valor, un puntero o un error.
+**Nota** `New` es una convención de nombres. `new` es una función predeclarada para crear variables.
+**Ver también** `punteros/new`, `estructuras/literales-campos`
+**Referencia** https://go.dev/ref/spec#Function_declarations
+
+#### Crear un producto y rechazar un conteo negativo
+**Clave** `validar-producto-nuevo`
+**Objetivo** Valida la cantidad en la factoría y usa el producto únicamente cuando se pudo inicializar.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Nombre string
+	Stock  int
+}
+
+func NuevoProducto(nombre string, stock int) (Producto, error) {
+	if stock < 0 {
+		return Producto{}, fmt.Errorf("las existencias deben ser no negativas")
+	}
+	return Producto{Nombre: nombre, Stock: stock}, nil
+}
+func main() {
+	for _, cantidad := range []int{4, -1} {
+		producto, err := NuevoProducto("Café", cantidad)
+		if err != nil {
+			fmt.Println(err)
+			continue
+		}
+		fmt.Println(producto.Nombre, producto.Stock)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café 4\nlas existencias deben ser no negativas\n","stderr":"","status":0}
+
+### Tags de campos
+**Clave** `tags`
+**Definición** Una etiqueta de campo es un literal de cadena unido a su declaración. Paquetes como `encoding/json` leen estas etiquetas para decidir cómo representar los datos.
+**Búsqueda** struct tags go, etiquetas struct, json tag go, omitempty, encoding/json
+**Para recordar** Incluye el nombre de la clave JSON en la etiqueta y conserva el nombre Go del campo para usarlo en el programa.
+**Nota** `encoding/json` solo codifica los campos exportados. Con `omitempty` se omite, entre otros casos, el cero de un campo numérico.
+**Ver también** `estructuras/struct`
+**Referencia** https://go.dev/ref/spec#Struct_types
+
+#### Cambiar los nombres de las claves JSON
+**Clave** `serializar-etiquetas`
+**Objetivo** Serializa una etiqueta con acento y omite un conteo cuyo valor es cero.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type Producto struct {
+	Nombre string `json:"nombre"`
+	Stock  int    `json:"stock,omitempty"`
+}
+
+func main() {
+	etiqueta, err := json.Marshal(Producto{Nombre: "Café"})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(string(etiqueta))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"{\"nombre\":\"Café\"}\n","stderr":"","status":0}
 
 ## Fuentes
 

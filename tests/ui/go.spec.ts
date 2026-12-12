@@ -68,3 +68,28 @@ test('Go: := muestra el diagnóstico local y el programa corregido', async ({pag
   await expect(corrected.getByRole('region', {name: /^Resultado de/})).toContainText('stdout "7\\n"');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
+
+test('Go: UTF-8 muestra bytes y runas y el selector de estructuras indica la versión', async ({page}) => {
+  const utf8 = root + '/texto/utf8-range';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('utf-8 range Go');
+  await search.locator(`a[href="${utf8}"]`).click();
+  await expect(page).toHaveURL(utf8);
+
+  const count = page.locator('[data-go-example="Contar bytes y recorrer runas de Café"]');
+  await count.getByText('Ver salida esperada', {exact: true}).click();
+  const result = count.getByRole('region', {name: /^Resultado de/});
+  await expect(result).toContainText('5 bytes, 4 runas');
+  await expect(result).toContainText('0:C 1:a 2:f 3:é');
+
+  const selectors = root + '/estructuras/literales-selectores';
+  await page.goto(selectors);
+  const example = page.locator('[data-go-example="Inicializar el stock con una clave promovida"]');
+  await expect(example.locator('pre').first()).toContainText('Producto{Nombre: "Café", Stock: 4}');
+  await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(example).toContainText('Go 1.27 o posterior');
+  await expect(example).toContainText('go run main.go');
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+});
