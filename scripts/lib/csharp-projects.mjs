@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {createCourseArchive} from './course-notes.mjs';
 
 const root = new URL('../../examples/csharp/', import.meta.url);
+const staticInterfaces = 'interfaces-estaticas';
 const todoCore = [
   'Todo.Core/Todo.Core.csproj', 'Todo.Core/packages.lock.json', 'Todo.Core/SeedData.cs', 'Todo.Core/Models/Priority.cs',
   'Todo.Core/Models/TodoItem.cs', 'Todo.Core/Models/User.cs', 'Todo.Core/Services/ITodoService.cs',
@@ -36,6 +37,10 @@ const projects = new Map(Object.entries({
     'WinForms/MainForm.cs', 'WinForms/MainForm.Designer.cs', 'WinForms.Checks/WinForms.Checks.csproj', 'WinForms.Checks/Program.cs',
   ],
   'todo-deploy': ['.gitignore', '.dockerignore', 'Dockerfile', 'compose.yaml', 'README.md', ...todoWeb.map(path => 'todo-web/' + path)],
+  [staticInterfaces]: [
+    'README.md', 'NuGet.Config', 'App/App.csproj', 'App/Program.cs', 'Medidas/Medidas.csproj',
+    'Medidas/IMedicion.cs', 'Medidas/packages.lock.json',
+  ],
   'ado-sqlserver': [
     '.gitignore', 'AdoSqlServer.csproj', 'global.json', 'NuGet.Config', 'README.md', 'Program.cs',
     'TodoCommands.cs', 'schema.sql', 'seed.sql', 'packages.lock.json',
@@ -53,12 +58,12 @@ function readSource(folder, path) {
   const source = folder === 'todo-web' && todoCore.includes(path) ? 'todo-console' : folder;
   return readFileSync(new URL(source + '/' + path, root), 'utf8').replaceAll('\r\n', '\n');
 }
-const sdk = () => readFileSync(new URL('../../specs/csharp/global.json', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
-
 export function findCsharpProject(field) {
   const folder = /^`([a-z-]+)`$/.exec(field ?? '')?.[1];
   const files = projects.get(folder);
-  if (files) return {folder, files, archive: `proyectos/${folder}.zip`};
+  if (!files) return;
+  const version = folder === staticInterfaces ? {minimumLanguageVersion: '15.0', targetFramework: 'net11.0'} : {};
+  return {folder, files, archive: `proyectos/${folder}.zip`, ...version};
 }
 
 export function readCsharpProjectExcerpt({folder, files}, path, method) {
@@ -73,6 +78,9 @@ export function readCsharpProjectExcerpt({folder, files}, path, method) {
 
 export function zipCsharpProject({folder, files}) {
   const contents = Object.fromEntries(files.map(path => [path, Buffer.from(readSource(folder, path))]));
-  if (!contents['global.json']) contents['global.json'] = Buffer.from(sdk());
+  if (!contents['global.json']) {
+    const sdkPath = folder === staticInterfaces ? 'net11/global.json' : 'global.json';
+    contents['global.json'] = Buffer.from(readFileSync(new URL('../../specs/csharp/' + sdkPath, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
+  }
   return createCourseArchive(folder, contents);
 }

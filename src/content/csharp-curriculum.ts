@@ -1646,5 +1646,51 @@ export const csharpCurriculum = [
         "description": "Un servicio de hosting administra el entorno donde corre ASP.NET Core. El destino determina cómo se suministran la configuración, el almacenamiento, las claves y el tráfico HTTPS."
       }
     ]
+  },
+  {
+    "key": "versiones",
+    "label": "Versiones del lenguaje",
+    "children": [
+      {
+        "id": "lenguajes/csharp/versiones/definicion",
+        "label": "Definición",
+        "description": "La versión de C# determina qué sintaxis acepta el compilador. El SDK incluye las herramientas de compilación y el TFM indica las bibliotecas y el runtime de destino."
+      },
+      {
+        "id": "lenguajes/csharp/versiones/compatibilidad",
+        "label": "Compatibilidad y migración",
+        "description": "Comprobar compatibilidad implica distinguir la versión del SDK, el conjunto de características permitido por LangVersion y el destino de ejecución del proyecto."
+      },
+      {
+        "id": "lenguajes/csharp/versiones/collection-arguments",
+        "label": "C# 15 — collection expression arguments",
+        "description": "Una expresión de colección puede empezar con `with(...)` para pasar argumentos al mecanismo que crea la colección."
+      },
+      {
+        "id": "lenguajes/csharp/versiones/union-types",
+        "label": "C# 15 — union types",
+        "description": "Una unión permite representar un valor que pertenece a uno de varios tipos de caso. La declaración `union` crea las conversiones desde esos tipos."
+      },
+      {
+        "id": "lenguajes/csharp/versiones/closed-hierarchies",
+        "label": "C# 15 — closed hierarchies",
+        "description": "Una clase marcada con `closed` es abstracta y sus descendientes directos se declaran en su mismo ensamblado."
+      },
+      {
+        "id": "lenguajes/csharp/versiones/extension-indexers",
+        "label": "C# 15 — extension indexers",
+        "description": "Un bloque `extension` puede declarar un indexador de instancia para otro tipo. El receptor debe tener nombre para usarse en el cuerpo del indexador."
+      },
+      {
+        "id": "lenguajes/csharp/versiones/labeled-control",
+        "label": "C# 15 — labeled break y continue",
+        "description": "`break etiqueta` sale de un bucle o switch exterior identificado por un nombre. `continue etiqueta` avanza a la siguiente iteración del bucle exterior nombrado."
+      },
+      {
+        "id": "lenguajes/csharp/versiones/static-interface-members",
+        "label": "C# 15 — static interface members",
+        "description": "C# 15 permite declarar y llamar miembros estáticos no virtuales de una interfaz aunque el destino carezca de soporte para implementaciones predeterminadas de interfaz."
+      }
+    ]
   }
 ];

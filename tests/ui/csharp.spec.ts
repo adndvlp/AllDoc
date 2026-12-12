@@ -17,7 +17,7 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="csharp"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
-  await expect(topic).toContainText('297 conceptos');
+  await expect(topic).toContainText('305 conceptos');
   await topic.getByLabel('C#', {exact: true}).press('Enter');
   await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
   await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
@@ -29,6 +29,31 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await expect(menu.getByRole('button', {name: 'C#', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', {name: 'Tipos y variables', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('link', {name: 'Referencias anulables', exact: true})).toHaveAttribute('aria-current', 'page');
+});
+
+test('csharp: C# 15 muestra el destino .NET 11, la salida y la descarga local', async ({page}) => {
+  await page.goto(root + '/versiones/union-types');
+  await expect(page.getByRole('heading', {level: 1, name: 'C# 15 — union types'})).toBeVisible();
+  const recipe = page.locator('[data-csharp-example="Representar una lectura o un error"]');
+  await expect(recipe.locator('pre').first()).toContainText('union Resultado');
+  await recipe.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(recipe.getByRole('region', {name: /^Resultado de/})).toContainText('Lectura 24');
+  await recipe.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(recipe).toContainText('C# 15.0');
+  await expect(recipe).toContainText('net11.0');
+  const download = page.waitForEvent('download');
+  await recipe.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('representar-lectura.zip');
+  await expect(recipe.getByRole('button', {name: /^Probar este ejemplo/})).toHaveCount(0);
+
+  await page.goto(root + '/versiones/static-interface-members');
+  const compatibility = page.locator('[data-csharp-example="Consumir un método estático de una biblioteca netstandard2.0"]');
+  await compatibility.getByText('Ver resultado esperado', {exact: true}).click();
+  await expect(compatibility.getByRole('region', {name: /^Resultado de/})).toContainText('CS8652');
+  await compatibility.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(compatibility).toContainText('C# 15.0');
+  await expect(compatibility.getByRole('link', {name: 'Descargar proyecto ZIP'})).toHaveAttribute(
+    'href', '/practice/csharp/proyectos/interfaces-estaticas.zip');
 });
 
 test('csharp: Windows Forms y Compose muestran las recetas locales y descargan sus proyectos', async ({page}) => {

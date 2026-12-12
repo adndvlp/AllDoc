@@ -7,9 +7,14 @@ import {test} from 'node:test';
 import JSZip from 'jszip';
 import {parseCsharpSource} from '../scripts/lib/csharp-notes.mjs';
 import sdk from '../specs/csharp/global.json' with {type: 'json'};
+import sdk11 from '../specs/csharp/net11/global.json' with {type: 'json'};
 
 const {groups} = parseCsharpSource(await readFile(new URL('../specs/csharp.md', import.meta.url), 'utf8'));
-const examples = groups.flatMap(group => group.children.flatMap(({body}) => body.examples)).filter(example => !example.projectArchive);
+const useNet11 = process.env.ALLDOC_CSHARP_DOTNET11 === '1';
+const framework = useNet11 ? 'net11.0' : 'net10.0';
+const examples = groups.flatMap(group => group.children.flatMap(({body}) => body.examples))
+  .filter(example => !example.projectArchive && example.targetFramework === framework);
+assert.ok(examples.length, 'No se encontraron ejemplos para ' + framework);
 const normalize = value => value.replaceAll('\r\n', '\n');
 const repairs = {
   CS0029: ['int cantidad = "42";', 'int cantidad = 42;'],
@@ -34,7 +39,7 @@ for (const {id, archive, expected, resultKind, code, stdin, args = []} of exampl
       assert.equal(result.status, status, result.stdout + result.stderr);
       return {stdout: normalize(result.stdout), stderr: normalize(result.stderr)};
     }
-    assert.equal(run(['--version']).stdout.trim(), sdk.sdk.version);
+    assert.equal(run(['--version']).stdout.trim(), (useNet11 ? sdk11 : sdk).sdk.version);
     run(['restore', 'Ejemplo.csproj', '--source', packages]);
     const build = (status = 0) => {
       const {stdout, stderr} = run(['build', 'Ejemplo.csproj', '--no-restore', '--disable-build-servers'], status);
@@ -49,6 +54,23 @@ for (const {id, archive, expected, resultKind, code, stdin, args = []} of exampl
       }
       assert.deepEqual(run(['run', '--no-build', '--project', 'Ejemplo.csproj', '--', ...args], expected.status, stdin),
         {stdout: expected.stdout, stderr: expected.stderr});
+      if (useNet11) {
+        const flags = ['build', 'Ejemplo.csproj', '--no-restore', '--disable-build-servers', '-t:Rebuild'];
+        const downgraded = run([...flags, '-p:LangVersion=14.0'], 1);
+        const declarationLine = code.split('\n').findIndex(line => line.startsWith('public union ')) + 1;
+        const diagnostic = declarationLine
+          ? new RegExp(String.raw`Program\.cs\(${declarationLine},\d+\): error CS1001`)
+          : /Program\.cs\(\d+,\d+\): error CS9327/;
+        assert.match(downgraded.stdout + downgraded.stderr, diagnostic);
+        for (const file of ['Ejemplo.csproj', 'global.json']) {
+          const template = await readFile(new URL('../specs/csharp/' + file, import.meta.url));
+          await writeFile(join(directory, file), template);
+        }
+        assert.equal(run(['--version']).stdout.trim(), sdk.sdk.version);
+        run(['restore', 'Ejemplo.csproj', '--source', packages]);
+        const baseline = run(flags, 1);
+        assert.match(baseline.stdout + baseline.stderr, /Program\.cs\(\d+,\d+\): error CS\d{4}/);
+      }
     } else {
       const fails = expected.severity === 'error';
       const severity = fails ? 'error' : 'warning';

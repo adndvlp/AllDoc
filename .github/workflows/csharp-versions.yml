@@ -1,0 +1,48 @@
+name: Verificar versiones de C#
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csharp-versions.yml'
+      - 'specs/csharp/global.json'
+      - 'specs/csharp/Ejemplo.csproj'
+      - 'specs/csharp/net11/**'
+      - 'src/content/notes/csharp/versiones.ts'
+      - 'examples/csharp/interfaces-estaticas/**'
+      - 'scripts/lib/csharp-notes.mjs'
+      - 'scripts/lib/csharp-projects.mjs'
+      - 'static/practice/csharp/proyectos/versiones/**'
+      - 'static/practice/csharp/proyectos/interfaces-estaticas.zip'
+      - 'tests/csharp-examples.native.mjs'
+      - 'tests/csharp-static-interfaces.native.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  language:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ALLDOC_CSHARP_DOTNET11: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: specs/csharp/global.json
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: specs/csharp/net11/global.json
+      - run: npm ci
+      - run: npm run prepare:csharp -- --check
+      - name: Comparar C# 15 con C# 14
+        run: node --test --test-concurrency=1 tests/csharp-examples.native.mjs tests/csharp-static-interfaces.native.mjs

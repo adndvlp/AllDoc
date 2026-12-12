@@ -33,13 +33,42 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   const blockC = ['patrones', 'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia'];
   const blockD = ['proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas'];
   const required = [...blockA, ...blockB, ...blockC, ...blockD];
-  const publishedPrefix = [...required, 'aspnet-core', 'acceso-a-datos', 'windows-forms', 'arquitectura-y-despliegue'];
+  const publishedPrefix = [...required, 'aspnet-core', 'acceso-a-datos', 'windows-forms', 'arquitectura-y-despliegue', 'versiones'];
   assert.deepEqual(groups.slice(0, publishedPrefix.length).map(({key}) => key), publishedPrefix);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
     const expected = publishedPrefix.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf));
     assert.deepEqual(published, expected, key);
   }
+});
+
+test('C# 15 descarga ejemplos con SDK 11 fijado y conserva la base C# 14', async () => {
+  const {groups, downloads} = await prepareCsharpSource(markdown);
+  const version = groups.find(group => group.key === 'versiones');
+  assert.equal(version?.children.length, 8);
+  const tagged = version.children.flatMap(({body}) => body.examples).filter(recipe => recipe.minimumLanguageVersion === '15.0');
+  assert.equal(tagged.length, 6);
+  for (const recipe of tagged) {
+    assert.equal(recipe.targetFramework, 'net11.0');
+    assert.equal(recipe.external, true);
+    const archive = recipe.projectArchive ?? recipe.archive;
+    const zip = await JSZip.loadAsync(downloads[archive]);
+    const folder = archive.split('/').at(-1).slice(0, -4);
+    const {sdk} = JSON.parse(await zip.file(folder + '/global.json').async('string'));
+    assert.deepEqual(sdk, {version: '11.0.101', rollForward: 'disable', allowPrerelease: false});
+    const project = zip.file(folder + '/Ejemplo.csproj') ?? zip.file(folder + '/App/App.csproj');
+    const config = await project.async('string');
+    assert.match(config, /<TargetFramework>net11\.0<\/TargetFramework>/);
+    assert.match(config, /<LangVersion>15\.0<\/LangVersion>/);
+    if (recipe.projectArchive) {
+      const library = await zip.file(folder + '/Medidas/Medidas.csproj').async('string');
+      assert.match(library, /<TargetFramework>netstandard2\.0<\/TargetFramework>/);
+      assert.ok(zip.file(folder + '/Medidas/packages.lock.json'));
+    }
+  }
+  const baseline = version.children[0].body.examples[0];
+  assert.equal(baseline.targetFramework, 'net10.0');
+  assert.equal(JSON.parse(baseline.sourceFiles.find(file => file.path === 'global.json').code).sdk.version, '10.0.405');
 });
 
 test('Windows Forms y despliegue publican ZIP locales reproducibles con la misma aplicación web', async () => {
@@ -289,8 +318,9 @@ test('las recetas C# conservan los IDs, el diagnóstico y todos los archivos del
   assert.match(nullable[2].code.split('\n')[8], /nombre\.Length/);
   assert.deepEqual(nullable.map(example => example.minimumLanguageVersion), ['3.0', '8.0', '8.0']);
   for (const example of examples.filter(example => !example.projectArchive)) {
+    const isCsharp15 = example.minimumLanguageVersion === '15.0';
     assert.deepEqual([example.filename, example.profile, example.languageVersion, example.targetFramework, example.external],
-      ['Program.cs', 'csharp', '14.0', 'net10.0', true]);
+      ['Program.cs', 'csharp', isCsharp15 ? '15.0' : '14.0', isCsharp15 ? 'net11.0' : 'net10.0', true]);
     const zip = await JSZip.loadAsync(downloads[example.archive]);
     const folder = example.id.split('/').at(-1);
     const files = [{path: example.filename, code: example.code}, ...example.sourceFiles];
@@ -306,6 +336,7 @@ test('el parser descarta variantes duplicadas, proyectos incompatibles y ejecuci
     [markdown.replace('**Clave** `nullable-referencia`', '**Clave** `definicion`'), /duplicada o incompleta/],
     [markdown.replace('`advertencia-cs8602`', '`valor-alternativo`'), /Receta de C# duplicada/],
     [markdown.replace('**Modo** `local`', '**Modo** `browser`'), /Receta de C# incompleta/],
+    [markdown.replace(/\*\*C# mínimo\*\* `[0-9.]+`/, '**C# mínimo** `15.0`'), /C# 15 requiere una ficha de Versiones/],
     [markdown.replace('**Proyecto** `Ejemplo.csproj`', '**Proyecto** `otro.csproj`'), /Receta de C# incompleta/],
     [markdown.replace('<Nullable>enable</Nullable>', '<Nullable>disable</Nullable>'), /Proyecto .NET incompatible/],
     [markdown.replace('"severity":"advertencia"', '"severity":"información"'), /Resultado esperado inválido/],

@@ -1887,5 +1887,29 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
   ],
   "lenguajes/csharp/arquitectura-y-despliegue/hosting": [
     "Azure App Service hosting ASP.NET Core servicio administrado publicación"
+  ],
+  "lenguajes/csharp/versiones/definicion": [
+    "C# 14 C# 15 .NET 10 .NET 11 net10.0 net11.0 LangVersion SDK TFM"
+  ],
+  "lenguajes/csharp/versiones/compatibilidad": [
+    "compatibilidad migración #error version CS8304 global.json LangVersion"
+  ],
+  "lenguajes/csharp/versiones/collection-arguments": [
+    "collection expression arguments with HashSet comparador capacidad C# 15"
+  ],
+  "lenguajes/csharp/versiones/union-types": [
+    "union types tipos unión switch exhaustivo conversión IUnion C# 15"
+  ],
+  "lenguajes/csharp/versiones/closed-hierarchies": [
+    "closed hierarchies clase cerrada switch exhaustividad descendientes C# 15"
+  ],
+  "lenguajes/csharp/versiones/extension-indexers": [
+    "extension indexers indexador extensión receiver this C# 15"
+  ],
+  "lenguajes/csharp/versiones/labeled-control": [
+    "labeled break labeled continue etiqueta bucles anidados C# 15"
+  ],
+  "lenguajes/csharp/versiones/static-interface-members": [
+    "static interface members static no virtual netstandard2.0 CS9327 CS8652 C# 15"
   ]
 };

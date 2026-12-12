@@ -72,7 +72,7 @@ export function CompiledCourseCard({note, language, practiceExample}: {note?: Co
         <summary>Ejecutar en tu entorno</summary>
         <p>{example.requirements}</p>
         {example.minimumLanguageVersion && example.targetFramework &&
-          <p>La sintaxis requiere C# {example.minimumLanguageVersion} o posterior. El proyecto usa <code>{example.targetFramework}</code>.</p>}
+          <p>Este ejemplo requiere C# {example.minimumLanguageVersion} o posterior. El proyecto usa <code>{example.targetFramework}</code>.</p>}
         {example.projectArchive ? <>
           <p><a href={fixtureBase + example.projectArchive} download>
             {example.projectArchive.endsWith('/todo-console.zip') ? 'Descargar solución ZIP' : 'Descargar proyecto ZIP'}

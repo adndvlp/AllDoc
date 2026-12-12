@@ -11215,6 +11215,311 @@ docker compose up --build -d
 curl -fsS http://127.0.0.1:5050/health
 ```
 
+## Versiones del lenguaje
+
+**Clave** `versiones`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La versión de C# determina qué sintaxis acepta el compilador. El SDK incluye las herramientas de compilación y el TFM indica las bibliotecas y el runtime de destino.
+**Búsqueda** C# 14 C# 15 .NET 10 .NET 11 net10.0 net11.0 LangVersion SDK TFM
+**Para recordar** La base de los ejercicios usa C# 14 y .NET 10 LTS. Los ejemplos marcados como C# 15 usan el SDK .NET 11.0.101 y proyectos independientes.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning
+**Ver también** `proyectos-y-paquetes/sdk`, `versiones/compatibilidad`
+
+#### Leer el destino del proyecto base
+
+**Clave** `leer-destino-base`
+**Objetivo** Compara el TFM de Ejemplo.csproj con el nombre que devuelve el runtime para el ensamblado.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**C# mínimo** `9.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 10.0.405 fijado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":".NETCoreApp,Version=v10.0\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(AppContext.TargetFrameworkName);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### Compatibilidad y migración
+
+**Clave** `compatibilidad`
+**Definición** Comprobar compatibilidad implica distinguir la versión del SDK, el conjunto de características permitido por LangVersion y el destino de ejecución del proyecto.
+**Búsqueda** compatibilidad migración #error version CS8304 global.json LangVersion
+**Para recordar** Fija el SDK en global.json y comprueba las API del TFM. `#error version` imprime qué versión de C# ha seleccionado realmente el compilador.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/configure-language-version
+**Ver también** `versiones/definicion`, `proyectos-y-paquetes/versionado`
+
+#### Consultar la versión que seleccionó el compilador
+
+**Clave** `consultar-version-compilador`
+**Objetivo** Compila el proyecto y revisa el diagnóstico intencional `CS8304`. El mensaje incluye la versión del compilador y el modo C# 14.0.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**C# mínimo** `9.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 10.0.405 fijado en global.json.
+**Tipo de resultado** `diagnostico`
+**Resultado esperado** {"id":"CS8304","severity":"error","line":1}
+
+```csharp
+#error version
+System.Console.WriteLine("Versión comprobada");
+```
+
+```bash
+dotnet --version
+dotnet build Ejemplo.csproj
+```
+
+### C# 15 — collection expression arguments
+
+**Clave** `collection-arguments`
+**Definición** Una expresión de colección puede empezar con `with(...)` para pasar argumentos al mecanismo que crea la colección.
+**Búsqueda** collection expression arguments with HashSet comparador capacidad C# 15
+**Para recordar** Los argumentos de `with` configuran la colección y los elementos siguientes aportan sus valores. En C# 14 puedes pasar el comparador al constructor de HashSet y usar un inicializador.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-15.0/collection-expression-arguments
+**Ver también** `colecciones/hashset`, `versiones/compatibilidad`
+
+#### Crear un conjunto con un comparador explícito
+
+**Clave** `crear-conjunto-con-comparador`
+**Objetivo** Usa un comparador ordinal que ignore mayúsculas. Comprueba cuántos códigos distintos quedan y consulta un código escrito en otra combinación.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**C# mínimo** `15.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 11.0.101 fijado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"2\nTrue\n","stderr":"","status":0}
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+HashSet<string> codigos = [with(StringComparer.OrdinalIgnoreCase), "QRO", "qro", "MEX"];
+Console.WriteLine(codigos.Count);
+Console.WriteLine(codigos.Contains("mex"));
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### C# 15 — union types
+
+**Clave** `union-types`
+**Definición** Una unión permite representar un valor que pertenece a uno de varios tipos de caso. La declaración `union` crea las conversiones desde esos tipos.
+**Búsqueda** union types tipos unión switch exhaustivo conversión IUnion C# 15
+**Para recordar** Un `switch` puede reconocer el tipo contenido en la unión. Si el contenido puede ser nulo, incluye ese caso. C# 14 rechaza la declaración `union` y permite modelar la alternativa con records y una jerarquía convencional.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/union
+**Ver también** `versiones/closed-hierarchies`, `tipos-definidos/record-struct`
+
+#### Representar una lectura o un error
+
+**Clave** `representar-lectura`
+**Objetivo** Convierte cada resultado a la misma unión. Usa patrones para extraer el valor de una medición o el motivo del error.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**C# mínimo** `15.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 11.0.101 fijado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Lectura 24\nError Sin señal\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Mostrar(new Medicion(24)));
+Console.WriteLine(Mostrar(new ErrorLectura("Sin señal")));
+
+static string Mostrar(Resultado resultado) => resultado switch
+{
+    Medicion(var valor) => $"Lectura {valor}",
+    ErrorLectura(var motivo) => $"Error {motivo}"
+};
+
+public readonly record struct Medicion(int Valor);
+public sealed record class ErrorLectura(string Motivo);
+public union Resultado(Medicion, ErrorLectura);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### C# 15 — closed hierarchies
+
+**Clave** `closed-hierarchies`
+**Definición** Una clase marcada con `closed` es abstracta y sus descendientes directos se declaran en su mismo ensamblado.
+**Búsqueda** closed hierarchies clase cerrada switch exhaustividad descendientes C# 15
+**Para recordar** Un switch que cubre todos los descendientes directos puede ser exhaustivo. La restricción es directa. Si un descendiente queda abierto, puede admitir otras subclases.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/patterns#closed-hierarchy-patterns
+**Ver también** `versiones/union-types`, `herencia-e-interfaces/herencia`
+
+#### Cubrir los estados de una clase cerrada
+
+**Clave** `describir-estados-cerrados`
+**Objetivo** Ejecuta las dos ramas. Agrega otro descendiente directo y recompila para comprobar qué ocurre si el switch queda incompleto.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**C# mínimo** `15.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 11.0.101 fijado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Pendiente 7\nEnviado 7\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+Console.WriteLine(Mostrar(new Pendiente(7)));
+Console.WriteLine(Mostrar(new Enviado(7)));
+
+static string Mostrar(Pedido pedido) => pedido switch
+{
+    Pendiente(var id) => $"Pendiente {id}",
+    Enviado(var id) => $"Enviado {id}"
+};
+
+public closed record class Pedido;
+public sealed record class Pendiente(int Id) : Pedido;
+public sealed record class Enviado(int Id) : Pedido;
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### C# 15 — extension indexers
+
+**Clave** `extension-indexers`
+**Definición** Un bloque `extension` puede declarar un indexador de instancia para otro tipo. El receptor debe tener nombre para usarse en el cuerpo del indexador.
+**Búsqueda** extension indexers indexador extensión receiver this C# 15
+**Para recordar** Se llama al indexador con `receptor[indice]`. Un método de extensión o un indexador en el tipo original son opciones en C# 14.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-15.0/extension-indexers
+**Ver también** `clases-y-objetos/indexadores`, `delegados-y-eventos/extension-blocks`
+
+#### Indexar una agenda desde un bloque de extensión
+
+**Clave** `indexar-agenda`
+**Objetivo** Accede al índice 1 por medio de la extensión. El bloque delega la lectura al arreglo de entradas de la agenda.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**C# mínimo** `15.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 11.0.101 fijado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"Probar\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+var agenda = new Agenda(["Leer", "Probar", "Anotar"]);
+Console.WriteLine(agenda[1]);
+
+public sealed record Agenda(string[] Entradas);
+
+public static class ExtensionesAgenda
+{
+    extension(Agenda agenda)
+    {
+        public string this[int indice] => agenda.Entradas[indice];
+    }
+}
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### C# 15 — labeled break y continue
+
+**Clave** `labeled-control`
+**Definición** `break etiqueta` sale de un bucle o switch exterior identificado por un nombre. `continue etiqueta` avanza a la siguiente iteración del bucle exterior nombrado.
+**Búsqueda** labeled break labeled continue etiqueta bucles anidados C# 15
+**Para recordar** Coloca la etiqueta directamente en la estructura de control. En C# 14, un método auxiliar con retorno anticipado permite trasladar parte de este control fuera del bucle.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/proposals/csharp-15.0/labeled-break-continue
+**Ver también** `control-de-flujo/break-continue`, `versiones/compatibilidad`
+
+#### Saltar o terminar un lote desde el bucle interior
+
+**Clave** `saltar-lotes`
+**Objetivo** Salta al lote siguiente al encontrar un negativo y termina el recorrido completo al leer cero. Suma los valores que ya se procesaron.
+**Archivo** `Program.cs`
+**Proyecto** `Ejemplo.csproj`
+**C# mínimo** `15.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 11.0.101 fijado en global.json.
+**Tipo de resultado** `salida`
+**Resultado esperado** {"stdout":"14\n","stderr":"","status":0}
+
+```csharp
+using System;
+
+int[][] lotes = [[2, -1, 9], [3, 4], [5, 0, 7], [11]];
+int total = 0;
+
+recorrido: foreach (int[] lote in lotes)
+{
+    foreach (int valor in lote)
+    {
+        if (valor < 0) continue recorrido;
+        if (valor == 0) break recorrido;
+        total += valor;
+    }
+}
+
+Console.WriteLine(total);
+```
+
+```bash
+dotnet run --project Ejemplo.csproj
+```
+
+### C# 15 — static interface members
+
+**Clave** `static-interface-members`
+**Definición** C# 15 permite declarar y llamar miembros estáticos no virtuales de una interfaz aunque el destino carezca de soporte para implementaciones predeterminadas de interfaz.
+**Búsqueda** static interface members static no virtual netstandard2.0 CS9327 CS8652 C# 15
+**Para recordar** El ejemplo coloca un método estático concreto en una biblioteca netstandard2.0 y lo invoca desde .NET 11. Los miembros static abstract y static virtual siguen sujetos a sus propios requisitos de runtime.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface#static-interface-members-and-runtime-support
+**Ver también** `herencia-e-interfaces/interface`, `versiones/compatibilidad`
+
+#### Consumir un método estático de una biblioteca netstandard2.0
+
+**Clave** `consumir-metodo-estatico-compatibilidad`
+**Objetivo** Compila y ejecuta App. Después compila solo Medidas con C# 14 y conserva netstandard2.0 para aislar el cambio de compatibilidad.
+**Archivo** `Medidas/IMedicion.cs`
+**Proyecto** `interfaces-estaticas`
+**C# mínimo** `15.0`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET 11.0.101 fijado en global.json. La primera restauración descarga las referencias fijadas de .NET Standard 2.0.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** App imprime `240`. Al compilar con C# 14 y destino netstandard2.0, el SDK 11.0.101 emite `CS9327` y el 10.0.405 emite `CS8652`.
+
+```bash
+dotnet restore App/App.csproj
+dotnet run --project App/App.csproj --no-restore
+dotnet build Medidas/Medidas.csproj --no-restore -t:Rebuild -p:LangVersion=14.0
+```
+
 ## Fuentes
 
 - [Tipos de C# en Microsoft Learn](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/)
