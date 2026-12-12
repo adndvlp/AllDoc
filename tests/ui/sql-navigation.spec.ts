@@ -44,7 +44,7 @@ test('árbol SQL: 34 grupos contraídos, Definición primero y despliegues indep
   await expect(where).not.toHaveAttribute('open');await expect(select).toHaveAttribute('open','');
   expect(page.url()).toBe(original);
  }
- expect(await page.locator('[data-catalog="lenguajes"] [data-catalog-item]').evaluateAll(items=>items.map(item=>item.getAttribute('data-catalog-item')))).toEqual(['sql','r','rust','asm','asm-arm','c','cpp','csharp','go']);
+ expect(await page.locator('[data-catalog="lenguajes"] [data-catalog-item]').evaluateAll(items=>items.map(item=>item.getAttribute('data-catalog-item')))).toEqual(['sql','r','rust','asm','asm-arm','c','cpp','csharp','go','java']);
  await expect(page).toHaveScreenshot('sql-tree-home.png');
  const select=await openCatalogSqlGroup(page,'SELECT');await select.getByRole('link',{name:'Definición',exact:true}).click();
  await expect(page).toHaveURL(shared+'select');

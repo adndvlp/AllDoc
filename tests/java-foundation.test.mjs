@@ -30,14 +30,27 @@ test('el SDD de Java fija 30 grupos y 316 fichas con prerrequisitos anteriores',
   assert.deepEqual(totals, {A: 97, B: 72, C: 73, D: 66, E: 8});
 });
 
-test('la muestra de Java publica Cadenas y la comparación en la ruta canónica', async () => {
+test('Java publica las 97 fichas del bloque A en orden y conserva la muestra', async () => {
   const source = await readFile(new URL('java.md', specs), 'utf8');
   const {parseJavaSource} = await import('../scripts/lib/java-notes.mjs');
   const {groups} = parseJavaSource(source);
-  assert.deepEqual(groups.map(({key}) => key), ['cadenas']);
-  const children = groups[0].children;
-  assert.deepEqual(children.map(({meta}) => meta.id), [root + '/cadenas/definicion', root + '/cadenas/equals']);
+  const sdd = await readFile(new URL('java-sdd.md', specs), 'utf8');
+  const outline = sdd.split('### 2.1. Árbol de grupos y fichas')[1].split('### 2.2. Dependencias')[0];
+  const planned = outline.split(/^#### /m).filter(section => section.includes('**Bloque:** A.')).map(section => {
+    const group = /^.+ \(`([a-z0-9-]+)`\)/.exec(section)[1];
+    return [group, [...section.matchAll(/^- .+ \[`([a-z0-9-]+)`\]$/gm)].map(match => root + '/' + group + '/' + match[1])];
+  });
+  const published = groups.map(({key, children}) => [key, children.map(({meta}) => meta.id)]);
+  assert.equal(published.flatMap(([, ids]) => ids).length, 97);
+  assert.deepEqual(published, planned);
+  const byId = new Map(groups.flatMap(({children}) => children.map(note => [note.meta.id, note])));
+  const children = ['/cadenas/definicion', '/cadenas/equals'].map(id => byId.get(root + id));
   const comparison = children[1];
+  for (const note of byId.values()) {
+    assert.ok(note.meta.description && note.body.remember && note.body.reference);
+    assert.ok(note.body.examples.length > 0, note.meta.id);
+    assert.ok(note.body.examples.every(example => example.profile === 'java-local' && example.external));
+  }
   assert.ok(comparison.meta.keywords.includes('=='));
   for (const {meta, body} of children) {
     assert.ok(meta.description && body.remember && body.reference);
@@ -63,4 +76,29 @@ test('el parser Java rechaza recetas con perfil, compilación, archivo o clave i
   assert.throws(() => parseJavaSource(source.replace('javac --release 21', 'javac --enable-preview --release 21')), /comando/i);
   assert.throws(() => parseJavaSource(source.replace('Main.java\x60', '../Main.java\x60')), /Receta de Java/);
   assert.throws(() => parseJavaSource(source.replace('**Java mínimo** 8', '**Java mínimo** 25')), /versión/i);
+});
+
+test('las recetas del bloque A fijan divisiones, límites, entrada y diagnósticos por separado', async () => {
+  const {parseJavaSource} = await import('../scripts/lib/java-notes.mjs');
+  const source = await readFile(new URL('java.md', specs), 'utf8');
+  const notes = new Map(parseJavaSource(source).groups.flatMap(({children}) =>
+    children.map(({meta, body}) => [meta.id.slice(root.length + 1), body.examples])));
+  const recipes = id => {
+    assert.ok(notes.has(id), id);
+    return notes.get(id);
+  };
+  const firstOutput = id => recipes(id)[0].expected.stdout;
+  assert.equal(firstOutput('operadores/aritmeticos'), '1\n1.5\n-1\n');
+  assert.equal(firstOutput('operadores/logicos'), 'false\ntrue\n');
+  assert.match(firstOutput('operadores/overflow-precision'), /^-2147483648\n/);
+  assert.match(firstOutput('arrays/limites'), /ArrayIndexOutOfBoundsException/);
+  assert.equal(firstOutput('metodos/paso-por-valor'), '[8]\n');
+  assert.equal(recipes('consola/scanner')[0].stdin, '3\nAna Ruiz\n');
+  assert.deepEqual(recipes('consola/argumentos')[0].args, ['Ana', '3']);
+  const bad = recipes('tipos-variables/inicializacion').find(example => example.resultKind === 'diagnostico');
+  assert.ok(bad, 'Falta una receta separada para el error de compilación');
+  assert.match(bad.commands, /^javac .* -XDrawDiagnostics ErrorLocal.java$/);
+  assert.match(bad.expected.fragment, /^compiler.err.var.might.not.have.been.initialized/);
+  assert.throws(() => parseJavaSource(source.replace('\njava Main Ana 3\n', '\njava Main Ana 4\n')), /Comando de Java/);
+  assert.throws(() => parseJavaSource(source.replace('-XDrawDiagnostics ErrorLocal.java', 'ErrorLocal.java\njava ErrorLocal')), /Comando de Java/);
 });

@@ -32,14 +32,26 @@ test('las recetas de Java compilan para su versión de referencia y su versión 
     for (const release of new Set([example.referenceJava, example.minJava])) {
       const work = await mkdtemp(join(directory, 'release-'));
       await writeFile(join(work, example.filename), example.code + '\n');
-      const compiled = run('javac', ['--release', String(release), '-encoding', 'UTF-8', example.filename], work);
+      const flags = ['--release', String(release), '-encoding', 'UTF-8'];
+      if (example.resultKind === 'diagnostico') {
+        const compiled = run('javac', [...flags, '-XDrawDiagnostics', example.filename], work);
+        assert.equal(compiled.status, 1, example.id + '\n' + compiled.stderr);
+        assert.equal(compiled.stdout, '', example.id);
+        const location = example.filename + ':' + example.expected.line + ':';
+        assert.ok(compiled.stderr.split(/\r?\n/).some(line => line.startsWith(location)
+          && /^\d+: /.test(line.slice(location.length)) && line.endsWith(example.expected.fragment)),
+        example.id + '\n' + compiled.stderr);
+        t.diagnostic(example.id + ' · --release ' + release + ' · stderr ' + JSON.stringify(compiled.stderr));
+        continue;
+      }
+      const compiled = run('javac', [...flags, example.filename], work);
       assert.equal(compiled.status, 0, example.id + '\n' + compiled.stderr);
       const bytecode = await readFile(join(work, example.mainClass + '.class'));
       assert.equal(bytecode.readUInt32BE(0), 0xcafebabe, example.id);
       assert.equal(bytecode.readUInt16BE(6), release + 44, example.id);
-      const observed = run('java', [example.mainClass], work, example.stdin ?? '');
+      const observed = run('java', [example.mainClass, ...(example.args ?? [])], work, example.stdin ?? '');
       assert.deepEqual(observed, example.expected, example.id);
-      t.diagnostic(example.id + ' · --release ' + release + ' · stdout ' + JSON.stringify(observed.stdout));
+      t.diagnostic(example.id + ' · --release ' + release + ' · ' + JSON.stringify(observed));
     }
   }
 });

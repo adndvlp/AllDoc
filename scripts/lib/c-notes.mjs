@@ -133,7 +133,7 @@ function parseCompiledExample(part, numberedId, {
   }
   const metadata = {id, title, language, code, filename, commands, instructions, requirements, profile,
     external: true, resultKind, expected, ...(libraries.length && {libraries}), ...(sourceFiles.length && {sourceFiles, archive}),
-    ...readExampleMetadata?.({fields, id, filename, commands, sourceFiles})};
+    ...readExampleMetadata?.({fields, id, filename, commands, sourceFiles, resultKind, expected})};
   if (resultKind === 'diagnostico') {
     if (['Entrada', 'Argumentos', 'Archivos de entrada', 'Archivos esperados'].some(key => fields.has(key))) {
       throw new Error('Un diagnóstico de compilación no recibe datos: ' + id);

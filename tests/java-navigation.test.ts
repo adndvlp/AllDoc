@@ -12,12 +12,20 @@ import {resolvePracticeEditorContext} from '../src/practice/context.ts';
 const root = 'lenguajes/java';
 const group = root + '/cadenas';
 const equals = group + '/equals';
+const intro = root + '/introduccion/definicion';
 
-test('Java publica la muestra de Cadenas en el menú de Lenguajes', async () => {
+test('Java ordena las 97 fichas del bloque A en el menú de Lenguajes', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'java');
   assert.equal(topic?.label, 'Java', 'Falta Java en Lenguajes');
-  assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.map(({id}) => id)]),
-    [['cadenas', true, [group + '/definicion', equals]]]);
+  const sections = topic.sections ?? [];
+  assert.deepEqual(sections.map(({id, concepts}) => [id, concepts.length]), [
+    ['introduccion', 10], ['sintaxis', 6], ['tipos-variables', 12], ['operadores', 11], ['consola', 7],
+    ['condicionales', 7], ['bucles', 9], ['arrays', 10], ['metodos', 10], ['cadenas', 15],
+  ]);
+  for (const section of sections) {
+    assert.equal(section.collapsed, true);
+    assert.equal(section.concepts[0].id, root + '/' + section.id + '/definicion');
+  }
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Java');
   assert.equal(sidebar?.className, 'sidebar-open-active');
   assert.equal(sidebar?.collapsed, true);
@@ -27,10 +35,10 @@ test('Java publica la muestra de Cadenas en el menú de Lenguajes', async () => 
   const {frontMatter} = await parseConceptFrontMatter({filePath, fileContent,
     defaultParseFrontMatter: async () => ({frontMatter: {}, content: fileContent})});
   assert.equal(frontMatter.slug, '/' + equals);
-  assert.equal(frontMatter.pagination_prev, group + '/definicion');
-  for (const path of [root, group]) {
+  assert.equal(frontMatter.pagination_prev, group + '/longitud-caracteres');
+  for (const [path, target] of [[root, intro], [group, group + '/definicion']]) {
     const redirect = await readFile('static/apuntes/' + path + '/index.html', 'utf8');
-    assert.ok(redirect.includes('content="0; url=/apuntes/' + group + '/definicion"'), path);
+    assert.ok(redirect.includes('content="0; url=/apuntes/' + target + '"'), path);
   }
   assert.equal(resolvePracticeEditorContext('/apuntes/' + equals), null);
 });
@@ -39,5 +47,18 @@ test('String.equals, == y los alias llegan a la misma ficha de Java', () => {
   for (const query of ['String.equals', '==', 'comparar cadenas', 'equalsIgnoreCase']) {
     const hit = searchEntries(entries, query).find(item => item.context === 'Lenguajes / Java');
     assert.equal(hit?.href, '/apuntes/' + equals, query);
+  }
+});
+
+test('los alias de consola, arrays y compilación llevan a fichas de Java', () => {
+  for (const [query, id] of [
+    ['foreach', 'arrays/for-each'],
+    ['ArrayIndexOutOfBoundsException', 'arrays/limites'],
+    ['java.util.Scanner', 'consola/scanner'],
+    ['JShell', 'introduccion/jshell'],
+    ['asignación definida', 'tipos-variables/inicializacion'],
+  ]) {
+    const hit = searchEntries(entries, query).find(item => item.context === 'Lenguajes / Java');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + id, query);
   }
 });
