@@ -3844,6 +3844,1294 @@ go run main.go
 
 **Resultado esperado** {"stdout":"{\"nombre\":\"Café\"}\n","stderr":"","status":0}
 
+## Métodos
+**Clave** `metodos`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un método es una función asociada a un tipo por su receptor. Se invoca mediante un selector como `producto.Disponible()`.
+**Búsqueda** método Go, métodos Go, función asociada a tipo, llamada a método, method
+**Para recordar** Usa el receptor para acceder a los datos del valor al que pertenece la operación.
+**Ver también** `metodos/receptor`
+**Referencia** https://go.dev/ref/spec#Method_declarations
+
+#### Consultar disponibilidad desde un método
+**Clave** `comprobar-stock`
+**Objetivo** Define un método que indica si el producto tiene existencias.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Stock int
+}
+
+func (p Producto) Disponible() bool {
+	return p.Stock > 0
+}
+func main() {
+	cafe := Producto{Stock: 4}
+	te := Producto{}
+	fmt.Println(cafe.Disponible(), te.Disponible())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false\n","stderr":"","status":0}
+
+### Declaración y receptor
+**Clave** `receptor`
+**Definición** El receptor se escribe entre `func` y el nombre del método, como `func (p Producto) Suficiente(n int) bool`.
+**Búsqueda** receptor Go, receiver Go, declarar método, func (p Producto), firma de método
+**Para recordar** Lee el receptor como el valor sobre el que opera el método y los parámetros como los datos que recibe la llamada.
+**Nota** En esta forma básica, el tipo base del receptor se define en el mismo paquete. Un receptor puede ser un valor de ese tipo o un puntero a él.
+**Ver también** `metodos/valor-puntero`, `metodos/valores-expresiones`
+**Referencia** https://go.dev/ref/spec#Method_declarations
+
+#### Consultar si el stock alcanza para un pedido
+**Clave** `comparar-pedido`
+**Objetivo** Usa el stock del receptor y la cantidad que llega por parámetro.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Stock int
+}
+
+func (p Producto) Suficiente(necesarias int) bool {
+	return p.Stock >= necesarias
+}
+func main() {
+	producto := Producto{Stock: 4}
+	fmt.Println(producto.Suficiente(3), producto.Suficiente(7))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true false\n","stderr":"","status":0}
+
+### Receptor por valor o puntero
+**Clave** `valor-puntero`
+**Definición** Un receptor `Producto` recibe una copia. Un receptor `*Producto` da acceso a la estructura señalada y permite cambiar sus campos.
+**Búsqueda** receptor por valor, receptor por puntero, value receiver, pointer receiver, mutar receptor Go
+**Para recordar** Cuando la variable es direccionable, `producto.Reponer(3)` puede abreviar `(&producto).Reponer(3)`.
+**Nota** Si una estructura contiene datos referenciados, copiar el receptor conserva acceso a esos datos.
+**Ver también** `metodos/method-set`, `funciones/paso-valor`
+**Referencia** https://go.dev/ref/spec#Calls
+
+#### Comparar cambios en una copia y en el producto
+**Clave** `comparar-mutacion`
+**Objetivo** Obtén una copia ajustada y luego repón el stock del producto original.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Stock int
+}
+
+func (p Producto) ConIngreso(cantidad int) Producto {
+	p.Stock += cantidad
+	return p
+}
+func (p *Producto) Reponer(cantidad int) {
+	p.Stock += cantidad
+}
+func main() {
+	producto := Producto{Stock: 4}
+	copia := producto.ConIngreso(3)
+	fmt.Println(copia.Stock, producto.Stock)
+	producto.Reponer(3)
+	fmt.Println(producto.Stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7 4\n7\n","stderr":"","status":0}
+
+### Conjunto de métodos
+**Clave** `method-set`
+**Definición** Para un tipo definido `T`, su conjunto contiene los métodos con receptor `T`. El conjunto de `*T` incluye los métodos declarados con receptor `T` o `*T`.
+**Búsqueda** conjunto de métodos Go, method set, does not implement Reponedor, receptor puntero interfaz
+**Para recordar** Si la interfaz exige un método con receptor puntero, asígnale `*T`.
+**Nota** La abreviatura de una llamada sobre una variable direccionable no amplía el conjunto de métodos del tipo de esa variable.
+**Ver también** `metodos/valor-puntero`, `interfaces/satisfaccion`
+**Referencia** https://go.dev/ref/spec#Method_sets
+
+#### Rechazar un valor con un método de puntero
+**Clave** `rechazar-receptor-valor`
+**Objetivo** Intenta satisfacer Reponedor con un Producto cuyo método Reponer tiene receptor puntero.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `diagnostico`
+
+```go
+package main
+
+type Producto struct {
+	Stock int
+}
+
+func (p *Producto) Reponer(cantidad int) {
+	p.Stock += cantidad
+}
+
+type Reponedor interface {
+	Reponer(int)
+}
+
+var _ Reponedor = Producto{}
+
+func main() {}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"fragment":"method Reponer has pointer receiver","line":15}
+
+#### Satisfacer la interfaz con un puntero
+**Clave** `satisfacer-con-puntero`
+**Objetivo** Usa la dirección del producto y comprueba que el método actualiza su stock.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Stock int
+}
+
+func (p *Producto) Reponer(cantidad int) {
+	p.Stock += cantidad
+}
+
+type Reponedor interface {
+	Reponer(int)
+}
+
+func main() {
+	producto := Producto{Stock: 4}
+	var reponedor Reponedor = &producto
+	reponedor.Reponer(3)
+	fmt.Println(producto.Stock)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+### Promoción y colisiones de métodos
+**Clave** `promocion`
+**Definición** Un método de un campo embebido puede llamarse mediante el valor exterior si el selector se resuelve sin ambigüedad. Dos métodos al mismo nivel con el mismo nombre hacen ambiguo ese selector.
+**Búsqueda** promoción métodos Go, métodos embebidos, ambiguous selector, colisión de métodos, embedding Go
+**Para recordar** Usa el nombre del campo embebido para elegir explícitamente un método cuando haya colisión.
+**Nota** La promoción también influye en el conjunto de métodos del tipo exterior. Los campos embebidos de valor y de puntero tienen reglas distintas.
+**Ver también** `estructuras/embedding`, `metodos/method-set`
+**Referencia** https://go.dev/ref/spec#Selectors
+
+#### Elegir el método de cada campo embebido
+**Clave** `elegir-origen`
+**Objetivo** Llama a un método promovido y usa rutas explícitas para dos métodos con nombres iguales.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Almacen struct {
+	Stock int
+}
+
+func (a Almacen) Unidades() int { return a.Stock }
+func (Almacen) Canal() string   { return "almacén" }
+
+type Tienda struct{}
+
+func (Tienda) Canal() string { return "tienda" }
+
+type Inventario struct {
+	Almacen
+	Tienda
+}
+
+func main() {
+	inventario := Inventario{Almacen: Almacen{Stock: 4}}
+	fmt.Println(inventario.Unidades())
+	fmt.Println(inventario.Almacen.Canal(), inventario.Tienda.Canal())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4\nalmacén tienda\n","stderr":"","status":0}
+
+### Valores y expresiones de método
+**Clave** `valores-expresiones`
+**Definición** `producto.StockPara` es un valor de método con receptor ligado. `Producto.StockPara` es una expresión de método que recibe el receptor como primer argumento.
+**Búsqueda** valor de método Go, method value, method expression, expresión de método, receptor ligado
+**Para recordar** Usa una expresión de método si la misma función se aplicará a varias instancias.
+**Nota** Un valor de método evalúa y guarda su receptor al crearse. Si el receptor es un puntero, el método conserva acceso a la variable señalada.
+**Ver también** `metodos/receptor`, `funciones/funciones-valor`
+**Referencia** https://go.dev/ref/spec#Method_values
+
+#### Ligar el receptor o pasarlo en la llamada
+**Clave** `comparar-formas`
+**Objetivo** Guarda un valor de método con receptor por valor, cambia el original y compáralo con una expresión de método.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Stock int
+}
+
+func (p Producto) StockPara(ingreso int) int {
+	return p.Stock + ingreso
+}
+func main() {
+	producto := Producto{Stock: 4}
+	ligado := producto.StockPara
+	explicito := Producto.StockPara
+	producto.Stock = 7
+	fmt.Println(ligado(1), explicito(producto, 1))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"5 8\n","stderr":"","status":0}
+
+## Interfaces
+**Clave** `interfaces`
+
+### Definición
+**Clave** `definicion`
+**Definición** Una interfaz describe un conjunto de tipos. Una interfaz de métodos permite trabajar con valores de cualquier tipo que ofrezca esas operaciones.
+**Búsqueda** interfaz Go, interfaces Go, interface Go, contrato de métodos
+**Para recordar** Declara las operaciones que el consumidor necesita y acepta el valor mediante la interfaz.
+**Nota** Las interfaces que incluyen restricciones de tipos se estudian con los genéricos.
+**Ver también** `interfaces/satisfaccion`, `interfaces/composicion`
+**Referencia** https://go.dev/ref/spec#Interface_types
+
+#### Consultar las unidades a través de una interfaz
+**Clave** `leer-unidades`
+**Objetivo** Pasa un producto a una función que recibe cualquier valor con el método Unidades.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Medible interface {
+	Unidades() int
+}
+type Producto struct {
+	Stock int
+}
+
+func (p Producto) Unidades() int { return p.Stock }
+func imprimir(valor Medible) {
+	fmt.Println(valor.Unidades())
+}
+func main() {
+	imprimir(Producto{Stock: 4})
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+### Satisfacción implícita
+**Clave** `satisfaccion`
+**Definición** Un tipo satisface una interfaz de métodos cuando su conjunto de métodos contiene todas las firmas requeridas.
+**Búsqueda** implementación implícita Go, satisfacer interfaz, implements Go, comprobación de interfaz
+**Para recordar** Una declaración como `var _ Medible = Producto{}` comprueba la compatibilidad al compilar.
+**Nota** Si un método requerido solo pertenece al conjunto de `*Producto`, usa un puntero en la comprobación.
+**Ver también** `metodos/method-set`, `interfaces/definicion`
+**Referencia** https://go.dev/ref/spec#Implementing_an_interface
+
+#### Acreditar un método en tiempo de compilación
+**Clave** `verificar-medible`
+**Objetivo** Comprueba que Producto satisface Medible y llama al método a través de una variable de interfaz.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Medible interface {
+	Unidades() int
+}
+type Producto struct {
+	Stock int
+}
+
+func (p Producto) Unidades() int { return p.Stock }
+
+var _ Medible = Producto{}
+
+func main() {
+	var inventario Medible = Producto{Stock: 7}
+	fmt.Println(inventario.Unidades())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+### Valor de interfaz y tipo dinámico
+**Clave** `valor-dinamico`
+**Definición** Una variable de interfaz tiene un tipo estático de interfaz. Al guardar un valor concreto contiene su tipo dinámico y su valor dinámico.
+**Búsqueda** tipo dinámico go, valor dinámico go, interfaz tipo estático, %T Go, dynamic type
+**Para recordar** La interfaz determina qué métodos puedes llamar. El tipo dinámico proporciona la implementación.
+**Nota** Una interfaz nil carece de tipo dinámico.
+**Ver también** `interfaces/nil-tipado`, `interfaces/type-assertion`
+**Referencia** https://go.dev/ref/spec#Variables
+
+#### Observar el tipo dinámico al cambiar de implementación
+**Clave** `inspeccionar-tipo`
+**Objetivo** Guarda primero un entero con nombre y luego un registro que implementa la misma interfaz.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Medible interface {
+	Cantidad() int
+}
+type Unidades int
+
+func (u Unidades) Cantidad() int { return int(u) }
+
+type Producto struct {
+	Stock int
+}
+
+func (p Producto) Cantidad() int { return p.Stock }
+func main() {
+	var valor Medible = Unidades(4)
+	fmt.Printf("%T %d\n", valor, valor.Cantidad())
+	valor = Producto{Stock: 7}
+	fmt.Printf("%T %d\n", valor, valor.Cantidad())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"main.Unidades 4\nmain.Producto 7\n","stderr":"","status":0}
+
+### any e interface{}
+**Clave** `any`
+**Definición** `any` es un alias de `interface{}`. Esta interfaz permite guardar valores de cualquier tipo.
+**Búsqueda** any Go, interface{}, interfaz vacía, empty interface
+**Para recordar** Para usar operaciones del tipo concreto de un valor `any`, recupera ese tipo con una assertion o un type switch.
+**Nota** `any` está disponible desde Go 1.18.
+**Ver también** `interfaces/type-assertion`, `interfaces/type-switch`
+**Referencia** https://go.dev/ref/spec#Interface_types
+
+#### Guardar texto y números mediante any
+**Clave** `recibir-datos-distintos`
+**Objetivo** Imprime el tipo dinámico de una etiqueta y de una cantidad.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	valores := []any{"Café", 4}
+	for _, valor := range valores {
+		fmt.Printf("%T %v\n", valor, valor)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"string Café\nint 4\n","stderr":"","status":0}
+
+### Interfaz nil y puntero tipado nil
+**Clave** `nil-tipado`
+**Definición** Una interfaz vale `nil` cuando carece de tipo dinámico. Si contiene un `*Producto` cuyo valor es nil, el tipo dinámico sigue siendo `*Producto`.
+**Búsqueda** typed nil, interfaz nil Go, puntero tipado nil, non-nil interface, error nil tipado
+**Para recordar** Para devolver ausencia como valor de interfaz, devuelve el literal `nil` directamente.
+**Nota** Esto también se aplica a `error` cuando su tipo dinámico es un puntero.
+**Ver también** `interfaces/valor-dinamico`, `errores/error`
+**Referencia** https://go.dev/ref/spec#Variables
+
+#### Distinguir interfaz nil de puntero nil
+**Clave** `detectar-nil-tipado`
+**Objetivo** Comprueba la interfaz, extrae su puntero con una assertion y verifica el valor extraído.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Stock int
+}
+
+func main() {
+	var producto *Producto
+	var dato any = producto
+	puntero, coincide := dato.(*Producto)
+	fmt.Println(dato == nil, coincide, puntero == nil)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"false true true\n","stderr":"","status":0}
+
+### Type assertion y comma-ok
+**Clave** `type-assertion`
+**Definición** `v.(T)` comprueba en ejecución si el valor dinámico satisface el tipo pedido. Con un tipo concreto, comprueba que el tipo dinámico sea exactamente `T`.
+**Búsqueda** type assertion, type assertion Go, type assertion comma-ok, conversión de interfaz Go
+**Para recordar** Usa `dato, ok := v.(T)` cuando el tipo pueda variar. Si la comprobación falla, recibes el valor cero de `T` y `false`.
+**Nota** La forma de un solo resultado provoca un panic cuando el tipo no coincide.
+**Ver también** `interfaces/type-switch`, `errores/panic`
+**Referencia** https://go.dev/ref/spec#Type_assertions
+
+#### Provocar un panic por una assertion incorrecta
+**Clave** `provocar-assertion-incorrecta`
+**Objetivo** Guarda un entero en any y prueba la forma de un resultado con string.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `diagnostico`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var dato any = 4
+	fmt.Println(dato.(string))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"phase":"ejecucion","fragment":"interface conversion: interface {} is int, not string"}
+
+#### Comprobar una assertion con dos resultados
+**Clave** `comprobar-con-comma-ok`
+**Objetivo** Intenta obtener string de una etiqueta y de un entero, y muestra el booleano de cada comprobación.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	for _, dato := range []any{"Café", 4} {
+		etiqueta, ok := dato.(string)
+		fmt.Printf("%q %t\n", etiqueta, ok)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"\"Café\" true\n\"\" false\n","stderr":"","status":0}
+
+### Type switch
+**Clave** `type-switch`
+**Definición** `switch dato := valor.(type)` selecciona una rama según el tipo dinámico de la interfaz. Cada `case` puede mencionar tipos o `nil`.
+**Búsqueda** type switch Go, switch x.(type), case nil, patrón por tipo Go
+**Para recordar** En una rama con un único tipo concreto, puedes operar con la variable de esa rama como un valor de ese tipo.
+**Nota** Con varios tipos en el mismo caso, la variable conserva el tipo de interfaz del switch.
+**Ver también** `interfaces/type-assertion`
+**Referencia** https://go.dev/ref/spec#Type_switches
+
+#### Clasificar datos de inventario por tipo
+**Clave** `clasificar-datos`
+**Objetivo** Distingue texto, enteros, nil y otros tipos al recorrer una lista heterogénea.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func imprimir(valor any) {
+	switch dato := valor.(type) {
+	case string:
+		fmt.Println("etiqueta", dato)
+	case int:
+		fmt.Println("unidades", dato)
+	case nil:
+		fmt.Println("sin dato")
+	default:
+		fmt.Println("otro")
+	}
+}
+func main() {
+	for _, valor := range []any{"Café", 4, nil, false} {
+		imprimir(valor)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"etiqueta Café\nunidades 4\nsin dato\notro\n","stderr":"","status":0}
+
+### Composición de interfaces
+**Clave** `composicion`
+**Definición** Una interfaz puede embeber otras interfaces. Cuando todas son de métodos, el valor que la satisface ofrece las operaciones de todas ellas.
+**Búsqueda** componer interfaces Go, embeber interfaz, interface embedding, composición Go
+**Para recordar** Combina interfaces cuando quien recibe el valor necesita usar ambos conjuntos de operaciones.
+**Nota** Los métodos con el mismo nombre provenientes de interfaces embebidas deben tener firmas idénticas.
+**Ver también** `interfaces/reader-writer`
+**Referencia** https://go.dev/ref/spec#Embedded_interfaces
+
+#### Combinar consulta y modificación
+**Clave** `combinar-lectura-y-reposicion`
+**Objetivo** Recibe un inventario que ofrece un método de consulta y otro de reposición.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Medible interface {
+	Unidades() int
+}
+type Reponedor interface {
+	Reponer(int)
+}
+type Inventario interface {
+	Medible
+	Reponedor
+}
+type Producto struct {
+	Stock int
+}
+
+func (p *Producto) Unidades() int       { return p.Stock }
+func (p *Producto) Reponer(ingreso int) { p.Stock += ingreso }
+func main() {
+	var inventario Inventario = &Producto{Stock: 4}
+	antes := inventario.Unidades()
+	inventario.Reponer(3)
+	fmt.Println(antes, inventario.Unidades())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 7\n","stderr":"","status":0}
+
+### io.Reader e io.Writer
+**Clave** `reader-writer`
+**Definición** `io.Reader` obtiene datos en un slice de bytes. `io.Writer` recibe bytes para escribirlos y devuelve su conteo junto con un error.
+**Búsqueda** io.Reader, io.Writer, io.Copy Go, leer y escribir por interfaz, reader writer
+**Para recordar** Procesa los bytes devueltos por `Read` cuando `n > 0` antes de actuar sobre el error.
+**Nota** `io.Copy(destino, origen)` transfiere datos hasta encontrar EOF u otro error.
+**Ver también** `interfaces/composicion`, `errores/error`
+**Referencia** https://go.dev/pkg/io/#Reader
+
+#### Copiar una etiqueta entre un Reader y un Writer
+**Clave** `transferir-etiqueta`
+**Objetivo** Usa un lector de cadenas y un búfer para observar la cuenta de bytes y el texto transferido.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"strings"
+)
+
+func main() {
+	var destino bytes.Buffer
+	var entrada io.Reader = strings.NewReader("Café")
+	n, err := io.Copy(&destino, entrada)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(n, destino.String())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"5 Café\n","stderr":"","status":0}
+
+### fmt.Stringer
+**Clave** `stringer`
+**Definición** `fmt.Stringer` exige `String() string`. `fmt` usa este método al aplicar formatos que convierten el valor a texto, como `%v`.
+**Búsqueda** fmt.Stringer, String() string, formatear struct Go, representación en texto
+**Para recordar** Construye el texto a partir de los campos. Pasar el mismo receptor a un formato que vuelve a llamar `String` podría producir recursión.
+**Ver también** `interfaces/satisfaccion`, `metodos/receptor`
+**Referencia** https://go.dev/pkg/fmt/#Stringer
+
+#### Controlar cómo se imprime un producto
+**Clave** `formatear-producto`
+**Objetivo** Implementa String para combinar el nombre del producto y su cantidad.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Producto struct {
+	Nombre string
+	Stock  int
+}
+
+func (p Producto) String() string {
+	return fmt.Sprintf("%s (%d)", p.Nombre, p.Stock)
+}
+func main() {
+	fmt.Println(Producto{Nombre: "Café", Stock: 4})
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café (4)\n","stderr":"","status":0}
+
+### Inyección de dependencias con interfaces
+**Clave** `inyeccion`
+**Definición** Recibir una interfaz como parámetro permite que quien llama elija la implementación. La función se apoya en las operaciones de la interfaz.
+**Búsqueda** inyección dependencias Go, dependencia por interfaz, io.Writer inyectado, sustituir implementación
+**Para recordar** Recibe un escritor si tu función debe producir texto para varios destinos.
+**Nota** Un búfer permite probar el texto sin depender de archivos ni de una terminal.
+**Ver también** `interfaces/reader-writer`, `funciones/func`
+**Referencia** https://go.dev/ref/spec#Interface_types
+
+#### Capturar un informe en un búfer
+**Clave** `intercambiar-escritores`
+**Objetivo** Entrega una implementación de io.Writer y comprueba su contenido después de escribir.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+)
+
+func informe(destino io.Writer, producto string, cantidad int) error {
+	_, err := fmt.Fprintf(destino, "Stock de %s: %d\n", producto, cantidad)
+	return err
+}
+func main() {
+	var captura bytes.Buffer
+	if err := informe(&captura, "Café", 4); err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Print(captura.String())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Stock de Café: 4\n","stderr":"","status":0}
+
+## Errores y defer
+**Clave** `errores`
+
+### Definición
+**Clave** `definicion`
+**Definición** Go representa un fallo esperado como un valor de tipo `error`. Muchas operaciones devuelven el resultado junto con ese valor.
+**Búsqueda** errores Go, manejo de errores, error devuelto, valor error
+**Para recordar** Comprueba el error antes de usar el resultado de la operación.
+**Nota** Devuelve el error a quien llama cuando esa parte puede decidir cómo actuar.
+**Ver también** `errores/error`, `errores/errorf`
+**Referencia** https://go.dev/ref/spec#Errors
+
+#### Propagar un error desde una operación
+**Clave** `propagar-fallo`
+**Objetivo** Intenta reservar sobre un stock insuficiente y muestra el motivo de la operación fallida.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func reservar(stock, pedido int) (int, error) {
+	if pedido > stock {
+		return stock, errors.New("stock insuficiente")
+	}
+	return stock - pedido, nil
+}
+func main() {
+	restante, err := reservar(4, 7)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(restante)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"stock insuficiente\n","stderr":"","status":0}
+
+### error y err != nil
+**Clave** `error`
+**Definición** El tipo predeclarado `error` es una interfaz con el método `Error() string`. En una función que documenta el éxito con `nil`, `err != nil` detecta un fallo.
+**Búsqueda** err != nil, tipo error Go, Error() string, comprobar err
+**Para recordar** Comprueba `err` tras cada operación que pueda fallar y consulta los valores devueltos según el contrato de esa función.
+**Nota** Si un puntero tipado nil se asigna a `error`, la interfaz tiene tipo dinámico y se compara como distinta de nil.
+**Ver también** `interfaces/nil-tipado`, `errores/definicion`
+**Referencia** https://go.dev/ref/spec#Errors
+
+#### Validar entradas antes de operar
+**Clave** `aceptar-o-rechazar-cantidad`
+**Objetivo** Convierte dos entradas a enteros. Usa la primera y señala que la segunda es inválida.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"strconv"
+)
+
+func main() {
+	for _, entrada := range []string{"4", "cuatro"} {
+		cantidad, err := strconv.Atoi(entrada)
+		if err != nil {
+			fmt.Println("cantidad inválida")
+			continue
+		}
+		fmt.Println("cantidad", cantidad)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"cantidad 4\ncantidad inválida\n","stderr":"","status":0}
+
+### errors.New
+**Clave** `errors-new`
+**Definición** `errors.New(mensaje)` crea un error cuyo método `Error` devuelve ese mensaje.
+**Búsqueda** errors.New, crear error Go, error sencillo Go, error de mensaje fijo
+**Para recordar** Si quieres que el mismo error actúe como centinela, crea el valor una vez y reutilízalo.
+**Nota** Dos llamadas separadas a `errors.New` crean errores distintos aunque compartan el mensaje.
+**Ver también** `errores/errores-propios`
+**Referencia** https://go.dev/pkg/errors/#New
+
+#### Comparar dos errores del mismo texto
+**Clave** `comparar-identidades`
+**Objetivo** Observa que ambos errores muestran el mismo mensaje y que son valores distintos.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	primero := errors.New("stock insuficiente")
+	segundo := errors.New("stock insuficiente")
+	fmt.Println(primero.Error(), primero.Error() == segundo.Error(), primero == segundo)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"stock insuficiente true false\n","stderr":"","status":0}
+
+### fmt.Errorf y %w
+**Clave** `errorf`
+**Definición** En `fmt.Errorf`, `%w` añade contexto y envuelve el error recibido. `errors.Is` y `errors.As` pueden seguir ese envoltorio.
+**Búsqueda** fmt.Errorf, %w, envolver errores Go, wrapping, unwrap
+**Para recordar** Usa `%w` cuando quieras que quien llama todavía pueda identificar el error original.
+**Nota** `%v` incluye el texto del error cuando se usa para formatearlo. `%w` añade también un enlace al error envuelto.
+**Ver también** `errores/is-as`, `errores/join`
+**Referencia** https://go.dev/pkg/fmt/#Errorf
+
+#### Añadir contexto a un error de stock
+**Clave** `envolver-causa`
+**Objetivo** Muestra el mensaje contextual y comprueba que la causa sigue disponible.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	agotado := errors.New("stock insuficiente")
+	err := fmt.Errorf("reservar %s: %w", "Café", agotado)
+	fmt.Println(err)
+	fmt.Println(errors.Is(err, agotado))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"reservar Café: stock insuficiente\ntrue\n","stderr":"","status":0}
+
+### errors.Is y errors.As
+**Clave** `is-as`
+**Definición** `errors.Is` busca una coincidencia con un error objetivo. `errors.As` busca un error asignable al tipo de destino y, si lo encuentra, lo guarda allí.
+**Búsqueda** errors.Is errors.As, errors.Is, errors.As, inspeccionar error envuelto, unwrap errores Go
+**Para recordar** Pasa `&detalle` a `errors.As` cuando `detalle` sea una variable donde quieras recibir el error encontrado.
+**Nota** Las búsquedas recorren los errores que el valor envuelve, incluso si hay varios hijos.
+**Ver también** `errores/errorf`, `errores/errores-propios`
+**Referencia** https://go.dev/pkg/errors/#As
+
+#### Identificar un error y recuperar su contexto tipado
+**Clave** `recuperar-causa-y-detalle`
+**Objetivo** Comprueba la causa centinela y extrae el nombre del producto guardado en un error propio.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type ErrorProducto struct {
+	Nombre string
+	Causa  error
+}
+
+func (e *ErrorProducto) Error() string { return e.Nombre + ": " + e.Causa.Error() }
+func (e *ErrorProducto) Unwrap() error { return e.Causa }
+func main() {
+	agotado := errors.New("stock insuficiente")
+	err := fmt.Errorf("reserva: %w", &ErrorProducto{Nombre: "Café", Causa: agotado})
+	var detalle *ErrorProducto
+	coincide := errors.Is(err, agotado)
+	if errors.As(err, &detalle) {
+		fmt.Println(coincide, true, detalle.Nombre)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true true Café\n","stderr":"","status":0}
+
+### Errores centinela y personalizados
+**Clave** `errores-propios`
+**Definición** Un centinela es un error conocido que se reutiliza. Un tipo de error propio implementa `Error() string` y puede guardar datos del fallo.
+**Búsqueda** error centinela Go, sentinel error, errores personalizados, tipo error Go, error propio
+**Para recordar** Usa un tipo propio cuando quien llama necesite datos como el límite o el valor rechazado.
+**Nota** Puedes implementar `Unwrap() error` para conservar una causa que consultarán `errors.Is` y `errors.As`.
+**Ver también** `errores/is-as`, `errores/errors-new`
+**Referencia** https://go.dev/ref/spec#Errors
+
+#### Recuperar el límite y la cantidad del pedido
+**Clave** `conservar-datos-del-fallo`
+**Objetivo** Guarda los datos de una reserva inválida y léelos desde el error tipado.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type ErrorPedido struct {
+	Limite int
+	Pedido int
+}
+
+func (e ErrorPedido) Error() string {
+	return fmt.Sprintf("límite %d, pedido %d", e.Limite, e.Pedido)
+}
+func main() {
+	var err error = ErrorPedido{Limite: 4, Pedido: 7}
+	fmt.Println(err)
+	var detalle ErrorPedido
+	if errors.As(err, &detalle) {
+		fmt.Println(detalle.Limite, detalle.Pedido)
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"límite 4, pedido 7\n4 7\n","stderr":"","status":0}
+
+### errors.Join
+**Clave** `join`
+**Definición** `errors.Join` reúne varios errores y permite inspeccionar cualquiera de ellos con `errors.Is` o `errors.As`.
+**Búsqueda** errors.Join, unir errores Go, varios errores, Unwrap []error
+**Para recordar** Úsalo si quieres conservar tanto un fallo de la operación como uno del cierre.
+**Nota** Join omite los argumentos nil. Devuelve nil si todos sus argumentos son nil.
+**Ver también** `errores/is-as`, `errores/cierre-recursos`
+**Referencia** https://go.dev/pkg/errors/#Join
+
+#### Unir dos errores y encontrar ambas causas
+**Clave** `conservar-dos-fallos`
+**Objetivo** Comprueba dos errores juntos y un caso sin errores.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+func main() {
+	operacion := errors.New("no se guardó el inventario")
+	cierre := errors.New("no se cerró el archivo")
+	ambos := errors.Join(operacion, cierre, nil)
+	fmt.Println(errors.Is(ambos, operacion), errors.Is(ambos, cierre), errors.Join(nil, nil) == nil)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true true true\n","stderr":"","status":0}
+
+### defer y orden LIFO
+**Clave** `defer`
+**Definición** `defer` programa una llamada que se ejecuta cuando termina la función que la programó. Las llamadas diferidas se ejecutan en orden inverso al registro.
+**Búsqueda** defer LIFO, defer Go, orden inverso defer, argumentos de defer
+**Para recordar** Go evalúa el valor de la función y sus argumentos al registrar el defer. Una clausura puede leer variables cuando se ejecute después.
+**Nota** Los defer se ejecutan después de asignar los resultados de un return y antes de devolver el control a quien llamó.
+**Ver también** `errores/cierre-recursos`, `errores/recover`
+**Referencia** https://go.dev/ref/spec#Defer_statements
+
+#### Observar LIFO y el momento de evaluación de argumentos
+**Clave** `observar-lifo`
+**Objetivo** Registra dos llamadas, cambia el argumento original y observa el orden al terminar main.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	defer fmt.Println("liberar")
+	paso := "cerrar"
+	defer fmt.Println(paso)
+	paso = "trabajo"
+	fmt.Println(paso)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"trabajo\ncerrar\nliberar\n","stderr":"","status":0}
+
+### panic
+**Clave** `panic`
+**Definición** `panic` interrumpe el flujo normal de la goroutine y ejecuta las llamadas diferidas mientras se deshacen sus funciones activas.
+**Búsqueda** panic Go, stack trace Go, fallo irreparable
+**Para recordar** Devuelve un `error` para un fallo esperado que pueda manejar quien llama. Reserva `panic` para fallos excepcionales.
+**Nota** En este ejemplo local, el defer imprime «liberar» antes de que el programa termine con un diagnóstico por stderr.
+**Ver también** `errores/recover`, `errores/defer`
+**Referencia** https://go.dev/ref/spec#Handling_panics
+
+#### Observar un panic sin recuperación
+**Clave** `interrumpir-inventario`
+**Objetivo** Provoca un panic controlado y observa que el defer se ejecuta antes de terminar el programa.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `diagnostico`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	defer fmt.Println("liberar")
+	panic("estado de inventario inválido")
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"phase":"ejecucion","fragment":"panic: estado de inventario inválido"}
+
+### recover
+**Clave** `recover`
+**Definición** Una llamada directa a `recover` desde una función diferida puede detener un panic de la misma goroutine y obtener su valor.
+**Búsqueda** recover Go, panic recover defer, capturar panic, recuperación Go
+**Para recordar** Tras recuperar el panic, la función que registró la recuperación retorna a quien la llamó.
+**Nota** El flujo no vuelve a la instrucción que provocó el panic.
+**Ver también** `errores/panic`, `errores/defer`
+**Referencia** https://go.dev/ref/spec#Handling_panics
+
+#### Recuperar un bloqueo controlado en una función
+**Clave** `recuperar-operacion`
+**Objetivo** Observa el cierre, recupera el valor del panic y continúa desde quien llamó a la función.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func cargar() {
+	defer func() {
+		if causa := recover(); causa != nil {
+			fmt.Println("recuperado:", causa)
+		}
+	}()
+	defer fmt.Println("liberar")
+	panic("estado de inventario inválido")
+}
+func main() {
+	cargar()
+	fmt.Println("continuar")
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"liberar\nrecuperado: estado de inventario inválido\ncontinuar\n","stderr":"","status":0}
+
+### Cierre de recursos y errores de Close
+**Clave** `cierre-recursos`
+**Definición** Después de adquirir un recurso, puedes diferir su cierre. Si `Close` devuelve un error relevante, recógelo antes de terminar la función.
+**Búsqueda** defer Close error, io.Closer, errors.Join Close, cierre de recursos Go
+**Para recordar** Una clausura diferida puede actualizar un resultado nombrado para conservar el fallo del trabajo y el del cierre.
+**Nota** Registra el cierre después de comprobar que abriste el recurso correctamente.
+**Ver también** `errores/join`, `funciones/resultados-nombrados`
+**Referencia** https://go.dev/ref/spec#Defer_statements
+
+#### Conservar un fallo de trabajo y otro de cierre
+**Clave** `conservar-error-de-cierre`
+**Objetivo** Usa un recurso local de prueba cuyo Close falla y verifica que el error final contiene ambas causas.
+**Requisitos** Go 1.27 instalado. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+)
+
+var errOperacion = errors.New("no se pudo registrar")
+var errCierre = errors.New("no se pudo cerrar")
+
+type CierreDePrueba struct{}
+
+func (CierreDePrueba) Close() error { return errCierre }
+func registrar(recurso io.Closer) (err error) {
+	defer func() {
+		err = errors.Join(err, recurso.Close())
+	}()
+	return errOperacion
+}
+func main() {
+	err := registrar(CierreDePrueba{})
+	fmt.Println(errors.Is(err, errOperacion), errors.Is(err, errCierre))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
+
 ## Fuentes
 
 - [Especificación de Go](https://go.dev/ref/spec)

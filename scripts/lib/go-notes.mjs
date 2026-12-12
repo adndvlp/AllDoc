@@ -10,4 +10,15 @@ function parseNote(summary, id) {
 }
 
 const format = {tool: 'go', label: 'Go', profiles: new Set(['go-native']), parseNote};
-export const parseGoSource = markdown => parseCompiledSource(markdown, format);
+
+export function parseGoSource(markdown) {
+  const course = parseCompiledSource(markdown, format);
+  for (const {children} of course.groups) {
+    for (const {meta, body} of children) {
+      const diagnostics = body.examples.filter(example => example.resultKind === 'diagnostico')
+        .map(example => example.expected.fragment);
+      if (diagnostics.length) meta.keywords = [...new Set([...meta.keywords, ...diagnostics])];
+    }
+  }
+  return course;
+}

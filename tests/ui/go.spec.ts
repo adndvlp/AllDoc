@@ -93,3 +93,36 @@ test('Go: UTF-8 muestra bytes y runas y el selector de estructuras indica la ver
   await expect(example).toContainText('go run main.go');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
+
+test('Go: búsqueda diagnóstica, receptor puntero y assertion corregida', async ({page}) => {
+  const methodSet = root + '/metodos/method-set';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('method Reponer has pointer receiver');
+  await search.locator(`a[href="${methodSet}"]`).click();
+  await expect(page).toHaveURL(methodSet);
+
+  const wrongReceiver = page.locator('[data-go-example="Rechazar un valor con un método de puntero"]');
+  await wrongReceiver.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  const compileDiagnostic = wrongReceiver.getByRole('region', {name: /^Resultado de/});
+  await expect(compileDiagnostic).toContainText('Error de compilación');
+  await expect(compileDiagnostic).toContainText('method Reponer has pointer receiver');
+  const rightReceiver = page.locator('[data-go-example="Satisfacer la interfaz con un puntero"]');
+  await expect(rightReceiver.locator('pre').first()).toContainText('var reponedor Reponedor = &producto');
+
+  const typeAssertion = root + '/interfaces/type-assertion';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await search.getByRole('searchbox').fill('interface conversion: interface {} is int, not string');
+  await search.locator(`a[href="${typeAssertion}"]`).click();
+  await expect(page).toHaveURL(typeAssertion);
+  const wrongAssertion = page.locator('[data-go-example="Provocar un panic por una assertion incorrecta"]');
+  await wrongAssertion.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  const runtimeDiagnostic = wrongAssertion.getByRole('region', {name: /^Resultado de/});
+  await expect(runtimeDiagnostic).toContainText('Diagnóstico de ejecución');
+  await expect(runtimeDiagnostic).toContainText('interface conversion: interface {} is int, not string');
+  const rightAssertion = page.locator('[data-go-example="Comprobar una assertion con dos resultados"]');
+  await rightAssertion.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(rightAssertion.getByRole('region', {name: /^Resultado de/})).toContainText('false');
+});

@@ -591,5 +591,163 @@ export const goCurriculum = [
         "description": "Una etiqueta de campo es un literal de cadena unido a su declaración. Paquetes como `encoding/json` leen estas etiquetas para decidir cómo representar los datos."
       }
     ]
+  },
+  {
+    "key": "metodos",
+    "label": "Métodos",
+    "children": [
+      {
+        "id": "lenguajes/go/metodos/definicion",
+        "label": "Definición",
+        "description": "Un método es una función asociada a un tipo por su receptor. Se invoca mediante un selector como `producto.Disponible()`."
+      },
+      {
+        "id": "lenguajes/go/metodos/receptor",
+        "label": "Declaración y receptor",
+        "description": "El receptor se escribe entre `func` y el nombre del método, como `func (p Producto) Suficiente(n int) bool`."
+      },
+      {
+        "id": "lenguajes/go/metodos/valor-puntero",
+        "label": "Receptor por valor o puntero",
+        "description": "Un receptor `Producto` recibe una copia. Un receptor `*Producto` da acceso a la estructura señalada y permite cambiar sus campos."
+      },
+      {
+        "id": "lenguajes/go/metodos/method-set",
+        "label": "Conjunto de métodos",
+        "description": "Para un tipo definido `T`, su conjunto contiene los métodos con receptor `T`. El conjunto de `*T` incluye los métodos declarados con receptor `T` o `*T`."
+      },
+      {
+        "id": "lenguajes/go/metodos/promocion",
+        "label": "Promoción y colisiones de métodos",
+        "description": "Un método de un campo embebido puede llamarse mediante el valor exterior si el selector se resuelve sin ambigüedad. Dos métodos al mismo nivel con el mismo nombre hacen ambiguo ese selector."
+      },
+      {
+        "id": "lenguajes/go/metodos/valores-expresiones",
+        "label": "Valores y expresiones de método",
+        "description": "`producto.StockPara` es un valor de método con receptor ligado. `Producto.StockPara` es una expresión de método que recibe el receptor como primer argumento."
+      }
+    ]
+  },
+  {
+    "key": "interfaces",
+    "label": "Interfaces",
+    "children": [
+      {
+        "id": "lenguajes/go/interfaces/definicion",
+        "label": "Definición",
+        "description": "Una interfaz describe un conjunto de tipos. Una interfaz de métodos permite trabajar con valores de cualquier tipo que ofrezca esas operaciones."
+      },
+      {
+        "id": "lenguajes/go/interfaces/satisfaccion",
+        "label": "Satisfacción implícita",
+        "description": "Un tipo satisface una interfaz de métodos cuando su conjunto de métodos contiene todas las firmas requeridas."
+      },
+      {
+        "id": "lenguajes/go/interfaces/valor-dinamico",
+        "label": "Valor de interfaz y tipo dinámico",
+        "description": "Una variable de interfaz tiene un tipo estático de interfaz. Al guardar un valor concreto contiene su tipo dinámico y su valor dinámico."
+      },
+      {
+        "id": "lenguajes/go/interfaces/any",
+        "label": "any e interface{}",
+        "description": "`any` es un alias de `interface{}`. Esta interfaz permite guardar valores de cualquier tipo."
+      },
+      {
+        "id": "lenguajes/go/interfaces/nil-tipado",
+        "label": "Interfaz nil y puntero tipado nil",
+        "description": "Una interfaz vale `nil` cuando carece de tipo dinámico. Si contiene un `*Producto` cuyo valor es nil, el tipo dinámico sigue siendo `*Producto`."
+      },
+      {
+        "id": "lenguajes/go/interfaces/type-assertion",
+        "label": "Type assertion y comma-ok",
+        "description": "`v.(T)` comprueba en ejecución si el valor dinámico satisface el tipo pedido. Con un tipo concreto, comprueba que el tipo dinámico sea exactamente `T`."
+      },
+      {
+        "id": "lenguajes/go/interfaces/type-switch",
+        "label": "Type switch",
+        "description": "`switch dato := valor.(type)` selecciona una rama según el tipo dinámico de la interfaz. Cada `case` puede mencionar tipos o `nil`."
+      },
+      {
+        "id": "lenguajes/go/interfaces/composicion",
+        "label": "Composición de interfaces",
+        "description": "Una interfaz puede embeber otras interfaces. Cuando todas son de métodos, el valor que la satisface ofrece las operaciones de todas ellas."
+      },
+      {
+        "id": "lenguajes/go/interfaces/reader-writer",
+        "label": "io.Reader e io.Writer",
+        "description": "`io.Reader` obtiene datos en un slice de bytes. `io.Writer` recibe bytes para escribirlos y devuelve su conteo junto con un error."
+      },
+      {
+        "id": "lenguajes/go/interfaces/stringer",
+        "label": "fmt.Stringer",
+        "description": "`fmt.Stringer` exige `String() string`. `fmt` usa este método al aplicar formatos que convierten el valor a texto, como `%v`."
+      },
+      {
+        "id": "lenguajes/go/interfaces/inyeccion",
+        "label": "Inyección de dependencias con interfaces",
+        "description": "Recibir una interfaz como parámetro permite que quien llama elija la implementación. La función se apoya en las operaciones de la interfaz."
+      }
+    ]
+  },
+  {
+    "key": "errores",
+    "label": "Errores y defer",
+    "children": [
+      {
+        "id": "lenguajes/go/errores/definicion",
+        "label": "Definición",
+        "description": "Go representa un fallo esperado como un valor de tipo `error`. Muchas operaciones devuelven el resultado junto con ese valor."
+      },
+      {
+        "id": "lenguajes/go/errores/error",
+        "label": "error y err != nil",
+        "description": "El tipo predeclarado `error` es una interfaz con el método `Error() string`. En una función que documenta el éxito con `nil`, `err != nil` detecta un fallo."
+      },
+      {
+        "id": "lenguajes/go/errores/errors-new",
+        "label": "errors.New",
+        "description": "`errors.New(mensaje)` crea un error cuyo método `Error` devuelve ese mensaje."
+      },
+      {
+        "id": "lenguajes/go/errores/errorf",
+        "label": "fmt.Errorf y %w",
+        "description": "En `fmt.Errorf`, `%w` añade contexto y envuelve el error recibido. `errors.Is` y `errors.As` pueden seguir ese envoltorio."
+      },
+      {
+        "id": "lenguajes/go/errores/is-as",
+        "label": "errors.Is y errors.As",
+        "description": "`errors.Is` busca una coincidencia con un error objetivo. `errors.As` busca un error asignable al tipo de destino y, si lo encuentra, lo guarda allí."
+      },
+      {
+        "id": "lenguajes/go/errores/errores-propios",
+        "label": "Errores centinela y personalizados",
+        "description": "Un centinela es un error conocido que se reutiliza. Un tipo de error propio implementa `Error() string` y puede guardar datos del fallo."
+      },
+      {
+        "id": "lenguajes/go/errores/join",
+        "label": "errors.Join",
+        "description": "`errors.Join` reúne varios errores y permite inspeccionar cualquiera de ellos con `errors.Is` o `errors.As`."
+      },
+      {
+        "id": "lenguajes/go/errores/defer",
+        "label": "defer y orden LIFO",
+        "description": "`defer` programa una llamada que se ejecuta cuando termina la función que la programó. Las llamadas diferidas se ejecutan en orden inverso al registro."
+      },
+      {
+        "id": "lenguajes/go/errores/panic",
+        "label": "panic",
+        "description": "`panic` interrumpe el flujo normal de la goroutine y ejecuta las llamadas diferidas mientras se deshacen sus funciones activas."
+      },
+      {
+        "id": "lenguajes/go/errores/recover",
+        "label": "recover",
+        "description": "Una llamada directa a `recover` desde una función diferida puede detener un panic de la misma goroutine y obtener su valor."
+      },
+      {
+        "id": "lenguajes/go/errores/cierre-recursos",
+        "label": "Cierre de recursos y errores de Close",
+        "description": "Después de adquirir un recurso, puedes diferir su cierre. Si `Close` devuelve un error relevante, recógelo antes de terminar la función."
+      }
+    ]
   }
 ];

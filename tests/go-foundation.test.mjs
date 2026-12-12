@@ -27,7 +27,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
-    if (block === 'B1' || block === 'B2') required.set(key, block);
+    if (block === 'B1' || block === 'B2' || (block === 'B3' && key !== 'genericos')) required.set(key, block);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
@@ -80,6 +80,36 @@ test('B2 separa bytes, copia, aliasing, valores nil y selectores de Go 1.27', ()
   assert.match(selectors.requirements, /Go 1\.27/);
   assert.match(selectors.code, /Producto\{Nombre: "Café", Stock: 4\}/);
   assert.match(selectors.code, /Producto\{Nombre: "Café", Inventario: Inventario\{Stock: 4\}\}/);
+});
+
+test('B3 comprueba receptores, interfaz nil, assertions, wrapping y defer', () => {
+  const {groups} = parseGoSource(source);
+  const notes = new Map(groups.flatMap(({children}) => children.map(({body}) => [body.id, body])));
+  const recipes = (path) => {
+    const note = notes.get(`lenguajes/go/${path}`);
+    assert.ok(note, `Falta la ficha ${path}`);
+    return note.examples;
+  };
+  for (const [path, stdout] of [
+    ['metodos/valor-puntero', '7 4\n7\n'],
+    ['interfaces/nil-tipado', 'false true true\n'],
+    ['errores/is-as', 'true true Café\n'],
+    ['errores/defer', 'trabajo\ncerrar\nliberar\n'],
+    ['errores/recover', 'liberar\nrecuperado: estado de inventario inválido\ncontinuar\n'],
+  ]) {
+    assert.deepEqual(recipes(path)[0].expected, {stdout, stderr: '', status: 0}, path);
+  }
+  const [wrongReceiver, pointer] = recipes('metodos/method-set');
+  assert.equal(wrongReceiver.resultKind, 'diagnostico');
+  assert.equal(wrongReceiver.expected.fragment, 'method Reponer has pointer receiver');
+  assert.match(wrongReceiver.code.split('\n')[wrongReceiver.expected.line - 1], /var _ Reponedor = Producto\{\}/);
+  assert.deepEqual(pointer.expected, {stdout: '7\n', stderr: '', status: 0});
+
+  const [wrongAssertion, commaOK] = recipes('interfaces/type-assertion');
+  assert.equal(wrongAssertion.resultKind, 'diagnostico');
+  assert.deepEqual(wrongAssertion.expected, {phase: 'ejecucion', fragment: 'interface conversion: interface {} is int, not string'});
+  assert.deepEqual(commaOK.expected, {stdout: '"Café" true\n"" false\n', stderr: '', status: 0});
+  assert.deepEqual(recipes('errores/panic')[0].expected, {phase: 'ejecucion', fragment: 'panic: estado de inventario inválido'});
 });
 
 test('la muestra de append conserva código, receta local, resultado y referencia', () => {

@@ -13,7 +13,7 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica B1 y B2 en Lenguajes y conserva la ficha canónica de append', async () => {
+test('Go publica métodos, interfaces y errores en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
   assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
@@ -29,6 +29,9 @@ test('Go publica B1 y B2 en Lenguajes y conserva la ficha canónica de append', 
     ['mapas', true, 9, root + '/mapas/definicion'],
     ['punteros', true, 6, root + '/punteros/definicion'],
     ['estructuras', true, 9, root + '/estructuras/definicion'],
+    ['metodos', true, 6, root + '/metodos/definicion'],
+    ['interfaces', true, 11, root + '/interfaces/definicion'],
+    ['errores', true, 11, root + '/errores/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -74,6 +77,20 @@ test('el buscador encuentra cada familia de B2 y conserva sus rutas', () => {
     ['comma-ok', 'mapas/comma-ok'],
     ['new(expr) Go', 'punteros/new'],
     ['selectores en literales Go 1.27', 'estructuras/literales-selectores'],
+  ]) {
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);
+  }
+});
+
+test('la búsqueda de B3 encuentra métodos, tipos dinámicos y diagnósticos', () => {
+  for (const [query, path] of [
+    ['method Reponer has pointer receiver', 'metodos/method-set'],
+    ['typed nil', 'interfaces/nil-tipado'],
+    ['interface conversion: interface {} is int, not string', 'interfaces/type-assertion'],
+    ['errors.Is errors.As', 'errores/is-as'],
+    ['defer LIFO', 'errores/defer'],
+    ['panic: estado de inventario inválido', 'errores/panic'],
   ]) {
     const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
     assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);

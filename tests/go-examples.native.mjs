@@ -10,7 +10,7 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
   const workspace = await mkdtemp(join(tmpdir(), 'alldoc-go-'));
   t.after(() => rm(workspace, {recursive: true, force: true}));
   const env = {...process.env, GOENV: 'off', GOWORK: 'off', GOFLAGS: '', GOTOOLCHAIN: 'local', GOPROXY: 'off',
-    GOSUMDB: 'off', GOCACHE: join(workspace, 'cache'), CGO_ENABLED: '0', GOMAXPROCS: '2'};
+    GOSUMDB: 'off', GOCACHE: join(workspace, 'cache'), CGO_ENABLED: '0', GOMAXPROCS: '2', GOTRACEBACK: 'single'};
   const run = (command, args, cwd = workspace) => {
     const result = spawnSync(command, args, {cwd, env, encoding: 'utf8', timeout: 60_000});
     assert.ifError(result.error);
@@ -31,14 +31,21 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
   const source = await readFile(new URL('../specs/go.md', import.meta.url), 'utf8');
   const {groups} = parseGoSource(source);
   const recipes = groups.flatMap(({children}) => children.flatMap(({body}) => body.examples));
-  assert.equal(recipes.length, 106);
-  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 2);
+  const runtimeStdout = new Map([
+    ['go/interfaces/type-assertion/provocar-assertion-incorrecta', ''],
+    ['go/errores/panic/interrumpir-inventario', 'liberar\n'],
+  ]);
+  assert.equal(recipes.length, 136);
+  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 5);
+  assert.deepEqual(recipes.filter(recipe => recipe.expected.phase === 'ejecucion').map(recipe => recipe.id), [...runtimeStdout.keys()]);
   for (const recipe of recipes) {
     const directory = join(workspace, recipe.id);
     await mkdir(directory, {recursive: true});
     await writeFile(join(directory, recipe.filename), recipe.code + '\n');
     assert.deepEqual(run('gofmt', ['-l', recipe.filename], directory), successful, recipe.id);
-    if (recipe.resultKind === 'salida') assert.deepEqual(run('go', ['vet', recipe.filename], directory), successful, recipe.id);
+    if (recipe.resultKind === 'salida' || runtimeStdout.has(recipe.id)) {
+      assert.deepEqual(run('go', ['vet', recipe.filename], directory), successful, recipe.id);
+    }
     const commands = recipe.commands.split('\n');
     assert.ok(commands.includes('go run main.go'), recipe.id);
     for (const command of commands) {
@@ -48,8 +55,13 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
       const actual = run(program, args, directory);
       if (command === 'go run main.go' && recipe.resultKind === 'diagnostico') {
         assert.equal(actual.status, 1, recipe.id);
-        assert.equal(actual.stdout, '', recipe.id);
-        assert.ok(actual.stderr.includes(`main.go:${recipe.expected.line}:`), actual.stderr);
+        assert.equal(actual.stdout, runtimeStdout.get(recipe.id) ?? '', recipe.id);
+        if (recipe.expected.phase === 'ejecucion') {
+          assert.match(actual.stderr, /^panic: /);
+          assert.match(actual.stderr, /^exit status 2$/m);
+        } else {
+          assert.ok(actual.stderr.includes(`main.go:${recipe.expected.line}:`), actual.stderr);
+        }
         assert.ok(actual.stderr.includes(recipe.expected.fragment), actual.stderr);
         t.diagnostic(`${recipe.id} → código ${actual.status} · ${recipe.expected.fragment}`);
       } else if (command === 'go run main.go') {

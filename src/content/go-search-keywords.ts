@@ -61,7 +61,8 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "error compilación Go",
     "declared and not used",
     "variable sin usar",
-    "diagnóstico"
+    "diagnóstico",
+    "declared and not used: existencias"
   ],
   "lenguajes/go/variables-constantes/definicion": [
     "variables y constantes Go",
@@ -681,5 +682,186 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "json tag go",
     "omitempty",
     "encoding/json"
+  ],
+  "lenguajes/go/metodos/definicion": [
+    "método Go",
+    "métodos Go",
+    "función asociada a tipo",
+    "llamada a método",
+    "method"
+  ],
+  "lenguajes/go/metodos/receptor": [
+    "receptor Go",
+    "receiver Go",
+    "declarar método",
+    "func (p Producto)",
+    "firma de método"
+  ],
+  "lenguajes/go/metodos/valor-puntero": [
+    "receptor por valor",
+    "receptor por puntero",
+    "value receiver",
+    "pointer receiver",
+    "mutar receptor Go"
+  ],
+  "lenguajes/go/metodos/method-set": [
+    "conjunto de métodos Go",
+    "method set",
+    "does not implement Reponedor",
+    "receptor puntero interfaz",
+    "method Reponer has pointer receiver"
+  ],
+  "lenguajes/go/metodos/promocion": [
+    "promoción métodos Go",
+    "métodos embebidos",
+    "ambiguous selector",
+    "colisión de métodos",
+    "embedding Go"
+  ],
+  "lenguajes/go/metodos/valores-expresiones": [
+    "valor de método Go",
+    "method value",
+    "method expression",
+    "expresión de método",
+    "receptor ligado"
+  ],
+  "lenguajes/go/interfaces/definicion": [
+    "interfaz Go",
+    "interfaces Go",
+    "interface Go",
+    "contrato de métodos"
+  ],
+  "lenguajes/go/interfaces/satisfaccion": [
+    "implementación implícita Go",
+    "satisfacer interfaz",
+    "implements Go",
+    "comprobación de interfaz"
+  ],
+  "lenguajes/go/interfaces/valor-dinamico": [
+    "tipo dinámico go",
+    "valor dinámico go",
+    "interfaz tipo estático",
+    "%T Go",
+    "dynamic type"
+  ],
+  "lenguajes/go/interfaces/any": [
+    "any Go",
+    "interface{}",
+    "interfaz vacía",
+    "empty interface"
+  ],
+  "lenguajes/go/interfaces/nil-tipado": [
+    "typed nil",
+    "interfaz nil Go",
+    "puntero tipado nil",
+    "non-nil interface",
+    "error nil tipado"
+  ],
+  "lenguajes/go/interfaces/type-assertion": [
+    "type assertion",
+    "type assertion Go",
+    "type assertion comma-ok",
+    "conversión de interfaz Go",
+    "interface conversion: interface {} is int, not string"
+  ],
+  "lenguajes/go/interfaces/type-switch": [
+    "type switch Go",
+    "switch x.(type)",
+    "case nil",
+    "patrón por tipo Go"
+  ],
+  "lenguajes/go/interfaces/composicion": [
+    "componer interfaces Go",
+    "embeber interfaz",
+    "interface embedding",
+    "composición Go"
+  ],
+  "lenguajes/go/interfaces/reader-writer": [
+    "io.Reader",
+    "io.Writer",
+    "io.Copy Go",
+    "leer y escribir por interfaz",
+    "reader writer"
+  ],
+  "lenguajes/go/interfaces/stringer": [
+    "fmt.Stringer",
+    "String() string",
+    "formatear struct Go",
+    "representación en texto"
+  ],
+  "lenguajes/go/interfaces/inyeccion": [
+    "inyección dependencias Go",
+    "dependencia por interfaz",
+    "io.Writer inyectado",
+    "sustituir implementación"
+  ],
+  "lenguajes/go/errores/definicion": [
+    "errores Go",
+    "manejo de errores",
+    "error devuelto",
+    "valor error"
+  ],
+  "lenguajes/go/errores/error": [
+    "err != nil",
+    "tipo error Go",
+    "Error() string",
+    "comprobar err"
+  ],
+  "lenguajes/go/errores/errors-new": [
+    "errors.New",
+    "crear error Go",
+    "error sencillo Go",
+    "error de mensaje fijo"
+  ],
+  "lenguajes/go/errores/errorf": [
+    "fmt.Errorf",
+    "%w",
+    "envolver errores Go",
+    "wrapping",
+    "unwrap"
+  ],
+  "lenguajes/go/errores/is-as": [
+    "errors.Is errors.As",
+    "errors.Is",
+    "errors.As",
+    "inspeccionar error envuelto",
+    "unwrap errores Go"
+  ],
+  "lenguajes/go/errores/errores-propios": [
+    "error centinela Go",
+    "sentinel error",
+    "errores personalizados",
+    "tipo error Go",
+    "error propio"
+  ],
+  "lenguajes/go/errores/join": [
+    "errors.Join",
+    "unir errores Go",
+    "varios errores",
+    "Unwrap []error"
+  ],
+  "lenguajes/go/errores/defer": [
+    "defer LIFO",
+    "defer Go",
+    "orden inverso defer",
+    "argumentos de defer"
+  ],
+  "lenguajes/go/errores/panic": [
+    "panic Go",
+    "stack trace Go",
+    "fallo irreparable",
+    "panic: estado de inventario inválido"
+  ],
+  "lenguajes/go/errores/recover": [
+    "recover Go",
+    "panic recover defer",
+    "capturar panic",
+    "recuperación Go"
+  ],
+  "lenguajes/go/errores/cierre-recursos": [
+    "defer Close error",
+    "io.Closer",
+    "errors.Join Close",
+    "cierre de recursos Go"
   ]
 };
