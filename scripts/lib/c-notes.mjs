@@ -1,7 +1,7 @@
 import {createCourseArchive, fence, parseCourse, parseRelatedNotes} from './course-notes.mjs';
 import {validCArgs, validCStdin} from './c-browser-input.mjs';
 
-const blocks = new RegExp('^' + fence + '(c|cpp|cmake|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
+const blocks = new RegExp('^' + fence + '(c|cpp|go|cmake|makefile|bash)(?: ([^\\n]+))?\\n([\\s\\S]*?)\\n' + fence + '(?=\\n|$)', 'gm');
 const fixtureBlock = new RegExp('^' + fence + 'json\\n([\\s\\S]*?)\\n' + fence + '$', 'm');
 const filePath = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/.test(value);
 const cFormat = {tool: 'c', label: 'C', profiles: new Set([
@@ -90,7 +90,7 @@ function parseCompiledExample(part, numberedId, {tool, label, profiles, standard
     return '';
   });
   const key = /^`([a-z0-9]+(?:-[a-z0-9]+)*)`$/.exec(fields.get('Clave') ?? '')?.[1];
-  const filename = /^`((?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:c|cpp))`$/.exec(fields.get('Archivo') ?? '')?.[1];
+  const filename = /^`((?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:c|cpp|go))`$/.exec(fields.get('Archivo') ?? '')?.[1];
   const title = heading.slice(5).trim();
   const instructions = fields.get('Objetivo');
   const requirements = fields.get('Requisitos');

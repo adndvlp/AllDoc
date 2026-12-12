@@ -50,7 +50,7 @@ function formatExpected({expected, filename, expectedFiles}: CExample): string {
   return [`stdout ${channel(stdout)}`, `stderr ${channel(stderr)}`, `Código de salida ${status}`, ...files].join('\n');
 }
 
-const languageLabels = {c: 'C', cpp: 'C++', csharp: 'C#'};
+const languageLabels = {c: 'C', cpp: 'C++', csharp: 'C#', go: 'Go'};
 
 export function CompiledCourseCard({note, language, practiceExample}: {note?: CompiledNote;
   language: keyof typeof languageLabels; practiceExample?: string}) {

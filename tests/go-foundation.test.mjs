@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {test} from 'node:test';
+import {parseGoSource} from '../scripts/lib/go-notes.mjs';
+
+const specs = new URL('../specs/', import.meta.url);
+const source = await readFile(new URL('go.md', specs), 'utf8');
+
+test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloque', async () => {
+  const sdd = await readFile(new URL('go-sdd.md', specs), 'utf8');
+  const outline = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato editorial')[0];
+  const planned = new Map();
+  const totals = {};
+  for (const section of outline.split(/^### /m).slice(1)) {
+    const key = /^.+ — `([a-z0-9-]+)`\n/.exec(section)?.[1];
+    assert.ok(key && !planned.has(key), 'Grupo sin clave única: ' + key);
+    const [, block, requirements] = /\*\*Bloque:\*\* (B[1-7])\. \*\*Prerrequisitos:\*\* ([^.]+)\./.exec(section);
+    for (const prerequisite of requirements.split(', ')) {
+      assert.ok(prerequisite === '—' || planned.has(prerequisite), `${key} requiere ${prerequisite}`);
+    }
+    const leaves = section.split('\n').filter(line => line.startsWith('- ')).map(line => {
+      const leaf = /\(`([a-z0-9-]+)`\)$/.exec(line)?.[1];
+      assert.ok(leaf, `Ficha sin clave en ${key}`);
+      return leaf;
+    });
+    assert.equal(leaves[0], 'definicion', key);
+    assert.equal(new Set(leaves).size, leaves.length, key);
+    planned.set(key, leaves);
+    totals[block] = (totals[block] ?? 0) + leaves.length;
+  }
+  assert.equal(planned.size, 26);
+  assert.deepEqual(totals, {B1: 55, B2: 49, B3: 39, B4: 25, B5: 28, B6: 31, B7: 5});
+  const {groups} = parseGoSource(source);
+  assert.deepEqual(groups.map(({key}) => key), [...planned.keys()].filter(key => groups.some(group => group.key === key)));
+  for (const {key, children} of groups) {
+    const actual = children.map(({meta}) => meta.id.split('/').at(-1));
+    assert.deepEqual(actual, planned.get(key).filter(leaf => actual.includes(leaf)), key);
+  }
+});
+
+test('la muestra de append conserva código, receta local, resultado y referencia', () => {
+  const {groups} = parseGoSource(source);
+  const append = groups.find(group => group.key === 'slices').children.find(({meta}) => meta.label === 'append');
+  const [recipe] = append.body.examples;
+  assert.equal(append.meta.id, 'lenguajes/go/slices/append');
+  assert.equal(recipe.id, 'go/slices/append/agregar-elementos');
+  assert.equal(recipe.filename, 'main.go');
+  assert.equal(recipe.language, 'go');
+  assert.equal(recipe.profile, 'go-native');
+  assert.equal(recipe.external, true);
+  assert.match(recipe.code, /append\(existencias, 4, 7\)/);
+  assert.equal(recipe.commands, 'go run main.go');
+  assert.deepEqual(recipe.expected, {stdout: '[4 7] 2 3\n', stderr: '', status: 0});
+  assert.equal(append.body.reference, 'https://go.dev/ref/spec#Appending_and_copying_slices');
+});
+
+test('el parser de Go rechaza definiciones y recetas sin el contrato editorial', () => {
+  assert.throws(() => parseGoSource(source.replace('### Definición', '### Introducción')), /Definición inicial/);
+  assert.throws(() => parseGoSource(source.replace('`definicion`', '`introduccion`')), /Clave de Definición/);
+  assert.throws(() => parseGoSource(source.replace('`main.go`', '`main.c`')), /Receta de Go incompleta/);
+  assert.throws(() => parseGoSource(source.replace('`go-native`', '`go-browser`')), /Receta de Go incompleta/);
+  assert.throws(() => parseGoSource(source.replace('"status":0', '"status":"0"')), /Resultado esperado inválido/);
+  assert.throws(() => parseGoSource(source.replace('**Búsqueda** append', '**Alias** append')), /Ficha duplicada o incompleta/);
+});

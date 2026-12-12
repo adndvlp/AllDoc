@@ -7,7 +7,7 @@ type SidebarCategory = Extract<SidebarItemConfig, {type: 'category'}>;
 
 function sidebarItem(node: CatalogNode): SidebarCategory {
   const isSql = node.kind === 'topic' && node.id === 'sql';
-  const openActive = node.kind === 'topic' && (node.id === 'c' || node.id === 'cpp' || node.id === 'csharp');
+  const openActive = node.kind === 'topic' && (node.id === 'c' || node.id === 'cpp' || node.id === 'csharp' || node.id === 'go');
   const items: SidebarItemConfig[] = node.kind === 'group'
     ? node.items.map(sidebarItem)
     : node.sections?.length
