@@ -1,0 +1,16 @@
+export {capLinearMemory as limitGoMemory, wasmPageBytes} from './asm-browser-limits.mjs';
+export {boundedOutput as goOutput, readAsset, readSysroot, sourceLimit} from './c-browser-contract.mjs';
+
+export const goVersion = '1.27.4';
+export const goTarget = 'wasip1/wasm';
+export const goPackages = Object.freeze(['bytes', 'errors', 'fmt', 'math', 'slices', 'sort', 'strconv', 'strings', 'unicode', 'unicode/utf8']);
+export const goAssets = Object.freeze(['checker', 'compile', 'link', 'library']);
+
+// Se aplican al módulo antes de instanciarlo, incluidos los programas enlazados.
+export const stages = Object.freeze({
+  check: {pages: 512, timeout: 3_000},
+  compile: {pages: 2048, timeout: 10_000},
+  link: {pages: 2048, timeout: 10_000},
+  execute: {pages: 512, timeout: 3_000},
+});
+export const objectLimit = 16 * 1024 ** 2;
