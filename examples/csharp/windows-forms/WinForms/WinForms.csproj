@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Todo.Desktop</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Update="MainForm.cs" SubType="Form" />
+    <Compile Update="MainForm.Designer.cs" DependentUpon="MainForm.cs" />
+  </ItemGroup>
+</Project>

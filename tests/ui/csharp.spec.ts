@@ -17,7 +17,7 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="csharp"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
-  await expect(topic).toContainText('278 conceptos');
+  await expect(topic).toContainText('297 conceptos');
   await topic.getByLabel('C#', {exact: true}).press('Enter');
   await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
   await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
@@ -29,6 +29,23 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await expect(menu.getByRole('button', {name: 'C#', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', {name: 'Tipos y variables', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('link', {name: 'Referencias anulables', exact: true})).toHaveAttribute('aria-current', 'page');
+});
+
+test('csharp: Windows Forms y Compose muestran las recetas locales y descargan sus proyectos', async ({page}) => {
+  for (const [path, heading, title, archive, output] of [
+    ['/windows-forms/label-button', 'Label y Button', 'Actualizar la etiqueta desde un botón', 'windows-forms.zip', 'Tarea: Revisar'],
+    ['/arquitectura-y-despliegue/compose', 'Compose y configuración', 'Recrear el contenedor y conservar SQLite', 'todo-deploy.zip', '200'],
+  ]) {
+    await page.goto(root + path);
+    await expect(page.getByRole('heading', {level: 1, name: heading})).toBeVisible();
+    const recipe = page.locator(`[data-csharp-example="${title}"]`);
+    await recipe.getByText('Ver resultado esperado', {exact: true}).click();
+    await expect(recipe.getByRole('region', {name: /^Resultado de/})).toContainText(output);
+    await recipe.getByText('Ejecutar en tu entorno', {exact: true}).click();
+    const download = page.waitForEvent('download');
+    await recipe.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+    expect((await download).suggestedFilename()).toBe(archive);
+  }
 });
 
 test('csharp: Identity enlaza el inicio de sesión local y la descarga con las pruebas de seguridad', async ({page}) => {

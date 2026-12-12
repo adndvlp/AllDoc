@@ -32,7 +32,7 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ...[['patrones', 8], ['delegados-y-eventos', 10], ['linq', 16], ['excepciones-y-recursos', 9],
       ['biblioteca-estandar', 12], ['asincronia-y-concurrencia', 12], ['proyectos-y-paquetes', 12],
       ['metaprogramacion', 8], ['memoria-e-interoperabilidad', 9], ['pruebas', 7], ['aspnet-core', 15],
-      ['acceso-a-datos', 12]]
+      ['acceso-a-datos', 12], ['windows-forms', 8], ['arquitectura-y-despliegue', 11]]
       .map(([section, count]) => [section, true, count, tool + '/' + section + '/definicion']),
   ]);
   const item = createSidebars(catalog).lenguajes.find(entry => entry.label === 'C#');
@@ -50,13 +50,23 @@ test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async (
     ...['operadores', 'cadenas', 'control-de-flujo', 'metodos', 'arrays-y-tuplas', 'clases-y-objetos',
       'herencia-e-interfaces', 'tipos-definidos', 'genericos', 'colecciones', 'algoritmos', 'patrones',
       'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia',
-      'proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas', 'aspnet-core', 'acceso-a-datos']
+      'proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas', 'aspnet-core', 'acceso-a-datos',
+      'windows-forms', 'arquitectura-y-despliegue']
       .map(key => [tool + '/' + key, tool + '/' + key + '/definicion'])]) {
     const html = await readFile(`static/apuntes/${shortcut}/index.html`, 'utf8');
     assert.ok(html.includes(`rel="canonical" href="/apuntes/${destination}"`));
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(route), null);
+});
+
+test('Windows Forms, Compose y DDD se encuentran en sus conceptos y se practican en el entorno local', () => {
+  for (const [query, id] of [['Button PerformClick', 'windows-forms/label-button'], ['bounded context', 'arquitectura-y-despliegue/ddd'],
+    ['docker compose', 'arquitectura-y-despliegue/compose']]) {
+    const path = '/apuntes/' + tool + '/' + id;
+    assert.equal(searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / C#')?.href, path, query);
+    assert.equal(resolvePracticeEditorContext(path), null);
+  }
 });
 
 test('seguridad web dirige las búsquedas de Identity y antiforgery a las fichas locales', () => {

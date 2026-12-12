@@ -1830,5 +1830,62 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "SQLite temporal",
     "migración",
     "persistencia al reiniciar"
+  ],
+  "lenguajes/csharp/windows-forms/definicion": [
+    "WinForms Windows Desktop formulario controles"
+  ],
+  "lenguajes/csharp/windows-forms/proyecto": [
+    "UseWindowsForms net10.0-windows TargetFramework SDK escritorio"
+  ],
+  "lenguajes/csharp/windows-forms/form-eventos": [
+    "Form Application.Run STAThread evento Click EventArgs"
+  ],
+  "lenguajes/csharp/windows-forms/label-button": [
+    "Label Button PerformClick actualizar etiqueta AcceptButton"
+  ],
+  "lenguajes/csharp/windows-forms/textbox": [
+    "TextBox Text MaxLength Trim validar entrada Windows Forms"
+  ],
+  "lenguajes/csharp/windows-forms/checkbox-radio": [
+    "CheckBox RadioButton Checked opciones excluyentes radio WinForms"
+  ],
+  "lenguajes/csharp/windows-forms/combobox": [
+    "ComboBox SelectedItem SelectedIndex DropDownList categoría"
+  ],
+  "lenguajes/csharp/windows-forms/disenador": [
+    "MainForm.Designer.cs InitializeComponent diseñador visual TabIndex Dock"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/definicion": [
+    "arquitectura aplicación .NET despliegue ASP.NET Core todo-web"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/capas": [
+    "capas Todo.Core arquitectura n capas dependencias servicios EF Core"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/dominio": [
+    "DTO CreateTodoDto entidad dominio servicio model binding"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/repositorios": [
+    "repositorio repository acceso a datos límites OwnedTasks propiedad"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/ddd": [
+    "DDD bounded context contexto delimitado lenguaje ubicuo modelo de dominio"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/microservicios": [
+    "microservicios monolito modular unidad de despliegue límites servicio"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/comunicacion": [
+    "HTTP mensajería asíncrona request response idempotencia consumidores"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/docker": [
+    "Dockerfile ASP.NET Core dotnet publish imagen multi stage APP_UID"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/compose": [
+    "docker compose volumen SQLite todo-data force-recreate variables entorno"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/proxy": [
+    "Kestrel proxy inverso Forwarded Headers TLS KnownProxies"
+  ],
+  "lenguajes/csharp/arquitectura-y-despliegue/hosting": [
+    "Azure App Service hosting ASP.NET Core servicio administrado publicación"
   ]
 };

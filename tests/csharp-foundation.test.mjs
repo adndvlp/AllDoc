@@ -33,12 +33,36 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   const blockC = ['patrones', 'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia'];
   const blockD = ['proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas'];
   const required = [...blockA, ...blockB, ...blockC, ...blockD];
-  const publishedPrefix = [...required, 'aspnet-core', 'acceso-a-datos'];
+  const publishedPrefix = [...required, 'aspnet-core', 'acceso-a-datos', 'windows-forms', 'arquitectura-y-despliegue'];
   assert.deepEqual(groups.slice(0, publishedPrefix.length).map(({key}) => key), publishedPrefix);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
     const expected = publishedPrefix.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf));
     assert.deepEqual(published, expected, key);
+  }
+});
+
+test('Windows Forms y despliegue publican ZIP locales reproducibles con la misma aplicación web', async () => {
+  const {groups, downloads} = await prepareCsharpSource(markdown);
+  for (const [section, count] of [['windows-forms', 8], ['arquitectura-y-despliegue', 11]]) {
+    const concepts = groups.find(group => group.key === section)?.children;
+    assert.equal(concepts?.length, count);
+    for (const {body} of concepts) {
+      assert.ok(body.examples.length > 0);
+      assert.ok(body.examples.every(example => example.external));
+    }
+  }
+  const forms = await JSZip.loadAsync(downloads['proyectos/windows-forms.zip']);
+  for (const path of ['WinForms/WinForms.csproj', 'WinForms/MainForm.Designer.cs', 'WinForms.Checks/Program.cs']) {
+    assert.ok(forms.file('windows-forms/' + path), path);
+  }
+  const docker = await JSZip.loadAsync(downloads['proyectos/todo-deploy.zip']);
+  const web = await JSZip.loadAsync(downloads['proyectos/todo-web.zip']);
+  for (const file of Object.values(web.files).filter(file => !file.dir)) {
+    assert.deepEqual(await docker.file('todo-deploy/' + file.name).async('nodebuffer'), await file.async('nodebuffer'), file.name);
+  }
+  for (const path of ['Dockerfile', '.dockerignore', 'compose.yaml', 'README.md']) {
+    assert.ok(docker.file('todo-deploy/' + path), path);
   }
 });
 

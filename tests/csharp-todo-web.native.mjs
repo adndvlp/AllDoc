@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {test} from 'node:test';
 import JSZip from 'jszip';
+import {createTodoClient, json, signIn} from './csharp-todo-http.mjs';
 import sdk from '../specs/csharp/global.json' with {type: 'json'};
 
 test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el dominio canónico', {timeout: 180_000}, async t => {
@@ -87,32 +88,6 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
   });
 });
 
-function json(method, data, csrf) {
-  return {
-    method, headers: {'Content-Type': 'application/json', 'X-Todo-Antiforgery': csrf},
-    body: JSON.stringify(data),
-  };
-}
-
-async function signIn(request, password) {
-  const page = await request('/cuenta/entrar');
-  assert.equal(page.status, 200);
-  const loginToken = /<input [^>]*name="__RequestVerificationToken"[^>]*value="([^"]+)"/.exec(await page.text())?.[1];
-  assert.ok(loginToken);
-  const session = await request('/cuenta/entrar', {
-    method: 'POST',
-    body: new URLSearchParams({UserName: 'Ana', Password: password, __RequestVerificationToken: loginToken}),
-  });
-  assert.equal(session.status, 302);
-  assert.equal(session.headers.get('Location'), '/todo');
-  await session.text();
-  const csrf = await request('/api/todo/antiforgery');
-  assert.equal(csrf.status, 200);
-  const {requestToken} = await csrf.json();
-  assert.ok(requestToken);
-  return requestToken;
-}
-
 async function withTodoServer(cwd, env, check) {
   const server = spawn('dotnet', ['bin/Debug/net10.0/Todo.Web.dll', '--urls', 'http://127.0.0.1:0'], {
     cwd: join(cwd, 'Todo.Web'), env: {...env, ASPNETCORE_ENVIRONMENT: 'Development'}, stdio: ['ignore', 'pipe', 'pipe'],
@@ -133,18 +108,7 @@ async function withTodoServer(cwd, env, check) {
       });
     });
     clearTimeout(startupTimer);
-    const cookies = new Map();
-    await check(async (path, options) => {
-      const headers = new Headers(options?.headers);
-      if (cookies.size) headers.set('Cookie', [...cookies.values()].join('; '));
-      const response = await fetch(origin + path, {...options, headers, redirect: 'manual', signal: AbortSignal.timeout(5_000)});
-      for (const cookie of response.headers.getSetCookie()) {
-        const pair = cookie.split(';', 1)[0];
-        const separator = pair.indexOf('=');
-        if (separator >= 0) cookies.set(pair.slice(0, separator), pair);
-      }
-      return response;
-    });
+    await check(createTodoClient(origin));
   } finally {
     clearTimeout(startupTimer);
     if (server.exitCode === null && server.signalCode === null) server.kill();

@@ -1539,5 +1539,112 @@ export const csharpCurriculum = [
         "description": "Una prueba de datos comprueba el esquema, las consultas y las escrituras contra el proveedor que usa la aplicación. Un archivo temporal permite reutilizar la base entre dos hosts de prueba."
       }
     ]
+  },
+  {
+    "key": "windows-forms",
+    "label": "Windows Forms",
+    "children": [
+      {
+        "id": "lenguajes/csharp/windows-forms/definicion",
+        "label": "Definición",
+        "description": "Windows Forms es un framework de escritorio para Windows. Una ventana contiene controles y procesa sus eventos en el hilo de interfaz."
+      },
+      {
+        "id": "lenguajes/csharp/windows-forms/proyecto",
+        "label": "Proyecto Windows",
+        "description": "Un proyecto SDK de WinForms indica el destino Windows y habilita las referencias del framework de escritorio."
+      },
+      {
+        "id": "lenguajes/csharp/windows-forms/form-eventos",
+        "label": "Form y eventos",
+        "description": "`Form` representa la ventana. Los controladores suscritos reciben notificaciones cuando el usuario actúa sobre los controles."
+      },
+      {
+        "id": "lenguajes/csharp/windows-forms/label-button",
+        "label": "Label y Button",
+        "description": "`Label` muestra texto informativo. `Button` dispara `Click` y permite modificar la etiqueta desde el controlador."
+      },
+      {
+        "id": "lenguajes/csharp/windows-forms/textbox",
+        "label": "TextBox",
+        "description": "`TextBox` captura texto editable. Su propiedad `Text` contiene la entrada que el formulario recibe."
+      },
+      {
+        "id": "lenguajes/csharp/windows-forms/checkbox-radio",
+        "label": "CheckBox y RadioButton",
+        "description": "`CheckBox` guarda una selección independiente. Los `RadioButton` del mismo contenedor permiten elegir una opción del grupo."
+      },
+      {
+        "id": "lenguajes/csharp/windows-forms/combobox",
+        "label": "ComboBox",
+        "description": "`ComboBox` reúne varias opciones en una lista desplegable. `SelectedItem` indica la elección activa."
+      },
+      {
+        "id": "lenguajes/csharp/windows-forms/disenador",
+        "label": "Diseñador y propiedades",
+        "description": "El diseñador visual edita las propiedades y la disposición de los controles. La inicialización pertenece a la clase parcial del formulario."
+      }
+    ]
+  },
+  {
+    "key": "arquitectura-y-despliegue",
+    "label": "Arquitectura y despliegue",
+    "children": [
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/definicion",
+        "label": "Definición",
+        "description": "La arquitectura organiza responsabilidades y dependencias. El despliegue dispone el ejecutable, su configuración y sus datos para que el servicio pueda recibir peticiones."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/capas",
+        "label": "Capas y dependencias",
+        "description": "Una capa agrupa una responsabilidad. En todo-web, los endpoints procesan HTTP, el servicio coordina las tareas y EF Core hace las consultas."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/dominio",
+        "label": "DTO, dominio y servicios",
+        "description": "Un DTO expresa el contrato de entrada o salida. El dominio representa el estado y las reglas que la aplicación aplica alrededor de esos datos."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/repositorios",
+        "label": "Repositorios y límites",
+        "description": "Un repositorio define operaciones de acceso a los datos alrededor de una necesidad del dominio. Un filtro de propiedad reduce las filas que pueden usarse en esa operación."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/ddd",
+        "label": "DDD y bounded contexts",
+        "description": "El diseño dirigido por el dominio organiza el software a partir del lenguaje y las reglas de una actividad. Un bounded context delimita dónde mantiene su significado un modelo."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/microservicios",
+        "label": "Monolito modular y microservicios",
+        "description": "Un monolito modular organiza componentes dentro de una unidad de despliegue. Los microservicios definen servicios que pueden desplegarse por separado."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/comunicacion",
+        "label": "Comunicación HTTP y mensajes",
+        "description": "Una llamada HTTP devuelve una respuesta al solicitante. Con mensajería asíncrona, el emisor entrega un mensaje y el consumidor lo procesa con su propio ritmo."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/docker",
+        "label": "Docker y publicación",
+        "description": "Una imagen reúne el binario publicado y su entorno de ejecución. Un build por etapas separa el SDK usado para compilar del runtime que inicia el servicio."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/compose",
+        "label": "Compose y configuración",
+        "description": "Compose define el servicio, su entorno, los puertos y el volumen. Un volumen con nombre conserva archivos independientemente del contenedor que lo usa."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/proxy",
+        "label": "Kestrel y proxy inverso",
+        "description": "Kestrel recibe las peticiones HTTP de la aplicación. Un proxy inverso puede actuar como punto de entrada y reenviar el tráfico después de terminar TLS."
+      },
+      {
+        "id": "lenguajes/csharp/arquitectura-y-despliegue/hosting",
+        "label": "Azure y otros destinos",
+        "description": "Un servicio de hosting administra el entorno donde corre ASP.NET Core. El destino determina cómo se suministran la configuración, el almacenamiento, las claves y el tráfico HTTPS."
+      }
+    ]
   }
 ];

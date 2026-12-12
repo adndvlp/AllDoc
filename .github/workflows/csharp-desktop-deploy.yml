@@ -1,0 +1,62 @@
+name: Verificar Windows Forms y Compose de C#
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csharp-desktop-deploy.yml'
+      - 'examples/csharp/windows-forms/**'
+      - 'examples/csharp/todo-deploy/**'
+      - 'examples/csharp/todo-web/**'
+      - 'examples/csharp/todo-console/Todo.Core/**'
+      - 'scripts/lib/csharp-projects.mjs'
+      - 'specs/csharp/global.json'
+      - 'static/practice/csharp/proyectos/windows-forms.zip'
+      - 'static/practice/csharp/proyectos/todo-deploy.zip'
+      - 'tests/csharp-todo-deploy.native.mjs'
+      - 'tests/csharp-todo-http.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-forms:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /specs/csharp/global.json
+            /static/practice/csharp/proyectos/windows-forms.zip
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: specs/csharp/global.json
+      - name: Abrir el formulario del ZIP y probar el botón
+        shell: pwsh
+        run: |
+          Expand-Archive static/practice/csharp/proyectos/windows-forms.zip -DestinationPath $env:RUNNER_TEMP
+          Set-Location (Join-Path $env:RUNNER_TEMP 'windows-forms')
+          dotnet run --project WinForms.Checks/WinForms.Checks.csproj
+          exit $LASTEXITCODE
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /static/practice/csharp/proyectos/todo-deploy.zip
+            /tests/csharp-todo-deploy.native.mjs
+            /tests/csharp-todo-http.mjs
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+      - name: Probar HTTP, SQLite y sesión al recrear el contenedor
+        run: node --test tests/csharp-todo-deploy.native.mjs

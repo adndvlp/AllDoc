@@ -1,0 +1,12 @@
+services:
+  todo:
+    build: .
+    ports:
+      - "127.0.0.1:${TODO_PORT:-5050}:8080"
+    environment:
+      Todo__Passwords__Ana: ${TODO_ANA_PASSWORD:-}
+    volumes:
+      - todo-data:/data
+
+volumes:
+  todo-data:

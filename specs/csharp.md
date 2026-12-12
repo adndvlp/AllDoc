@@ -10719,6 +10719,502 @@ dotnet build Todo.Web.slnx --no-restore
 dotnet test Todo.Web.slnx --no-build --no-restore
 ```
 
+## Windows Forms
+
+**Clave** `windows-forms`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** Windows Forms es un framework de escritorio para Windows. Una ventana contiene controles y procesa sus eventos en el hilo de interfaz.
+**Búsqueda** WinForms Windows Desktop formulario controles
+**Para recordar** El ejercicio usa una ventana de escritorio y actualiza su estado al recibir un clic.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/desktop/winforms/overview/
+**Ver también** `windows-forms/proyecto`
+
+#### Abrir el formulario de tareas
+
+**Clave** `definicion-proyecto`
+**Objetivo** Ejecuta el proyecto del ZIP y abre la ventana Tarea de práctica.
+**Archivo** `WinForms/Program.cs`
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La ventana muestra un campo de título, categoría, prioridad, estado y el botón Mostrar tarea.
+
+```bash
+dotnet run --project WinForms/WinForms.csproj
+```
+
+### Proyecto Windows
+
+**Clave** `proyecto`
+**Definición** Un proyecto SDK de WinForms indica el destino Windows y habilita las referencias del framework de escritorio.
+**Búsqueda** UseWindowsForms net10.0-windows TargetFramework SDK escritorio
+**Para recordar** `TargetFramework` elige Windows, `UseWindowsForms` agrega el soporte de escritorio y `WinExe` genera la aplicación de ventana.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props-desktop
+**Ver también** `proyectos-y-paquetes/csproj`, `windows-forms/definicion`
+
+#### Compilar el proyecto de escritorio
+
+**Clave** `proyecto-proyecto`
+**Objetivo** Revisa `Directory.Build.props` y compila el proyecto. Cambia temporalmente solo `UseWindowsForms` a `false` para observar dónde se pierden las referencias a los controles.
+**Archivo** `Directory.Build.props`
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La configuración original compila para `net10.0-windows` y produce `WinForms.dll`.
+
+```bash
+dotnet build WinForms/WinForms.csproj
+```
+
+### Form y eventos
+
+**Clave** `form-eventos`
+**Definición** `Form` representa la ventana. Los controladores suscritos reciben notificaciones cuando el usuario actúa sobre los controles.
+**Búsqueda** Form Application.Run STAThread evento Click EventArgs
+**Para recordar** `Application.Run` mantiene el bucle de mensajes. El método del evento lee el estado actual de la ventana.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/desktop/winforms/overview/
+**Ver también** `delegados-y-eventos/event`, `windows-forms/label-button`
+
+#### Seguir el evento Click
+
+**Clave** `form-eventos-proyecto`
+**Objetivo** Busca la suscripción a `show.Click` en el archivo del diseñador. Ejecuta la comprobación y sigue la llamada a `ShowTask`.
+**Archivo** `WinForms/MainForm.cs`
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El controlador responde a cada clic con la validación o con un resumen actualizado.
+
+```bash
+dotnet run --project WinForms.Checks/WinForms.Checks.csproj
+```
+
+### Label y Button
+
+**Clave** `label-button`
+**Definición** `Label` muestra texto informativo. `Button` dispara `Click` y permite modificar la etiqueta desde el controlador.
+**Búsqueda** Label Button PerformClick actualizar etiqueta AcceptButton
+**Para recordar** Asigna `Label.Text` al resolver el clic. `AcceptButton` vincula Enter con la acción principal del formulario.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.button.performclick?view=windowsdesktop-10.0
+**Ver también** `windows-forms/form-eventos`, `windows-forms/textbox`
+
+#### Actualizar la etiqueta desde un botón
+
+**Clave** `label-button-proyecto`
+**Objetivo** Escribe Revisar, selecciona Personal y Urgente, marca Completada y pulsa Mostrar tarea. La comprobación automatizada activa el clic real con `PerformClick`.
+**Archivo** `WinForms/MainForm.cs`
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Aparece `Tarea: Revisar · Personal · Urgente · Completada`.
+
+```bash
+dotnet run --project WinForms.Checks/WinForms.Checks.csproj
+```
+
+### TextBox
+
+**Clave** `textbox`
+**Definición** `TextBox` captura texto editable. Su propiedad `Text` contiene la entrada que el formulario recibe.
+**Búsqueda** TextBox Text MaxLength Trim validar entrada Windows Forms
+**Para recordar** Aplica la validación en el controlador. En el ejercicio se recortan espacios y se devuelve el foco al campo vacío.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/overview
+**Ver también** `cadenas/trim`, `windows-forms/label-button`
+
+#### Validar el título
+
+**Clave** `textbox-proyecto`
+**Objetivo** Deja el título vacío o escribe solo espacios y pulsa Mostrar tarea. Luego prueba con espacios alrededor de Revisar.
+**Archivo** `WinForms/MainForm.cs`
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La primera acción muestra `Escribe un título.` y la segunda muestra el título `Revisar` en la etiqueta.
+
+```bash
+dotnet run --project WinForms.Checks/WinForms.Checks.csproj
+```
+
+### CheckBox y RadioButton
+
+**Clave** `checkbox-radio`
+**Definición** `CheckBox` guarda una selección independiente. Los `RadioButton` del mismo contenedor permiten elegir una opción del grupo.
+**Búsqueda** CheckBox RadioButton Checked opciones excluyentes radio WinForms
+**Para recordar** Agrupa los radios de prioridad en el mismo contenedor. El estado Completada sigue siendo una elección independiente.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/overview
+**Ver también** `windows-forms/label-button`
+
+#### Elegir prioridad y estado
+
+**Clave** `checkbox-radio-proyecto`
+**Objetivo** Marca Urgente, elige Normal y vuelve a marcar Urgente. Activa Completada y comprueba que la prioridad conserva su valor.
+**Archivo** `WinForms/MainForm.Designer.cs`
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Solo queda un radio de prioridad marcado. La verificación ejercita también el estado Pendiente.
+
+```bash
+dotnet run --project WinForms.Checks/WinForms.Checks.csproj
+```
+
+### ComboBox
+
+**Clave** `combobox`
+**Definición** `ComboBox` reúne varias opciones en una lista desplegable. `SelectedItem` indica la elección activa.
+**Búsqueda** ComboBox SelectedItem SelectedIndex DropDownList categoría
+**Para recordar** Usa `DropDownList` para escoger entre Trabajo y Personal. `SelectedIndex` define el valor inicial.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/overview
+**Ver también** `windows-forms/checkbox-radio`
+
+#### Cambiar la categoría de la tarea
+
+**Clave** `combobox-proyecto`
+**Objetivo** Selecciona Personal y pulsa Mostrar tarea. Luego elige Trabajo y repite la operación con el mismo título.
+**Archivo** `WinForms/MainForm.Designer.cs`
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El resumen usa la categoría seleccionada en cada clic.
+
+```bash
+dotnet run --project WinForms.Checks/WinForms.Checks.csproj
+```
+
+### Diseñador y propiedades
+
+**Clave** `disenador`
+**Definición** El diseñador visual edita las propiedades y la disposición de los controles. La inicialización pertenece a la clase parcial del formulario.
+**Búsqueda** MainForm.Designer.cs InitializeComponent diseñador visual TabIndex Dock
+**Para recordar** Configura aspecto, nombres y orden de teclado en el diseñador. Mantén la validación y las acciones en `MainForm.cs`.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/desktop/winforms/overview/
+**Ver también** `clases-y-objetos/partial`, `windows-forms/form-eventos`
+
+#### Abrir la vista Diseño en Visual Studio
+
+**Clave** `disenador-proyecto`
+**Objetivo** Abre WinForms.csproj en Visual Studio y elige Ver diseñador en MainForm.cs. Revisa el TabIndex de los campos y vuelve a ejecutar el ejercicio.
+**Proyecto** `windows-forms`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Windows con el runtime de escritorio .NET 10 y el SDK indicado en `global.json`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Tab recorre título, categoría, prioridad, estado y botón en el orden de la ventana.
+
+```bash
+dotnet run --project WinForms/WinForms.csproj
+```
+
+## Arquitectura y despliegue
+
+**Clave** `arquitectura-y-despliegue`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La arquitectura organiza responsabilidades y dependencias. El despliegue dispone el ejecutable, su configuración y sus datos para que el servicio pueda recibir peticiones.
+**Búsqueda** arquitectura aplicación .NET despliegue ASP.NET Core todo-web
+**Para recordar** Sigue la petición desde MVC o la API hasta SQLite. El laboratorio de Compose empaqueta la misma aplicación.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures
+**Ver también** `aspnet-core/definicion`, `acceso-a-datos/definicion`
+
+#### Identificar el servicio y su base de datos
+
+**Clave** `definicion-proyecto`
+**Objetivo** Descomprime todo-deploy e inicia el servicio según el README. Ubica el proceso Kestrel, la ruta de salud y el directorio de datos.
+**Archivo** `compose.yaml`
+**Proyecto** `todo-deploy`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Docker Engine, Compose v2 y acceso a las imágenes base y a NuGet para la primera compilación.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `GET /health` devuelve `200` y `ok` cuando el servicio termina de iniciar.
+
+```bash
+# Inicializa TODO_ANA_PASSWORD como indica el README.
+docker compose up --build -d
+curl -fsS http://127.0.0.1:5050/health
+```
+
+### Capas y dependencias
+
+**Clave** `capas`
+**Definición** Una capa agrupa una responsabilidad. En todo-web, los endpoints procesan HTTP, el servicio coordina las tareas y EF Core hace las consultas.
+**Búsqueda** capas Todo.Core arquitectura n capas dependencias servicios EF Core
+**Para recordar** El proyecto de dominio `Todo.Core` define tareas y reglas compartidas por la consola y el proyecto web.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures
+**Ver también** `aspnet-core/di`, `acceso-a-datos/ef-core`
+
+#### Seguir una tarea a través de las capas
+
+**Clave** `capas-proyecto`
+**Objetivo** Sigue la llamada desde el controlador al servicio de tareas. Ejecuta el caso que compara la vista y el JSON para el mismo usuario.
+**Archivo** `Todo.Web/Services/TodoService.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución `todo-web`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** MVC y la API muestran las mismas tres tareas de Ana.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet test Todo.Web.slnx --no-restore --filter FullyQualifiedName~BothSurfacesListTheSameSeededTasks
+```
+
+### DTO, dominio y servicios
+
+**Clave** `dominio`
+**Definición** Un DTO expresa el contrato de entrada o salida. El dominio representa el estado y las reglas que la aplicación aplica alrededor de esos datos.
+**Búsqueda** DTO CreateTodoDto entidad dominio servicio model binding
+**Para recordar** El cliente aporta el título. El servidor obtiene el propietario de la sesión y lo aplica al guardar la entidad.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures
+**Ver también** `aspnet-core/model-binding`, `aspnet-core/autorizacion`
+
+#### Seguir un DTO desde HTTP hasta SQLite
+
+**Clave** `dominio-proyecto`
+**Objetivo** Compara CreateTodoDto con TodoItem y revisa el alta JSON con el cuerpo válido y con la propiedad adicional userId.
+**Archivo** `Todo.Web/Models/CreateTodoDto.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución `todo-web`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `POST` devuelve `201` para el DTO válido y `400` cuando aparece una propiedad no admitida.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet test Todo.Web.slnx --no-restore --filter 'FullyQualifiedName~JsonCreationReturnsLocation|FullyQualifiedName~InvalidJsonDoesNotCreateATask'
+```
+
+### Repositorios y límites
+
+**Clave** `repositorios`
+**Definición** Un repositorio define operaciones de acceso a los datos alrededor de una necesidad del dominio. Un filtro de propiedad reduce las filas que pueden usarse en esa operación.
+**Búsqueda** repositorio repository acceso a datos límites OwnedTasks propiedad
+**Para recordar** En todo-web, el servicio consulta directamente el contexto. `OwnedTasks` aplica la misma condición a cada operación.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures
+**Ver también** `acceso-a-datos/consultas`, `aspnet-core/autorizacion`
+
+#### Verificar el límite de propiedad
+
+**Clave** `repositorios-proyecto`
+**Objetivo** Sigue la consulta por ID de tarea y de propietario. Ejecuta la prueba que intenta operar sobre una tarea ajena.
+**Archivo** `Todo.Web/Services/TodoService.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución `todo-web`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La cuenta fuera del límite recibe `404` y la tarea permanece con sus datos originales.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet test Todo.Web.slnx --no-restore --filter FullyQualifiedName~AnEditorCannotRead
+```
+
+### DDD y bounded contexts
+
+**Clave** `ddd`
+**Definición** El diseño dirigido por el dominio organiza el software a partir del lenguaje y las reglas de una actividad. Un bounded context delimita dónde mantiene su significado un modelo.
+**Búsqueda** DDD bounded context contexto delimitado lenguaje ubicuo modelo de dominio
+**Para recordar** En el ejercicio, Identity administra credenciales y roles. El dominio de tareas administra títulos, prioridad y estado. El ID de la cuenta enlaza ambos modelos.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/identify-microservice-domain-model-boundaries
+**Ver también** `aspnet-core/identity`, `arquitectura-y-despliegue/dominio`
+
+#### Distinguir cuenta y propietario en el modelo
+
+**Clave** `ddd-proyecto`
+**Objetivo** Ubica User de Todo.Core y las tablas de Identity en el contexto EF. Traza la relación por ID y ejecuta la prueba de actualización de una base anterior.
+**Archivo** `Todo.Web/Data/TodoDbContext.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución `todo-web`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La cuenta de Luis conserva acceso a la tarea creada antes de incorporar Identity.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet test Todo.Web.slnx --no-restore --filter FullyQualifiedName~ExistingDatabaseUpgrades
+```
+
+### Monolito modular y microservicios
+
+**Clave** `microservicios`
+**Definición** Un monolito modular organiza componentes dentro de una unidad de despliegue. Los microservicios definen servicios que pueden desplegarse por separado.
+**Búsqueda** microservicios monolito modular unidad de despliegue límites servicio
+**Para recordar** todo-web tiene MVC y API en un proceso. Una separación por servicio añadiría contratos de red, coordinación y control de fallos.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures
+**Ver también** `arquitectura-y-despliegue/ddd`, `arquitectura-y-despliegue/comunicacion`
+
+#### Reconocer la unidad de despliegue del ejemplo
+
+**Clave** `microservicios-proyecto`
+**Objetivo** Inicia el laboratorio y revisa el servicio definido en Compose. Compara las rutas MVC y API dentro del mismo proceso.
+**Archivo** `compose.yaml`
+**Proyecto** `todo-deploy`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Docker Engine, Compose v2 y acceso a las imágenes base y a NuGet para la primera compilación.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `docker compose ps` muestra el servicio `todo`. Ese proceso responde por ambas superficies HTTP.
+
+```bash
+# Inicializa TODO_ANA_PASSWORD como indica el README.
+docker compose up --build -d
+curl -fsS http://127.0.0.1:5050/health
+docker compose ps
+```
+
+### Comunicación HTTP y mensajes
+
+**Clave** `comunicacion`
+**Definición** Una llamada HTTP devuelve una respuesta al solicitante. Con mensajería asíncrona, el emisor entrega un mensaje y el consumidor lo procesa con su propio ritmo.
+**Búsqueda** HTTP mensajería asíncrona request response idempotencia consumidores
+**Para recordar** El laboratorio usa HTTP. Con un consumidor de mensajes, el diseño debe contemplar reintentos y mensajes repetidos.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/communication-in-microservice-architecture
+**Ver también** `aspnet-core/minimal-apis`, `arquitectura-y-despliegue/microservicios`
+
+#### Inspeccionar una respuesta HTTP del servicio
+
+**Clave** `comunicacion-proyecto`
+**Objetivo** Entra como Ana y ejecuta el alta del README. Inspecciona estado, Location y cuerpo en la pestaña Red del navegador.
+**Archivo** `Todo.Web/Program.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución `todo-web`.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El alta devuelve `201`, la ruta del recurso en `Location` y el DTO de salida.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet test Todo.Web.slnx --no-restore --filter FullyQualifiedName~JsonCreationReturnsLocation
+```
+
+### Docker y publicación
+
+**Clave** `docker`
+**Definición** Una imagen reúne el binario publicado y su entorno de ejecución. Un build por etapas separa el SDK usado para compilar del runtime que inicia el servicio.
+**Búsqueda** Dockerfile ASP.NET Core dotnet publish imagen multi stage APP_UID
+**Para recordar** El SDK restaura y publica. La imagen final inicia la DLL con una cuenta sin privilegios de root.
+**Referencia** https://learn.microsoft.com/en-us/dotnet/core/containers/publish-configuration
+**Ver también** `arquitectura-y-despliegue/compose`, `aspnet-core/hosting`
+
+#### Construir la imagen de todo-web
+
+**Clave** `docker-proyecto`
+**Objetivo** Desde el ZIP de todo-deploy, construye el servicio. Sigue COPY, dotnet restore y dotnet publish en el Dockerfile.
+**Archivo** `Dockerfile`
+**Proyecto** `todo-deploy`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Docker Engine, Compose v2 y acceso a las imágenes base y a NuGet para la primera compilación.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Compose genera una imagen de la aplicación con el runtime ASP.NET Core.
+
+```bash
+docker compose build
+```
+
+### Compose y configuración
+
+**Clave** `compose`
+**Definición** Compose define el servicio, su entorno, los puertos y el volumen. Un volumen con nombre conserva archivos independientemente del contenedor que lo usa.
+**Búsqueda** docker compose volumen SQLite todo-data force-recreate variables entorno
+**Para recordar** Conserva la base y las claves de sesión en el volumen. Tras recrear el contenedor, el servicio vuelve a abrir los mismos archivos.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0
+**Ver también** `arquitectura-y-despliegue/docker`, `acceso-a-datos/migraciones`
+
+#### Recrear el contenedor y conservar SQLite
+
+**Clave** `compose-proyecto`
+**Objetivo** Inicia con la contraseña indicada en el README. Entra como Ana y crea una tarea. Quita la variable de la contraseña inicial y recrea el servicio.
+**Archivo** `compose.yaml`
+**Proyecto** `todo-deploy`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Docker Engine, Compose v2 y acceso a las imágenes base y a NuGet para la primera compilación.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** `GET /health` vuelve a devolver `200`. La sesión del navegador y la tarea se conservan tras recrear el contenedor.
+
+```bash
+unset TODO_ANA_PASSWORD
+docker compose up -d --force-recreate
+curl -i http://127.0.0.1:5050/health
+```
+
+### Kestrel y proxy inverso
+
+**Clave** `proxy`
+**Definición** Kestrel recibe las peticiones HTTP de la aplicación. Un proxy inverso puede actuar como punto de entrada y reenviar el tráfico después de terminar TLS.
+**Búsqueda** Kestrel proxy inverso Forwarded Headers TLS KnownProxies
+**Para recordar** El puerto de Compose está ligado a loopback. En un despliegue con proxy, acepta cabeceras de reenvío únicamente de intermediarios configurados.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer?view=aspnetcore-10.0
+**Ver también** `aspnet-core/hosting`, `arquitectura-y-despliegue/hosting`
+
+#### Identificar el puerto expuesto en el ejercicio
+
+**Clave** `proxy-proyecto`
+**Objetivo** Con el servicio en ejecución, consulta el puerto publicado y el estado de salud. En la configuración ubica el puerto de Kestrel dentro del contenedor.
+**Archivo** `compose.yaml`
+**Proyecto** `todo-deploy`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Docker Engine, Compose v2 y acceso a las imágenes base y a NuGet para la primera compilación.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El puerto `8080` de Kestrel se publica como `127.0.0.1:5050` por defecto.
+
+```bash
+docker compose port todo 8080
+curl -i http://127.0.0.1:5050/health
+```
+
+### Azure y otros destinos
+
+**Clave** `hosting`
+**Definición** Un servicio de hosting administra el entorno donde corre ASP.NET Core. El destino determina cómo se suministran la configuración, el almacenamiento, las claves y el tráfico HTTPS.
+**Búsqueda** Azure App Service hosting ASP.NET Core servicio administrado publicación
+**Para recordar** Identifica qué datos requieren almacenamiento duradero antes de elegir el destino. El ejercicio verificable se ejecuta en Compose local.
+**Referencia** https://learn.microsoft.com/en-us/azure/app-service/quickstart-dotnetcore
+**Ver también** `arquitectura-y-despliegue/compose`, `arquitectura-y-despliegue/proxy`
+
+#### Preparar el ejercicio antes de elegir un destino
+
+**Clave** `hosting-proyecto`
+**Objetivo** Arranca la imagen localmente. Para App Service, sigue la referencia de publicación con tu propia suscripción y adapta persistencia, TLS y credenciales.
+**Proyecto** `todo-deploy`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** Docker Engine, Compose v2 y acceso a las imágenes base y a NuGet para la primera compilación.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** En local responde `200`. Azure queda como receta externa sin verificación en una suscripción.
+
+```bash
+# Inicializa TODO_ANA_PASSWORD como indica el README.
+docker compose up --build -d
+curl -fsS http://127.0.0.1:5050/health
+```
+
 ## Fuentes
 
 - [Tipos de C# en Microsoft Learn](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/types/)

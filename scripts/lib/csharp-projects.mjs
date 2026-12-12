@@ -7,6 +7,22 @@ const todoCore = [
   'Todo.Core/Models/TodoItem.cs', 'Todo.Core/Models/User.cs', 'Todo.Core/Services/ITodoService.cs',
   'Todo.Core/Services/InMemoryTodoService.cs',
 ];
+const todoWeb = [
+  '.gitignore', '.config/dotnet-tools.json', 'Directory.Build.props', 'global.json', 'NuGet.Config', 'README.md', 'Todo.Web.slnx',
+  'Todo.Web/Todo.Web.csproj', 'Todo.Web/packages.lock.json', 'Todo.Web/Program.cs', 'Todo.Web/appsettings.json',
+  'Todo.Web/Controllers/AccountController.cs', 'Todo.Web/Controllers/TodoController.cs',
+  'Todo.Web/Models/CreateTodoDto.cs', 'Todo.Web/Models/SignInDto.cs', 'Todo.Web/Models/TodoResponse.cs',
+  'Todo.Web/Models/TodoPage.cs', 'Todo.Web/Models/UpdateTodoDto.cs', 'Todo.Web/Services/TodoOptions.cs',
+  'Todo.Web/Services/TodoAccess.cs', 'Todo.Web/Services/TodoAccounts.cs', 'Todo.Web/Services/TodoAntiforgeryFilter.cs',
+  'Todo.Web/Services/TodoService.cs', 'Todo.Web/Data/TodoDbContext.cs',
+  'Todo.Web/Data/Migrations/20261211235829_InitialCreate.cs',
+  'Todo.Web/Data/Migrations/20261211235829_InitialCreate.Designer.cs',
+  'Todo.Web/Data/Migrations/20261212010320_AddIdentity.cs', 'Todo.Web/Data/Migrations/20261212010320_AddIdentity.Designer.cs',
+  'Todo.Web/Data/Migrations/TodoDbContextModelSnapshot.cs', 'Todo.Web/Views/Account/SignIn.cshtml',
+  'Todo.Web/Views/_ViewImports.cshtml', 'Todo.Web/Views/Todo/Index.cshtml', 'Todo.Web/Views/Todo/_AddItem.cshtml',
+  'Todo.Web.Tests/Todo.Web.Tests.csproj', 'Todo.Web.Tests/TodoRoutesTests.cs', 'Todo.Web.Tests/TodoDatabase.cs',
+  'Todo.Web.Tests/TodoDataTests.cs', 'Todo.Web.Tests/TodoSecurityTests.cs', 'Todo.Web.Tests/packages.lock.json', ...todoCore,
+];
 const projects = new Map(Object.entries({
   'todo-console': [
     '.gitignore', 'Directory.Build.props', 'global.json', 'NuGet.Config', 'README.md', 'Todo.slnx', 'tools/ContarTareas.cs',
@@ -14,22 +30,12 @@ const projects = new Map(Object.entries({
     'Todo.Console/GlobalUsings.cs', 'Todo.Console/Program.cs', 'Todo.Tests/Todo.Tests.csproj',
     'Todo.Tests/packages.lock.json', 'Todo.Tests/TodoServiceTests.cs',
   ],
-  'todo-web': [
-    '.gitignore', '.config/dotnet-tools.json', 'Directory.Build.props', 'global.json', 'NuGet.Config', 'README.md', 'Todo.Web.slnx',
-    'Todo.Web/Todo.Web.csproj', 'Todo.Web/packages.lock.json', 'Todo.Web/Program.cs', 'Todo.Web/appsettings.json',
-    'Todo.Web/Controllers/AccountController.cs', 'Todo.Web/Controllers/TodoController.cs',
-    'Todo.Web/Models/CreateTodoDto.cs', 'Todo.Web/Models/SignInDto.cs', 'Todo.Web/Models/TodoResponse.cs',
-    'Todo.Web/Models/TodoPage.cs', 'Todo.Web/Models/UpdateTodoDto.cs', 'Todo.Web/Services/TodoOptions.cs',
-    'Todo.Web/Services/TodoAccess.cs', 'Todo.Web/Services/TodoAccounts.cs', 'Todo.Web/Services/TodoAntiforgeryFilter.cs',
-    'Todo.Web/Services/TodoService.cs', 'Todo.Web/Data/TodoDbContext.cs',
-    'Todo.Web/Data/Migrations/20261211235829_InitialCreate.cs',
-    'Todo.Web/Data/Migrations/20261211235829_InitialCreate.Designer.cs',
-    'Todo.Web/Data/Migrations/20261212010320_AddIdentity.cs', 'Todo.Web/Data/Migrations/20261212010320_AddIdentity.Designer.cs',
-    'Todo.Web/Data/Migrations/TodoDbContextModelSnapshot.cs', 'Todo.Web/Views/Account/SignIn.cshtml',
-    'Todo.Web/Views/_ViewImports.cshtml', 'Todo.Web/Views/Todo/Index.cshtml', 'Todo.Web/Views/Todo/_AddItem.cshtml',
-    'Todo.Web.Tests/Todo.Web.Tests.csproj', 'Todo.Web.Tests/TodoRoutesTests.cs', 'Todo.Web.Tests/TodoDatabase.cs',
-    'Todo.Web.Tests/TodoDataTests.cs', 'Todo.Web.Tests/TodoSecurityTests.cs', 'Todo.Web.Tests/packages.lock.json', ...todoCore,
+  'todo-web': todoWeb,
+  'windows-forms': [
+    '.gitignore', 'Directory.Build.props', 'README.md', 'WinForms/WinForms.csproj', 'WinForms/Program.cs',
+    'WinForms/MainForm.cs', 'WinForms/MainForm.Designer.cs', 'WinForms.Checks/WinForms.Checks.csproj', 'WinForms.Checks/Program.cs',
   ],
+  'todo-deploy': ['.gitignore', '.dockerignore', 'Dockerfile', 'compose.yaml', 'README.md', ...todoWeb.map(path => 'todo-web/' + path)],
   'ado-sqlserver': [
     '.gitignore', 'AdoSqlServer.csproj', 'global.json', 'NuGet.Config', 'README.md', 'Program.cs',
     'TodoCommands.cs', 'schema.sql', 'seed.sql', 'packages.lock.json',
@@ -41,8 +47,9 @@ const projects = new Map(Object.entries({
   'native-interop': ['README.md', 'NativeInterop.csproj', 'Program.cs', 'native/sum.c'],
   'native-aot': ['README.md', 'NativeAot.csproj', 'Program.cs'],
 }));
-const languages = {c: 'c', cs: 'csharp', cshtml: 'html', csproj: 'xml', json: 'json', props: 'xml', slnx: 'xml', sql: 'sql'};
+const languages = {c: 'c', cs: 'csharp', cshtml: 'html', csproj: 'xml', json: 'json', props: 'xml', yaml: 'yaml', slnx: 'xml', sql: 'sql'};
 function readSource(folder, path) {
+  if (folder === 'todo-deploy' && path.startsWith('todo-web/')) return readSource('todo-web', path.slice('todo-web/'.length));
   const source = folder === 'todo-web' && todoCore.includes(path) ? 'todo-console' : folder;
   return readFileSync(new URL(source + '/' + path, root), 'utf8').replaceAll('\r\n', '\n');
 }
@@ -55,7 +62,7 @@ export function findCsharpProject(field) {
 }
 
 export function readCsharpProjectExcerpt({folder, files}, path, method) {
-  const language = languages[path.split('.').at(-1)];
+  const language = path === 'Dockerfile' ? 'text' : languages[path.split('.').at(-1)];
   if (!language || !files.includes(path)) throw new Error(`Archivo desconocido de ${folder}: ${path}`);
   const source = readSource(folder, path).trimEnd();
   if (!method) return {filename: path, language, code: source};
