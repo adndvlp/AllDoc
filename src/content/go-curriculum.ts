@@ -947,5 +947,163 @@ export const goCurriculum = [
         "description": "La depuración permite inspeccionar la ejecución con puntos de interrupción. Un perfil de CPU permite examinar en qué funciones se acumulan muestras de trabajo."
       }
     ]
+  },
+  {
+    "key": "concurrencia",
+    "label": "Goroutines y sincronización",
+    "children": [
+      {
+        "id": "lenguajes/go/concurrencia/definicion",
+        "label": "Definición",
+        "description": "Un programa concurrente organiza tareas que pueden avanzar de forma independiente. Go inicia una tarea como goroutine y ofrece canales y primitivas de sincronización para coordinarla."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/goroutines",
+        "label": "go y goroutines",
+        "description": "Una sentencia `go f()` inicia la llamada en una goroutine. La ejecución del llamador sigue mientras el planificador gestiona ambas tareas."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/paralelismo",
+        "label": "Concurrencia y paralelismo",
+        "description": "La concurrencia estructura tareas que pueden avanzar de forma intercalada. El paralelismo permite que varias tareas se ejecuten simultáneamente."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/captura-bucle",
+        "label": "Captura de variables de bucle",
+        "description": "Desde Go 1.22, una variable declarada por el bucle se crea para cada iteración. Una clausura puede referirse a esa variable de su iteración."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/waitgroup",
+        "label": "sync.WaitGroup",
+        "description": "Un `sync.WaitGroup` permite esperar un conjunto de tareas. `Add` registra el trabajo, `Done` lo marca como terminado y `Wait` espera que el contador llegue a cero."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/mutex",
+        "label": "sync.Mutex",
+        "description": "`sync.Mutex` permite que una goroutine a la vez entre a una sección crítica protegida por el mismo bloqueo."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/rwmutex",
+        "label": "sync.RWMutex",
+        "description": "`sync.RWMutex` permite varias lecturas protegidas a la vez o una escritura exclusiva sobre los datos."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/once",
+        "label": "sync.Once",
+        "description": "`sync.Once` ejecuta como máximo una vez la función que recibe `Do`, aunque varias goroutines llamen al mismo valor Once."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/atomic",
+        "label": "sync/atomic",
+        "description": "`sync/atomic` ofrece operaciones indivisibles sobre valores compartidos. Tipos como `atomic.Int64` agrupan métodos para leer, actualizar y comparar ese valor."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/race",
+        "label": "Carreras de datos y go test -race",
+        "description": "Hay una carrera de datos cuando dos goroutines acceden sin sincronización a la misma ubicación y al menos una escribe. El detector instrumenta el programa y puede reportar carreras observadas."
+      },
+      {
+        "id": "lenguajes/go/concurrencia/deadlocks",
+        "label": "Deadlocks",
+        "description": "Un deadlock o interbloqueo ocurre cuando las tareas esperan entre sí o quedan bloqueadas sin una ruta que permita avanzar."
+      }
+    ]
+  },
+  {
+    "key": "canales",
+    "label": "Canales",
+    "children": [
+      {
+        "id": "lenguajes/go/canales/definicion",
+        "label": "Definición",
+        "description": "Un canal Go transporta valores de un tipo entre goroutines. Puede coordinar la entrega del siguiente valor y señalar cuándo termina el flujo."
+      },
+      {
+        "id": "lenguajes/go/canales/creacion",
+        "label": "make(chan T) y canal nil",
+        "description": "`make(chan T)` crea un canal sin buffer y `make(chan T, n)` reserva espacio para `n` valores. El valor cero de un canal es `nil`."
+      },
+      {
+        "id": "lenguajes/go/canales/envio-recepcion",
+        "label": "Envío y recepción con <-",
+        "description": "`canal <- valor` envía al canal. `<-canal` recibe su siguiente valor. Un canal sin buffer sincroniza el envío y la recepción."
+      },
+      {
+        "id": "lenguajes/go/canales/buffer",
+        "label": "Canales con buffer",
+        "description": "Un canal con buffer permite acumular valores hasta su capacidad. Un envío espera cuando el buffer está lleno y una recepción espera si está vacío y sigue abierto."
+      },
+      {
+        "id": "lenguajes/go/canales/direccionales",
+        "label": "Canales direccionales",
+        "description": "`chan<- T` permite enviar valores. `<-chan T` permite recibirlos. Una función puede limitar así lo que hace con un canal bidireccional."
+      },
+      {
+        "id": "lenguajes/go/canales/close",
+        "label": "close y recepción comma-ok",
+        "description": "`close(canal)` indica que se enviaron todos los valores. La recepción `valor, ok := <-canal` da `ok=false` cuando el canal está cerrado y agotado."
+      },
+      {
+        "id": "lenguajes/go/canales/range",
+        "label": "range sobre canal",
+        "description": "`for valor := range canal` recibe valores hasta que el canal se cierra y se consumen todos los datos pendientes."
+      },
+      {
+        "id": "lenguajes/go/canales/select",
+        "label": "select y default",
+        "description": "`select` espera operaciones sobre canales. Si varios casos pueden avanzar, Go elige uno. Si ninguno puede avanzar y hay `default`, ejecuta ese bloque."
+      },
+      {
+        "id": "lenguajes/go/canales/worker-pool",
+        "label": "Pipeline y worker pool",
+        "description": "Un pipeline encadena etapas que se comunican por canales. Un worker pool usa un número fijo de goroutines para procesar los trabajos de una etapa."
+      }
+    ]
+  },
+  {
+    "key": "tiempo-cancelacion",
+    "label": "Tiempo y cancelación",
+    "children": [
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/definicion",
+        "label": "Definición",
+        "description": "Un plazo limita cuánto puede esperar una operación. Un contexto permite comunicar plazos y cancelación a las goroutines que hacen el trabajo."
+      },
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/time",
+        "label": "time.Duration y time.Time",
+        "description": "`time.Time` representa un instante. `time.Duration` representa una duración que puede sumarse a un instante o calcularse con `Sub`."
+      },
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/timers",
+        "label": "Temporizadores y tickers",
+        "description": "`time.NewTimer` entrega una señal al vencer una vez. `time.NewTicker` entrega señales periódicas hasta que se detiene."
+      },
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/timeout",
+        "label": "time.After y select",
+        "description": "`time.After(d)` devuelve un canal que entrega una señal transcurrida la duración. En un `select` se puede esperar esa señal junto con una respuesta."
+      },
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/context",
+        "label": "context.Context",
+        "description": "`context.Context` lleva señales de cancelación y plazos por una cadena de llamadas. `Done` ofrece la señal y `Err` informa el motivo cuando el contexto termina."
+      },
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/with-cancel",
+        "label": "WithCancel",
+        "description": "`context.WithCancel` crea un contexto derivado y una función que solicita cancelar. Cuando se cancela, el canal `Done` se cierra."
+      },
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/deadline",
+        "label": "WithTimeout y WithDeadline",
+        "description": "`WithTimeout` fija un plazo relativo al instante actual. `WithDeadline` recibe un instante absoluto. En ambos casos, el contexto termina al vencer el plazo o cuando se cancela."
+      },
+      {
+        "id": "lenguajes/go/tiempo-cancelacion/propagacion",
+        "label": "Propagación y cierre de goroutines",
+        "description": "Cancelar un contexto cancela también sus contextos derivados. Cada goroutine debe responder a la señal para terminar y liberar sus recursos."
+      }
+    ]
   }
 ];

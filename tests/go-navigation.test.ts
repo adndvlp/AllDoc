@@ -13,7 +13,7 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica B1 a B4 en Lenguajes y conserva la ficha canónica de append', async () => {
+test('Go publica B1 a B5 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
   assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
@@ -35,6 +35,9 @@ test('Go publica B1 a B4 en Lenguajes y conserva la ficha canónica de append', 
     ['genericos', true, 11, root + '/genericos/definicion'],
     ['paquetes-modulos', true, 14, root + '/paquetes-modulos/definicion'],
     ['pruebas', true, 11, root + '/pruebas/definicion'],
+    ['concurrencia', true, 11, root + '/concurrencia/definicion'],
+    ['canales', true, 9, root + '/canales/definicion'],
+    ['tiempo-cancelacion', true, 8, root + '/tiempo-cancelacion/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -122,6 +125,22 @@ test('la búsqueda de B4 encuentra proyectos, ciclos y herramientas de Go', () =
     ['go mod tidy', 'paquetes-modulos/mod-tidy'],
     ['pruebas de tabla Go', 'pruebas/table-driven'],
     ['go tool pprof', 'pruebas/depuracion-perfilado'],
+  ]) {
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);
+  }
+});
+
+test('la búsqueda de B5 encuentra concurrencia, canales y cancelación', () => {
+  for (const [query, path] of [
+    ['goroutine Go', 'concurrencia/goroutines'],
+    ['sync.WaitGroup', 'concurrencia/waitgroup'],
+    ['WARNING: DATA RACE', 'concurrencia/race'],
+    ['all goroutines are asleep - deadlock!', 'concurrencia/deadlocks'],
+    ['<-', 'canales/envio-recepcion'],
+    ['worker pool Go', 'canales/worker-pool'],
+    ['context.WithCancel', 'tiempo-cancelacion/with-cancel'],
+    ['context.WithDeadline', 'tiempo-cancelacion/deadline'],
   ]) {
     const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
     assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);

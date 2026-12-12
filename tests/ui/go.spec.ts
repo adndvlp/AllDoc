@@ -175,3 +175,35 @@ test('Go: inventario modular con manifiesto, pruebas y descarga del proyecto', a
   await recipe.getByRole('link', {name: 'Descargar proyecto ZIP', exact: true}).click();
   expect((await download).suggestedFilename()).toBe('inventario-modular.zip');
 });
+
+test('Go: inventario concurrente y diagnóstico de carrera con corrección', async ({page}) => {
+  const poolRoute = root + '/canales/worker-pool';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('worker pool Go');
+  await search.locator(`a[href="${poolRoute}"]`).click();
+  await expect(page).toHaveURL(poolRoute);
+
+  const pool = page.locator('[data-go-example="Procesar un inventario con dos workers"]');
+  await pool.getByText('Ver salida esperada', {exact: true}).click();
+  const result = pool.getByRole('region', {name: /^Resultado de/});
+  await expect(result).toContainText('IDs: [1 2 3 4 5]');
+  await expect(result).toContainText('Unidades: 16');
+  await pool.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const download = page.waitForEvent('download');
+  await pool.getByRole('link', {name: 'Descargar proyecto ZIP', exact: true}).click();
+  expect((await download).suggestedFilename()).toBe('procesar-inventario.zip');
+
+  const raceRoute = root + '/concurrencia/race';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await search.getByRole('searchbox').fill('WARNING: DATA RACE');
+  await search.locator(`a[href="${raceRoute}"]`).click();
+  await expect(page).toHaveURL(raceRoute);
+  const unsafe = page.locator('[data-go-example="Detectar dos escrituras sin sincronización"]');
+  await unsafe.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  await expect(unsafe.getByRole('region', {name: /^Resultado de/})).toContainText('WARNING: DATA RACE');
+  const fixed = page.locator('[data-go-example="Proteger el mismo contador con un mutex"]');
+  await expect(fixed.locator('pre').first()).toContainText('mu.Lock()');
+});

@@ -1100,5 +1100,187 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "perfil CPU Go",
     "depuración Go",
     "Delve"
+  ],
+  "lenguajes/go/concurrencia/definicion": [
+    "concurrencia Go",
+    "tareas concurrentes Go",
+    "sincronización Go",
+    "goroutines y sincronización"
+  ],
+  "lenguajes/go/concurrencia/goroutines": [
+    "goroutine Go",
+    "go y goroutines",
+    "go func",
+    "iniciar goroutine",
+    "go statement"
+  ],
+  "lenguajes/go/concurrencia/paralelismo": [
+    "concurrencia vs paralelismo Go",
+    "paralelismo Go",
+    "GOMAXPROCS"
+  ],
+  "lenguajes/go/concurrencia/captura-bucle": [
+    "captura variable bucle Go",
+    "loop variable Go",
+    "closure goroutine",
+    "Go 1.22 range"
+  ],
+  "lenguajes/go/concurrencia/waitgroup": [
+    "sync.WaitGroup",
+    "WaitGroup Go",
+    "WaitGroup.Add",
+    "WaitGroup.Done",
+    "WaitGroup.Go",
+    "esperar goroutines"
+  ],
+  "lenguajes/go/concurrencia/mutex": [
+    "sync.Mutex",
+    "mutex Go",
+    "Lock Unlock Go",
+    "exclusión mutua Go"
+  ],
+  "lenguajes/go/concurrencia/rwmutex": [
+    "sync.RWMutex",
+    "RWMutex Go",
+    "RLock RUnlock",
+    "bloqueo lectores escritores Go"
+  ],
+  "lenguajes/go/concurrencia/once": [
+    "sync.Once",
+    "once.Do",
+    "inicializar una vez Go",
+    "singleton Go"
+  ],
+  "lenguajes/go/concurrencia/atomic": [
+    "sync/atomic",
+    "atomic.Int64",
+    "Add Load Go",
+    "contador atómico Go"
+  ],
+  "lenguajes/go/concurrencia/race": [
+    "go test -race",
+    "detector de carreras Go",
+    "data race Go",
+    "race detected during execution of test",
+    "WARNING: DATA RACE"
+  ],
+  "lenguajes/go/concurrencia/deadlocks": [
+    "deadlock Go",
+    "interbloqueo Go",
+    "bloqueo de canal",
+    "goroutines bloqueadas",
+    "all goroutines are asleep - deadlock!"
+  ],
+  "lenguajes/go/canales/definicion": [
+    "canal Go",
+    "canales Go",
+    "channel Go",
+    "comunicación entre goroutines",
+    "chan T"
+  ],
+  "lenguajes/go/canales/creacion": [
+    "make(chan T)",
+    "make(chan int)",
+    "canal nil Go",
+    "nil channel",
+    "crear canal"
+  ],
+  "lenguajes/go/canales/envio-recepcion": [
+    "<-",
+    "envío y recepción Go",
+    "operador de canal Go",
+    "send receive channel"
+  ],
+  "lenguajes/go/canales/buffer": [
+    "canal con buffer Go",
+    "buffered channel",
+    "len cap canal",
+    "capacidad canal Go"
+  ],
+  "lenguajes/go/canales/direccionales": [
+    "chan<- T",
+    "<-chan T",
+    "canal direccional Go",
+    "send-only",
+    "receive-only"
+  ],
+  "lenguajes/go/canales/close": [
+    "close canal Go",
+    "canal cerrado comma-ok",
+    "receipt ok",
+    "cero false canal go"
+  ],
+  "lenguajes/go/canales/range": [
+    "range sobre canal Go",
+    "for range canal",
+    "drenar canal cerrado"
+  ],
+  "lenguajes/go/canales/select": [
+    "select Go",
+    "select default",
+    "recibir sin bloquear Go",
+    "multiplexar canales Go"
+  ],
+  "lenguajes/go/canales/worker-pool": [
+    "worker pool Go",
+    "pipeline Go",
+    "procesamiento concurrente inventario",
+    "pool de trabajadores",
+    "canal de resultados"
+  ],
+  "lenguajes/go/tiempo-cancelacion/definicion": [
+    "tiempo y cancelación Go",
+    "plazo Go",
+    "cancelación cooperativa Go",
+    "deadline"
+  ],
+  "lenguajes/go/tiempo-cancelacion/time": [
+    "time.Duration",
+    "time.Time",
+    "tiempo Go",
+    "time.Add",
+    "time.Sub",
+    "RFC3339 Go"
+  ],
+  "lenguajes/go/tiempo-cancelacion/timers": [
+    "NewTimer Go",
+    "NewTicker Go",
+    "timer ticker Go",
+    "Timer.Stop",
+    "Ticker.Stop",
+    "ticks Go"
+  ],
+  "lenguajes/go/tiempo-cancelacion/timeout": [
+    "time.After",
+    "timeout select Go",
+    "select plazo Go",
+    "espera limitada Go"
+  ],
+  "lenguajes/go/tiempo-cancelacion/context": [
+    "context.Context",
+    "context.Background",
+    "contexto Go",
+    "Done Err Go",
+    "contexto cancelable"
+  ],
+  "lenguajes/go/tiempo-cancelacion/with-cancel": [
+    "context.WithCancel",
+    "WithCancel Go",
+    "cancelar goroutine Go",
+    "context canceled",
+    "contexto hijo"
+  ],
+  "lenguajes/go/tiempo-cancelacion/deadline": [
+    "context.WithTimeout",
+    "context.WithDeadline",
+    "deadline exceeded",
+    "tiempo límite contextual Go"
+  ],
+  "lenguajes/go/tiempo-cancelacion/propagacion": [
+    "propagación de cancelación Go",
+    "cerrar goroutines",
+    "contexto padre hijo",
+    "context.Done cierre",
+    "WaitGroup cancelación"
   ]
 };

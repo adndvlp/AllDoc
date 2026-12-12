@@ -9,13 +9,15 @@ import JSZip from 'jszip';
 import {prepareGoSource} from '../scripts/lib/go-notes.mjs';
 
 const localProxy = 'GOPROXY="file://$PWD/proxy" GOSUMDB=off ';
+const raceCommand = 'go test -race -count=1 ./...';
+const raceDiagnostic = 'go/concurrencia/race/reproducir-race';
 const tools = new Set([
   'go version', 'gofmt -l main.go', 'go fmt main.go', 'go fmt ./...',
   'go run main.go', 'go run .', 'go run ./app', 'go run ./cmd/inventario', 'go run -tags detallado .', 'go run -mod=vendor .',
   'go build main.go', 'go build .', 'go build ./cmd/inventario', 'go install .',
   'go mod init example.com/alldoc/primero', 'go mod tidy', 'go mod verify', 'go mod vendor', 'go work sync',
   localProxy + 'go mod download example.com/alldoc/etiqueta', localProxy + 'go get example.com/alldoc/etiqueta@v1.0.0',
-  'unzip -oq dependencias.zip', 'go test ./...', 'go vet ./...', 'go doc Total',
+  'unzip -oq dependencias.zip', 'go test ./...', raceCommand, 'go vet ./...', 'go doc Total',
   "go test -run '^TestVacio$'", "go test -run '^TestTotalTabla$'", "go test -v -run '^TestTotal$/^semilla$'",
   "go test -run '^ExampleTotal$'", 'go test -coverprofile cobertura.out ./...', 'go tool cover -func cobertura.out',
   "go test -run '^$' -bench '^BenchmarkTotal$' -benchtime=1x", "go test -run '^FuzzTotal$'",
@@ -45,6 +47,7 @@ function verifyToolOutput(command, actual, id, version) {
   if (command === 'go version') assert.deepEqual(actual, version, id);
   if (command.startsWith('go vet ')) assert.equal(actual.stderr, '', id);
   if (command.startsWith('go test ')) assert.match(actual.stdout, /^ok\s|^PASS$/m, id);
+  if (command === raceCommand) assert.doesNotMatch(actual.stdout + actual.stderr, /WARNING: DATA RACE/, id);
   if (command.includes('-bench ')) assert.match(actual.stdout, /^BenchmarkTotal(?:-\d+)?\s/m, id);
   if (command.includes('-fuzz ')) assert.match(actual.stdout, /^fuzz:/m, id);
   if (command.includes('^TestTotal$/^semilla$')) {
@@ -57,7 +60,7 @@ function verifyToolOutput(command, actual, id, version) {
   if (command === 'go mod verify') assert.match(actual.stdout, /^all modules verified$/m);
 }
 
-test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {timeout: 300_000}, async t => {
+test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {timeout: 360_000}, async t => {
   const workspace = await realpath(await mkdtemp(join(tmpdir(), 'alldoc-go-')));
   t.after(() => rm(workspace, {recursive: true, force: true}));
   const env = {...process.env, GOENV: 'off', GOWORK: 'off', GOFLAGS: '', GOTOOLCHAIN: 'local', GOPROXY: 'off',
@@ -79,10 +82,12 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
   const runtimeStdout = new Map([
     ['go/interfaces/type-assertion/provocar-assertion-incorrecta', ''],
     ['go/errores/panic/interrumpir-inventario', 'liberar\n'],
+    ['go/concurrencia/deadlocks/reproducir-bloqueo', ''],
   ]);
-  assert.equal(recipes.length, 176);
-  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 7);
-  assert.deepEqual(recipes.filter(recipe => recipe.expected.phase === 'ejecucion').map(recipe => recipe.id), [...runtimeStdout.keys()]);
+  assert.equal(recipes.length, 206);
+  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 9);
+  assert.deepEqual(recipes.filter(recipe => recipe.expected.phase === 'ejecucion').map(recipe => recipe.id).sort(),
+    [...runtimeStdout.keys(), raceDiagnostic].sort());
   for (const recipe of recipes) {
     const directory = join(workspace, recipe.id);
     await mkdir(directory, {recursive: true});
@@ -99,13 +104,22 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
       const proxy = command.startsWith(localProxy);
       const executableCommand = proxy ? command.slice(localProxy.length) : command;
       const [program, ...args] = executableCommand.match(/'[^']*'|[^ ]+/g).map(arg => arg.replace(/^'|'$/g, ''));
-      const overrides = proxy ? {...settings, GOPROXY: pathToFileURL(join(directory, 'proxy')).href} : settings;
+      const overrides = {...settings};
+      if (proxy) overrides.GOPROXY = pathToFileURL(join(directory, 'proxy')).href;
+      if (command === raceCommand) Object.assign(overrides, {CGO_ENABLED: '1', GORACE: 'halt_on_error=0'});
       const actual = run(program, args, directory, overrides);
       if (recipe.resultKind === 'diagnostico' && index === commands.length - 1) {
         assert.equal(actual.status, 1, recipe.id);
+        if (recipe.id === raceDiagnostic) {
+          assert.match(actual.stdout, /^WARNING: DATA RACE$/m);
+          assert.match(actual.stdout, /race detected during execution of test/);
+          assert.ok(actual.stdout.includes(recipe.expected.fragment), actual.stdout);
+          t.diagnostic(`${recipe.id} → código ${actual.status} · ${recipe.expected.fragment}`);
+          continue;
+        }
         assert.equal(actual.stdout, runtimeStdout.get(recipe.id) ?? '', recipe.id);
         if (recipe.expected.phase === 'ejecucion') {
-          assert.match(actual.stderr, /^panic: /);
+          assert.match(actual.stderr, /^(?:panic|fatal error): /);
           assert.match(actual.stderr, /^exit status 2$/m);
         } else if ('line' in recipe.expected) {
           assert.ok(actual.stderr.includes(`main.go:${recipe.expected.line}:`), actual.stderr);

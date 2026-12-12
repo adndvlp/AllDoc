@@ -28,7 +28,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
-    if (['B1', 'B2', 'B3', 'B4'].includes(block)) required.set(key, block);
+    if (['B1', 'B2', 'B3', 'B4', 'B5'].includes(block)) required.set(key, block);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
@@ -196,6 +196,39 @@ test('el ZIP publicado del inventario conserva rutas y bytes de la receta', asyn
   for (const file of files) {
     assert.equal(await zip.file('inventario-modular/' + file.path).async('string'), file.code + '\n');
   }
+});
+
+test('B5 publica el procesamiento por lotes, la cancelación y los diagnósticos nativos', () => {
+  const {groups} = parseGoSource(source);
+  const note = path => groups.flatMap(group => group.children).find(({meta}) => meta.id === 'lenguajes/go/' + path)?.body;
+  const pool = note('canales/worker-pool')?.examples[0];
+  assert.ok(pool, 'Falta el worker pool de inventario');
+  assert.equal(pool.archive, 'proyectos/canales/worker-pool/procesar-inventario.zip');
+  assert.deepEqual(pool.expected, {stdout: 'IDs: [1 2 3 4 5]\nUnidades: 16\n', stderr: '', status: 0});
+  assert.match(pool.code, /for range 2/);
+  assert.match(pool.code, /defer close\(trabajos\)/);
+  assert.match(pool.code, /grupo\.Wait\(\)\s+close\(resultados\)/);
+  const poolTests = pool.sourceFiles.find(file => file.path === 'inventario_test.go').code;
+  assert.match(poolTests, /func TestProcesamientoCompleto/);
+  assert.match(poolTests, /func TestCancelacionEnCurso/);
+  assert.doesNotMatch(poolTests, /time\.Sleep/);
+  assert.match(pool.commands, /go test \.\/\.\.\.\ngo run \./);
+
+  for (const [path, stdout] of [
+    ['canales/close', '4 true\n0 false\n'], ['canales/select', 'disponible 4\nsin dato\n'],
+    ['tiempo-cancelacion/with-cancel', 'context canceled\nterminado\n'],
+    ['tiempo-cancelacion/deadline', 'context deadline exceeded true\n'],
+  ]) {
+    assert.deepEqual(note(path).examples[0].expected, {stdout, stderr: '', status: 0}, path);
+  }
+  const [unsafe, fixed] = note('concurrencia/race').examples;
+  assert.deepEqual(unsafe.expected, {phase: 'ejecucion', fragment: 'WARNING: DATA RACE'});
+  assert.match(unsafe.commands, /^go test -race /);
+  assert.match(fixed.commands, /go test -race .*\ngo run \./);
+  assert.match(fixed.code, /sync\.Mutex/);
+  assert.deepEqual(fixed.expected, {stdout: '2\n', stderr: '', status: 0});
+  assert.deepEqual(note('concurrencia/deadlocks').examples[0].expected,
+    {phase: 'ejecucion', fragment: 'all goroutines are asleep - deadlock!'});
 });
 
 test('la muestra de append conserva código, receta local, resultado y referencia', () => {

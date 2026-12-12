@@ -7147,6 +7147,1463 @@ go run .
 
 **Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
 
+## Goroutines y sincronización
+**Clave** `concurrencia`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un programa concurrente organiza tareas que pueden avanzar de forma independiente. Go inicia una tarea como goroutine y ofrece canales y primitivas de sincronización para coordinarla.
+**Búsqueda** concurrencia Go, tareas concurrentes Go, sincronización Go, goroutines y sincronización
+**Para recordar** Decide cómo se entrega el resultado y cómo sabe quien llama que la tarea terminó.
+**Nota** La ejecución de `main` mantiene vivo el programa mientras espera los resultados.
+**Ver también** `concurrencia/goroutines`, `concurrencia/waitgroup`
+**Referencia** https://go.dev/tour/concurrency/1
+
+#### Reunir dos resultados en main
+**Clave** `reunir-resultados`
+**Objetivo** Inicia dos goroutines y suma los dos resultados. La suma es la misma cualquiera que sea el orden de llegada.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	resultados := make(chan int)
+	go func() { resultados <- 4 }()
+	go func() { resultados <- 7 }()
+	fmt.Println(<-resultados + <-resultados)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+### go y goroutines
+**Clave** `goroutines`
+**Definición** Una sentencia `go f()` inicia la llamada en una goroutine. La ejecución del llamador sigue mientras el planificador gestiona ambas tareas.
+**Búsqueda** goroutine Go, go y goroutines, go func, iniciar goroutine, go statement
+**Para recordar** Espera una señal o usa un `WaitGroup` si necesitas que el trabajo termine antes de salir de `main`.
+**Nota** Go evalúa la función y sus argumentos en la goroutine que ejecuta la sentencia `go`.
+**Ver también** `concurrencia/waitgroup`, `concurrencia/captura-bucle`
+**Referencia** https://go.dev/ref/spec#Go_statements
+
+#### Recibir una confirmación de una goroutine
+**Clave** `recibir-confirmacion`
+**Objetivo** Espera a que una tarea envíe su mensaje antes de imprimirlo.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func preparar(confirmacion chan<- string) {
+	confirmacion <- "Inventario preparado"
+}
+func main() {
+	confirmacion := make(chan string)
+	go preparar(confirmacion)
+	fmt.Println(<-confirmacion)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Inventario preparado\n","stderr":"","status":0}
+
+### Concurrencia y paralelismo
+**Clave** `paralelismo`
+**Definición** La concurrencia estructura tareas que pueden avanzar de forma intercalada. El paralelismo permite que varias tareas se ejecuten simultáneamente.
+**Búsqueda** concurrencia vs paralelismo Go, paralelismo Go, GOMAXPROCS
+**Para recordar** `GOMAXPROCS` limita cuántas CPU pueden ejecutar código Go de forma simultánea.
+**Nota** Las goroutines pueden coordinarse y avanzar aun cuando `GOMAXPROCS` sea 1.
+**Ver también** `concurrencia/definicion`, `canales/envio-recepcion`
+**Referencia** https://go.dev/blog/waza-talk
+
+#### Coordinar dos tareas con GOMAXPROCS en 1
+**Clave** `coordinar-en-una-cpu`
+**Objetivo** Configura el proceso con una sola CPU para ejecutar código Go y combina los resultados de dos goroutines.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"runtime"
+)
+
+func main() {
+	anterior := runtime.GOMAXPROCS(1)
+	defer runtime.GOMAXPROCS(anterior)
+
+	resultados := make(chan int)
+	go func() { resultados <- 4 }()
+	go func() { resultados <- 7 }()
+	fmt.Println(runtime.GOMAXPROCS(0), <-resultados+<-resultados)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"1 11\n","stderr":"","status":0}
+
+### Captura de variables de bucle
+**Clave** `captura-bucle`
+**Definición** Desde Go 1.22, una variable declarada por el bucle se crea para cada iteración. Una clausura puede referirse a esa variable de su iteración.
+**Búsqueda** captura variable bucle Go, loop variable Go, closure goroutine, Go 1.22 range
+**Para recordar** Distingue una variable declarada con `:=` en el bucle de una variable exterior a la que el bucle asigna valores con `=`.
+**Nota** Los módulos que usan una versión de lenguaje anterior pueden reproducir las reglas antiguas de captura.
+**Ver también** `funciones/closures`, `concurrencia/goroutines`
+**Referencia** https://go.dev/ref/spec#For_statements
+
+#### Capturar una cantidad por iteración
+**Clave** `leer-cada-iteracion`
+**Objetivo** Libera las goroutines al terminar el bucle, recoge sus cantidades y ordénalas para mostrarlas.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Usa semántica de bucle de Go 1.22 o posterior.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	inicio := make(chan struct{})
+	resultados := make(chan int)
+	for _, cantidad := range []int{4, 7, 9} {
+		go func() {
+			<-inicio
+			resultados <- cantidad
+		}()
+	}
+	close(inicio)
+	totales := make([]int, 0, 3)
+	for range 3 {
+		totales = append(totales, <-resultados)
+	}
+	slices.Sort(totales)
+	fmt.Println(totales)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[4 7 9]\n","stderr":"","status":0}
+
+### sync.WaitGroup
+**Clave** `waitgroup`
+**Definición** Un `sync.WaitGroup` permite esperar un conjunto de tareas. `Add` registra el trabajo, `Done` lo marca como terminado y `Wait` espera que el contador llegue a cero.
+**Búsqueda** sync.WaitGroup, WaitGroup Go, WaitGroup.Add, WaitGroup.Done, WaitGroup.Go, esperar goroutines
+**Para recordar** Registra las tareas antes de esperar. El patrón `defer grupo.Done()` descuenta una tarea cuando termina la goroutine.
+**Nota** Desde Go 1.25, `WaitGroup.Go` registra y lanza una tarea en una sola llamada.
+**Ver también** `concurrencia/goroutines`, `canales/worker-pool`
+**Referencia** https://go.dev/pkg/sync/#WaitGroup
+
+#### Esperar dos actualizaciones de inventario
+**Clave** `esperar-procesamiento`
+**Objetivo** Escribe en dos elementos distintos del array y lee el resultado después de Wait.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	resultados := [2]int{}
+	var grupo sync.WaitGroup
+	grupo.Add(2)
+	for i, cantidad := range []int{4, 7} {
+		go func() {
+			defer grupo.Done()
+			resultados[i] = cantidad
+		}()
+	}
+	grupo.Wait()
+	fmt.Println(resultados)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[4 7]\n","stderr":"","status":0}
+
+### sync.Mutex
+**Clave** `mutex`
+**Definición** `sync.Mutex` permite que una goroutine a la vez entre a una sección crítica protegida por el mismo bloqueo.
+**Búsqueda** sync.Mutex, mutex Go, Lock Unlock Go, exclusión mutua Go
+**Para recordar** Protege las lecturas y escrituras de los datos compartidos con el mismo mutex.
+**Nota** El valor cero es un mutex desbloqueado. No se debe copiar después de empezar a usarlo.
+**Ver también** `concurrencia/rwmutex`, `concurrencia/race`
+**Referencia** https://go.dev/pkg/sync/#Mutex
+
+#### Sumar existencias con un mutex
+**Clave** `acumular-con-lock`
+**Objetivo** Dos goroutines aumentan el mismo total bajo el bloqueo y el lector espera que ambas terminen.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	total := 0
+	var mu sync.Mutex
+	var grupo sync.WaitGroup
+	for _, cantidad := range []int{4, 7} {
+		grupo.Go(func() {
+			mu.Lock()
+			defer mu.Unlock()
+			total += cantidad
+		})
+	}
+	grupo.Wait()
+	fmt.Println(total)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+### sync.RWMutex
+**Clave** `rwmutex`
+**Definición** `sync.RWMutex` permite varias lecturas protegidas a la vez o una escritura exclusiva sobre los datos.
+**Búsqueda** sync.RWMutex, RWMutex Go, RLock RUnlock, bloqueo lectores escritores Go
+**Para recordar** Usa `RLock` y `RUnlock` para leer, y `Lock` y `Unlock` para modificar el mismo estado.
+**Nota** Separa la actualización de la lectura. Una goroutine debe liberar el bloqueo de lectura antes de intentar tomar el de escritura.
+**Ver también** `concurrencia/mutex`
+**Referencia** https://go.dev/pkg/sync/#RWMutex
+
+#### Consultar dos veces un estado protegido
+**Clave** `consultar-stock-protegido`
+**Objetivo** Actualiza el inventario con un bloqueo de escritura y deja que dos lectores consulten la cantidad.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+type Inventario struct {
+	mu    sync.RWMutex
+	stock int
+}
+
+func (i *Inventario) Actualizar(stock int) {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	i.stock = stock
+}
+func (i *Inventario) Unidades() int {
+	i.mu.RLock()
+	defer i.mu.RUnlock()
+	return i.stock
+}
+func main() {
+	var inventario Inventario
+	inventario.Actualizar(7)
+	resultados := make(chan int)
+	for range 2 {
+		go func() { resultados <- inventario.Unidades() }()
+	}
+	fmt.Println(<-resultados + <-resultados)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"14\n","stderr":"","status":0}
+
+### sync.Once
+**Clave** `once`
+**Definición** `sync.Once` ejecuta como máximo una vez la función que recibe `Do`, aunque varias goroutines llamen al mismo valor Once.
+**Búsqueda** sync.Once, once.Do, inicializar una vez Go, singleton Go
+**Para recordar** Comparte el mismo `Once` entre quienes necesitan la inicialización.
+**Nota** Quien llama a `Do` continúa una vez que termina la inicialización.
+**Ver también** `concurrencia/waitgroup`
+**Referencia** https://go.dev/pkg/sync/#Once
+
+#### Inicializar una tabla una sola vez
+**Clave** `preparar-una-vez`
+**Objetivo** Dos tareas solicitan preparar el inventario. El contador muestra que se ejecutó una sola inicialización.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	var unaVez sync.Once
+	var grupo sync.WaitGroup
+	preparaciones := 0
+	preparar := func() { preparaciones++ }
+	for range 2 {
+		grupo.Go(func() {
+			unaVez.Do(preparar)
+		})
+	}
+	grupo.Wait()
+	fmt.Println(preparaciones)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"1\n","stderr":"","status":0}
+
+### sync/atomic
+**Clave** `atomic`
+**Definición** `sync/atomic` ofrece operaciones indivisibles sobre valores compartidos. Tipos como `atomic.Int64` agrupan métodos para leer, actualizar y comparar ese valor.
+**Búsqueda** sync/atomic, atomic.Int64, Add Load Go, contador atómico Go
+**Para recordar** Usa un contador atómico cuando la actualización afecta a un solo valor. Si varios datos forman un estado que debe cambiar en conjunto, protégelo con un mutex.
+**Nota** Los accesos concurrentes al contador deben mantener la misma disciplina de sincronización.
+**Ver también** `concurrencia/mutex`, `concurrencia/race`
+**Referencia** https://go.dev/pkg/sync/atomic/
+
+#### Acumular cantidades con atomic.Int64
+**Clave** `contar-en-atomico`
+**Objetivo** Dos goroutines agregan valores a un único contador y el lector consulta la suma con Load.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+	"sync/atomic"
+)
+
+func main() {
+	var unidades atomic.Int64
+	var grupo sync.WaitGroup
+	for _, cantidad := range []int64{4, 3} {
+		grupo.Go(func() {
+			unidades.Add(cantidad)
+		})
+	}
+	grupo.Wait()
+	fmt.Println(unidades.Load())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+### Carreras de datos y go test -race
+**Clave** `race`
+**Definición** Hay una carrera de datos cuando dos goroutines acceden sin sincronización a la misma ubicación y al menos una escribe. El detector instrumenta el programa y puede reportar carreras observadas.
+**Búsqueda** go test -race, detector de carreras Go, data race Go, race detected during execution of test
+**Para recordar** Ejecuta el detector en una plataforma compatible con CGO y compilador C. Revisa las dos trazas de acceso que señala el informe.
+**Nota** El detector observa los recorridos ejecutados. Amplía las pruebas concurrentes para cubrir también las rutas que no ejercitó la corrida.
+**Ver también** `concurrencia/mutex`, `concurrencia/atomic`
+**Referencia** https://go.dev/doc/articles/race_detector
+
+#### Detectar dos escrituras sin sincronización
+**Clave** `reproducir-race`
+**Objetivo** Libera dos escritores mediante la misma señal y ejecuta la prueba instrumentada para observar el diagnóstico.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Go con soporte para -race, CGO habilitado y compilador C. El fallo de la prueba es intencional.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `diagnostico`
+
+```go
+package main
+
+import "sync"
+
+func sumarDos() int {
+	var total int
+	var grupo sync.WaitGroup
+	inicio := make(chan struct{})
+	for range 2 {
+		grupo.Go(func() {
+			<-inicio
+			total++
+		})
+	}
+	close(inicio)
+	grupo.Wait()
+	return total
+}
+func main() {}
+```
+
+```go conteo_test.go
+package main
+
+import "testing"
+
+func TestConteo(t *testing.T) {
+	_ = sumarDos()
+}
+```
+
+```text go.mod
+module example.com/alldoc/carrera
+
+go 1.27.0
+```
+
+```bash
+go test -race -count=1 ./...
+```
+
+**Resultado esperado** {"phase":"ejecucion","fragment":"WARNING: DATA RACE"}
+
+#### Proteger el mismo contador con un mutex
+**Clave** `corregir-race`
+**Objetivo** Mantén dos escritores y la misma señal de inicio. Protege el incremento y comprueba que se contaron dos unidades.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Go con soporte para -race, CGO habilitado y compilador C. La salida esperada corresponde a go run.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func sumarDos() int {
+	var total int
+	var mu sync.Mutex
+	var grupo sync.WaitGroup
+	inicio := make(chan struct{})
+	for range 2 {
+		grupo.Go(func() {
+			<-inicio
+			mu.Lock()
+			total++
+			mu.Unlock()
+		})
+	}
+	close(inicio)
+	grupo.Wait()
+	return total
+}
+func main() {
+	fmt.Println(sumarDos())
+}
+```
+
+```go conteo_test.go
+package main
+
+import "testing"
+
+func TestConteo(t *testing.T) {
+	if total := sumarDos(); total != 2 {
+		t.Fatalf("sumarDos() = %d, esperado 2", total)
+	}
+}
+```
+
+```text go.mod
+module example.com/alldoc/carrera-corregida
+
+go 1.27.0
+```
+
+```bash
+go test -race -count=1 ./...
+go run .
+```
+
+**Resultado esperado** {"stdout":"2\n","stderr":"","status":0}
+
+### Deadlocks
+**Clave** `deadlocks`
+**Definición** Un deadlock o interbloqueo ocurre cuando las tareas esperan entre sí o quedan bloqueadas sin una ruta que permita avanzar.
+**Búsqueda** deadlock Go, interbloqueo Go, bloqueo de canal, goroutines bloqueadas
+**Para recordar** Al diseñar un canal, identifica quién envía, quién recibe y quién puede cerrar el flujo.
+**Nota** El runtime puede diagnosticar un programa cuando todas las goroutines quedan bloqueadas.
+**Ver también** `canales/envio-recepcion`, `canales/close`
+**Referencia** https://go.dev/ref/spec#Channel_types
+
+#### Observar una recepción sin productor
+**Clave** `reproducir-bloqueo`
+**Objetivo** Espera en un canal que no tiene ningún emisor. El programa mínimo termina con el diagnóstico de deadlock.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La terminación es intencional.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `diagnostico`
+
+```go
+package main
+
+func main() {
+	unidades := make(chan int)
+	<-unidades
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"phase":"ejecucion","fragment":"all goroutines are asleep - deadlock!"}
+
+#### Añadir un emisor para la misma recepción
+**Clave** `emparejar-envio`
+**Objetivo** Inicia una goroutine que envíe una cantidad y permite que main reciba el valor.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	unidades := make(chan int)
+	go func() { unidades <- 4 }()
+	fmt.Println(<-unidades)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+## Canales
+**Clave** `canales`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un canal Go transporta valores de un tipo entre goroutines. Puede coordinar la entrega del siguiente valor y señalar cuándo termina el flujo.
+**Búsqueda** canal Go, canales Go, channel Go, comunicación entre goroutines, chan T
+**Para recordar** Da a cada canal una responsabilidad. Envía resultados por un canal y señala su cierre cuando termine el último envío.
+**Nota** La dirección de un canal se puede restringir en los parámetros de una función.
+**Ver también** `canales/creacion`, `canales/direccionales`
+**Referencia** https://go.dev/ref/spec#Channel_types
+
+#### Transferir una cantidad entre goroutines
+**Clave** `transferir-unidades`
+**Objetivo** Envía un número desde una goroutine y recíbelo desde main.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	unidades := make(chan int)
+	go func() { unidades <- 4 }()
+	fmt.Println("Unidades:", <-unidades)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Unidades: 4\n","stderr":"","status":0}
+
+### make(chan T) y canal nil
+**Clave** `creacion`
+**Definición** `make(chan T)` crea un canal sin buffer y `make(chan T, n)` reserva espacio para `n` valores. El valor cero de un canal es `nil`.
+**Búsqueda** make(chan T), make(chan int), canal nil Go, nil channel, crear canal
+**Para recordar** Inicializa un canal antes de enviar o recibir por él. En un `select`, un canal nil deja su caso bloqueado.
+**Nota** Un envío o recepción directa por un canal nil espera indefinidamente.
+**Ver también** `canales/buffer`, `canales/select`
+**Referencia** https://go.dev/ref/spec#Channel_types
+
+#### Distinguir el canal nil de uno inicializado
+**Clave** `comparar-canal-nil`
+**Objetivo** Comprueba el estado inicial, crea un canal con espacio para un valor y úsalo.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	var unidades chan int
+	fmt.Println(unidades == nil, cap(unidades))
+	unidades = make(chan int, 1)
+	unidades <- 4
+	fmt.Println(unidades == nil, cap(unidades), <-unidades)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"true 0\nfalse 1 4\n","stderr":"","status":0}
+
+### Envío y recepción con <-
+**Clave** `envio-recepcion`
+**Definición** `canal <- valor` envía al canal. `<-canal` recibe su siguiente valor. Un canal sin buffer sincroniza el envío y la recepción.
+**Búsqueda** <-, envío y recepción Go, operador de canal Go, send receive channel
+**Para recordar** Lee la posición de la flecha para distinguir el sentido de cada operación.
+**Nota** La recepción bloquea hasta que llega un valor o el cierre del canal permite terminarla.
+**Ver también** `canales/close`, `canales/direccionales`
+**Referencia** https://go.dev/ref/spec#Receive_operator
+
+#### Coordinar un envío y una recepción
+**Clave** `coordinar-envio`
+**Objetivo** Empareja un envío de una goroutine con una recepción de main.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	canal := make(chan int)
+	go func() {
+		canal <- 7
+	}()
+	valor := <-canal
+	fmt.Println(valor)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+### Canales con buffer
+**Clave** `buffer`
+**Definición** Un canal con buffer permite acumular valores hasta su capacidad. Un envío espera cuando el buffer está lleno y una recepción espera si está vacío y sigue abierto.
+**Búsqueda** canal con buffer Go, buffered channel, len cap canal, capacidad canal Go
+**Para recordar** Usa un buffer para una cola acotada y planifica cómo seguir cuando el productor alcance el límite.
+**Nota** `len` muestra los valores en espera en el momento de consultarlo. Entre goroutines usa `select` para comprobar si una operación puede avanzar.
+**Ver también** `canales/select`, `canales/creacion`
+**Referencia** https://go.dev/ref/spec#Channel_types
+
+#### Observar longitud y capacidad del buffer
+**Clave** `observar-capacidad`
+**Objetivo** Encola dos cantidades, lee una y muestra cuántas quedan.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	pendientes := make(chan int, 2)
+	pendientes <- 4
+	pendientes <- 7
+	fmt.Println(len(pendientes), cap(pendientes))
+	primero := <-pendientes
+	fmt.Println(primero, len(pendientes))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"2 2\n4 1\n","stderr":"","status":0}
+
+### Canales direccionales
+**Clave** `direccionales`
+**Definición** `chan<- T` permite enviar valores. `<-chan T` permite recibirlos. Una función puede limitar así lo que hace con un canal bidireccional.
+**Búsqueda** chan<- T, <-chan T, canal direccional Go, send-only, receive-only
+**Para recordar** Recibe un canal de solo envío en el productor y uno de solo recepción en el consumidor.
+**Nota** Cerrar el canal requiere el extremo con capacidad de envío.
+**Ver también** `canales/envio-recepcion`, `canales/close`
+**Referencia** https://go.dev/ref/spec#Channel_types
+
+#### Separar los extremos de productor y consumidor
+**Clave** `separar-extremos`
+**Objetivo** Envía dos cantidades desde una función de solo envío y consúmelas en otra de solo recepción.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func producir(salida chan<- int) {
+	defer close(salida)
+	salida <- 4
+	salida <- 7
+}
+func total(entrada <-chan int) int {
+	suma := 0
+	for valor := range entrada {
+		suma += valor
+	}
+	return suma
+}
+func main() {
+	cantidades := make(chan int)
+	go producir(cantidades)
+	fmt.Println(total(cantidades))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+### close y recepción comma-ok
+**Clave** `close`
+**Definición** `close(canal)` indica que se enviaron todos los valores. La recepción `valor, ok := <-canal` da `ok=false` cuando el canal está cerrado y agotado.
+**Búsqueda** close canal Go, canal cerrado comma-ok, receipt ok, cero false canal go
+**Para recordar** Cierra desde quien coordina el final de los envíos. Usa el booleano para distinguir el valor cero real del canal agotado.
+**Nota** Los valores ya encolados se pueden recibir después del cierre. Enviar después de cerrar provoca un panic.
+**Ver también** `canales/range`, `canales/direccionales`
+**Referencia** https://go.dev/ref/spec#Close
+
+#### Distinguir un dato pendiente de un canal agotado
+**Clave** `distinguir-cierre`
+**Objetivo** Lee un dato del buffer tras cerrar el canal. La siguiente recepción distingue el cierre por su booleano.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	stock := make(chan int, 1)
+	stock <- 4
+	close(stock)
+	valor, ok := <-stock
+	fmt.Println(valor, ok)
+	valor, ok = <-stock
+	fmt.Println(valor, ok)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 true\n0 false\n","stderr":"","status":0}
+
+### range sobre canal
+**Clave** `range`
+**Definición** `for valor := range canal` recibe valores hasta que el canal se cierra y se consumen todos los datos pendientes.
+**Búsqueda** range sobre canal Go, for range canal, drenar canal cerrado
+**Para recordar** Usa `range` cuando el productor o un coordinador vaya a cerrar el canal al terminar.
+**Ver también** `canales/close`, `canales/worker-pool`
+**Referencia** https://go.dev/ref/spec#For_range
+
+#### Consumir todos los valores antes de terminar
+**Clave** `drenar-canal`
+**Objetivo** Cierra la cola después de enviar tres cantidades y suma sus elementos con range.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	cantidades := make(chan int, 3)
+	for _, valor := range []int{4, 7, 5} {
+		cantidades <- valor
+	}
+	close(cantidades)
+	total := 0
+	for valor := range cantidades {
+		total += valor
+	}
+	fmt.Println(total)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"16\n","stderr":"","status":0}
+
+### select y default
+**Clave** `select`
+**Definición** `select` espera operaciones sobre canales. Si varios casos pueden avanzar, Go elige uno. Si ninguno puede avanzar y hay `default`, ejecuta ese bloque.
+**Búsqueda** select Go, select default, recibir sin bloquear Go, multiplexar canales Go
+**Para recordar** Añade `default` para una operación que deba responder enseguida cuando el canal no tenga datos.
+**Nota** Si el canal puede cerrarse, comprueba el booleano de la recepción para distinguir esa situación.
+**Ver también** `canales/close`, `tiempo-cancelacion/timeout`
+**Referencia** https://go.dev/ref/spec#Select_statements
+
+#### Leer si hay dato disponible
+**Clave** `consultar-sin-espera`
+**Objetivo** Consulta dos veces un canal abierto con un único valor en el buffer. La segunda consulta toma default.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func consultar(entrada <-chan int) {
+	select {
+	case dato := <-entrada:
+		fmt.Println("disponible", dato)
+	default:
+		fmt.Println("sin dato")
+	}
+}
+func main() {
+	entrada := make(chan int, 1)
+	entrada <- 4
+	consultar(entrada)
+	consultar(entrada)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"disponible 4\nsin dato\n","stderr":"","status":0}
+
+### Pipeline y worker pool
+**Clave** `worker-pool`
+**Definición** Un pipeline encadena etapas que se comunican por canales. Un worker pool usa un número fijo de goroutines para procesar los trabajos de una etapa.
+**Búsqueda** worker pool Go, pipeline Go, procesamiento concurrente inventario, pool de trabajadores, canal de resultados
+**Para recordar** Haz que el productor cierre los trabajos. Espera al productor y a los workers antes de cerrar los resultados.
+**Nota** La función de trabajo recibe el contexto para poder cooperar con la cancelación. El ejemplo devuelve los resultados entregados y los ordena por ID.
+**Ver también** `concurrencia/waitgroup`, `tiempo-cancelacion/propagacion`
+**Referencia** https://go.dev/blog/pipelines
+
+#### Procesar un inventario con dos workers
+**Clave** `procesar-inventario`
+**Objetivo** Envía cinco productos a dos workers, comprueba la terminación y la cancelación en curso, y muestra cada ID y la suma de unidades.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. La salida esperada corresponde a go run. Las pruebas usan canales para coordinar la cancelación y un temporizador solo como límite de espera.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"slices"
+	"sync"
+)
+
+type Producto struct {
+	ID    int
+	Stock int
+}
+
+type Resultado struct {
+	ID       int
+	Unidades int
+}
+
+var inventario = []Producto{{1, 4}, {2, 0}, {3, 7}, {4, 4}, {5, 1}}
+
+func contar(_ context.Context, producto Producto) Resultado {
+	return Resultado{ID: producto.ID, Unidades: producto.Stock}
+}
+
+func procesar(ctx context.Context, productos []Producto, contarUnidades func(context.Context, Producto) Resultado) []Resultado {
+	if ctx.Err() != nil {
+		return nil
+	}
+
+	trabajos := make(chan Producto)
+	resultados := make(chan Resultado)
+	var grupo sync.WaitGroup
+
+	grupo.Go(func() {
+		defer close(trabajos)
+		for _, producto := range productos {
+			select {
+			case trabajos <- producto:
+			case <-ctx.Done():
+				return
+			}
+		}
+	})
+
+	for range 2 {
+		grupo.Go(func() {
+			for producto := range trabajos {
+				if ctx.Err() != nil {
+					return
+				}
+				resultado := contarUnidades(ctx, producto)
+				if ctx.Err() != nil {
+					return
+				}
+				select {
+				case resultados <- resultado:
+				case <-ctx.Done():
+					return
+				}
+			}
+		})
+	}
+
+	go func() {
+		grupo.Wait()
+		close(resultados)
+	}()
+
+	var salida []Resultado
+	for resultado := range resultados {
+		salida = append(salida, resultado)
+	}
+	slices.SortFunc(salida, func(a, b Resultado) int {
+		return cmp.Compare(a.ID, b.ID)
+	})
+	return salida
+}
+
+func main() {
+	resultados := procesar(context.Background(), inventario, contar)
+	ids := make([]int, 0, len(resultados))
+	unidades := 0
+	for _, resultado := range resultados {
+		ids = append(ids, resultado.ID)
+		unidades += resultado.Unidades
+	}
+	fmt.Println("IDs:", ids)
+	fmt.Println("Unidades:", unidades)
+}
+```
+
+```go inventario_test.go
+package main
+
+import (
+	"context"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestProcesamientoCompleto(t *testing.T) {
+	contexto, cancelar := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancelar()
+	esperado := []Resultado{{1, 4}, {2, 0}, {3, 7}, {4, 4}, {5, 1}}
+	obtenido := procesar(contexto, inventario, contar)
+	if !slices.Equal(obtenido, esperado) {
+		t.Fatalf("resultados = %v, esperados %v", obtenido, esperado)
+	}
+	total := 0
+	for _, resultado := range obtenido {
+		total += resultado.Unidades
+	}
+	if total != 16 {
+		t.Fatalf("total = %d, esperado 16", total)
+	}
+}
+
+func TestLoteVacio(t *testing.T) {
+	if obtenido := procesar(context.Background(), nil, contar); len(obtenido) != 0 {
+		t.Fatalf("resultados inesperados: %v", obtenido)
+	}
+}
+
+func TestCancelacionEnCurso(t *testing.T) {
+	contexto, cancelar := context.WithCancel(context.Background())
+	defer cancelar()
+	iniciados := make(chan struct{}, 2)
+	terminados := make(chan []Resultado, 1)
+	go func() {
+		terminados <- procesar(contexto, inventario, func(ctx context.Context, p Producto) Resultado {
+			iniciados <- struct{}{}
+			<-ctx.Done()
+			return contar(ctx, p)
+		})
+	}()
+
+	limite := time.NewTimer(5 * time.Second)
+	defer limite.Stop()
+	for range 2 {
+		select {
+		case <-iniciados:
+		case <-limite.C:
+			t.Fatal("los dos workers deben iniciar antes de cancelar")
+		}
+	}
+	cancelar()
+	select {
+	case resultados := <-terminados:
+		if len(resultados) != 0 {
+			t.Fatalf("se entregaron resultados después de cancelar: %v", resultados)
+		}
+	case <-limite.C:
+		t.Fatal("el productor y los workers deben terminar al cancelar")
+	}
+}
+```
+
+```text go.mod
+module example.com/alldoc/inventario-concurrente
+
+go 1.27.0
+```
+
+```bash
+go test ./...
+go run .
+```
+
+**Resultado esperado** {"stdout":"IDs: [1 2 3 4 5]\nUnidades: 16\n","stderr":"","status":0}
+
+## Tiempo y cancelación
+**Clave** `tiempo-cancelacion`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un plazo limita cuánto puede esperar una operación. Un contexto permite comunicar plazos y cancelación a las goroutines que hacen el trabajo.
+**Búsqueda** tiempo y cancelación Go, plazo Go, cancelación cooperativa Go, deadline
+**Para recordar** Haz que una espera larga pueda terminar al recibir la señal de cancelación.
+**Nota** El contexto comunica que el trabajo debe detenerse. La función que lo recibe organiza cómo salir y liberar sus recursos.
+**Ver también** `tiempo-cancelacion/context`, `tiempo-cancelacion/with-cancel`
+**Referencia** https://go.dev/pkg/context/
+
+#### Observar un plazo que ya terminó
+**Clave** `observar-plazo-agotado`
+**Objetivo** Crea un contexto con un plazo de cero y espera su señal de fin.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+)
+
+func main() {
+	ctx, cancelar := context.WithTimeout(context.Background(), 0)
+	defer cancelar()
+	<-ctx.Done()
+	fmt.Println(ctx.Err())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"context deadline exceeded\n","stderr":"","status":0}
+
+### time.Duration y time.Time
+**Clave** `time`
+**Definición** `time.Time` representa un instante. `time.Duration` representa una duración que puede sumarse a un instante o calcularse con `Sub`.
+**Búsqueda** time.Duration, time.Time, tiempo Go, time.Add, time.Sub, RFC3339 Go
+**Para recordar** Combina las unidades del paquete `time` para expresar plazos como `90 * time.Second`.
+**Nota** Cuando la zona horaria importa para la salida, elige explícitamente la ubicación en que se va a mostrar.
+**Ver también** `tiempo-cancelacion/deadline`
+**Referencia** https://go.dev/pkg/time/
+
+#### Sumar una duración a un instante fijo
+**Clave** `calcular-instante-final`
+**Objetivo** Añade noventa segundos a una hora en UTC y calcula la distancia entre ambos instantes.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	inicio := time.Date(2026, time.December, 12, 11, 58, 30, 0, time.UTC)
+	fin := inicio.Add(90 * time.Second)
+	fmt.Println(fin.Format(time.RFC3339), fin.Sub(inicio))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"2026-12-12T12:00:00Z 1m30s\n","stderr":"","status":0}
+
+### Temporizadores y tickers
+**Clave** `timers`
+**Definición** `time.NewTimer` entrega una señal al vencer una vez. `time.NewTicker` entrega señales periódicas hasta que se detiene.
+**Búsqueda** NewTimer Go, NewTicker Go, timer ticker Go, Timer.Stop, Ticker.Stop, ticks Go
+**Para recordar** Detén un ticker cuando ya no necesites sus señales. `Stop` detiene el envío y el canal permanece abierto.
+**Nota** Un ticker puede omitir señales si el receptor tarda. Para probar la lógica, cuenta señales en vez de afirmar intervalos exactos.
+**Ver también** `tiempo-cancelacion/time`, `tiempo-cancelacion/timeout`
+**Referencia** https://go.dev/pkg/time/#Ticker
+
+#### Recibir una alarma y dos ticks
+**Clave** `recibir-timer-y-ticks`
+**Objetivo** Espera al temporizador y consume dos señales del ticker sin medir sus tiempos de llegada.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	timer := time.NewTimer(0)
+	defer timer.Stop()
+	<-timer.C
+	fmt.Println("timer listo")
+
+	ticker := time.NewTicker(time.Millisecond)
+	defer ticker.Stop()
+	ticks := 0
+	for range 2 {
+		<-ticker.C
+		ticks++
+	}
+	fmt.Println("ticks:", ticks)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"timer listo\nticks: 2\n","stderr":"","status":0}
+
+### time.After y select
+**Clave** `timeout`
+**Definición** `time.After(d)` devuelve un canal que entrega una señal transcurrida la duración. En un `select` se puede esperar esa señal junto con una respuesta.
+**Búsqueda** time.After, timeout select Go, select plazo Go, espera limitada Go
+**Para recordar** Usa un caso para la respuesta y otro para el temporizador. Si ambos están listos, `select` puede elegir cualquiera.
+**Ver también** `canales/select`, `tiempo-cancelacion/timers`
+**Referencia** https://go.dev/pkg/time/#After
+
+#### Terminar una espera cuando vence su plazo
+**Clave** `limitar-espera`
+**Objetivo** Demuestra la rama del temporizador con un plazo de cero y un canal que nunca recibe una respuesta.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	respuesta := make(chan int)
+	select {
+	case dato := <-respuesta:
+		fmt.Println(dato)
+	case <-time.After(0):
+		fmt.Println("Plazo agotado")
+	}
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Plazo agotado\n","stderr":"","status":0}
+
+### context.Context
+**Clave** `context`
+**Definición** `context.Context` lleva señales de cancelación y plazos por una cadena de llamadas. `Done` ofrece la señal y `Err` informa el motivo cuando el contexto termina.
+**Búsqueda** context.Context, context.Background, contexto Go, Done Err Go, contexto cancelable
+**Para recordar** Recibe el contexto como primer parámetro cuando una función deba participar en la cancelación de quien la llama.
+**Nota** `context.Background()` permite iniciar el contexto raíz de un programa.
+**Ver también** `tiempo-cancelacion/with-cancel`, `tiempo-cancelacion/propagacion`
+**Referencia** https://go.dev/pkg/context/#Context
+
+#### Consultar si hay plazo y señal de cancelación
+**Clave** `consultar-contexto`
+**Objetivo** Crea un contexto cancelable sin plazo propio y consulta qué propiedades están disponibles.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+)
+
+func main() {
+	ctx, cancelar := context.WithCancel(context.Background())
+	defer cancelar()
+	_, tienePlazo := ctx.Deadline()
+	fmt.Println(tienePlazo, ctx.Done() != nil)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"false true\n","stderr":"","status":0}
+
+### WithCancel
+**Clave** `with-cancel`
+**Definición** `context.WithCancel` crea un contexto derivado y una función que solicita cancelar. Cuando se cancela, el canal `Done` se cierra.
+**Búsqueda** context.WithCancel, WithCancel Go, cancelar goroutine Go, context canceled, contexto hijo
+**Para recordar** Llama a la función de cancelación para liberar los recursos del contexto. Espera una confirmación si necesitas saber cuándo terminó el trabajo.
+**Nota** El contexto puede terminar por su propia cancelación o por la de su padre.
+**Ver también** `tiempo-cancelacion/context`, `tiempo-cancelacion/propagacion`
+**Referencia** https://go.dev/pkg/context/#WithCancel
+
+#### Cancelar una tarea y esperar su confirmación
+**Clave** `confirmar-cancelacion`
+**Objetivo** Coordina el inicio mediante un canal, cancela el contexto y espera que la goroutine confirme el motivo antes de imprimir terminado.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+)
+
+func main() {
+	ctx, cancelar := context.WithCancel(context.Background())
+	defer cancelar()
+	iniciado := make(chan struct{})
+	terminado := make(chan error)
+	go func() {
+		close(iniciado)
+		<-ctx.Done()
+		terminado <- ctx.Err()
+	}()
+	<-iniciado
+	cancelar()
+	fmt.Println(<-terminado)
+	fmt.Println("terminado")
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"context canceled\nterminado\n","stderr":"","status":0}
+
+### WithTimeout y WithDeadline
+**Clave** `deadline`
+**Definición** `WithTimeout` fija un plazo relativo al instante actual. `WithDeadline` recibe un instante absoluto. En ambos casos, el contexto termina al vencer el plazo o cuando se cancela.
+**Búsqueda** context.WithTimeout, context.WithDeadline, deadline exceeded, tiempo límite contextual Go
+**Para recordar** Llama a la función de cancelación aunque la tarea termine antes del plazo.
+**Nota** Si el padre vence antes, su plazo también limita al contexto derivado.
+**Ver también** `tiempo-cancelacion/time`, `tiempo-cancelacion/context`
+**Referencia** https://go.dev/pkg/context/#WithDeadline
+
+#### Comprobar un plazo relativo y uno absoluto
+**Clave** `comprobar-deadline`
+**Objetivo** Obtén un instante límite desde WithTimeout y crea un segundo contexto que use ese mismo plazo con WithDeadline.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+)
+
+func main() {
+	relativo, cancelarRelativo := context.WithTimeout(context.Background(), 0)
+	defer cancelarRelativo()
+	instante, _ := relativo.Deadline()
+	absoluto, cancelarAbsoluto := context.WithDeadline(context.Background(), instante)
+	defer cancelarAbsoluto()
+	<-absoluto.Done()
+	fmt.Println(absoluto.Err(), errors.Is(relativo.Err(), context.DeadlineExceeded))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"context deadline exceeded true\n","stderr":"","status":0}
+
+### Propagación y cierre de goroutines
+**Clave** `propagacion`
+**Definición** Cancelar un contexto cancela también sus contextos derivados. Cada goroutine debe responder a la señal para terminar y liberar sus recursos.
+**Búsqueda** propagación de cancelación Go, cerrar goroutines, contexto padre hijo, context.Done cierre, WaitGroup cancelación
+**Para recordar** Pasa el contexto derivado al trabajo y usa un `WaitGroup` o un canal para esperar su terminación.
+**Nota** En un pipeline, ofrece una salida por cancelación tanto en el productor como en los envíos de resultados.
+**Ver también** `canales/worker-pool`, `concurrencia/waitgroup`, `tiempo-cancelacion/with-cancel`
+**Referencia** https://go.dev/pkg/context/
+
+#### Propagar la cancelación y esperar dos tareas
+**Clave** `cancelar-desde-el-padre`
+**Objetivo** Cancela el padre, deja que ambas goroutines observen la señal del hijo y espera que terminen.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"sync"
+)
+
+func main() {
+	padre, cancelarPadre := context.WithCancel(context.Background())
+	defer cancelarPadre()
+	hijo, cancelarHijo := context.WithCancel(padre)
+	defer cancelarHijo()
+
+	var grupo sync.WaitGroup
+	salidas := make(chan struct{}, 2)
+	for range 2 {
+		grupo.Go(func() {
+			<-hijo.Done()
+			salidas <- struct{}{}
+		})
+	}
+	cancelarPadre()
+	grupo.Wait()
+	fmt.Println(hijo.Err())
+	fmt.Println(len(salidas), "goroutines cerradas")
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"context canceled\n2 goroutines cerradas\n","stderr":"","status":0}
+
 ## Fuentes
 
 - [Especificación de Go](https://go.dev/ref/spec)
