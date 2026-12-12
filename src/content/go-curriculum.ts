@@ -749,5 +749,66 @@ export const goCurriculum = [
         "description": "Después de adquirir un recurso, puedes diferir su cierre. Si `Close` devuelve un error relevante, recógelo antes de terminar la función."
       }
     ]
+  },
+  {
+    "key": "genericos",
+    "label": "Genéricos",
+    "children": [
+      {
+        "id": "lenguajes/go/genericos/definicion",
+        "label": "Definición",
+        "description": "Los genéricos permiten escribir funciones y tipos parametrizados por uno o más tipos. Al usarlos, Go comprueba las operaciones y los argumentos de tipo."
+      },
+      {
+        "id": "lenguajes/go/genericos/parametros-tipo",
+        "label": "Parámetros de tipo",
+        "description": "Los parámetros de tipo se declaran entre corchetes. En `[K comparable, V any]`, `K` y `V` tienen restricciones diferentes."
+      },
+      {
+        "id": "lenguajes/go/genericos/constraints",
+        "label": "Constraints y conjuntos de tipos",
+        "description": "Una restricción delimita el conjunto de tipos que se pueden usar como argumentos. Las operaciones sobre el parámetro deben ser válidas para los tipos de ese conjunto."
+      },
+      {
+        "id": "lenguajes/go/genericos/constraints-basicas",
+        "label": "any y comparable",
+        "description": "`any` admite cualquier argumento de tipo. Una restricción `comparable` permite aplicar `==` y `!=` a valores del parámetro."
+      },
+      {
+        "id": "lenguajes/go/genericos/uniones",
+        "label": "Uniones y aproximación ~",
+        "description": "En una restricción, `A | B` une conjuntos de tipos. `~int` incluye los tipos cuyo tipo subyacente es `int`."
+      },
+      {
+        "id": "lenguajes/go/genericos/funciones-genericas",
+        "label": "Funciones genéricas e inferencia",
+        "description": "Go puede inferir los argumentos de tipo de una función genérica a partir de los argumentos de la llamada. También puedes escribirlos explícitamente."
+      },
+      {
+        "id": "lenguajes/go/genericos/tipos-genericos",
+        "label": "Tipos genéricos",
+        "description": "Un tipo genérico declara parámetros que aparecen en sus campos u otras partes de su definición. Al instanciarlo, cada parámetro recibe un tipo concreto."
+      },
+      {
+        "id": "lenguajes/go/genericos/alias-genericos",
+        "label": "Alias genéricos de Go 1.24",
+        "description": "Desde Go 1.24, un alias puede declarar parámetros de tipo. Una instancia del alias y su tipo de destino comparten identidad."
+      },
+      {
+        "id": "lenguajes/go/genericos/receptor-generico",
+        "label": "Métodos de tipos genéricos",
+        "description": "Un método de un tipo genérico declara en el receptor los parámetros de ese tipo. La firma del método puede usar esos parámetros."
+      },
+      {
+        "id": "lenguajes/go/genericos/metodos-genericos",
+        "label": "Métodos genéricos de Go 1.27",
+        "description": "Desde Go 1.27, un método de un tipo definido puede declarar sus propios parámetros de tipo tras el nombre. Puede hacerlo tanto en un receptor genérico como en uno sin parámetros."
+      },
+      {
+        "id": "lenguajes/go/genericos/iteradores",
+        "label": "Iteradores y range sobre función de Go 1.23",
+        "description": "Desde Go 1.23, `range` acepta funciones iteradoras. `iter.Seq[T]` recibe una función `yield` a la que entrega cada valor de tipo `T`."
+      }
+    ]
   }
 ];

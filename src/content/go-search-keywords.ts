@@ -863,5 +863,82 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "io.Closer",
     "errors.Join Close",
     "cierre de recursos Go"
+  ],
+  "lenguajes/go/genericos/definicion": [
+    "genéricos Go",
+    "generics Go",
+    "polimorfismo paramétrico",
+    "tipo genérico Go",
+    "función genérica Go"
+  ],
+  "lenguajes/go/genericos/parametros-tipo": [
+    "parámetros de tipo Go",
+    "type parameters Go",
+    "[T any]",
+    "argumentos de tipo Go",
+    "[K comparable",
+    "V any]"
+  ],
+  "lenguajes/go/genericos/constraints": [
+    "constraints Go",
+    "conjunto de tipos",
+    "type set",
+    "restricción de tipo",
+    "constraint no satisfecho",
+    "float64 does not satisfy Cuenta"
+  ],
+  "lenguajes/go/genericos/constraints-basicas": [
+    "any comparable Go",
+    "[T comparable]",
+    "restricción comparable",
+    "igualdad genérica",
+    "constraint any"
+  ],
+  "lenguajes/go/genericos/uniones": [
+    "~int | ~int64",
+    "aproximación ~ Go",
+    "unión de tipos Go",
+    "tipo subyacente Go",
+    "type union"
+  ],
+  "lenguajes/go/genericos/funciones-genericas": [
+    "inferencia de tipos Go",
+    "funciones genéricas",
+    "type inference",
+    "inferencia en literal Go 1.27",
+    "instanciación Go"
+  ],
+  "lenguajes/go/genericos/tipos-genericos": [
+    "tipo genérico Go",
+    "estructura genérica Go",
+    "Caja[T]",
+    "Caja[int]",
+    "generic struct"
+  ],
+  "lenguajes/go/genericos/alias-genericos": [
+    "alias genérico Go 1.24",
+    "generic type alias",
+    "type alias Go",
+    "identidad de tipos"
+  ],
+  "lenguajes/go/genericos/receptor-generico": [
+    "receptor genérico Go",
+    "método de un tipo genérico",
+    "func (c Caja[T])",
+    "generic receiver"
+  ],
+  "lenguajes/go/genericos/metodos-genericos": [
+    "métodos genéricos Go 1.27",
+    "generic methods",
+    "método con parámetros de tipo",
+    "método con tipo propio"
+  ],
+  "lenguajes/go/genericos/iteradores": [
+    "range sobre función Go 1.23",
+    "iteradores Go 1.23",
+    "iter.Seq",
+    "range func",
+    "yield",
+    "iter.Seq2"
   ]
 };

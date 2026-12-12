@@ -5132,6 +5132,554 @@ go run main.go
 
 **Resultado esperado** {"stdout":"true true\n","stderr":"","status":0}
 
+## Genéricos
+**Clave** `genericos`
+
+### Definición
+**Clave** `definicion`
+**Definición** Los genéricos permiten escribir funciones y tipos parametrizados por uno o más tipos. Al usarlos, Go comprueba las operaciones y los argumentos de tipo.
+**Búsqueda** genéricos Go, generics Go, polimorfismo paramétrico, tipo genérico Go, función genérica Go
+**Para recordar** Un parámetro de tipo permite compartir código conservando tipos concretos en cada llamada.
+**Nota** Las funciones y los tipos genéricos se incorporaron en Go 1.18.
+**Ver también** `genericos/parametros-tipo`, `genericos/constraints`
+**Referencia** https://go.dev/ref/spec#Type_parameter_declarations
+
+#### Agrupar valores de tipos diferentes
+**Clave** `agrupar-valores`
+**Objetivo** Usa la misma función con un número y con un nombre. El tipo de los elementos del slice se conserva.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func agrupar[T any](valor T) []T {
+	return []T{valor}
+}
+func main() {
+	fmt.Println(agrupar(4), agrupar("Café"))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"[4] [Café]\n","stderr":"","status":0}
+
+### Parámetros de tipo
+**Clave** `parametros-tipo`
+**Definición** Los parámetros de tipo se declaran entre corchetes. En `[K comparable, V any]`, `K` y `V` tienen restricciones diferentes.
+**Búsqueda** parámetros de tipo Go, type parameters Go, [T any], argumentos de tipo Go, [K comparable, V any]
+**Para recordar** Instanciar una función con `asociar[string, int]` fija los tipos que aparecerán en sus parámetros y resultados.
+**Nota** Los argumentos de tipo van entre corchetes. Los valores de la llamada van entre paréntesis.
+**Ver también** `genericos/constraints-basicas`, `genericos/funciones-genericas`
+**Referencia** https://go.dev/ref/spec#Type_parameter_declarations
+
+#### Crear mapas con argumentos de tipo explícitos
+**Clave** `asociar-tipos`
+**Objetivo** Fija por separado el tipo de las claves y el de los valores en dos llamadas.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func asociar[K comparable, V any](clave K, valor V) map[K]V {
+	return map[K]V{clave: valor}
+}
+func main() {
+	stock := asociar[string, int]("bebidas", 4)
+	productos := asociar[int, string](7, "Café")
+	fmt.Println(stock["bebidas"], productos[7])
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 Café\n","stderr":"","status":0}
+
+### Constraints y conjuntos de tipos
+**Clave** `constraints`
+**Definición** Una restricción delimita el conjunto de tipos que se pueden usar como argumentos. Las operaciones sobre el parámetro deben ser válidas para los tipos de ese conjunto.
+**Búsqueda** constraints Go, conjunto de tipos, type set, restricción de tipo, constraint no satisfecho
+**Para recordar** Selecciona una restricción que permita las operaciones del cuerpo. Al instanciar la función, usa un tipo que la satisfaga.
+**Nota** Una interfaz con términos de tipo, como `~int`, se usa como restricción.
+**Ver también** `genericos/uniones`, `genericos/constraints-basicas`
+**Referencia** https://go.dev/ref/spec#Type_constraints
+
+#### Rechazar un flotante con una restricción de enteros
+**Clave** `rechazar-flotante`
+**Objetivo** Llama con dos literales decimales a una función cuyos argumentos deben ser enteros admitidos por Cuenta.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `diagnostico`
+
+```go
+package main
+
+import "fmt"
+
+type Cuenta interface {
+	~int | ~int64
+}
+
+func sumar[T Cuenta](a, b T) T {
+	return a + b
+}
+func main() {
+	fmt.Println(sumar(2.5, 3.5))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"fragment":"float64 does not satisfy Cuenta","line":13}
+
+#### Sumar valores de un tipo admitido
+**Clave** `sumar-cantidades`
+**Objetivo** Usa cantidades enteras para que el tipo inferido satisfaga la restricción.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Cuenta interface {
+	~int | ~int64
+}
+
+func sumar[T Cuenta](a, b T) T {
+	return a + b
+}
+func main() {
+	fmt.Println(sumar(3, 4))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+### any y comparable
+**Clave** `constraints-basicas`
+**Definición** `any` admite cualquier argumento de tipo. Una restricción `comparable` permite aplicar `==` y `!=` a valores del parámetro.
+**Búsqueda** any comparable Go, [T comparable], restricción comparable, igualdad genérica, constraint any
+**Para recordar** Usa `any` para guardar o devolver valores y `comparable` cuando el cuerpo necesita compararlos o usarlos como claves.
+**Nota** Desde Go 1.20, un tipo de interfaz puede satisfacer `comparable`. Comparar sus valores puede causar un panic si el tipo dinámico carece de comparación.
+**Ver también** `interfaces/any`, `mapas/claves`, `genericos/constraints`
+**Referencia** https://go.dev/ref/spec#Type_constraints
+
+#### Conservar un valor y comparar cantidades
+**Clave** `escoger-restriccion`
+**Objetivo** Devuelve un nombre mediante any y comprueba dos cantidades con comparable.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func conservar[T any](valor T) T {
+	return valor
+}
+func iguales[T comparable](a, b T) bool {
+	return a == b
+}
+func main() {
+	fmt.Println(conservar("Café"), iguales(4, 4), iguales(4, 7))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café true false\n","stderr":"","status":0}
+
+### Uniones y aproximación ~
+**Clave** `uniones`
+**Definición** En una restricción, `A | B` une conjuntos de tipos. `~int` incluye los tipos cuyo tipo subyacente es `int`.
+**Búsqueda** ~int | ~int64, aproximación ~ Go, unión de tipos Go, tipo subyacente Go, type union
+**Para recordar** `~int` admite tanto `int` como un tipo declarado mediante `type Unidades int`.
+**Nota** En una unión, los conjuntos de los términos que son tipos concretos o formas `~T` deben ser disjuntos.
+**Ver también** `tipos/tipos-definidos-alias`, `genericos/constraints`
+**Referencia** https://go.dev/ref/spec#General_interfaces
+
+#### Sumar unidades de un tipo definido
+**Clave** `conservar-tipo-definido`
+**Objetivo** Usa dos valores cuyo tipo subyacente es int y comprueba el tipo que devuelve la función.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Unidades int
+type Cuenta interface {
+	~int | ~int64
+}
+
+func sumar[T Cuenta](a, b T) T {
+	return a + b
+}
+func main() {
+	resultado := sumar(Unidades(4), Unidades(3))
+	fmt.Printf("%T %d\n", resultado, resultado)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"main.Unidades 7\n","stderr":"","status":0}
+
+### Funciones genéricas e inferencia
+**Clave** `funciones-genericas`
+**Definición** Go puede inferir los argumentos de tipo de una función genérica a partir de los argumentos de la llamada. También puedes escribirlos explícitamente.
+**Búsqueda** inferencia de tipos Go, funciones genéricas, type inference, inferencia en literal Go 1.27, instanciación Go
+**Para recordar** Usa argumentos de tipo explícitos cuando el compilador no tenga suficiente información para inferirlos.
+**Nota** Go 1.27 amplía la inferencia de funciones genéricas a contextos de asignación como los valores de un literal compuesto. La forma explícita `[]func(int) string{etiqueta[int]}` también fija el tipo en ese literal.
+**Ver también** `genericos/parametros-tipo`, `genericos/tipos-genericos`
+**Referencia** https://go.dev/ref/spec#Type_inference
+
+#### Comparar instanciación explícita e inferencia
+**Clave** `inferir-argumentos`
+**Objetivo** Pasa int explícitamente y deja que Go infiera string a partir de los valores del segundo llamado.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func primero[T any](a, b T) T {
+	return a
+}
+func main() {
+	cantidad := primero[int](4, 7)
+	etiqueta := primero("Café", "Té")
+	fmt.Println(cantidad, etiqueta)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 Café\n","stderr":"","status":0}
+
+#### Inferir el tipo de una función dentro de un literal
+**Clave** `inferir-en-literal`
+**Objetivo** Usa el tipo de los elementos del slice para que Go infiera el argumento de tipo de etiqueta.
+**Requisitos** Go 1.27 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func etiqueta[T any](dato T) string {
+	return fmt.Sprint(dato, " unidades")
+}
+func main() {
+	formateadores := []func(int) string{etiqueta}
+	fmt.Println(formateadores[0](4))
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 unidades\n","stderr":"","status":0}
+
+### Tipos genéricos
+**Clave** `tipos-genericos`
+**Definición** Un tipo genérico declara parámetros que aparecen en sus campos u otras partes de su definición. Al instanciarlo, cada parámetro recibe un tipo concreto.
+**Búsqueda** tipo genérico Go, estructura genérica Go, Caja[T], Caja[int], generic struct
+**Para recordar** La instancia `Caja[int]` guarda un entero y `Caja[string]` guarda una cadena. Indica los argumentos de tipo al escribir la instancia.
+**Ver también** `genericos/alias-genericos`, `genericos/receptor-generico`
+**Referencia** https://go.dev/ref/spec#Type_definitions
+
+#### Crear dos instancias de una estructura genérica
+**Clave** `crear-cajas-tipadas`
+**Objetivo** Declara una caja de enteros y una de cadenas, y consulta sus valores.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Caja[T any] struct {
+	Valor T
+}
+
+func main() {
+	cantidad := Caja[int]{Valor: 4}
+	nombre := Caja[string]{Valor: "Café"}
+	fmt.Println(cantidad.Valor, nombre.Valor)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 Café\n","stderr":"","status":0}
+
+### Alias genéricos de Go 1.24
+**Clave** `alias-genericos`
+**Definición** Desde Go 1.24, un alias puede declarar parámetros de tipo. Una instancia del alias y su tipo de destino comparten identidad.
+**Búsqueda** alias genérico Go 1.24, generic type alias, type alias Go, identidad de tipos
+**Para recordar** `type Existencia[T any] = Caja[T]` permite usar `Existencia[string]` como otro nombre de `Caja[string]`.
+**Nota** La declaración con `=` conserva la identidad. Una definición como `type Otra[T any] Caja[T]` crea un tipo distinto.
+**Ver también** `genericos/tipos-genericos`, `tipos/tipos-definidos-alias`
+**Referencia** https://go.dev/ref/spec#Alias_declarations
+
+#### Asignar una instancia del alias a su tipo original
+**Clave** `compartir-identidad`
+**Objetivo** Asigna el alias a una variable del tipo original y compara ambos valores.
+**Requisitos** Go 1.24 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Caja[T any] struct {
+	Valor T
+}
+type Existencia[T any] = Caja[T]
+
+func main() {
+	nombre := Existencia[string]{Valor: "Café"}
+	var normal Caja[string] = nombre
+	fmt.Println(normal.Valor, nombre == normal)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"Café true\n","stderr":"","status":0}
+
+### Métodos de tipos genéricos
+**Clave** `receptor-generico`
+**Definición** Un método de un tipo genérico declara en el receptor los parámetros de ese tipo. La firma del método puede usar esos parámetros.
+**Búsqueda** receptor genérico Go, método de un tipo genérico, func (c Caja[T]), generic receiver
+**Para recordar** En `func (c Caja[T]) Obtener() T`, el tipo de retorno proviene de la instancia de `Caja`.
+**Nota** Esta forma está disponible desde Go 1.18. Los parámetros propios declarados tras el nombre del método se incorporaron en Go 1.27.
+**Ver también** `genericos/metodos-genericos`, `metodos/receptor`
+**Referencia** https://go.dev/ref/spec#Method_declarations
+
+#### Leer valores con un método del tipo genérico
+**Clave** `leer-caja`
+**Objetivo** Invoca Obtener en una caja de enteros y otra de cadenas.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Caja[T any] struct {
+	Valor T
+}
+
+func (c Caja[T]) Obtener() T {
+	return c.Valor
+}
+func main() {
+	cantidad := Caja[int]{Valor: 4}
+	nombre := Caja[string]{Valor: "Café"}
+	fmt.Println(cantidad.Obtener(), nombre.Obtener())
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 Café\n","stderr":"","status":0}
+
+### Métodos genéricos de Go 1.27
+**Clave** `metodos-genericos`
+**Definición** Desde Go 1.27, un método de un tipo definido puede declarar sus propios parámetros de tipo tras el nombre. Puede hacerlo tanto en un receptor genérico como en uno sin parámetros.
+**Búsqueda** métodos genéricos Go 1.27, generic methods, método con parámetros de tipo, método con tipo propio
+**Para recordar** En `Transformar[U any]`, `U` pertenece al método. Si el receptor es `Caja[T]`, `T` sigue perteneciendo a la instancia de la caja.
+**Nota** Una interfaz puede declarar parámetros de tipo que sus métodos usen en sus firmas. Cada instancia fija esos tipos para todas sus firmas.
+**Ver también** `genericos/receptor-generico`, `genericos/funciones-genericas`
+**Referencia** https://go.dev/blog/generic-methods
+
+#### Transformar el contenido con un parámetro del método
+**Clave** `transformar-caja`
+**Objetivo** Usa una Caja de enteros y transforma su contenido en una cadena. Go infiere el tipo de salida desde la función.
+**Requisitos** Go 1.27 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Caja[T any] struct {
+	Valor T
+}
+
+func (c Caja[T]) Transformar[U any](convertir func(T) U) U {
+	return convertir(c.Valor)
+}
+func main() {
+	cantidad := Caja[int]{Valor: 4}
+	resultado := cantidad.Transformar(func(n int) string {
+		return fmt.Sprint(n, " unidades")
+	})
+	fmt.Println(resultado)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 unidades\n","stderr":"","status":0}
+
+#### Transformar el contenido con una función compatible
+**Clave** `transformar-con-funcion`
+**Objetivo** Pasa la Caja como primer argumento de una función genérica. Esta forma se puede usar en versiones anteriores a los métodos genéricos.
+**Requisitos** Go 1.18 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+type Caja[T any] struct {
+	Valor T
+}
+
+func transformar[T, U any](c Caja[T], convertir func(T) U) U {
+	return convertir(c.Valor)
+}
+func main() {
+	cantidad := Caja[int]{Valor: 4}
+	resultado := transformar(cantidad, func(n int) string {
+		return fmt.Sprint(n, " unidades")
+	})
+	fmt.Println(resultado)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4 unidades\n","stderr":"","status":0}
+
+### Iteradores y range sobre función de Go 1.23
+**Clave** `iteradores`
+**Definición** Desde Go 1.23, `range` acepta funciones iteradoras. `iter.Seq[T]` recibe una función `yield` a la que entrega cada valor de tipo `T`.
+**Búsqueda** range sobre función Go 1.23, iteradores Go 1.23, iter.Seq, range func, yield, iter.Seq2
+**Para recordar** Cuando `yield` devuelve `false`, termina la iteración sin volver a llamarla.
+**Nota** `iter.Seq2[K, V]` entrega dos valores por iteración. Un `break` en el bucle consumidor hace que `yield` devuelva `false`.
+**Ver también** `control-flujo/break-continue`, `genericos/tipos-genericos`
+**Referencia** https://go.dev/ref/spec#For_range
+
+#### Detener el iterador después de dos valores
+**Clave** `detener-recorrido`
+**Objetivo** Suma unidades hasta alcanzar el umbral y comprueba que el iterador visitó solo dos cantidades.
+**Requisitos** Go 1.23 o posterior. Ejemplo verificado con Go 1.27.4 y la biblioteca estándar.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"fmt"
+	"iter"
+)
+
+func existencias(visitados *int) iter.Seq[int] {
+	return func(yield func(int) bool) {
+		for _, cantidad := range []int{4, 7, 9} {
+			*visitados += 1
+			if !yield(cantidad) {
+				return
+			}
+		}
+	}
+}
+func main() {
+	visitados, total := 0, 0
+	for cantidad := range existencias(&visitados) {
+		fmt.Println(cantidad)
+		total += cantidad
+		if total >= 10 {
+			break
+		}
+	}
+	fmt.Println("visitados:", visitados)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"4\n7\nvisitados: 2\n","stderr":"","status":0}
+
 ## Fuentes
 
 - [Especificación de Go](https://go.dev/ref/spec)

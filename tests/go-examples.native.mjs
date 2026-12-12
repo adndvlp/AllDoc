@@ -35,8 +35,8 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
     ['go/interfaces/type-assertion/provocar-assertion-incorrecta', ''],
     ['go/errores/panic/interrumpir-inventario', 'liberar\n'],
   ]);
-  assert.equal(recipes.length, 136);
-  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 5);
+  assert.equal(recipes.length, 150);
+  assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 6);
   assert.deepEqual(recipes.filter(recipe => recipe.expected.phase === 'ejecucion').map(recipe => recipe.id), [...runtimeStdout.keys()]);
   for (const recipe of recipes) {
     const directory = join(workspace, recipe.id);
@@ -75,10 +75,28 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
       }
     }
   }
-  const selectors = join(workspace, 'go/estructuras/literales-selectores/inicializar-stock-promovido');
-  const earlierLanguage = run('go', ['run', '-gcflags=-lang=go1.26', 'main.go'], selectors);
-  assert.equal(earlierLanguage.status, 1, earlierLanguage.stderr);
-  assert.equal(earlierLanguage.stdout, '');
-  assert.match(earlierLanguage.stderr, /promoted field Inventario\.Stock.*go1\.27/);
-  t.diagnostic('El compilador rechaza el literal con campo promovido al limitar el lenguaje a Go 1.26');
+  const versions = [
+    ['estructuras/literales-selectores/inicializar-stock-promovido', '1.27', '1.26', /promoted field Inventario\.Stock.*go1\.27/],
+    ['genericos/funciones-genericas/inferir-argumentos', '1.18'],
+    ['genericos/funciones-genericas/inferir-en-literal', '1.27'],
+    ['genericos/alias-genericos/compartir-identidad', '1.24'],
+    ['genericos/iteradores/detener-recorrido', '1.23', '1.22', /cannot range over.*requires go1\.23/],
+    ['genericos/metodos-genericos/transformar-caja', '1.27', '1.26', /generic method requires go1\.27/],
+    ['genericos/metodos-genericos/transformar-con-funcion', '1.18'],
+  ];
+  for (const [path, minimum, previous, rejection] of versions) {
+    const recipe = recipes.find(item => item.id === 'go/' + path);
+    assert.ok(recipe, path);
+    const directory = join(workspace, recipe.id);
+    const inLanguageMode = version => run('go', ['run', `-gcflags=-lang=go${version}`, recipe.filename], directory);
+    assert.deepEqual(inLanguageMode(minimum), recipe.expected, recipe.id);
+    t.diagnostic(`${recipe.id} · modo Go ${minimum}: salida comprobada`);
+    if (previous) {
+      const older = inLanguageMode(previous);
+      assert.equal(older.status, 1, older.stderr);
+      assert.equal(older.stdout, '', recipe.id);
+      assert.match(older.stderr, rejection);
+      t.diagnostic(`${recipe.id} · modo Go ${previous}: diagnóstico comprobado`);
+    }
+  }
 });

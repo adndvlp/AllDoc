@@ -13,7 +13,7 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica métodos, interfaces y errores en Lenguajes y conserva la ficha canónica de append', async () => {
+test('Go publica B1 a B3 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
   assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
@@ -32,6 +32,7 @@ test('Go publica métodos, interfaces y errores en Lenguajes y conserva la ficha
     ['metodos', true, 6, root + '/metodos/definicion'],
     ['interfaces', true, 11, root + '/interfaces/definicion'],
     ['errores', true, 11, root + '/errores/definicion'],
+    ['genericos', true, 11, root + '/genericos/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -91,6 +92,20 @@ test('la búsqueda de B3 encuentra métodos, tipos dinámicos y diagnósticos', 
     ['errors.Is errors.As', 'errores/is-as'],
     ['defer LIFO', 'errores/defer'],
     ['panic: estado de inventario inválido', 'errores/panic'],
+  ]) {
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);
+  }
+});
+
+test('la búsqueda encuentra genéricos e iteradores por sintaxis, diagnóstico y versión', () => {
+  for (const [query, path] of [
+    ['float64 does not satisfy Cuenta', 'genericos/constraints'],
+    ['~int | ~int64', 'genericos/uniones'],
+    ['alias genérico Go 1.24', 'genericos/alias-genericos'],
+    ['receptor genérico Go', 'genericos/receptor-generico'],
+    ['métodos genéricos Go 1.27', 'genericos/metodos-genericos'],
+    ['range sobre función Go 1.23', 'genericos/iteradores'],
   ]) {
     const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
     assert.equal(hit?.href, '/apuntes/' + root + '/' + path, query);

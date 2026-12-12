@@ -27,7 +27,7 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
-    if (block === 'B1' || block === 'B2' || (block === 'B3' && key !== 'genericos')) required.set(key, block);
+    if (['B1', 'B2', 'B3'].includes(block)) required.set(key, block);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
@@ -110,6 +110,35 @@ test('B3 comprueba receptores, interfaz nil, assertions, wrapping y defer', () =
   assert.deepEqual(wrongAssertion.expected, {phase: 'ejecucion', fragment: 'interface conversion: interface {} is int, not string'});
   assert.deepEqual(commaOK.expected, {stdout: '"Café" true\n"" false\n', stderr: '', status: 0});
   assert.deepEqual(recipes('errores/panic')[0].expected, {phase: 'ejecucion', fragment: 'panic: estado de inventario inválido'});
+});
+
+test('Genéricos distingue inferencia, constraints y requisitos de versión', () => {
+  const {groups} = parseGoSource(source);
+  const generics = groups.find(group => group.key === 'genericos');
+  assert.ok(generics, 'Falta el grupo de Genéricos');
+  const recipe = id => generics.children.flatMap(({body}) => body.examples)
+    .find(example => example.id === 'go/genericos/' + id);
+
+  const invalid = recipe('constraints/rechazar-flotante');
+  assert.equal(invalid?.resultKind, 'diagnostico');
+  assert.match(invalid.expected.fragment, /float64 does not satisfy Cuenta/);
+  assert.match(invalid.code.split('\n')[invalid.expected.line - 1], /sumar\(2\.5, 3\.5\)/);
+  for (const [id, stdout, minimum] of [
+    ['constraints/sumar-cantidades', '7\n', '1.18'],
+    ['funciones-genericas/inferir-argumentos', '4 Café\n', '1.18'],
+    ['funciones-genericas/inferir-en-literal', '4 unidades\n', '1.27'],
+    ['alias-genericos/compartir-identidad', 'Café true\n', '1.24'],
+    ['metodos-genericos/transformar-caja', '4 unidades\n', '1.27'],
+    ['metodos-genericos/transformar-con-funcion', '4 unidades\n', '1.18'],
+    ['iteradores/detener-recorrido', '4\n7\nvisitados: 2\n', '1.23'],
+  ]) {
+    const example = recipe(id);
+    assert.deepEqual(example?.expected, {stdout, stderr: '', status: 0}, id);
+    assert.ok(example.requirements.startsWith('Go ' + minimum + ' o posterior.'), id);
+  }
+  assert.match(recipe('metodos-genericos/transformar-caja').code, /func \(c Caja\[T\]\) Transformar\[U any\]/);
+  assert.match(recipe('receptor-generico/leer-caja').code, /func \(c Caja\[T\]\) Obtener\(\) T/);
+  assert.match(recipe('iteradores/detener-recorrido').code, /if !yield\(cantidad\) \{\s*return/);
 });
 
 test('la muestra de append conserva código, receta local, resultado y referencia', () => {

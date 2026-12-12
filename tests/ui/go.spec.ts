@@ -126,3 +126,29 @@ test('Go: búsqueda diagnóstica, receptor puntero y assertion corregida', async
   await rightAssertion.getByText('Ver salida esperada', {exact: true}).click();
   await expect(rightAssertion.getByRole('region', {name: /^Resultado de/})).toContainText('false');
 });
+
+test('Go: constraint rechazado y versión del método genérico', async ({page}) => {
+  const constraints = root + '/genericos/constraints';
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('float64 does not satisfy Cuenta');
+  await search.locator(`a[href="${constraints}"]`).click();
+  await expect(page).toHaveURL(constraints);
+
+  const invalid = page.locator('[data-go-example="Rechazar un flotante con una restricción de enteros"]');
+  await invalid.getByText('Ver diagnóstico esperado', {exact: true}).click();
+  await expect(invalid.getByRole('region', {name: /^Resultado de/})).toContainText('float64 does not satisfy Cuenta');
+  const corrected = page.locator('[data-go-example="Sumar valores de un tipo admitido"]');
+  await corrected.getByText('Ver salida esperada', {exact: true}).click();
+  await expect(corrected.getByRole('region', {name: /^Resultado de/})).toContainText('stdout "7\\n"');
+
+  await page.goto(root + '/genericos/metodos-genericos');
+  const method = page.locator('[data-go-example="Transformar el contenido con un parámetro del método"]');
+  await expect(method.locator('pre').first()).toContainText('Transformar[U any]');
+  await method.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(method).toContainText('Go 1.27 o posterior.');
+  const compatible = page.locator('[data-go-example="Transformar el contenido con una función compatible"]');
+  await compatible.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(compatible).toContainText('Go 1.18 o posterior.');
+});
