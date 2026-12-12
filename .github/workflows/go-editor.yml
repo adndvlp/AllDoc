@@ -79,7 +79,7 @@ jobs:
           npm run test:ui -- tests/ui/go.spec.ts tests/ui/go-practice.spec.ts tests/ui/sqlite.spec.ts tests/ui/rust-practice.spec.ts tests/ui/personal-library.spec.ts
           --project=celular-pequeno --project=celular --project=ipad --project=laptop --project=go-firefox --project=go-webkit
           --workers=1 --retries=0 --max-failures=0 --reporter=dot,github,html
-          --grep 'Go práctica:|Go: busca HTTP, descarga sus datos|selección: el botón ejecuta solo la selección|rust práctica: abre bajo demanda|favorito accesible:|recientes: entrada directa'
+          --grep 'Go práctica:|Go: busca HTTP, descarga sus datos|Go: ejercicios integradores|selección: el botón ejecuta solo la selección|rust práctica: abre bajo demanda|favorito accesible:|recientes: entrada directa'
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

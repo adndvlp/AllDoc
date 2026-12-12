@@ -1476,5 +1476,38 @@ export const goKeywords: Readonly<Record<string, readonly string[]>> = {
     "go version -m",
     "distribuir binarios Go",
     "ejecutable"
+  ],
+  "lenguajes/go/ejercicios/definicion": [
+    "ejercicios integradores Go",
+    "proyectos Go",
+    "inventario",
+    "repaso de go test"
+  ],
+  "lenguajes/go/ejercicios/inventario": [
+    "inventario en memoria Go",
+    "25000 centavos inventario",
+    "filtrar agotados",
+    "agrupar productos",
+    "ErrNoEncontrado"
+  ],
+  "lenguajes/go/ejercicios/cli-inventario": [
+    "CLI modular inventario Go",
+    "go run ./cmd/inventario -id 3",
+    "flag.NewFlagSet",
+    "internal inventario"
+  ],
+  "lenguajes/go/ejercicios/procesamiento-concurrente": [
+    "procesamiento concurrente inventario Go",
+    "worker pool de dos goroutines",
+    "lote",
+    "WaitGroup",
+    "cancelación sin goroutines pendientes"
+  ],
+  "lenguajes/go/ejercicios/api-inventario": [
+    "API local inventario Go",
+    "GET /productos",
+    "API REST Go 404 JSON",
+    "httptest",
+    "servidor de inventario"
   ]
 };

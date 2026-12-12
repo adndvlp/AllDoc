@@ -11,7 +11,6 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
   const sdd = await readFile(new URL('go-sdd.md', specs), 'utf8');
   const outline = sdd.split('## 2. Temario y dependencias')[1].split('## 3. Contrato editorial')[0];
   const planned = new Map();
-  const required = new Map();
   const totals = {};
   for (const section of outline.split(/^### /m).slice(1)) {
     const key = /^.+ — `([a-z0-9-]+)`\n/.exec(section)?.[1];
@@ -28,18 +27,50 @@ test('el SDD de Go conserva 26 grupos ordenados y 232 claves de fichas por bloqu
     assert.equal(leaves[0], 'definicion', key);
     assert.equal(new Set(leaves).size, leaves.length, key);
     planned.set(key, leaves);
-    if (block !== 'B7') required.set(key, block);
     totals[block] = (totals[block] ?? 0) + leaves.length;
   }
   assert.equal(planned.size, 26);
   assert.deepEqual(totals, {B1: 55, B2: 49, B3: 39, B4: 25, B5: 28, B6: 31, B7: 5});
   const {groups} = parseGoSource(source);
-  assert.deepEqual(groups.map(({key}) => key), [...planned.keys()].filter(key => groups.some(group => group.key === key)));
+  assert.deepEqual(groups.map(({key}) => key), [...planned.keys()]);
   const published = new Map(groups.map(({key, children}) => [key, children.map(({meta}) => meta.id.split('/').at(-1))]));
-  for (const [key, block] of required) assert.deepEqual(published.get(key), planned.get(key), `Bloque ${block}: ${key}`);
-  for (const {key, children} of groups) {
-    const actual = children.map(({meta}) => meta.id.split('/').at(-1));
-    assert.deepEqual(actual, planned.get(key).filter(leaf => actual.includes(leaf)), key);
+  assert.deepEqual(published, planned);
+});
+
+test('B7 cierra el inventario, la CLI, los workers y la API con proyectos descargables', async () => {
+  const {groups, downloads} = await prepareGoSource(source);
+  const exercises = groups.find(({key}) => key === 'ejercicios');
+  assert.ok(exercises, 'Faltan los ejercicios integradores de Go');
+  const recipes = new Map(exercises.children.map(({meta, body}) => [meta.id.split('/').at(-1), body.examples[0]]));
+  const memory = recipes.get('inventario');
+  assert.match(memory.code, /Café descafeinado/);
+  assert.match(memory.expected.stdout, /16 unidades, 25000 centavos/);
+  assert.match(memory.expected.stdout, /Agotados: \[2\]/);
+  assert.match(memory.expected.stdout, /producto no encontrado: 99/);
+  const cli = recipes.get('cli-inventario');
+  assert.equal(cli.expected.stdout, 'Pan 7\n');
+  assert.match(cli.commands, /go test \.\/\.\.\.\ngo run \.\/cmd\/inventario -id 3/);
+  const batch = recipes.get('procesamiento-concurrente');
+  assert.match(batch.commands, /go test -race -count=1/);
+  assert.match(batch.expected.stdout, /IDs: \[1 2 3 4 5\]\nUnidades: 16/);
+  assert.match(batch.sourceFiles.find(({path}) => path.endsWith('_test.go')).code, /func TestCancelacionDuranteLote/);
+  const api = recipes.get('api-inventario');
+  assert.match(api.expected.stdout, /^200 \[1 2 3 4 5\]\n200 Pan 7\n404 producto no encontrado\n$/);
+  assert.match(api.sourceFiles.find(({path}) => path.endsWith('httpapi_test.go')).code, /httptest.NewRecorder/);
+
+  for (const recipe of [memory, cli, batch, api]) {
+    assert.ok(recipe.sourceFiles.some(({path}) => path === 'go.mod'), recipe.id);
+    assert.ok(recipe.sourceFiles.some(({path}) => path.endsWith('_test.go')), recipe.id);
+    const published = await readFile(new URL('../static/practice/go/' + recipe.archive, import.meta.url));
+    assert.deepEqual(published, downloads[recipe.archive], recipe.id);
+    const zip = await JSZip.loadAsync(published);
+    const folder = recipe.id.split('/').at(-1);
+    for (const {path, code} of [{path: recipe.filename, code: recipe.code}, ...recipe.sourceFiles]) {
+      assert.equal(await zip.file(folder + '/' + path).async('string'), code + '\n', path);
+    }
+    for (const path of recipe.inputFiles ?? []) {
+      assert.deepEqual(await zip.file(folder + '/' + path).async('nodebuffer'), downloads[path], path);
+    }
   }
 });
 

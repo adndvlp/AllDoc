@@ -114,11 +114,14 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
     ['go/errores/panic/interrumpir-inventario', 'liberar\n'],
     ['go/concurrencia/deadlocks/reproducir-bloqueo', ''],
   ]);
-  assert.equal(recipes.length, 241);
+  assert.equal(recipes.length, 246);
   assert.equal(recipes.filter(recipe => recipe.resultKind === 'diagnostico').length, 9);
   assert.deepEqual(recipes.filter(recipe => recipe.expected.phase === 'ejecucion').map(recipe => recipe.id).sort(),
     [...runtimeStdout.keys(), raceDiagnostic].sort());
-  for (const recipe of recipes) {
+  const group = process.env.GO_RECIPE_GROUP;
+  const selected = group ? recipes.filter(({id}) => id.split('/')[1] === group) : recipes;
+  assert.ok(selected.length, `Grupo de recetas desconocido: ${group}`);
+  for (const recipe of selected) {
     const directory = join(workspace, recipe.id);
     await mkdir(directory, {recursive: true});
     const paths = await extractRecipe(directory, recipe, downloads);
@@ -215,6 +218,7 @@ test('las recetas de Go conservan su salida o diagnóstico con Go 1.27.4', {time
       assert.equal(await readFile(join(directory, 'go.sum'), 'utf8'), expectedSums + '\n');
     }
   }
+  if (group) return;
   const versions = [
     ['estructuras/literales-selectores/inicializar-stock-promovido', '1.27', '1.26', /promoted field Inventario\.Stock.*go1\.27/],
     ['genericos/funciones-genericas/inferir-argumentos', '1.18'],

@@ -10488,6 +10488,969 @@ go version -m inventario
 
 **Resultado esperado** {"stdout":"Inventario listo\n","stderr":"","status":0}
 
+## Ejercicios integradores
+**Clave** `ejercicios`
+
+### Definición
+**Clave** `definicion`
+**Definición** Los ejercicios integradores reúnen colecciones, pruebas, concurrencia y HTTP alrededor del mismo inventario.
+**Búsqueda** ejercicios integradores Go, proyectos Go, inventario, repaso de go test
+**Para recordar** Comprueba primero los cinco productos, las 16 unidades y los 25000 centavos. Usa esos valores para detectar cambios en los otros proyectos.
+**Ver también** `ejercicios/inventario`, `ejercicios/cli-inventario`, `ejercicios/procesamiento-concurrente`, `ejercicios/api-inventario`
+**Referencia** https://go.dev/doc/
+
+#### Comprobar los totales de partida
+**Clave** `comprobar-punto-de-partida`
+**Objetivo** Calcula la cantidad de productos, las existencias totales y el valor del stock en centavos.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	stock := []int{4, 0, 7, 4, 1}
+	precios := []int{2500, 1800, 1200, 1000, 2600}
+	unidades, valor := 0, 0
+	for i, cantidad := range stock {
+		unidades += cantidad
+		valor += cantidad * precios[i]
+	}
+	fmt.Printf("%d productos, %d unidades, %d centavos\n", len(stock), unidades, valor)
+}
+```
+
+```bash
+go run main.go
+```
+
+**Resultado esperado** {"stdout":"5 productos, 16 unidades, 25000 centavos\n","stderr":"","status":0}
+
+### Inventario en memoria
+**Clave** `inventario`
+**Definición** Un slice de productos permite filtrar el stock cero, agrupar por categoría y calcular el valor total sin usar una base de datos.
+**Búsqueda** inventario en memoria Go, 25000 centavos inventario, filtrar agotados, agrupar productos, ErrNoEncontrado
+**Para recordar** Ordena los productos por ID antes de mostrarlos y devuelve un error reconocible cuando un ID no existe.
+**Ver también** `estructuras/definicion`, `biblioteca/ordenacion`, `ejercicios/cli-inventario`
+**Referencia** https://go.dev/pkg/slices/
+
+#### Agrupar el inventario y comprobar sus invariantes
+**Clave** `resumir-inventario-en-memoria`
+**Objetivo** Calcula el informe, filtra el producto agotado y prueba la búsqueda de un ID inexistente.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+)
+
+type Producto struct {
+	ID             int
+	Nombre         string
+	Categoria      string
+	Stock          int
+	PrecioCentavos int
+}
+
+var categorias = []string{"alimentos", "bebidas", "otros"}
+var errNoEncontrado = errors.New("producto no encontrado")
+
+func semilla() []Producto {
+	return []Producto{
+		{1, "Café", "bebidas", 4, 2500},
+		{2, "Té", "bebidas", 0, 1800},
+		{3, "Pan", "alimentos", 7, 1200},
+		{4, "Agua", "bebidas", 4, 1000},
+		{5, "Café descafeinado", "bebidas", 1, 2600},
+	}
+}
+
+type Resumen struct {
+	Unidades      int
+	ValorCentavos int
+	Agotados      []int
+	PorCategoria  map[string][]int
+}
+
+func resumir(productos []Producto) (Resumen, error) {
+	ordenados := slices.Clone(productos)
+	slices.SortFunc(ordenados, func(a, b Producto) int { return cmp.Compare(a.ID, b.ID) })
+	resumen := Resumen{PorCategoria: make(map[string][]int)}
+	for i, producto := range ordenados {
+		if producto.ID <= 0 || strings.TrimSpace(producto.Nombre) == "" ||
+			producto.Stock < 0 || producto.PrecioCentavos < 0 || !slices.Contains(categorias, producto.Categoria) {
+			return Resumen{}, fmt.Errorf("producto inválido: %d", producto.ID)
+		}
+		if i > 0 && ordenados[i-1].ID == producto.ID {
+			return Resumen{}, fmt.Errorf("ID duplicado: %d", producto.ID)
+		}
+		resumen.Unidades += producto.Stock
+		resumen.ValorCentavos += producto.Stock * producto.PrecioCentavos
+		resumen.PorCategoria[producto.Categoria] = append(resumen.PorCategoria[producto.Categoria], producto.ID)
+		if producto.Stock == 0 {
+			resumen.Agotados = append(resumen.Agotados, producto.ID)
+		}
+	}
+	return resumen, nil
+}
+
+func buscar(productos []Producto, id int) (Producto, error) {
+	for _, producto := range productos {
+		if producto.ID == id {
+			return producto, nil
+		}
+	}
+	return Producto{}, fmt.Errorf("%w: %d", errNoEncontrado, id)
+}
+
+func main() {
+	productos := semilla()
+	resumen, err := resumir(productos)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%d productos, %d unidades, %d centavos\n", len(productos), resumen.Unidades, resumen.ValorCentavos)
+	for _, categoria := range categorias {
+		fmt.Printf("%s: %v\n", categoria, resumen.PorCategoria[categoria])
+	}
+	fmt.Println("Agotados:", resumen.Agotados)
+	if _, err := buscar(productos, 99); errors.Is(err, errNoEncontrado) {
+		fmt.Println(err)
+	}
+}
+```
+
+```text go.mod
+module example.com/alldoc/ejercicio-inventario
+
+go 1.27.0
+```
+
+```go inventario_test.go
+package main
+
+import (
+	"errors"
+	"slices"
+	"testing"
+)
+
+func TestResumenOrdenado(t *testing.T) {
+	productos := semilla()
+	slices.Reverse(productos)
+	got, err := resumir(productos)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Unidades != 16 || got.ValorCentavos != 25000 || !slices.Equal(got.Agotados, []int{2}) ||
+		!slices.Equal(got.PorCategoria["bebidas"], []int{1, 2, 4, 5}) ||
+		!slices.Equal(got.PorCategoria["alimentos"], []int{3}) || len(got.PorCategoria["otros"]) != 0 ||
+		productos[0].ID != 5 {
+		t.Fatalf("resumen o entrada incorrectos: %+v, primer ID %d", got, productos[0].ID)
+	}
+}
+
+func TestInventarioVacioYBusqueda(t *testing.T) {
+	got, err := resumir(nil)
+	if err != nil || got.Unidades != 0 || got.ValorCentavos != 0 || len(got.Agotados) != 0 || len(got.PorCategoria) != 0 {
+		t.Fatalf("inventario vacío: %+v, %v", got, err)
+	}
+	p, err := buscar(semilla(), 3)
+	if err != nil || p.Nombre != "Pan" || p.Stock != 7 {
+		t.Fatalf("producto 3: %+v, %v", p, err)
+	}
+	if _, err := buscar(semilla(), 99); !errors.Is(err, errNoEncontrado) {
+		t.Fatalf("producto 99: %v", err)
+	}
+}
+
+func TestInventarioInvalido(t *testing.T) {
+	casos := []struct {
+		nombre  string
+		cambiar func([]Producto)
+	}{
+		{"duplicado", func(p []Producto) { p[1].ID = p[0].ID }},
+		{"id cero", func(p []Producto) { p[0].ID = 0 }},
+		{"stock negativo", func(p []Producto) { p[0].Stock = -1 }},
+		{"precio negativo", func(p []Producto) { p[0].PrecioCentavos = -1 }},
+		{"nombre vacío", func(p []Producto) { p[0].Nombre = " " }},
+		{"categoría desconocida", func(p []Producto) { p[0].Categoria = "sin-categoria" }},
+	}
+	for _, caso := range casos {
+		t.Run(caso.nombre, func(t *testing.T) {
+			productos := semilla()
+			caso.cambiar(productos)
+			if _, err := resumir(productos); err == nil {
+				t.Fatal("se aceptó el inventario inválido")
+			}
+		})
+	}
+}
+```
+
+```bash
+go test ./...
+go run .
+```
+
+**Resultado esperado** {"stdout":"5 productos, 16 unidades, 25000 centavos\nalimentos: [3]\nbebidas: [1 2 4 5]\notros: []\nAgotados: [2]\nproducto no encontrado: 99\n","stderr":"","status":0}
+
+### CLI modular de inventario
+**Clave** `cli-inventario`
+**Definición** La CLI lee la opción -id, carga el inventario JSON y delega la búsqueda al paquete interno.
+**Búsqueda** CLI modular inventario Go, go run ./cmd/inventario -id 3, flag.NewFlagSet, internal inventario
+**Para recordar** Prueba la lógica con datos en memoria y verifica la salida y el código de la CLI con casos de tabla.
+**Nota** Ejecuta los comandos desde la raíz del ZIP. Prueba -id 99 para observar el mensaje de producto ausente.
+**Ver también** `entrada-salida/argumentos`, `pruebas/table-driven`, `ejercicios/inventario`
+**Referencia** https://go.dev/doc/modules/layout
+
+#### Buscar Pan desde una CLI modular
+**Clave** `consultar-inventario-cli`
+**Objetivo** Ejecuta las pruebas de tabla y consulta el producto 3 en el JSON incluido.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4.
+**Perfil** `go-native`
+**Archivo** `cmd/inventario/main.go`
+**Tipo de resultado** `salida`
+**Argumentos** ["-id","3"]
+**Archivos de entrada** ["datos/productos.json"]
+
+```go
+package main
+
+import (
+	"flag"
+	"fmt"
+	"io"
+	"os"
+
+	"example.com/alldoc/inventario-integrador/internal/inventario"
+)
+
+func ejecutar(args []string, salida, errores io.Writer) int {
+	opciones := flag.NewFlagSet("inventario", flag.ContinueOnError)
+	opciones.SetOutput(errores)
+	id := opciones.Int("id", 0, "ID del producto")
+	datos := opciones.String("datos", "datos/productos.json", "ruta del inventario")
+	if err := opciones.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if *id <= 0 || opciones.NArg() != 0 {
+		fmt.Fprintln(errores, "Indica un ID positivo con -id")
+		return 2
+	}
+	f, err := os.Open(*datos)
+	if err != nil {
+		fmt.Fprintln(errores, err)
+		return 1
+	}
+	defer f.Close()
+	productos, err := inventario.Leer(f)
+	if err != nil {
+		fmt.Fprintln(errores, err)
+		return 1
+	}
+	producto, err := inventario.Buscar(productos, *id)
+	if err != nil {
+		fmt.Fprintln(errores, err)
+		return 1
+	}
+	fmt.Fprintln(salida, producto.Nombre, producto.Stock)
+	return 0
+}
+
+func main() {
+	os.Exit(ejecutar(os.Args[1:], os.Stdout, os.Stderr))
+}
+```
+
+```text go.mod
+module example.com/alldoc/inventario-integrador
+
+go 1.27.0
+```
+
+```go internal/inventario/inventario.go
+package inventario
+
+import (
+	"cmp"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strings"
+)
+
+type Producto struct {
+	ID             int    `json:"id"`
+	Nombre         string `json:"nombre"`
+	Categoria      string `json:"categoria"`
+	Stock          int    `json:"stock"`
+	PrecioCentavos int    `json:"precio_centavos"`
+}
+
+var ErrNoEncontrado = errors.New("producto no encontrado")
+
+func Leer(entrada io.Reader) ([]Producto, error) {
+	bytes, err := io.ReadAll(entrada)
+	if err != nil {
+		return nil, err
+	}
+	productos := []Producto{}
+	if err := json.Unmarshal(bytes, &productos); err != nil {
+		return nil, fmt.Errorf("inventario JSON: %w", err)
+	}
+	if productos == nil {
+		return nil, errors.New("el inventario debe ser una lista")
+	}
+	ids := make(map[int]bool, len(productos))
+	for _, p := range productos {
+		if p.ID <= 0 || strings.TrimSpace(p.Nombre) == "" || p.Stock < 0 || p.PrecioCentavos < 0 ||
+			!slices.Contains([]string{"alimentos", "bebidas", "otros"}, p.Categoria) {
+			return nil, fmt.Errorf("producto inválido: %d", p.ID)
+		}
+		if ids[p.ID] {
+			return nil, fmt.Errorf("ID duplicado: %d", p.ID)
+		}
+		ids[p.ID] = true
+	}
+	slices.SortFunc(productos, func(a, b Producto) int { return cmp.Compare(a.ID, b.ID) })
+	return productos, nil
+}
+
+func Buscar(productos []Producto, id int) (Producto, error) {
+	for _, producto := range productos {
+		if producto.ID == id {
+			return producto, nil
+		}
+	}
+	return Producto{}, fmt.Errorf("%w: %d", ErrNoEncontrado, id)
+}
+```
+
+```go internal/inventario/inventario_test.go
+package inventario
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestLeerInventario(t *testing.T) {
+	f, err := os.Open(filepath.Join("..", "..", "datos", "productos.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	productos, err := Leer(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(productos) != 5 || productos[0].Nombre != "Café" || productos[4].ID != 5 {
+		t.Fatalf("inventario: %+v", productos)
+	}
+	for _, caso := range []struct {
+		id, stock int
+		nombre    string
+		falta     bool
+	}{{1, 4, "Café", false}, {3, 7, "Pan", false}, {99, 0, "", true}} {
+		got, err := Buscar(productos, caso.id)
+		if caso.falta {
+			if !errors.Is(err, ErrNoEncontrado) {
+				t.Errorf("ID %d: %v", caso.id, err)
+			}
+		} else if err != nil || got.Nombre != caso.nombre || got.Stock != caso.stock {
+			t.Errorf("ID %d: %+v, %v", caso.id, got, err)
+		}
+	}
+}
+
+func TestDatosValidosEInvalidos(t *testing.T) {
+	p := "{\"id\":3,\"nombre\":\"Pan\",\"categoria\":\"alimentos\",\"stock\":7}"
+	for _, caso := range []struct {
+		nombre, texto string
+		válido        bool
+	}{
+		{"vacío", "[]", true},
+		{"un producto", "[" + p + "]", true},
+		{"duplicado", "[" + p + "," + p + "]", false},
+		{"malformado", "[" + p + ",]", false},
+		{"categoría", "[" + strings.Replace(p, "alimentos", "inventada", 1) + "]", false},
+		{"stock", "[" + strings.Replace(p, ":7", ":-1", 1) + "]", false},
+	} {
+		t.Run(caso.nombre, func(t *testing.T) {
+			if _, err := Leer(strings.NewReader(caso.texto)); (err == nil) != caso.válido {
+				t.Fatalf("resultado inesperado: %v", err)
+			}
+		})
+	}
+}
+```
+
+```go cmd/inventario/main_test.go
+package main
+
+import (
+	"bytes"
+	"path/filepath"
+	"testing"
+)
+
+func TestCLI(t *testing.T) {
+	for _, caso := range []struct {
+		id, salida, errores string
+		estado              int
+	}{
+		{"3", "Pan 7\n", "", 0},
+		{"99", "", "producto no encontrado: 99\n", 1},
+		{"0", "", "Indica un ID positivo con -id\n", 2},
+	} {
+		t.Run(caso.id, func(t *testing.T) {
+			var salida, errores bytes.Buffer
+			estado := ejecutar([]string{"-id", caso.id, "-datos", filepath.Join("..", "..", "datos", "productos.json")}, &salida, &errores)
+			if estado != caso.estado || salida.String() != caso.salida || errores.String() != caso.errores {
+				t.Fatalf("estado %d, salida %q, errores %q", estado, salida.String(), errores.String())
+			}
+		})
+	}
+}
+```
+
+```bash
+go test ./...
+go run ./cmd/inventario -id 3
+```
+
+**Resultado esperado** {"stdout":"Pan 7\n","stderr":"","status":0}
+
+### Procesamiento concurrente
+**Clave** `procesamiento-concurrente`
+**Definición** Dos workers reciben productos por un canal y devuelven su stock. El coordinador espera a los workers y reúne los resultados en orden de ID.
+**Búsqueda** procesamiento concurrente inventario Go, worker pool de dos goroutines, lote, WaitGroup, cancelación sin goroutines pendientes
+**Para recordar** El emisor cierra los trabajos. El coordinador cierra los resultados cuando terminan los workers. Propaga el contexto también a la operación de cada producto.
+**Nota** El informe se entrega completo o se descarta si el contexto se cancela. Las pruebas coordinan la cancelación mediante canales.
+**Ver también** `canales/worker-pool`, `tiempo-cancelacion/propagacion`, `ejercicios/inventario`
+**Referencia** https://go.dev/pkg/sync/#WaitGroup
+
+#### Procesar cinco productos con dos workers
+**Clave** `procesar-el-lote`
+**Objetivo** Comprueba que cada ID se procesa una vez y que ambos workers terminan al cancelar.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Para go test -race usa un sistema compatible con el detector de carreras y un compilador de C.
+**Perfil** `go-native`
+**Archivo** `main.go`
+**Tipo de resultado** `salida`
+
+```go
+package main
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"slices"
+	"sync"
+)
+
+type Producto struct {
+	ID    int
+	Stock int
+}
+
+type Resultado struct {
+	ID       int
+	Unidades int
+}
+
+func semilla() []Producto {
+	return []Producto{{4, 4}, {1, 4}, {5, 1}, {2, 0}, {3, 7}}
+}
+
+func procesar(ctx context.Context, productos []Producto, contar func(context.Context, Producto) int) ([]Resultado, error) {
+	trabajos := make(chan Producto)
+	resultados := make(chan Resultado)
+	emisor := make(chan struct{})
+	go func() {
+		defer close(emisor)
+		defer close(trabajos)
+		for _, producto := range productos {
+			select {
+			case trabajos <- producto:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	var workers sync.WaitGroup
+	for range 2 {
+		workers.Go(func() {
+			for producto := range trabajos {
+				if ctx.Err() != nil {
+					return
+				}
+				resultado := Resultado{producto.ID, contar(ctx, producto)}
+				select {
+				case resultados <- resultado:
+				case <-ctx.Done():
+					return
+				}
+			}
+		})
+	}
+	go func() {
+		workers.Wait()
+		<-emisor
+		close(resultados)
+	}()
+
+	informe := make([]Resultado, 0, len(productos))
+	for resultado := range resultados {
+		informe = append(informe, resultado)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	slices.SortFunc(informe, func(a, b Resultado) int { return cmp.Compare(a.ID, b.ID) })
+	return informe, nil
+}
+
+func main() {
+	resultados, err := procesar(context.Background(), semilla(),
+		func(_ context.Context, producto Producto) int { return producto.Stock })
+	if err != nil {
+		panic(err)
+	}
+	ids := make([]int, 0, len(resultados))
+	unidades := 0
+	for _, resultado := range resultados {
+		ids = append(ids, resultado.ID)
+		unidades += resultado.Unidades
+	}
+	fmt.Println("IDs:", ids)
+	fmt.Println("Unidades:", unidades)
+}
+```
+
+```text go.mod
+module example.com/alldoc/lote-inventario
+
+go 1.27.0
+```
+
+```go lote_test.go
+package main
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestLoteCompleto(t *testing.T) {
+	informe, err := procesar(t.Context(), semilla(),
+		func(_ context.Context, producto Producto) int { return producto.Stock })
+	if err != nil {
+		t.Fatal(err)
+	}
+	esperado := []Resultado{{1, 4}, {2, 0}, {3, 7}, {4, 4}, {5, 1}}
+	if !slices.Equal(informe, esperado) {
+		t.Fatalf("lote: %+v, se esperaba %+v", informe, esperado)
+	}
+}
+
+func TestCancelacionDuranteLote(t *testing.T) {
+	ctx, cancelar := context.WithCancel(t.Context())
+	defer cancelar()
+	plazo := time.NewTimer(3 * time.Second)
+	defer plazo.Stop()
+	iniciados := make(chan int, 2)
+	var activos atomic.Int32
+	type salida struct {
+		informe []Resultado
+		err     error
+	}
+	fin := make(chan salida, 1)
+	go func() {
+		informe, err := procesar(ctx, semilla(), func(ctx context.Context, producto Producto) int {
+			activos.Add(1)
+			defer activos.Add(-1)
+			iniciados <- producto.ID
+			<-ctx.Done()
+			return producto.Stock
+		})
+		fin <- salida{informe, err}
+	}()
+
+	for range 2 {
+		select {
+		case <-iniciados:
+		case <-plazo.C:
+			t.Fatal("no arrancaron ambos workers")
+		}
+	}
+	cancelar()
+	select {
+	case resultado := <-fin:
+		if !errors.Is(resultado.err, context.Canceled) || resultado.informe != nil || activos.Load() != 0 {
+			t.Fatalf("cancelación: %+v, workers activos %d", resultado, activos.Load())
+		}
+	case <-plazo.C:
+		t.Fatal("los workers no terminaron tras cancelar")
+	}
+}
+```
+
+```bash
+go test ./...
+go test -race -count=1 ./...
+go run .
+```
+
+**Resultado esperado** {"stdout":"IDs: [1 2 3 4 5]\nUnidades: 16\n","stderr":"","status":0}
+
+### API local de inventario
+**Clave** `api-inventario`
+**Definición** La API lista productos ordenados con GET /productos y devuelve un producto con GET /productos/{id}. Las respuestas del inventario tienen cuerpo JSON.
+**Búsqueda** API local inventario Go, GET /productos, API REST Go 404 JSON, httptest, servidor de inventario
+**Para recordar** Comprueba por separado el listado, un ID válido, un ID ausente con 404 y un ID mal formado con 400.
+**Nota** Desde la raíz del ZIP ejecuta go run ./cmd/servidor y abre http://127.0.0.1:8080/productos o /productos/3 en tu navegador. Para detenerlo usa Ctrl+C.
+**Ver también** `http/servidor`, `http/json-http`, `ejercicios/cli-inventario`
+**Referencia** https://go.dev/pkg/net/http/httptest/
+
+#### Listar productos y comprobar un 404 en JSON
+**Clave** `servir-api-de-inventario`
+**Objetivo** Ejecuta las pruebas del handler y del servidor local. El modo -comprobar recorre la API y termina.
+**Requisitos** Go 1.27 o posterior. Verificado con Go 1.27.4. Para la prueba de integración el sistema debe permitir conexiones por loopback.
+**Perfil** `go-native`
+**Archivo** `cmd/servidor/main.go`
+**Tipo de resultado** `salida`
+**Argumentos** ["-comprobar"]
+**Archivos de entrada** ["datos/productos.json"]
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"time"
+
+	"example.com/alldoc/inventario-integrador/internal/httpapi"
+	"example.com/alldoc/inventario-integrador/internal/inventario"
+)
+
+func cargar() ([]inventario.Producto, error) {
+	f, err := os.Open("datos/productos.json")
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return inventario.Leer(f)
+}
+
+func comprobar(handler http.Handler) error {
+	consultar := func(path string, destino any) (int, error) {
+		recorder := httptest.NewRecorder()
+		handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))
+		return recorder.Code, json.Unmarshal(recorder.Body.Bytes(), destino)
+	}
+
+	var productos []inventario.Producto
+	estado, err := consultar("/productos", &productos)
+	if err != nil {
+		return err
+	}
+	ids := make([]int, 0, len(productos))
+	for _, p := range productos {
+		ids = append(ids, p.ID)
+	}
+	fmt.Println(estado, ids)
+
+	var p inventario.Producto
+	estado, err = consultar("/productos/3", &p)
+	if err != nil {
+		return err
+	}
+	fmt.Println(estado, p.Nombre, p.Stock)
+
+	var errorJSON struct {
+		Error string `json:"error"`
+	}
+	estado, err = consultar("/productos/99", &errorJSON)
+	if err != nil {
+		return err
+	}
+	fmt.Println(estado, errorJSON.Error)
+	return nil
+}
+
+func main() {
+	prueba := flag.Bool("comprobar", false, "consulta tres rutas y termina")
+	flag.Parse()
+	productos, err := cargar()
+	if err != nil {
+		log.Fatal(err)
+	}
+	handler := httpapi.Rutas(productos)
+	if *prueba {
+		if err := comprobar(handler); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
+	servidor := &http.Server{Addr: "127.0.0.1:8080", Handler: handler, ReadHeaderTimeout: 5 * time.Second}
+	log.Println("Inventario en http://" + servidor.Addr)
+	log.Fatal(servidor.ListenAndServe())
+}
+```
+
+```text go.mod
+module example.com/alldoc/inventario-integrador
+
+go 1.27.0
+```
+
+```go internal/inventario/inventario.go
+package inventario
+
+import (
+	"cmp"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strings"
+)
+
+type Producto struct {
+	ID             int    `json:"id"`
+	Nombre         string `json:"nombre"`
+	Categoria      string `json:"categoria"`
+	Stock          int    `json:"stock"`
+	PrecioCentavos int    `json:"precio_centavos"`
+}
+
+var ErrNoEncontrado = errors.New("producto no encontrado")
+
+func Leer(entrada io.Reader) ([]Producto, error) {
+	bytes, err := io.ReadAll(entrada)
+	if err != nil {
+		return nil, err
+	}
+	productos := []Producto{}
+	if err := json.Unmarshal(bytes, &productos); err != nil {
+		return nil, fmt.Errorf("inventario JSON: %w", err)
+	}
+	if productos == nil {
+		return nil, errors.New("el inventario debe ser una lista")
+	}
+	ids := make(map[int]bool, len(productos))
+	for _, p := range productos {
+		if p.ID <= 0 || strings.TrimSpace(p.Nombre) == "" || p.Stock < 0 || p.PrecioCentavos < 0 ||
+			!slices.Contains([]string{"alimentos", "bebidas", "otros"}, p.Categoria) {
+			return nil, fmt.Errorf("producto inválido: %d", p.ID)
+		}
+		if ids[p.ID] {
+			return nil, fmt.Errorf("ID duplicado: %d", p.ID)
+		}
+		ids[p.ID] = true
+	}
+	slices.SortFunc(productos, func(a, b Producto) int { return cmp.Compare(a.ID, b.ID) })
+	return productos, nil
+}
+
+func Buscar(productos []Producto, id int) (Producto, error) {
+	for _, producto := range productos {
+		if producto.ID == id {
+			return producto, nil
+		}
+	}
+	return Producto{}, fmt.Errorf("%w: %d", ErrNoEncontrado, id)
+}
+```
+
+```go internal/httpapi/httpapi.go
+package httpapi
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+
+	"example.com/alldoc/inventario-integrador/internal/inventario"
+)
+
+type errorJSON struct {
+	Error string `json:"error"`
+}
+
+func responder(w http.ResponseWriter, estado int, datos any) {
+	cuerpo, err := json.Marshal(datos)
+	if err != nil {
+		http.Error(w, "error al serializar la respuesta", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(estado)
+	_, _ = w.Write(cuerpo)
+}
+
+// Rutas recibe los productos validados y ordenados por inventario.Leer.
+func Rutas(productos []inventario.Producto) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /productos", func(w http.ResponseWriter, _ *http.Request) {
+		responder(w, http.StatusOK, productos)
+	})
+	mux.HandleFunc("GET /productos/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.Atoi(r.PathValue("id"))
+		if err != nil || id <= 0 {
+			responder(w, http.StatusBadRequest, errorJSON{"ID inválido"})
+			return
+		}
+		p, err := inventario.Buscar(productos, id)
+		if err != nil {
+			responder(w, http.StatusNotFound, errorJSON{"producto no encontrado"})
+			return
+		}
+		responder(w, http.StatusOK, p)
+	})
+	return mux
+}
+```
+
+```go internal/httpapi/httpapi_test.go
+package httpapi
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+
+	"example.com/alldoc/inventario-integrador/internal/inventario"
+)
+
+func cargarHandler(t *testing.T) http.Handler {
+	t.Helper()
+	f, err := os.Open(filepath.Join("..", "..", "datos", "productos.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	productos, err := inventario.Leer(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return Rutas(productos)
+}
+
+func probarRutas(t *testing.T, consultar func(string) (*http.Response, error)) {
+	t.Helper()
+	for _, caso := range []struct {
+		ruta   string
+		estado int
+		cuerpo string
+	}{
+		{"/productos", 200, ""},
+		{"/productos/3", 200, "{\"id\":3,\"nombre\":\"Pan\",\"categoria\":\"alimentos\",\"stock\":7,\"precio_centavos\":1200}"},
+		{"/productos/99", 404, "{\"error\":\"producto no encontrado\"}"},
+		{"/productos/no-valido", 400, "{\"error\":\"ID inválido\"}"},
+	} {
+		t.Run(caso.ruta, func(t *testing.T) {
+			resp, err := consultar(caso.ruta)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			cuerpo, err := io.ReadAll(resp.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resp.StatusCode != caso.estado || resp.Header.Get("Content-Type") != "application/json" {
+				t.Fatalf("estado %d, cabeceras %v, cuerpo %s", resp.StatusCode, resp.Header, cuerpo)
+			}
+
+			if caso.ruta == "/productos" {
+				var productos []inventario.Producto
+				if err := json.Unmarshal(cuerpo, &productos); err != nil {
+					t.Fatal(err)
+				}
+				var ids []int
+				for _, p := range productos {
+					ids = append(ids, p.ID)
+				}
+				if !slices.Equal(ids, []int{1, 2, 3, 4, 5}) {
+					t.Fatalf("listado fuera de orden: %v", ids)
+				}
+			} else if string(cuerpo) != caso.cuerpo {
+				t.Fatalf("cuerpo: %s", cuerpo)
+			}
+		})
+	}
+}
+
+func TestAPIEnMemoria(t *testing.T) {
+	handler := cargarHandler(t)
+	probarRutas(t, func(ruta string) (*http.Response, error) {
+		grabador := httptest.NewRecorder()
+		handler.ServeHTTP(grabador, httptest.NewRequest(http.MethodGet, ruta, nil))
+		return grabador.Result(), nil
+	})
+}
+
+func TestAPIEnLoopback(t *testing.T) {
+	servidor := httptest.NewServer(cargarHandler(t))
+	defer servidor.Close()
+	cliente := servidor.Client()
+	cliente.Timeout = 3 * time.Second
+	probarRutas(t, func(ruta string) (*http.Response, error) {
+		return cliente.Get(servidor.URL + ruta)
+	})
+}
+```
+
+```bash
+go test ./...
+go run ./cmd/servidor -comprobar
+```
+
+**Resultado esperado** {"stdout":"200 [1 2 3 4 5]\n200 Pan 7\n404 producto no encontrado\n","stderr":"","status":0}
+
 ## Fuentes
 
 - [Especificación de Go](https://go.dev/ref/spec)

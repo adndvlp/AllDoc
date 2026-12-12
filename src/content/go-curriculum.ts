@@ -1284,5 +1284,36 @@ export const goCurriculum = [
         "description": "go build -o fija el nombre del ejecutable. go version -m muestra versión de Go, módulo y opciones de compilación incluidas en el binario."
       }
     ]
+  },
+  {
+    "key": "ejercicios",
+    "label": "Ejercicios integradores",
+    "children": [
+      {
+        "id": "lenguajes/go/ejercicios/definicion",
+        "label": "Definición",
+        "description": "Los ejercicios integradores reúnen colecciones, pruebas, concurrencia y HTTP alrededor del mismo inventario."
+      },
+      {
+        "id": "lenguajes/go/ejercicios/inventario",
+        "label": "Inventario en memoria",
+        "description": "Un slice de productos permite filtrar el stock cero, agrupar por categoría y calcular el valor total sin usar una base de datos."
+      },
+      {
+        "id": "lenguajes/go/ejercicios/cli-inventario",
+        "label": "CLI modular de inventario",
+        "description": "La CLI lee la opción -id, carga el inventario JSON y delega la búsqueda al paquete interno."
+      },
+      {
+        "id": "lenguajes/go/ejercicios/procesamiento-concurrente",
+        "label": "Procesamiento concurrente",
+        "description": "Dos workers reciben productos por un canal y devuelven su stock. El coordinador espera a los workers y reúne los resultados en orden de ID."
+      },
+      {
+        "id": "lenguajes/go/ejercicios/api-inventario",
+        "label": "API local de inventario",
+        "description": "La API lista productos ordenados con GET /productos y devuelve un producto con GET /productos/{id}. Las respuestas del inventario tienen cuerpo JSON."
+      }
+    ]
   }
 ];

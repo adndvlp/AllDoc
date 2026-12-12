@@ -13,7 +13,7 @@ const root = 'lenguajes/go';
 const append = root + '/slices/append';
 const href = '/apuntes/' + append;
 
-test('Go publica B1 a B6 en Lenguajes y conserva la ficha canónica de append', async () => {
+test('Go publica B1 a B7 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
   assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
@@ -42,6 +42,7 @@ test('Go publica B1 a B6 en Lenguajes y conserva la ficha canónica de append', 
     ['biblioteca', true, 8, root + '/biblioteca/definicion'],
     ['http', true, 7, root + '/http/definicion'],
     ['plataformas', true, 6, root + '/plataformas/definicion'],
+    ['ejercicios', true, 5, root + '/ejercicios/definicion'],
   ]);
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Go');
   assert.equal(sidebar?.className, 'sidebar-open-active');
@@ -61,6 +62,26 @@ test('Go publica B1 a B6 en Lenguajes y conserva la ficha canónica de append', 
     assert.ok(html.includes(`http-equiv="refresh" content="0; url=/apuntes/${destination}"`));
   }
   assert.equal(resolvePracticeEditorContext(href), null);
+});
+
+test('B7 lleva del buscador a cada ejercicio con rutas y navegación propias', async () => {
+  for (const [query, key] of [
+    ['25000 centavos inventario', 'inventario'],
+    ['CLI modular inventario Go', 'cli-inventario'],
+    ['procesamiento concurrente inventario Go', 'procesamiento-concurrente'],
+    ['API local inventario Go', 'api-inventario'],
+  ]) {
+    const id = root + '/ejercicios/' + key;
+    const hit = searchEntries(entries, query).find(entry => entry.context === 'Lenguajes / Go');
+    assert.equal(hit?.href, '/apuntes/' + id, query);
+    assert.equal(resolvePracticeEditorContext(hit.href), null);
+  }
+  const filePath = resolve('docs', root + '/ejercicios/api-inventario.mdx');
+  const fileContent = await readFile(filePath, 'utf8');
+  const {frontMatter} = await parseConceptFrontMatter({filePath, fileContent,
+    defaultParseFrontMatter: async () => ({frontMatter: {}, content: fileContent})});
+  assert.equal(frontMatter.pagination_prev, root + '/ejercicios/procesamiento-concurrente');
+  assert.equal(frontMatter.pagination_next, null);
 });
 
 test('B6 se encuentra por sintaxis y conserva las recetas locales', () => {

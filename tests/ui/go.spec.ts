@@ -242,3 +242,47 @@ test('Go: busca HTTP, descarga sus datos y abre una receta de CGO para ejecució
   await expect(page.getByRole('button', {name: /^Probar este ejemplo:|^Practicar Go$/})).toHaveCount(0);
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
+
+test('Go: ejercicios integradores en catálogo, búsqueda, favoritos y descarga de la API', async ({page}) => {
+  const exercises = root + '/ejercicios';
+  await page.goto(exercises, {waitUntil: 'commit'});
+  await expect(page).toHaveURL(exercises + '/definicion');
+  await expect(page.getByRole('heading', {name: 'Ejercicios integradores', exact: true, level: 1})).toBeVisible();
+
+  await page.goto('/apuntes/lenguajes');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const topic = page.locator('[data-catalog-item="go"]');
+  await topic.getByLabel('Go', {exact: true}).press('Enter');
+  await topic.getByLabel('Ejercicios integradores', {exact: true}).press('Space');
+  await topic.getByRole('link', {name: 'Inventario en memoria', exact: true}).click();
+  await expect(page).toHaveURL(exercises + '/inventario');
+  const memory = page.locator('[data-go-example="Agrupar el inventario y comprobar sus invariantes"]');
+  await memory.getByText('Ver salida esperada', {exact: true}).press('Enter');
+  await expect(memory.getByRole('region', {name: /^Resultado de/})).toContainText('16 unidades, 25000 centavos');
+  const favorite = page.getByRole('button', {name: 'Guardar en favoritos', exact: true});
+  await favorite.press('Enter');
+  await expect(page.getByRole('button', {name: 'Quitar de favoritos', exact: true})).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.getByRole('button', {name: 'Quitar de favoritos', exact: true})).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const search = page.locator('[data-search-surface="inline"]');
+  await search.getByRole('searchbox').fill('API local inventario Go');
+  await search.locator(`a[href="${exercises}/api-inventario"]`).click();
+  await expect(page).toHaveURL(exercises + '/api-inventario');
+  const api = page.locator('[data-go-example="Listar productos y comprobar un 404 en JSON"]');
+  await api.getByText('Ver salida esperada', {exact: true}).press('Enter');
+  await expect(api.getByRole('region', {name: /^Resultado de/})).toContainText('404 producto no encontrado');
+  await api.getByText('Ejecutar en tu entorno', {exact: true}).press('Enter');
+  await api.locator('summary').filter({hasText: /^internal\/httpapi\/httpapi_test\.go$/}).press('Enter');
+  await expect(api.locator('pre').filter({hasText: 'TestAPIEnLoopback'})).toBeVisible();
+  const [project] = await Promise.all([
+    page.waitForEvent('download'),
+    api.getByRole('link', {name: 'Descargar proyecto ZIP', exact: true}).click(),
+  ]);
+  expect(project.suggestedFilename()).toBe('servir-api-de-inventario.zip');
+  await expect(page.getByRole('button', {name: /^Probar este ejemplo:|^Practicar Go$/})).toHaveCount(0);
+  await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});
