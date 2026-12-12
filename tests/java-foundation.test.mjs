@@ -30,18 +30,18 @@ test('el SDD de Java fija 30 grupos y 316 fichas con prerrequisitos anteriores',
   assert.deepEqual(totals, {A: 97, B: 72, C: 73, D: 66, E: 8});
 });
 
-test('Java publica las 97 fichas del bloque A en orden y conserva la muestra', async () => {
+test('Java publica las 169 fichas de los bloques A y B en orden y conserva la muestra', async () => {
   const source = await readFile(new URL('java.md', specs), 'utf8');
   const {parseJavaSource} = await import('../scripts/lib/java-notes.mjs');
   const {groups} = parseJavaSource(source);
   const sdd = await readFile(new URL('java-sdd.md', specs), 'utf8');
   const outline = sdd.split('### 2.1. Árbol de grupos y fichas')[1].split('### 2.2. Dependencias')[0];
-  const planned = outline.split(/^#### /m).filter(section => section.includes('**Bloque:** A.')).map(section => {
+  const planned = outline.split(/^#### /m).filter(section => /\*\*Bloque:\*\* [AB]\./.test(section)).map(section => {
     const group = /^.+ \(`([a-z0-9-]+)`\)/.exec(section)[1];
     return [group, [...section.matchAll(/^- .+ \[`([a-z0-9-]+)`\]$/gm)].map(match => root + '/' + group + '/' + match[1])];
   });
   const published = groups.map(({key, children}) => [key, children.map(({meta}) => meta.id)]);
-  assert.equal(published.flatMap(([, ids]) => ids).length, 97);
+  assert.equal(published.flatMap(([, ids]) => ids).length, 169);
   assert.deepEqual(published, planned);
   const byId = new Map(groups.flatMap(({children}) => children.map(note => [note.meta.id, note])));
   const children = ['/cadenas/definicion', '/cadenas/equals'].map(id => byId.get(root + id));
@@ -101,4 +101,33 @@ test('las recetas del bloque A fijan divisiones, límites, entrada y diagnóstic
   assert.match(bad.expected.fragment, /^compiler.err.var.might.not.have.been.initialized/);
   assert.throws(() => parseJavaSource(source.replace('\njava Main Ana 3\n', '\njava Main Ana 4\n')), /Comando de Java/);
   assert.throws(() => parseJavaSource(source.replace('-XDrawDiagnostics ErrorLocal.java', 'ErrorLocal.java\njava ErrorLocal')), /Comando de Java/);
+});
+
+test('las recetas del bloque B fijan despacho, contratos de colecciones y cierre ante fallos', async () => {
+  const {parseJavaSource} = await import('../scripts/lib/java-notes.mjs');
+  const source = await readFile(new URL('java.md', specs), 'utf8');
+  const notes = new Map(parseJavaSource(source).groups.flatMap(({children}) =>
+    children.map(({meta, body}) => [meta.id.slice(root.length + 1), body.examples])));
+  const recipes = id => {
+    assert.ok(notes.has(id), id);
+    return notes.get(id);
+  };
+  const firstOutput = id => recipes(id)[0].expected.stdout;
+  const diagnostic = id => {
+    const example = recipes(id).find(example => example.resultKind === 'diagnostico');
+    assert.ok(example, id);
+    return example.expected.fragment;
+  };
+  assert.equal(firstOutput('herencia-interfaces/override'), 'sobrecarga base\nexpress\n');
+  assert.equal(firstOutput('igualdad-orden/equals-hashcode'), 'true\ntrue\n1\n');
+  assert.equal(firstOutput('colecciones/list-arraylist'), '[A, B, A]\nB\n');
+  assert.equal(firstOutput('colecciones/factorias'), '[1, 2]\nUnsupportedOperationException\ntrue\n2\n');
+  assert.equal(firstOutput('excepciones/try-with-resources'),
+    'abrir\nprocesar\ncerrar\nprincipal: lectura\nsuprimida: cierre\n');
+  assert.match(diagnostic('genericos/invarianza-pecs'), /compiler\.err\.prob\.found\.req/);
+  assert.match(diagnostic('herencia-interfaces/switch-patterns'), /compiler\.err\.not\.exhaustive/);
+  assert.match(diagnostic('excepciones/checked-unchecked'), /compiler\.err\.unreported\.exception\.need\.to\.catch\.or\.throw/);
+  assert.equal(recipes('clases-objetos/record')[0].minJava, 16);
+  assert.equal(recipes('herencia-interfaces/record-patterns')[0].minJava, 21);
+  assert.equal(recipes('colecciones/sequenced-collections')[0].minJava, 21);
 });

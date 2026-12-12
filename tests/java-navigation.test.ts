@@ -14,13 +14,15 @@ const group = root + '/cadenas';
 const equals = group + '/equals';
 const intro = root + '/introduccion/definicion';
 
-test('Java ordena las 97 fichas del bloque A en el menú de Lenguajes', async () => {
+test('Java ordena las 169 fichas de los bloques A y B en el menú de Lenguajes', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'java');
   assert.equal(topic?.label, 'Java', 'Falta Java en Lenguajes');
   const sections = topic.sections ?? [];
   assert.deepEqual(sections.map(({id, concepts}) => [id, concepts.length]), [
     ['introduccion', 10], ['sintaxis', 6], ['tipos-variables', 12], ['operadores', 11], ['consola', 7],
     ['condicionales', 7], ['bucles', 9], ['arrays', 10], ['metodos', 10], ['cadenas', 15],
+    ['clases-objetos', 14], ['herencia-interfaces', 12], ['igualdad-orden', 8],
+    ['genericos', 9], ['colecciones', 18], ['excepciones', 11],
   ]);
   for (const section of sections) {
     assert.equal(section.collapsed, true);
@@ -61,4 +63,24 @@ test('los alias de consola, arrays y compilación llevan a fichas de Java', () =
     const hit = searchEntries(entries, query).find(item => item.context === 'Lenguajes / Java');
     assert.equal(hit?.href, '/apuntes/' + root + '/' + id, query);
   }
+});
+
+test('Java mantiene la transición entre bloques y resuelve los alias de POO y colecciones', async () => {
+  const firstObject = root + '/clases-objetos/definicion';
+  const filePath = resolve('docs', firstObject + '.mdx');
+  const fileContent = await readFile(filePath, 'utf8');
+  const {frontMatter} = await parseConceptFrontMatter({filePath, fileContent,
+    defaultParseFrontMatter: async () => ({frontMatter: {}, content: fileContent})});
+  assert.equal(frontMatter.pagination_prev, root + '/cadenas/regex');
+  for (const [query, id] of [
+    ['constructor compacto', 'clases-objetos/record'],
+    ['despacho dinámico', 'herencia-interfaces/override'],
+    ['PECS', 'genericos/invarianza-pecs'],
+    ['SequencedMap', 'colecciones/sequenced-collections'],
+    ['getSuppressed', 'excepciones/try-with-resources'],
+  ]) {
+    const hit = searchEntries(entries, query).find(item => item.context === 'Lenguajes / Java');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + id, query);
+  }
+  assert.equal(resolvePracticeEditorContext('/apuntes/' + firstObject), null);
 });

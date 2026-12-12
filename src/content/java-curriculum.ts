@@ -544,5 +544,401 @@ export const javaCurriculum = [
         "description": "Pattern compila una expresión regular. Un Matcher permite recorrer las coincidencias de un texto y extraer grupos."
       }
     ]
+  },
+  {
+    "key": "clases-objetos",
+    "label": "Clases y objetos",
+    "children": [
+      {
+        "id": "lenguajes/java/clases-objetos/definicion",
+        "label": "Definición",
+        "description": "Una clase declara los campos y comportamientos de un tipo. Una instancia reúne valores concretos de esos campos."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/class-new",
+        "label": "class y new",
+        "description": "class declara un tipo de referencia. Una expresión new crea una instancia e invoca el constructor seleccionado."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/miembros-instancia",
+        "label": "Campos y métodos de instancia",
+        "description": "Cada instancia tiene sus propios campos de instancia. Al invocar un método de instancia, el receptor determina qué estado está disponible mediante this."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/constructores",
+        "label": "Constructores y sobrecarga",
+        "description": "Un constructor inicializa una instancia. Usa el nombre de la clase y carece de tipo de retorno. Puedes declarar varias firmas para crearlo con distintos argumentos."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/this",
+        "label": "this y this()",
+        "description": "this designa el objeto actual. Una invocación this(…) delega en otro constructor de la misma clase."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/encapsulacion",
+        "label": "Encapsulación y validación",
+        "description": "La encapsulación guarda las decisiones internas de una clase detrás de un conjunto de operaciones. La validación mantiene sus invariantes al construir o actualizar un objeto."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/acceso",
+        "label": "public, private, protected y package access",
+        "description": "Los modificadores limitan el acceso a miembros. public permite acceso donde el tipo esté accesible, private lo limita al tipo superior que los contiene y omitir el modificador da acceso de paquete."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/miembros-static-final",
+        "label": "Miembros static y final",
+        "description": "Un campo static pertenece a la clase. Un campo final recibe un valor una vez. Una constante de compilación usa un tipo primitivo o String y una expresión constante."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/inicializacion",
+        "label": "Inicialización de clases e instancias",
+        "description": "La inicialización estática de una clase ejecuta sus inicializadores estáticos una vez por clase cargada. Al crear una instancia se ejecutan sus inicializadores de instancia y el constructor según el orden de construcción."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/composicion",
+        "label": "Composición y delegación",
+        "description": "La composición incorpora un colaborador como campo. La delegación encomienda parte de una operación a ese objeto."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/clases-anidadas",
+        "label": "Clases anidadas, internas, locales y anónimas",
+        "description": "Una clase anidada está declarada dentro de otra. Una clase miembro static carece de una instancia exterior implícita. Una clase interna miembro puede usar su objeto exterior."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/enum",
+        "label": "enum",
+        "description": "Un enum declara un conjunto cerrado de instancias con nombre. Cada constante puede llevar datos y el tipo puede declarar métodos."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/record",
+        "label": "record",
+        "description": "Un record declara componentes y obtiene un constructor canónico, accesores, equals, hashCode y toString. Un constructor compacto puede validar o normalizar los parámetros."
+      },
+      {
+        "id": "lenguajes/java/clases-objetos/inmutabilidad",
+        "label": "Inmutabilidad y copia defensiva",
+        "description": "Un objeto inmutable conserva su estado después de construirse. Una copia defensiva evita que referencias externas modifiquen su estado interno."
+      }
+    ]
+  },
+  {
+    "key": "herencia-interfaces",
+    "label": "Herencia e interfaces",
+    "children": [
+      {
+        "id": "lenguajes/java/herencia-interfaces/definicion",
+        "label": "Definición",
+        "description": "La herencia establece una relación entre una clase y su superclase. Una interfaz permite que tipos distintos compartan un contrato."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/extends-super",
+        "label": "extends y super",
+        "description": "extends declara la superclase directa. super(…) invoca un constructor de esa clase y super.metodo(…) permite usar una implementación heredada."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/override",
+        "label": "Override y despacho dinámico",
+        "description": "La sobrescritura reemplaza un método de instancia heredable. El despacho dinámico usa la clase del receptor para seleccionar la implementación de la firma elegida."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/abstract",
+        "label": "Clases abstractas",
+        "description": "Una clase abstracta puede compartir campos, constructores y métodos implementados. Un método abstracto declara una operación que debe completar una subclase concreta."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/final",
+        "label": "Clases y métodos final",
+        "description": "Una clase final impide subclases. Un método final impide que una subclase sobrescriba esa implementación de instancia."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/interfaces",
+        "label": "interface e implements",
+        "description": "Una interfaz define un tipo que una clase puede implementar. Una clase puede implementar varias interfaces y debe proporcionar los métodos abstractos exigidos si es concreta."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/metodos-interface",
+        "label": "default, static y private en interfaces",
+        "description": "Una interfaz puede ofrecer métodos default de instancia, métodos static propios y métodos private auxiliares desde Java 9."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/polimorfismo",
+        "label": "Polimorfismo y sustitución",
+        "description": "Una variable de tipo interfaz o superclase puede referirse a objetos de distintas clases compatibles. Las llamadas de instancia usan la implementación de cada objeto."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/cast-instanceof",
+        "label": "Upcast, downcast e instanceof",
+        "description": "Un upcast cambia la vista a un supertipo. Un downcast exige que el objeto sea compatible con el tipo más específico, o lanza ClassCastException."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/sealed",
+        "label": "Sealed classes e interfaces",
+        "description": "Un tipo sealed limita sus subtipos directos a los declarados o inferidos como permitidos. Una subclase permitida declara si es final, sealed o non-sealed."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/record-patterns",
+        "label": "Record patterns",
+        "description": "Un patrón de record comprueba el tipo y descompone sus componentes. Los patrones pueden anidarse cuando un componente es otro record."
+      },
+      {
+        "id": "lenguajes/java/herencia-interfaces/switch-patterns",
+        "label": "Pattern matching para switch",
+        "description": "Desde Java 21 un switch puede seleccionar casos mediante patrones de tipo, patrones de record o condiciones when. Una expresión switch debe cubrir todas las alternativas."
+      }
+    ]
+  },
+  {
+    "key": "igualdad-orden",
+    "label": "Igualdad, identidad y orden",
+    "children": [
+      {
+        "id": "lenguajes/java/igualdad-orden/definicion",
+        "label": "Definición",
+        "description": "La identidad distingue objetos. La igualdad lógica compara los valores que define un tipo. Un orden permite situar esos valores antes, después o en empate."
+      },
+      {
+        "id": "lenguajes/java/igualdad-orden/object",
+        "label": "Object y métodos heredados",
+        "description": "Object es la raíz de las clases Java. Sus métodos incluyen getClass, equals, hashCode y toString."
+      },
+      {
+        "id": "lenguajes/java/igualdad-orden/identidad",
+        "label": "Identidad frente a igualdad lógica",
+        "description": "Entre referencias, == comprueba si ambas apuntan al mismo objeto o son null. equals aplica la igualdad definida por el tipo del receptor."
+      },
+      {
+        "id": "lenguajes/java/igualdad-orden/equals-hashcode",
+        "label": "equals y hashCode",
+        "description": "equals establece una relación reflexiva, simétrica, transitiva y consistente para valores comparables. Si dos objetos son iguales según equals, deben tener el mismo hashCode."
+      },
+      {
+        "id": "lenguajes/java/igualdad-orden/to-string",
+        "label": "toString",
+        "description": "toString devuelve una representación textual del objeto. Conviene que identifique sus valores útiles para leer registros o depurar."
+      },
+      {
+        "id": "lenguajes/java/igualdad-orden/comparable",
+        "label": "Comparable y compareTo",
+        "description": "Comparable<T> define el orden natural de un tipo. compareTo devuelve un entero negativo, cero o positivo según el orden relativo."
+      },
+      {
+        "id": "lenguajes/java/igualdad-orden/comparator",
+        "label": "Comparator",
+        "description": "Comparator define un criterio de comparación externo al tipo. Puedes combinar criterios y elegir un orden ascendente o descendente."
+      },
+      {
+        "id": "lenguajes/java/igualdad-orden/ordenacion",
+        "label": "Ordenación con empates",
+        "description": "Un comparador puede devolver cero para dos elementos distintos. La ordenación estable de List.sort conserva el orden original de los empates."
+      }
+    ]
+  },
+  {
+    "key": "genericos",
+    "label": "Genéricos",
+    "children": [
+      {
+        "id": "lenguajes/java/genericos/definicion",
+        "label": "Definición",
+        "description": "Los genéricos parametrizan tipos y métodos. El compilador usa los argumentos de tipo para comprobar inserciones, lecturas y llamadas."
+      },
+      {
+        "id": "lenguajes/java/genericos/tipos-genericos",
+        "label": "Clases e interfaces genéricas",
+        "description": "Una clase o interfaz genérica declara parámetros como T. El tipo concreto sustituye esos parámetros en la API que usa el llamador."
+      },
+      {
+        "id": "lenguajes/java/genericos/metodos-genericos",
+        "label": "Métodos genéricos",
+        "description": "Un método genérico declara sus parámetros de tipo antes del retorno. El compilador puede inferirlos a partir de los argumentos y del contexto de la llamada."
+      },
+      {
+        "id": "lenguajes/java/genericos/diamond",
+        "label": "Diamond e inferencia",
+        "description": "El operador diamond <> permite inferir los argumentos de tipo al construir objetos genéricos. El tipo esperado y los argumentos pueden aportar información."
+      },
+      {
+        "id": "lenguajes/java/genericos/bounds",
+        "label": "Bounds extends",
+        "description": "Un límite superior como T extends Number restringe los tipos admitidos y permite usar operaciones de su límite."
+      },
+      {
+        "id": "lenguajes/java/genericos/wildcards",
+        "label": "Wildcards ?, extends y super",
+        "description": "Un comodín ? representa un argumento de tipo desconocido. ? extends T expresa un subtipo de T y ? super T expresa un supertipo de T."
+      },
+      {
+        "id": "lenguajes/java/genericos/invarianza-pecs",
+        "label": "Invarianza y PECS",
+        "description": "List<Integer> y List<Number> son tipos distintos sin relación de subtipo entre sí. Los comodines permiten declarar qué relación necesita una operación."
+      },
+      {
+        "id": "lenguajes/java/genericos/type-erasure",
+        "label": "Type erasure y raw types",
+        "description": "El borrado de tipos transforma tipos parametrizados para el código en ejecución. Un tipo raw nombra la clase genérica sin argumentos de tipo y ofrece menos comprobaciones estáticas."
+      },
+      {
+        "id": "lenguajes/java/genericos/restricciones",
+        "label": "Restricciones y arrays genéricos",
+        "description": "Los argumentos de tipo genéricos son referencias. Java restringe creaciones como new T() y new List<String>[n] porque el tipo necesario para esas operaciones no está disponible completamente en ejecución."
+      }
+    ]
+  },
+  {
+    "key": "colecciones",
+    "label": "Colecciones",
+    "children": [
+      {
+        "id": "lenguajes/java/colecciones/definicion",
+        "label": "Definición",
+        "description": "Las colecciones reúnen elementos y les dan una forma de acceso. List conserva posiciones, Set representa elementos únicos y Map asocia claves con valores."
+      },
+      {
+        "id": "lenguajes/java/colecciones/collection-iterable",
+        "label": "Collection e Iterable",
+        "description": "Iterable permite obtener un iterador y usar for-each. Collection amplía Iterable con operaciones como size, contains y métodos de modificación opcionales."
+      },
+      {
+        "id": "lenguajes/java/colecciones/list-arraylist",
+        "label": "List y ArrayList",
+        "description": "List conserva una secuencia de elementos y permite acceder por posición. ArrayList crece según sea necesario y admite elementos repetidos."
+      },
+      {
+        "id": "lenguajes/java/colecciones/linked-list",
+        "label": "LinkedList",
+        "description": "LinkedList implementa List y Deque mediante nodos doblemente enlazados. Las operaciones de los extremos pueden hacerse directamente y el acceso por índice recorre la estructura."
+      },
+      {
+        "id": "lenguajes/java/colecciones/set-hashset",
+        "label": "Set y HashSet",
+        "description": "Set conserva elementos únicos. HashSet usa hashCode y equals para consultar si un elemento ya pertenece al conjunto."
+      },
+      {
+        "id": "lenguajes/java/colecciones/sets-ordenados",
+        "label": "LinkedHashSet y TreeSet",
+        "description": "LinkedHashSet conserva el orden de encuentro, inicialmente el de inserción. TreeSet recorre sus elementos ordenados por su orden natural o su comparador."
+      },
+      {
+        "id": "lenguajes/java/colecciones/map-hashmap",
+        "label": "Map y HashMap",
+        "description": "Map asocia claves únicas con valores. HashMap organiza las claves mediante hashCode y equals y no garantiza orden de recorrido."
+      },
+      {
+        "id": "lenguajes/java/colecciones/maps-ordenados",
+        "label": "LinkedHashMap y TreeMap",
+        "description": "LinkedHashMap conserva un orden de encuentro. TreeMap recorre claves por orden natural o por el comparador configurado."
+      },
+      {
+        "id": "lenguajes/java/colecciones/map-entry",
+        "label": "Map.Entry y entrySet",
+        "description": "entrySet devuelve una vista de los pares del mapa como objetos Map.Entry. Cada entrada permite leer su clave y su valor."
+      },
+      {
+        "id": "lenguajes/java/colecciones/map-operaciones",
+        "label": "getOrDefault, putIfAbsent y merge",
+        "description": "getOrDefault devuelve un valor alternativo si falta la clave. putIfAbsent asocia un valor cuando falta la clave o su valor es null. merge combina un valor presente con el nuevo."
+      },
+      {
+        "id": "lenguajes/java/colecciones/queue-deque",
+        "label": "Queue y Deque",
+        "description": "Queue representa elementos pendientes de consumir. Una Deque permite agregar o retirar elementos desde los dos extremos."
+      },
+      {
+        "id": "lenguajes/java/colecciones/priority-queue",
+        "label": "PriorityQueue",
+        "description": "PriorityQueue selecciona el siguiente elemento por orden natural o por un comparador. El orden de su iterador puede diferir del orden de extracción."
+      },
+      {
+        "id": "lenguajes/java/colecciones/iterator",
+        "label": "Iterator y ListIterator",
+        "description": "Iterator recorre elementos hacia adelante. ListIterator puede avanzar, retroceder y realizar cambios admitidos a partir de su posición."
+      },
+      {
+        "id": "lenguajes/java/colecciones/collections",
+        "label": "Collections y utilidades",
+        "description": "La clase Collections reúne algoritmos y adaptadores para colecciones. Sus métodos estáticos incluyen sort, reverse, min, max y frequency."
+      },
+      {
+        "id": "lenguajes/java/colecciones/factorias",
+        "label": "List.of, Set.of y Map.of",
+        "description": "List.of, Set.of y Map.of crean colecciones no modificables desde Java 9. Rechazan null. Set.of rechaza duplicados y Map.of rechaza claves repetidas."
+      },
+      {
+        "id": "lenguajes/java/colecciones/mutabilidad",
+        "label": "Colecciones no modificables y vistas",
+        "description": "Una vista no modificable bloquea cambios por esa referencia y refleja los cambios del origen. List.copyOf crea una lista no modificable cuyo contenido estructural queda fijado."
+      },
+      {
+        "id": "lenguajes/java/colecciones/sequenced-collections",
+        "label": "SequencedCollection, SequencedSet y SequencedMap",
+        "description": "Desde Java 21, SequencedCollection y sus variantes para conjuntos y mapas exponen el orden de encuentro con operaciones de extremos y una vista invertida."
+      },
+      {
+        "id": "lenguajes/java/colecciones/eleccion",
+        "label": "Complejidad y elección de estructura",
+        "description": "La estructura adecuada depende de las operaciones dominantes. ArrayList permite acceso por índice rápido, HashMap ofrece búsquedas por clave habitualmente constantes y TreeMap garantiza costo logarítmico en sus operaciones básicas."
+      }
+    ]
+  },
+  {
+    "key": "excepciones",
+    "label": "Excepciones y recursos",
+    "children": [
+      {
+        "id": "lenguajes/java/excepciones/definicion",
+        "label": "Definición",
+        "description": "Una excepción interrumpe el flujo actual y se propaga hasta un manejador compatible. Puede comunicar que una operación no pudo completarse."
+      },
+      {
+        "id": "lenguajes/java/excepciones/jerarquia",
+        "label": "Throwable, Error y Exception",
+        "description": "Throwable es el tipo base de los valores lanzables. Exception representa errores que una aplicación puede gestionar. Error suele indicar problemas graves del entorno o de la aplicación."
+      },
+      {
+        "id": "lenguajes/java/excepciones/checked-unchecked",
+        "label": "Checked y unchecked exceptions",
+        "description": "Una excepción checked debe capturarse o declararse cuando el compilador puede detectar que una operación la lanza. Las unchecked se propagan sin exigir esa declaración."
+      },
+      {
+        "id": "lenguajes/java/excepciones/try-catch",
+        "label": "try y catch",
+        "description": "try delimita el código que puede fallar. El primer catch compatible recibe la excepción si esta se lanza dentro del try."
+      },
+      {
+        "id": "lenguajes/java/excepciones/finally",
+        "label": "finally",
+        "description": "finally ejecuta su bloque cuando salen normalmente el try y sus catch, y también cuando terminan abruptamente mediante retorno o excepción."
+      },
+      {
+        "id": "lenguajes/java/excepciones/throw-throws",
+        "label": "throw y throws",
+        "description": "throw lanza un objeto Throwable. throws forma parte de la declaración de un método e indica excepciones que pueden propagarse a quien lo invoca."
+      },
+      {
+        "id": "lenguajes/java/excepciones/multi-catch",
+        "label": "Multi-catch",
+        "description": "Un multi-catch une varias alternativas con | cuando comparten tratamiento. Las alternativas deben ser tipos que no sean subtipos entre sí."
+      },
+      {
+        "id": "lenguajes/java/excepciones/try-with-resources",
+        "label": "Try-with-resources y AutoCloseable",
+        "description": "try-with-resources cierra las instancias AutoCloseable adquiridas. Si el cuerpo falla y close también falla, se conserva la excepción del cuerpo y la de cierre queda suprimida."
+      },
+      {
+        "id": "lenguajes/java/excepciones/personalizadas",
+        "label": "Excepciones propias",
+        "description": "Una excepción propia comunica un fallo del dominio con un tipo específico. Puede conservar datos estructurados y una causa."
+      },
+      {
+        "id": "lenguajes/java/excepciones/stack-trace",
+        "label": "Stack trace y causas",
+        "description": "La traza registra llamadas asociadas al momento de captura de la excepción. Una excepción envolvente puede conservar la original como causa."
+      },
+      {
+        "id": "lenguajes/java/excepciones/validacion",
+        "label": "Validación frente a manejo de excepciones",
+        "description": "La validación verifica condiciones conocidas, como un rango permitido. El manejo de excepciones actúa cuando una operación comunica un fallo mediante una excepción."
+      }
+    ]
   }
 ];

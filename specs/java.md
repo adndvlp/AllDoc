@@ -3887,6 +3887,3513 @@ java Main
 
 **Resultado esperado** {"stdout":"07\n23\n","stderr":"","status":0}
 
+## Clases y objetos
+**Clave** `clases-objetos`
+
+### Definición
+**Clave** `definicion`
+**Definición** Una clase declara los campos y comportamientos de un tipo. Una instancia reúne valores concretos de esos campos.
+**Búsqueda** POO Java, programación orientada a objetos, clase, instancia, objeto
+**Para recordar** Identifica qué estado pertenece a cada objeto y qué operación lo modifica.
+**Ver también** `clases-objetos/class-new`, `clases-objetos/miembros-instancia`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html
+
+#### Crea dos contadores y actualiza uno
+**Clave** `ejemplo`
+**Objetivo** Crea dos contadores y actualiza uno.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Contador {
+        int total;
+
+        void registrar() {
+            total++;
+        }
+    }
+
+    public static void main(String[] args) {
+        Contador norte = new Contador();
+        Contador sur = new Contador();
+        norte.registrar();
+        System.out.println(norte.total + " " + sur.total);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"1 0\n","stderr":"","status":0}
+
+### class y new
+**Clave** `class-new`
+**Definición** class declara un tipo de referencia. Una expresión new crea una instancia e invoca el constructor seleccionado.
+**Búsqueda** class Java, new Java, instanciar, crear objeto, identidad de instancia
+**Para recordar** Cada new crea un objeto distinto. Puedes guardar la referencia para invocar sus métodos o acceder a sus campos permitidos.
+**Ver también** `clases-objetos/constructores`, `igualdad-orden/identidad`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.9
+
+#### Crea dos objetos de la misma clase y compara sus referencias
+**Clave** `ejemplo`
+**Objetivo** Crea dos objetos de la misma clase y compara sus referencias.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Caja {}
+
+    public static void main(String[] args) {
+        Caja primera = new Caja();
+        Caja segunda = new Caja();
+        System.out.println(primera.getClass().getSimpleName());
+        System.out.println(primera == segunda);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"Caja\nfalse\n","stderr":"","status":0}
+
+### Campos y métodos de instancia
+**Clave** `miembros-instancia`
+**Definición** Cada instancia tiene sus propios campos de instancia. Al invocar un método de instancia, el receptor determina qué estado está disponible mediante this.
+**Búsqueda** campo de instancia Java, método de instancia, instancia, receptor
+**Para recordar** Accede al estado mediante métodos que expresen la operación que quieres realizar.
+**Ver también** `clases-objetos/this`, `clases-objetos/encapsulacion`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html
+
+#### Cambia el estado de una caja mediante un método
+**Clave** `ejemplo`
+**Objetivo** Cambia el estado de una caja mediante un método.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Caja {
+        private int unidades;
+
+        void agregar(int cantidad) {
+            unidades += cantidad;
+        }
+
+        int unidades() {
+            return unidades;
+        }
+    }
+
+    public static void main(String[] args) {
+        Caja caja = new Caja();
+        caja.agregar(4);
+        caja.agregar(2);
+        System.out.println(caja.unidades());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"6\n","stderr":"","status":0}
+
+### Constructores y sobrecarga
+**Clave** `constructores`
+**Definición** Un constructor inicializa una instancia. Usa el nombre de la clase y carece de tipo de retorno. Puedes declarar varias firmas para crearlo con distintos argumentos.
+**Búsqueda** constructor Java, sobrecarga de constructores, constructor sin argumentos, constructor por defecto
+**Para recordar** El compilador aporta un constructor por defecto si la clase no declara ninguno. Declara explícitamente el constructor sin argumentos si también ofreces otros.
+**Ver también** `clases-objetos/this`, `metodos/sobrecarga`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8
+
+#### Crea un lote vacío y otro con un saldo inicial
+**Clave** `ejemplo`
+**Objetivo** Crea un lote vacío y otro con un saldo inicial.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Lote {
+        final int stock;
+
+        Lote() {
+            this(0);
+        }
+
+        Lote(int stock) {
+            this.stock = stock;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(new Lote().stock);
+        System.out.println(new Lote(12).stock);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"0\n12\n","stderr":"","status":0}
+
+### this y this()
+**Clave** `this`
+**Definición** this designa el objeto actual. Una invocación this(…) delega en otro constructor de la misma clase.
+**Búsqueda** this Java, this(), delegar constructor, encadenar constructores, this.campo
+**Para recordar** En Java 21, coloca this(…) como primera sentencia del constructor. Usa this.campo para distinguir un campo de un parámetro con el mismo nombre.
+**Ver también** `clases-objetos/constructores`, `herencia-interfaces/extends-super`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.8.7.1
+
+#### Reutiliza el constructor que recibe dos argumentos
+**Clave** `ejemplo`
+**Objetivo** Reutiliza el constructor que recibe dos argumentos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Etiqueta {
+        final String codigo;
+        final boolean activa;
+
+        Etiqueta(String codigo) {
+            this(codigo, true);
+        }
+
+        Etiqueta(String codigo, boolean activa) {
+            this.codigo = codigo;
+            this.activa = activa;
+        }
+    }
+
+    public static void main(String[] args) {
+        Etiqueta etiqueta = new Etiqueta("A17");
+        System.out.println(etiqueta.codigo + " " + etiqueta.activa);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"A17 true\n","stderr":"","status":0}
+
+### Encapsulación y validación
+**Clave** `encapsulacion`
+**Definición** La encapsulación guarda las decisiones internas de una clase detrás de un conjunto de operaciones. La validación mantiene sus invariantes al construir o actualizar un objeto.
+**Búsqueda** encapsulación Java, campo private, invariantes, validación de estado, setter
+**Para recordar** Valida antes de cambiar el estado. Un intento rechazado debe dejar el objeto en un estado válido.
+**Ver también** `clases-objetos/acceso`, `excepciones/validacion`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html
+
+#### Rechaza una reserva excesiva y conserva el inventario
+**Clave** `ejemplo`
+**Objetivo** Rechaza una reserva excesiva y conserva el inventario.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Inventario {
+        private int stock = 5;
+
+        void reservar(int cantidad) {
+            if (cantidad <= 0 || cantidad > stock) {
+                throw new IllegalArgumentException("cantidad inválida");
+            }
+            stock -= cantidad;
+        }
+
+        int disponibles() {
+            return stock;
+        }
+    }
+
+    public static void main(String[] args) {
+        Inventario inventario = new Inventario();
+        inventario.reservar(2);
+        try {
+            inventario.reservar(8);
+        } catch (IllegalArgumentException error) {
+            System.out.println(error.getMessage());
+        }
+        System.out.println(inventario.disponibles());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"cantidad inválida\n3\n","stderr":"","status":0}
+
+### public, private, protected y package access
+**Clave** `acceso`
+**Definición** Los modificadores limitan el acceso a miembros. public permite acceso donde el tipo esté accesible, private lo limita al tipo superior que los contiene y omitir el modificador da acceso de paquete.
+**Búsqueda** modificadores de acceso Java, public, private, protected, package access, package-private
+**Para recordar** Elige el menor acceso necesario. En otro paquete, un miembro protected de instancia tiene restricciones sobre el código de subclase que lo usa y el tipo de su receptor.
+**Nota** Las clases del ejemplo comparten el paquete sin nombre. Envio accede al campo protected heredado. Main usa la operación pública para leer el campo privado.
+**Ver también** `clases-objetos/encapsulacion`, `herencia-interfaces/extends-super`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.6
+
+#### Lee una etiqueta mediante su API y accede a miembros del mismo paquete
+**Clave** `ejemplo`
+**Objetivo** Lee una etiqueta mediante su API y accede a miembros del mismo paquete.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Paquete().etiqueta());
+        System.out.println(new Paquete().prefijo);
+        System.out.println(new Envio().codigo());
+    }
+}
+
+class Paquete {
+    private final String etiqueta = "L-4";
+    final String prefijo = "L";
+    protected final int numero = 4;
+
+    public String etiqueta() {
+        return etiqueta;
+    }
+}
+
+class Envio extends Paquete {
+    int codigo() {
+        return numero;
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"L-4\nL\n4\n","stderr":"","status":0}
+
+### Miembros static y final
+**Clave** `miembros-static-final`
+**Definición** Un campo static pertenece a la clase. Un campo final recibe un valor una vez. Una constante de compilación usa un tipo primitivo o String y una expresión constante.
+**Búsqueda** campo static, static final, miembro de clase Java, constante, campo compartido
+**Para recordar** Accede a los miembros estáticos con el nombre de la clase. Una referencia static final puede señalar un objeto mutable.
+**Ver también** `tipos-variables/final`, `clases-objetos/inicializacion`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3.1
+
+#### Consulta el límite de la clase y un contador compartido
+**Clave** `ejemplo`
+**Objetivo** Consulta el límite de la clase y un contador compartido.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Paquete {
+        static final int LIMITE = 8;
+        static int creados;
+
+        Paquete() {
+            creados++;
+        }
+    }
+
+    public static void main(String[] args) {
+        new Paquete();
+        new Paquete();
+        System.out.println(Paquete.LIMITE);
+        System.out.println(Paquete.creados);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"8\n2\n","stderr":"","status":0}
+
+### Inicialización de clases e instancias
+**Clave** `inicializacion`
+**Definición** La inicialización estática de una clase ejecuta sus inicializadores estáticos una vez por clase cargada. Al crear una instancia se ejecutan sus inicializadores de instancia y el constructor según el orden de construcción.
+**Búsqueda** inicialización Java, static initializer, bloque de inicialización, orden constructor
+**Para recordar** Evita efectos laterales difíciles de seguir en inicializadores. En una construcción habitual, la superclase se inicializa antes de los campos de instancia de la subclase.
+**Ver también** `clases-objetos/constructores`, `clases-objetos/miembros-static-final`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html
+
+#### Observa la inicialización de clase y de dos instancias
+**Clave** `ejemplo`
+**Objetivo** Observa la inicialización de clase y de dos instancias.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Pedido {
+        static {
+            System.out.println("clase");
+        }
+
+        {
+            System.out.println("instancia");
+        }
+
+        Pedido() {
+            System.out.println("constructor");
+        }
+    }
+
+    public static void main(String[] args) {
+        new Pedido();
+        new Pedido();
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"clase\ninstancia\nconstructor\ninstancia\nconstructor\n","stderr":"","status":0}
+
+### Composición y delegación
+**Clave** `composicion`
+**Definición** La composición incorpora un colaborador como campo. La delegación encomienda parte de una operación a ese objeto.
+**Búsqueda** composición Java, delegación, colaboración, has-a, inyección por constructor
+**Para recordar** Usa composición si tu clase usa una capacidad de otro objeto. Haz explícito el colaborador que necesita.
+**Ver también** `herencia-interfaces/polimorfismo`, `clases-objetos/encapsulacion`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html
+
+#### Delega el cálculo del envío a un objeto de tarifa
+**Clave** `ejemplo`
+**Objetivo** Delega el cálculo del envío a un objeto de tarifa.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Tarifa {
+        final int porCaja;
+
+        Tarifa(int porCaja) {
+            this.porCaja = porCaja;
+        }
+
+        int envio(int cajas) {
+            return porCaja * cajas;
+        }
+    }
+
+    static class Pedido {
+        private final Tarifa tarifa;
+
+        Pedido(Tarifa tarifa) {
+            this.tarifa = tarifa;
+        }
+
+        int total(int mercancia, int cajas) {
+            return mercancia + tarifa.envio(cajas);
+        }
+    }
+
+    public static void main(String[] args) {
+        Pedido pedido = new Pedido(new Tarifa(3));
+        System.out.println(pedido.total(20, 4));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"32\n","stderr":"","status":0}
+
+### Clases anidadas, internas, locales y anónimas
+**Clave** `clases-anidadas`
+**Definición** Una clase anidada está declarada dentro de otra. Una clase miembro static carece de una instancia exterior implícita. Una clase interna miembro puede usar su objeto exterior.
+**Búsqueda** clase anidada Java, nested class, inner class, clase local, clase anónima
+**Para recordar** Declara static si el tipo no necesita el receptor exterior. Usa una clase local dentro de un bloque y una clase anónima para una implementación sin nombre.
+**Ver también** `clases-objetos/miembros-instancia`, `herencia-interfaces/interfaces`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.3
+
+#### Crea una instancia anidada, una interna, una local y una anónima
+**Clave** `ejemplo`
+**Objetivo** Crea una instancia anidada, una interna, una local y una anónima.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Pedido {
+        private final int numero = 7;
+
+        static class Codigo {
+            String prefijo() {
+                return "P";
+            }
+        }
+
+        class Recibo {
+            String folio() {
+                return new Codigo().prefijo() + "-" + numero;
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Pedido pedido = new Pedido();
+        System.out.println(new Pedido.Codigo().prefijo());
+        System.out.println(pedido.new Recibo().folio());
+        class Etiqueta {
+            String texto() {
+                return "paquetería";
+            }
+        }
+        System.out.println(new Etiqueta().texto());
+        Runnable tarea = new Runnable() {
+            @Override
+            public void run() {
+                System.out.println("enviar");
+            }
+        };
+        tarea.run();
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"P\nP-7\npaquetería\nenviar\n","stderr":"","status":0}
+
+### enum
+**Clave** `enum`
+**Definición** Un enum declara un conjunto cerrado de instancias con nombre. Cada constante puede llevar datos y el tipo puede declarar métodos.
+**Búsqueda** enum Java, enumeración, values, valueOf, ordinal, constante enum
+**Para recordar** Usa el nombre o un código explícito para persistir una constante. ordinal cambia al reordenar las declaraciones.
+**Ver también** `condicionales/switch`, `clases-objetos/constructores`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.9
+
+#### Consulta el código de cada estado del pedido
+**Clave** `ejemplo`
+**Objetivo** Consulta el código de cada estado del pedido.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    enum Estado {
+        PENDIENTE("P"), ENVIADO("E");
+
+        final String codigo;
+
+        Estado(String codigo) {
+            this.codigo = codigo;
+        }
+    }
+
+    public static void main(String[] args) {
+        for (Estado estado : Estado.values()) {
+            System.out.println(estado.name() + " " + estado.codigo);
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"PENDIENTE P\nENVIADO E\n","stderr":"","status":0}
+
+### record
+**Clave** `record`
+**Definición** Un record declara componentes y obtiene un constructor canónico, accesores, equals, hashCode y toString. Un constructor compacto puede validar o normalizar los parámetros.
+**Búsqueda** record Java, constructor compacto, constructor canónico, componente, Java 16
+**Para recordar** Los campos de un record son finales. Haz una copia defensiva cuando un componente sea mutable.
+**Ver también** `clases-objetos/inmutabilidad`, `igualdad-orden/equals-hashcode`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10
+
+#### Normaliza un código en el constructor compacto y compara dos valores
+**Clave** `ejemplo`
+**Objetivo** Normaliza un código en el constructor compacto y compara dos valores.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 16.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 16
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    record Codigo(String valor) {
+        Codigo {
+            valor = valor.strip();
+            if (valor.isEmpty()) {
+                throw new IllegalArgumentException("falta el código");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Codigo primero = new Codigo(" L7 ");
+        Codigo segundo = new Codigo("L7");
+        System.out.println(primero.valor());
+        System.out.println(primero.equals(segundo));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"L7\ntrue\n","stderr":"","status":0}
+
+### Inmutabilidad y copia defensiva
+**Clave** `inmutabilidad`
+**Definición** Un objeto inmutable conserva su estado después de construirse. Una copia defensiva evita que referencias externas modifiquen su estado interno.
+**Búsqueda** inmutabilidad Java, copia defensiva, objeto inmutable, defensive copy
+**Para recordar** Copia al recibir y al devolver datos mutables. Si los elementos también pueden cambiar, evalúa si necesitas copiarlos.
+**Ver también** `arrays/copia`, `clases-objetos/record`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html
+
+#### Aísla un inventario de cambios en los arrays de entrada y salida
+**Clave** `ejemplo`
+**Objetivo** Aísla un inventario de cambios en los arrays de entrada y salida.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+
+public class Main {
+    static final class Inventario {
+        private final int[] datos;
+
+        Inventario(int[] cantidades) {
+            datos = cantidades.clone();
+        }
+
+        int[] cantidades() {
+            return datos.clone();
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] origen = {3, 5};
+        Inventario inventario = new Inventario(origen);
+        origen[0] = 99;
+        int[] consulta = inventario.cantidades();
+        consulta[1] = 88;
+        System.out.println(Arrays.toString(inventario.cantidades()));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[3, 5]\n","stderr":"","status":0}
+
+## Herencia e interfaces
+**Clave** `herencia-interfaces`
+
+### Definición
+**Clave** `definicion`
+**Definición** La herencia establece una relación entre una clase y su superclase. Una interfaz permite que tipos distintos compartan un contrato.
+**Búsqueda** herencia Java, interfaz Java, subclase, contrato, supertipo
+**Para recordar** Diseña el contrato alrededor de operaciones que todos sus implementadores puedan cumplir.
+**Ver también** `herencia-interfaces/interfaces`, `herencia-interfaces/polimorfismo`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html
+
+#### Usa una referencia de interfaz para consultar una capacidad
+**Clave** `ejemplo`
+**Objetivo** Usa una referencia de interfaz para consultar una capacidad.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    interface Medible {
+        int capacidad();
+    }
+
+    static class Bolsa implements Medible {
+        @Override
+        public int capacidad() {
+            return 6;
+        }
+    }
+
+    public static void main(String[] args) {
+        Medible bolsa = new Bolsa();
+        System.out.println(bolsa.capacidad());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"6\n","stderr":"","status":0}
+
+### extends y super
+**Clave** `extends-super`
+**Definición** extends declara la superclase directa. super(…) invoca un constructor de esa clase y super.metodo(…) permite usar una implementación heredada.
+**Búsqueda** extends Java, super Java, super(), clase base, constructor de superclase
+**Para recordar** En Java 21, escribe super(…) como primera sentencia cuando necesitas pasar argumentos al constructor de la superclase.
+**Ver también** `clases-objetos/constructores`, `herencia-interfaces/override`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.4
+
+#### Inicializa la clase base y amplía su descripción
+**Clave** `ejemplo`
+**Objetivo** Inicializa la clase base y amplía su descripción.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Paquete {
+        final String codigo;
+
+        Paquete(String codigo) {
+            this.codigo = codigo;
+        }
+
+        String descripcion() {
+            return "paquete " + codigo;
+        }
+    }
+
+    static class Exprés extends Paquete {
+        Exprés(String codigo) {
+            super(codigo);
+        }
+
+        @Override
+        String descripcion() {
+            return super.descripcion() + " exprés";
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(new Exprés("N3").descripcion());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"paquete N3 exprés\n","stderr":"","status":0}
+
+### Override y despacho dinámico
+**Clave** `override`
+**Definición** La sobrescritura reemplaza un método de instancia heredable. El despacho dinámico usa la clase del receptor para seleccionar la implementación de la firma elegida.
+**Búsqueda** despacho dinámico, override, sobrescritura, @Override, virtual Java
+**Para recordar** Pon @Override al sobrescribir. La sobrecarga se resuelve con los tipos de compilación antes de decidir qué implementación de instancia se ejecuta.
+**Ver también** `metodos/sobrecarga`, `herencia-interfaces/polimorfismo`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.8.1
+
+#### Contrasta una sobrecarga con la sobrescritura de un método de instancia
+**Clave** `ejemplo`
+**Objetivo** Contrasta una sobrecarga con la sobrescritura de un método de instancia.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static void describir(Entrega entrega) {
+        System.out.println("sobrecarga base");
+    }
+
+    static void describir(Express entrega) {
+        System.out.println("sobrecarga express");
+    }
+
+    static class Entrega {
+        String tipo() {
+            return "normal";
+        }
+    }
+
+    static class Express extends Entrega {
+        @Override
+        String tipo() {
+            return "express";
+        }
+    }
+
+    public static void main(String[] args) {
+        Entrega entrega = new Express();
+        describir(entrega);
+        System.out.println(entrega.tipo());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"sobrecarga base\nexpress\n","stderr":"","status":0}
+
+### Clases abstractas
+**Clave** `abstract`
+**Definición** Una clase abstracta puede compartir campos, constructores y métodos implementados. Un método abstracto declara una operación que debe completar una subclase concreta.
+**Búsqueda** abstract Java, clase abstracta, método abstracto, implementación parcial
+**Para recordar** Instancia una subclase concreta. Deja en la base la parte del comportamiento que todas las subclases realmente comparten.
+**Ver también** `herencia-interfaces/interfaces`, `herencia-interfaces/override`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1.1
+
+#### Combina un método común con un costo implementado por la subclase
+**Clave** `ejemplo`
+**Objetivo** Combina un método común con un costo implementado por la subclase.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static abstract class Ruta {
+        abstract int envio();
+
+        int total(int importe) {
+            return importe + envio();
+        }
+    }
+
+    static class RutaFija extends Ruta {
+        @Override
+        int envio() {
+            return 7;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(new RutaFija().total(4));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"11\n","stderr":"","status":0}
+
+### Clases y métodos final
+**Clave** `final`
+**Definición** Una clase final impide subclases. Un método final impide que una subclase sobrescriba esa implementación de instancia.
+**Búsqueda** clase final Java, método final, prohibir herencia, prohibir override
+**Para recordar** Usa final si el diseño exige cerrar un tipo o proteger una parte concreta de su comportamiento.
+**Ver también** `tipos-variables/final`, `herencia-interfaces/sealed`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.3.3
+
+#### Hereda un método final en una clase que cierra la jerarquía
+**Clave** `ejemplo`
+**Objetivo** Hereda un método final en una clase que cierra la jerarquía.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Tarifa {
+        final String moneda() {
+            return "MXN";
+        }
+    }
+
+    static final class TarifaLocal extends Tarifa {}
+
+    public static void main(String[] args) {
+        System.out.println(new TarifaLocal().moneda());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"MXN\n","stderr":"","status":0}
+
+### interface e implements
+**Clave** `interfaces`
+**Definición** Una interfaz define un tipo que una clase puede implementar. Una clase puede implementar varias interfaces y debe proporcionar los métodos abstractos exigidos si es concreta.
+**Búsqueda** interface Java, implements, implementar interfaz, contrato abstracto
+**Para recordar** La implementación de un método público de interfaz también debe ser pública. Usa el tipo de interfaz al recibir un colaborador.
+**Ver también** `herencia-interfaces/metodos-interface`, `herencia-interfaces/abstract`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html
+
+#### Usa dos contratos que implementa un mismo objeto
+**Clave** `ejemplo`
+**Objetivo** Usa dos contratos que implementa un mismo objeto.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    interface Identificable {
+        String codigo();
+    }
+
+    interface Pesable {
+        int kilos();
+    }
+
+    static class Paquete implements Identificable, Pesable {
+        public String codigo() {
+            return "P8";
+        }
+
+        public int kilos() {
+            return 3;
+        }
+    }
+
+    public static void main(String[] args) {
+        Paquete paquete = new Paquete();
+        Identificable identificado = paquete;
+        Pesable pesado = paquete;
+        System.out.println(identificado.codigo() + " " + pesado.kilos());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"P8 3\n","stderr":"","status":0}
+
+### default, static y private en interfaces
+**Clave** `metodos-interface`
+**Definición** Una interfaz puede ofrecer métodos default de instancia, métodos static propios y métodos private auxiliares desde Java 9.
+**Búsqueda** default interface, static interface, private interface, métodos de interfaz Java
+**Para recordar** Invoca los estáticos con el nombre de la interfaz. Si dos defaults heredados entran en conflicto, la clase concreta debe resolverlo.
+**Ver también** `herencia-interfaces/interfaces`, `herencia-interfaces/override`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.4
+
+#### Construye una etiqueta con métodos default, estático y privado
+**Clave** `ejemplo`
+**Objetivo** Construye una etiqueta con métodos default, estático y privado.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    interface Etiqueta {
+        String codigo();
+
+        default String texto() {
+            return corchetes(codigo());
+        }
+
+        static String separador() {
+            return "-";
+        }
+
+        private String corchetes(String valor) {
+            return "[" + valor + "]";
+        }
+    }
+
+    static class Lote implements Etiqueta {
+        @Override
+        public String codigo() {
+            return "A7";
+        }
+    }
+
+    public static void main(String[] args) {
+        Etiqueta etiqueta = new Lote();
+        System.out.println(etiqueta.texto());
+        System.out.println(Etiqueta.separador());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[A7]\n-\n","stderr":"","status":0}
+
+### Polimorfismo y sustitución
+**Clave** `polimorfismo`
+**Definición** Una variable de tipo interfaz o superclase puede referirse a objetos de distintas clases compatibles. Las llamadas de instancia usan la implementación de cada objeto.
+**Búsqueda** polimorfismo Java, sustitución, Liskov, implementación intercambiable
+**Para recordar** Mantén las mismas promesas para los implementadores que sustituirás entre sí. El consumidor trabaja con el contrato común.
+**Ver también** `herencia-interfaces/override`, `clases-objetos/composicion`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.12.4.4
+
+#### Calcula el costo de entregas con dos políticas
+**Clave** `ejemplo`
+**Objetivo** Calcula el costo de entregas con dos políticas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    interface Tarifa {
+        int total(int cajas);
+    }
+
+    static class Recogida implements Tarifa {
+        public int total(int cajas) {
+            return 0;
+        }
+    }
+
+    static class Domicilio implements Tarifa {
+        public int total(int cajas) {
+            return cajas * 3;
+        }
+    }
+
+    public static void main(String[] args) {
+        Tarifa[] planes = {new Recogida(), new Domicilio()};
+        for (Tarifa plan : planes) {
+            System.out.println(plan.total(3));
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"0\n9\n","stderr":"","status":0}
+
+### Upcast, downcast e instanceof
+**Clave** `cast-instanceof`
+**Definición** Un upcast cambia la vista a un supertipo. Un downcast exige que el objeto sea compatible con el tipo más específico, o lanza ClassCastException.
+**Búsqueda** upcast, downcast, instanceof Java, ClassCastException, patrón de tipo
+**Para recordar** Usa instanceof antes de acceder a un subtipo. Un patrón de tipo combina la comprobación con la declaración de una variable.
+**Ver también** `herencia-interfaces/record-patterns`, `tipos-variables/conversiones`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.20.2
+
+#### Comprueba cuáles objetos pueden tratarse como cadenas
+**Clave** `ejemplo`
+**Objetivo** Comprueba cuáles objetos pueden tratarse como cadenas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 16.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 16
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        Object[] datos = {"cajas", 3, null};
+        for (Object dato : datos) {
+            if (dato instanceof String texto) {
+                System.out.println(texto.length());
+            } else {
+                System.out.println("otro");
+            }
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"5\notro\notro\n","stderr":"","status":0}
+
+### Sealed classes e interfaces
+**Clave** `sealed`
+**Definición** Un tipo sealed limita sus subtipos directos a los declarados o inferidos como permitidos. Una subclase permitida declara si es final, sealed o non-sealed.
+**Búsqueda** sealed Java, permits, non-sealed, tipos sellados, jerarquía cerrada
+**Para recordar** Usa sealed cuando el conjunto de implementaciones directas forme parte del diseño. Los records son finales y pueden implementar una interfaz sellada.
+**Ver también** `herencia-interfaces/final`, `herencia-interfaces/switch-patterns`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.1.4
+
+#### Declara una interfaz sellada y crea sus dos variantes
+**Clave** `ejemplo`
+**Objetivo** Declara una interfaz sellada y crea sus dos variantes.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 17.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 17
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    sealed interface Estado permits Disponible, Agotado {}
+
+    record Disponible(int cantidad) implements Estado {}
+
+    record Agotado() implements Estado {}
+
+    public static void main(String[] args) {
+        Estado[] estados = {new Disponible(3), new Agotado()};
+        for (Estado estado : estados) {
+            System.out.println(estado.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"Disponible\nAgotado\n","stderr":"","status":0}
+
+### Record patterns
+**Clave** `record-patterns`
+**Definición** Un patrón de record comprueba el tipo y descompone sus componentes. Los patrones pueden anidarse cuando un componente es otro record.
+**Búsqueda** record patterns Java, deconstrucción, destructurar record, Java 21
+**Para recordar** Cada variable del patrón queda disponible dentro de la rama donde coincidió el patrón.
+**Ver también** `clases-objetos/record`, `herencia-interfaces/cast-instanceof`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.30.1.2
+
+#### Extrae los componentes de dos records anidados
+**Clave** `ejemplo`
+**Objetivo** Extrae los componentes de dos records anidados.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 21.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 21
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    record Destino(String zona) {}
+
+    record Envio(Destino destino, int cajas) {}
+
+    public static void main(String[] args) {
+        Object valor = new Envio(new Destino("N"), 4);
+        if (valor instanceof Envio(Destino(String zona), int cajas)) {
+            System.out.println(zona + " " + cajas);
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"N 4\n","stderr":"","status":0}
+
+### Pattern matching para switch
+**Clave** `switch-patterns`
+**Definición** Desde Java 21 un switch puede seleccionar casos mediante patrones de tipo, patrones de record o condiciones when. Una expresión switch debe cubrir todas las alternativas.
+**Búsqueda** pattern matching switch Java, switch exhaustivo, case null, guarda when, sealed switch
+**Para recordar** Escribe los casos específicos antes de otros que los abarquen. Maneja null con case null cuando forme parte del contrato.
+**Ver también** `herencia-interfaces/sealed`, `herencia-interfaces/record-patterns`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.11.1.1
+
+#### Clasifica todas las alternativas de un tipo sellado
+**Clave** `ejemplo`
+**Objetivo** Clasifica todas las alternativas de un tipo sellado.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 21.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 21
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    sealed interface Estado permits Abierto, Cerrado {}
+
+    record Abierto(int unidades) implements Estado {}
+
+    record Cerrado() implements Estado {}
+
+    static String texto(Estado estado) {
+        return switch (estado) {
+            case null -> "sin estado";
+            case Abierto(int unidades) when unidades > 0 -> "abierto " + unidades;
+            case Abierto(int unidades) -> "abierto vacío";
+            case Cerrado cerrado -> "cerrado";
+        };
+    }
+
+    public static void main(String[] args) {
+        System.out.println(texto(new Abierto(4)));
+        System.out.println(texto(new Abierto(0)));
+        System.out.println(texto(new Cerrado()));
+        System.out.println(texto(null));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"abierto 4\nabierto vacío\ncerrado\nsin estado\n","stderr":"","status":0}
+
+#### Obtén el diagnóstico al omitir una alternativa del tipo sellado
+**Clave** `variante-ausente`
+**Objetivo** Obtén el diagnóstico al omitir una alternativa del tipo sellado.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 21.
+**Perfil** `java-local`
+**Archivo** `ErrorExhaustividad.java`
+**Clase principal** `ErrorExhaustividad`
+**Java mínimo** 21
+**Dependencias** []
+**Tipo de resultado** `diagnostico`
+
+```java
+public class ErrorExhaustividad {
+    sealed interface Estado permits Abierto, Cerrado {}
+    record Abierto() implements Estado {}
+    record Cerrado() implements Estado {}
+
+    public static void main(String[] args) {
+        Estado estado = new Abierto();
+        int valor = switch (estado) {
+            case Abierto abierto -> 1;
+        };
+        System.out.println(valor);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -XDrawDiagnostics ErrorExhaustividad.java
+```
+
+**Resultado esperado** {"line":8,"fragment":"compiler.err.not.exhaustive"}
+
+## Igualdad, identidad y orden
+**Clave** `igualdad-orden`
+
+### Definición
+**Clave** `definicion`
+**Definición** La identidad distingue objetos. La igualdad lógica compara los valores que define un tipo. Un orden permite situar esos valores antes, después o en empate.
+**Búsqueda** igualdad Java, identidad Java, orden Java, igualdad lógica
+**Para recordar** Decide qué valores identifican el concepto que modelas y qué criterio de orden necesita tu operación.
+**Ver también** `igualdad-orden/identidad`, `igualdad-orden/comparable`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html
+
+#### Compara instancias distintas del mismo valor y luego ordénalas
+**Clave** `ejemplo`
+**Objetivo** Compara instancias distintas del mismo valor y luego ordénalas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        String primero = new String("A1");
+        String copia = new String("A1");
+        System.out.println(primero == copia);
+        System.out.println(primero.equals(copia));
+        System.out.println(primero.compareTo("B1") < 0);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"false\ntrue\ntrue\n","stderr":"","status":0}
+
+### Object y métodos heredados
+**Clave** `object`
+**Definición** Object es la raíz de las clases Java. Sus métodos incluyen getClass, equals, hashCode y toString.
+**Búsqueda** java.lang.Object, Object Java, getClass, métodos heredados, raíz de clases
+**Para recordar** Consulta getClass para saber la clase en ejecución. Usa equals según el contrato que implementa el tipo.
+**Ver también** `herencia-interfaces/override`, `igualdad-orden/to-string`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html
+
+#### Observa la clase real y la igualdad heredada
+**Clave** `ejemplo`
+**Objetivo** Observa la clase real y la igualdad heredada.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Caja {}
+
+    public static void main(String[] args) {
+        Object una = new Caja();
+        Object otra = new Caja();
+        System.out.println(una.getClass().getSimpleName());
+        System.out.println(una.equals(una));
+        System.out.println(una.equals(otra));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"Caja\ntrue\nfalse\n","stderr":"","status":0}
+
+### Identidad frente a igualdad lógica
+**Clave** `identidad`
+**Definición** Entre referencias, == comprueba si ambas apuntan al mismo objeto o son null. equals aplica la igualdad definida por el tipo del receptor.
+**Búsqueda** identidad de referencia, igualdad lógica Java, Objects.equals, misma instancia
+**Para recordar** Usa Objects.equals cuando necesitas comparar valores que pueden ser null.
+**Ver también** `cadenas/equals`, `igualdad-orden/equals-hashcode`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#equals(java.lang.Object,java.lang.Object)
+
+#### Distingue un alias, una copia equivalente y un valor ausente
+**Clave** `ejemplo`
+**Objetivo** Distingue un alias, una copia equivalente y un valor ausente.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Objects;
+
+public class Main {
+    public static void main(String[] args) {
+        String original = new String("P4");
+        String alias = original;
+        String copia = new String("P4");
+        System.out.println(original == alias);
+        System.out.println(original == copia);
+        System.out.println(Objects.equals(original, copia));
+        System.out.println(Objects.equals(null, copia));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\nfalse\ntrue\nfalse\n","stderr":"","status":0}
+
+### equals y hashCode
+**Clave** `equals-hashcode`
+**Definición** equals establece una relación reflexiva, simétrica, transitiva y consistente para valores comparables. Si dos objetos son iguales según equals, deben tener el mismo hashCode.
+**Búsqueda** equals hashCode Java, contrato de Object, hash, claves HashSet, igualdad de valor
+**Para recordar** Sobrescribe los dos métodos juntos con los mismos campos relevantes. Conserva estables esos campos mientras el objeto es una clave de hash.
+**Ver también** `colecciones/set-hashset`, `igualdad-orden/identidad`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()
+
+#### Comprueba igualdad, hash compatible y deduplicación en HashSet
+**Clave** `ejemplo`
+**Objetivo** Comprueba igualdad, hash compatible y deduplicación en HashSet.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+public class Main {
+    static final class Codigo {
+        private final String valor;
+
+        Codigo(String valor) {
+            this.valor = Objects.requireNonNull(valor);
+        }
+
+        @Override
+        public boolean equals(Object otro) {
+            if (!(otro instanceof Codigo)) {
+                return false;
+            }
+            return valor.equals(((Codigo) otro).valor);
+        }
+
+        @Override
+        public int hashCode() {
+            return valor.hashCode();
+        }
+    }
+
+    public static void main(String[] args) {
+        Codigo uno = new Codigo("B8");
+        Codigo dos = new Codigo("B8");
+        Set<Codigo> unicos = new HashSet<>();
+        unicos.add(uno);
+        unicos.add(dos);
+        System.out.println(uno.equals(dos));
+        System.out.println(uno.hashCode() == dos.hashCode());
+        System.out.println(unicos.size());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\ntrue\n1\n","stderr":"","status":0}
+
+### toString
+**Clave** `to-string`
+**Definición** toString devuelve una representación textual del objeto. Conviene que identifique sus valores útiles para leer registros o depurar.
+**Búsqueda** toString Java, representación de objeto, imprimir instancia, depurar objeto
+**Para recordar** Incluye campos relevantes y excluye valores sensibles. Define un formato explícito si otra aplicación debe interpretar el texto.
+**Ver también** `igualdad-orden/object`, `consola/print-println`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()
+
+#### Muestra una representación legible de una caja
+**Clave** `ejemplo`
+**Objetivo** Muestra una representación legible de una caja.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class Caja {
+        final String codigo;
+        final int unidades;
+
+        Caja(String codigo, int unidades) {
+            this.codigo = codigo;
+            this.unidades = unidades;
+        }
+
+        @Override
+        public String toString() {
+            return "Caja " + codigo + " (" + unidades + " unidades)";
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(new Caja("B2", 7));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"Caja B2 (7 unidades)\n","stderr":"","status":0}
+
+### Comparable y compareTo
+**Clave** `comparable`
+**Definición** Comparable<T> define el orden natural de un tipo. compareTo devuelve un entero negativo, cero o positivo según el orden relativo.
+**Búsqueda** Comparable, compareTo Java, orden natural, comparar objetos, Comparable<T>
+**Para recordar** Usa Integer.compare o una comparación explícita para evitar el desbordamiento de una resta. Hacer coincidir compareTo igual a cero con equals suele evitar sorpresas.
+**Nota** Este tipo de ejemplo conserva la igualdad de identidad de Object. Si lo usas como valor en una colección ordenada, define cómo debe relacionarse su orden con equals.
+**Ver también** `igualdad-orden/comparator`, `colecciones/sets-ordenados`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Comparable.html
+
+#### Ordena códigos mediante su orden natural
+**Clave** `ejemplo`
+**Objetivo** Ordena códigos mediante su orden natural.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+
+public class Main {
+    static class Codigo implements Comparable<Codigo> {
+        final int numero;
+
+        Codigo(int numero) {
+            this.numero = numero;
+        }
+
+        @Override
+        public int compareTo(Codigo otro) {
+            return Integer.compare(numero, otro.numero);
+        }
+    }
+
+    public static void main(String[] args) {
+        Codigo[] codigos = {new Codigo(12), new Codigo(4), new Codigo(8)};
+        Arrays.sort(codigos);
+        for (Codigo codigo : codigos) {
+            System.out.println(codigo.numero);
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"4\n8\n12\n","stderr":"","status":0}
+
+### Comparator
+**Clave** `comparator`
+**Definición** Comparator define un criterio de comparación externo al tipo. Puedes combinar criterios y elegir un orden ascendente o descendente.
+**Búsqueda** Comparator Java, comparingInt, reversed, ordenar por criterio, orden externo
+**Para recordar** Usa comparingInt para claves int. Precisa el criterio de desempate cuando el valor primario puede repetirse.
+**Ver también** `igualdad-orden/comparable`, `igualdad-orden/ordenacion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html
+
+#### Ordena etiquetas por longitud y en orden descendente
+**Clave** `ejemplo`
+**Objetivo** Ordena etiquetas por longitud y en orden descendente.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> codigos = new ArrayList<>(Arrays.asList("A1", "B234", "C56"));
+        codigos.sort(Comparator.comparingInt(String::length).reversed());
+        System.out.println(codigos);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[B234, C56, A1]\n","stderr":"","status":0}
+
+### Ordenación con empates
+**Clave** `ordenacion`
+**Definición** Un comparador puede devolver cero para dos elementos distintos. La ordenación estable de List.sort conserva el orden original de los empates.
+**Búsqueda** ordenación estable Java, thenComparing, desempate, List.sort, sort estable
+**Para recordar** Añade thenComparing si necesitas un resultado que no dependa del orden inicial al empatar.
+**Ver también** `igualdad-orden/comparator`, `colecciones/sets-ordenados`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#sort(java.util.Comparator)
+
+#### Compara un orden estable con un desempate alfabético
+**Clave** `ejemplo`
+**Objetivo** Compara un orden estable con un desempate alfabético.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> codigos = new ArrayList<>(Arrays.asList("B2", "A7", "C"));
+        Comparator<String> porLongitud = Comparator.comparingInt(String::length);
+        codigos.sort(porLongitud);
+        System.out.println(codigos);
+        codigos.sort(porLongitud.thenComparing(Comparator.naturalOrder()));
+        System.out.println(codigos);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[C, B2, A7]\n[C, A7, B2]\n","stderr":"","status":0}
+
+## Genéricos
+**Clave** `genericos`
+
+### Definición
+**Clave** `definicion`
+**Definición** Los genéricos parametrizan tipos y métodos. El compilador usa los argumentos de tipo para comprobar inserciones, lecturas y llamadas.
+**Búsqueda** genéricos Java, generics, parámetro de tipo, tipo parametrizado, List<String>
+**Para recordar** Elige un argumento que exprese qué valores acepta tu código. Usa el envoltorio correspondiente si necesitas representar un primitivo.
+**Ver también** `genericos/tipos-genericos`, `genericos/diamond`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html
+
+#### Lee una cadena tipada sin conversión explícita
+**Clave** `ejemplo`
+**Objetivo** Lee una cadena tipada sin conversión explícita.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> etiquetas = new ArrayList<>();
+        etiquetas.add("L4");
+        String lectura = etiquetas.get(0);
+        System.out.println(lectura);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"L4\n","stderr":"","status":0}
+
+### Clases e interfaces genéricas
+**Clave** `tipos-genericos`
+**Definición** Una clase o interfaz genérica declara parámetros como T. El tipo concreto sustituye esos parámetros en la API que usa el llamador.
+**Búsqueda** clase genérica, interfaz genérica, parámetro T, generic class, generic interface
+**Para recordar** Limita la información de tipos a la necesaria. Un nombre corto como T resulta útil para un único valor genérico.
+**Ver también** `genericos/metodos-genericos`, `herencia-interfaces/interfaces`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.2
+
+#### Implementa una interfaz genérica y úsala para leer un entero
+**Clave** `ejemplo`
+**Objetivo** Implementa una interfaz genérica y úsala para leer un entero.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    interface Lectura<T> {
+        T leer();
+    }
+
+    static class Valor<T> implements Lectura<T> {
+        private final T dato;
+
+        Valor(T dato) {
+            this.dato = dato;
+        }
+
+        @Override
+        public T leer() {
+            return dato;
+        }
+    }
+
+    public static void main(String[] args) {
+        Lectura<Integer> sensor = new Valor<>(12);
+        System.out.println(sensor.leer() + 3);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"15\n","stderr":"","status":0}
+
+### Métodos genéricos
+**Clave** `metodos-genericos`
+**Definición** Un método genérico declara sus parámetros de tipo antes del retorno. El compilador puede inferirlos a partir de los argumentos y del contexto de la llamada.
+**Búsqueda** método genérico Java, static <T>, generic method, inferencia de método
+**Para recordar** Declara un parámetro de tipo cuando necesitas que dos posiciones de la firma estén relacionadas.
+**Ver también** `genericos/tipos-genericos`, `genericos/bounds`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.4
+
+#### Devuelve el primer valor de arrays con tipos distintos
+**Clave** `ejemplo`
+**Objetivo** Devuelve el primer valor de arrays con tipos distintos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static <T> T primero(T[] datos) {
+        if (datos.length == 0) {
+            throw new IllegalArgumentException("array vacío");
+        }
+        return datos[0];
+    }
+
+    public static void main(String[] args) {
+        String codigo = primero(new String[]{"P9", "P3"});
+        Integer unidades = primero(new Integer[]{12, 7});
+        System.out.println(codigo);
+        System.out.println(unidades);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"P9\n12\n","stderr":"","status":0}
+
+### Diamond e inferencia
+**Clave** `diamond`
+**Definición** El operador diamond <> permite inferir los argumentos de tipo al construir objetos genéricos. El tipo esperado y los argumentos pueden aportar información.
+**Búsqueda** diamond Java, diamante, new ArrayList<>, inferencia genérica, type inference
+**Para recordar** Mantén <> al construir la instancia si el tipo es inferible. Omitir los signos por completo crea un tipo raw.
+**Ver también** `genericos/type-erasure`, `colecciones/map-hashmap`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.9
+
+#### Infiere los tipos de un mapa a partir de la declaración
+**Clave** `ejemplo`
+**Objetivo** Infiere los tipos de un mapa a partir de la declaración.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new HashMap<>();
+        stock.put("A4", 9);
+        int cantidad = stock.get("A4");
+        System.out.println(cantidad);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"9\n","stderr":"","status":0}
+
+### Bounds extends
+**Clave** `bounds`
+**Definición** Un límite superior como T extends Number restringe los tipos admitidos y permite usar operaciones de su límite.
+**Búsqueda** bounds Java, bounded type parameter, T extends Number, límites múltiples
+**Para recordar** En límites múltiples, escribe primero la clase si hay una y después las interfaces.
+**Ver también** `genericos/metodos-genericos`, `genericos/wildcards`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.4
+
+#### Lee dos subtipos de Number con un método acotado
+**Clave** `ejemplo`
+**Objetivo** Lee dos subtipos de Number con un método acotado.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static <T extends Number> double duplicar(T numero) {
+        return numero.doubleValue() * 2;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(duplicar(6));
+        System.out.println(duplicar(2.5));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"12.0\n5.0\n","stderr":"","status":0}
+
+### Wildcards ?, extends y super
+**Clave** `wildcards`
+**Definición** Un comodín ? representa un argumento de tipo desconocido. ? extends T expresa un subtipo de T y ? super T expresa un supertipo de T.
+**Búsqueda** wildcards Java, comodines Java, ? extends, ? super, wildcard sin límite
+**Para recordar** Lee un T desde ? extends T. Inserta un T en ? super T y lee como Object si desconoces el tipo exacto.
+**Ver también** `genericos/invarianza-pecs`, `genericos/bounds`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.5.1
+
+#### Transfiere un entero desde una lista productora a una consumidora
+**Clave** `ejemplo`
+**Objetivo** Transfiere un entero desde una lista productora a una consumidora.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    static void copiarPrimero(List<? extends Number> origen, List<? super Number> destino) {
+        destino.add(origen.get(0));
+    }
+
+    public static void main(String[] args) {
+        List<Integer> origen = Arrays.asList(4, 7);
+        List<Object> destino = new ArrayList<>();
+        copiarPrimero(origen, destino);
+        List<?> lectura = destino;
+        System.out.println(lectura.get(0));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+### Invarianza y PECS
+**Clave** `invarianza-pecs`
+**Definición** List<Integer> y List<Number> son tipos distintos sin relación de subtipo entre sí. Los comodines permiten declarar qué relación necesita una operación.
+**Búsqueda** PECS, invarianza Java, producer extends consumer super, List<Integer>, List<Number>
+**Para recordar** PECS resume cómo elegir comodines. Usa extends para la fuente de elementos y super para el destino.
+**Ver también** `genericos/wildcards`, `colecciones/list-arraylist`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.10.2
+
+#### Copia enteros a una lista de números con comodines acotados
+**Clave** `ejemplo`
+**Objetivo** Copia enteros a una lista de números con comodines acotados.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    static <T> void copiar(List<? extends T> origen, List<? super T> destino) {
+        for (T valor : origen) {
+            destino.add(valor);
+        }
+    }
+
+    public static void main(String[] args) {
+        List<Integer> lotes = Arrays.asList(2, 5);
+        List<Number> numeros = new ArrayList<>();
+        copiar(lotes, numeros);
+        System.out.println(numeros);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[2, 5]\n","stderr":"","status":0}
+
+#### Obtén el diagnóstico de una asignación incompatible entre listas
+**Clave** `tipo-invariante`
+**Objetivo** Obtén el diagnóstico de una asignación incompatible entre listas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `ErrorInvarianza.java`
+**Clase principal** `ErrorInvarianza`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `diagnostico`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+
+public class ErrorInvarianza {
+    public static void main(String[] args) {
+        List<Integer> enteros = Arrays.asList(2, 5);
+        List<Number> numeros = enteros;
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -XDrawDiagnostics ErrorInvarianza.java
+```
+
+**Resultado esperado** {"line":7,"fragment":"compiler.err.prob.found.req: (compiler.misc.inconvertible.types: java.util.List<java.lang.Integer>, java.util.List<java.lang.Number>)"}
+
+### Type erasure y raw types
+**Clave** `type-erasure`
+**Definición** El borrado de tipos transforma tipos parametrizados para el código en ejecución. Un tipo raw nombra la clase genérica sin argumentos de tipo y ofrece menos comprobaciones estáticas.
+**Búsqueda** type erasure Java, borrado de tipos, raw type, tipo crudo, unchecked
+**Para recordar** Evita raw types en código nuevo. Usa un tipo concreto o List<?> según lo que sabes de los elementos.
+**Ver también** `genericos/diamond`, `genericos/restricciones`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.6
+
+#### Observa la misma clase en ejecución para dos listas parametrizadas
+**Clave** `ejemplo`
+**Objetivo** Observa la misma clase en ejecución para dos listas parametrizadas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> nombres = new ArrayList<>();
+        List<Integer> cantidades = new ArrayList<>();
+        System.out.println(nombres.getClass().getSimpleName());
+        System.out.println(nombres.getClass() == cantidades.getClass());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"ArrayList\ntrue\n","stderr":"","status":0}
+
+### Restricciones y arrays genéricos
+**Clave** `restricciones`
+**Definición** Los argumentos de tipo genéricos son referencias. Java restringe creaciones como new T() y new List<String>[n] porque el tipo necesario para esas operaciones no está disponible completamente en ejecución.
+**Búsqueda** new T[], generic array creation, arrays genéricos, restricciones Java, tipos reificables
+**Para recordar** Usa una colección de elementos parametrizados. Si una API requiere un array, recibe una fábrica o un array con el tipo concreto necesario.
+**Ver también** `arrays/multidimensionales`, `genericos/type-erasure`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.10.1
+
+#### Guarda listas tipadas dentro de otra lista
+**Clave** `ejemplo`
+**Objetivo** Guarda listas tipadas dentro de otra lista.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<List<String>> filas = new ArrayList<>();
+        filas.add(Arrays.asList("A", "B"));
+        filas.add(Arrays.asList("C"));
+        System.out.println(filas.get(0).get(1));
+        System.out.println(filas.get(1).size());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"B\n1\n","stderr":"","status":0}
+
+#### Obtén el diagnóstico al crear un array genérico
+**Clave** `array-rechazado`
+**Objetivo** Obtén el diagnóstico al crear un array genérico.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `ErrorArrayGenerico.java`
+**Clase principal** `ErrorArrayGenerico`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `diagnostico`
+
+```java
+import java.util.List;
+
+public class ErrorArrayGenerico {
+    public static void main(String[] args) {
+        List<String>[] filas = new List<String>[2];
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -XDrawDiagnostics ErrorArrayGenerico.java
+```
+
+**Resultado esperado** {"line":5,"fragment":"compiler.err.generic.array.creation"}
+
+## Colecciones
+**Clave** `colecciones`
+
+### Definición
+**Clave** `definicion`
+**Definición** Las colecciones reúnen elementos y les dan una forma de acceso. List conserva posiciones, Set representa elementos únicos y Map asocia claves con valores.
+**Búsqueda** colecciones Java, Java Collections Framework, List Set Map, java.util
+**Para recordar** Elige primero la interfaz según las operaciones que necesitas y después la implementación que cumpla sus requisitos.
+**Ver también** `colecciones/list-arraylist`, `colecciones/set-hashset`, `colecciones/map-hashmap`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html
+
+#### Distingue posiciones de valores únicos
+**Clave** `ejemplo`
+**Objetivo** Distingue posiciones de valores únicos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> pedidos = Arrays.asList("N", "C", "N");
+        Set<String> destinos = new HashSet<>(pedidos);
+        System.out.println(pedidos.size());
+        System.out.println(destinos.size());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"3\n2\n","stderr":"","status":0}
+
+### Collection e Iterable
+**Clave** `collection-iterable`
+**Definición** Iterable permite obtener un iterador y usar for-each. Collection amplía Iterable con operaciones como size, contains y métodos de modificación opcionales.
+**Búsqueda** Collection Java, Iterable, iterator, for-each, colecciones genéricas
+**Para recordar** Acepta Iterable si solo necesitas recorrer los valores. Pide Collection si necesitas su tamaño u otras operaciones.
+**Ver también** `arrays/for-each`, `colecciones/iterator`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html
+
+#### Suma valores recibidos a través de Iterable
+**Clave** `ejemplo`
+**Objetivo** Suma valores recibidos a través de Iterable.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.Collection;
+
+public class Main {
+    static int sumar(Iterable<Integer> cantidades) {
+        int total = 0;
+        for (int cantidad : cantidades) {
+            total += cantidad;
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        Collection<Integer> cantidades = Arrays.asList(2, 4, 7);
+        System.out.println(cantidades.size());
+        System.out.println(sumar(cantidades));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"3\n13\n","stderr":"","status":0}
+
+### List y ArrayList
+**Clave** `list-arraylist`
+**Definición** List conserva una secuencia de elementos y permite acceder por posición. ArrayList crece según sea necesario y admite elementos repetidos.
+**Búsqueda** List Java, ArrayList, lista dinámica, índice, get, add
+**Para recordar** Usa ArrayList cuando necesitas acceso frecuente por índice y agregas principalmente al final.
+**Ver también** `colecciones/linked-list`, `colecciones/eleccion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html
+
+#### Conserva el orden y los valores repetidos en una lista
+**Clave** `ejemplo`
+**Objetivo** Conserva el orden y los valores repetidos en una lista.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> destinos = new ArrayList<>();
+        destinos.add("A");
+        destinos.add("B");
+        destinos.add("A");
+        System.out.println(destinos);
+        System.out.println(destinos.get(1));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[A, B, A]\nB\n","stderr":"","status":0}
+
+### LinkedList
+**Clave** `linked-list`
+**Definición** LinkedList implementa List y Deque mediante nodos doblemente enlazados. Las operaciones de los extremos pueden hacerse directamente y el acceso por índice recorre la estructura.
+**Búsqueda** LinkedList Java, lista doblemente enlazada, Deque, addFirst, removeLast
+**Para recordar** Si solo necesitas una deque sin valores null, ArrayDeque suele ser una opción directa. Usa LinkedList cuando necesites también su interfaz de lista.
+**Ver también** `colecciones/list-arraylist`, `colecciones/queue-deque`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html
+
+#### Inserta y retira elementos de los extremos de una LinkedList
+**Clave** `ejemplo`
+**Objetivo** Inserta y retira elementos de los extremos de una LinkedList.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.LinkedList;
+
+public class Main {
+    public static void main(String[] args) {
+        LinkedList<String> ruta = new LinkedList<>();
+        ruta.addLast("centro");
+        ruta.addFirst("norte");
+        ruta.addLast("sur");
+        System.out.println(ruta.removeLast());
+        System.out.println(ruta);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"sur\n[norte, centro]\n","stderr":"","status":0}
+
+### Set y HashSet
+**Clave** `set-hashset`
+**Definición** Set conserva elementos únicos. HashSet usa hashCode y equals para consultar si un elemento ya pertenece al conjunto.
+**Búsqueda** Set Java, HashSet, conjuntos, elementos únicos, deduplicar
+**Para recordar** Para verificar un HashSet, comprueba su contenido o su tamaño sin depender del orden del recorrido.
+**Ver también** `igualdad-orden/equals-hashcode`, `colecciones/sets-ordenados`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html
+
+#### Detecta que una segunda inserción del mismo valor se rechaza
+**Clave** `ejemplo`
+**Objetivo** Detecta que una segunda inserción del mismo valor se rechaza.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.HashSet;
+import java.util.Set;
+
+public class Main {
+    public static void main(String[] args) {
+        Set<String> reservados = new HashSet<>();
+        System.out.println(reservados.add("B5"));
+        System.out.println(reservados.add(new String("B5")));
+        System.out.println(reservados.contains("B5"));
+        System.out.println(reservados.size());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\nfalse\ntrue\n1\n","stderr":"","status":0}
+
+### LinkedHashSet y TreeSet
+**Clave** `sets-ordenados`
+**Definición** LinkedHashSet conserva el orden de encuentro, inicialmente el de inserción. TreeSet recorre sus elementos ordenados por su orden natural o su comparador.
+**Búsqueda** LinkedHashSet Java, TreeSet, conjunto ordenado, orden de inserción, SortedSet
+**Para recordar** El comparador de TreeSet determina también cuándo dos elementos cuentan como duplicados.
+**Ver también** `colecciones/set-hashset`, `igualdad-orden/comparable`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeSet.html
+
+#### Compara el orden de inserción con el orden natural
+**Clave** `ejemplo`
+**Objetivo** Compara el orden de inserción con el orden natural.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.TreeSet;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> ruta = Arrays.asList("N", "C", "S", "N");
+        System.out.println(new LinkedHashSet<>(ruta));
+        System.out.println(new TreeSet<>(ruta));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[N, C, S]\n[C, N, S]\n","stderr":"","status":0}
+
+### Map y HashMap
+**Clave** `map-hashmap`
+**Definición** Map asocia claves únicas con valores. HashMap organiza las claves mediante hashCode y equals y no garantiza orden de recorrido.
+**Búsqueda** Map Java, HashMap, diccionario, clave valor, put, get, containsKey
+**Para recordar** Una inserción con una clave existente cambia su valor. Usa containsKey para detectar la presencia si el mapa admite null como valor.
+**Ver también** `colecciones/maps-ordenados`, `igualdad-orden/equals-hashcode`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html
+
+#### Actualiza el valor de una clave sin crear otra entrada
+**Clave** `ejemplo`
+**Objetivo** Actualiza el valor de una clave sin crear otra entrada.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new HashMap<>();
+        stock.put("P1", 2);
+        Integer anterior = stock.put("P1", 9);
+        System.out.println(anterior);
+        System.out.println(stock.get("P1"));
+        System.out.println(stock.size());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2\n9\n1\n","stderr":"","status":0}
+
+### LinkedHashMap y TreeMap
+**Clave** `maps-ordenados`
+**Definición** LinkedHashMap conserva un orden de encuentro. TreeMap recorre claves por orden natural o por el comparador configurado.
+**Búsqueda** LinkedHashMap Java, TreeMap, mapa ordenado, NavigableMap, insertar orden
+**Para recordar** Usa el LinkedHashMap habitual para conservar orden de inserción. TreeMap es adecuado cuando necesitas consultas por intervalo de claves.
+**Ver también** `colecciones/map-hashmap`, `colecciones/sequenced-collections`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html
+
+#### Compara el orden de claves en LinkedHashMap y TreeMap
+**Clave** `ejemplo`
+**Objetivo** Compara el orden de claves en LinkedHashMap y TreeMap.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> inventario = new LinkedHashMap<>();
+        inventario.put("R2", 7);
+        inventario.put("R1", 3);
+        inventario.put("R3", 4);
+        System.out.println(inventario.keySet());
+        System.out.println(new TreeMap<>(inventario).keySet());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[R2, R1, R3]\n[R1, R2, R3]\n","stderr":"","status":0}
+
+### Map.Entry y entrySet
+**Clave** `map-entry`
+**Definición** entrySet devuelve una vista de los pares del mapa como objetos Map.Entry. Cada entrada permite leer su clave y su valor.
+**Búsqueda** Map.Entry, entrySet Java, recorrer mapa, getKey, getValue, entradas
+**Para recordar** Recorre entrySet si necesitas ambos datos. Cambiar una entrada con setValue depende de que el mapa y esa operación lo admitan.
+**Ver también** `colecciones/maps-ordenados`, `colecciones/collection-iterable`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#entrySet()
+
+#### Lee cada par de un mapa con orden de inserción
+**Clave** `ejemplo`
+**Objetivo** Lee cada par de un mapa con orden de inserción.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> pedidos = new LinkedHashMap<>();
+        pedidos.put("N", 3);
+        pedidos.put("C", 8);
+        for (Map.Entry<String, Integer> entrada : pedidos.entrySet()) {
+            System.out.println(entrada.getKey() + " " + entrada.getValue());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"N 3\nC 8\n","stderr":"","status":0}
+
+### getOrDefault, putIfAbsent y merge
+**Clave** `map-operaciones`
+**Definición** getOrDefault devuelve un valor alternativo si falta la clave. putIfAbsent asocia un valor cuando falta la clave o su valor es null. merge combina un valor presente con el nuevo.
+**Búsqueda** getOrDefault Java, putIfAbsent, merge Map, contar frecuencia, acumular mapa
+**Para recordar** Usa merge para acumular cantidades. Si la función de combinación devuelve null, se elimina la entrada.
+**Ver también** `colecciones/map-hashmap`, `bucles/acumuladores`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html
+
+#### Conserva el valor inicial y suma dos movimientos
+**Clave** `ejemplo`
+**Objetivo** Conserva el valor inicial y suma dos movimientos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> stock = new HashMap<>();
+        System.out.println(stock.getOrDefault("A", 0));
+        stock.putIfAbsent("A", 4);
+        stock.putIfAbsent("A", 99);
+        stock.merge("A", 5, Integer::sum);
+        stock.merge("B", 2, Integer::sum);
+        System.out.println(stock.get("A"));
+        System.out.println(stock.get("B"));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"0\n9\n2\n","stderr":"","status":0}
+
+### Queue y Deque
+**Clave** `queue-deque`
+**Definición** Queue representa elementos pendientes de consumir. Una Deque permite agregar o retirar elementos desde los dos extremos.
+**Búsqueda** Queue Java, Deque Java, ArrayDeque, cola FIFO, pila LIFO, offer, poll
+**Para recordar** Usa offer y poll para trabajar con los valores de retorno al insertar y retirar. En una ArrayDeque, poll devuelve null cuando está vacía.
+**Ver también** `colecciones/linked-list`, `colecciones/priority-queue`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Deque.html
+
+#### Atiende un pedido urgente antes que dos pedidos ordinarios
+**Clave** `ejemplo`
+**Objetivo** Atiende un pedido urgente antes que dos pedidos ordinarios.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Main {
+    public static void main(String[] args) {
+        Deque<String> pendientes = new ArrayDeque<>();
+        pendientes.offerLast("P1");
+        pendientes.offerLast("P2");
+        pendientes.offerFirst("urgente");
+        while (!pendientes.isEmpty()) {
+            System.out.println(pendientes.pollFirst());
+        }
+        System.out.println(pendientes.pollFirst() == null);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"urgente\nP1\nP2\ntrue\n","stderr":"","status":0}
+
+### PriorityQueue
+**Clave** `priority-queue`
+**Definición** PriorityQueue selecciona el siguiente elemento por orden natural o por un comparador. El orden de su iterador puede diferir del orden de extracción.
+**Búsqueda** PriorityQueue Java, cola de prioridad, heap, poll, comparador de prioridad
+**Para recordar** Usa poll repetidamente para observar el orden de prioridad. Añade un desempate si necesitas decidir el orden de valores de igual prioridad.
+**Ver también** `colecciones/queue-deque`, `igualdad-orden/comparator`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html
+
+#### Extrae pedidos por prioridad numérica
+**Clave** `ejemplo`
+**Objetivo** Extrae pedidos por prioridad numérica.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.PriorityQueue;
+import java.util.Queue;
+
+public class Main {
+    public static void main(String[] args) {
+        Queue<Integer> prioridad = new PriorityQueue<>();
+        prioridad.offer(5);
+        prioridad.offer(2);
+        prioridad.offer(8);
+        while (!prioridad.isEmpty()) {
+            System.out.println(prioridad.poll());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2\n5\n8\n","stderr":"","status":0}
+
+### Iterator y ListIterator
+**Clave** `iterator`
+**Definición** Iterator recorre elementos hacia adelante. ListIterator puede avanzar, retroceder y realizar cambios admitidos a partir de su posición.
+**Búsqueda** Iterator Java, ListIterator, next, previous, remove, recorrer y borrar
+**Para recordar** Para modificar una lista durante el recorrido, usa las operaciones del iterador si la implementación las soporta.
+**Ver también** `colecciones/collection-iterable`, `colecciones/mutabilidad`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ListIterator.html
+
+#### Elimina un elemento con el iterador y lee los restantes hacia atrás
+**Clave** `ejemplo`
+**Objetivo** Elimina un elemento con el iterador y lee los restantes hacia atrás.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.ListIterator;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> cajas = new ArrayList<>(Arrays.asList("A", "vacía", "B"));
+        ListIterator<String> iterador = cajas.listIterator();
+        while (iterador.hasNext()) {
+            if ("vacía".equals(iterador.next())) {
+                iterador.remove();
+            }
+        }
+        while (iterador.hasPrevious()) {
+            System.out.println(iterador.previous());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"B\nA\n","stderr":"","status":0}
+
+### Collections y utilidades
+**Clave** `collections`
+**Definición** La clase Collections reúne algoritmos y adaptadores para colecciones. Sus métodos estáticos incluyen sort, reverse, min, max y frequency.
+**Búsqueda** Collections Java, Collections.reverse, Collections.frequency, utilidades de listas
+**Para recordar** Comprueba qué métodos modifican el argumento. reverse necesita una lista que admita reemplazar sus elementos.
+**Ver también** `colecciones/list-arraylist`, `igualdad-orden/ordenacion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html
+
+#### Invierte una lista y cuenta las repeticiones de un valor
+**Clave** `ejemplo`
+**Objetivo** Invierte una lista y cuenta las repeticiones de un valor.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> datos = new ArrayList<>(Arrays.asList(7, 2, 7, 4));
+        Collections.reverse(datos);
+        System.out.println(datos);
+        System.out.println(Collections.frequency(datos, 7));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[4, 7, 2, 7]\n2\n","stderr":"","status":0}
+
+### List.of, Set.of y Map.of
+**Clave** `factorias`
+**Definición** List.of, Set.of y Map.of crean colecciones no modificables desde Java 9. Rechazan null. Set.of rechaza duplicados y Map.of rechaza claves repetidas.
+**Búsqueda** List.of, Set.of, Map.of, Java 9, factorías Java, UnsupportedOperationException
+**Para recordar** Usa las factorías para valores fijos. Si vas a agregar elementos, construye una colección mutable con esos valores iniciales.
+**Ver también** `colecciones/mutabilidad`, `colecciones/eleccion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#unmodifiable
+
+#### Consulta las tres factorías y observa que List.of rechaza add
+**Clave** `ejemplo`
+**Objetivo** Consulta las tres factorías y observa que List.of rechaza add.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> numeros = List.of(1, 2);
+        System.out.println(numeros);
+        try {
+            numeros.add(3);
+        } catch (UnsupportedOperationException error) {
+            System.out.println(error.getClass().getSimpleName());
+        }
+        System.out.println(Set.of("N", "S").contains("N"));
+        System.out.println(Map.of("N", 2).get("N"));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[1, 2]\nUnsupportedOperationException\ntrue\n2\n","stderr":"","status":0}
+
+### Colecciones no modificables y vistas
+**Clave** `mutabilidad`
+**Definición** Una vista no modificable bloquea cambios por esa referencia y refleja los cambios del origen. List.copyOf crea una lista no modificable cuyo contenido estructural queda fijado.
+**Búsqueda** Collections.unmodifiableList, List.copyOf, vista no modificable, lista inmutable, copia superficial
+**Para recordar** Elige una vista para observar el origen o una copia para conservar el estado actual. Los elementos mutables pueden seguir compartiéndose.
+**Ver también** `colecciones/factorias`, `clases-objetos/inmutabilidad`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html#copyOf(java.util.Collection)
+
+#### Cambia el origen y compara la vista con la copia
+**Clave** `ejemplo`
+**Objetivo** Cambia el origen y compara la vista con la copia.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 10.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 10
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> origen = new ArrayList<>(List.of("A"));
+        List<String> vista = Collections.unmodifiableList(origen);
+        List<String> copia = List.copyOf(origen);
+        origen.add("B");
+        System.out.println(vista);
+        System.out.println(copia);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[A, B]\n[A]\n","stderr":"","status":0}
+
+### SequencedCollection, SequencedSet y SequencedMap
+**Clave** `sequenced-collections`
+**Definición** Desde Java 21, SequencedCollection y sus variantes para conjuntos y mapas exponen el orden de encuentro con operaciones de extremos y una vista invertida.
+**Búsqueda** SequencedCollection, SequencedSet, SequencedMap, getFirst, getLast, reversed, Java 21
+**Para recordar** reversed devuelve una vista del orden opuesto. La implementación determina qué operaciones de cambio admite.
+**Ver también** `colecciones/sets-ordenados`, `colecciones/maps-ordenados`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedCollection.html
+
+#### Consulta extremos y orden invertido en colección, conjunto y mapa
+**Clave** `ejemplo`
+**Objetivo** Consulta extremos y orden invertido en colección, conjunto y mapa.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 21.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 21
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.SequencedCollection;
+import java.util.SequencedMap;
+import java.util.SequencedSet;
+
+public class Main {
+    public static void main(String[] args) {
+        SequencedCollection<String> lista = new ArrayList<>(List.of("N", "C", "S"));
+        SequencedSet<String> conjunto = new LinkedHashSet<>(lista);
+        SequencedMap<String, Integer> mapa = new LinkedHashMap<>();
+        mapa.put("N", 3);
+        mapa.put("S", 4);
+        System.out.println(lista.getFirst() + " " + lista.getLast());
+        System.out.println(conjunto.reversed());
+        System.out.println(mapa.reversed().firstEntry().getKey());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"N S\n[S, C, N]\nS\n","stderr":"","status":0}
+
+### Complejidad y elección de estructura
+**Clave** `eleccion`
+**Definición** La estructura adecuada depende de las operaciones dominantes. ArrayList permite acceso por índice rápido, HashMap ofrece búsquedas por clave habitualmente constantes y TreeMap garantiza costo logarítmico en sus operaciones básicas.
+**Búsqueda** elegir colección Java, complejidad ArrayList, HashMap O(1), TreeMap O(log n), estructuras
+**Para recordar** Elige una estructura por el contrato de acceso y orden. Considera el costo de desplazar elementos, las comparaciones y la calidad de la distribución del hash.
+**Nota** El ejemplo muestra operaciones de cada interfaz. En HashMap, el costo habitual supone que los hashes distribuyen bien las claves.
+**Ver también** `colecciones/list-arraylist`, `colecciones/map-hashmap`, `colecciones/maps-ordenados`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html
+
+#### Usa una lista para posiciones, un mapa para claves y un árbol para rangos
+**Clave** `ejemplo`
+**Objetivo** Usa una lista para posiciones, un mapa para claves y un árbol para rangos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> ruta = new ArrayList<>(Arrays.asList("N", "C", "S"));
+        Map<String, Integer> porZona = new HashMap<>();
+        porZona.put("N", 7);
+        porZona.put("S", 3);
+        NavigableMap<String, Integer> ordenado = new TreeMap<>(porZona);
+        System.out.println(ruta.get(1));
+        System.out.println(porZona.get("S"));
+        System.out.println(ordenado.headMap("S", false).keySet());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"C\n3\n[N]\n","stderr":"","status":0}
+
+## Excepciones y recursos
+**Clave** `excepciones`
+
+### Definición
+**Clave** `definicion`
+**Definición** Una excepción interrumpe el flujo actual y se propaga hasta un manejador compatible. Puede comunicar que una operación no pudo completarse.
+**Búsqueda** excepciones Java, lanzar excepción, manejar error, flujo excepcional
+**Para recordar** Captura una excepción en un nivel que pueda recuperarse, dar contexto o comunicar el error.
+**Ver también** `excepciones/try-catch`, `consola/parseo`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html
+
+#### Recupera una conversión inválida con un valor alternativo
+**Clave** `ejemplo`
+**Objetivo** Recupera una conversión inválida con un valor alternativo.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        int cantidad;
+        try {
+            cantidad = Integer.parseInt("docena");
+        } catch (NumberFormatException error) {
+            cantidad = 0;
+        }
+        System.out.println(cantidad);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"0\n","stderr":"","status":0}
+
+### Throwable, Error y Exception
+**Clave** `jerarquia`
+**Definición** Throwable es el tipo base de los valores lanzables. Exception representa errores que una aplicación puede gestionar. Error suele indicar problemas graves del entorno o de la aplicación.
+**Búsqueda** Throwable Java, Error Java, Exception, RuntimeException, jerarquía excepciones
+**Para recordar** Captura excepciones específicas que puedas manejar. Los subtipos de Error y RuntimeException son unchecked.
+**Ver también** `excepciones/checked-unchecked`, `excepciones/stack-trace`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html
+
+#### Comprueba las ramas de la jerarquía sin provocar un fallo grave
+**Clave** `ejemplo`
+**Objetivo** Comprueba las ramas de la jerarquía sin provocar un fallo grave.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        Throwable entrada = new IllegalArgumentException("cantidad");
+        Throwable sistema = new AssertionError("invariante");
+        System.out.println(entrada instanceof RuntimeException);
+        System.out.println(entrada instanceof Exception);
+        System.out.println(sistema instanceof Error);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\ntrue\ntrue\n","stderr":"","status":0}
+
+### Checked y unchecked exceptions
+**Clave** `checked-unchecked`
+**Definición** Una excepción checked debe capturarse o declararse cuando el compilador puede detectar que una operación la lanza. Las unchecked se propagan sin exigir esa declaración.
+**Búsqueda** checked exception Java, unchecked exceptions, IOException, excepción comprobada
+**Para recordar** Incluye en throws la excepción checked que el llamador deba gestionar. Captura una excepción concreta cuando puedas dar una respuesta.
+**Ver también** `excepciones/throw-throws`, `excepciones/jerarquia`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html#jls-11.2
+
+#### Captura una IOException declarada por el método
+**Clave** `ejemplo`
+**Objetivo** Captura una IOException declarada por el método.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.io.IOException;
+
+public class Main {
+    static void cargar() throws IOException {
+        throw new IOException("fuente cerrada");
+    }
+
+    public static void main(String[] args) {
+        try {
+            cargar();
+        } catch (IOException error) {
+            System.out.println(error.getMessage());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"fuente cerrada\n","stderr":"","status":0}
+
+#### Obtén el diagnóstico al olvidar una excepción checked
+**Clave** `falta-manejar-checked`
+**Objetivo** Obtén el diagnóstico al olvidar una excepción checked.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `ErrorChecked.java`
+**Clase principal** `ErrorChecked`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `diagnostico`
+
+```java
+import java.io.IOException;
+
+public class ErrorChecked {
+    static void cargar() throws IOException {
+        throw new IOException("fuente cerrada");
+    }
+
+    public static void main(String[] args) {
+        cargar();
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -XDrawDiagnostics ErrorChecked.java
+```
+
+**Resultado esperado** {"line":9,"fragment":"compiler.err.unreported.exception.need.to.catch.or.throw: java.io.IOException"}
+
+### try y catch
+**Clave** `try-catch`
+**Definición** try delimita el código que puede fallar. El primer catch compatible recibe la excepción si esta se lanza dentro del try.
+**Búsqueda** try catch Java, capturar excepción, catch específico, manejar NumberFormatException
+**Para recordar** Coloca los catch específicos antes de los generales. Limita el try a la operación cuyo fallo quieres reconocer.
+**Ver también** `consola/parseo`, `excepciones/multi-catch`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.1
+
+#### Clasifica entradas que producen una lectura o una excepción
+**Clave** `ejemplo`
+**Objetivo** Clasifica entradas que producen una lectura o una excepción.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        for (String dato : new String[]{"17", "tres"}) {
+            try {
+                System.out.println(Integer.parseInt(dato));
+            } catch (NumberFormatException error) {
+                System.out.println("cantidad inválida");
+            }
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"17\ncantidad inválida\n","stderr":"","status":0}
+
+### finally
+**Clave** `finally`
+**Definición** finally ejecuta su bloque cuando salen normalmente el try y sus catch, y también cuando terminan abruptamente mediante retorno o excepción.
+**Búsqueda** finally Java, limpieza, try finally, orden finally, return
+**Para recordar** Evita return y excepciones accidentales dentro de finally. Una terminación abrupta de finally puede reemplazar el resultado o el error anterior.
+**Ver también** `excepciones/try-with-resources`, `metodos/return`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.2
+
+#### Observa que finally ejecuta una acción antes de devolver el valor
+**Clave** `ejemplo`
+**Objetivo** Observa que finally ejecuta una acción antes de devolver el valor.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static int total() {
+        try {
+            return 7;
+        } finally {
+            System.out.println("termina");
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(total());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"termina\n7\n","stderr":"","status":0}
+
+### throw y throws
+**Clave** `throw-throws`
+**Definición** throw lanza un objeto Throwable. throws forma parte de la declaración de un método e indica excepciones que pueden propagarse a quien lo invoca.
+**Búsqueda** throw Java, throws Java, lanzar excepción, declarar IOException
+**Para recordar** Lanza una excepción que explique el fallo y declara las checked que correspondan al contrato del método.
+**Ver también** `excepciones/checked-unchecked`, `excepciones/personalizadas`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.4.6
+
+#### Declara IOException y propaga el fallo hasta main
+**Clave** `ejemplo`
+**Objetivo** Declara IOException y propaga el fallo hasta main.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.io.IOException;
+
+public class Main {
+    static int obtener(int origen) throws IOException {
+        if (origen < 0) {
+            throw new IOException("fuente inválida");
+        }
+        return origen;
+    }
+
+    public static void main(String[] args) {
+        try {
+            obtener(-1);
+        } catch (IOException error) {
+            System.out.println(error.getMessage());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"fuente inválida\n","stderr":"","status":0}
+
+### Multi-catch
+**Clave** `multi-catch`
+**Definición** Un multi-catch une varias alternativas con | cuando comparten tratamiento. Las alternativas deben ser tipos que no sean subtipos entre sí.
+**Búsqueda** multi-catch Java, catch con pipe, captura múltiple, dos excepciones
+**Para recordar** Comparte el manejador cuando la acción sea la misma. Si la recuperación depende de la causa, declara catch diferentes.
+**Ver también** `excepciones/try-catch`, `excepciones/checked-unchecked`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20
+
+#### Gestiona dos fallos de entrada con el mismo manejador
+**Clave** `ejemplo`
+**Objetivo** Gestiona dos fallos de entrada con el mismo manejador.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.io.IOException;
+
+public class Main {
+    static void procesar(String dato) throws IOException {
+        if ("cerrado".equals(dato)) {
+            throw new IOException("origen cerrado");
+        }
+        Integer.parseInt(dato);
+    }
+
+    public static void main(String[] args) {
+        for (String dato : new String[]{"?", "cerrado"}) {
+            try {
+                procesar(dato);
+            } catch (IOException | NumberFormatException error) {
+                System.out.println(error.getClass().getSimpleName());
+            }
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"NumberFormatException\nIOException\n","stderr":"","status":0}
+
+### Try-with-resources y AutoCloseable
+**Clave** `try-with-resources`
+**Definición** try-with-resources cierra las instancias AutoCloseable adquiridas. Si el cuerpo falla y close también falla, se conserva la excepción del cuerpo y la de cierre queda suprimida.
+**Búsqueda** try-with-resources, AutoCloseable, getSuppressed, excepción suprimida, cerrar recursos
+**Para recordar** Consulta getSuppressed para recuperar los fallos de cierre. Con varios recursos, Java los cierra en orden inverso al de adquisición.
+**Ver también** `excepciones/finally`, `excepciones/stack-trace`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3
+
+#### Comprueba el cierre de un recurso y conserva los dos errores
+**Clave** `ejemplo`
+**Objetivo** Comprueba el cierre de un recurso y conserva los dos errores.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.io.IOException;
+
+public class Main {
+    static class Lector implements AutoCloseable {
+        Lector() {
+            System.out.println("abrir");
+        }
+
+        void leer() throws IOException {
+            System.out.println("procesar");
+            throw new IOException("lectura");
+        }
+
+        @Override
+        public void close() throws IOException {
+            System.out.println("cerrar");
+            throw new IOException("cierre");
+        }
+    }
+
+    public static void main(String[] args) {
+        try (Lector lector = new Lector()) {
+            lector.leer();
+        } catch (IOException error) {
+            System.out.println("principal: " + error.getMessage());
+            for (Throwable suprimida : error.getSuppressed()) {
+                System.out.println("suprimida: " + suprimida.getMessage());
+            }
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"abrir\nprocesar\ncerrar\nprincipal: lectura\nsuprimida: cierre\n","stderr":"","status":0}
+
+### Excepciones propias
+**Clave** `personalizadas`
+**Definición** Una excepción propia comunica un fallo del dominio con un tipo específico. Puede conservar datos estructurados y una causa.
+**Búsqueda** excepción propia Java, custom exception, excepción de dominio, extends Exception
+**Para recordar** Crea un tipo propio cuando el llamador necesite distinguir ese fallo para tomar una decisión.
+**Ver también** `excepciones/throw-throws`, `clases-objetos/encapsulacion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html
+
+#### Comunica la cantidad disponible en una reserva rechazada
+**Clave** `ejemplo`
+**Objetivo** Comunica la cantidad disponible en una reserva rechazada.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static class StockInsuficiente extends Exception {
+        final int disponible;
+
+        StockInsuficiente(int disponible) {
+            super("stock insuficiente");
+            this.disponible = disponible;
+        }
+    }
+
+    static void reservar(int cantidad) throws StockInsuficiente {
+        int disponible = 3;
+        if (cantidad > disponible) {
+            throw new StockInsuficiente(disponible);
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            reservar(7);
+        } catch (StockInsuficiente error) {
+            System.out.println(error.getMessage());
+            System.out.println(error.disponible);
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"stock insuficiente\n3\n","stderr":"","status":0}
+
+### Stack trace y causas
+**Clave** `stack-trace`
+**Definición** La traza registra llamadas asociadas al momento de captura de la excepción. Una excepción envolvente puede conservar la original como causa.
+**Búsqueda** stack trace Java, getCause, printStackTrace, causa, traza de pila
+**Para recordar** Conserva la causa al agregar contexto. Usa getCause y lee los marcos que corresponden al código que puedes corregir.
+**Ver también** `excepciones/try-with-resources`, `excepciones/personalizadas`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html#getCause()
+
+#### Agrega contexto y muestra la causa con su método de origen
+**Clave** `ejemplo`
+**Objetivo** Agrega contexto y muestra la causa con su método de origen.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static void ejecutar() {
+        try {
+            cantidad("?");
+        } catch (NumberFormatException error) {
+            throw new IllegalStateException("pedido inválido", error);
+        }
+    }
+
+    static int cantidad(String texto) {
+        return Integer.parseInt(texto);
+    }
+
+    public static void main(String[] args) {
+        try {
+            ejecutar();
+        } catch (IllegalStateException error) {
+            Throwable causa = error.getCause();
+            System.out.println(error.getMessage());
+            System.out.println(causa.getClass().getSimpleName());
+            for (StackTraceElement marco : causa.getStackTrace()) {
+                if (marco.getClassName().equals(Main.class.getName())) {
+                    System.out.println(marco.getMethodName());
+                    break;
+                }
+            }
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"pedido inválido\nNumberFormatException\ncantidad\n","stderr":"","status":0}
+
+### Validación frente a manejo de excepciones
+**Clave** `validacion`
+**Definición** La validación verifica condiciones conocidas, como un rango permitido. El manejo de excepciones actúa cuando una operación comunica un fallo mediante una excepción.
+**Búsqueda** validación Java, validar datos, manejo de excepciones, precondiciones
+**Para recordar** Expresa los casos esperados como decisiones del flujo. Usa la excepción concreta de una operación para distinguir un fallo que esa API comunica por excepción.
+**Ver también** `clases-objetos/encapsulacion`, `consola/parseo`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html#parseInt(java.lang.String)
+
+#### Separa una entrada inválida para el negocio de un formato inválido
+**Clave** `ejemplo`
+**Objetivo** Separa una entrada inválida para el negocio de un formato inválido.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        for (String texto : new String[]{"4", "-1", "NA"}) {
+            try {
+                int cantidad = Integer.parseInt(texto);
+                if (cantidad <= 0) {
+                    System.out.println("fuera de rango");
+                } else {
+                    System.out.println("aceptada " + cantidad);
+                }
+            } catch (NumberFormatException error) {
+                System.out.println("formato inválido");
+            }
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"aceptada 4\nfuera de rango\nformato inválido\n","stderr":"","status":0}
+
 ## Fuentes
 
 - [Especificación del lenguaje Java SE 21](https://docs.oracle.com/javase/specs/jls/se21/html/index.html)

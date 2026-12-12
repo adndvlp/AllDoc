@@ -41,3 +41,29 @@ test('Java: rutas directas, menú, búsqueda por alias, favoritos y recientes', 
     .toContainText('compiler.err.var.might.not.have.been.initialized: total');
   await expect(page.locator('iframe[data-practice-runtime]')).toHaveCount(0);
 });
+
+test('Java: el bloque de POO navega a recursos y distingue un diagnóstico de tipos', async ({page}) => {
+  await page.goto(java + '/clases-objetos');
+  await expect(page).toHaveURL(java + '/clases-objetos/definicion');
+  await expect(page.locator('.pagination-nav__link--prev')).toHaveAttribute('href', java + '/cadenas/regex');
+
+  await page.goto('/apuntes/lenguajes');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  const topic = page.locator('[data-catalog-item="java"]');
+  await topic.getByLabel('Java', {exact: true}).press('Enter');
+  await expect(topic.locator('[data-java-group]')).toHaveCount(16);
+  await topic.getByLabel('Excepciones y recursos', {exact: true}).press('Space');
+  const resources = java + '/excepciones/try-with-resources';
+  await topic.getByRole('link', {name: 'Try-with-resources y AutoCloseable', exact: true}).click();
+  await expect(page).toHaveURL(resources);
+  await page.getByText('Ver salida esperada', {exact: true}).press('Enter');
+  const output = page.getByRole('region', {name: /^Resultado de/});
+  await expect(output).toContainText('principal: lectura');
+  await expect(output).toContainText('suprimida: cierre');
+
+  await page.goto(java + '/genericos/invarianza-pecs');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await page.getByText('Ver diagnóstico esperado', {exact: true}).press('Enter');
+  await expect(page.getByRole('region', {name: /^Resultado de/})).toContainText('compiler.err.prob.found.req');
+  await expect(page.getByRole('button', {name: /^Practicar Java$|^Probar este ejemplo:/})).toHaveCount(0);
+});

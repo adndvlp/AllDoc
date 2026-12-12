@@ -680,5 +680,497 @@ export const javaKeywords: Readonly<Record<string, readonly string[]>> = {
     "find",
     "matches",
     "grupos"
+  ],
+  "lenguajes/java/clases-objetos/definicion": [
+    "POO Java",
+    "programación orientada a objetos",
+    "clase",
+    "instancia",
+    "objeto"
+  ],
+  "lenguajes/java/clases-objetos/class-new": [
+    "class Java",
+    "new Java",
+    "instanciar",
+    "crear objeto",
+    "identidad de instancia"
+  ],
+  "lenguajes/java/clases-objetos/miembros-instancia": [
+    "campo de instancia Java",
+    "método de instancia",
+    "instancia",
+    "receptor"
+  ],
+  "lenguajes/java/clases-objetos/constructores": [
+    "constructor Java",
+    "sobrecarga de constructores",
+    "constructor sin argumentos",
+    "constructor por defecto"
+  ],
+  "lenguajes/java/clases-objetos/this": [
+    "this Java",
+    "this()",
+    "delegar constructor",
+    "encadenar constructores",
+    "this.campo"
+  ],
+  "lenguajes/java/clases-objetos/encapsulacion": [
+    "encapsulación Java",
+    "campo private",
+    "invariantes",
+    "validación de estado",
+    "setter"
+  ],
+  "lenguajes/java/clases-objetos/acceso": [
+    "modificadores de acceso Java",
+    "public",
+    "private",
+    "protected",
+    "package access",
+    "package-private"
+  ],
+  "lenguajes/java/clases-objetos/miembros-static-final": [
+    "campo static",
+    "static final",
+    "miembro de clase Java",
+    "constante",
+    "campo compartido"
+  ],
+  "lenguajes/java/clases-objetos/inicializacion": [
+    "inicialización Java",
+    "static initializer",
+    "bloque de inicialización",
+    "orden constructor"
+  ],
+  "lenguajes/java/clases-objetos/composicion": [
+    "composición Java",
+    "delegación",
+    "colaboración",
+    "has-a",
+    "inyección por constructor"
+  ],
+  "lenguajes/java/clases-objetos/clases-anidadas": [
+    "clase anidada Java",
+    "nested class",
+    "inner class",
+    "clase local",
+    "clase anónima"
+  ],
+  "lenguajes/java/clases-objetos/enum": [
+    "enum Java",
+    "enumeración",
+    "values",
+    "valueOf",
+    "ordinal",
+    "constante enum"
+  ],
+  "lenguajes/java/clases-objetos/record": [
+    "record Java",
+    "constructor compacto",
+    "constructor canónico",
+    "componente",
+    "Java 16"
+  ],
+  "lenguajes/java/clases-objetos/inmutabilidad": [
+    "inmutabilidad Java",
+    "copia defensiva",
+    "objeto inmutable",
+    "defensive copy"
+  ],
+  "lenguajes/java/herencia-interfaces/definicion": [
+    "herencia Java",
+    "interfaz Java",
+    "subclase",
+    "contrato",
+    "supertipo"
+  ],
+  "lenguajes/java/herencia-interfaces/extends-super": [
+    "extends Java",
+    "super Java",
+    "super()",
+    "clase base",
+    "constructor de superclase"
+  ],
+  "lenguajes/java/herencia-interfaces/override": [
+    "despacho dinámico",
+    "override",
+    "sobrescritura",
+    "@Override",
+    "virtual Java"
+  ],
+  "lenguajes/java/herencia-interfaces/abstract": [
+    "abstract Java",
+    "clase abstracta",
+    "método abstracto",
+    "implementación parcial"
+  ],
+  "lenguajes/java/herencia-interfaces/final": [
+    "clase final Java",
+    "método final",
+    "prohibir herencia",
+    "prohibir override"
+  ],
+  "lenguajes/java/herencia-interfaces/interfaces": [
+    "interface Java",
+    "implements",
+    "implementar interfaz",
+    "contrato abstracto"
+  ],
+  "lenguajes/java/herencia-interfaces/metodos-interface": [
+    "default interface",
+    "static interface",
+    "private interface",
+    "métodos de interfaz Java"
+  ],
+  "lenguajes/java/herencia-interfaces/polimorfismo": [
+    "polimorfismo Java",
+    "sustitución",
+    "Liskov",
+    "implementación intercambiable"
+  ],
+  "lenguajes/java/herencia-interfaces/cast-instanceof": [
+    "upcast",
+    "downcast",
+    "instanceof Java",
+    "ClassCastException",
+    "patrón de tipo"
+  ],
+  "lenguajes/java/herencia-interfaces/sealed": [
+    "sealed Java",
+    "permits",
+    "non-sealed",
+    "tipos sellados",
+    "jerarquía cerrada"
+  ],
+  "lenguajes/java/herencia-interfaces/record-patterns": [
+    "record patterns Java",
+    "deconstrucción",
+    "destructurar record",
+    "Java 21"
+  ],
+  "lenguajes/java/herencia-interfaces/switch-patterns": [
+    "pattern matching switch Java",
+    "switch exhaustivo",
+    "case null",
+    "guarda when",
+    "sealed switch"
+  ],
+  "lenguajes/java/igualdad-orden/definicion": [
+    "igualdad Java",
+    "identidad Java",
+    "orden Java",
+    "igualdad lógica"
+  ],
+  "lenguajes/java/igualdad-orden/object": [
+    "java.lang.Object",
+    "Object Java",
+    "getClass",
+    "métodos heredados",
+    "raíz de clases"
+  ],
+  "lenguajes/java/igualdad-orden/identidad": [
+    "identidad de referencia",
+    "igualdad lógica Java",
+    "Objects.equals",
+    "misma instancia"
+  ],
+  "lenguajes/java/igualdad-orden/equals-hashcode": [
+    "equals hashCode Java",
+    "contrato de Object",
+    "hash",
+    "claves HashSet",
+    "igualdad de valor"
+  ],
+  "lenguajes/java/igualdad-orden/to-string": [
+    "toString Java",
+    "representación de objeto",
+    "imprimir instancia",
+    "depurar objeto"
+  ],
+  "lenguajes/java/igualdad-orden/comparable": [
+    "Comparable",
+    "compareTo Java",
+    "orden natural",
+    "comparar objetos",
+    "Comparable<T>"
+  ],
+  "lenguajes/java/igualdad-orden/comparator": [
+    "Comparator Java",
+    "comparingInt",
+    "reversed",
+    "ordenar por criterio",
+    "orden externo"
+  ],
+  "lenguajes/java/igualdad-orden/ordenacion": [
+    "ordenación estable Java",
+    "thenComparing",
+    "desempate",
+    "List.sort",
+    "sort estable"
+  ],
+  "lenguajes/java/genericos/definicion": [
+    "genéricos Java",
+    "generics",
+    "parámetro de tipo",
+    "tipo parametrizado",
+    "List<String>"
+  ],
+  "lenguajes/java/genericos/tipos-genericos": [
+    "clase genérica",
+    "interfaz genérica",
+    "parámetro T",
+    "generic class",
+    "generic interface"
+  ],
+  "lenguajes/java/genericos/metodos-genericos": [
+    "método genérico Java",
+    "static <T>",
+    "generic method",
+    "inferencia de método"
+  ],
+  "lenguajes/java/genericos/diamond": [
+    "diamond Java",
+    "diamante",
+    "new ArrayList<>",
+    "inferencia genérica",
+    "type inference"
+  ],
+  "lenguajes/java/genericos/bounds": [
+    "bounds Java",
+    "bounded type parameter",
+    "T extends Number",
+    "límites múltiples"
+  ],
+  "lenguajes/java/genericos/wildcards": [
+    "wildcards Java",
+    "comodines Java",
+    "? extends",
+    "? super",
+    "wildcard sin límite"
+  ],
+  "lenguajes/java/genericos/invarianza-pecs": [
+    "PECS",
+    "invarianza Java",
+    "producer extends consumer super",
+    "List<Integer>",
+    "List<Number>"
+  ],
+  "lenguajes/java/genericos/type-erasure": [
+    "type erasure Java",
+    "borrado de tipos",
+    "raw type",
+    "tipo crudo",
+    "unchecked"
+  ],
+  "lenguajes/java/genericos/restricciones": [
+    "new T[]",
+    "generic array creation",
+    "arrays genéricos",
+    "restricciones Java",
+    "tipos reificables"
+  ],
+  "lenguajes/java/colecciones/definicion": [
+    "colecciones Java",
+    "Java Collections Framework",
+    "List Set Map",
+    "java.util"
+  ],
+  "lenguajes/java/colecciones/collection-iterable": [
+    "Collection Java",
+    "Iterable",
+    "iterator",
+    "for-each",
+    "colecciones genéricas"
+  ],
+  "lenguajes/java/colecciones/list-arraylist": [
+    "List Java",
+    "ArrayList",
+    "lista dinámica",
+    "índice",
+    "get",
+    "add"
+  ],
+  "lenguajes/java/colecciones/linked-list": [
+    "LinkedList Java",
+    "lista doblemente enlazada",
+    "Deque",
+    "addFirst",
+    "removeLast"
+  ],
+  "lenguajes/java/colecciones/set-hashset": [
+    "Set Java",
+    "HashSet",
+    "conjuntos",
+    "elementos únicos",
+    "deduplicar"
+  ],
+  "lenguajes/java/colecciones/sets-ordenados": [
+    "LinkedHashSet Java",
+    "TreeSet",
+    "conjunto ordenado",
+    "orden de inserción",
+    "SortedSet"
+  ],
+  "lenguajes/java/colecciones/map-hashmap": [
+    "Map Java",
+    "HashMap",
+    "diccionario",
+    "clave valor",
+    "put",
+    "get",
+    "containsKey"
+  ],
+  "lenguajes/java/colecciones/maps-ordenados": [
+    "LinkedHashMap Java",
+    "TreeMap",
+    "mapa ordenado",
+    "NavigableMap",
+    "insertar orden"
+  ],
+  "lenguajes/java/colecciones/map-entry": [
+    "Map.Entry",
+    "entrySet Java",
+    "recorrer mapa",
+    "getKey",
+    "getValue",
+    "entradas"
+  ],
+  "lenguajes/java/colecciones/map-operaciones": [
+    "getOrDefault Java",
+    "putIfAbsent",
+    "merge Map",
+    "contar frecuencia",
+    "acumular mapa"
+  ],
+  "lenguajes/java/colecciones/queue-deque": [
+    "Queue Java",
+    "Deque Java",
+    "ArrayDeque",
+    "cola FIFO",
+    "pila LIFO",
+    "offer",
+    "poll"
+  ],
+  "lenguajes/java/colecciones/priority-queue": [
+    "PriorityQueue Java",
+    "cola de prioridad",
+    "heap",
+    "poll",
+    "comparador de prioridad"
+  ],
+  "lenguajes/java/colecciones/iterator": [
+    "Iterator Java",
+    "ListIterator",
+    "next",
+    "previous",
+    "remove",
+    "recorrer y borrar"
+  ],
+  "lenguajes/java/colecciones/collections": [
+    "Collections Java",
+    "Collections.reverse",
+    "Collections.frequency",
+    "utilidades de listas"
+  ],
+  "lenguajes/java/colecciones/factorias": [
+    "List.of",
+    "Set.of",
+    "Map.of",
+    "Java 9",
+    "factorías Java",
+    "UnsupportedOperationException"
+  ],
+  "lenguajes/java/colecciones/mutabilidad": [
+    "Collections.unmodifiableList",
+    "List.copyOf",
+    "vista no modificable",
+    "lista inmutable",
+    "copia superficial"
+  ],
+  "lenguajes/java/colecciones/sequenced-collections": [
+    "SequencedCollection",
+    "SequencedSet",
+    "SequencedMap",
+    "getFirst",
+    "getLast",
+    "reversed",
+    "Java 21"
+  ],
+  "lenguajes/java/colecciones/eleccion": [
+    "elegir colección Java",
+    "complejidad ArrayList",
+    "HashMap O(1)",
+    "TreeMap O(log n)",
+    "estructuras"
+  ],
+  "lenguajes/java/excepciones/definicion": [
+    "excepciones Java",
+    "lanzar excepción",
+    "manejar error",
+    "flujo excepcional"
+  ],
+  "lenguajes/java/excepciones/jerarquia": [
+    "Throwable Java",
+    "Error Java",
+    "Exception",
+    "RuntimeException",
+    "jerarquía excepciones"
+  ],
+  "lenguajes/java/excepciones/checked-unchecked": [
+    "checked exception Java",
+    "unchecked exceptions",
+    "IOException",
+    "excepción comprobada"
+  ],
+  "lenguajes/java/excepciones/try-catch": [
+    "try catch Java",
+    "capturar excepción",
+    "catch específico",
+    "manejar NumberFormatException"
+  ],
+  "lenguajes/java/excepciones/finally": [
+    "finally Java",
+    "limpieza",
+    "try finally",
+    "orden finally",
+    "return"
+  ],
+  "lenguajes/java/excepciones/throw-throws": [
+    "throw Java",
+    "throws Java",
+    "lanzar excepción",
+    "declarar IOException"
+  ],
+  "lenguajes/java/excepciones/multi-catch": [
+    "multi-catch Java",
+    "catch con pipe",
+    "captura múltiple",
+    "dos excepciones"
+  ],
+  "lenguajes/java/excepciones/try-with-resources": [
+    "try-with-resources",
+    "AutoCloseable",
+    "getSuppressed",
+    "excepción suprimida",
+    "cerrar recursos"
+  ],
+  "lenguajes/java/excepciones/personalizadas": [
+    "excepción propia Java",
+    "custom exception",
+    "excepción de dominio",
+    "extends Exception"
+  ],
+  "lenguajes/java/excepciones/stack-trace": [
+    "stack trace Java",
+    "getCause",
+    "printStackTrace",
+    "causa",
+    "traza de pila"
+  ],
+  "lenguajes/java/excepciones/validacion": [
+    "validación Java",
+    "validar datos",
+    "manejo de excepciones",
+    "precondiciones"
   ]
 };
