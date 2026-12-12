@@ -19,6 +19,11 @@ async function prepare() {
   try {await fetch('./manifest.json', {cache: 'no-store', credentials: 'omit'});} catch {networkBlocked = true;}
   if (!networkBlocked) throw new Error('La política de red del Worker no bloqueó la comprobación');
   resources = undefined;
+  // Roslyn carga metadatos al consultar miembros y símbolos locales por primera vez.
+  const member = 'using System;\nConsole.Wri';
+  const local = 'using System;\nint cantidad = 4;\n{ int otra = 9; }\nConsole.WriteLine(cant);';
+  bridge.Complete(member, member.length);
+  bridge.Complete(local, local.indexOf(');'));
   postMessage({type: 'ready', ...versions, networkBlocked, bootMs: performance.now() - start});
 }
 

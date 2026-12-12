@@ -72,7 +72,7 @@ test('el inicio de .NET usa binarios verificados en memoria y URLs exactas para 
   assert.throws(() => load('dotnetjs', 'consulta', './dotnet.js?variante=extra'), /origen/);
 });
 
-test('el Worker identifica un fallo al inicializar .NET después de cargar sus módulos', async t => {
+async function prepareTestWorker(t, dotnet) {
   const directory = await mkdtemp(join(tmpdir(), 'alldoc-csharp-worker-'));
   t.after(() => rm(directory, {recursive: true, force: true}));
   const web = new URL('../specs/csharp/browser-probe/web/', import.meta.url);
@@ -84,19 +84,45 @@ test('el Worker identifica un fallo al inicializar .NET después de cargar sus m
   t.mock.method(console, 'error', () => {});
 
   await mkdir(join(directory, '_framework'));
-  await writeFile(join(directory, '_framework/dotnet.js'), `export const dotnet = {
+  await writeFile(join(directory, '_framework/dotnet.js'), dotnet);
+  await import(pathToFileURL(join(directory, 'worker.mjs')).href);
+  await self.onmessage({data: {type: 'resources', entries: []}});
+  await self.onmessage({data: {type: 'prepare'}});
+  return posted;
+}
+
+test('el Worker identifica un fallo al inicializar .NET después de cargar sus módulos', async t => {
+  const posted = await prepareTestWorker(t, `export const dotnet = {
     withResourceLoader() {
       return {async create() {throw new Error('No arrancó el runtime');}};
     },
   };`);
-
-  await import(pathToFileURL(join(directory, 'worker.mjs')).href);
-  await self.onmessage({data: {type: 'resources', entries: []}});
-  await self.onmessage({data: {type: 'prepare'}});
   assert.equal(posted.length, 1);
   assert.equal(posted[0].type, 'error');
   assert.match(posted[0].error, /Inicializar \.NET/);
   assert.match(posted[0].error, /No arrancó el runtime/);
+});
+
+test('el Worker inicializa el análisis de miembros y símbolos locales antes de anunciar que está listo', async t => {
+  t.mock.method(globalThis, 'fetch', async () => {throw new Error('Red bloqueada');});
+  const posted = await prepareTestWorker(t, `export const dotnet = {
+    withResourceLoader() {
+      return {async create() {
+        return {getConfig: () => ({}), getAssemblyExports: async () => ({
+          CSharpBrowserProbe: {BrowserBridge: {
+            Prepare: () => '{}',
+            Complete(source, position) {postMessage({type: 'warm', source, position}); return 'null';},
+          }},
+        })};
+      }};
+    },
+  };`);
+  assert.deepEqual(posted.map(({type}) => type), ['warm', 'warm', 'ready']);
+  assert.match(posted[0].source, /Console\.Wri$/);
+  assert.match(posted[1].source, /int cantidad = 4;/);
+  assert.equal(posted[0].position, posted[0].source.length);
+  assert.match(posted[1].source.slice(0, posted[1].position), /WriteLine\(cant$/);
+  assert.equal(posted[2].networkBlocked, true);
 });
 
 test('la portada del prototipo se abre como HTML al navegar a la raíz', () => {

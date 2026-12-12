@@ -30,6 +30,21 @@ async function runCases(browser, row, location, prepared) {
     await context.setOffline(true);
     const editor = frame.getByRole('textbox', {name: 'Program.cs'});
     const execute = frame.getByRole('button', {name: 'Ejecutar', exact: true});
+    // Medir desde la primera solicitud del editor, antes de que una ejecución cargue Roslyn.
+    for (const expected of csharpCompletionCases) {
+      try {
+        const sample = await frame.evaluate(async ({source, position}) => {
+          const started = performance.now();
+          const outcome = await csharpProbe.complete(source, position);
+          return {outcome, elapsedMs: performance.now() - started};
+        }, expected);
+        row.completions.push({id: expected.id, elapsedMs: sample.elapsedMs, passed: csharpCompletionPassed(sample.outcome, expected),
+          observed: sample.outcome});
+      } catch (error) {
+        row.completions.push({id: expected.id, passed: false, error: error.message});
+        break;
+      }
+    }
     for (const recipe of recipes) {
       const result = {id: recipe.id};
       row.cases.push(result);
@@ -45,20 +60,6 @@ async function runCases(browser, row, location, prepared) {
           console.error(row.name, recipe.id, variant, JSON.stringify(observed).slice(0, 3000));
           if (['timeout', 'infrastructure', 'cancelled'].includes(observed.phase)) throw new Error('Se detuvo el motor de C#');
         }
-      }
-    }
-    for (const expected of csharpCompletionCases) {
-      try {
-        const sample = await frame.evaluate(async ({source, position}) => {
-          const started = performance.now();
-          const outcome = await csharpProbe.complete(source, position);
-          return {outcome, elapsedMs: performance.now() - started};
-        }, expected);
-        row.completions.push({id: expected.id, elapsedMs: sample.elapsedMs, passed: csharpCompletionPassed(sample.outcome, expected),
-          observed: sample.outcome});
-      } catch (error) {
-        row.completions.push({id: expected.id, passed: false, error: error.message});
-        break;
       }
     }
     row.requestsWhileOffline = requests.slice(before);

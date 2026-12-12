@@ -88,6 +88,13 @@ int verified = 0;
 foreach (JsonElement recipe in recipes.RootElement.GetProperty("recipes").EnumerateArray())
 {
     string id = recipe.GetProperty("id").GetString()!;
+    var input = noInput;
+    if (recipe.TryGetProperty("input", out JsonElement configuredInput))
+    {
+        input = new ProbeInput(
+            configuredInput.TryGetProperty("stdin", out JsonElement stdin) ? stdin.GetString()! : noInput.Stdin,
+            configuredInput.TryGetProperty("args", out JsonElement arguments) ? arguments.Deserialize<string[]>()! : noInput.Args);
+    }
     foreach (string variant in new[] { "original", "edited" })
     {
         JsonElement example = recipe.GetProperty(variant);
@@ -109,7 +116,7 @@ foreach (JsonElement recipe in recipes.RootElement.GetProperty("recipes").Enumer
                     Check(compilation.Diagnostics.Any(warning => warning.Id == item.GetProperty("id").GetString()
                         && warning.Severity == item.GetProperty("severity").GetString() && warning.Line == item.GetProperty("line").GetInt32()
                         && warning.Column > 0 && warning.Start >= 0 && warning.Length > 0), id + " advertencia sin ubicación");
-            ExecutionResult result = await engine.Execute(noInput);
+            ExecutionResult result = await engine.Execute(input);
             Check(result.Phase == "execution" && result.Stdout == expected.GetProperty("stdout").GetString()
                 && result.Stderr == expected.GetProperty("stderr").GetString() && result.Exit == expected.GetProperty("status").GetInt32(),
                 id + " salida " + variant);
@@ -118,5 +125,5 @@ foreach (JsonElement recipe in recipes.RootElement.GetProperty("recipes").Enumer
     verified++;
 }
 Console.WriteLine("Roslyn " + typeof(CSharpCompilation).Assembly.GetName().Version + ": edición, diagnósticos, async, canales, límites y 20 corridas verificadas");
-Console.WriteLine("Bloques B y C: " + verified + " recetas originales y editadas verificadas");
+Console.WriteLine("C#: " + verified + " recetas originales y editadas verificadas");
 Console.WriteLine("Sugerencias C#: " + completions + " casos verificados");

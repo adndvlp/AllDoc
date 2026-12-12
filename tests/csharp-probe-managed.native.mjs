@@ -52,7 +52,7 @@ test('Roslyn instalado ejecuta las pruebas del puente con referencias del SDK lo
   await writeFile(oracles, JSON.stringify({recipes, completion: csharpCompletionCases}));
   const output = dotnet('run', '--no-build', '--project', project, '--', join(packs, pack, 'ref', tfm), oracles, ...csharpReferenceNames);
   assert.match(output, /Roslyn .*20 corridas verificadas/);
-  assert.ok(output.includes(`Bloques B y C: ${recipes.length} recetas originales y editadas verificadas`));
+  assert.ok(output.includes(`C#: ${recipes.length} recetas originales y editadas verificadas`));
   assert.ok(output.includes(`Sugerencias C#: ${csharpCompletionCases.length} casos verificados`));
   t.diagnostic('SDK ' + version + ' · ' + output.trim());
 });
