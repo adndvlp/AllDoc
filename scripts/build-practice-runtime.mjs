@@ -14,6 +14,7 @@ import {publishRustAssets} from './lib/rust-browser-assets.mjs';
 import {publishAsmAssets} from './lib/asm-browser-assets.mjs';
 import {publishCAssets} from './lib/c-browser-assets.mjs';
 import {readVerifiedCppRecipes} from './lib/cpp-web-recipes.mjs';
+import {readVerifiedGoRecipes} from './lib/go-browser-recipes.mjs';
 const require = createRequire(import.meta.url);
 const webpack = require('webpack');
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -34,6 +35,7 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
   const rRepository = rRepoPath(rLock);
   const output = resolve(root, outDir);
   const cppRecipes = cppPreview ? readVerifiedCppRecipes() : [];
+  const goRecipes = goPreview ? readVerifiedGoRecipes() : [];
   const csharpEvidence = csharpPreview ? (await import('./lib/csharp-web-recipes.mjs')).readCsharpBrowserEvidence()
     : {recipes: [], completion: false};
   const stats = await new Promise((yes, no) => {
@@ -47,6 +49,7 @@ export async function buildRuntime({appOrigin = process.env.PRACTICE_APP_ORIGIN 
       ]},
       plugins: [new webpack.DefinePlugin({__APP_ORIGIN__: JSON.stringify(location.appOrigin), __WEBR_REPO_PATH__: JSON.stringify(rRepository),
         __GO_PRACTICE_PREVIEW__: JSON.stringify(goPreview),
+        __GO_VERIFIED_RECIPES__: JSON.stringify(goRecipes),
         __ASM_ARM_PREVIEW__: JSON.stringify(armPreview), __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreview && armPreviewA64),
         __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview), __CPP_VERIFIED_RECIPES__: JSON.stringify(cppRecipes),
         __CSHARP_PRACTICE_PREVIEW__: JSON.stringify(csharpPreview), __CSHARP_VERIFIED_RECIPES__: JSON.stringify(csharpEvidence.recipes),

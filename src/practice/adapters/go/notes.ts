@@ -1,9 +1,25 @@
 import type {PracticeEditorContext, Workspace} from '../../contracts.ts';
 import {goEnvironment, goFile, goPracticeExample, goSchema} from './environment.ts';
 
+type Chapter = {notes: readonly {id: string; examples: readonly {id: string; filename: string; code: string}[]}[]};
+const chapters = new Map<string, () => Promise<Chapter>>([
+  ['fundamentos', () => import('../../../content/notes/go/fundamentos.ts')],
+  ['texto', () => import('../../../content/notes/go/texto.ts')],
+  ['arrays', () => import('../../../content/notes/go/arrays.ts')],
+  ['slices', () => import('../../../content/notes/go/slices.ts')],
+  ['mapas', () => import('../../../content/notes/go/mapas.ts')],
+  ['punteros', () => import('../../../content/notes/go/punteros.ts')],
+  ['estructuras', () => import('../../../content/notes/go/estructuras.ts')],
+  ['metodos', () => import('../../../content/notes/go/metodos.ts')],
+  ['interfaces', () => import('../../../content/notes/go/interfaces.ts')],
+  ['errores', () => import('../../../content/notes/go/errores.ts')],
+  ['genericos', () => import('../../../content/notes/go/genericos.ts')],
+]);
+
 export async function bootstrapGo(context: PracticeEditorContext) {
   const id = goPracticeExample(context.conceptId);
-  const {notes} = await import('../../../content/notes/go/fundamentos.ts');
+  const chapter = id && chapters.get(id.split('/')[1]);
+  const notes = chapter ? (await chapter()).notes : [];
   const example = notes.find(note => note.id === context.conceptId)?.examples.find(item => item.id === id);
   if (!example || id !== context.profile.defaultExampleId || example.filename !== goFile) {
     throw new Error('Ejemplo inicial de Go no disponible');

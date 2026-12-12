@@ -1,10 +1,31 @@
-import {goAssets, goTarget, goVersion, readAsset, sourceLimit, stages} from './go-browser-contract.mjs';
+import {goAnalysis, goAssets, goTarget, goVersion, readAsset, sourceLimit, stages} from './go-browser-contract.mjs';
+
+const encoder = new TextEncoder();
+
+export function goCompletionInput(source, position) {
+  if (typeof source !== 'string' || !Number.isSafeInteger(position) || position < 0 || position > source.length
+    || encoder.encode(source).length > sourceLimit) return null;
+  const before = source.slice(0, position);
+  const prefix = /[\p{L}\p{Nd}_]*$/u.exec(before)[0];
+  const suffix = /^[\p{L}\p{Nd}_]*/u.exec(source.slice(position))[0];
+  const from = position - prefix.length;
+  const to = position + suffix.length;
+  const start = source.slice(0, from);
+  return {from, to, prefix, offset: encoder.encode(start).length,
+    source: start + 'allDocCompletion' + source.slice(to)};
+}
 
 export function createGoEngine() {
-  const encoder = new TextEncoder();
+  const preparation = {};
   let loading;
-  let active;
   let job;
+  let analysis;
+
+  function stop(task) {
+    if (!task) return;
+    task.cancelled = true;
+    task.finish?.({cancelled: true});
+  }
 
   async function prepare(signal = new AbortController().signal, report = () => {}) {
     const started = performance.now();
@@ -26,7 +47,7 @@ export function createGoEngine() {
         loaded += asset.compressedBytes;
         report({loaded, total});
       }
-      const warm = await runStage('warmup', {}, 3_000);
+      const warm = await runStage('warmup', {}, 3_000, preparation);
       deadline.throwIfAborted();
       if (!warm.ready) throw new Error(warm.infrastructure || 'No se pudo preparar el Worker de Go');
       return binaries;
@@ -35,17 +56,17 @@ export function createGoEngine() {
     return performance.now() - started;
   }
 
-  function runStage(stage, input, timeout) {
+  function runStage(stage, input, timeout, task) {
     return new Promise(resolve => {
       let timer;
       const worker = new Worker(new URL('go-browser-worker.mjs', import.meta.url), {type: 'module'});
       const finish = result => {
         clearTimeout(timer);
         worker.terminate();
-        if (active === finish) active = undefined;
+        if (task.finish === finish) task.finish = undefined;
         resolve(result);
       };
-      active = finish;
+      task.finish = finish;
       timer = setTimeout(() => finish({timeout: true}), timeout);
       worker.onmessage = ({data}) => finish(data);
       worker.onerror = event => {
@@ -62,6 +83,7 @@ export function createGoEngine() {
     if (encoder.encode(source).length > sourceLimit) return {phase: 'rejected', detail: 'main.go supera 64 KiB'};
     const task = {cancelled: false};
     job = task;
+    stop(analysis);
     try {
       const preparationMs = await prepare();
       const binaries = await loading;
@@ -74,7 +96,7 @@ export function createGoEngine() {
         if (timeout <= 0) return {phase: 'timeout', stage, measurements};
         phase(stage);
         const library = stage === 'compile' || stage === 'link' ? binaries.library : undefined;
-        const {artifact, ...result} = await runStage(stage, {module: binaries[name], source, library, object}, timeout);
+        const {artifact, ...result} = await runStage(stage, {module: binaries[name], source, library, object}, timeout, task);
         if (task.cancelled || result.cancelled) return {phase: 'cancelled', stage, measurements};
         const {ms, memoryBytes} = result;
         if (ms !== undefined) measurements[stage] = {ms, memoryBytes};
@@ -91,10 +113,28 @@ export function createGoEngine() {
     } finally {job = undefined;}
   }
 
-  function cancel() {
-    if (job) job.cancelled = true;
-    active?.({cancelled: true});
+  async function complete(source, position) {
+    const input = goCompletionInput(source, position);
+    if (!input || job || analysis) return null;
+    const task = {cancelled: false};
+    analysis = task;
+    try {
+      await prepare();
+      if (task.cancelled) return null;
+      const {analyzer, library} = await loading;
+      if (task.cancelled) return null;
+      const {exit, stdout, truncated} = await runStage('analyze', {...input, module: analyzer, library}, goAnalysis.timeout, task);
+      if (task.cancelled || exit !== 0 || truncated) return null;
+      const items = JSON.parse(stdout);
+      return {from: input.from, to: input.to, items};
+    } finally {analysis = undefined;}
   }
 
-  return {prepare, run, cancel};
+  function cancel() {
+    stop(job);
+    stop(analysis);
+    preparation.finish?.({cancelled: true});
+  }
+
+  return {prepare, run, complete, cancel};
 }

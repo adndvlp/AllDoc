@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {createReadStream} from 'node:fs';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {arch, platform, release, totalmem} from 'node:os';
 import {join} from 'node:path';
@@ -11,13 +11,18 @@ import {chromium, firefox, webkit} from '@playwright/test';
 import {validateRuntimeLocation} from '../src/practice/isolation/policy.ts';
 import {outputLimit} from './lib/c-browser-contract.mjs';
 import {directory, dist} from './lib/go-browser-assets.mjs';
-import {goVersion, sourceLimit, stages, wasmPageBytes} from './lib/go-browser-contract.mjs';
+import {goPackages, goTarget, goVersion, sourceLimit, stages, wasmPageBytes} from './lib/go-browser-contract.mjs';
+import {goRecipeCases, goRecipeEvidence, goRecipeFingerprint, verifiedGoRecipes} from './lib/go-browser-recipes.mjs';
+import {browserRecipeOutcomes, nativeRecipeOutcomes} from './lib/go-verify-browser-recipes.mjs';
 import {sha256} from './lib/rust-browser-assets.mjs';
 import {createRuntimeHandler} from './lib/runtime-http.mjs';
 
 const browserFilter = process.argv.find(arg => arg.startsWith('--browser='))?.split('=')[1];
 const profileFilter = process.argv.find(arg => arg.startsWith('--profile='))?.split('=')[1];
 const samples = Number(process.argv.find(arg => arg.startsWith('--samples='))?.split('=')[1] ?? 5);
+const recipeMode = process.argv.includes('--recipes');
+const recordRecipes = process.argv.includes('--record-recipes');
+assert.ok(!recordRecipes || (recipeMode && !browserFilter && !profileFilter), 'La acreditación requiere los tres motores');
 const bandwidth = process.argv.includes('--local') ? null : 50;
 assert.ok(Number.isInteger(samples) && samples >= 1 && samples <= 10, 'Usa de 1 a 10 muestras');
 const go = process.env.ALLDOC_GO_BIN ?? 'go';
@@ -303,13 +308,29 @@ async function badLoad(browser, locations, manifest) {
   } finally {await context.close();}
 }
 
-const reportPath = join(directory, 'report.json');
+async function measureRecipes(browser, locations, recipes) {
+  const context = await browser.newContext({serviceWorkers: 'block'});
+  try {
+    const {frame} = await openFrame(context, locations);
+    await frame.evaluate(() => globalThis.goProbe.prepare());
+    const before = locations.requests.length;
+    await context.setOffline(true);
+    const results = await browserRecipeOutcomes(frame, recipes);
+    assert.equal(locations.requests.length, before, 'La práctica de Go generó tráfico durante la matriz sin red');
+    return {...results, offline: true};
+  } finally {await context.close();}
+}
+
+const reportPath = join(directory, recipeMode ? 'recipes-report.json' : 'report.json');
 const report = {status: 'partial', environment: {arch: arch(), platform: platform(), release: release(), physicalRamBytes: totalmem(), node: process.version},
   samples, bandwidthMbps: bandwidth, transport: 'HTTP local, dos orígenes', results: [], errors: []};
 let locations;
 try {
   await mkdir(directory, {recursive: true});
   const manifest = JSON.parse(await readFile(join(dist, 'manifest.json')));
+  assert.equal(manifest.versionTag, 'go' + goVersion);
+  assert.equal(manifest.target, goTarget);
+  assert.deepEqual(manifest.allowed, goPackages);
   const maxAsset = 25 * 1024 ** 2;
   for (const file of [...manifest.assets.flatMap(asset => asset.parts), ...manifest.worker]) {
     const bytes = await readFile(join(dist, file.path));
@@ -317,9 +338,10 @@ try {
     assert.equal(bytes.length, file.bytes);
     assert.equal(sha256(bytes), file.sha256);
   }
-  const native = await nativeCases();
-  report.native = native.map(({name, stdout}) => ({name, stdout}));
-  report.nativeDiagnostics = diagnostics.map(({name, message}) => ({name, message}));
+  const native = recipeMode ? await nativeRecipeOutcomes(go, directory) : await nativeCases();
+  report.native = recipeMode ? native.map(({id, native: {phase, exit, stdout}}) => ({id, phase, exit, stdout}))
+    : native.map(({name, stdout}) => ({name, stdout}));
+  if (!recipeMode) report.nativeDiagnostics = diagnostics.map(({name, message}) => ({name, message}));
   report.toolchain = manifest.version;
   report.target = manifest.target;
   report.assets = manifest.assets;
@@ -332,6 +354,16 @@ try {
     let browser;
     try {
       browser = await launcher.launch();
+      if (recipeMode) {
+        const outcome = await measureRecipes(browser, locations, native);
+        report.results.push({engine, version: browser.version(), ...outcome});
+        const failures = [...outcome.cases, ...outcome.completions].filter(item => !item.passed);
+        console.log(`${engine} · ${outcome.cases.filter(item => item.passed).length}/${outcome.cases.length} recetas · `
+          + `${outcome.completions.filter(item => item.passed).length}/${outcome.completions.length} sugerencias`);
+        for (const failure of failures) console.error(engine + ' · ' + JSON.stringify(failure));
+        if (failures.length) report.errors.push({engine, error: failures.map(item => item.id).join(', ')});
+        continue;
+      }
       if (engine === 'chromium') report.failedLoad = await badLoad(browser, locations, manifest);
       for (const profile of selected) {
         try {
@@ -353,8 +385,24 @@ try {
       console.error(engine + ' · ' + error.message);
     } finally {await browser?.close();}
   }
-  if (!report.errors.length) report.status = browserFilter || profileFilter || samples < 5 ? 'subset-complete' : 'matrix-complete';
+  if (!report.errors.length) {
+    report.status = browserFilter || profileFilter || (!recipeMode && samples < 5) ? 'subset-complete' : 'matrix-complete';
+    if (recipeMode && report.status === 'matrix-complete') {
+      const recipes = goRecipeCases();
+      if (recordRecipes) {
+        const evidence = {version: goVersion, target: goTarget, fingerprint: goRecipeFingerprint(), native: true,
+          engines: Object.fromEntries(report.results.map(({engine, version}) => [engine, version])),
+          recipes: Object.fromEntries(recipes.map(({id, sha256}) => [id, sha256]))};
+        const temporary = new URL(goRecipeEvidence.href + '.tmp');
+        await writeFile(temporary, JSON.stringify(evidence, null, 2) + '\n');
+        await rename(temporary, goRecipeEvidence);
+      }
+      const evidence = JSON.parse(await readFile(goRecipeEvidence, 'utf8'));
+      assert.deepEqual(verifiedGoRecipes(evidence, recipes), recipes.map(({id}) => id), 'Acreditación Go desactualizada');
+    }
+  }
 } catch (error) {
+  report.status = 'partial';
   report.errors.push({error: error.message});
   console.error(error.stack);
 } finally {

@@ -4,7 +4,7 @@ import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {packFiles, splitCompressedAsset} from './c-browser-assets.mjs';
-import {goPackages, goTarget, goVersion, limitGoMemory, stages} from './go-browser-contract.mjs';
+import {goAnalysis, goPackages, goTarget, goVersion, limitGoMemory, stages} from './go-browser-contract.mjs';
 import {prepareBrowserWasiShim, revision, sha256} from './rust-browser-assets.mjs';
 
 export const directory = fileURLToPath(new URL('../../tmp/go-browser-probe/', import.meta.url));
@@ -29,6 +29,7 @@ export async function prepareGoAssets(go = process.env.ALLDOC_GO_BIN ?? 'go') {
   console.log('Compilando las herramientas de Go 1.27.4 para WASI…');
   build([...buildArgs, '-o', tools + '/', 'cmd/compile', 'cmd/link']);
   build([...buildArgs, '-o', join(tools, 'checker'), fileURLToPath(new URL('go-browser-check.go', import.meta.url))]);
+  build([...buildArgs, '-o', join(tools, 'analyzer'), fileURLToPath(new URL('go-browser-analyze.go', import.meta.url))]);
   const graph = build(['list', '-p=1', '-deps', '-export', '-trimpath', '-f',
     '{{if .Export}}{{.ImportPath}}\t{{.Export}}{{end}}', ...goPackages]).toString().trim().split('\n').filter(Boolean);
   const packages = [];
@@ -51,6 +52,7 @@ export async function prepareGoAssets(go = process.env.ALLDOC_GO_BIN ?? 'go') {
     assets.push(await splitCompressedAsset(dist, name, limitGoMemory(binary, stages[stage].pages)));
   }
   assets.push(await splitCompressedAsset(dist, 'library', packFiles(archives)));
+  assets.push(await splitCompressedAsset(dist, 'analyzer', limitGoMemory(await readFile(join(tools, 'analyzer')), goAnalysis.pages)));
   const shim = await prepareBrowserWasiShim(dist);
   const notices = [
     {name: 'Go', license: 'BSD-3-Clause', path: 'go-LICENSE.txt', source: 'https://go.dev/LICENSE'},

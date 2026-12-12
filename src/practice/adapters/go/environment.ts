@@ -2,6 +2,7 @@ import type {DatasetAdapter, EnabledPracticeProfile, EnvironmentManifest, Runtim
 import {goPackages, goTarget, goVersion, sourceLimit} from '../../../../scripts/lib/go-browser-contract.mjs';
 
 declare const __GO_PRACTICE_PREVIEW__: boolean;
+declare const __GO_VERIFIED_RECIPES__: readonly string[];
 export const goPracticePreview = typeof __GO_PRACTICE_PREVIEW__ !== 'undefined' && __GO_PRACTICE_PREVIEW__;
 export const goRuntimeId = 'go-wasip1';
 export const goToolKey = 'lenguajes/go';
@@ -12,16 +13,24 @@ export const goSchema: RuntimeSchema = {version: 0, entities: []};
 export const goEnvironment: EnvironmentManifest = {version: `go${goVersion}/${goTarget}/v1`,
   runtime: {id: goRuntimeId, version: goVersion}, packages: goPackages.map(name => ({name, version: goVersion}))};
 
-export const goPracticeExampleIds = [
+const core = [
   'go/fundamentos/definicion/mostrar-mensaje',
   'go/fundamentos/salida-fmt/imprimir-existencias',
 ] as const;
-const byConcept = new Map(goPracticeExampleIds.map(id => ['lenguajes/' + id.slice(0, id.lastIndexOf('/')), id]));
+const byConcept = new Map<string, string>();
+const supportedGroup = /^go\/(?:texto|arrays|slices|mapas|punteros|estructuras|metodos|interfaces|errores|genericos)\/[a-z0-9-]+\/[a-z0-9-]+$/;
+const admitted = typeof __GO_VERIFIED_RECIPES__ === 'undefined' ? [] : __GO_VERIFIED_RECIPES__.filter(id => supportedGroup.test(id));
+for (const id of [...core, ...admitted]) {
+  const concept = 'lenguajes/' + id.slice(0, id.lastIndexOf('/'));
+  if (!byConcept.has(concept)) byConcept.set(concept, id);
+}
+export const goPracticeExampleIds = Array.from(byConcept.values());
 export const goPracticeExample = (conceptId: string) => byConcept.get(conceptId);
 
 export const goProfile: EnabledPracticeProfile = {
   id: goRuntimeId, runtimeId: goRuntimeId, label: 'Go', toolKey: goToolKey, languageId: 'go',
-  completionId: 'go-lexical', completionDescription: `Go ${goVersion} · ${goTarget} · Sugerencias básicas`,
+  completionId: 'go-types', completionDescription: `Go ${goVersion} · ${goTarget} · Sugerencias de Go`,
+  busyCompletionDescription: 'Análisis de Go pausado durante la ejecución',
   defaultExampleId: goPracticeExampleIds[0], defaultDataset: goDataset,
   executionLocation: 'browser', availability: 'enabled', editorAvailability: 'enabled',
   capabilities: {multipleFiles: false, tables: false, figures: false, preview: false, network: 'none'},

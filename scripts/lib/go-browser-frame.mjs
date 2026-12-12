@@ -5,7 +5,7 @@ const execute = document.querySelector('#run');
 const stop = document.querySelector('#stop');
 const feedback = document.querySelector('output');
 const transcript = document.querySelector('#result');
-const {prepare, run, cancel} = createGoEngine();
+const {prepare, run, complete, cancel} = createGoEngine();
 
 const state = {pending: undefined};
 execute.addEventListener('click', () => {
@@ -23,4 +23,4 @@ execute.addEventListener('click', () => {
 });
 stop.addEventListener('click', cancel);
 
-globalThis.goProbe = {prepare, state};
+globalThis.goProbe = {prepare, complete, state};

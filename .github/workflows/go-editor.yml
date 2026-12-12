@@ -5,8 +5,12 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/go-editor.yml'
+      - 'specs/go.md'
+      - 'specs/go/browser-recipes.json'
       - 'specs/go/verification*.mjs'
       - 'scripts/lib/go-*.mjs'
+      - 'scripts/lib/go-browser-*.go'
+      - 'scripts/probe-go-browser.mjs'
       - 'scripts/build-practice-runtime.mjs'
       - 'src/practice/adapters/go/**'
       - 'src/practice/isolation/**'
@@ -17,8 +21,9 @@ on:
       - 'src/components/GoNotes/**'
       - 'src/components/PracticePanel/**'
       - 'src/components/PracticeProvider/**'
-      - 'src/content/notes/go/fundamentos.ts'
+      - 'src/content/notes/go/**'
       - 'tests/go-practice.test.ts'
+      - 'tests/go-b23.test.mjs'
       - 'tests/ui/go-practice.spec.ts'
       - 'playwright.config.ts'
   workflow_dispatch:
@@ -49,7 +54,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck && npm run typecheck:tests
       - run: >-
-          node --test tests/go-practice.test.ts tests/go-browser-probe.test.mjs tests/practice-bridge.test.ts
+          node --test tests/go-practice.test.ts tests/go-b23.test.mjs tests/go-browser-probe.test.mjs tests/practice-bridge.test.ts
           tests/practice-session.test.ts tests/practice-drafts.test.ts tests/practice-isolation.test.ts
       - name: Preparar los motores y el navegador
         run: |
@@ -59,6 +64,7 @@ jobs:
           npm run prepare:rust:runtime
           npm run prepare:c:browser
           npx playwright install --with-deps chromium firefox webkit --only-shell
+      - run: npm run verify:go:recipes
       - run: npm run build:ui -- --config specs/go/verification.config.mjs
       - name: Probar Go en el sitio y repetir los recorridos de SQL y Rust
         env:
@@ -75,4 +81,5 @@ jobs:
           path: |
             test-results/
             playwright-report/
+            tmp/go-browser-probe/recipes-report.json
           if-no-files-found: ignore

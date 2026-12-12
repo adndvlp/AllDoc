@@ -34,12 +34,14 @@ export async function editorLanguage(languageId: string, schema: RuntimeSchema, 
     return [language, language.data.of({autocomplete: rustSuggestions})];
   }
   if (languageId === 'go') {
-    const [{go}, {goSuggestions}] = await Promise.all([
+    const [{go}, {createGoSuggestions, goSemanticContext}] = await Promise.all([
       import(/* webpackChunkName: "practice-go-language" */ '@codemirror/legacy-modes/mode/go'),
       import(/* webpackChunkName: "practice-go-language" */ './adapters/go/completion.ts'),
     ]);
     const language = StreamLanguage.define(go);
-    return [language, language.data.of({autocomplete: goSuggestions})];
+    const analyze: CompletionSource = context => semantic && goSemanticContext(context) ? semantic(context) : null;
+    return [language, language.data.of({autocomplete: createGoSuggestions(!semantic)}),
+      ...(semantic ? [language.data.of({autocomplete: analyze})] : [])];
   }
   if (languageId === 'c') {
     const [{c}, {cSuggestions}] = await Promise.all([

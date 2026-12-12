@@ -3,8 +3,10 @@ export {boundedOutput as goOutput, readAsset, readSysroot, sourceLimit} from './
 
 export const goVersion = '1.27.4';
 export const goTarget = 'wasip1/wasm';
-export const goPackages = Object.freeze(['bytes', 'errors', 'fmt', 'math', 'slices', 'sort', 'strconv', 'strings', 'unicode', 'unicode/utf8']);
-export const goAssets = Object.freeze(['checker', 'compile', 'link', 'library']);
+export const goPackages = Object.freeze(['bytes', 'encoding/json', 'errors', 'fmt', 'io', 'iter', 'maps', 'math',
+  'slices', 'sort', 'strconv', 'strings', 'unicode', 'unicode/utf8']);
+export const goAssets = Object.freeze(['checker', 'compile', 'link', 'library', 'analyzer']);
+export const goAnalysis = Object.freeze({pages: 1024, timeout: 1_500});
 
 // Se aplican al módulo antes de instanciarlo, incluidos los programas enlazados.
 export const stages = Object.freeze({

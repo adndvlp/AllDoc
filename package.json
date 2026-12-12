@@ -50,6 +50,7 @@
     "probe:rust:browser": "node --experimental-strip-types scripts/probe-rust-browser.mjs",
     "prepare:go:browser": "node scripts/lib/go-browser-assets.mjs",
     "probe:go:browser": "node --experimental-strip-types scripts/probe-go-browser.mjs",
+    "verify:go:recipes": "npm run probe:go:browser -- --recipes --local",
     "probe:c:browser": "node --experimental-strip-types scripts/probe-c-browser.mjs",
     "probe:cpp:browser": "node scripts/probe-cpp-browser.mjs",
     "probe:csharp:browser": "node scripts/probe-csharp-browser.mjs",

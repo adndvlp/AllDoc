@@ -1,12 +1,14 @@
-import type {PreparationProgress, RunRequest, RuntimeContext} from '../../contracts.ts';
+import type {CompletionRequest, CompletionResult, PreparationProgress, RunRequest, RuntimeContext} from '../../contracts.ts';
 import {isBridgeRequest, type BridgeReply} from '../../isolation/messages.ts';
+import {isCompletionResult} from '../../protocol.ts';
 import {encodeWorkspaceKey} from '../../workspace-key.ts';
-import {goFile, goRuntimeId, goSchema} from './environment.ts';
+import {goFile, goRuntimeId, goSchema, goSourceBytes} from './environment.ts';
 import {goEvents, goIdentity, type GoOutcome, type GoStage} from './events.ts';
 
 type GoEngine = {
   prepare(signal: AbortSignal, progress: (value: PreparationProgress) => void): Promise<number>;
   run(source: string, phase: (stage: GoStage) => void): Promise<GoOutcome>;
+  complete(source: string, position: number): Promise<Pick<CompletionResult, 'items' | 'from' | 'to'> | null>;
   cancel(): void;
 };
 type Payload<T = BridgeReply> = T extends BridgeReply ? Omit<T, 'version' | 'session' | 'id'> : never;
@@ -56,6 +58,18 @@ export function connectGoBridge(port: MessagePort, session: string, prepareEngin
       if (command === 'dispose') {send(id, {kind: 'result'}); close(); return;}
       if (!engine || !prepared) throw new Error('Motor de Go sin preparar');
       if (command === 'inspect') {send(id, {kind: 'result', value: goSchema}); return;}
+      if (command === 'complete') {
+        const request = payload as CompletionRequest;
+        const {requestId, workspaceId, file, generation, revision, document, position} = request;
+        if (workspaceId !== workspace || file !== goFile || new TextEncoder().encode(document).length > goSourceBytes) {
+          throw new Error('Análisis de Go incompatible');
+        }
+        const options = active ? null : await engine.complete(document, position);
+        const value = {requestId, workspaceId, file, generation, revision, ...(options ?? {from: position, to: position, items: []})};
+        if (!isCompletionResult(value, request)) throw new Error('Sugerencias de Go incompatibles');
+        send(id, {kind: 'result', value});
+        return;
+      }
       if (command === 'cancel') {
         if (active && active.run.runId === payload) {
           engine.cancel();

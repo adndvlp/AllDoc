@@ -65,7 +65,7 @@ export const practiceRegistry = createPracticeRegistry([
   }}] : []),
   ...(goPracticePreview ? [{profile: goProfile, loaders: {
     runtime: () => import('./adapters/go/browser.ts').then(module => module.createGoRuntime),
-    completion: () => import('./adapters/c/browser.ts').then(module => module.createCCompletion),
+    completion: () => import('./adapters/go/browser.ts').then(module => module.createGoCompletion),
     dataset: () => import('./adapters/go/environment.ts').then(module => module.createGoDataset),
   }}] : []),
   ...asmArmPreviewExercises.map(({profile, target}) => ({profile, defaultForTool: profile.id === asmArmRuntimeId, loaders: {

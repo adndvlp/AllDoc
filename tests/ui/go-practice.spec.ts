@@ -36,7 +36,7 @@ test('Go práctica: carga diferida, sugerencias, archivo completo sin red y diag
   await expect(practiceResults(page)).toHaveCount(0);
   const packages = panel(page).getByText('Paquetes disponibles', {exact: true});
   await packages.click();
-  await expect(panel(page).getByText(/bytes, errors, fmt, math/)).toBeVisible();
+  await expect(panel(page).getByText(/bytes, encoding\/json, errors, fmt, io, iter, maps/)).toBeVisible();
   await packages.click();
   const frame = page.frames().find(item => item.url().endsWith('/go/frame.html'))!;
   expect(await frame.evaluate(() => {
@@ -144,7 +144,7 @@ test('Go práctica: recupera un fallo de descarga y conserva las recetas locales
   await expect(run(page)).toBeEnabled({timeout: 45_000});
   await run(page).click();
   await expect(stdout(page)).toHaveText('Inventario listo');
-  await page.goto(root + '/slices/append');
+  await page.goto(root + '/concurrencia/goroutines');
   await expect(example(page)).toHaveCount(0);
   await expect(page.getByText('Ejecutar en tu entorno', {exact: true}).first()).toBeVisible();
   await page.addInitScript(() => {Object.defineProperty(window, 'WebAssembly', {value: undefined});});
@@ -152,4 +152,42 @@ test('Go práctica: recupera un fallo de descarga y conserva las recetas locales
   await expect(example(page)).toHaveCount(0);
   await page.getByText('Ejecutar en tu entorno', {exact: true}).first().click();
   await expect(page.locator('pre').filter({hasText: 'go run main.go'})).toBeVisible();
+});
+
+test('Go práctica: B2 y B3 ejecutan recetas acreditadas y completan campos con UTF-8', async ({page, context}) => {
+  test.setTimeout(90_000);
+  await page.goto(root + '/slices/append');
+  const editor = await open(page);
+  await run(page).click();
+  await expect(stdout(page)).toHaveText('[4 7] 2 3');
+  await context.setOffline(true);
+  try {
+    const afterCaret = 'Anterior)\n}';
+    await editor.fill('package main\nimport "fmt"\ntype Producto struct { Stock int }\nfunc main() {\n'
+      + '    café := Producto{Stock: 4}\n    fmt.Println(café.St' + afterCaret);
+    await editor.press('ControlOrMeta+a');
+    await editor.press('ArrowRight');
+    for (let index = 0; index < afterCaret.length; index++) await editor.press('ArrowLeft');
+    await editor.press('Control+Space');
+    const field = panel(page).getByRole('option')
+      .filter({has: page.locator('.cm-completionLabel').filter({hasText: /^Stock$/})});
+    await expect(field).toContainText('int');
+    await field.click();
+    await expect(editor).toContainText('fmt.Println(café.Stock)');
+    await expect(editor).not.toContainText('StockAnterior');
+    await run(page).click();
+    await expect(stdout(page)).toHaveText('4');
+  } finally {await context.setOffline(false);}
+
+  await page.goto(root + '/genericos/constraints');
+  await expect(example(page)).toHaveCount(1);
+  const generic = await open(page);
+  await run(page).click();
+  await expect(practiceResults(page).getByRole('alert')).toContainText('float64 does not satisfy Cuenta');
+  await practiceResults(page).getByRole('button', {name: 'Ir a main.go, línea 13'}).click();
+  await expect(generic).toBeFocused();
+  const program = (await generic.locator('.cm-line').allTextContents()).join('\n');
+  await generic.fill(program.replace('2.5, 3.5', '3, 4'));
+  await run(page).click();
+  await expect(stdout(page)).toHaveText('7');
 });

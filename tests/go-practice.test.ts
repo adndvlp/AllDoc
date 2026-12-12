@@ -65,6 +65,10 @@ test('el puerto de Go ignora sesiones y solicitudes obsoletas, cancela y acepta 
   let stop: (() => void) | undefined;
   const close = connectGoBridge(channel.port2, 'go-session', async () => ({
     async prepare() {return 0;},
+    async complete(document, position) {
+      assert.equal(document, 'sto');
+      return {from: 0, to: position, items: [{label: 'stock', insertText: 'stock', detail: 'int'}]};
+    },
     async run(source, phase) {
       received.push(source);
       phase('execute');
@@ -101,6 +105,14 @@ test('el puerto de Go ignora sesiones y solicitudes obsoletas, cancela y acepta 
   assert.ok(events.every(event => event.runId === 'go-2' && event.revision === 5));
   assert.ok(events.some(event => event.text === '10\n'));
   assert.deepEqual(received, [run.files[0].content, following.files[0].content]);
+  const completion = {requestId: 'go-comp-1', workspaceId: run.workspaceId, file: 'main.go',
+    generation: run.generation, revision: following.revision, document: 'sto', position: 3, schema};
+  send(6, 'complete', {...completion, workspaceId: 'ajeno'});
+  assert.equal((await next()).kind, 'failure');
+  send(7, 'complete', completion);
+  assert.deepEqual((await next()).value, {requestId: completion.requestId, workspaceId: run.workspaceId, file: 'main.go',
+    generation: run.generation, revision: following.revision, from: 0, to: 3,
+    items: [{label: 'stock', insertText: 'stock', detail: 'int'}]});
 });
 
 test('las sugerencias de Go completan fmt sin duplicar el sufijo ni analizar comentarios', async () => {
