@@ -1734,5 +1734,79 @@ export const csharpKeywords: Readonly<Record<string, readonly string[]>> = {
     "TestServer",
     "pruebas HTTP",
     "ASP.NET Core pruebas de integración"
+  ],
+  "lenguajes/csharp/acceso-a-datos/definicion": [
+    "acceso a datos C#",
+    "persistencia SQLite",
+    "EF Core",
+    "todo-web base de datos"
+  ],
+  "lenguajes/csharp/acceso-a-datos/ado-net": [
+    "ADO.NET",
+    "SqlConnection",
+    "OpenAsync",
+    "Microsoft.Data.SqlClient"
+  ],
+  "lenguajes/csharp/acceso-a-datos/parametros-sql": [
+    "SqlParameter",
+    "parámetros SQL",
+    "SqlDbType.NVarChar",
+    "comando parametrizado",
+    "INPUT SQL"
+  ],
+  "lenguajes/csharp/acceso-a-datos/crud": [
+    "CRUD SQLite",
+    "lectura actualización borrado",
+    "PUT DELETE",
+    "API EF Core"
+  ],
+  "lenguajes/csharp/acceso-a-datos/transacciones": [
+    "SqlTransaction",
+    "BeginTransactionAsync",
+    "CommitAsync",
+    "RollbackAsync"
+  ],
+  "lenguajes/csharp/acceso-a-datos/ef-core": [
+    "DbContext",
+    "AddDbContext",
+    "Entity Framework Core",
+    "UseSqlite"
+  ],
+  "lenguajes/csharp/acceso-a-datos/db-set": [
+    "DbSet",
+    "HasForeignKey",
+    "HasOne",
+    "relación uno a muchos",
+    "SQLite"
+  ],
+  "lenguajes/csharp/acceso-a-datos/migraciones": [
+    "dotnet ef database update",
+    "migración EF Core",
+    "InitialCreate",
+    "snapshot"
+  ],
+  "lenguajes/csharp/acceso-a-datos/consultas": [
+    "AsNoTracking",
+    "LINQ traducido a SQL",
+    "ChangeTracker",
+    "tracking EF"
+  ],
+  "lenguajes/csharp/acceso-a-datos/guardar": [
+    "SaveChangesAsync",
+    "cambios rastreados",
+    "insertar EF Core",
+    "ID SQLite"
+  ],
+  "lenguajes/csharp/acceso-a-datos/proveedores": [
+    "SQLite y SQL Server",
+    "proveedores .NET",
+    "Microsoft.Data.SqlClient",
+    "Microsoft.EntityFrameworkCore.Sqlite"
+  ],
+  "lenguajes/csharp/acceso-a-datos/pruebas-datos": [
+    "pruebas SQLite real",
+    "SQLite temporal",
+    "migración",
+    "persistencia al reiniciar"
   ]
 };

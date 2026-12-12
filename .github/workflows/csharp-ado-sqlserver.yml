@@ -1,0 +1,74 @@
+name: Verificar ADO.NET con SQL Server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csharp-ado-sqlserver.yml'
+      - 'examples/csharp/ado-sqlserver/**'
+      - 'specs/csharp/global.json'
+      - 'static/practice/csharp/proyectos/ado-sqlserver.zip'
+      - 'tests/csharp-ado-sqlserver.native.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlserver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.npmrc
+            /package.json
+            /package-lock.json
+            /specs/csharp/global.json
+            /static/practice/csharp/proyectos/ado-sqlserver.zip
+            /tests/csharp-ado-sqlserver.native.mjs
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: specs/csharp/global.json
+      - run: npm ci
+      - name: Iniciar una base efímera de SQL Server 2022 CU27
+        shell: bash
+        run: |
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 24)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          docker run --detach --rm --name alldoc-ado-sqlserver \
+            --env ACCEPT_EULA=Y --env MSSQL_PID=Developer --env MSSQL_SA_PASSWORD \
+            --publish 127.0.0.1::1433 \
+            mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04@sha256:4402d880dd4c34bfa7d8705e56a86cd6c88da80a1f6bbbe741f999e76264a090
+          for attempt in {1..30}; do
+            if docker exec -e "SQLCMDPASSWORD=$MSSQL_SA_PASSWORD" alldoc-ado-sqlserver \
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 2 -Q 'SELECT 1;' >/dev/null 2>&1; then
+              docker exec -e "SQLCMDPASSWORD=$MSSQL_SA_PASSWORD" alldoc-ado-sqlserver \
+                /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'CREATE DATABASE AllDocTodo;'
+              port=$(docker port alldoc-ado-sqlserver 1433/tcp)
+              connection="Server=${port/:/,};Database=AllDocTodo;User ID=sa;Password=$MSSQL_SA_PASSWORD;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5"
+              echo "::add-mask::$connection"
+              printf 'ALLDOC_TODO_SQLSERVER_CONNECTION_STRING=%s\n' "$connection" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs alldoc-ado-sqlserver
+          exit 1
+      - name: Verificar el ZIP contra SQL Server
+        run: |
+          test -n "$ALLDOC_TODO_SQLSERVER_CONNECTION_STRING"
+          node --test tests/csharp-ado-sqlserver.native.mjs
+      - name: Detener el contenedor de prueba
+        if: always()
+        run: |
+          if docker container inspect alldoc-ado-sqlserver >/dev/null 2>&1; then
+            docker stop alldoc-ado-sqlserver
+          fi

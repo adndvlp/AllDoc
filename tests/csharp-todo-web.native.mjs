@@ -22,7 +22,10 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
     await writeFile(path, await file.async('nodebuffer'));
   }
 
-  const env = {...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1', DOTNET_CLI_UI_LANGUAGE: 'en-US'};
+  const env = {
+    ...process.env, DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1', DOTNET_CLI_UI_LANGUAGE: 'en-US',
+    ConnectionStrings__Todo: `Data Source="${join(cwd, 'integration.db')}";Foreign Keys=True`,
+  };
   function dotnet(args) {
     const result = spawnSync('dotnet', args, {cwd, env, encoding: 'utf8', timeout: 60_000});
     assert.ifError(result.error);
@@ -37,9 +40,50 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
   dotnet(['restore', 'Todo.Web.slnx', '--locked-mode']);
   assert.deepEqual(await lockedFiles(), originalLocks);
   dotnet(['build', 'Todo.Web.slnx', '--no-restore', '--disable-build-servers', '-m:1']);
+  dotnet(['tool', 'restore']);
+  dotnet(['ef', 'migrations', 'has-pending-model-changes', '--project', 'Todo.Web/Todo.Web.csproj', '--no-build']);
+  dotnet(['ef', 'database', 'update', '--project', 'Todo.Web/Todo.Web.csproj', '--no-build']);
   assert.match(dotnet(['test', 'Todo.Web.slnx', '--no-build', '--no-restore']),
-    /Failed:\s+0, Passed:\s+13, Skipped:\s+0/);
+    /Failed:\s+0, Passed:\s+17, Skipped:\s+0/);
 
+  await withTodoServer(cwd, env, async request => {
+    const health = await request('/health');
+    assert.equal(health.status, 200);
+    assert.equal(await health.text(), 'ok');
+    const tasks = await request('/api/todo');
+    assert.equal(tasks.status, 200);
+    assert.deepEqual((await tasks.json()).map(task => task.id), [1, 2, 3]);
+    const invalid = await request('/api/todo', json('POST', {title: 'Leer', userId: 2}));
+    assert.equal(invalid.status, 400);
+    await invalid.text();
+    const created = await request('/api/todo', json('POST', {title: 'Informe integrado'}));
+    assert.equal(created.status, 201);
+    const location = created.headers.get('Location');
+    assert.equal(location, '/api/todo/7');
+    assert.deepEqual(await created.json(), {id: 7, title: 'Informe integrado', isDone: false});
+    const updated = await request(location, json('PUT', {title: 'Informe integrado', isDone: true}));
+    assert.equal(updated.status, 204);
+  });
+  await withTodoServer(cwd, env, async request => {
+    const item = await request('/api/todo/7');
+    assert.equal(item.status, 200);
+    assert.deepEqual(await item.json(), {id: 7, title: 'Informe integrado', isDone: true});
+    const view = await request('/todo');
+    assert.equal(view.status, 200);
+    assert.match(await view.text(), /Informe integrado · Completada/);
+    const deleted = await request('/api/todo/7', {method: 'DELETE'});
+    assert.equal(deleted.status, 204);
+    const absent = await request('/api/todo/7');
+    assert.equal(absent.status, 404);
+    await absent.text();
+  });
+});
+
+function json(method, data) {
+  return {method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)};
+}
+
+async function withTodoServer(cwd, env, check) {
   const server = spawn('dotnet', ['bin/Debug/net10.0/Todo.Web.dll', '--urls', 'http://127.0.0.1:0'], {
     cwd: join(cwd, 'Todo.Web'), env: {...env, ASPNETCORE_ENVIRONMENT: 'Development'}, stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -59,29 +103,7 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
       });
     });
     clearTimeout(startupTimer);
-    const request = (path, options) => fetch(origin + path, {...options, signal: AbortSignal.timeout(5_000)});
-    const post = body => request('/api/todo', {method: 'POST', headers: {'Content-Type': 'application/json'}, body});
-
-    const health = await request('/health');
-    assert.equal(health.status, 200);
-    assert.equal(await health.text(), 'ok');
-    const tasks = await request('/api/todo');
-    assert.equal(tasks.status, 200);
-    assert.deepEqual((await tasks.json()).map(task => task.id), [1, 2, 3]);
-    const invalid = await post(JSON.stringify({title: 'Leer', userId: 2}));
-    assert.equal(invalid.status, 400);
-    await invalid.text();
-    const created = await post(JSON.stringify({title: 'Informe integrado'}));
-    assert.equal(created.status, 201);
-    const location = created.headers.get('Location');
-    assert.equal(location, '/api/todo/7');
-    assert.deepEqual(await created.json(), {id: 7, title: 'Informe integrado', isDone: false});
-    const item = await request(location);
-    assert.equal(item.status, 200);
-    assert.equal((await item.json()).title, 'Informe integrado');
-    const view = await request('/todo');
-    assert.equal(view.status, 200);
-    assert.match(await view.text(), /Informe integrado/);
+    await check((path, options) => fetch(origin + path, {...options, signal: AbortSignal.timeout(5_000)}));
   } finally {
     clearTimeout(startupTimer);
     if (server.exitCode === null && server.signalCode === null) server.kill();
@@ -89,4 +111,4 @@ test('todo-web: el ZIP restaura, prueba las rutas e inicia Kestrel con el domini
     await closed;
     clearTimeout(stopTimer);
   }
-});
+}

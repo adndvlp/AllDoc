@@ -1,0 +1,11 @@
+# C# P14 · Acceso a datos
+
+El bloque E2 añade 12 fichas. `todo-web` usa EF Core 10.0.16 y SQLite con una migración versionada y la semilla canónica. El laboratorio independiente `ado-sqlserver` usa Microsoft.Data.SqlClient 6.1.8, parámetros tipados y una conexión de práctica suministrada por entorno. [Apuntes](../csharp.md#acceso-a-datos) · [Todo con SQLite](../../examples/csharp/todo-web/README.md) · [ADO.NET](../../examples/csharp/ado-sqlserver/README.md)
+
+Las pruebas iniciales fallaron por la sección y los ZIP ausentes. Los dos casos HTTP nuevos también fallaron porque la versión anterior respondía `405` a la actualización por API y `404` al completado en MVC.
+
+Con .NET SDK 10.0.405 en macOS ARM64, pasaron 17 casos HTTP y de datos con archivos SQLite temporales. Se comprobó la migración, la semilla, el rechazo de una clave externa inexistente, el filtro por propietario, la consulta SQL sin tracking y las altas concurrentes. El ZIP restauró dependencias fijadas, cotejó el modelo con la migración, aplicó la migración e inició dos procesos Kestrel sucesivos sobre la misma base. El segundo proceso recuperó la tarea creada y completada por el primero. Tras borrarla, su ruta devolvió `404`. [Casos de SQLite](../../examples/csharp/todo-web/Todo.Web.Tests/TodoDataTests.cs) · [Prueba del ZIP y reinicio](../../tests/csharp-todo-web.native.mjs)
+
+El ZIP de ADO.NET restauró y compiló con la DLL fijada. ScriptDom validó el esquema, la semilla y los cinco comandos con la gramática de SQL Server 2022. La comprobación local del motor se omitió porque este equipo carece de una instancia de SQL Server de prueba. El job de integración inicia SQL Server 2022 CU27 en un contenedor efímero y ejecuta dos veces el CRUD y el rollback contra su propia base. Esa ejecución queda por confirmar en GitHub Actions. [Prueba del ZIP](../../tests/csharp-ado-sqlserver.native.mjs) · [Workflow de SQL Server](../../.github/workflows/csharp-ado-sqlserver.yml)
+
+Pasaron 45 pruebas de contenido y navegación, ambos chequeos de tipos y el cotejo de archivos generados. El build local de C# renderizó las 12 fichas y sus descargas. Chromium aprobó 21 casos en siete tamaños, incluidos el catálogo y los enlaces a SQLite y SQL Server. [Pruebas de navegador](../../tests/ui/csharp.spec.ts)

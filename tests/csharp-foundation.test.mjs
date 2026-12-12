@@ -33,14 +33,35 @@ test('el SDD de C# prevé 28 grupos y 305 fichas, con claves y dependencias vál
   const blockC = ['patrones', 'delegados-y-eventos', 'linq', 'excepciones-y-recursos', 'biblioteca-estandar', 'asincronia-y-concurrencia'];
   const blockD = ['proyectos-y-paquetes', 'metaprogramacion', 'memoria-e-interoperabilidad', 'pruebas'];
   const required = [...blockA, ...blockB, ...blockC, ...blockD];
-  const publishedPrefix = [...required, 'aspnet-core'];
+  const publishedPrefix = [...required, 'aspnet-core', 'acceso-a-datos'];
   assert.deepEqual(groups.slice(0, publishedPrefix.length).map(({key}) => key), publishedPrefix);
   const deferredWeb = new Set(['identity', 'autorizacion', 'seguridad']);
   for (const {key, children} of groups) {
     const published = children.map(({meta}) => meta.id.split('/').at(-1));
     const expected = key === 'aspnet-core' ? planned.get(key).filter(leaf => !deferredWeb.has(leaf))
-      : required.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf));
+      : publishedPrefix.includes(key) ? planned.get(key) : planned.get(key)?.filter(leaf => published.includes(leaf));
     assert.deepEqual(published, expected, key);
+  }
+});
+
+test('E2 publica las 12 fichas con proyectos reproducibles de SQLite y SQL Server', async () => {
+  const {groups, downloads} = await prepareCsharpSource(markdown);
+  const recipes = groups.find(group => group.key === 'acceso-a-datos')?.children.flatMap(({body}) => body.examples);
+  assert.equal(recipes?.length, 12);
+  for (const recipe of recipes) {
+    assert.ok(['proyectos/todo-web.zip', 'proyectos/ado-sqlserver.zip'].includes(recipe.projectArchive), recipe.id);
+    assert.equal(recipe.external, true);
+  }
+  for (const [folder, paths] of [
+    ['todo-web', ['.config/dotnet-tools.json', 'Todo.Web/Data/TodoDbContext.cs',
+      'Todo.Web/Data/Migrations/TodoDbContextModelSnapshot.cs', 'Todo.Web.Tests/TodoDataTests.cs']],
+    ['ado-sqlserver', ['Program.cs', 'AdoSqlServer.csproj', 'README.md', 'global.json', 'schema.sql', 'seed.sql', 'packages.lock.json']],
+  ]) {
+    const archive = `proyectos/${folder}.zip`;
+    const zip = await JSZip.loadAsync(downloads[archive]);
+    for (const path of paths) assert.ok(zip.file(`${folder}/${path}`), path);
+    if (folder === 'todo-web') assert.ok(Object.keys(zip.files).some(path => path.endsWith('_InitialCreate.cs')));
+    assert.deepEqual(downloads[archive], await readFile(new URL('../static/practice/csharp/' + archive, import.meta.url)));
   }
 });
 

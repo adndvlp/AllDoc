@@ -18,7 +18,15 @@
             <ul>
                 @foreach (var task in Model.Tasks)
                 {
-                    <li>@task.Title · @(task.IsDone ? "Completada" : "Pendiente")</li>
+                    <li>
+                        @task.Title · @(task.IsDone ? "Completada" : "Pendiente")
+                        @if (!task.IsDone)
+                        {
+                            <form asp-action="Complete" asp-route-id="@task.Id" method="post">
+                                <button type="submit" aria-label="Completar @task.Title">Completar</button>
+                            </form>
+                        }
+                    </li>
                 }
             </ul>
         }

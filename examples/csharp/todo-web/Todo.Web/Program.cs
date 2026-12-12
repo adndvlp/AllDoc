@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
 using Todo.Core;
-using Todo.Core.Services;
+using Todo.Web.Data;
 using Todo.Web.Models;
 using Todo.Web.Services;
 
@@ -17,10 +18,17 @@ builder.Services.AddOptions<TodoOptions>()
     .Validate(options => SeedData.Users.Any(user => user.Id == options.DemoUserId)
         && !string.IsNullOrWhiteSpace(options.Heading), "Configura un usuario de la semilla y un encabezado.")
     .ValidateOnStart();
-builder.Services.AddSingleton<ITodoService>(_ => SeedData.Create());
-builder.Services.AddSingleton<TodoService>();
+builder.Services.AddDbContext<TodoDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Todo")
+        ?? throw new InvalidOperationException("Configura ConnectionStrings:Todo.")));
+builder.Services.AddScoped<TodoService>();
 
 var app = builder.Build();
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
+    await database.Database.MigrateAsync();
+}
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -30,14 +38,18 @@ app.MapControllers();
 
 const string tasksPath = "/api/todo";
 var api = app.MapGroup(tasksPath);
-api.MapGet("/", (TodoService tasks) => TypedResults.Ok(tasks.List()));
-api.MapGet("/{id:int}", (int id, TodoService tasks) =>
-    tasks.Find(id) is { } task ? Results.Ok(task) : Results.NotFound());
-api.MapPost("/", (CreateTodoDto input, TodoService tasks) =>
+api.MapGet("/", async (TodoService tasks, CancellationToken token) => TypedResults.Ok(await tasks.ListAsync(token)));
+api.MapGet("/{id:int}", async (int id, TodoService tasks, CancellationToken token) =>
+    await tasks.FindAsync(id, token) is { } task ? Results.Ok(task) : Results.NotFound());
+api.MapPost("/", async (CreateTodoDto input, TodoService tasks, CancellationToken token) =>
 {
-    var task = tasks.Create(input);
+    var task = await tasks.CreateAsync(input, token);
     return TypedResults.Created($"{tasksPath}/{task.Id}", task);
 });
+api.MapPut("/{id:int}", async (int id, UpdateTodoDto input, TodoService tasks, CancellationToken token) =>
+    await tasks.UpdateAsync(id, input, token) ? Results.NoContent() : Results.NotFound());
+api.MapDelete("/{id:int}", async (int id, TodoService tasks, CancellationToken token) =>
+    await tasks.DeleteAsync(id, token) ? Results.NoContent() : Results.NotFound());
 
 app.Run();
 

@@ -15,12 +15,20 @@ const projects = new Map(Object.entries({
     'Todo.Tests/packages.lock.json', 'Todo.Tests/TodoServiceTests.cs',
   ],
   'todo-web': [
-    '.gitignore', 'Directory.Build.props', 'global.json', 'NuGet.Config', 'README.md', 'Todo.Web.slnx',
+    '.gitignore', '.config/dotnet-tools.json', 'Directory.Build.props', 'global.json', 'NuGet.Config', 'README.md', 'Todo.Web.slnx',
     'Todo.Web/Todo.Web.csproj', 'Todo.Web/packages.lock.json', 'Todo.Web/Program.cs', 'Todo.Web/appsettings.json',
     'Todo.Web/Controllers/TodoController.cs', 'Todo.Web/Models/CreateTodoDto.cs', 'Todo.Web/Models/TodoResponse.cs',
-    'Todo.Web/Models/TodoPage.cs', 'Todo.Web/Services/TodoOptions.cs', 'Todo.Web/Services/TodoService.cs',
+    'Todo.Web/Models/TodoPage.cs', 'Todo.Web/Models/UpdateTodoDto.cs', 'Todo.Web/Services/TodoOptions.cs',
+    'Todo.Web/Services/TodoService.cs', 'Todo.Web/Data/TodoDbContext.cs',
+    'Todo.Web/Data/Migrations/20261211235829_InitialCreate.cs',
+    'Todo.Web/Data/Migrations/20261211235829_InitialCreate.Designer.cs', 'Todo.Web/Data/Migrations/TodoDbContextModelSnapshot.cs',
     'Todo.Web/Views/_ViewImports.cshtml', 'Todo.Web/Views/Todo/Index.cshtml', 'Todo.Web/Views/Todo/_AddItem.cshtml',
-    'Todo.Web.Tests/Todo.Web.Tests.csproj', 'Todo.Web.Tests/TodoRoutesTests.cs', 'Todo.Web.Tests/packages.lock.json', ...todoCore,
+    'Todo.Web.Tests/Todo.Web.Tests.csproj', 'Todo.Web.Tests/TodoRoutesTests.cs', 'Todo.Web.Tests/TodoDatabase.cs',
+    'Todo.Web.Tests/TodoDataTests.cs', 'Todo.Web.Tests/packages.lock.json', ...todoCore,
+  ],
+  'ado-sqlserver': [
+    '.gitignore', 'AdoSqlServer.csproj', 'global.json', 'NuGet.Config', 'README.md', 'Program.cs',
+    'TodoCommands.cs', 'schema.sql', 'seed.sql', 'packages.lock.json',
   ],
   'roslyn-lab': [
     'README.md', 'RoslynLab.csproj', 'Program.cs', 'Generador/Generador.csproj',
@@ -29,7 +37,7 @@ const projects = new Map(Object.entries({
   'native-interop': ['README.md', 'NativeInterop.csproj', 'Program.cs', 'native/sum.c'],
   'native-aot': ['README.md', 'NativeAot.csproj', 'Program.cs'],
 }));
-const languages = {c: 'c', cs: 'csharp', cshtml: 'html', csproj: 'xml', json: 'json', props: 'xml', slnx: 'xml'};
+const languages = {c: 'c', cs: 'csharp', cshtml: 'html', csproj: 'xml', json: 'json', props: 'xml', slnx: 'xml', sql: 'sql'};
 function readSource(folder, path) {
   const source = folder === 'todo-web' && todoCore.includes(path) ? 'todo-console' : folder;
   return readFileSync(new URL(source + '/' + path, root), 'utf8').replaceAll('\r\n', '\n');
@@ -47,7 +55,7 @@ export function readCsharpProjectExcerpt({folder, files}, path, method) {
   if (!language || !files.includes(path)) throw new Error(`Archivo desconocido de ${folder}: ${path}`);
   const source = readSource(folder, path).trimEnd();
   if (!method) return {filename: path, language, code: source};
-  const code = new RegExp(`^(?:    \\[.*\\]\\n)*    public (?:void|async Task) ${method}\\([^\\n]*\\n[\\s\\S]*?^    }`, 'm').exec(source)?.[0];
+  const code = new RegExp(`^(?:    \\[.*\\]\\n)*    public (?:void|async Task(?:<[^()\\n]+>)?) ${method}\\([^\\n]*\\n[\\s\\S]*?^    }`, 'm').exec(source)?.[0];
   if (!code) throw new Error(`Método de ${folder} ausente: ${path} · ${method}`);
   return {filename: path, language, code: code.replace(/^    /gm, '')};
 }

@@ -17,7 +17,7 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await page.goto('/apuntes/lenguajes');
   const topic = page.locator('[data-catalog-item="csharp"]');
   await expect(topic.locator('details[open]')).toHaveCount(0);
-  await expect(topic).toContainText('263 conceptos');
+  await expect(topic).toContainText('275 conceptos');
   await topic.getByLabel('C#', {exact: true}).press('Enter');
   await topic.getByLabel('Tipos y variables', {exact: true}).press('Space');
   await topic.getByRole('link', {name: 'Referencias anulables', exact: true}).click();
@@ -29,6 +29,23 @@ test('csharp: enlaces de entrada y catálogo por teclado abren la ficha canónic
   await expect(menu.getByRole('button', {name: 'C#', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('button', {name: 'Tipos y variables', exact: true})).toHaveAttribute('aria-expanded', 'true');
   await expect(menu.getByRole('link', {name: 'Referencias anulables', exact: true})).toHaveAttribute('aria-current', 'page');
+});
+
+test('csharp: acceso a datos enlaza la migración y los proyectos de SQLite y SQL Server', async ({page}) => {
+  await page.goto(root + '/acceso-a-datos');
+  await expect(page).toHaveURL(root + '/acceso-a-datos/definicion');
+  await expect(page.getByRole('heading', {level: 1, name: 'Acceso a datos'})).toBeVisible();
+  const sqlite = page.locator('[data-csharp-example="Preparar todo-web con SQLite"]');
+  await expect(sqlite.locator('pre').first()).toContainText('dotnet ef database update');
+  await sqlite.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  const download = page.waitForEvent('download');
+  await sqlite.getByRole('link', {name: 'Descargar proyecto ZIP'}).click();
+  expect((await download).suggestedFilename()).toBe('todo-web.zip');
+  await page.goto(root + '/acceso-a-datos/parametros-sql');
+  const ado = page.locator('[data-csharp-example="Enviar un título como parámetro"]');
+  await expect(ado.locator('pre').first()).toContainText('SqlDbType.NVarChar');
+  await ado.getByText('Ejecutar en tu entorno', {exact: true}).click();
+  await expect(ado.getByRole('link', {name: 'Descargar proyecto ZIP'})).toHaveAttribute('href', '/practice/csharp/proyectos/ado-sqlserver.zip');
 });
 
 test('csharp: ASP.NET Core explica el servidor local y descarga todo-web', async ({page}) => {

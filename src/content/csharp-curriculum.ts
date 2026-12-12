@@ -1458,5 +1458,71 @@ export const csharpCurriculum = [
         "description": "Una prueba de integración HTTP arranca la aplicación con un host de pruebas y verifica sus rutas con `HttpClient`."
       }
     ]
+  },
+  {
+    "key": "acceso-a-datos",
+    "label": "Acceso a datos",
+    "children": [
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/definicion",
+        "label": "Definición",
+        "description": "La capa de acceso a datos consulta y guarda el estado en un motor externo a los objetos del programa. En `todo-web`, EF Core usa un archivo SQLite."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/ado-net",
+        "label": "ADO.NET y conexiones",
+        "description": "ADO.NET permite abrir una conexión con un proveedor, enviar comandos y leer los resultados directamente. `SqlConnection` es la conexión del proveedor de SQL Server."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/parametros-sql",
+        "label": "Comandos parametrizados",
+        "description": "Un comando parametrizado declara los marcadores en el SQL y enlaza los valores por separado. Cada parámetro puede especificar el tipo y la longitud."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/crud",
+        "label": "Lectura y CRUD",
+        "description": "CRUD reúne las operaciones de alta, lectura, actualización y borrado. La API de tareas las expone con `POST`, `GET`, `PUT` y `DELETE`."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/transacciones",
+        "label": "Transacciones",
+        "description": "Una transacción agrupa operaciones que se confirman juntas. Si se revierte, los cambios de esa unidad de trabajo se descartan."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/ef-core",
+        "label": "EF Core y DbContext",
+        "description": "EF Core representa las tablas y relaciones como un modelo de entidades. `DbContext` mantiene la conexión y la unidad de trabajo que usa la aplicación."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/db-set",
+        "label": "DbSet y relaciones",
+        "description": "Cada `DbSet<T>` permite consultar y escribir entidades de un tipo. Una clave externa vincula cada tarea con su usuario."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/migraciones",
+        "label": "Migraciones",
+        "description": "Una migración describe una transición del esquema a partir del modelo. EF Core lleva un registro de las migraciones aplicadas a cada base."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/consultas",
+        "label": "Consultas traducidas y tracking",
+        "description": "El proveedor traduce las expresiones LINQ compatibles a SQL. `AsNoTracking` evita conservar estado de seguimiento de las entidades cuando solo se leen."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/guardar",
+        "label": "SaveChangesAsync",
+        "description": "`Add` registra una entidad nueva en el contexto. `SaveChangesAsync` envía esos cambios al proveedor y recoge valores generados, como el ID."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/proveedores",
+        "label": "SQLite y SQL Server",
+        "description": "SQLite almacena datos en un archivo que la aplicación abre directamente. SQL Server usa un servicio de base de datos al que se conecta el cliente."
+      },
+      {
+        "id": "lenguajes/csharp/acceso-a-datos/pruebas-datos",
+        "label": "Pruebas con SQLite",
+        "description": "Una prueba de datos comprueba el esquema, las consultas y las escrituras contra el proveedor que usa la aplicación. Un archivo temporal permite reutilizar la base entre dos hosts de prueba."
+      }
+    ]
   }
 ];

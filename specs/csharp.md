@@ -9980,7 +9980,7 @@ dotnet test Todo.Tests/Todo.Tests.csproj --no-restore --filter FullyQualifiedNam
 **Clave** `definicion`
 **Definición** ASP.NET Core permite crear aplicaciones HTTP con .NET. Una misma aplicación puede ofrecer páginas HTML y una API JSON.
 **Búsqueda** ASP.NET Core, todo-web, aplicación HTTP, MVC y API
-**Para recordar** En `todo-web`, MVC y la API consultan el mismo servicio de tareas en memoria.
+**Para recordar** En `todo-web`, MVC y la API consultan el mismo servicio de tareas respaldado por SQLite.
 **Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/?view=aspnetcore-10.0
 **Ver también** `proyectos-y-paquetes/definicion`, `aspnet-core/hosting`
 
@@ -10233,21 +10233,21 @@ curl -i -H 'Content-Type: application/json' --data '{"title":"  "}' http://127.0
 **Clave** `di`
 **Definición** La inyección de dependencias entrega los servicios a sus consumidores. `Transient` crea una instancia por resolución, `Scoped` una por alcance y `Singleton` una por aplicación.
 **Búsqueda** inyección de dependencias, DI ASP.NET Core, AddSingleton, AddScoped, AddTransient
-**Para recordar** El almacén en memoria del ejercicio es único por proceso y comparte su estado entre la API y MVC. Sus operaciones de escritura admiten peticiones concurrentes.
+**Para recordar** `TodoService` y su contexto se crean por petición. Tanto la API como MVC leen y escriben el mismo archivo SQLite.
 **Referencia** https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0
 **Ver también** `aspnet-core/configuracion`
 
 #### Compartir servicio entre peticiones y entre las dos interfaces
 
 **Clave** `di-todo-web`
-**Objetivo** Sigue el registro de `ITodoService` en Program.cs. Agrega una tarea desde `/todo` y consulta `/api/todo`.
+**Objetivo** Sigue los registros de `TodoService` y `TodoDbContext` en Program.cs. Agrega una tarea desde `/todo` y consulta `/api/todo`.
 **Archivo** `Todo.Web/Services/TodoService.cs`
 **Proyecto** `todo-web`
 **Perfil** `csharp`
 **Modo** `local`
 **Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
 **Tipo de resultado** `proyecto`
-**Resultado esperado** La tarea creada desde MVC aparece en la respuesta JSON y mantiene el mismo ID durante el proceso.
+**Resultado esperado** La tarea creada desde MVC aparece en la respuesta JSON con el mismo ID y se conserva al reiniciar.
 
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
@@ -10303,7 +10303,348 @@ dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
 **Modo** `local`
 **Requisitos** SDK .NET fijado en `global.json`. La primera restauración usa NuGet o una caché con las dependencias.
 **Tipo de resultado** `proyecto`
-**Resultado esperado** Pasan 13 casos. Cubren el listado, `201` y `Location`, entradas inválidas, `404`, el formulario, el alta concurrente y la configuración.
+**Resultado esperado** Pasan 17 casos. Incluyen el listado, `201` y `Location`, entradas inválidas, `404`, la configuración y las comprobaciones de SQLite.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet test Todo.Web.slnx --no-build --no-restore
+```
+
+## Acceso a datos
+
+**Clave** `acceso-a-datos`
+
+### Definición
+
+**Clave** `definicion`
+**Definición** La capa de acceso a datos consulta y guarda el estado en un motor externo a los objetos del programa. En `todo-web`, EF Core usa un archivo SQLite.
+**Búsqueda** acceso a datos C#, persistencia SQLite, EF Core, todo-web base de datos
+**Para recordar** Un archivo SQLite conserva las tareas entre reinicios. La semilla y el esquema se preparan con una migración.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/providers/sqlite/
+**Ver también** `aspnet-core/definicion`, `acceso-a-datos/migraciones`
+
+#### Preparar todo-web con SQLite
+
+**Clave** `definicion-todo-web`
+**Objetivo** Crea el archivo de práctica con la migración inicial e inicia `todo-web` desde esa carpeta.
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Aparece `todo.db` en `Todo.Web`. `/api/todo` devuelve las tareas `1`, `2` y `3` de Ana.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+cd Todo.Web
+dotnet tool restore
+dotnet ef database update --no-build
+dotnet run --no-build --no-launch-profile
+```
+
+### ADO.NET y conexiones
+
+**Clave** `ado-net`
+**Definición** ADO.NET permite abrir una conexión con un proveedor, enviar comandos y leer los resultados directamente. `SqlConnection` es la conexión del proveedor de SQL Server.
+**Búsqueda** ADO.NET, SqlConnection, OpenAsync, Microsoft.Data.SqlClient
+**Para recordar** Abre la conexión cuando vayas a usarla y libérala cuando termines. La cadena de conexión describe el servidor, la base y las credenciales.
+**Referencia** https://learn.microsoft.com/en-us/sql/connect/ado-net/introduction-microsoft-data-sqlclient-namespace
+**Ver también** `acceso-a-datos/parametros-sql`
+
+#### Abrir la conexión de SQL Server
+
+**Clave** `ado-net-ado-sqlserver`
+**Objetivo** Configura `ALLDOC_TODO_SQLSERVER_CONNECTION_STRING` con una base de práctica y ejecuta el proyecto.
+**Archivo** `Program.cs`
+**Proyecto** `ado-sqlserver`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado y una base de SQL Server de práctica configurada según el README.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La consola indica `Conexión: SQL Server` y lista los IDs `1,2,3` de Ana.
+
+```bash
+dotnet restore AdoSqlServer.csproj --locked-mode
+dotnet build AdoSqlServer.csproj --no-restore
+dotnet run --project AdoSqlServer.csproj --no-build
+```
+
+### Comandos parametrizados
+
+**Clave** `parametros-sql`
+**Definición** Un comando parametrizado declara los marcadores en el SQL y enlaza los valores por separado. Cada parámetro puede especificar el tipo y la longitud.
+**Búsqueda** SqlParameter, parámetros SQL, SqlDbType.NVarChar, comando parametrizado, INPUT SQL
+**Para recordar** Usa parámetros para valores como títulos e IDs. Define nombres de tablas y columnas en el SQL del programa.
+**Referencia** https://learn.microsoft.com/en-us/sql/connect/ado-net/configure-parameters
+**Ver también** `acceso-a-datos/crud`, `acceso-a-datos/transacciones`
+
+#### Enviar un título como parámetro
+
+**Clave** `parametros-sql-ado-sqlserver`
+**Objetivo** Localiza `@title` en el `INSERT` y el tipo `NVarChar` de su parámetro. Ejecuta la demostración con el motor de prueba.
+**Archivo** `TodoCommands.cs`
+**Método** `CreateAsync`
+**Proyecto** `ado-sqlserver`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado y una base de SQL Server de práctica configurada según el README.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** SQL Server devuelve un nuevo ID y conserva entero el título `Preparar reunión de O'Brien`.
+
+```bash
+dotnet restore AdoSqlServer.csproj --locked-mode
+dotnet build AdoSqlServer.csproj --no-restore
+dotnet run --project AdoSqlServer.csproj --no-build
+```
+
+### Lectura y CRUD
+
+**Clave** `crud`
+**Definición** CRUD reúne las operaciones de alta, lectura, actualización y borrado. La API de tareas las expone con `POST`, `GET`, `PUT` y `DELETE`.
+**Búsqueda** CRUD SQLite, lectura actualización borrado, PUT DELETE, API EF Core
+**Para recordar** Lee `Location` tras el alta para consultar la tarea recién creada. Actualiza y borra esa misma tarea con su ID.
+**Referencia** https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api?view=aspnetcore-10.0
+**Ver también** `acceso-a-datos/guardar`
+
+#### Crear, consultar, actualizar y borrar una tarea
+
+**Clave** `crud-todo-web`
+**Objetivo** Usa una base SQLite nueva. En la segunda terminal, consulta `Location` del primer `POST`. El ejemplo usa el ID `7`.
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Las peticiones devuelven `201`, `200`, `204`, `204` y `404`, en ese orden.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i -H 'Content-Type: application/json' --data '{"title":"Preparar informe"}' http://127.0.0.1:5050/api/todo
+curl -i http://127.0.0.1:5050/api/todo/7
+curl -i -X PUT -H 'Content-Type: application/json' --data '{"title":"Informe listo","isDone":true}' http://127.0.0.1:5050/api/todo/7
+curl -i -X DELETE http://127.0.0.1:5050/api/todo/7
+curl -i http://127.0.0.1:5050/api/todo/7
+```
+
+### Transacciones
+
+**Clave** `transacciones`
+**Definición** Una transacción agrupa operaciones que se confirman juntas. Si se revierte, los cambios de esa unidad de trabajo se descartan.
+**Búsqueda** SqlTransaction, BeginTransactionAsync, CommitAsync, RollbackAsync
+**Para recordar** Asocia los comandos a su transacción. Lee el estado después de confirmar o revertir para comprobar el efecto real.
+**Referencia** https://learn.microsoft.com/en-us/sql/connect/ado-net/local-transactions
+
+#### Insertar una tarea temporal y revertirla
+
+**Clave** `transacciones-ado-sqlserver`
+**Objetivo** Sigue la segunda transacción de `Program.cs`. Prueba cómo cambia el contador al leer antes y después del `RollbackAsync`.
+**Archivo** `Program.cs`
+**Proyecto** `ado-sqlserver`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado y una base de SQL Server de práctica configurada según el README.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El listado temporal de Ana tiene cuatro tareas. Después de revertir, vuelve a tener tres.
+
+```bash
+dotnet restore AdoSqlServer.csproj --locked-mode
+dotnet build AdoSqlServer.csproj --no-restore
+dotnet run --project AdoSqlServer.csproj --no-build
+```
+
+### EF Core y DbContext
+
+**Clave** `ef-core`
+**Definición** EF Core representa las tablas y relaciones como un modelo de entidades. `DbContext` mantiene la conexión y la unidad de trabajo que usa la aplicación.
+**Búsqueda** DbContext, AddDbContext, Entity Framework Core, UseSqlite
+**Para recordar** Registra el contexto con el proveedor de la aplicación. En ASP.NET Core cada petición obtiene su propia instancia del contexto.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration/
+
+#### Conectar el contexto con SQLite
+
+**Clave** `ef-core-todo-web`
+**Objetivo** Busca `AddDbContext` y `UseSqlite` en `Program.cs`. Inicia la aplicación y consulta el listado de la semilla.
+**Archivo** `Todo.Web/Program.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El contexto abre el archivo configurado y la API devuelve `200` con las tareas de Ana.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i http://127.0.0.1:5050/api/todo
+```
+
+### DbSet y relaciones
+
+**Clave** `db-set`
+**Definición** Cada `DbSet<T>` permite consultar y escribir entidades de un tipo. Una clave externa vincula cada tarea con su usuario.
+**Búsqueda** DbSet, HasForeignKey, HasOne, relación uno a muchos, SQLite
+**Para recordar** En `todo-web`, `UserId` referencia `Users.Id`. La base permite usuarios sin tareas y rechaza una tarea con un propietario inexistente.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/modeling/relationships
+
+#### Comprobar la semilla y la clave externa de SQLite
+
+**Clave** `db-set-todo-web`
+**Objetivo** Ejecuta la prueba que consulta la semilla y luego intenta añadir una tarea con un propietario que no existe.
+**Archivo** `Todo.Web/Data/TodoDbContext.cs`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La prueba encuentra tres usuarios y seis tareas. Eva tiene cero tareas y SQLite rechaza la clave externa inexistente.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~AppliesTheMigrationAndPreservesTheSeedAndForeignKey
+```
+
+### Migraciones
+
+**Clave** `migraciones`
+**Definición** Una migración describe una transición del esquema a partir del modelo. EF Core lleva un registro de las migraciones aplicadas a cada base.
+**Búsqueda** dotnet ef database update, migración EF Core, InitialCreate, snapshot
+**Para recordar** Restaura la herramienta fijada en el manifiesto y aplica la migración publicada a la base de práctica.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/
+**Ver también** `acceso-a-datos/db-set`, `acceso-a-datos/pruebas-datos`
+
+#### Aplicar InitialCreate desde la CLI
+
+**Clave** `migraciones-todo-web`
+**Objetivo** Ejecuta la migración sobre una base nueva y lista las migraciones desde el proyecto web.
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** SQLite crea `Users` y `TodoItems` y registra la migración `InitialCreate`. La lista muestra su identificador.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+cd Todo.Web
+dotnet tool restore
+dotnet ef database update --no-build
+dotnet ef migrations list --no-build
+```
+
+### Consultas traducidas y tracking
+
+**Clave** `consultas`
+**Definición** El proveedor traduce las expresiones LINQ compatibles a SQL. `AsNoTracking` evita conservar estado de seguimiento de las entidades cuando solo se leen.
+**Búsqueda** AsNoTracking, LINQ traducido a SQL, ChangeTracker, tracking EF
+**Para recordar** Mantén el filtro y el orden en el `IQueryable` antes de materializarlo. Comprueba qué SQL ejecuta el proveedor real.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/querying/tracking
+
+#### Comprobar el filtro que se ejecuta en SQLite
+
+**Clave** `consultas-todo-web`
+**Objetivo** Ejecuta el caso que captura el comando de lectura del servicio. Comprueba el filtro y el orden sin depender de un proveedor en memoria.
+**Archivo** `Todo.Web.Tests/TodoDataTests.cs`
+**Método** `FiltersAndOrdersInSqliteWithoutTrackingReadResults`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El comando ejecutado contiene `WHERE` y `ORDER BY`. Devuelve los IDs `1,2,3` y el registro de seguimiento queda vacío.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet test Todo.Web.slnx --no-build --no-restore --filter FullyQualifiedName~FiltersAndOrdersInSqliteWithoutTrackingReadResults
+```
+
+### SaveChangesAsync
+
+**Clave** `guardar`
+**Definición** `Add` registra una entidad nueva en el contexto. `SaveChangesAsync` envía esos cambios al proveedor y recoge valores generados, como el ID.
+**Búsqueda** SaveChangesAsync, cambios rastreados, insertar EF Core, ID SQLite
+**Para recordar** Responde tras esperar la escritura. `ExecuteUpdateAsync` y `ExecuteDeleteAsync` ejecutan su propia instrucción SQL y devuelven el número de filas que modificaron.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/saving/
+**Ver también** `acceso-a-datos/crud`
+
+#### Guardar un alta y recuperar el ID generado
+
+**Clave** `guardar-todo-web`
+**Objetivo** Crea una tarea con SQLite y sigue la cabecera `Location`. Reinicia el proceso con el mismo `todo.db` y repite la consulta.
+**Archivo** `Todo.Web/Services/TodoService.cs`
+**Método** `CreateAsync`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** La creación devuelve `201`. En una base nueva, la tarea tiene ID `7` y puede consultarse tras reiniciar.
+
+```bash
+dotnet restore Todo.Web.slnx --locked-mode
+dotnet build Todo.Web.slnx --no-restore
+dotnet run --project Todo.Web/Todo.Web.csproj --no-build --no-launch-profile
+# En otra terminal
+curl -i -H 'Content-Type: application/json' --data '{"title":"Guardar informe"}' http://127.0.0.1:5050/api/todo
+curl -i http://127.0.0.1:5050/api/todo/7
+```
+
+### SQLite y SQL Server
+
+**Clave** `proveedores`
+**Definición** SQLite almacena datos en un archivo que la aplicación abre directamente. SQL Server usa un servicio de base de datos al que se conecta el cliente.
+**Búsqueda** SQLite y SQL Server, proveedores .NET, Microsoft.Data.SqlClient, Microsoft.EntityFrameworkCore.Sqlite
+**Para recordar** El proveedor y la cadena de conexión determinan el motor. `todo-web` usa SQLite con EF Core y el laboratorio ADO.NET usa SQL Server.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/providers/
+**Ver también** `acceso-a-datos/ef-core`, `acceso-a-datos/ado-net`
+
+#### Ejecutar el ejercicio con el proveedor de SQL Server
+
+**Clave** `proveedores-ado-sqlserver`
+**Objetivo** Usa una base vacía de SQL Server y configura la cadena de conexión del laboratorio ADO.NET. Para el ejercicio con archivo, abre la ficha de EF Core.
+**Archivo** `AdoSqlServer.csproj`
+**Proyecto** `ado-sqlserver`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado y una base de SQL Server de práctica configurada según el README.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** El programa se conecta a SQL Server, prepara la semilla y ejecuta el CRUD y el rollback del ejemplo.
+
+```bash
+dotnet restore AdoSqlServer.csproj --locked-mode
+dotnet build AdoSqlServer.csproj --no-restore
+dotnet run --project AdoSqlServer.csproj --no-build
+```
+
+### Pruebas con SQLite
+
+**Clave** `pruebas-datos`
+**Definición** Una prueba de datos comprueba el esquema, las consultas y las escrituras contra el proveedor que usa la aplicación. Un archivo temporal permite reutilizar la base entre dos hosts de prueba.
+**Búsqueda** pruebas SQLite real, SQLite temporal, migración, persistencia al reiniciar
+**Para recordar** Crea un archivo por caso. Para comprobar persistencia, abre otra instancia del host sobre el mismo archivo.
+**Referencia** https://learn.microsoft.com/en-us/ef/core/testing/testing-with-the-database
+
+#### Verificar SQLite con las pruebas del proyecto
+
+**Clave** `pruebas-datos-todo-web`
+**Objetivo** Ejecuta la solución descomprimida. Revisa el caso que cierra y vuelve a abrir el host después de completar una tarea.
+**Archivo** `Todo.Web.Tests/TodoRoutesTests.cs`
+**Método** `CreationAndMvcCompletionSurviveAHostRestart`
+**Proyecto** `todo-web`
+**Perfil** `csharp`
+**Modo** `local`
+**Requisitos** SDK .NET fijado en `global.json` y paquetes de la solución.
+**Tipo de resultado** `proyecto`
+**Resultado esperado** Pasan 17 casos. Incluyen migración, semilla, claves externas, SQL traducido, CRUD y persistencia al reiniciar.
 
 ```bash
 dotnet restore Todo.Web.slnx --locked-mode
@@ -10339,3 +10680,6 @@ dotnet test Todo.Web.slnx --no-build --no-restore
 - [Introducción a ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/?view=aspnetcore-10.0)
 - [Validación en ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0)
 - [Pruebas de integración en ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0)
+- [Proveedor SQLite de EF Core](https://learn.microsoft.com/en-us/ef/core/providers/sqlite/)
+- [Aplicar migraciones de EF Core](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying)
+- [Parámetros de Microsoft.Data.SqlClient](https://learn.microsoft.com/en-us/sql/connect/ado-net/configure-parameters)
