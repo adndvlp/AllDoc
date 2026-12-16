@@ -940,5 +940,406 @@ export const javaCurriculum = [
         "description": "La validación verifica condiciones conocidas, como un rango permitido. El manejo de excepciones actúa cuando una operación comunica un fallo mediante una excepción."
       }
     ]
+  },
+  {
+    "key": "lambdas",
+    "label": "Lambdas e interfaces funcionales",
+    "children": [
+      {
+        "id": "lenguajes/java/lambdas/definicion",
+        "label": "Definición",
+        "description": "Una lambda expresa el comportamiento que espera una interfaz funcional. El compilador obtiene los tipos a partir de la firma de destino."
+      },
+      {
+        "id": "lenguajes/java/lambdas/functional-interface",
+        "label": "@FunctionalInterface y SAM",
+        "description": "Una interfaz funcional tiene un único método abstracto relevante para su contrato. Puede declarar métodos default y static."
+      },
+      {
+        "id": "lenguajes/java/lambdas/lambda",
+        "label": "Expresiones lambda",
+        "description": "Una lambda separa parámetros y cuerpo con ->. Un cuerpo puede ser una expresión o un bloque de sentencias."
+      },
+      {
+        "id": "lenguajes/java/lambdas/captura",
+        "label": "Captura y effectively final",
+        "description": "Una lambda puede usar variables locales final o efectivamente finales. El compilador comprueba que una variable local capturada no se reasigne."
+      },
+      {
+        "id": "lenguajes/java/lambdas/method-reference",
+        "label": "Method references ::",
+        "description": "Una referencia con :: usa un método o constructor existente como implementación de una interfaz funcional compatible."
+      },
+      {
+        "id": "lenguajes/java/lambdas/predicate",
+        "label": "Predicate",
+        "description": "Predicate<T> recibe un valor y devuelve boolean en test. and, or y negate permiten combinar criterios."
+      },
+      {
+        "id": "lenguajes/java/lambdas/function",
+        "label": "Function y BiFunction",
+        "description": "Function<T,R> transforma un argumento en un resultado. BiFunction<T,U,R> transforma dos argumentos en un resultado."
+      },
+      {
+        "id": "lenguajes/java/lambdas/consumer",
+        "label": "Consumer y BiConsumer",
+        "description": "Consumer<T> recibe un argumento y su operación accept no devuelve un valor. BiConsumer hace lo mismo con dos argumentos."
+      },
+      {
+        "id": "lenguajes/java/lambdas/supplier",
+        "label": "Supplier",
+        "description": "Supplier<T> produce un resultado sin argumentos mediante get. Puede construir un objeto cuando se solicita."
+      },
+      {
+        "id": "lenguajes/java/lambdas/operators",
+        "label": "UnaryOperator y BinaryOperator",
+        "description": "UnaryOperator<T> transforma un T en otro T. BinaryOperator<T> combina dos T y produce un T."
+      },
+      {
+        "id": "lenguajes/java/lambdas/composicion",
+        "label": "Composición de funciones",
+        "description": "Function.andThen ejecuta primero la función receptora. Function.compose ejecuta primero la función que recibe como argumento."
+      },
+      {
+        "id": "lenguajes/java/lambdas/optional",
+        "label": "Optional",
+        "description": "Optional representa un valor presente o la ausencia de valor. map transforma un valor presente, y orElseGet obtiene una alternativa solo si hace falta."
+      }
+    ]
+  },
+  {
+    "key": "streams",
+    "label": "Streams",
+    "children": [
+      {
+        "id": "lenguajes/java/streams/definicion",
+        "label": "Definición",
+        "description": "Un stream describe un recorrido y un cálculo sobre elementos de una fuente. Encadena operaciones intermedias y consume el pipeline con una operación terminal."
+      },
+      {
+        "id": "lenguajes/java/streams/pipeline",
+        "label": "Creación y pipeline",
+        "description": "Un pipeline encadena una fuente, operaciones intermedias como filter, sorted y map, y una operación terminal que produce el resultado."
+      },
+      {
+        "id": "lenguajes/java/streams/filter",
+        "label": "filter",
+        "description": "filter conserva los elementos para los que el predicado devuelve true. Los elementos conservan su valor."
+      },
+      {
+        "id": "lenguajes/java/streams/map-flatmap",
+        "label": "map y flatMap",
+        "description": "map produce un resultado por elemento de entrada. flatMap transforma cada elemento en un stream y concatena los streams resultantes."
+      },
+      {
+        "id": "lenguajes/java/streams/distinct",
+        "label": "distinct",
+        "description": "distinct elimina duplicados según equals. En un stream ordenado conserva la primera aparición de cada valor."
+      },
+      {
+        "id": "lenguajes/java/streams/sorted",
+        "label": "sorted",
+        "description": "sorted entrega un stream ordenado por el orden natural o por un Comparator. La fuente se mantiene como estaba."
+      },
+      {
+        "id": "lenguajes/java/streams/limit-skip",
+        "label": "limit y skip",
+        "description": "skip descarta los primeros elementos y limit toma hasta una cantidad indicada. El orden en que se encadenan cambia el resultado."
+      },
+      {
+        "id": "lenguajes/java/streams/match",
+        "label": "anyMatch, allMatch y noneMatch",
+        "description": "anyMatch comprueba si algún elemento coincide, allMatch si coinciden todos y noneMatch si no coincide ninguno. Pueden terminar al conocer la respuesta."
+      },
+      {
+        "id": "lenguajes/java/streams/find",
+        "label": "findFirst y findAny",
+        "description": "findFirst devuelve el primer elemento según el orden de encuentro, si existe. findAny puede devolver cualquiera de los elementos conservados."
+      },
+      {
+        "id": "lenguajes/java/streams/agregacion",
+        "label": "count, min y max",
+        "description": "count cuenta elementos. min y max usan un comparador y devuelven Optional porque la secuencia puede estar vacía."
+      },
+      {
+        "id": "lenguajes/java/streams/reduce",
+        "label": "reduce",
+        "description": "reduce combina los elementos para obtener un único valor. La variante con identidad ofrece un resultado incluso en vacío."
+      },
+      {
+        "id": "lenguajes/java/streams/collect",
+        "label": "collect y Collectors",
+        "description": "collect reúne elementos en un resultado. Los Collector predefinidos describen operaciones como unir texto, construir listas y agrupar."
+      },
+      {
+        "id": "lenguajes/java/streams/grouping",
+        "label": "groupingBy y partitioningBy",
+        "description": "groupingBy clasifica elementos en claves calculadas. partitioningBy separa dos grupos con claves booleanas."
+      },
+      {
+        "id": "lenguajes/java/streams/to-map",
+        "label": "toMap",
+        "description": "Collectors.toMap calcula una clave y un valor por elemento. Cuando dos elementos generan la misma clave, la variante simple lanza IllegalStateException."
+      },
+      {
+        "id": "lenguajes/java/streams/to-list",
+        "label": "toList y mutabilidad",
+        "description": "Stream.toList devuelve una lista no modificable desde Java 16. Collectors.toList no especifica el tipo concreto ni garantiza mutabilidad."
+      },
+      {
+        "id": "lenguajes/java/streams/streams-primitivos",
+        "label": "Streams primitivos",
+        "description": "IntStream, LongStream y DoubleStream procesan primitivos. mapToInt y mapToLong convierten los elementos a la especialización numérica elegida."
+      },
+      {
+        "id": "lenguajes/java/streams/for-each",
+        "label": "forEach y forEachOrdered",
+        "description": "forEach aplica una acción a cada elemento y puede variar el orden en un stream paralelo. forEachOrdered respeta el orden de encuentro cuando existe."
+      },
+      {
+        "id": "lenguajes/java/streams/lazy-evaluation",
+        "label": "Lazy evaluation y reutilización",
+        "description": "Las operaciones intermedias se ejecutan bajo demanda al consumir el pipeline. Un stream consumido no está disponible para otra operación terminal."
+      },
+      {
+        "id": "lenguajes/java/streams/parallel-streams",
+        "label": "Parallel streams",
+        "description": "Un stream paralelo puede repartir trabajo entre hilos. Las reducciones correctas necesitan operaciones compatibles con la combinación de resultados parciales."
+      },
+      {
+        "id": "lenguajes/java/streams/imperativo",
+        "label": "Equivalencia imperativa",
+        "description": "Un bucle y un stream pueden expresar el mismo filtro y acumulación. Cada forma permite explicar la misma operación con un nivel distinto de detalle."
+      }
+    ]
+  },
+  {
+    "key": "apis",
+    "label": "APIs de uso general",
+    "children": [
+      {
+        "id": "lenguajes/java/apis/definicion",
+        "label": "Definición",
+        "description": "La biblioteca estándar de Java ofrece tipos y operaciones de propósito general para números, fechas, texto y validación."
+      },
+      {
+        "id": "lenguajes/java/apis/math",
+        "label": "Math",
+        "description": "Math agrupa métodos estáticos para operaciones numéricas, redondeos y comprobaciones de operaciones exactas."
+      },
+      {
+        "id": "lenguajes/java/apis/big-integer",
+        "label": "BigInteger",
+        "description": "BigInteger representa enteros de precisión arbitraria mediante objetos inmutables, con el tamaño limitado por los recursos disponibles."
+      },
+      {
+        "id": "lenguajes/java/apis/big-decimal",
+        "label": "BigDecimal y RoundingMode",
+        "description": "BigDecimal representa valores decimales exactos. Una división puede requerir una escala y un modo de redondeo para obtener un decimal finito."
+      },
+      {
+        "id": "lenguajes/java/apis/random",
+        "label": "Random con semilla",
+        "description": "Random produce una secuencia seudoaleatoria. Con la misma semilla y las mismas llamadas, dos instancias de Random producen la misma secuencia."
+      },
+      {
+        "id": "lenguajes/java/apis/fecha-hora",
+        "label": "LocalDate y LocalTime",
+        "description": "LocalDate representa una fecha de calendario y LocalTime una hora del día. Cada tipo carece de zona horaria y conserva su valor al aplicar operaciones."
+      },
+      {
+        "id": "lenguajes/java/apis/instantes-zonas",
+        "label": "Instant, ZoneId y ZonedDateTime",
+        "description": "Instant representa un punto en la línea temporal. ZoneId identifica la zona y sus reglas. ZonedDateTime expresa el instante con fecha y hora de esa zona."
+      },
+      {
+        "id": "lenguajes/java/apis/duracion-periodo",
+        "label": "Duration y Period",
+        "description": "Duration mide tiempo en segundos y nanosegundos. Period expresa años, meses y días del calendario."
+      },
+      {
+        "id": "lenguajes/java/apis/date-time-formatter",
+        "label": "DateTimeFormatter",
+        "description": "DateTimeFormatter analiza y formatea fechas y horas. Un patrón determina los campos y su presentación."
+      },
+      {
+        "id": "lenguajes/java/apis/locale-formato",
+        "label": "Locale y NumberFormat",
+        "description": "Locale identifica una configuración regional. NumberFormat usa esa configuración para presentar números y monedas."
+      },
+      {
+        "id": "lenguajes/java/apis/objects",
+        "label": "Objects.requireNonNull",
+        "description": "Objects.requireNonNull devuelve su argumento si tiene valor. Si recibe null lanza NullPointerException con el mensaje opcional."
+      }
+    ]
+  },
+  {
+    "key": "archivos",
+    "label": "Archivos y flujos de E/S",
+    "children": [
+      {
+        "id": "lenguajes/java/archivos/definicion",
+        "label": "Definición",
+        "description": "Java distingue rutas, operaciones sobre archivos y flujos de entrada y salida. Los flujos manejan bytes o caracteres según la necesidad."
+      },
+      {
+        "id": "lenguajes/java/archivos/path-files",
+        "label": "Path y Files",
+        "description": "Path representa una ruta y aporta operaciones como resolve. Files realiza operaciones que consultan o modifican el sistema de archivos."
+      },
+      {
+        "id": "lenguajes/java/archivos/leer-texto",
+        "label": "Leer texto UTF-8",
+        "description": "Files.readString convierte un archivo completo a texto desde Java 11. Para entradas grandes conviene un lector progresivo."
+      },
+      {
+        "id": "lenguajes/java/archivos/escribir-texto",
+        "label": "Escribir y añadir texto",
+        "description": "Files.writeString escribe texto usando una codificación explícita. APPEND conserva el contenido y añade datos al final."
+      },
+      {
+        "id": "lenguajes/java/archivos/buffered",
+        "label": "BufferedReader y BufferedWriter",
+        "description": "BufferedReader lee caracteres con un búfer y ofrece readLine. BufferedWriter agrupa escrituras de texto antes de enviarlas al destino."
+      },
+      {
+        "id": "lenguajes/java/archivos/bytes",
+        "label": "InputStream y OutputStream",
+        "description": "InputStream lee bytes y OutputStream los escribe. Una lectura individual usa un int para distinguir los valores de byte del indicador -1 de fin."
+      },
+      {
+        "id": "lenguajes/java/archivos/caracteres",
+        "label": "Reader y Writer",
+        "description": "Reader y Writer manejan caracteres. InputStreamReader y OutputStreamWriter enlazan esos flujos con bytes mediante una codificación."
+      },
+      {
+        "id": "lenguajes/java/archivos/directorios",
+        "label": "Directorios y archivos temporales",
+        "description": "Files.createDirectories crea los directorios que faltan. createTempDirectory genera un directorio único para archivos de corta vida."
+      },
+      {
+        "id": "lenguajes/java/archivos/files-lines",
+        "label": "Files.lines y cierre",
+        "description": "Files.lines devuelve un stream perezoso que mantiene abierto el archivo. Las operaciones terminales consumen líneas, y el cierre del stream libera su recurso."
+      },
+      {
+        "id": "lenguajes/java/archivos/csv",
+        "label": "CSV sencillo y validación",
+        "description": "Este CSV didáctico separa campos simples con comas. Lee los dos archivos en UTF-8, valida sus filas y aplica los movimientos en orden de fecha."
+      },
+      {
+        "id": "lenguajes/java/archivos/serializacion",
+        "label": "Serialización y límites de confianza",
+        "description": "ObjectOutputStream y ObjectInputStream permiten guardar y recuperar un grafo serializable. El flujo conserva información sobre las clases de origen."
+      }
+    ]
+  },
+  {
+    "key": "paquetes-modulos",
+    "label": "Paquetes, módulos y distribución",
+    "children": [
+      {
+        "id": "lenguajes/java/paquetes-modulos/definicion",
+        "label": "Definición",
+        "description": "Un paquete organiza tipos bajo un nombre cualificado. Un módulo agrupa paquetes y declara dependencias y accesos."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/package",
+        "label": "package",
+        "description": "Una declaración package fija el paquete de los tipos de la unidad fuente. El compilador usa ese nombre y el tipo para organizar la salida de clases."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/import",
+        "label": "import e import static",
+        "description": "import permite escribir un nombre simple para un tipo accesible. import static permite usar el nombre simple de un miembro estático."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/classpath",
+        "label": "Classpath y nombres cualificados",
+        "description": "El classpath indica raíces o archivos JAR donde el cargador busca clases. Cada ruta a un .class corresponde al nombre cualificado del tipo."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/multifichero",
+        "label": "Compilación multifichero",
+        "description": "javac puede compilar varias unidades a la vez y resolver sus dependencias mientras las analiza. -d separa los .class de las fuentes."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/jar",
+        "label": "JAR y manifest",
+        "description": "Un JAR agrupa archivos de clase y recursos. Un manifiesto con Main-Class identifica el punto de entrada de un JAR ejecutable."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/jpms",
+        "label": "module-info.java y JPMS",
+        "description": "JPMS define módulos con nombres y relaciones explícitas. module-info.java describe las dependencias y la API visible del módulo."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/directivas",
+        "label": "requires, exports y opens",
+        "description": "requires declara lectura de otro módulo. exports habilita el acceso a los tipos públicos del paquete. opens permite acceso reflexivo en ejecución."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/module-path",
+        "label": "Module path",
+        "description": "El module path señala las carpetas o archivos que contienen módulos. El lanzador resuelve un módulo principal y sus dependencias."
+      },
+      {
+        "id": "lenguajes/java/paquetes-modulos/herramientas",
+        "label": "Javadoc y javap",
+        "description": "Javadoc genera documentación a partir de declaraciones y comentarios. javap inspecciona clases ya compiladas, con -c para ver instrucciones de bytecode."
+      }
+    ]
+  },
+  {
+    "key": "pruebas",
+    "label": "Pruebas y depuración",
+    "children": [
+      {
+        "id": "lenguajes/java/pruebas/definicion",
+        "label": "Definición",
+        "description": "Una prueba prepara una entrada, ejecuta un comportamiento y compara el resultado observado con una expectativa."
+      },
+      {
+        "id": "lenguajes/java/pruebas/tipos-error",
+        "label": "Errores de compilación, ejecución y lógica",
+        "description": "Un error de compilación impide obtener bytecode válido. Una excepción de ejecución interrumpe un programa compilado. Un error lógico produce un resultado incorrecto aun cuando la ejecución termina."
+      },
+      {
+        "id": "lenguajes/java/pruebas/diagnosticos",
+        "label": "Diagnósticos de javac",
+        "description": "javac informa el archivo y la ubicación del error de compilación. -XDrawDiagnostics expone las claves que usa el compilador."
+      },
+      {
+        "id": "lenguajes/java/pruebas/assert",
+        "label": "assert y -ea",
+        "description": "assert comprueba una condición cuando las aserciones están habilitadas. Si falla, lanza AssertionError y puede incluir un mensaje."
+      },
+      {
+        "id": "lenguajes/java/pruebas/casos-limite",
+        "label": "Casos límite y regresión",
+        "description": "Los casos límite comprueban el valor exacto donde cambia una regla y los valores cercanos. Una regresión guarda la entrada que reveló un fallo anterior."
+      },
+      {
+        "id": "lenguajes/java/pruebas/junit",
+        "label": "JUnit Jupiter",
+        "description": "JUnit Jupiter define pruebas con anotaciones y aserciones. Maven y Surefire compilan el proyecto y ejecutan las pruebas en la fase test."
+      },
+      {
+        "id": "lenguajes/java/pruebas/parametrizadas",
+        "label": "Pruebas parametrizadas",
+        "description": "Una prueba parametrizada ejecuta el mismo contrato con varios conjuntos de argumentos. CsvSource permite expresar pares de entradas y resultados en la anotación."
+      },
+      {
+        "id": "lenguajes/java/pruebas/debugging",
+        "label": "Depuración con breakpoints",
+        "description": "Un breakpoint pausa la ejecución en un lugar elegido. Inspeccionar argumentos, variables y pasos consecutivos permite contrastar el estado con lo que esperabas."
+      },
+      {
+        "id": "lenguajes/java/pruebas/tdd",
+        "label": "TDD: rojo, verde, refactor",
+        "description": "TDD parte de una prueba que falla por un requisito ausente. Una implementación mínima la hace pasar antes de refactorizar con la prueba en verde."
+      }
+    ]
   }
 ];

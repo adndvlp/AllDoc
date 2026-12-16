@@ -30,18 +30,18 @@ test('el SDD de Java fija 30 grupos y 316 fichas con prerrequisitos anteriores',
   assert.deepEqual(totals, {A: 97, B: 72, C: 73, D: 66, E: 8});
 });
 
-test('Java publica las 169 fichas de los bloques A y B en orden y conserva la muestra', async () => {
+test('Java publica las 242 fichas de los bloques A, B y C en orden y conserva la muestra', async () => {
   const source = await readFile(new URL('java.md', specs), 'utf8');
   const {parseJavaSource} = await import('../scripts/lib/java-notes.mjs');
   const {groups} = parseJavaSource(source);
   const sdd = await readFile(new URL('java-sdd.md', specs), 'utf8');
   const outline = sdd.split('### 2.1. Árbol de grupos y fichas')[1].split('### 2.2. Dependencias')[0];
-  const planned = outline.split(/^#### /m).filter(section => /\*\*Bloque:\*\* [AB]\./.test(section)).map(section => {
+  const planned = outline.split(/^#### /m).filter(section => /\*\*Bloque:\*\* [ABC]\./.test(section)).map(section => {
     const group = /^.+ \(`([a-z0-9-]+)`\)/.exec(section)[1];
     return [group, [...section.matchAll(/^- .+ \[`([a-z0-9-]+)`\]$/gm)].map(match => root + '/' + group + '/' + match[1])];
   });
   const published = groups.map(({key, children}) => [key, children.map(({meta}) => meta.id)]);
-  assert.equal(published.flatMap(([, ids]) => ids).length, 169);
+  assert.equal(published.flatMap(([, ids]) => ids).length, 242);
   assert.deepEqual(published, planned);
   const byId = new Map(groups.flatMap(({children}) => children.map(note => [note.meta.id, note])));
   const children = ['/cadenas/definicion', '/cadenas/equals'].map(id => byId.get(root + id));

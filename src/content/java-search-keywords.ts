@@ -1172,5 +1172,489 @@ export const javaKeywords: Readonly<Record<string, readonly string[]>> = {
     "validar datos",
     "manejo de excepciones",
     "precondiciones"
+  ],
+  "lenguajes/java/lambdas/definicion": [
+    "lambda Java",
+    "interfaz funcional",
+    "expresión funcional",
+    "función como valor"
+  ],
+  "lenguajes/java/lambdas/functional-interface": [
+    "FunctionalInterface",
+    "SAM Java",
+    "single abstract method",
+    "interfaz funcional propia"
+  ],
+  "lenguajes/java/lambdas/lambda": [
+    "expresión lambda Java",
+    "parámetros lambda",
+    "cuerpo lambda",
+    "->"
+  ],
+  "lenguajes/java/lambdas/captura": [
+    "captura lambda",
+    "effectively final",
+    "variable efectivamente final",
+    "closure Java"
+  ],
+  "lenguajes/java/lambdas/method-reference": [
+    "method reference Java",
+    "referencia a método",
+    "::",
+    "referencia a constructor"
+  ],
+  "lenguajes/java/lambdas/predicate": [
+    "Predicate Java",
+    "test",
+    "and",
+    "or",
+    "negate",
+    "predicado"
+  ],
+  "lenguajes/java/lambdas/function": [
+    "Function Java",
+    "BiFunction Java",
+    "apply",
+    "función dos argumentos",
+    "transformar"
+  ],
+  "lenguajes/java/lambdas/consumer": [
+    "Consumer Java",
+    "BiConsumer Java",
+    "accept",
+    "acción",
+    "efecto lateral"
+  ],
+  "lenguajes/java/lambdas/supplier": [
+    "Supplier Java",
+    "get",
+    "proveedor",
+    "construcción diferida",
+    "fábrica"
+  ],
+  "lenguajes/java/lambdas/operators": [
+    "UnaryOperator",
+    "BinaryOperator",
+    "operadores funcionales Java",
+    "Integer::sum"
+  ],
+  "lenguajes/java/lambdas/composicion": [
+    "Function.compose",
+    "Function.andThen",
+    "composición de funciones Java"
+  ],
+  "lenguajes/java/lambdas/optional": [
+    "Optional Java",
+    "ofNullable",
+    "empty",
+    "map",
+    "orElseGet",
+    "ausencia"
+  ],
+  "lenguajes/java/streams/definicion": [
+    "streams Java",
+    "Stream API",
+    "pipeline",
+    "operación terminal",
+    "procesamiento de secuencias"
+  ],
+  "lenguajes/java/streams/pipeline": [
+    "pipeline Java",
+    "Stream.of",
+    "Collection.stream",
+    "filtrar ordenar map",
+    "inventario Java"
+  ],
+  "lenguajes/java/streams/filter": [
+    "Stream.filter",
+    "filtrar stream",
+    "predicado Java",
+    "elementos que cumplen"
+  ],
+  "lenguajes/java/streams/map-flatmap": [
+    "Stream.map",
+    "Stream.flatMap",
+    "aplanar streams",
+    "transformar elementos"
+  ],
+  "lenguajes/java/streams/distinct": [
+    "Stream.distinct",
+    "deduplicar Java",
+    "valores únicos",
+    "stream quitar duplicados"
+  ],
+  "lenguajes/java/streams/sorted": [
+    "Stream.sorted",
+    "ordenar stream Java",
+    "Comparator",
+    "orden descendente"
+  ],
+  "lenguajes/java/streams/limit-skip": [
+    "Stream.limit",
+    "Stream.skip",
+    "paginar stream Java",
+    "primeros elementos"
+  ],
+  "lenguajes/java/streams/match": [
+    "anyMatch",
+    "allMatch",
+    "noneMatch",
+    "cortocircuito streams",
+    "stream vacío"
+  ],
+  "lenguajes/java/streams/find": [
+    "findFirst Java",
+    "findAny Java",
+    "buscar primer valor",
+    "Optional stream"
+  ],
+  "lenguajes/java/streams/agregacion": [
+    "Stream.count",
+    "Stream.min",
+    "Stream.max",
+    "agregación Java",
+    "mínimo y máximo"
+  ],
+  "lenguajes/java/streams/reduce": [
+    "Stream.reduce",
+    "reducción Java",
+    "identidad",
+    "operación asociativa",
+    "combinar"
+  ],
+  "lenguajes/java/streams/collect": [
+    "Stream.collect",
+    "Collectors Java",
+    "joining",
+    "colector",
+    "reducción mutable"
+  ],
+  "lenguajes/java/streams/grouping": [
+    "groupingBy",
+    "partitioningBy",
+    "Collectors.counting",
+    "agrupar streams Java"
+  ],
+  "lenguajes/java/streams/to-map": [
+    "Collectors.toMap",
+    "clave duplicada Java",
+    "merge function",
+    "Map desde stream"
+  ],
+  "lenguajes/java/streams/to-list": [
+    "Stream.toList",
+    "Collectors.toList",
+    "toCollection",
+    "lista no modificable Java 16"
+  ],
+  "lenguajes/java/streams/streams-primitivos": [
+    "IntStream",
+    "LongStream",
+    "DoubleStream",
+    "mapToLong",
+    "sum",
+    "streams primitivos"
+  ],
+  "lenguajes/java/streams/for-each": [
+    "Stream.forEach",
+    "forEachOrdered",
+    "orden de encuentro",
+    "salida ordenada Java"
+  ],
+  "lenguajes/java/streams/lazy-evaluation": [
+    "lazy evaluation",
+    "evaluación perezosa Java",
+    "stream reutilizado",
+    "IllegalStateException"
+  ],
+  "lenguajes/java/streams/parallel-streams": [
+    "parallel stream Java",
+    "parallelStream",
+    "reducción paralela",
+    "asociatividad"
+  ],
+  "lenguajes/java/streams/imperativo": [
+    "stream vs bucle",
+    "equivalencia imperativa",
+    "for Java",
+    "suma inventario"
+  ],
+  "lenguajes/java/apis/definicion": [
+    "biblioteca estándar Java",
+    "API Java",
+    "java.base",
+    "números y fechas"
+  ],
+  "lenguajes/java/apis/math": [
+    "Math Java",
+    "addExact",
+    "floorDiv",
+    "Math.max",
+    "redondeo"
+  ],
+  "lenguajes/java/apis/big-integer": [
+    "BigInteger Java",
+    "entero grande",
+    "precisión arbitraria",
+    "longValueExact"
+  ],
+  "lenguajes/java/apis/big-decimal": [
+    "BigDecimal Java",
+    "RoundingMode",
+    "escala",
+    "redondeo HALF_UP",
+    "precisión decimal"
+  ],
+  "lenguajes/java/apis/random": [
+    "Random Java",
+    "semilla",
+    "reproducibilidad",
+    "nextInt",
+    "pseudoaleatorio"
+  ],
+  "lenguajes/java/apis/fecha-hora": [
+    "LocalDate",
+    "LocalTime",
+    "fecha Java",
+    "hora Java",
+    "año bisiesto",
+    "plusDays"
+  ],
+  "lenguajes/java/apis/instantes-zonas": [
+    "Instant Java",
+    "ZoneId",
+    "ZonedDateTime",
+    "zona horaria",
+    "UTC",
+    "atZone"
+  ],
+  "lenguajes/java/apis/duracion-periodo": [
+    "Duration Java",
+    "Period Java",
+    "lapso",
+    "calendario",
+    "duraciones y periodos"
+  ],
+  "lenguajes/java/apis/date-time-formatter": [
+    "DateTimeFormatter",
+    "formato de fecha Java",
+    "patrón uuuu",
+    "ResolverStyle.STRICT"
+  ],
+  "lenguajes/java/apis/locale-formato": [
+    "Locale Java",
+    "NumberFormat",
+    "formato moneda",
+    "separador decimal",
+    "Locale.US"
+  ],
+  "lenguajes/java/apis/objects": [
+    "Objects.requireNonNull",
+    "NullPointerException Java",
+    "referencias obligatorias",
+    "precondición null"
+  ],
+  "lenguajes/java/archivos/definicion": [
+    "archivos Java",
+    "E/S",
+    "I/O",
+    "Path",
+    "Files",
+    "bytes y texto"
+  ],
+  "lenguajes/java/archivos/path-files": [
+    "Path Java",
+    "Files Java",
+    "resolver ruta",
+    "resolve",
+    "normalize",
+    "isRegularFile"
+  ],
+  "lenguajes/java/archivos/leer-texto": [
+    "Files.readString",
+    "leer archivo Java",
+    "UTF-8",
+    "codificación",
+    "letras acentuadas"
+  ],
+  "lenguajes/java/archivos/escribir-texto": [
+    "Files.writeString",
+    "escribir texto Java",
+    "append",
+    "StandardOpenOption",
+    "UTF-8"
+  ],
+  "lenguajes/java/archivos/buffered": [
+    "BufferedReader Java",
+    "BufferedWriter",
+    "readLine",
+    "búfer",
+    "leer por línea"
+  ],
+  "lenguajes/java/archivos/bytes": [
+    "InputStream Java",
+    "OutputStream Java",
+    "copia binaria",
+    "bytes",
+    "read devuelve -1"
+  ],
+  "lenguajes/java/archivos/caracteres": [
+    "Reader Java",
+    "Writer",
+    "InputStreamReader",
+    "OutputStreamWriter",
+    "codificar UTF-8"
+  ],
+  "lenguajes/java/archivos/directorios": [
+    "Files.createDirectories",
+    "createTempDirectory",
+    "directorio temporal Java",
+    "deleteIfExists"
+  ],
+  "lenguajes/java/archivos/files-lines": [
+    "Files.lines",
+    "Stream<String>",
+    "cierre stream de archivo",
+    "onClose",
+    "UTF-8"
+  ],
+  "lenguajes/java/archivos/csv": [
+    "CSV Java",
+    "inventario semilla",
+    "validar filas CSV",
+    "stock",
+    "movimientos UTF-8"
+  ],
+  "lenguajes/java/archivos/serializacion": [
+    "Serializable Java",
+    "ObjectInputStream",
+    "ObjectOutputStream",
+    "deserialización",
+    "ObjectInputFilter"
+  ],
+  "lenguajes/java/paquetes-modulos/definicion": [
+    "paquetes Java",
+    "módulos Java",
+    "package",
+    "JPMS",
+    "organización de clases"
+  ],
+  "lenguajes/java/paquetes-modulos/package": [
+    "package Java",
+    "declarar paquete",
+    "paquete con nombre",
+    "ruta src"
+  ],
+  "lenguajes/java/paquetes-modulos/import": [
+    "import Java",
+    "import static",
+    "importar clase",
+    "nombre simple",
+    "nombre cualificado"
+  ],
+  "lenguajes/java/paquetes-modulos/classpath": [
+    "classpath Java",
+    "java -cp",
+    "nombre cualificado",
+    "raíz de clases",
+    "-d out"
+  ],
+  "lenguajes/java/paquetes-modulos/multifichero": [
+    "compilar varios archivos Java",
+    "javac dos clases",
+    "proyecto multifichero",
+    "compilación"
+  ],
+  "lenguajes/java/paquetes-modulos/jar": [
+    "JAR Java",
+    "manifest",
+    "Main-Class",
+    "jar --create",
+    "java -jar"
+  ],
+  "lenguajes/java/paquetes-modulos/jpms": [
+    "JPMS Java",
+    "module-info.java",
+    "módulos Java 9",
+    "módulo nombrado"
+  ],
+  "lenguajes/java/paquetes-modulos/directivas": [
+    "requires Java",
+    "exports JPMS",
+    "opens qualified",
+    "acceso modular",
+    "package not visible"
+  ],
+  "lenguajes/java/paquetes-modulos/module-path": [
+    "module path Java",
+    "--module-path",
+    "java -m",
+    "resolución de módulos"
+  ],
+  "lenguajes/java/paquetes-modulos/herramientas": [
+    "javadoc Java",
+    "javap -c",
+    "herramientas JDK",
+    "inspeccionar bytecode",
+    "documentar API"
+  ],
+  "lenguajes/java/pruebas/definicion": [
+    "pruebas Java",
+    "prueba automatizada",
+    "entrada y expectativa",
+    "oráculo de prueba"
+  ],
+  "lenguajes/java/pruebas/tipos-error": [
+    "errores Java",
+    "compilación ejecución lógica",
+    "bug",
+    "ArithmeticException"
+  ],
+  "lenguajes/java/pruebas/diagnosticos": [
+    "diagnósticos javac",
+    "XDrawDiagnostics",
+    "línea de compilación",
+    "compiler.err.expected"
+  ],
+  "lenguajes/java/pruebas/assert": [
+    "assert Java",
+    "java -ea",
+    "AssertionError",
+    "habilitar aserciones"
+  ],
+  "lenguajes/java/pruebas/casos-limite": [
+    "casos límite Java",
+    "prueba de regresión",
+    "frontera",
+    "off by one",
+    "verificar rangos"
+  ],
+  "lenguajes/java/pruebas/junit": [
+    "JUnit Jupiter",
+    "@Test Java",
+    "assertEquals",
+    "assertThrows",
+    "Maven test",
+    "Surefire"
+  ],
+  "lenguajes/java/pruebas/parametrizadas": [
+    "JUnit ParameterizedTest",
+    "CsvSource",
+    "pruebas parametrizadas Java",
+    "casos de prueba"
+  ],
+  "lenguajes/java/pruebas/debugging": [
+    "debugging Java",
+    "jdb",
+    "breakpoint",
+    "depuración",
+    "step",
+    "variables locales"
+  ],
+  "lenguajes/java/pruebas/tdd": [
+    "TDD Java",
+    "rojo verde refactor",
+    "test driven development",
+    "caso de regresión"
   ]
 };

@@ -66,6 +66,14 @@ function parseInput(fields, id) {
 function parseSources(blocks, main, id, tool) {
   const used = new Set([main]);
   return blocks.map(([, language, path, code]) => {
+    if (tool === 'java') {
+      const source = /^(?:[A-Za-z_]\w*\/)*(?:[A-Za-z_]\w*|module-info)\.java$/.test(path)
+        || /^(?:src\/[a-z]\w*(?:\.[a-z]\w*)+\/)(?:[A-Za-z_]\w*\/)*(?:[A-Za-z_]\w*|module-info)\.java$/.test(path);
+      const valid = path === 'pom.xml' ? language === 'text' : source && language === 'java';
+      if (!valid || used.has(path) || !code.trim()) throw new Error('Archivo de proyecto inválido en ' + id);
+      used.add(path);
+      return {path, language, code};
+    }
     if (tool === 'go') {
       const manifest = /^(?:[a-z0-9][a-z0-9_-]*\/)*go\.(?:mod|sum|work(?:\.sum)?)$/.test(path);
       const source = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:go|c|h|html|mjs)$/.test(path);

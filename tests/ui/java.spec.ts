@@ -1,4 +1,6 @@
 import {expect, test} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+import JSZip from 'jszip';
 
 const java = '/apuntes/lenguajes/java';
 
@@ -51,7 +53,7 @@ test('Java: el bloque de POO navega a recursos y distingue un diagnóstico de ti
   await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
   const topic = page.locator('[data-catalog-item="java"]');
   await topic.getByLabel('Java', {exact: true}).press('Enter');
-  await expect(topic.locator('[data-java-group]')).toHaveCount(16);
+  await expect(topic.locator('[data-java-group]')).toHaveCount(22);
   await topic.getByLabel('Excepciones y recursos', {exact: true}).press('Space');
   const resources = java + '/excepciones/try-with-resources';
   await topic.getByRole('link', {name: 'Try-with-resources y AutoCloseable', exact: true}).click();
@@ -66,4 +68,32 @@ test('Java: el bloque de POO navega a recursos y distingue un diagnóstico de ti
   await page.getByText('Ver diagnóstico esperado', {exact: true}).press('Enter');
   await expect(page.getByRole('region', {name: /^Resultado de/})).toContainText('compiler.err.prob.found.req');
   await expect(page.getByRole('button', {name: /^Practicar Java$|^Probar este ejemplo:/})).toHaveCount(0);
+});
+
+test('Java: archivos y proyectos descargables con UTF-8 y pruebas de JUnit', async ({page}) => {
+  await page.goto(java + '/archivos/csv');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await page.getByText('Ver salida esperada', {exact: true}).press('Enter');
+  await expect(page.getByRole('region', {name: /^Resultado de/})).toContainText('10750');
+  await page.getByText('Ejecutar en tu entorno', {exact: true}).press('Enter');
+  const products = page.getByRole('link', {name: 'Descargar datos/productos.csv', exact: true});
+  const fixture = await page.request.get((await products.getAttribute('href'))!);
+  expect(fixture.ok()).toBe(true);
+  expect(await fixture.text()).toContain('P1,papeleria,1250,4');
+  await expect(page.getByRole('link', {name: 'Descargar datos/movimientos.csv', exact: true})).toBeVisible();
+  const text = await page.request.get('/practice/java/datos/etiquetas.txt');
+  expect(await text.text()).toBe('Lápices\nCafé\n');
+
+  await page.goto(java + '/pruebas/junit');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await page.getByText('Ejecutar en tu entorno', {exact: true}).press('Enter');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', {name: 'Descargar proyecto ZIP', exact: true}).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('jupiter-cajas.zip');
+  const archive = await JSZip.loadAsync(await readFile(await download.path()));
+  expect(await archive.file('jupiter-cajas/pom.xml')?.async('string')).toContain('<version>5.12.2</version>');
+  expect(await archive.file('jupiter-cajas/src/test/java/demo/app/CajasTest.java')?.async('string'))
+    .toContain('assertThrows');
 });

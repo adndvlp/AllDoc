@@ -1,5 +1,23 @@
 # Java
 
+## Datos compartidos
+
+Copia de la semilla del SDD para los ejercicios de archivos. Los textos usan UTF-8 con LF.
+
+```json
+{
+  "datos/productos.csv": "id,categoria,precioCentavos,stock\nP1,papeleria,1250,4\nP2,papeleria,500,0\nP3,tecnologia,3000,2\nP4,tecnologia,3000,1\nP5,hogar,0,3\n",
+  "datos/movimientos.csv": "id,productoId,delta,fecha\nM1,P1,-1,2025-01-01\nM2,P2,3,2025-01-02\nM3,P3,-2,2025-01-03\nM4,P1,2,2025-01-04\n",
+  "datos/etiquetas.txt": "Lápices\nCafé\n",
+  "datos/muestra.bin": [
+    0,
+    65,
+    128,
+    255
+  ]
+}
+```
+
 ## Introducción y entorno
 **Clave** `introduccion`
 
@@ -7394,9 +7412,3598 @@ java Main
 
 **Resultado esperado** {"stdout":"aceptada 4\nfuera de rango\nformato inválido\n","stderr":"","status":0}
 
+## Lambdas e interfaces funcionales
+**Clave** `lambdas`
+
+### Definición
+**Clave** `definicion`
+**Definición** Una lambda expresa el comportamiento que espera una interfaz funcional. El compilador obtiene los tipos a partir de la firma de destino.
+**Búsqueda** lambda Java, interfaz funcional, expresión funcional, función como valor
+**Para recordar** Lee la firma de la interfaz para saber qué recibe y qué devuelve tu lambda.
+**Ver también** `lambdas/lambda`, `lambdas/predicate`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27
+
+#### Guarda un criterio y úsalo para comprobar dos cantidades
+**Clave** `ejemplo`
+**Objetivo** Guarda un criterio y úsalo para comprobar dos cantidades.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.Predicate;
+
+public class Main {
+    public static void main(String[] args) {
+        Predicate<Integer> disponible = stock -> stock > 0;
+        System.out.println(disponible.test(4));
+        System.out.println(disponible.test(0));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\nfalse\n","stderr":"","status":0}
+
+### @FunctionalInterface y SAM
+**Clave** `functional-interface`
+**Definición** Una interfaz funcional tiene un único método abstracto relevante para su contrato. Puede declarar métodos default y static.
+**Búsqueda** FunctionalInterface, SAM Java, single abstract method, interfaz funcional propia
+**Para recordar** Usa @FunctionalInterface para que el compilador verifique que el contrato admite una lambda.
+**Ver también** `lambdas/lambda`, `herencia-interfaces/interfaces`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.8
+
+#### Implementa una interfaz de precio mediante una lambda
+**Clave** `ejemplo`
+**Objetivo** Implementa una interfaz de precio mediante una lambda.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    @FunctionalInterface
+    interface Tarifa {
+        int calcular(int cajas);
+    }
+
+    public static void main(String[] args) {
+        Tarifa porCaja = cajas -> cajas * 6;
+        System.out.println(porCaja.calcular(4));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"24\n","stderr":"","status":0}
+
+### Expresiones lambda
+**Clave** `lambda`
+**Definición** Una lambda separa parámetros y cuerpo con ->. Un cuerpo puede ser una expresión o un bloque de sentencias.
+**Búsqueda** expresión lambda Java, parámetros lambda, cuerpo lambda, ->
+**Para recordar** Si la firma devuelve un valor y escribes un bloque, entrega el resultado con return en todos los caminos que terminan normalmente.
+**Ver también** `lambdas/functional-interface`, `lambdas/operators`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27
+
+#### Calcula el mismo importe con una expresión y con un bloque
+**Clave** `ejemplo`
+**Objetivo** Calcula el mismo importe con una expresión y con un bloque.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.IntUnaryOperator;
+
+public class Main {
+    public static void main(String[] args) {
+        IntUnaryOperator expresion = cajas -> cajas * 5;
+        IntUnaryOperator bloque = cajas -> {
+            int subtotal = cajas * 5;
+            return subtotal;
+        };
+        System.out.println(expresion.applyAsInt(3));
+        System.out.println(bloque.applyAsInt(3));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"15\n15\n","stderr":"","status":0}
+
+### Captura y effectively final
+**Clave** `captura`
+**Definición** Una lambda puede usar variables locales final o efectivamente finales. El compilador comprueba que una variable local capturada no se reasigne.
+**Búsqueda** captura lambda, effectively final, variable efectivamente final, closure Java
+**Para recordar** Capturar una referencia no vuelve inmutable su objeto. Prefiere capturar datos estables si la función debe ser predecible.
+**Ver también** `tipos-variables/final`, `lambdas/lambda`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.27.2
+
+#### Captura un factor y reutilízalo con dos argumentos
+**Clave** `ejemplo`
+**Objetivo** Captura un factor y reutilízalo con dos argumentos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.IntUnaryOperator;
+
+public class Main {
+    public static void main(String[] args) {
+        int unidadesPorCaja = 6;
+        IntUnaryOperator unidades = cajas -> cajas * unidadesPorCaja;
+        System.out.println(unidades.applyAsInt(2));
+        System.out.println(unidades.applyAsInt(5));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"12\n30\n","stderr":"","status":0}
+
+### Method references ::
+**Clave** `method-reference`
+**Definición** Una referencia con :: usa un método o constructor existente como implementación de una interfaz funcional compatible.
+**Búsqueda** method reference Java, referencia a método, ::, referencia a constructor
+**Para recordar** Distingue Tipo::metodo, que puede recibir la instancia como argumento, de objeto::metodo, que ya tiene un receptor.
+**Ver también** `lambdas/function`, `lambdas/predicate`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.13
+
+#### Mide una cadena y aplica una búsqueda sobre un receptor fijo
+**Clave** `ejemplo`
+**Objetivo** Mide una cadena y aplica una búsqueda sobre un receptor fijo.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+
+public class Main {
+    public static void main(String[] args) {
+        ToIntFunction<String> longitud = String::length;
+        Predicate<String> aparece = "L7-L8"::contains;
+        System.out.println(longitud.applyAsInt("L7"));
+        System.out.println(aparece.test("L8"));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2\ntrue\n","stderr":"","status":0}
+
+### Predicate
+**Clave** `predicate`
+**Definición** Predicate<T> recibe un valor y devuelve boolean en test. and, or y negate permiten combinar criterios.
+**Búsqueda** Predicate Java, test, and, or, negate, predicado
+**Para recordar** Usa and y or para conservar el cortocircuito al combinar predicados.
+**Ver también** `operadores/logicos`, `streams/filter`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Predicate.html
+
+#### Comprueba que una cantidad esté dentro de un intervalo
+**Clave** `ejemplo`
+**Objetivo** Comprueba que una cantidad esté dentro de un intervalo.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.Predicate;
+
+public class Main {
+    public static void main(String[] args) {
+        Predicate<Integer> positiva = valor -> valor > 0;
+        Predicate<Integer> admitida = positiva.and(valor -> valor <= 12);
+        System.out.println(admitida.test(7));
+        System.out.println(admitida.test(13));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\nfalse\n","stderr":"","status":0}
+
+### Function y BiFunction
+**Clave** `function`
+**Definición** Function<T,R> transforma un argumento en un resultado. BiFunction<T,U,R> transforma dos argumentos en un resultado.
+**Búsqueda** Function Java, BiFunction Java, apply, función dos argumentos, transformar
+**Para recordar** Usa apply para invocar ambas interfaces. Elige el tipo de retorno que representa la conversión.
+**Ver también** `lambdas/composicion`, `lambdas/operators`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html
+
+#### Extrae una longitud y también combina dos textos
+**Clave** `ejemplo`
+**Objetivo** Extrae una longitud y también combina dos textos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+public class Main {
+    public static void main(String[] args) {
+        Function<String, Integer> longitud = String::length;
+        BiFunction<String, Integer, String> folio = (prefijo, numero) -> prefijo + "-" + numero;
+        System.out.println(longitud.apply("R12"));
+        System.out.println(folio.apply("R", 12));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"3\nR-12\n","stderr":"","status":0}
+
+### Consumer y BiConsumer
+**Clave** `consumer`
+**Definición** Consumer<T> recibe un argumento y su operación accept no devuelve un valor. BiConsumer hace lo mismo con dos argumentos.
+**Búsqueda** Consumer Java, BiConsumer Java, accept, acción, efecto lateral
+**Para recordar** Usa estas interfaces cuando la operación sea una acción como imprimir o anotar un dato.
+**Ver también** `lambdas/function`, `streams/for-each`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiConsumer.html
+
+#### Imprime un aviso simple y después un par de datos
+**Clave** `ejemplo`
+**Objetivo** Imprime un aviso simple y después un par de datos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+public class Main {
+    public static void main(String[] args) {
+        Consumer<String> aviso = System.out::println;
+        BiConsumer<String, Integer> etiqueta = (codigo, stock) -> aviso.accept(codigo + " " + stock);
+        aviso.accept("Inventario");
+        etiqueta.accept("P2", 3);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"Inventario\nP2 3\n","stderr":"","status":0}
+
+### Supplier
+**Clave** `supplier`
+**Definición** Supplier<T> produce un resultado sin argumentos mediante get. Puede construir un objeto cuando se solicita.
+**Búsqueda** Supplier Java, get, proveedor, construcción diferida, fábrica
+**Para recordar** Si cada llamada necesita un objeto nuevo, coloca la construcción dentro del Supplier.
+**Ver también** `lambdas/method-reference`, `lambdas/optional`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html
+
+#### Crea listas independientes con una referencia a constructor
+**Clave** `ejemplo`
+**Objetivo** Crea listas independientes con una referencia a constructor.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+public class Main {
+    public static void main(String[] args) {
+        Supplier<List<String>> nueva = ArrayList::new;
+        List<String> primera = nueva.get();
+        List<String> segunda = nueva.get();
+        primera.add("P1");
+        System.out.println(primera.size() + " " + segunda.size());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"1 0\n","stderr":"","status":0}
+
+### UnaryOperator y BinaryOperator
+**Clave** `operators`
+**Definición** UnaryOperator<T> transforma un T en otro T. BinaryOperator<T> combina dos T y produce un T.
+**Búsqueda** UnaryOperator, BinaryOperator, operadores funcionales Java, Integer::sum
+**Para recordar** Elige estas interfaces cuando argumentos y resultado tengan el mismo tipo.
+**Ver también** `lambdas/function`, `streams/reduce`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BinaryOperator.html
+
+#### Ajusta una cantidad y combina dos movimientos
+**Clave** `ejemplo`
+**Objetivo** Ajusta una cantidad y combina dos movimientos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.BinaryOperator;
+import java.util.function.UnaryOperator;
+
+public class Main {
+    public static void main(String[] args) {
+        UnaryOperator<Integer> doble = valor -> valor * 2;
+        BinaryOperator<Integer> sumar = Integer::sum;
+        System.out.println(doble.apply(7));
+        System.out.println(sumar.apply(7, -2));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"14\n5\n","stderr":"","status":0}
+
+### Composición de funciones
+**Clave** `composicion`
+**Definición** Function.andThen ejecuta primero la función receptora. Function.compose ejecuta primero la función que recibe como argumento.
+**Búsqueda** Function.compose, Function.andThen, composición de funciones Java
+**Para recordar** Lee de izquierda a derecha con andThen. Comprueba que los tipos entre pasos sean compatibles.
+**Ver también** `lambdas/function`, `streams/pipeline`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html
+
+#### Cambia el orden de dos transformaciones numéricas
+**Clave** `ejemplo`
+**Objetivo** Cambia el orden de dos transformaciones numéricas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.function.Function;
+
+public class Main {
+    public static void main(String[] args) {
+        Function<Integer, Integer> sumarDos = valor -> valor + 2;
+        Function<Integer, Integer> triplicar = valor -> valor * 3;
+        System.out.println(sumarDos.andThen(triplicar).apply(4));
+        System.out.println(sumarDos.compose(triplicar).apply(4));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"18\n14\n","stderr":"","status":0}
+
+### Optional
+**Clave** `optional`
+**Definición** Optional representa un valor presente o la ausencia de valor. map transforma un valor presente, y orElseGet obtiene una alternativa solo si hace falta.
+**Búsqueda** Optional Java, ofNullable, empty, map, orElseGet, ausencia
+**Para recordar** Devuelve un Optional vacío para una búsqueda sin resultado. Usa una alternativa explícita cuando la ausencia tenga un significado válido.
+**Ver también** `lambdas/supplier`, `streams/find`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html
+
+#### Busca una etiqueta y aplica una alternativa diferida
+**Clave** `ejemplo`
+**Objetivo** Busca una etiqueta y aplica una alternativa diferida.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Optional;
+
+public class Main {
+    public static void main(String[] args) {
+        Optional<String> codigo = Optional.ofNullable(null);
+        System.out.println(codigo.map(String::trim).orElseGet(() -> "sin código"));
+        System.out.println(Optional.of(" L7 ").map(String::trim).orElse("sin código"));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"sin código\nL7\n","stderr":"","status":0}
+
+## Streams
+**Clave** `streams`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un stream describe un recorrido y un cálculo sobre elementos de una fuente. Encadena operaciones intermedias y consume el pipeline con una operación terminal.
+**Búsqueda** streams Java, Stream API, pipeline, operación terminal, procesamiento de secuencias
+**Para recordar** Crea un stream nuevo para cada recorrido. La colección de origen puede seguir utilizándose.
+**Ver también** `streams/pipeline`, `streams/lazy-evaluation`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Cuenta elementos de una colección sin modificarla
+**Clave** `ejemplo`
+**Objetivo** Cuenta elementos de una colección sin modificarla.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> codigos = Arrays.asList("P1", "P2", "P3");
+        System.out.println(codigos.stream().count());
+        System.out.println(codigos.get(0));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"3\nP1\n","stderr":"","status":0}
+
+### Creación y pipeline
+**Clave** `pipeline`
+**Definición** Un pipeline encadena una fuente, operaciones intermedias como filter, sorted y map, y una operación terminal que produce el resultado.
+**Búsqueda** pipeline Java, Stream.of, Collection.stream, filtrar ordenar map, inventario Java
+**Para recordar** Ordena con un desempate cuando dos productos tienen el mismo precio. El inventario usa centavos enteros y una copia literal de la semilla.
+**Ver también** `streams/filter`, `streams/imperativo`, `archivos/csv`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Ordena los productos con stock por precio y código
+**Clave** `ejemplo`
+**Objetivo** Ordena los productos con stock por precio y código.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 16.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 16
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Comparator;
+import java.util.List;
+
+public class Main {
+    record Producto(String id, String categoria, int precioCentavos, int stock) {}
+
+    static List<Producto> productos() {
+        return List.of(
+            new Producto("P1", "papeleria", 1250, 4),
+            new Producto("P2", "papeleria", 500, 0),
+            new Producto("P3", "tecnologia", 3000, 2),
+            new Producto("P4", "tecnologia", 3000, 1),
+            new Producto("P5", "hogar", 0, 3)
+        );
+    }
+
+    public static void main(String[] args) {
+        List<String> codigos = productos().stream()
+            .filter(producto -> producto.stock() > 0)
+            .sorted(Comparator.comparingInt(Producto::precioCentavos).reversed()
+                .thenComparing(Producto::id))
+            .map(Producto::id)
+            .toList();
+        System.out.println(codigos);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[P3, P4, P1, P5]\n","stderr":"","status":0}
+
+### filter
+**Clave** `filter`
+**Definición** filter conserva los elementos para los que el predicado devuelve true. Los elementos conservan su valor.
+**Búsqueda** Stream.filter, filtrar stream, predicado Java, elementos que cumplen
+**Para recordar** Usa filter para elegir filas y map para transformar los valores que quedan.
+**Ver también** `lambdas/predicate`, `streams/map-flatmap`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Conserva solo las cantidades vendibles
+**Clave** `ejemplo`
+**Objetivo** Conserva solo las cantidades vendibles.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> disponibles = Stream.of(4, 0, 2, -1, 3)
+            .filter(stock -> stock > 0)
+            .collect(Collectors.toList());
+        System.out.println(disponibles);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[4, 2, 3]\n","stderr":"","status":0}
+
+### map y flatMap
+**Clave** `map-flatmap`
+**Definición** map produce un resultado por elemento de entrada. flatMap transforma cada elemento en un stream y concatena los streams resultantes.
+**Búsqueda** Stream.map, Stream.flatMap, aplanar streams, transformar elementos
+**Para recordar** Si una fila puede aportar varios resultados, usa flatMap para obtener una secuencia plana.
+**Ver también** `lambdas/function`, `arrays/multidimensionales`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Distingue las filas transformadas de sus elementos aplanados
+**Clave** `ejemplo`
+**Objetivo** Distingue las filas transformadas de sus elementos aplanados.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class Main {
+    public static void main(String[] args) {
+        List<List<String>> filas = Arrays.asList(
+            Arrays.asList("P1", "P2"), Arrays.asList("P3"));
+        System.out.println(filas.stream().map(List::size).collect(Collectors.toList()));
+        System.out.println(filas.stream().flatMap(List::stream).collect(Collectors.toList()));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[2, 1]\n[P1, P2, P3]\n","stderr":"","status":0}
+
+### distinct
+**Clave** `distinct`
+**Definición** distinct elimina duplicados según equals. En un stream ordenado conserva la primera aparición de cada valor.
+**Búsqueda** Stream.distinct, deduplicar Java, valores únicos, stream quitar duplicados
+**Para recordar** Define equals y hashCode de manera coherente si necesitas eliminar duplicados de objetos propios.
+**Ver también** `igualdad-orden/equals-hashcode`, `colecciones/set-hashset`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Deduplica códigos conservando el orden de encuentro
+**Clave** `ejemplo`
+**Objetivo** Deduplica códigos conservando el orden de encuentro.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> unicos = Stream.of("P3", "P1", "P3", "P2", "P1")
+            .distinct().collect(Collectors.toList());
+        System.out.println(unicos);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[P3, P1, P2]\n","stderr":"","status":0}
+
+### sorted
+**Clave** `sorted`
+**Definición** sorted entrega un stream ordenado por el orden natural o por un Comparator. La fuente se mantiene como estaba.
+**Búsqueda** Stream.sorted, ordenar stream Java, Comparator, orden descendente
+**Para recordar** Define el desempate en el comparador si dos elementos pueden compartir la clave principal.
+**Ver también** `igualdad-orden/ordenacion`, `streams/limit-skip`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Ordena códigos por longitud y alfabéticamente cuando empatan
+**Clave** `ejemplo`
+**Objetivo** Ordena códigos por longitud y alfabéticamente cuando empatan.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> codigos = Arrays.asList("B2", "A1", "C", "F17");
+        Comparator<String> criterio = Comparator.comparingInt(String::length)
+            .thenComparing(Comparator.naturalOrder());
+        System.out.println(codigos.stream().sorted(criterio).collect(Collectors.toList()));
+        System.out.println(codigos);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[C, A1, B2, F17]\n[B2, A1, C, F17]\n","stderr":"","status":0}
+
+### limit y skip
+**Clave** `limit-skip`
+**Definición** skip descarta los primeros elementos y limit toma hasta una cantidad indicada. El orden en que se encadenan cambia el resultado.
+**Búsqueda** Stream.limit, Stream.skip, paginar stream Java, primeros elementos
+**Para recordar** Conserva un orden de encuentro definido si quieres seleccionar una página estable de resultados.
+**Ver también** `streams/sorted`, `streams/find`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Obtén la segunda página de dos códigos
+**Clave** `ejemplo`
+**Objetivo** Obtén la segunda página de dos códigos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> pagina = Stream.of("P1", "P2", "P3", "P4", "P5")
+            .skip(2).limit(2).collect(Collectors.toList());
+        System.out.println(pagina);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[P3, P4]\n","stderr":"","status":0}
+
+### anyMatch, allMatch y noneMatch
+**Clave** `match`
+**Definición** anyMatch comprueba si algún elemento coincide, allMatch si coinciden todos y noneMatch si no coincide ninguno. Pueden terminar al conocer la respuesta.
+**Búsqueda** anyMatch, allMatch, noneMatch, cortocircuito streams, stream vacío
+**Para recordar** En un stream vacío, anyMatch devuelve false. allMatch y noneMatch devuelven true.
+**Ver también** `streams/find`, `lambdas/predicate`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Comprueba disponibilidad y el resultado de allMatch en vacío
+**Clave** `ejemplo`
+**Objetivo** Comprueba disponibilidad y el resultado de allMatch en vacío.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> stock = Arrays.asList(4, 0, 3);
+        System.out.println(stock.stream().anyMatch(cantidad -> cantidad > 0));
+        System.out.println(stock.stream().allMatch(cantidad -> cantidad > 0));
+        System.out.println(stock.stream().noneMatch(cantidad -> cantidad < 0));
+        System.out.println(Stream.<Integer>empty().allMatch(cantidad -> cantidad > 0));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\nfalse\ntrue\ntrue\n","stderr":"","status":0}
+
+### findFirst y findAny
+**Clave** `find`
+**Definición** findFirst devuelve el primer elemento según el orden de encuentro, si existe. findAny puede devolver cualquiera de los elementos conservados.
+**Búsqueda** findFirst Java, findAny Java, buscar primer valor, Optional stream
+**Para recordar** Usa Optional para tratar el caso sin coincidencias. Elige findFirst si necesitas una posición concreta.
+**Ver también** `lambdas/optional`, `streams/match`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Busca el primer código de una categoría y usa una alternativa
+**Clave** `ejemplo`
+**Objetivo** Busca el primer código de una categoría y usa una alternativa.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> codigos = Arrays.asList("P3", "H5", "P1");
+        System.out.println(codigos.stream().filter(codigo -> codigo.startsWith("P"))
+            .findFirst().orElse("ausente"));
+        System.out.println(codigos.stream().filter(codigo -> codigo.startsWith("Z"))
+            .findAny().orElse("ausente"));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"P3\nausente\n","stderr":"","status":0}
+
+### count, min y max
+**Clave** `agregacion`
+**Definición** count cuenta elementos. min y max usan un comparador y devuelven Optional porque la secuencia puede estar vacía.
+**Búsqueda** Stream.count, Stream.min, Stream.max, agregación Java, mínimo y máximo
+**Para recordar** Abre un stream por cada operación terminal y trata el caso sin mínimo ni máximo.
+**Ver también** `streams/streams-primitivos`, `streams/reduce`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Cuenta lotes y determina sus cantidades extremas
+**Clave** `ejemplo`
+**Objetivo** Cuenta lotes y determina sus cantidades extremas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> lotes = Arrays.asList(8, 2, 5);
+        System.out.println(lotes.stream().count());
+        System.out.println(lotes.stream().min(Integer::compare).orElse(0));
+        System.out.println(lotes.stream().max(Integer::compare).orElse(0));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"3\n2\n8\n","stderr":"","status":0}
+
+### reduce
+**Clave** `reduce`
+**Definición** reduce combina los elementos para obtener un único valor. La variante con identidad ofrece un resultado incluso en vacío.
+**Búsqueda** Stream.reduce, reducción Java, identidad, operación asociativa, combinar
+**Para recordar** Usa una operación asociativa y una identidad neutra. Una identidad distinta de cero altera una suma.
+**Ver también** `lambdas/operators`, `streams/parallel-streams`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Suma movimientos y comprueba la identidad en el caso vacío
+**Clave** `ejemplo`
+**Objetivo** Suma movimientos y comprueba la identidad en el caso vacío.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Stream.of(-1, 3, -2, 2).reduce(0, Integer::sum));
+        System.out.println(Stream.<Integer>empty().reduce(0, Integer::sum));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2\n0\n","stderr":"","status":0}
+
+### collect y Collectors
+**Clave** `collect`
+**Definición** collect reúne elementos en un resultado. Los Collector predefinidos describen operaciones como unir texto, construir listas y agrupar.
+**Búsqueda** Stream.collect, Collectors Java, joining, colector, reducción mutable
+**Para recordar** Usa un colector que exprese el tipo de resultado. joining une texto con separadores y opcionalmente prefijo y sufijo.
+**Ver también** `streams/grouping`, `streams/to-list`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html
+
+#### Une códigos listos para mostrar
+**Clave** `ejemplo`
+**Objetivo** Une códigos listos para mostrar.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        String reporte = Stream.of("P1", "P3", "P5")
+            .collect(Collectors.joining(" / ", "[", "]"));
+        System.out.println(reporte);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"[P1 / P3 / P5]\n","stderr":"","status":0}
+
+### groupingBy y partitioningBy
+**Clave** `grouping`
+**Definición** groupingBy clasifica elementos en claves calculadas. partitioningBy separa dos grupos con claves booleanas.
+**Búsqueda** groupingBy, partitioningBy, Collectors.counting, agrupar streams Java
+**Para recordar** Añade un colector secundario si quieres contar o sumar en cada grupo. Usa una estructura con orden explícito para imprimir los grupos.
+**Ver también** `streams/collect`, `colecciones/maps-ordenados`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html
+
+#### Cuenta por prefijo y separa los códigos cortos del resto
+**Clave** `ejemplo`
+**Objetivo** Cuenta por prefijo y separa los códigos cortos del resto.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> codigos = Arrays.asList("H5", "P123", "P1");
+        Map<Character, Long> grupos = codigos.stream().collect(Collectors.groupingBy(
+            codigo -> codigo.charAt(0), TreeMap::new, Collectors.counting()));
+        Map<Boolean, List<String>> partes = codigos.stream().collect(
+            Collectors.partitioningBy(codigo -> codigo.length() == 2));
+        System.out.println(grupos);
+        System.out.println(partes.get(true));
+        System.out.println(partes.get(false));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"{H=1, P=2}\n[H5, P1]\n[P123]\n","stderr":"","status":0}
+
+### toMap
+**Clave** `to-map`
+**Definición** Collectors.toMap calcula una clave y un valor por elemento. Cuando dos elementos generan la misma clave, la variante simple lanza IllegalStateException.
+**Búsqueda** Collectors.toMap, clave duplicada Java, merge function, Map desde stream
+**Para recordar** Si la repetición es válida, proporciona una función de mezcla. Si es un error de datos, conserva el rechazo.
+**Ver también** `streams/grouping`, `colecciones/map-operaciones`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html
+
+#### Cuenta códigos repetidos con una función de mezcla
+**Clave** `ejemplo`
+**Objetivo** Cuenta códigos repetidos con una función de mezcla.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        Map<String, Integer> frecuencias = Stream.of("P2", "P1", "P2")
+            .collect(Collectors.toMap(Function.identity(), codigo -> 1, Integer::sum, TreeMap::new));
+        System.out.println(frecuencias);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"{P1=1, P2=2}\n","stderr":"","status":0}
+
+### toList y mutabilidad
+**Clave** `to-list`
+**Definición** Stream.toList devuelve una lista no modificable desde Java 16. Collectors.toList no especifica el tipo concreto ni garantiza mutabilidad.
+**Búsqueda** Stream.toList, Collectors.toList, toCollection, lista no modificable Java 16
+**Para recordar** Si necesitas modificar la lista, pide una implementación concreta con Collectors.toCollection.
+**Ver también** `colecciones/mutabilidad`, `streams/collect`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Compara una lista no modificable con una ArrayList elegida explícitamente
+**Clave** `ejemplo`
+**Objetivo** Compara una lista no modificable con una ArrayList elegida explícitamente.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 16.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 16
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> fija = Stream.of("P1").toList();
+        List<String> mutable = Stream.of("P1").collect(Collectors.toCollection(ArrayList::new));
+        mutable.add("P2");
+        try {
+            fija.add("P2");
+        } catch (UnsupportedOperationException error) {
+            System.out.println(error.getClass().getSimpleName());
+        }
+        System.out.println(mutable);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"UnsupportedOperationException\n[P1, P2]\n","stderr":"","status":0}
+
+### Streams primitivos
+**Clave** `streams-primitivos`
+**Definición** IntStream, LongStream y DoubleStream procesan primitivos. mapToInt y mapToLong convierten los elementos a la especialización numérica elegida.
+**Búsqueda** IntStream, LongStream, DoubleStream, mapToLong, sum, streams primitivos
+**Para recordar** Para totales monetarios en centavos, multiplica en long antes de acumular.
+**Ver también** `streams/pipeline`, `operadores/overflow-precision`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/LongStream.html
+
+#### Calcula el valor inicial de las existencias en centavos
+**Clave** `ejemplo`
+**Objetivo** Calcula el valor inicial de las existencias en centavos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 16.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 16
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.List;
+
+public class Main {
+    record Producto(String id, String categoria, int precioCentavos, int stock) {}
+
+    static List<Producto> productos() {
+        return List.of(
+            new Producto("P1", "papeleria", 1250, 4),
+            new Producto("P2", "papeleria", 500, 0),
+            new Producto("P3", "tecnologia", 3000, 2),
+            new Producto("P4", "tecnologia", 3000, 1),
+            new Producto("P5", "hogar", 0, 3)
+        );
+    }
+
+    public static void main(String[] args) {
+        long total = productos().stream()
+            .mapToLong(producto -> (long) producto.precioCentavos() * producto.stock())
+            .sum();
+        System.out.println(total);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"14000\n","stderr":"","status":0}
+
+### forEach y forEachOrdered
+**Clave** `for-each`
+**Definición** forEach aplica una acción a cada elemento y puede variar el orden en un stream paralelo. forEachOrdered respeta el orden de encuentro cuando existe.
+**Búsqueda** Stream.forEach, forEachOrdered, orden de encuentro, salida ordenada Java
+**Para recordar** Usa forEachOrdered al escribir una secuencia ordenada. Para construir colecciones, prefiere un colector.
+**Ver también** `lambdas/consumer`, `streams/parallel-streams`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Imprime los códigos en orden incluso con ejecución paralela
+**Clave** `ejemplo`
+**Objetivo** Imprime los códigos en orden incluso con ejecución paralela.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        Stream.of("P3", "P1", "P2")
+        .parallel()
+        .forEachOrdered(System.out::println);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"P3\nP1\nP2\n","stderr":"","status":0}
+
+### Lazy evaluation y reutilización
+**Clave** `lazy-evaluation`
+**Definición** Las operaciones intermedias se ejecutan bajo demanda al consumir el pipeline. Un stream consumido no está disponible para otra operación terminal.
+**Búsqueda** lazy evaluation, evaluación perezosa Java, stream reutilizado, IllegalStateException
+**Para recordar** Parte de la misma colección para crear un pipeline nuevo. Evita depender de efectos laterales en filter, map o peek.
+**Nota** El contador solo muestra la evaluación en esta receta. La API permite que algunas operaciones terminales omitan etapas cuyo resultado no necesitan.
+**Ver también** `streams/pipeline`, `streams/agregacion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Observa la evaluación del filtro y el rechazo al reutilizar el stream
+**Clave** `ejemplo`
+**Objetivo** Observa la evaluación del filtro y el rechazo al reutilizar el stream.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) {
+        AtomicInteger visitas = new AtomicInteger();
+        Stream<Integer> pipeline = Stream.of(3, 0, 4).filter(stock -> {
+            visitas.incrementAndGet();
+            return stock > 0;
+        });
+        System.out.println("antes " + visitas.get());
+        System.out.println("cuenta " + pipeline.count());
+        System.out.println("después " + visitas.get());
+        try {
+            pipeline.count();
+        } catch (IllegalStateException error) {
+            System.out.println(error.getClass().getSimpleName());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"antes 0\ncuenta 2\ndespués 3\nIllegalStateException\n","stderr":"","status":0}
+
+### Parallel streams
+**Clave** `parallel-streams`
+**Definición** Un stream paralelo puede repartir trabajo entre hilos. Las reducciones correctas necesitan operaciones compatibles con la combinación de resultados parciales.
+**Búsqueda** parallel stream Java, parallelStream, reducción paralela, asociatividad
+**Para recordar** Evita estado mutable compartido. Mide con tus datos antes de escoger paralelismo por rendimiento.
+**Ver también** `streams/reduce`, `streams/for-each`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Compara la suma secuencial con una suma paralela
+**Clave** `ejemplo`
+**Objetivo** Compara la suma secuencial con una suma paralela.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.stream.LongStream;
+
+public class Main {
+    public static void main(String[] args) {
+        long secuencial = LongStream.rangeClosed(1, 1000).sum();
+        long paralelo = LongStream.rangeClosed(1, 1000).parallel().sum();
+        System.out.println(secuencial);
+        System.out.println(secuencial == paralelo);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"500500\ntrue\n","stderr":"","status":0}
+
+### Equivalencia imperativa
+**Clave** `imperativo`
+**Definición** Un bucle y un stream pueden expresar el mismo filtro y acumulación. Cada forma permite explicar la misma operación con un nivel distinto de detalle.
+**Búsqueda** stream vs bucle, equivalencia imperativa, for Java, suma inventario
+**Para recordar** Compara resultados con los mismos datos. Mantén explícito el orden si el resultado depende de él.
+**Ver también** `streams/pipeline`, `bucles/acumuladores`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Stream.html
+
+#### Comprueba que el bucle y el pipeline calculan el mismo inventario
+**Clave** `ejemplo`
+**Objetivo** Comprueba que el bucle y el pipeline calculan el mismo inventario.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 16.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 16
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.List;
+
+public class Main {
+    record Producto(String id, String categoria, int precioCentavos, int stock) {}
+
+    static List<Producto> productos() {
+        return List.of(
+            new Producto("P1", "papeleria", 1250, 4),
+            new Producto("P2", "papeleria", 500, 0),
+            new Producto("P3", "tecnologia", 3000, 2),
+            new Producto("P4", "tecnologia", 3000, 1),
+            new Producto("P5", "hogar", 0, 3)
+        );
+    }
+
+    public static void main(String[] args) {
+        List<Producto> datos = productos();
+        long imperativo = 0;
+        for (Producto producto : datos) {
+            imperativo += (long) producto.precioCentavos() * producto.stock();
+        }
+        long funcional = datos.stream()
+            .mapToLong(producto -> (long) producto.precioCentavos() * producto.stock())
+            .sum();
+        System.out.println(imperativo);
+        System.out.println(imperativo == funcional);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"14000\ntrue\n","stderr":"","status":0}
+
+## APIs de uso general
+**Clave** `apis`
+
+### Definición
+**Clave** `definicion`
+**Definición** La biblioteca estándar de Java ofrece tipos y operaciones de propósito general para números, fechas, texto y validación.
+**Búsqueda** biblioteca estándar Java, API Java, java.base, números y fechas
+**Para recordar** Revisa el contrato y la versión mínima de la API. Decide si necesitas un número exacto, un instante o una fecha de calendario.
+**Ver también** `apis/math`, `apis/fecha-hora`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/index.html
+
+#### Combina una fecha y un cálculo de capacidad de la biblioteca estándar
+**Clave** `ejemplo`
+**Objetivo** Combina una fecha y un cálculo de capacidad de la biblioteca estándar.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.time.LocalDate;
+
+public class Main {
+    public static void main(String[] args) {
+        LocalDate inventario = LocalDate.of(2024, 4, 3);
+        int pendientes = Math.max(0, 3 - 4);
+        System.out.println(inventario.plusDays(1));
+        System.out.println(pendientes);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2024-04-04\n0\n","stderr":"","status":0}
+
+### Math
+**Clave** `math`
+**Definición** Math agrupa métodos estáticos para operaciones numéricas, redondeos y comprobaciones de operaciones exactas.
+**Búsqueda** Math Java, addExact, floorDiv, Math.max, redondeo
+**Para recordar** Usa addExact si el desbordamiento debe producir una excepción. floorDiv redondea hacia abajo en la división entera.
+**Ver también** `operadores/aritmeticos`, `operadores/overflow-precision`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html
+
+#### Compara una división hacia abajo y detecta un desbordamiento
+**Clave** `ejemplo`
+**Objetivo** Compara una división hacia abajo y detecta un desbordamiento.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Math.floorDiv(-7, 3));
+        try {
+            Math.addExact(Integer.MAX_VALUE, 1);
+        } catch (ArithmeticException error) {
+            System.out.println("desbordamiento");
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"-3\ndesbordamiento\n","stderr":"","status":0}
+
+### BigInteger
+**Clave** `big-integer`
+**Definición** BigInteger representa enteros de precisión arbitraria mediante objetos inmutables, con el tamaño limitado por los recursos disponibles.
+**Búsqueda** BigInteger Java, entero grande, precisión arbitraria, longValueExact
+**Para recordar** Guarda el resultado que devuelve cada operación. Usa longValueExact cuando necesites detectar un valor fuera del rango de long.
+**Ver también** `apis/big-decimal`, `operadores/overflow-precision`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigInteger.html
+
+#### Eleva un valor más allá del rango de long
+**Clave** `ejemplo`
+**Objetivo** Eleva un valor más allá del rango de long.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.math.BigInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        BigInteger base = new BigInteger("10000000000");
+        BigInteger cuadrado = base.pow(2);
+        System.out.println(cuadrado);
+        System.out.println(cuadrado.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"100000000000000000000\ntrue\n","stderr":"","status":0}
+
+### BigDecimal y RoundingMode
+**Clave** `big-decimal`
+**Definición** BigDecimal representa valores decimales exactos. Una división puede requerir una escala y un modo de redondeo para obtener un decimal finito.
+**Búsqueda** BigDecimal Java, RoundingMode, escala, redondeo HALF_UP, precisión decimal
+**Para recordar** Construye a partir de texto si la entrada es decimal. equals compara valor y escala, y compareTo compara el valor numérico.
+**Ver también** `apis/big-integer`, `operadores/overflow-precision`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html
+
+#### Suma decimales de texto y redondea una división
+**Clave** `ejemplo`
+**Objetivo** Suma decimales de texto y redondea una división.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class Main {
+    public static void main(String[] args) {
+        BigDecimal suma = new BigDecimal("0.1").add(new BigDecimal("0.2"));
+        BigDecimal otraEscala = new BigDecimal("0.30");
+        System.out.println(suma);
+        System.out.println(suma.compareTo(otraEscala));
+        System.out.println(suma.equals(otraEscala));
+        System.out.println(BigDecimal.ONE.divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"0.3\n0\nfalse\n0.33\n","stderr":"","status":0}
+
+### Random con semilla
+**Clave** `random`
+**Definición** Random produce una secuencia seudoaleatoria. Con la misma semilla y las mismas llamadas, dos instancias de Random producen la misma secuencia.
+**Búsqueda** Random Java, semilla, reproducibilidad, nextInt, pseudoaleatorio
+**Para recordar** Fija una semilla para repetir un ejercicio. Para secretos y otros usos criptográficos, usa SecureRandom.
+**Ver también** `pruebas/casos-limite`, `bucles/for`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Random.html
+
+#### Repite diez extracciones con dos generadores de la misma semilla
+**Clave** `ejemplo`
+**Objetivo** Repite diez extracciones con dos generadores de la misma semilla.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Random;
+
+public class Main {
+    public static void main(String[] args) {
+        Random primera = new Random(42);
+        Random segunda = new Random(42);
+        boolean iguales = true;
+        for (int i = 0; i < 10; i++) {
+            iguales &= primera.nextInt(100) == segunda.nextInt(100);
+        }
+        System.out.println(iguales);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\n","stderr":"","status":0}
+
+### LocalDate y LocalTime
+**Clave** `fecha-hora`
+**Definición** LocalDate representa una fecha de calendario y LocalTime una hora del día. Cada tipo carece de zona horaria y conserva su valor al aplicar operaciones.
+**Búsqueda** LocalDate, LocalTime, fecha Java, hora Java, año bisiesto, plusDays
+**Para recordar** Usa objetos separados cuando el dato sea solo una fecha o una hora. Fija los valores en los ejemplos para repetir los resultados.
+**Ver también** `apis/instantes-zonas`, `apis/duracion-periodo`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html
+
+#### Cruza el fin de febrero bisiesto y suma minutos
+**Clave** `ejemplo`
+**Objetivo** Cruza el fin de febrero bisiesto y suma minutos.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public class Main {
+    public static void main(String[] args) {
+        LocalDate bisiesto = LocalDate.of(2024, 2, 29);
+        LocalTime apertura = LocalTime.of(9, 50);
+        System.out.println(bisiesto.plusDays(1));
+        System.out.println(apertura.plusMinutes(15));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2024-03-01\n10:05\n","stderr":"","status":0}
+
+### Instant, ZoneId y ZonedDateTime
+**Clave** `instantes-zonas`
+**Definición** Instant representa un punto en la línea temporal. ZoneId identifica la zona y sus reglas. ZonedDateTime expresa el instante con fecha y hora de esa zona.
+**Búsqueda** Instant Java, ZoneId, ZonedDateTime, zona horaria, UTC, atZone
+**Para recordar** Para mostrar la hora local de un instante, indica la zona explícitamente.
+**Ver también** `apis/fecha-hora`, `apis/duracion-periodo`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZonedDateTime.html
+
+#### Representa el mismo instante en UTC y Tokio
+**Clave** `ejemplo`
+**Objetivo** Representa el mismo instante en UTC y Tokio.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+
+public class Main {
+    public static void main(String[] args) {
+        Instant fecha = Instant.parse("2024-01-15T12:00:00Z");
+        ZonedDateTime tokio = fecha.atZone(ZoneId.of("Asia/Tokyo"));
+        System.out.println(fecha);
+        System.out.println(tokio.getHour());
+        System.out.println(tokio.toInstant().equals(fecha));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2024-01-15T12:00:00Z\n21\ntrue\n","stderr":"","status":0}
+
+### Duration y Period
+**Clave** `duracion-periodo`
+**Definición** Duration mide tiempo en segundos y nanosegundos. Period expresa años, meses y días del calendario.
+**Búsqueda** Duration Java, Period Java, lapso, calendario, duraciones y periodos
+**Para recordar** Elige Duration para intervalos de reloj y Period para plazos de calendario. Un mes depende de la fecha de partida.
+**Ver también** `apis/fecha-hora`, `apis/instantes-zonas`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html
+
+#### Aplica un mes de calendario y una duración de reloj
+**Clave** `ejemplo`
+**Objetivo** Aplica un mes de calendario y una duración de reloj.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.Period;
+
+public class Main {
+    public static void main(String[] args) {
+        LocalDate fecha = LocalDate.of(2024, 1, 31);
+        LocalTime hora = LocalTime.of(8, 0);
+        System.out.println(fecha.plus(Period.ofMonths(1)));
+        System.out.println(hora.plus(Duration.ofMinutes(90)));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2024-02-29\n09:30\n","stderr":"","status":0}
+
+### DateTimeFormatter
+**Clave** `date-time-formatter`
+**Definición** DateTimeFormatter analiza y formatea fechas y horas. Un patrón determina los campos y su presentación.
+**Búsqueda** DateTimeFormatter, formato de fecha Java, patrón uuuu, ResolverStyle.STRICT
+**Para recordar** Usa uuuu para el año proléptico y ResolverStyle.STRICT cuando quieras rechazar fechas fuera del calendario real.
+**Ver también** `apis/fecha-hora`, `apis/locale-formato`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html
+
+#### Lee una fecha con un patrón estricto y emite una fecha ISO
+**Clave** `ejemplo`
+**Objetivo** Lee una fecha con un patrón estricto y emite una fecha ISO.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/uuuu", Locale.ROOT)
+            .withResolverStyle(ResolverStyle.STRICT);
+        System.out.println(LocalDate.parse("29/02/2024", formato));
+        try {
+            LocalDate.parse("29/02/2023", formato);
+        } catch (DateTimeParseException error) {
+            System.out.println("fecha inválida");
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2024-02-29\nfecha inválida\n","stderr":"","status":0}
+
+### Locale y NumberFormat
+**Clave** `locale-formato`
+**Definición** Locale identifica una configuración regional. NumberFormat usa esa configuración para presentar números y monedas.
+**Búsqueda** Locale Java, NumberFormat, formato moneda, separador decimal, Locale.US
+**Para recordar** Elige la región de la persona para visualizar. Para un archivo de datos, fija un formato independiente del idioma del sistema.
+**Ver también** `consola/printf`, `apis/big-decimal`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/NumberFormat.html
+
+#### Presenta un importe con dos configuraciones regionales
+**Clave** `ejemplo`
+**Objetivo** Presenta un importe con dos configuraciones regionales.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.text.NumberFormat;
+import java.util.Locale;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(NumberFormat.getNumberInstance(Locale.US).format(1234.5));
+        System.out.println(NumberFormat.getNumberInstance(Locale.GERMANY).format(1234.5));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"1,234.5\n1.234,5\n","stderr":"","status":0}
+
+### Objects.requireNonNull
+**Clave** `objects`
+**Definición** Objects.requireNonNull devuelve su argumento si tiene valor. Si recibe null lanza NullPointerException con el mensaje opcional.
+**Búsqueda** Objects.requireNonNull, NullPointerException Java, referencias obligatorias, precondición null
+**Para recordar** Úsalo para expresar precondiciones de referencias obligatorias. Si la ausencia es válida, modélala en el contrato.
+**Ver también** `tipos-variables/referencias-null`, `excepciones/validacion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html#requireNonNull(T,java.lang.String)
+
+#### Acepta una referencia válida y muestra el fallo de una referencia ausente
+**Clave** `ejemplo`
+**Objetivo** Acepta una referencia válida y muestra el fallo de una referencia ausente.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Objects;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Objects.requireNonNull("P1", "falta código"));
+        try {
+            Objects.requireNonNull(null, "falta código");
+        } catch (NullPointerException error) {
+            System.out.println(error.getMessage());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"P1\nfalta código\n","stderr":"","status":0}
+
+## Archivos y flujos de E/S
+**Clave** `archivos`
+
+### Definición
+**Clave** `definicion`
+**Definición** Java distingue rutas, operaciones sobre archivos y flujos de entrada y salida. Los flujos manejan bytes o caracteres según la necesidad.
+**Búsqueda** archivos Java, E/S, I/O, Path, Files, bytes y texto
+**Para recordar** Define si el dato es texto o binario. Para texto indica la codificación y cierra los flujos que abras.
+**Ver también** `archivos/path-files`, `archivos/leer-texto`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+
+#### Crea un archivo de texto y comprueba su tamaño
+**Clave** `ejemplo`
+**Objetivo** Crea un archivo de texto y comprueba su tamaño.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos esperados** {"estado.txt":"listo\n"}
+
+```java
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path ruta = Paths.get("estado.txt");
+        Files.write(ruta, "listo\n".getBytes(StandardCharsets.UTF_8));
+        System.out.println(Files.size(ruta));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"6\n","stderr":"","status":0}
+
+### Path y Files
+**Clave** `path-files`
+**Definición** Path representa una ruta y aporta operaciones como resolve. Files realiza operaciones que consultan o modifican el sistema de archivos.
+**Búsqueda** Path Java, Files Java, resolver ruta, resolve, normalize, isRegularFile
+**Para recordar** Resuelve los nombres relativos desde un directorio conocido. La creación de Path por sí sola no crea ni abre un archivo.
+**Ver también** `archivos/leer-texto`, `archivos/directorios`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html
+
+#### Compone una ruta relativa y localiza el archivo descargado
+**Clave** `ejemplo`
+**Objetivo** Compone una ruta relativa y localiza el archivo descargado.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/productos.csv"]
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+public class Main {
+    public static void main(String[] args) {
+        Path carpeta = Paths.get("datos");
+        Path entrada = carpeta.resolve("productos.csv");
+        System.out.println(entrada.getFileName());
+        System.out.println(Files.isRegularFile(entrada));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"productos.csv\ntrue\n","stderr":"","status":0}
+
+### Leer texto UTF-8
+**Clave** `leer-texto`
+**Definición** Files.readString convierte un archivo completo a texto desde Java 11. Para entradas grandes conviene un lector progresivo.
+**Búsqueda** Files.readString, leer archivo Java, UTF-8, codificación, letras acentuadas
+**Para recordar** Indica UTF-8 cuando esa sea la codificación del archivo. Usa la copia descargable para verificar acentos y saltos de línea.
+**Ver también** `archivos/buffered`, `archivos/caracteres`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+
+#### Lee un texto UTF-8 con dos etiquetas
+**Clave** `ejemplo`
+**Objetivo** Lee un texto UTF-8 con dos etiquetas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 11.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 11
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/etiquetas.txt"]
+
+```java
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path ruta = Path.of("datos", "etiquetas.txt");
+        String texto = Files.readString(ruta, StandardCharsets.UTF_8);
+        System.out.print(texto);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"Lápices\nCafé\n","stderr":"","status":0}
+
+### Escribir y añadir texto
+**Clave** `escribir-texto`
+**Definición** Files.writeString escribe texto usando una codificación explícita. APPEND conserva el contenido y añade datos al final.
+**Búsqueda** Files.writeString, escribir texto Java, append, StandardOpenOption, UTF-8
+**Para recordar** Elige las opciones de apertura antes de escribir. La escritura por defecto crea el archivo o reemplaza su contenido.
+**Ver también** `archivos/leer-texto`, `archivos/buffered`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+
+#### Crea un registro y agrega una línea con caracteres UTF-8
+**Clave** `ejemplo`
+**Objetivo** Crea un registro y agrega una línea con caracteres UTF-8.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 11.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 11
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos esperados** {"registro.txt":"Inicio\nLlegó café\n"}
+
+```java
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path registro = Path.of("registro.txt");
+        Files.writeString(registro, "Inicio\n", StandardCharsets.UTF_8);
+        Files.writeString(registro, "Llegó café\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+        System.out.print(Files.readString(registro, StandardCharsets.UTF_8));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"Inicio\nLlegó café\n","stderr":"","status":0}
+
+### BufferedReader y BufferedWriter
+**Clave** `buffered`
+**Definición** BufferedReader lee caracteres con un búfer y ofrece readLine. BufferedWriter agrupa escrituras de texto antes de enviarlas al destino.
+**Búsqueda** BufferedReader Java, BufferedWriter, readLine, búfer, leer por línea
+**Para recordar** Declara ambos flujos en try-with-resources. Define el salto de línea explícito si tu formato debe usar LF.
+**Ver también** `archivos/caracteres`, `excepciones/try-with-resources`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+
+#### Prefija las líneas de un archivo UTF-8 y escribe una copia nueva
+**Clave** `ejemplo`
+**Objetivo** Prefija las líneas de un archivo UTF-8 y escribe una copia nueva.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/etiquetas.txt"]
+**Archivos esperados** {"etiquetas-numeradas.txt":"1. Lápices\n2. Café\n"}
+
+```java
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path origen = Paths.get("datos", "etiquetas.txt");
+        Path destino = Paths.get("etiquetas-numeradas.txt");
+        int numero = 0;
+        try (BufferedReader lector = Files.newBufferedReader(origen, StandardCharsets.UTF_8);
+             BufferedWriter escritor = Files.newBufferedWriter(destino, StandardCharsets.UTF_8)) {
+            for (String linea; (linea = lector.readLine()) != null;) {
+                escritor.write(++numero + ". " + linea);
+                escritor.write('\n');
+            }
+        }
+        System.out.println(numero);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2\n","stderr":"","status":0}
+
+### InputStream y OutputStream
+**Clave** `bytes`
+**Definición** InputStream lee bytes y OutputStream los escribe. Una lectura individual usa un int para distinguir los valores de byte del indicador -1 de fin.
+**Búsqueda** InputStream Java, OutputStream Java, copia binaria, bytes, read devuelve -1
+**Para recordar** Conserva bytes sin decodificarlos cuando copies un archivo binario. Atiende la longitud real devuelta por read.
+**Ver también** `archivos/caracteres`, `archivos/buffered`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html
+
+#### Copia una muestra binaria y comprueba sus bytes
+**Clave** `ejemplo`
+**Objetivo** Copia una muestra binaria y comprueba sus bytes.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/muestra.bin"]
+**Archivos esperados** {"copia.bin":[0,65,128,255]}
+
+```java
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        byte[] buffer = new byte[4];
+        int copiados = 0;
+        try (InputStream fuente = Files.newInputStream(Paths.get("datos", "muestra.bin"));
+             OutputStream destino = Files.newOutputStream(Paths.get("copia.bin"))) {
+            for (int n; (n = fuente.read(buffer)) != -1;) {
+                destino.write(buffer, 0, n);
+                copiados += n;
+            }
+        }
+        System.out.println(copiados);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"4\n","stderr":"","status":0}
+
+### Reader y Writer
+**Clave** `caracteres`
+**Definición** Reader y Writer manejan caracteres. InputStreamReader y OutputStreamWriter enlazan esos flujos con bytes mediante una codificación.
+**Búsqueda** Reader Java, Writer, InputStreamReader, OutputStreamWriter, codificar UTF-8
+**Para recordar** Indica la misma codificación al convertir en ambas direcciones si necesitas recuperar el texto original.
+**Ver también** `archivos/bytes`, `archivos/leer-texto`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStreamReader.html
+
+#### Convierte caracteres a UTF-8 y recupera el primer carácter
+**Clave** `ejemplo`
+**Objetivo** Convierte caracteres a UTF-8 y recupera el primer carácter.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (Writer escritor = new OutputStreamWriter(bytes, StandardCharsets.UTF_8)) {
+            escritor.write("Ñ");
+        }
+        try (Reader lector = new InputStreamReader(
+            new ByteArrayInputStream(bytes.toByteArray()), StandardCharsets.UTF_8)) {
+            System.out.println(bytes.size());
+            System.out.println((char) lector.read());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2\nÑ\n","stderr":"","status":0}
+
+### Directorios y archivos temporales
+**Clave** `directorios`
+**Definición** Files.createDirectories crea los directorios que faltan. createTempDirectory genera un directorio único para archivos de corta vida.
+**Búsqueda** Files.createDirectories, createTempDirectory, directorio temporal Java, deleteIfExists
+**Para recordar** Limpia los archivos temporales que produzcas. Elimina el contenido antes de eliminar su directorio.
+**Ver también** `archivos/path-files`, `excepciones/finally`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+
+#### Crea un directorio temporal local y elimina su contenido
+**Clave** `ejemplo`
+**Objetivo** Crea un directorio temporal local y elimina su contenido.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        Path carpeta = Files.createTempDirectory(Paths.get("."), "inventario-");
+        Path registro = carpeta.resolve("reporte.txt");
+        try {
+            Files.write(registro, new byte[]{7});
+            System.out.println(Files.exists(registro));
+        } finally {
+            Files.deleteIfExists(registro);
+            Files.deleteIfExists(carpeta);
+        }
+        System.out.println(Files.exists(carpeta));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"true\nfalse\n","stderr":"","status":0}
+
+### Files.lines y cierre
+**Clave** `files-lines`
+**Definición** Files.lines devuelve un stream perezoso que mantiene abierto el archivo. Las operaciones terminales consumen líneas, y el cierre del stream libera su recurso.
+**Búsqueda** Files.lines, Stream<String>, cierre stream de archivo, onClose, UTF-8
+**Para recordar** Usa try-with-resources alrededor del stream, aunque la operación terminal sea corta.
+**Ver también** `excepciones/try-with-resources`, `streams/lazy-evaluation`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+
+#### Cuenta las líneas y observa el cierre del stream
+**Clave** `ejemplo`
+**Objetivo** Cuenta las líneas y observa el cierre del stream.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/etiquetas.txt"]
+
+```java
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.stream.Stream;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        try (Stream<String> lineas = Files.lines(
+            Paths.get("datos", "etiquetas.txt"), StandardCharsets.UTF_8)
+            .onClose(() -> System.out.println("cerrado"))) {
+            System.out.println(lineas.count());
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2\ncerrado\n","stderr":"","status":0}
+
+### CSV sencillo y validación
+**Clave** `csv`
+**Definición** Este CSV didáctico separa campos simples con comas. Lee los dos archivos en UTF-8, valida sus filas y aplica los movimientos en orden de fecha.
+**Búsqueda** CSV Java, inventario semilla, validar filas CSV, stock, movimientos UTF-8
+**Para recordar** Conserva los campos vacíos con split(",", -1). Para comillas, comas dentro de campos y saltos de línea internos, utiliza un parser de CSV.
+**Nota** Los CSV son copias de la semilla. El programa rechaza fechas desordenadas, claves repetidas y cantidades no válidas. Solo imprime los totales cuando ha validado toda la entrada.
+**Ver también** `streams/pipeline`, `apis/fecha-hora`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html
+
+#### Calcula el valor antes y después de los movimientos de inventario
+**Clave** `ejemplo`
+**Objetivo** Calcula el valor antes y después de los movimientos de inventario.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 11.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 11
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Archivos de entrada** ["datos/productos.csv","datos/movimientos.csv"]
+
+```java
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class Main {
+    static String[] campos(String linea) {
+        String[] campos = linea.split(",", -1);
+        if (campos.length != 4 || linea.indexOf('"') >= 0) {
+            throw new IllegalArgumentException("fila inválida");
+        }
+        return campos;
+    }
+
+    static long valor(Map<String, Integer> precios, Map<String, Integer> stock) {
+        long total = 0;
+        for (Map.Entry<String, Integer> producto : precios.entrySet()) {
+            total += (long) producto.getValue() * stock.get(producto.getKey());
+        }
+        return total;
+    }
+
+    public static void main(String[] args) throws IOException {
+        Map<String, Integer> precios = new LinkedHashMap<>();
+        Map<String, Integer> stock = new LinkedHashMap<>();
+        List<String> productos = Files.readAllLines(Path.of("datos", "productos.csv"), StandardCharsets.UTF_8);
+        List<String> movimientos = Files.readAllLines(Path.of("datos", "movimientos.csv"), StandardCharsets.UTF_8);
+        if (productos.isEmpty() || !productos.get(0).equals("id,categoria,precioCentavos,stock")
+            || movimientos.isEmpty() || !movimientos.get(0).equals("id,productoId,delta,fecha")) {
+            throw new IllegalArgumentException("encabezados inválidos");
+        }
+
+        for (String linea : productos.subList(1, productos.size())) {
+            String[] campos = campos(linea);
+            int precio = Integer.parseInt(campos[2]);
+            int cantidad = Integer.parseInt(campos[3]);
+            if (!campos[0].matches("P[0-9]+") || campos[1].isBlank()
+                || precio < 0 || cantidad < 0 || precios.containsKey(campos[0])) {
+                throw new IllegalArgumentException("producto inválido");
+            }
+            precios.put(campos[0], precio);
+            stock.put(campos[0], cantidad);
+        }
+
+        long inicial = valor(precios, stock);
+        LocalDate anterior = LocalDate.MIN;
+        Set<String> ids = new HashSet<>();
+        for (String linea : movimientos.subList(1, movimientos.size())) {
+            String[] campos = campos(linea);
+            int delta = Integer.parseInt(campos[2]);
+            LocalDate fecha = LocalDate.parse(campos[3]);
+            Integer disponibles = stock.get(campos[1]);
+            if (!campos[0].matches("M[0-9]+") || !ids.add(campos[0])
+                || disponibles == null || delta == 0 || fecha.isBefore(anterior)) {
+                throw new IllegalArgumentException("movimiento inválido");
+            }
+            int nuevo = Math.addExact(disponibles, delta);
+            if (nuevo < 0) {
+                throw new IllegalArgumentException("stock insuficiente");
+            }
+            stock.put(campos[1], nuevo);
+            anterior = fecha;
+        }
+        System.out.println(inicial);
+        System.out.println(valor(precios, stock));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"14000\n10750\n","stderr":"","status":0}
+
+### Serialización y límites de confianza
+**Clave** `serializacion`
+**Definición** ObjectOutputStream y ObjectInputStream permiten guardar y recuperar un grafo serializable. El flujo conserva información sobre las clases de origen.
+**Búsqueda** Serializable Java, ObjectInputStream, ObjectOutputStream, deserialización, ObjectInputFilter
+**Para recordar** Deserializa solo datos de origen confiable. Para intercambiar datos entre aplicaciones, prefiere un formato con esquema y valida su contenido.
+**Nota** El ejemplo solo lee su propia salida. El filtro acota el grafo que necesita este caso y complementa la comprobación del origen.
+**Ver también** `archivos/bytes`, `clases-objetos/inmutabilidad`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectInputFilter.html
+
+#### Reconstruye un valor propio desde bytes producidos en memoria
+**Clave** `ejemplo`
+**Objetivo** Reconstruye un valor propio desde bytes producidos en memoria.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputFilter;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+
+public class Main {
+    static final class Lote implements Serializable {
+        private static final long serialVersionUID = 1L;
+        final int unidades;
+
+        Lote(int unidades) {
+            this.unidades = unidades;
+        }
+    }
+
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        ByteArrayOutputStream datos = new ByteArrayOutputStream();
+        try (ObjectOutputStream salida = new ObjectOutputStream(datos)) {
+            salida.writeObject(new Lote(7));
+        }
+        try (ObjectInputStream entrada = new ObjectInputStream(new ByteArrayInputStream(datos.toByteArray()))) {
+            entrada.setObjectInputFilter(info -> {
+                if (info.depth() > 2 || info.references() > 4) {
+                    return ObjectInputFilter.Status.REJECTED;
+                }
+                Class<?> tipo = info.serialClass();
+                if (tipo == null) {
+                    return ObjectInputFilter.Status.UNDECIDED;
+                }
+                return tipo == Lote.class ? ObjectInputFilter.Status.ALLOWED : ObjectInputFilter.Status.REJECTED;
+            });
+            Lote recuperado = (Lote) entrada.readObject();
+            System.out.println(recuperado.unidades);
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"7\n","stderr":"","status":0}
+
+## Paquetes, módulos y distribución
+**Clave** `paquetes-modulos`
+
+### Definición
+**Clave** `definicion`
+**Definición** Un paquete organiza tipos bajo un nombre cualificado. Un módulo agrupa paquetes y declara dependencias y accesos.
+**Búsqueda** paquetes Java, módulos Java, package, JPMS, organización de clases
+**Para recordar** Usa nombres de paquete que eviten colisiones. Para un proyecto modular, declara qué paquetes ofrece a otros módulos.
+**Ver también** `paquetes-modulos/package`, `paquetes-modulos/jpms`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html
+
+#### Muestra el nombre cualificado de un tipo de la biblioteca estándar
+**Clave** `ejemplo`
+**Objetivo** Muestra el nombre cualificado de un tipo de la biblioteca estándar.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(java.util.ArrayList.class.getName());
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"java.util.ArrayList\n","stderr":"","status":0}
+
+### package
+**Clave** `package`
+**Definición** Una declaración package fija el paquete de los tipos de la unidad fuente. El compilador usa ese nombre y el tipo para organizar la salida de clases.
+**Búsqueda** package Java, declarar paquete, paquete con nombre, ruta src
+**Para recordar** Coloca los archivos bajo directorios que correspondan al paquete. Invoca la clase con su nombre cualificado.
+**Ver también** `paquetes-modulos/import`, `paquetes-modulos/classpath`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.4
+
+#### Usa una clase declarada en otro paquete y muestra su nombre
+**Clave** `paquete-basico`
+**Objetivo** Usa una clase declarada en otro paquete y muestra su nombre.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `src/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** classpath
+
+```java
+package demo.app;
+
+import demo.datos.Caja;
+
+public class Main {
+    public static void main(String[] args) {
+        Caja caja = new Caja(4);
+        System.out.println(caja.getClass().getName());
+    }
+}
+```
+
+```java src/demo/datos/Caja.java
+package demo.datos;
+
+public final class Caja {
+    private final int stock;
+
+    public Caja(int stock) {
+        this.stock = stock;
+    }
+
+    public int stock() {
+        return stock;
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -d out src/demo/app/Main.java src/demo/datos/Caja.java
+java -cp out demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"demo.datos.Caja\n","stderr":"","status":0}
+
+### import e import static
+**Clave** `import`
+**Definición** import permite escribir un nombre simple para un tipo accesible. import static permite usar el nombre simple de un miembro estático.
+**Búsqueda** import Java, import static, importar clase, nombre simple, nombre cualificado
+**Para recordar** Evita imports ambiguos. Usa el nombre cualificado cuando dos tipos tengan el mismo nombre simple.
+**Ver también** `paquetes-modulos/package`, `metodos/static`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.5
+
+#### Usa un import de tipo y otro de una operación estática
+**Clave** `ejemplo`
+**Objetivo** Usa un import de tipo y otro de una operación estática.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+import java.util.Arrays;
+import java.util.List;
+
+import static java.lang.Math.max;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> lotes = Arrays.asList(4, 8);
+        System.out.println(max(lotes.get(0), lotes.get(1)));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"8\n","stderr":"","status":0}
+
+### Classpath y nombres cualificados
+**Clave** `classpath`
+**Definición** El classpath indica raíces o archivos JAR donde el cargador busca clases. Cada ruta a un .class corresponde al nombre cualificado del tipo.
+**Búsqueda** classpath Java, java -cp, nombre cualificado, raíz de clases, -d out
+**Para recordar** Con javac -d out y java -cp out, indica out como raíz. El lanzador recibe demo.app.Main con puntos.
+**Ver también** `paquetes-modulos/multifichero`, `paquetes-modulos/module-path`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+
+#### Lanza una clase de un paquete desde la raíz de clases compiladas
+**Clave** `nombre-clase`
+**Objetivo** Lanza una clase de un paquete desde la raíz de clases compiladas.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `src/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** classpath
+
+```java
+package demo.app;
+
+import demo.datos.Caja;
+
+public class Main {
+    public static void main(String[] args) {
+        Caja caja = new demo.datos.Caja(5);
+        System.out.println(Main.class.getName() + " " + caja.stock());
+    }
+}
+```
+
+```java src/demo/datos/Caja.java
+package demo.datos;
+
+public final class Caja {
+    private final int stock;
+
+    public Caja(int stock) {
+        this.stock = stock;
+    }
+
+    public int stock() {
+        return stock;
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -d out src/demo/app/Main.java src/demo/datos/Caja.java
+java -cp out demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"demo.app.Main 5\n","stderr":"","status":0}
+
+### Compilación multifichero
+**Clave** `multifichero`
+**Definición** javac puede compilar varias unidades a la vez y resolver sus dependencias mientras las analiza. -d separa los .class de las fuentes.
+**Búsqueda** compilar varios archivos Java, javac dos clases, proyecto multifichero, compilación
+**Para recordar** Compila desde la raíz del proyecto, indicando todos los archivos de la receta y un directorio de salida.
+**Ver también** `paquetes-modulos/classpath`, `paquetes-modulos/jar`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html
+
+#### Compila dos paquetes y consulta el stock desde la clase principal
+**Clave** `compilar-dos-clases`
+**Objetivo** Compila dos paquetes y consulta el stock desde la clase principal.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `src/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** classpath
+
+```java
+package demo.app;
+
+import demo.datos.Caja;
+
+public class Main {
+    public static void main(String[] args) {
+        Caja caja = new Caja(12);
+        System.out.println("stock " + caja.stock());
+    }
+}
+```
+
+```java src/demo/datos/Caja.java
+package demo.datos;
+
+public final class Caja {
+    private final int stock;
+
+    public Caja(int stock) {
+        this.stock = stock;
+    }
+
+    public int stock() {
+        return stock;
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -d out src/demo/app/Main.java src/demo/datos/Caja.java
+java -cp out demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"stock 12\n","stderr":"","status":0}
+
+### JAR y manifest
+**Clave** `jar`
+**Definición** Un JAR agrupa archivos de clase y recursos. Un manifiesto con Main-Class identifica el punto de entrada de un JAR ejecutable.
+**Búsqueda** JAR Java, manifest, Main-Class, jar --create, java -jar
+**Para recordar** Empaqueta las clases desde su raíz con -C out. Usa java -jar para iniciar la clase que indica el manifiesto.
+**Ver también** `paquetes-modulos/multifichero`, `paquetes-modulos/module-path`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/jar.html
+
+#### Empaqueta dos clases y ejecuta el JAR
+**Clave** `jar-ejecutable`
+**Objetivo** Empaqueta dos clases y ejecuta el JAR.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `src/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** jar
+
+```java
+package demo.app;
+
+import demo.datos.Caja;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("JAR " + new Caja(7).stock());
+    }
+}
+```
+
+```java src/demo/datos/Caja.java
+package demo.datos;
+
+public final class Caja {
+    private final int stock;
+
+    public Caja(int stock) {
+        this.stock = stock;
+    }
+
+    public int stock() {
+        return stock;
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -d out src/demo/app/Main.java src/demo/datos/Caja.java
+jar --create --file ejemplo.jar --main-class demo.app.Main -C out .
+java -jar ejemplo.jar
+```
+
+**Resultado esperado** {"stdout":"JAR 7\n","stderr":"","status":0}
+
+### module-info.java y JPMS
+**Clave** `jpms`
+**Definición** JPMS define módulos con nombres y relaciones explícitas. module-info.java describe las dependencias y la API visible del módulo.
+**Búsqueda** JPMS Java, module-info.java, módulos Java 9, módulo nombrado
+**Para recordar** Cada raíz de módulo tiene su descriptor. Compila los módulos juntos con --module-source-path y usa sus nombres para ejecutarlos.
+**Ver también** `paquetes-modulos/directivas`, `paquetes-modulos/module-path`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7
+
+#### Compila dos módulos y comprueba el nombre del módulo de arranque
+**Clave** `modulos-nombrados`
+**Objetivo** Compila dos módulos y comprueba el nombre del módulo de arranque.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `src/demo.app/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** module
+**Módulo** `demo.app`
+
+```java
+package demo.app;
+
+import demo.api.Inventario;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Main.class.getModule().getName());
+        System.out.println(Inventario.stock());
+    }
+}
+```
+
+```java src/demo.app/module-info.java
+module demo.app {
+    requires demo.lib;
+}
+```
+
+```java src/demo.lib/module-info.java
+module demo.lib {
+    exports demo.api;
+    opens demo.oculto to demo.app;
+}
+```
+
+```java src/demo.lib/demo/api/Inventario.java
+package demo.api;
+
+public final class Inventario {
+    private Inventario() {}
+
+    public static int stock() {
+        return 8;
+    }
+}
+```
+
+```java src/demo.lib/demo/oculto/Secreto.java
+package demo.oculto;
+
+public final class Secreto {
+    private static final String ETIQUETA = "interno";
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -d out --module-source-path src src/demo.app/demo/app/Main.java src/demo.app/module-info.java src/demo.lib/module-info.java src/demo.lib/demo/api/Inventario.java src/demo.lib/demo/oculto/Secreto.java
+java --module-path out -m demo.app/demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"demo.app\n8\n","stderr":"","status":0}
+
+### requires, exports y opens
+**Clave** `directivas`
+**Definición** requires declara lectura de otro módulo. exports habilita el acceso a los tipos públicos del paquete. opens permite acceso reflexivo en ejecución.
+**Búsqueda** requires Java, exports JPMS, opens qualified, acceso modular, package not visible
+**Para recordar** Usa exports para la API pública. Si una herramienta necesita reflexión profunda, limita opens al módulo que la requiere.
+**Ver también** `paquetes-modulos/jpms`, `paquetes-modulos/module-path`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7.2
+
+#### Usa un paquete exportado y lee por reflexión uno abierto
+**Clave** `exportar-y-abrir`
+**Objetivo** Usa un paquete exportado y lee por reflexión uno abierto.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `src/demo.app/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** module
+**Módulo** `demo.app`
+
+```java
+package demo.app;
+
+import demo.api.Inventario;
+import java.lang.reflect.Field;
+
+public class Main {
+    public static void main(String[] args) throws ReflectiveOperationException {
+        System.out.println(Inventario.stock());
+        Class<?> tipo = Class.forName("demo.oculto.Secreto");
+        Field campo = tipo.getDeclaredField("ETIQUETA");
+        campo.setAccessible(true);
+        System.out.println(campo.get(null));
+    }
+}
+```
+
+```java src/demo.app/module-info.java
+module demo.app {
+    requires demo.lib;
+}
+```
+
+```java src/demo.lib/module-info.java
+module demo.lib {
+    exports demo.api;
+    opens demo.oculto to demo.app;
+}
+```
+
+```java src/demo.lib/demo/api/Inventario.java
+package demo.api;
+
+public final class Inventario {
+    private Inventario() {}
+
+    public static int stock() {
+        return 8;
+    }
+}
+```
+
+```java src/demo.lib/demo/oculto/Secreto.java
+package demo.oculto;
+
+public final class Secreto {
+    private static final String ETIQUETA = "interno";
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -d out --module-source-path src src/demo.app/demo/app/Main.java src/demo.app/module-info.java src/demo.lib/module-info.java src/demo.lib/demo/api/Inventario.java src/demo.lib/demo/oculto/Secreto.java
+java --module-path out -m demo.app/demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"8\ninterno\n","stderr":"","status":0}
+
+#### Observa el rechazo de un import de un paquete abierto pero sin exportar
+**Clave** `import-no-exportado`
+**Objetivo** Observa el rechazo de un import de un paquete abierto pero sin exportar.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `src/demo.app/demo/app/ErrorAcceso.java`
+**Clase principal** `demo.app.ErrorAcceso`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `diagnostico`
+**Modo** module
+**Módulo** `demo.app`
+
+```java
+package demo.app;
+
+import demo.oculto.Secreto;
+
+public class ErrorAcceso {
+    public static void main(String[] args) {
+        System.out.println(Secreto.class.getName());
+    }
+}
+```
+
+```java src/demo.app/module-info.java
+module demo.app {
+    requires demo.lib;
+}
+```
+
+```java src/demo.lib/module-info.java
+module demo.lib {
+    exports demo.api;
+    opens demo.oculto to demo.app;
+}
+```
+
+```java src/demo.lib/demo/api/Inventario.java
+package demo.api;
+
+public final class Inventario {
+    private Inventario() {}
+
+    public static int stock() {
+        return 8;
+    }
+}
+```
+
+```java src/demo.lib/demo/oculto/Secreto.java
+package demo.oculto;
+
+public final class Secreto {
+    private static final String ETIQUETA = "interno";
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -XDrawDiagnostics -d out --module-source-path src src/demo.app/demo/app/ErrorAcceso.java src/demo.app/module-info.java src/demo.lib/module-info.java src/demo.lib/demo/api/Inventario.java src/demo.lib/demo/oculto/Secreto.java
+```
+
+**Resultado esperado** {"line":3,"fragment":"compiler.err.package.not.visible: demo.oculto, (compiler.misc.not.def.access.not.exported: demo.oculto, demo.lib)"}
+
+### Module path
+**Clave** `module-path`
+**Definición** El module path señala las carpetas o archivos que contienen módulos. El lanzador resuelve un módulo principal y sus dependencias.
+**Búsqueda** module path Java, --module-path, java -m, resolución de módulos
+**Para recordar** Indica --module-path para estos módulos compilados y -m módulo/clase para elegir la entrada.
+**Ver también** `paquetes-modulos/jpms`, `paquetes-modulos/classpath`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+
+#### Lanza la aplicación y muestra el módulo del que procede Inventario
+**Clave** `lanzar-modulo`
+**Objetivo** Lanza la aplicación y muestra el módulo del que procede Inventario.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 9.
+**Perfil** `java-local`
+**Archivo** `src/demo.app/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 9
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** module
+**Módulo** `demo.app`
+
+```java
+package demo.app;
+
+import demo.api.Inventario;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println(Inventario.class.getModule().getName());
+        System.out.println(Inventario.stock());
+    }
+}
+```
+
+```java src/demo.app/module-info.java
+module demo.app {
+    requires demo.lib;
+}
+```
+
+```java src/demo.lib/module-info.java
+module demo.lib {
+    exports demo.api;
+    opens demo.oculto to demo.app;
+}
+```
+
+```java src/demo.lib/demo/api/Inventario.java
+package demo.api;
+
+public final class Inventario {
+    private Inventario() {}
+
+    public static int stock() {
+        return 8;
+    }
+}
+```
+
+```java src/demo.lib/demo/oculto/Secreto.java
+package demo.oculto;
+
+public final class Secreto {
+    private static final String ETIQUETA = "interno";
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -d out --module-source-path src src/demo.app/demo/app/Main.java src/demo.app/module-info.java src/demo.lib/module-info.java src/demo.lib/demo/api/Inventario.java src/demo.lib/demo/oculto/Secreto.java
+java --module-path out -m demo.app/demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"demo.lib\n8\n","stderr":"","status":0}
+
+### Javadoc y javap
+**Clave** `herramientas`
+**Definición** Javadoc genera documentación a partir de declaraciones y comentarios. javap inspecciona clases ya compiladas, con -c para ver instrucciones de bytecode.
+**Búsqueda** javadoc Java, javap -c, herramientas JDK, inspeccionar bytecode, documentar API
+**Para recordar** Tras compilar, usa javap -c Main. Ejecuta javadoc -d docs Main.java para generar una página con el contrato del método.
+**Ver también** `introduccion/bytecode`, `sintaxis/comentarios`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/javap.html
+
+#### Documenta y ejecuta un método que calcula unidades
+**Clave** `ejemplo`
+**Objetivo** Documenta y ejecuta un método que calcula unidades.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    /**
+     * Calcula las unidades de un lote de cajas de seis.
+     * @param cajas cantidad de cajas
+     * @return unidades totales
+     */
+    public static int unidades(int cajas) {
+        return cajas * 6;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(unidades(3));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"18\n","stderr":"","status":0}
+
+## Pruebas y depuración
+**Clave** `pruebas`
+
+### Definición
+**Clave** `definicion`
+**Definición** Una prueba prepara una entrada, ejecuta un comportamiento y compara el resultado observado con una expectativa.
+**Búsqueda** pruebas Java, prueba automatizada, entrada y expectativa, oráculo de prueba
+**Para recordar** Elige expectativas observables y reproducibles. Incluye un caso normal y condiciones de frontera.
+**Ver también** `pruebas/casos-limite`, `pruebas/junit`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+
+#### Comprueba una función de cálculo con dos resultados esperados
+**Clave** `ejemplo`
+**Objetivo** Comprueba una función de cálculo con dos resultados esperados.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static int unidades(int cajas) {
+        return cajas * 6;
+    }
+
+    static void verificar(int esperado, int real) {
+        if (real != esperado) {
+            throw new AssertionError("esperado " + esperado + ", obtenido " + real);
+        }
+    }
+
+    public static void main(String[] args) {
+        verificar(0, unidades(0));
+        verificar(18, unidades(3));
+        System.out.println("2 casos correctos");
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"2 casos correctos\n","stderr":"","status":0}
+
+### Errores de compilación, ejecución y lógica
+**Clave** `tipos-error`
+**Definición** Un error de compilación impide obtener bytecode válido. Una excepción de ejecución interrumpe un programa compilado. Un error lógico produce un resultado incorrecto aun cuando la ejecución termina.
+**Búsqueda** errores Java, compilación ejecución lógica, bug, ArithmeticException
+**Para recordar** Aísla la fase del fallo antes de corregirlo. Un código de salida cero todavía requiere comprobar el resultado.
+**Ver también** `pruebas/diagnosticos`, `operadores/aritmeticos`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+
+#### Contrasta un cociente con pérdida de decimales y una excepción en ejecución
+**Clave** `ejemplo`
+**Objetivo** Contrasta un cociente con pérdida de decimales y una excepción en ejecución.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        int divisor = 2;
+        System.out.println("cociente " + (3 / divisor));
+        divisor = 0;
+        try {
+            System.out.println(3 / divisor);
+        } catch (ArithmeticException error) {
+            System.out.println("fallo en ejecución");
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"cociente 1\nfallo en ejecución\n","stderr":"","status":0}
+
+### Diagnósticos de javac
+**Clave** `diagnosticos`
+**Definición** javac informa el archivo y la ubicación del error de compilación. -XDrawDiagnostics expone las claves que usa el compilador.
+**Búsqueda** diagnósticos javac, XDrawDiagnostics, línea de compilación, compiler.err.expected
+**Para recordar** Corrige el primer error que explique el problema y vuelve a compilar. Varios mensajes pueden derivar de la misma causa.
+**Ver también** `pruebas/tipos-error`, `tipos-variables/inicializacion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html
+
+#### Compila un método con la sentencia completa
+**Clave** `ejemplo`
+**Objetivo** Compila un método con la sentencia completa.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("compilado");
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"compilado\n","stderr":"","status":0}
+
+#### Observa el diagnóstico al omitir el punto y coma
+**Clave** `falta-separador`
+**Objetivo** Observa el diagnóstico al omitir el punto y coma.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `ErrorSeparador.java`
+**Clase principal** `ErrorSeparador`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `diagnostico`
+
+```java
+public class ErrorSeparador {
+    public static void main(String[] args) {
+        System.out.println("incompleto")
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 -XDrawDiagnostics ErrorSeparador.java
+```
+
+**Resultado esperado** {"line":3,"fragment":"compiler.err.expected: ';'"}
+
+### assert y -ea
+**Clave** `assert`
+**Definición** assert comprueba una condición cuando las aserciones están habilitadas. Si falla, lanza AssertionError y puede incluir un mensaje.
+**Búsqueda** assert Java, java -ea, AssertionError, habilitar aserciones
+**Para recordar** Habilita las aserciones con -ea para revisar invariantes internas. Valida datos de usuarios con código que se ejecute siempre.
+**Ver también** `excepciones/validacion`, `pruebas/casos-limite`
+**Referencia** https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.10
+
+#### Activa comprobaciones internas y conserva un estado válido
+**Clave** `ejemplo`
+**Objetivo** Activa comprobaciones internas y conserva un estado válido.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** assert
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        int stock = 3;
+        assert stock >= 0 : "stock negativo";
+        System.out.println(stock);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java -ea Main
+```
+
+**Resultado esperado** {"stdout":"3\n","stderr":"","status":0}
+
+#### Comprueba el código de salida de una aserción fallida
+**Clave** `asercion-fallida`
+**Objetivo** Comprueba el código de salida de una aserción fallida.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+**Modo** assert
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        int stock = -1;
+        assert stock >= 0 : "stock negativo";
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java -ea Main
+```
+
+**Resultado esperado** {"stdout":"","stderr":"Exception in thread \"main\" java.lang.AssertionError: stock negativo\n\tat Main.main(Main.java:4)\n","status":1}
+
+### Casos límite y regresión
+**Clave** `casos-limite`
+**Definición** Los casos límite comprueban el valor exacto donde cambia una regla y los valores cercanos. Una regresión guarda la entrada que reveló un fallo anterior.
+**Búsqueda** casos límite Java, prueba de regresión, frontera, off by one, verificar rangos
+**Para recordar** Incluye estados vacíos, valores en el límite y al menos un valor fuera del intervalo.
+**Ver también** `pruebas/parametrizadas`, `condicionales/ejercicio-clasificacion`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+
+#### Ejercita el mínimo y el máximo de un rango de capacidad
+**Clave** `ejemplo`
+**Objetivo** Ejercita el mínimo y el máximo de un rango de capacidad.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        for (int cajas : new int[]{-1, 0, 5, 6}) {
+            boolean admite = cajas >= 0 && cajas <= 5;
+            System.out.println(cajas + " " + admite);
+        }
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"-1 false\n0 true\n5 true\n6 false\n","stderr":"","status":0}
+
+### JUnit Jupiter
+**Clave** `junit`
+**Definición** JUnit Jupiter define pruebas con anotaciones y aserciones. Maven y Surefire compilan el proyecto y ejecutan las pruebas en la fase test.
+**Búsqueda** JUnit Jupiter, @Test Java, assertEquals, assertThrows, Maven test, Surefire
+**Para recordar** Coloca las pruebas en src/test/java y JUnit en el alcance test del POM. La lógica de producción puede usar solo Java SE.
+**Nota** mvn -B test debe ejecutar dos pruebas. El segundo comando ejecuta la aplicación para mostrar un caso de la misma función.
+**Ver también** `pruebas/parametrizadas`, `pruebas/tdd`
+**Referencia** https://docs.junit.org/5.12.2/user-guide/#writing-tests
+
+#### Prueba el cálculo normal y el rechazo de entradas negativas
+**Clave** `jupiter-cajas`
+**Objetivo** Prueba el cálculo normal y el rechazo de entradas negativas.
+**Requisitos** JDK 21 y Maven 3.9 o posterior. Maven descarga JUnit y los plugins fijados.
+**Perfil** `java-local`
+**Archivo** `src/main/java/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 21
+**Dependencias** ["org.junit.jupiter:junit-jupiter:5.12.2"]
+**Tipo de resultado** `salida`
+**Modo** maven
+**Pruebas esperadas** 2
+
+```java
+package demo.app;
+
+public class Main {
+    static int unidades(int cajas) {
+        if (cajas < 0) {
+            throw new IllegalArgumentException("cantidad negativa");
+        }
+        return Math.multiplyExact(cajas, 6);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(unidades(2));
+    }
+}
+```
+
+```text pom.xml
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>org.alldoc</groupId>
+    <artifactId>java-prueba-cajas</artifactId>
+    <version>1.0.0</version>
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.6</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
+```java src/test/java/demo/app/CajasTest.java
+package demo.app;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class CajasTest {
+    @Test
+    void cuentaLasUnidadesDeDosCajas() {
+        assertEquals(12, Main.unidades(2));
+    }
+
+    @Test
+    void rechazaCajasNegativas() {
+        assertThrows(IllegalArgumentException.class, () -> Main.unidades(-1));
+    }
+}
+```
+
+```bash
+mvn -B test
+java -cp target/classes demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"12\n","stderr":"","status":0}
+
+### Pruebas parametrizadas
+**Clave** `parametrizadas`
+**Definición** Una prueba parametrizada ejecuta el mismo contrato con varios conjuntos de argumentos. CsvSource permite expresar pares de entradas y resultados en la anotación.
+**Búsqueda** JUnit ParameterizedTest, CsvSource, pruebas parametrizadas Java, casos de prueba
+**Para recordar** Incluye una fila por escenario. El nombre de cada invocación ayuda a localizar un fallo sin recorrer todos los valores manualmente.
+**Nota** mvn -B test debe mostrar tres invocaciones correctas. El código probado está en src/main/java y el CSV de la anotación pertenece a las pruebas.
+**Ver también** `pruebas/junit`, `pruebas/casos-limite`
+**Referencia** https://docs.junit.org/5.12.2/user-guide/#writing-tests-parameterized-tests
+
+#### Ejecuta el mismo contrato con tres entradas, incluido cero
+**Clave** `jupiter-parametrizado`
+**Objetivo** Ejecuta el mismo contrato con tres entradas, incluido cero.
+**Requisitos** JDK 21 y Maven 3.9 o posterior. Maven descarga JUnit y los plugins fijados.
+**Perfil** `java-local`
+**Archivo** `src/main/java/demo/app/Main.java`
+**Clase principal** `demo.app.Main`
+**Java mínimo** 21
+**Dependencias** ["org.junit.jupiter:junit-jupiter:5.12.2"]
+**Tipo de resultado** `salida`
+**Modo** maven
+**Pruebas esperadas** 3
+
+```java
+package demo.app;
+
+public class Main {
+    static int unidades(int cajas) {
+        if (cajas < 0) {
+            throw new IllegalArgumentException("cantidad negativa");
+        }
+        return Math.multiplyExact(cajas, 6);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(unidades(3));
+    }
+}
+```
+
+```text pom.xml
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>org.alldoc</groupId>
+    <artifactId>java-prueba-cajas</artifactId>
+    <version>1.0.0</version>
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.3.1</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.6</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
+```java src/test/java/demo/app/CajasTest.java
+package demo.app;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class CajasTest {
+    @ParameterizedTest
+    @CsvSource({"0,0", "1,6", "3,18"})
+    void convierteCajasEnUnidades(int cajas, int total) {
+        assertEquals(total, Main.unidades(cajas));
+    }
+}
+```
+
+```bash
+mvn -B test
+java -cp target/classes demo.app.Main
+```
+
+**Resultado esperado** {"stdout":"18\n","stderr":"","status":0}
+
+### Depuración con breakpoints
+**Clave** `debugging`
+**Definición** Un breakpoint pausa la ejecución en un lugar elegido. Inspeccionar argumentos, variables y pasos consecutivos permite contrastar el estado con lo que esperabas.
+**Búsqueda** debugging Java, jdb, breakpoint, depuración, step, variables locales
+**Para recordar** Coloca el breakpoint antes de que cambie el valor que buscas. Usa un caso pequeño que reproduzca el problema.
+**Nota** Para una sesión local, recompila el ejemplo con -g y abre jdb Main. Usa stop in Main.total, después run y next. Ya ejecutada la asignación, locals muestra subtotal con valor 12.
+**Ver también** `pruebas/tipos-error`, `pruebas/casos-limite`
+**Referencia** https://docs.oracle.com/en/java/javase/21/docs/specs/man/jdb.html
+
+#### Identifica un punto en el que inspeccionar el subtotal
+**Clave** `ejemplo`
+**Objetivo** Identifica un punto en el que inspeccionar el subtotal.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static int total(int cajas, int precio) {
+        int subtotal = cajas * precio;
+        int envio = 2;
+        return subtotal + envio;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(total(2, 6));
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"14\n","stderr":"","status":0}
+
+### TDD: rojo, verde, refactor
+**Clave** `tdd`
+**Definición** TDD parte de una prueba que falla por un requisito ausente. Una implementación mínima la hace pasar antes de refactorizar con la prueba en verde.
+**Búsqueda** TDD Java, rojo verde refactor, test driven development, caso de regresión
+**Para recordar** Confirma que el fallo inicial proviene del comportamiento. Conserva en verde los casos previamente resueltos durante el refactor.
+**Nota** Para observar el rojo, cambia temporalmente la comparación de pedido > stock a pedido >= stock. La misma prueba pasa al restaurar el límite correcto.
+**Ver también** `pruebas/casos-limite`, `pruebas/junit`
+**Referencia** https://docs.junit.org/5.12.2/user-guide/#writing-tests-assertions
+
+#### Conserva cero como resultado válido al agotar las existencias
+**Clave** `ejemplo`
+**Objetivo** Conserva cero como resultado válido al agotar las existencias.
+**Requisitos** JDK 21 de referencia. Versión mínima de este código: Java 8.
+**Perfil** `java-local`
+**Archivo** `Main.java`
+**Clase principal** `Main`
+**Java mínimo** 8
+**Dependencias** []
+**Tipo de resultado** `salida`
+
+```java
+public class Main {
+    static int retirar(int stock, int pedido) {
+        if (pedido < 0 || pedido > stock) {
+            throw new IllegalArgumentException("pedido inválido");
+        }
+        return stock - pedido;
+    }
+
+    public static void main(String[] args) {
+        int quedan = retirar(3, 3);
+        if (quedan != 0) {
+            throw new AssertionError("debe otorgar todo el stock disponible");
+        }
+        System.out.println(quedan);
+    }
+}
+```
+
+```bash
+javac --release 21 -encoding UTF-8 Main.java
+java Main
+```
+
+**Resultado esperado** {"stdout":"0\n","stderr":"","status":0}
+
 ## Fuentes
 
 - [Especificación del lenguaje Java SE 21](https://docs.oracle.com/javase/specs/jls/se21/html/index.html)
 - [API de Java SE 21](https://docs.oracle.com/en/java/javase/21/docs/api/index.html)
 - [Herramientas del JDK 21](https://docs.oracle.com/en/java/javase/21/docs/specs/man/index.html)
 - [Guía de instalación del JDK 21](https://docs.oracle.com/en/java/javase/21/install/overview-jdk-installation.html)
+- [Guía de JUnit 5.12.2](https://docs.junit.org/5.12.2/user-guide/)

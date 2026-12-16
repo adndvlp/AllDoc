@@ -14,7 +14,7 @@ const group = root + '/cadenas';
 const equals = group + '/equals';
 const intro = root + '/introduccion/definicion';
 
-test('Java ordena las 169 fichas de los bloques A y B en el menú de Lenguajes', async () => {
+test('Java ordena las 242 fichas de los bloques A, B y C en el menú de Lenguajes', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'java');
   assert.equal(topic?.label, 'Java', 'Falta Java en Lenguajes');
   const sections = topic.sections ?? [];
@@ -23,6 +23,7 @@ test('Java ordena las 169 fichas de los bloques A y B en el menú de Lenguajes',
     ['condicionales', 7], ['bucles', 9], ['arrays', 10], ['metodos', 10], ['cadenas', 15],
     ['clases-objetos', 14], ['herencia-interfaces', 12], ['igualdad-orden', 8],
     ['genericos', 9], ['colecciones', 18], ['excepciones', 11],
+    ['lambdas', 12], ['streams', 20], ['apis', 11], ['archivos', 11], ['paquetes-modulos', 10], ['pruebas', 9],
   ]);
   for (const section of sections) {
     assert.equal(section.collapsed, true);
@@ -83,4 +84,16 @@ test('Java mantiene la transición entre bloques y resuelve los alias de POO y c
     assert.equal(hit?.href, '/apuntes/' + root + '/' + id, query);
   }
   assert.equal(resolvePracticeEditorContext('/apuntes/' + firstObject), null);
+});
+
+test('las búsquedas conservan foreach y resuelven operaciones de streams, módulos y JUnit', () => {
+  for (const [query, id] of [
+    ['Stream.forEach', 'streams/for-each'],
+    ['Files.lines', 'archivos/files-lines'],
+    ['module-info.java', 'paquetes-modulos/jpms'],
+    ['CsvSource', 'pruebas/parametrizadas'],
+  ]) {
+    const hit = searchEntries(entries, query).find(item => item.context === 'Lenguajes / Java');
+    assert.equal(hit?.href, '/apuntes/' + root + '/' + id, query);
+  }
 });

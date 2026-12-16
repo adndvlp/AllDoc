@@ -1,0 +1,6 @@
+id,categoria,precioCentavos,stock
+P1,papeleria,1250,4
+P2,papeleria,500,0
+P3,tecnologia,3000,2
+P4,tecnologia,3000,1
+P5,hogar,0,3

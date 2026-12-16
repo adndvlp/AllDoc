@@ -16,6 +16,7 @@ on:
       - 'src/content/java-*.ts'
       - 'src/content/notes/java/**'
       - 'static/apuntes/lenguajes/java/**'
+      - 'static/practice/java/**'
       - 'tests/java-*'
   workflow_dispatch:
 
@@ -38,6 +39,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-dependency-path: specs/java.md
       - run: npm ci
       - run: npm run prepare:java -- --check
-      - run: node --test --test-concurrency=1 tests/java-foundation.test.mjs tests/java-navigation.test.ts tests/java-examples.native.mjs
+      - run: node --test --test-concurrency=1 tests/java-foundation.test.mjs tests/java-block-c.test.mjs tests/java-navigation.test.ts tests/java-examples.native.mjs
