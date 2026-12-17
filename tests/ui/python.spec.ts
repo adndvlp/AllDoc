@@ -149,10 +149,10 @@ test('aislamiento Python: carga diferida y almacenamiento de AllDoc inaccesible 
 });
 
 test('cambio SQL ↔ pandas: workspace compartido entre conceptos, entornos separados y borradores conservados', async ({page}) => {
-  async function search(query: string, title: string) {
+  async function search(query: string, target: string) {
     await panel(page).getByRole('button', {name: 'Buscar un concepto', exact: true}).click();
     const dialog = page.getByRole('dialog', {name: 'Buscar en tus apuntes'});
-    await dialog.getByRole('searchbox').fill(query); await dialog.getByRole('link').filter({hasText: title}).first().click();
+    await dialog.getByRole('searchbox').fill(query); await dialog.locator(`a[href="/apuntes/analisis-de-datos/${target}"]`).click();
     await expect(panel(page).getByRole('button', {name: 'Ejecutar', exact: true})).toBeEnabled({timeout: 25_000});
   }
   await page.goto('/apuntes/analisis-de-datos/sql/select', {waitUntil: 'networkidle'});
@@ -162,13 +162,13 @@ test('cambio SQL ↔ pandas: workspace compartido entre conceptos, entornos sepa
   await panel(page).getByRole('button', {name: 'Ejecutar', exact: true}).click();
   await openPracticeRegion(page,'results');
   await expect(panel(page).getByText('Ejecución completada', {exact: true})).toBeVisible();
-  await search('WHERE', 'WHERE'); await openPracticeRegion(page,'editor');
+  await search('WHERE', 'sql/where'); await openPracticeRegion(page,'editor');
   await sqlCode.fill('SELECT precio FROM productos;'); await panel(page).getByRole('button', {name: 'Ejecutar', exact: true}).click();
   await openPracticeRegion(page,'results');
   await expect(practiceResults(page).getByRole('table').getByRole('row').nth(1).getByRole('cell')).toHaveText(['1']);
-  await search('DataFrame', 'DataFrame'); await execute(page, 'productos[["precio"]]');
+  await search('DataFrame', 'pandas/dataframe'); await execute(page, 'productos[["precio"]]');
   await expect(practiceResults(page).getByRole('table')).toContainText('500');
-  await search('SELECT', 'SELECT'); await openPracticeRegion(page,'editor');
+  await search('SELECT', 'sql/select'); await openPracticeRegion(page,'editor');
   await expect(sqlCode).toHaveText('SELECT precio FROM productos;');
   await panel(page).getByRole('button', {name: 'Ejecutar', exact: true}).click();
   await openPracticeRegion(page,'results');

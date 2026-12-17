@@ -1,4 +1,4 @@
-// Generado desde specs/sqlalchemy.md por scripts/prepare-sqlalchemy-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const sqlalchemyKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/sqlalchemy/sqlalchemy-arquitectura/definicion": [
     "Definición",

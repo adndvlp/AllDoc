@@ -9,7 +9,7 @@ test('numpy: catálogo, inspección de ventas y ejecución de la ficha de shape'
   await page.goto('/', {waitUntil: 'networkidle'});
   const catalog = page.locator('[data-catalog]');
   await catalog.getByLabel('Cálculo científico', {exact: true}).click();
-  await catalog.getByLabel('NumPy', {exact: true}).click();
+  await catalog.locator('[data-catalog-item="numpy"] > details > summary[aria-label="NumPy"]').click();
   const group = catalog.locator('[data-numpy-group="ndarray-y-fundamentos"]');
   await expect(group.locator('details')).not.toHaveAttribute('open', '');
   await group.getByLabel('ndarray y fundamentos', {exact: true}).click();

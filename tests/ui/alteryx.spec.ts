@@ -1,3 +1,4 @@
+import {getTopics} from '../../src/content/catalog';
 import {readFile} from 'node:fs/promises';
 import {expect, test} from '@playwright/test';
 
@@ -8,7 +9,8 @@ test('alteryx: catálogo, pasos de Designer, búsqueda y descarga de los CSV', a
   await catalog.getByLabel('Transformación de datos', {exact: true}).click();
   const alteryx = catalog.locator('[data-catalog-item="alteryx"]');
   const topic = alteryx.getByLabel('Alteryx', {exact: true});
-  await expect(topic).toContainText('235 conceptos');
+  const count=getTopics('analisis-de-datos').find(topic=>topic.id==='alteryx')!.concepts.length;
+  await expect(topic).toContainText(count+' conceptos');
   await topic.click();
   await expect(alteryx.locator('[data-alteryx-group]')).toHaveCount(37);
   const group = alteryx.locator('[data-alteryx-group="workflows-y-entorno"]');

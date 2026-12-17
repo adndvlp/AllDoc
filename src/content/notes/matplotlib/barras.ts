@@ -1,4 +1,4 @@
-// Generado desde specs/matplotlib.md por scripts/prepare-matplotlib-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/matplotlib/barras/definicion",

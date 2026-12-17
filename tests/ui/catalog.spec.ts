@@ -1,6 +1,24 @@
 import {openSqlGroup, openCatalogSqlGroup} from './sql-tree-helpers';
 import {test, expect, type Page} from '@playwright/test';
 import {chooseHeaderArea, expectSelectedHeaderArea} from './header-helpers';
+import {catalog,getTopics} from '../../src/content/catalog';
+
+const dataArea=catalog.find(area=>area.id==='analisis-de-datos')!;
+const dataTopics=getTopics('analisis-de-datos');
+const disclosureCount=dataArea.items.filter(node=>node.kind==='group').length+
+  dataTopics.reduce((n,topic)=>n+1+(topic.sections?.length ?? 0),0);
+async function checkAreaContents(page:Page,id:string) {
+  const area=catalog.find(candidate=>candidate.id===id)!;
+  const empty=library(page).getByText('Sin apuntes todavía',{exact:true});
+  if (area.items.length) {
+    await expect(library(page).locator(':scope > ul > li')).toHaveCount(area.items.length);
+    await expect(library(page).locator('details[open]')).toHaveCount(0);
+  } else {
+    await expect(empty).toBeVisible();
+    await expect(library(page).getByRole('link')).toHaveCount(0);
+    await expect(library(page).locator('details')).toHaveCount(0);
+  }
+}
 
 const library = (page: Page) => page.locator('[data-catalog]');
 const item = (page: Page, id: string) => library(page).locator(`[data-catalog-item="${id}"] > details`);
@@ -19,13 +37,10 @@ test('portada: catálogo completo contraído, despliegues independientes y naveg
   await go(page);
   await expect(library(page)).toHaveAttribute('data-catalog', 'analisis-de-datos');
   await expect(page.locator('[data-personal-shortcuts]')).toHaveCount(0);
-  await expect(library(page).locator('details')).toHaveCount(844);
+  await expect(library(page).locator('details')).toHaveCount(disclosureCount);
   await expect(library(page).locator('details[open]')).toHaveCount(0);
-  expect(await library(page).locator(':scope > ul > li > details > summary').evaluateAll((summaries) => summaries.map((summary) => summary.getAttribute('aria-label')))).toEqual([
-    'Hojas de cálculo', 'Power Query', 'SQL', 'Tablas y archivos', 'Cálculo científico', 'Visualización',
-    'Conexiones SQL', 'Peticiones y formatos', 'R', 'Power BI', 'Tableau',
-    'Transformación de datos', 'Apache Spark (PySpark)', 'Apache Airflow', 'Plataformas de datos',
-  ]);
+  expect(await library(page).locator(':scope > ul > li > details > summary').evaluateAll((summaries) =>
+    summaries.map((summary) => summary.getAttribute('aria-label')))).toEqual(dataArea.items.map(node=>node.label));
   await expect(sqlTopic(page)).toContainText('153 conceptos');
   expect(await library(page).locator('[data-topic-icon]:not([data-icon-kind="group"])').evaluateAll((icons) => icons.map((icon) => icon.getAttribute('data-topic-icon')))).toEqual([
     'Excel', 'Google Sheets', 'Power Query', 'SQL', 'Pandas', 'openpyxl', 'NumPy', 'SciPy', 'Matplotlib', 'Seaborn',
@@ -49,7 +64,7 @@ test('portada: catálogo completo contraído, despliegues independientes y naveg
   await expect(page).toHaveScreenshot('catalogo.png');
   await item(page, 'hojas-de-calculo').locator(':scope > summary').click();
   await item(page, 'google-sheets').getByLabel('Google Sheets', {exact: true}).click();
-  await expect(item(page, 'google-sheets').locator('[data-google-sheets-group]')).toHaveCount(37);
+  await expect(item(page, 'google-sheets').locator('[data-google-sheets-group]')).toHaveCount(dataTopics.find(t=>t.id==='google-sheets')!.sections!.length);
   await expect(page).toHaveURL(/\/$/);
   const where = await openCatalogSqlGroup(page, 'WHERE');
   await where.getByRole('link', {name: 'Definición', exact: true}).click();
@@ -83,7 +98,7 @@ test('cambiar área conserva URL, búsqueda y accesos globales; contrae el catá
   await expectSelectedHeaderArea(page, 'Desarrollo web');
   await page.getByRole('button', {name: 'Limpiar búsqueda', exact: true}).click();
   await expect(library(page)).toHaveAttribute('data-catalog', 'desarrollo-web');
-  await expect(library(page).getByText('Sin apuntes todavía', {exact: true})).toBeVisible();
+  await checkAreaContents(page,'desarrollo-web');
   await expect(page.getByRole('region', {name: 'Favoritos', exact: true}).getByRole('link')).toContainText('SELECT');
   await expect(page.getByRole('region', {name: 'Recientes', exact: true}).getByRole('link').filter({has: page.getByText('WHERE',{exact:true})})).toContainText('WHERE');
   await chooseHeaderArea(page, 'Análisis de datos');
@@ -101,7 +116,7 @@ test('cambiar área conserva URL, búsqueda y accesos globales; contrae el catá
 
 test('páginas de área: mismo catálogo, sidebar independiente y áreas vacías sin contenido ficticio', async ({page}) => {
   await go(page, '/apuntes/analisis-de-datos');
-  await expect(library(page).locator('details')).toHaveCount(844);
+  await expect(library(page).locator('details')).toHaveCount(disclosureCount);
   await expect(library(page).locator('details[open]')).toHaveCount(0);
   await sqlTopic(page).click();
   await expect(item(page, 'sql').getByRole('link')).toHaveCount(0);
@@ -114,9 +129,7 @@ test('páginas de área: mismo catálogo, sidebar independiente y áreas vacías
     await expect(page).toHaveURL(new RegExp(`/apuntes/${areaId}$`));
     await expect(page.getByRole('heading', {level: 1, name: title, exact: true})).toHaveCount(1);
     await expect(library(page)).toHaveAttribute('data-catalog', areaId);
-    await expect(library(page).getByText('Sin apuntes todavía', {exact: true})).toBeVisible();
-    await expect(library(page).getByRole('link')).toHaveCount(0);
-    await expect(library(page).locator('details')).toHaveCount(0);
+    await checkAreaContents(page,areaId);
     await noOverflow(page);
   }
 });

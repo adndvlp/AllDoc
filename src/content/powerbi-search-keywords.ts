@@ -1,4 +1,4 @@
-// Generado desde specs/powerbi.md por scripts/prepare-powerbi-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const powerbiKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/powerbi/power-bi-y-flujo-de-trabajo/definicion": [
     "qué es Power BI",

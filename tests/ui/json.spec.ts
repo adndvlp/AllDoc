@@ -8,7 +8,7 @@ test('json: catálogo, datos anidados y lectura real del archivo de pedidos', as
   await page.goto('/', {waitUntil: 'networkidle'});
   const catalog = page.locator('[data-catalog]');
   await catalog.getByLabel('Peticiones y formatos', {exact: true}).click();
-  await catalog.getByLabel('json', {exact: true}).click();
+  await catalog.locator('[data-catalog-item="json"] > details > summary[aria-label="json"]').click();
   const group = catalog.locator('[data-json-group="deserializacion"]');
   await expect(group.locator('details')).not.toHaveAttribute('open', '');
   await group.getByLabel('Deserialización', {exact: true}).click();

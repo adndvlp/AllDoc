@@ -1,4 +1,4 @@
-// Generado desde specs/psycopg.md por scripts/prepare-psycopg-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const psycopgCurriculum = [
   {
     "key": "instalacion-y-compatibilidad",

@@ -1,4 +1,4 @@
-// Generado desde specs/mysql-connector-python.md por scripts/prepare-mysql-connector-python-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/mysql-connector-python/cursores/definicion",

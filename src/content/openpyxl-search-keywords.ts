@@ -1,4 +1,4 @@
-// Generado desde specs/openpyxl.md por scripts/prepare-openpyxl-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const openpyxlKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/openpyxl/workbook/definicion": [
     "libro",

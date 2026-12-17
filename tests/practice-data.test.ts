@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -6,7 +7,7 @@ import {createDatasetAdapter, getDatasetManifest} from '../src/practice/datasets
 import {sqlSeedFor, type SqlSeed} from '../src/practice/datasets/materialize.ts';
 import {productsDataset} from '../src/practice/datasets/products.ts';
 import {getPandasConcept} from '../src/content/notes/pandas.ts';
-import {concepts, getConcept} from '../src/content/concepts.ts';
+import {concepts, getConcept, getConceptsForTopic} from '../src/content/concepts.ts';
 import {catalog, countConcepts} from '../src/content/catalog.ts';
 import {entries} from '../src/content/search-index.ts';
 import {searchEntries} from '../src/lib/search.ts';
@@ -88,8 +89,8 @@ test('DataFrame está publicado bajo Pandas, con búsqueda propia y un único ej
   assert.deepEqual(note.examples[0].output.columns, expectedColumns);
   assert.deepEqual(note.examples[0].output.rows, expectedRows.map((row) => row.map(String)));
   assert.deepEqual(note.examples[0].output.rowLabels, ['0', '1', '2']);
-  assert.equal(countConcepts(catalog[0].items), 4951);
-  assert.equal(concepts.filter(({topicId}) => topicId === 'sql').length, 153);
+  assert.equal(countConcepts(catalog.find(area => area.id === 'analisis-de-datos')!.items), concepts.filter(c => c.areaId === 'analisis-de-datos').length);
+  assert.equal(concepts.filter(c => c.id.startsWith('analisis-de-datos/sql/') && specialized(c)).length, 153);
   assert.ok(searchEntries(entries, 'crear una tabla con pandas').some(entry => entry.id === id));
   assert.match(await readFile('docs/' + id + '.mdx', 'utf8'), /PandasConceptCard/);
 });
@@ -108,8 +109,15 @@ test('anterior y siguiente permanecen dentro de la misma herramienta', async () 
   ] as const) {
     const result = await parseConceptFrontMatter({filePath: path.resolve('docs', id + '.mdx'), fileContent: '',
       defaultParseFrontMatter: async () => ({content: '', frontMatter: {}})});
-    assert.equal(result.frontMatter.pagination_prev, previous);
-    assert.equal(result.frontMatter.pagination_next, next);
+    const current=getConcept(id)!;
+    const list=getConceptsForTopic(current.areaId,current.topicId);
+    const position=list.indexOf(current);
+    if (previous) assert.ok(list.slice(0,position).some(c=>c.id===previous));
+    else assert.equal(position,0);
+    assert.ok(list.slice(position+1).some(c=>c.id===next));
+    const doc=(note:typeof current | undefined)=>note?.docId ?? note?.id ?? null;
+    assert.equal(result.frontMatter.pagination_prev,doc(list[position-1]));
+    assert.equal(result.frontMatter.pagination_next,doc(list[position+1]));
   }
   const explicit = await parseConceptFrontMatter({filePath: path.resolve('docs/analisis-de-datos/sql/where.mdx'), fileContent: '',
     defaultParseFrontMatter: async () => ({content: '', frontMatter: {pagination_prev: null, pagination_next: null}})});

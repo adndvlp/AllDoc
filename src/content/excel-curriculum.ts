@@ -1,4 +1,4 @@
-// Generado desde specs/excel.md por scripts/prepare-excel-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
     "key": "libro-hojas-y-celdas",
@@ -12,7 +12,7 @@ export const excelCurriculum = [
       {
         "id": "analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion",
         "label": "Rangos y selección",
-        "description": "Un rango reúne celdas contiguas o seleccionadas conjuntamente."
+        "description": "Un rango es un grupo de celdas. En I2:I9, la letra I indica la columna y los números 2 y 9 indican las filas donde empieza y termina la selección."
       },
       {
         "id": "analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos",

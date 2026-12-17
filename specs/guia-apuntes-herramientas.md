@@ -1,5 +1,9 @@
 # Cómo preparar apuntes de una herramienta para AllDoc
 
+Para áreas, tecnologías y grupos nuevos empieza por las [plantillas Markdown](../plantillas/README.md). Usa también ese flujo si tu curso ya aparece bajo [content/](../content/). El [contrato v1](contenido/formato-v1.md) permite crear una ficha sin modificar el menú ni los componentes.
+
+## Cursos que siguen usando la fuente histórica
+
 Usa el contexto que ya tienes sobre la herramienta, mi formación y los temas que quiero cubrir. Entrega uno o varios grupos de apuntes de esa herramienta en **un solo archivo Markdown**. La finalidad es encontrar un concepto, recordarlo con pocas líneas y ver cómo se usa en un ejemplo concreto.
 
 ## Criterios para los próximos lenguajes

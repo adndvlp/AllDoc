@@ -1,4 +1,4 @@
-// Generado desde specs/pyspark.md por scripts/prepare-pyspark-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/pyspark/estado-y-operacion-streaming/definicion",
@@ -74,6 +74,7 @@ export const notes = [
       {
         "id": "pyspark/estado-y-operacion-streaming/state-stores-y-estado-personalizado/1",
         "title": "Diseñar un contador persistente por clave",
+        "code": "",
         "steps": [
           "definir una clase StatefulProcessor con init, handleInputRows y close",
           "registrar un ValueState por cliente",
@@ -81,7 +82,6 @@ export const notes = [
           "llamar grouped.transformWithStateInPandas con esquema de salida, modo de salida y modo de tiempo",
           "iniciar con checkpoint exclusivo."
         ],
-        "code": "",
         "external": true,
         "hint": "",
         "textOutput": "Si el cliente 1 recibe dos eventos en el primer lote y uno en el siguiente, el contador persistente debe avanzar de 2 a 3, incluso tras una recuperación compatible.",

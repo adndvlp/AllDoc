@@ -1,3 +1,4 @@
+import {courseGroups} from './fixtures/content/course-examples.ts';
 import {after, before, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
@@ -8,7 +9,6 @@ import {createREngine} from '../src/practice/adapters/r/core.ts';
 import {createRDataset, rCommerce} from '../src/practice/adapters/r/dataset.ts';
 import {completeR} from '../src/practice/adapters/r/completion.ts';
 import {isRuntimeEvent} from '../src/practice/protocol.ts';
-import {rCurriculum} from '../src/content/r-curriculum.ts';
 import type {RunRequest, RuntimeEvent} from '../src/practice/contracts.ts';
 
 const webR = new WebR({interactive: false});
@@ -70,8 +70,7 @@ test('WebR conserva consola y errores y entrega una gráfica PNG real de ggplot2
 test('WebR ejecuta los 190 ejemplos locales de R sobre los datos del temario', async () => {
   const scope = await new webR.Shelter();
   let count = 0;
-  for (const {key} of rCurriculum) {
-    const {notes} = await import(`../src/content/notes/r/${key}.ts`) as {notes: {examples: {id: string; code: string; external?: boolean}[]}[]};
+  for await (const notes of courseGroups('r')) {
     for (const example of notes.flatMap(note => note.examples).filter(example => !example.external)) {
       const result = await scope.captureR(`local({${dataset.bootstrap}\n${example.code}\n})`, {captureGraphics: false, throwJsException: false});
       try {

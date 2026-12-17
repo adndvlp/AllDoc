@@ -6,7 +6,7 @@ import styles from '../SqlNotes/styles.module.css';
 
 const files = '/practice/mysql-connector-python';
 
-function MysqlSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar tu entorno de MySQL</summary>
     <p>Usa Python 3.11 o posterior y una instancia de MySQL 8.4 LTS.</p>
@@ -27,5 +27,5 @@ export function MysqlConnectorPythonCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de MySQL Connector/Python');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="mysql-connector-python" language="python"
-    controls={<MysqlSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

@@ -1,4 +1,4 @@
-// Generado desde specs/pandas.md por scripts/prepare-pandas-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/pandas/categorias-y-discretizacion/definicion",

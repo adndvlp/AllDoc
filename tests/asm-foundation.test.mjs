@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
@@ -85,10 +86,10 @@ test('el inventario ASM coincide con sus MDX, índice, colecciones y recetas com
   const indexed = entries.filter(entry => entry.id.startsWith(asmId + '/'));
   assert.equal(compiled.groups.length, 20);
   assert.equal(ids.length, 196);
-  assert.deepEqual(indexed.map(entry => entry.id), ids);
+  assert.deepEqual(indexed.filter(specialized).map(entry => entry.id), ids);
   const docs = await filesUnder('docs/' + asmId);
   const documented = docs.filter(file => file.endsWith('.mdx')).map(file => file.replaceAll('\\', '/').slice(5, -4));
-  assert.deepEqual(documented.sort(), [...ids].sort());
+  assert.deepEqual(documented.sort(), indexed.map(entry=>entry.id).sort());
 
   const allRecipes = notes.flatMap(({body}) => body.examples);
   const expected = ['asm/herramientas/primer-programa/hola-asm-elf64',
@@ -282,11 +283,11 @@ async function assertPublishedGroups(groups, offset) {
     const index = offset + position;
     const expected = leaves.map(leaf => `${asmId}/${group}/${leaf}`);
     const section = asm.sections[index];
-    assert.deepEqual(section.concepts.map(concept => concept.id), expected);
+    assert.deepEqual(section.concepts.filter(specialized).map(concept => concept.id), expected);
     assert.equal(section.collapsed, true);
     assert.equal(section.concepts[0].label, 'Definición');
     assert.equal(sidebar.items[index].collapsed, true);
-    assert.deepEqual(sidebar.items[index].items.map(item => item.id), expected);
+    assert.deepEqual(sidebar.items[index].items.filter(specialized).map(item => item.id), expected);
     for (const conceptId of expected) {
       assert.match(await readFile(`docs/${conceptId}.mdx`, 'utf8'), /AsmCourseCard/);
       assert.equal(entries.find(entry => entry.id === conceptId)?.href, '/apuntes/' + conceptId);

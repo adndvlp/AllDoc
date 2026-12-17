@@ -1,6 +1,6 @@
 import {openPracticeRegion, practiceResults,practiceRegion} from './practice-helpers';
 import {test,expect,type Page} from '@playwright/test';
-import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';import path from 'node:path';
+import {modules,type DraftApi} from './draft-helpers';
 import {sqliteEnvironment} from '../../src/practice/adapters/sqlite/environment';
 
 const route='/apuntes/analisis-de-datos/sql/select';
@@ -38,18 +38,18 @@ test('migración en la app: IndexedDB antiguo se copia una vez y abrir no ejecut
  const after=await page.evaluate(async id=>await new Promise<number>(resolve=>{const r=indexedDB.open('alldoc-practice');r.onsuccess=()=>{const db=r.result;const q=db.transaction('drafts').objectStore('drafts').get(id);q.onsuccess=()=>{resolve(q.result.storageRevision);db.close();};};}),seed.id);expect(after).toBe(revision);
 });
 
-const requireFromProject=createRequire(path.resolve('package.json'));const {transformSync}=requireFromProject('@babel/core');
-const modules=Object.fromEntries(['guards','drafts','indexeddb-drafts','sql-draft-migration'].map(name=>{const filename=path.resolve('src/practice/'+name+'.ts');return ['./'+name+'.ts',transformSync(readFileSync(filename,'utf8'),{filename,babelrc:false,configFile:false,presets:[requireFromProject.resolve('@babel/preset-typescript')],plugins:[requireFromProject.resolve('@babel/plugin-transform-modules-commonjs')]}).code as string];}));
 test('migración IndexedDB real: CAS entre conexiones conserva ganadora y copia recuperable',async({page})=>{
  await page.goto('/');const result=await page.evaluate(async({modules,seed,legacyRecord})=>{
-  const cache:Record<string,{exports:any}>={};const load=(id:string):any=>{if(cache[id])return cache[id].exports;const module={exports:{}};cache[id]=module;new Function('require','module','exports',modules[id])(load,module,module.exports);return module.exports;};
-  const {createIndexedDBDraftRepository}=load('./indexeddb-drafts.ts');const {createDraftStore}=load('./drafts.ts');const {sqlDraftMigrationCandidates}=load('./sql-draft-migration.ts');
+  const {createIndexedDBDraftRepository,createDraftStore,sqlDraftMigrationCandidates}=new Function(modules+'\nreturn drafts;')() as DraftApi;
   const name='migration-'+crypto.randomUUID();const a=createIndexedDBDraftRepository({name}),b=createIndexedDBDraftRepository({name});await a.write(legacyRecord.workspace,null,10);
   let waiting=0,release!:()=>void;const gate=new Promise<void>(resolve=>release=resolve);
-  const wrap=(repo:any)=>({...repo,read:async(id:string)=>{const value=await repo.read(id);if(id===seed.id&&value==null){if(++waiting===2)release();await gate;}return value;}});
+  const wrap=(repo:typeof a)=>({...repo,read:async(id:string)=>{const value=await repo.read(id);if(id===seed.id&&value==null){if(++waiting===2)release();await gate;}return value;}});
   const options={migrationCandidates:sqlDraftMigrationCandidates};const one=createDraftStore(()=>wrap(a),options),two=createDraftStore(()=>wrap(b),options);
   const loaded=await Promise.all([one.load(seed),two.load(seed)]);const source=await a.read(legacyRecord.workspace.id),current=await a.read(seed.id),recoveries=await a.recoveries(seed.id);
   await one.close();await two.close();indexedDB.deleteDatabase(name);return {source,current,recoveries,loaded};
  },{modules,seed,legacyRecord});
- expect(result.current.workspace.files).toEqual(old.files);expect(result.source.workspace.files).toEqual(old.files);expect(result.current.storageRevision).toBe(1);expect(result.recoveries).toHaveLength(1);expect(result.loaded.map((v:any)=>v.workspace.files)).toEqual([old.files,old.files]);
+ expect(result.current).toMatchObject({workspace:{files:old.files},storageRevision:1});
+ expect(result.source).toMatchObject({workspace:{files:old.files}});
+ expect(result.recoveries).toHaveLength(1);
+ expect(result.loaded.map(v=>v.workspace.files)).toEqual([old.files,old.files]);
 });

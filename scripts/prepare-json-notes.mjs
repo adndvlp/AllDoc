@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 const externalRequirements = [
   ['errores-y-validacion/json-schema', 'Requiere jsonschema en tu entorno de Python.'],
@@ -23,7 +23,6 @@ export function parseJsonSource(markdown) {
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'json', component: 'Json', dataset: 'json-orders',
-    parse: parseJsonSource, check: process.argv.includes('--check')});
-  console.log(`json: ${count} fichas cotejadas con specs/json.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'json'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

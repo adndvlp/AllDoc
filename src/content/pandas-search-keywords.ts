@@ -1,4 +1,4 @@
-// Generado desde specs/pandas.md por scripts/prepare-pandas-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const pandasKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/pandas/series-y-dataframe/definicion": [
     "series y dataframe",

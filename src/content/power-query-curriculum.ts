@@ -1,4 +1,4 @@
-// Generado desde specs/power-query.md por scripts/prepare-power-query-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const powerQueryCurriculum = [
   {
     "key": "power-query-y-etl",

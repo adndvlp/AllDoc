@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseTextExample} from './lib/course-notes.mjs';
+import {parseCourse, parseTextExample} from './lib/course-notes.mjs';
 
 const localExamples = new Map([
   ['numpy/precision-y-errores-numericos/errstate-y-seterr/1',
@@ -20,8 +20,9 @@ function parseExample(part, id) {
   return {id, title, code, hint, textOutput, resultLabel: 'Ver resultado en NumPy 2.3.5', ...(local ? {external: true} : {})};
 }
 
+export const parseNumpySource = markdown => parseCourse(markdown, 'numpy', parseExample, /;\s*/);
+
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'numpy', component: 'Numpy', dataset: 'numpy-sales',
-    parse: markdown => parseCourse(markdown, 'numpy', parseExample, /;\s*/), check: process.argv.includes('--check')});
-  console.log(`NumPy: ${count} fichas cotejadas con specs/numpy.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'numpy'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

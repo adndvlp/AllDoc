@@ -11,8 +11,7 @@ export default function PracticeDock({children}: {children: ReactNode}) {
   const [sizes, setSizes] = useState<{parallel?: number; bottom?: number}>({});
   const mode = practiceLayout(space); const bounds = practiceSize(space, mode, mode === 'modal' ? undefined : sizes[mode]);
   const open = practice.visible;
-  const label = practice.context?.toolKey === 'analisis-de-datos/sql' ? 'SQL'
-    : practice.context?.toolKey === 'analisis-de-datos/pandas' ? 'pandas' : practice.context?.profile.label ?? '';
+  const label = practice.ui?.label ?? '';
   useEffect(() => {
     const element = frame.current!;
     const update = () => {

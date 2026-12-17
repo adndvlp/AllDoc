@@ -1,6 +1,8 @@
 import {defineConfig} from '@playwright/test';
 
 const mobile = {isMobile: true, hasTouch: true, deviceScaleFactor: 1};
+const preview = process.env.PLAYWRIGHT_CONTENT_PREVIEW === '1';
+const localURL = preview ? 'http://127.0.0.1:3000' : 'http://127.0.0.1:4173';
 const serve = process.env.PLAYWRIGHT_DOCS_ONLY === '1'
   ? 'npm exec docusaurus serve -- --dir .ui-build --host 127.0.0.1 --port 4173 --no-open'
   : 'npm run serve:ui';
@@ -26,7 +28,7 @@ export default defineConfig({
     ['json', {outputFile: 'test-results/results.json'}],
   ],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:4173',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? localURL,
     browserName: 'chromium',
     locale: 'es-MX',
     colorScheme: 'dark',
@@ -53,8 +55,9 @@ export default defineConfig({
     })) : []),
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? serve : `npm run build:ui && ${serve}`,
-    url: 'http://127.0.0.1:4173',
+    command: preview ? 'npm run content:preview -- --solo-lectura'
+      : process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? serve : `npm run build:ui && ${serve}`,
+    url: localURL,
     reuseExistingServer: false,
     timeout: 600_000,
   },

@@ -1,17 +1,37 @@
-// Generado desde specs/tableau.md por scripts/prepare-tableau-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/tableau/graficos-basicos/definicion",
-    "remember": "Primero define la métrica y la unidad de análisis.",
+    "remember": "Revisa qué filas se suman. Un filtro puede cambiar la comparación.",
     "examples": [
       {
         "id": "tableau/graficos-basicos/definicion/1",
         "title": "Comparar regiones",
         "code": "",
         "external": true,
-        "hint": "Region en Rows, SUM(Ventas) en Columns, Marks Bar.",
+        "hint": "Abre ventas.csv en Tableau y crea una hoja. Arrastra Region a Rows (filas) y Ventas a Columns (columnas). Comprueba que aparezca SUM(Ventas), que suma los importes de cada región. En Marks (marcas) elige Bar (barra). Deja las ocho filas sin filtrar, incluida la venta cancelada de 50. La barra del Sur es más larga porque suma 350 más que la del Norte.",
         "textOutput": "Dos barras 700 y 1050.",
-        "resultLabel": "Ver resultado esperado"
+        "resultLabel": "Ver resultado esperado",
+        "blocks": [
+          {
+            "tipo": "grafica",
+            "datos": {
+              "title": "Ventas por región sin filtrar por estado",
+              "bars": [
+                {
+                  "label": "Norte",
+                  "value": 700,
+                  "percent": 66.66666666666666
+                },
+                {
+                  "label": "Sur",
+                  "value": 1050,
+                  "percent": 100
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   },

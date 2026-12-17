@@ -20,7 +20,7 @@ const loadLab = [
   'airflow standalone',
 ].join('\n');
 
-function AirflowSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar el laboratorio de Airflow</summary>
     <p>Usa Python 3.11 con Airflow 3.1.7 en Linux, macOS o WSL2. Mantén el mismo entorno virtual y <code>AIRFLOW_HOME</code> en las terminales del laboratorio.</p>
@@ -43,5 +43,5 @@ export function AirflowCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Airflow');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="airflow" language="python"
-    controls={<AirflowSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

@@ -1,3 +1,4 @@
+import {courseGroups} from './fixtures/content/course-examples.ts';
 import {test, before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,7 +6,6 @@ import {createRequire} from 'node:module';
 import {initSync} from '@ironcalc/wasm';
 import {applyExcelEdits, createExcelModel, inspectExcel} from '../src/practice/adapters/excel/engine.ts';
 import {excelExampleEdits, readExcelEdits, toEngineInput} from '../src/practice/adapters/excel/workbook.ts';
-import {excelCurriculum} from '../src/content/excel-curriculum.ts';
 
 let baseline: Uint8Array;
 before(() => {
@@ -48,10 +48,7 @@ test('las referencias estructuradas respetan cadenas y el borrador rechaza direc
 
 test('las 126 variantes de fórmula marcadas para la web calculan en IronCalc', async () => {
   let count = 0;
-  for (const {key} of excelCurriculum) {
-    const {notes} = await import(`../src/content/notes/excel/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; external?: boolean; textOutput: string;
-    }[]}[]};
+  for await (const notes of courseGroups('excel')) {
     for (const example of notes.flatMap(item => item.examples).filter(example => !example.external)) {
       const edits = excelExampleEdits(example.code);
       const model = applyExcelEdits(baseline, JSON.stringify(edits));

@@ -1,0 +1,76 @@
+import {spawn} from 'node:child_process';
+import {parseArgs} from 'node:util';
+import {join,resolve} from 'node:path';
+import {readContent} from './validate.mjs';
+import {apply,check,outputs} from './generate.mjs';
+
+export async function run(args=process.argv.slice(2),tool) {
+  const {positionals,values} = parseArgs({args,allowPositionals:true, options:{
+    root:{type:'string',default:'.'},transfer:{type:'string'},'solo-lectura':{type:'boolean'},
+  }});
+  const [command,query] = positionals;
+  const queryCommand=command==='list' || command==='review';
+  if (positionals.length > (queryCommand?2:1) || (!queryCommand && !['validate','generate','check','preview'].includes(command))) {
+    throw Error('Elige validate, generate, check, preview, list o review. Para list y review puedes indicar área, tecnología o tecnología/grupo.');
+  }
+  const root = resolve(values.root);
+  const readOnly=values['solo-lectura'];
+  if (readOnly && command!=='preview') throw Error('Usa --solo-lectura con content:preview.');
+  if (values.transfer && command !== 'generate') throw Error('La transferencia requiere generate.');
+  const content = await readContent(join(root,'content'));
+  for (const warning of content.warnings) console.warn('Aviso · ' + warning);
+  if (content.errors.length) throw Error(content.errors.join('\n'));
+  if (queryCommand) {
+    const {listContent}=await import('./list.mjs');
+    console.log(listContent(content,query,command));
+    return;
+  }
+  const {areas,technologies,groups,notes} = content.catalog;
+  const summary=(list,label,plural=label+'s')=>list.length+' '+(list.length===1?label:plural);
+  console.log(['Markdown v1',summary(areas,'área nueva','áreas nuevas'),summary(technologies,'tecnología'),
+    summary(groups,'grupo'),summary(notes,'ficha')].join(' · ')+'.');
+  if (tool) {
+    const adapter=[...content.defs.courses.values()].find(course=>course.tool===tool);
+    if (!adapter) throw Error('Falta un adaptador para '+tool);
+    const count=notes.filter(n=>n.id.startsWith(adapter.key+'/')).length;
+    if (!count) throw Error('No se encontró '+tool+' en el catálogo Markdown.');
+    console.log(tool+' · '+count+' fichas en content/');
+  }
+  if (command === 'validate') return;
+  const files = outputs(content, content.defs);
+  if (command === 'check') {
+    const diff = await check(files, root);
+    if (diff.length) throw Error('Salidas pendientes de npm run content:generate\n'+diff.join('\n'));
+    console.log(files.size + ' archivos verificados.');
+    return;
+  }
+  const transfer = values.transfer && await (await import('./transfer.mjs')).transferFor(content,values.transfer);
+  const count = await apply(files,root,{transfer});
+  console.log(count + ' archivos actualizados.');
+  if (command === 'preview') {
+    if (readOnly) console.log('Vista de lectura sin editor. Para practicar usa npm run content:preview.');
+    const child = readOnly
+      ? spawn(process.execPath,[join(root,'node_modules/@docusaurus/core/bin/docusaurus.mjs'),
+        'start','--host','127.0.0.1','--port','3000','--no-open'],
+        {stdio:'inherit',cwd:root,env:{...process.env,ALLDOC_READ_ONLY:'1'}})
+      : spawn('npm',['start'],{stdio:'inherit',cwd:root});
+    const stop=()=>child.kill('SIGTERM');
+    process.once('SIGTERM',stop);
+    process.once('SIGINT',stop);
+    await new Promise((done,fail)=>{
+      child.once('error',fail);
+      child.once('exit',(code,signal)=>{
+        process.exitCode=code ?? (signal==='SIGINT'||signal==='SIGTERM' ? 0 : 1);
+        done();
+      });
+    }).finally(()=>{
+      process.off('SIGTERM',stop);
+      process.off('SIGINT',stop);
+    });
+  }
+}
+
+if (import.meta.main) run().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

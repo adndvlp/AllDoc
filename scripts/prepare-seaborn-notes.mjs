@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 function parseExample(part, id) {
   const example = parseInlineExample(part, id);
@@ -11,8 +11,9 @@ function parseExample(part, id) {
   return example;
 }
 
+export const parseSeabornSource = markdown => parseCourse(markdown, 'seaborn', parseExample, /;\s*/);
+
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'seaborn', component: 'Seaborn', dataset: 'seaborn-branches',
-    parse: markdown => parseCourse(markdown, 'seaborn', parseExample, /;\s*/), check: process.argv.includes('--check')});
-  console.log(`Seaborn: ${count} fichas cotejadas con specs/seaborn.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'seaborn'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

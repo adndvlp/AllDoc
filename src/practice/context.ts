@@ -2,27 +2,25 @@ import {concepts, docsBasePath, type ConceptMeta} from '../content/concepts.ts';
 import type {PracticeContext, PracticeEditorContext, PracticeProfile, PracticeRegistry} from './contracts.ts';
 import {datasetReference, identifier} from './guards.ts';
 import {practiceRegistry} from './profiles.ts';
-import {asmHelloExample, asmRuntimeId} from './adapters/asm/environment.ts';
-import {asmPracticeExample} from './adapters/asm/examples.ts';
-import {cDatasetForExample, cRuntimeId, isCFileDataset} from './adapters/c/environment.ts';
-import {cPracticeExample, isCProjectExample} from './adapters/c/examples.ts';
-import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
-import {csharpDatasetForExample, csharpPracticeExample, csharpRuntimeId} from './adapters/csharp/environment.ts';
-import {goDatasetForExample, goPracticeExample, goRuntimeId} from './adapters/go/environment.ts';
 import {encodeWorkspaceKey} from './workspace-key.ts';
+import type {ProviderRegistry} from './providers/types.ts';
 
-export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
-  if (!identifier(profile.id) || !identifier(profile.toolKey) || !datasetReference(profile.defaultDataset)) throw new Error('Perfil de workspace inválido');
-  // Se conserva la clave de los borradores existentes de Hello64.
-  const example = !conceptId ? undefined : profile.runtimeId === cRuntimeId ? cPracticeExample(conceptId)
-    : profile.runtimeId === cppRuntimeId ? cppPracticeExample(conceptId)
-      : profile.runtimeId === csharpRuntimeId ? csharpPracticeExample(conceptId)
-      : profile.runtimeId === asmRuntimeId ? asmPracticeExample(conceptId) : undefined;
-  const recipe = profile.runtimeId === goRuntimeId ? profile.defaultExampleId : example;
-  return encodeWorkspaceKey(profile.toolKey, profile.id, profile.defaultDataset, recipe === asmHelloExample ? undefined : recipe);
+function checkedKey(profile: PracticeProfile, example?: string) {
+  if (!identifier(profile.id) || !identifier(profile.toolKey) || !datasetReference(profile.defaultDataset)
+      || (example !== undefined && !identifier(example))) throw Error('Perfil de workspace inválido');
+  const key = encodeWorkspaceKey(profile.toolKey,profile.id,profile.defaultDataset,example);
+  if (!identifier(key)) throw Error('La clave de práctica excede 256 caracteres');
+  return key;
 }
 
-function createResolver({registry, entries = concepts}: {registry: PracticeRegistry; entries?: readonly ConceptMeta[]}, editing: boolean) {
+export function workspaceKey(profile: PracticeProfile, conceptId?: string): string {
+  const binding = practiceRegistry.bindingFor(profile.id);
+  return checkedKey(profile,conceptId ? binding?.resolve(profile,conceptId)?.workspaceExampleId : undefined);
+}
+
+type Options = {registry: PracticeRegistry & Partial<Pick<ProviderRegistry,'bindingFor'>>; entries?: readonly ConceptMeta[]};
+
+function createResolver({registry, entries = concepts}: Options, editing: boolean) {
   const byPath = new Map<string, Readonly<ConceptMeta>>();
   const ids = new Set<string>();
   for (const entry of entries) {
@@ -46,37 +44,31 @@ function createResolver({registry, entries = concepts}: {registry: PracticeRegis
     const registered = entry.practiceProfileId ? registry.get(entry.practiceProfileId) : registry.defaultForTool(toolKey);
     if (!registered || registered.toolKey !== toolKey
       || (editing ? registered.editorAvailability ?? registered.availability : registered.availability) !== 'enabled') return null;
-    let profile = registered;
-    if (registered.runtimeId === goRuntimeId) {
-      const example = goPracticeExample(entry.id);
-      if (!example) return null;
-      profile = Object.freeze({...registered, defaultExampleId: example, defaultDataset: goDatasetForExample(example)});
-    } else if (registered.runtimeId === cppRuntimeId || registered.runtimeId === csharpRuntimeId) {
-      const example = registered.runtimeId === cppRuntimeId ? cppPracticeExample(entry.id) : csharpPracticeExample(entry.id);
-      if (!example) return null;
-      profile = Object.freeze({...registered, defaultExampleId: example,
-        ...(registered.runtimeId === csharpRuntimeId && {defaultDataset: csharpDatasetForExample(example)})});
-    } else if (registered.runtimeId === cRuntimeId) {
-      const example = cPracticeExample(entry.id);
-      const reference = cDatasetForExample(example);
-      if (isCFileDataset(reference)) profile = Object.freeze({...registered, defaultDataset: reference});
-      else if (example && isCProjectExample(example)) {
-        profile = Object.freeze({...registered, defaultExampleId: example,
-          capabilities: Object.freeze({...registered.capabilities, multipleFiles: true})});
-      }
+    const binding = registry.bindingFor?.(registered.id);
+    if (!binding && (registry.bindingFor || registered.id.startsWith('v1/'))) return null;
+    const resolved = binding ? binding.resolve(registered,entry.id) : {profile:registered};
+    if (!resolved) return null;
+    const {profile,workspaceExampleId} = resolved;
+    for (const key of ['id','toolKey','runtimeId','languageId','completionId','executionLocation','availability','editorAvailability'] as const) {
+      if (registered[key] !== profile[key]) throw Error('El proveedor cambió la identidad o el motor de '+registered.id);
     }
-    return Object.freeze({conceptId: entry.id, conceptSlug: entry.slug, toolKey, profile,
-      workspaceKey: workspaceKey(profile, entry.id)});
+    if (registered.capabilities.network !== profile.capabilities.network || !identifier(profile.defaultExampleId)) {
+      throw Error('Configuración de práctica incompatible');
+    }
+    const snapshot = profile === registered ? profile : Object.freeze({...profile,
+      defaultDataset:Object.freeze({...profile.defaultDataset}),capabilities:Object.freeze({...profile.capabilities})});
+    return Object.freeze({conceptId:entry.id,conceptSlug:entry.slug,toolKey,profile:snapshot,
+      workspaceKey:checkedKey(profile,workspaceExampleId)});
   };
 }
 
-export function createPracticeContextResolver(options: {registry: PracticeRegistry; entries?: readonly ConceptMeta[]}) {
+export function createPracticeContextResolver(options: Options) {
   return createResolver(options, false) as (pathname: string) => PracticeContext | null;
 }
 
 export const resolvePracticeContext = createPracticeContextResolver({registry: practiceRegistry});
 
-export function createPracticeEditorContextResolver(options: {registry: PracticeRegistry; entries?: readonly ConceptMeta[]}) {
+export function createPracticeEditorContextResolver(options: Options) {
   return createResolver(options, true);
 }
 export const resolvePracticeEditorContext = createPracticeEditorContextResolver({registry: practiceRegistry});

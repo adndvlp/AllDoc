@@ -1,4 +1,4 @@
-// Generado desde specs/psycopg.md por scripts/prepare-psycopg-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const psycopgKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/psycopg/instalacion-y-compatibilidad/definicion": [
     "Definición",

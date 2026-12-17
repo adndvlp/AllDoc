@@ -1,4 +1,4 @@
-// Generado desde specs/airflow.md por scripts/prepare-airflow-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const airflowKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/airflow/orquestacion/definicion": [
     "Definición",

@@ -3,7 +3,7 @@ import {mountPracticeEditor, type EditorHandle, type EditorLocation} from '@site
 import type {RunRequest, RuntimeSchema, Workspace} from '@site/src/practice/contracts';
 import type {SemanticCompletion} from '@site/src/practice/editor-completion';
 
-export default function PracticeEditor(props: {workspace: Workspace; schema: RuntimeSchema; helpId: string;
+export default function PracticeEditor(props: {label: string; workspace: Workspace; schema: RuntimeSchema; helpId: string;
   focusRequest?: number;
   diagnostic?: EditorLocation;
   onChange(id: string, path: string, content: string): void; onExecute(selection?: RunRequest['selection']): void;
@@ -26,6 +26,7 @@ export default function PracticeEditor(props: {workspace: Workspace; schema: Run
   useEffect(() => {
     let cancelled = false; setError(null);
     void mountPracticeEditor(parent.current!, {...latest.current,
+      label:()=>latest.current.label,
       onChange: (...args) => latest.current.onChange(...args), onExecute: (...args) => latest.current.onExecute(...args),
       onComplete: (...args) => latest.current.onComplete?.(...args) ?? Promise.resolve(null),
       onSelection: (...args) => latest.current.onSelection?.(...args)})

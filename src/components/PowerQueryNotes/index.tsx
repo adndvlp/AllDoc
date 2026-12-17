@@ -3,7 +3,7 @@ import {ConceptNote} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import styles from '../SqlNotes/styles.module.css';
 
-function PowerQuerySetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar los datos de Power Query</summary>
     <p>Usa el editor de Power Query en Power BI Desktop o en Excel. Los conectores y algunos comandos dependen de la versión y la plataforma.</p>
@@ -20,5 +20,5 @@ export function PowerQueryCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Power Query');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="power-query" language="powerquery"
-    controls={<PowerQuerySetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

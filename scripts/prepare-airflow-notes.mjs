@@ -1,4 +1,4 @@
-import {createCourseArchive, emitCourse, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {createCourseArchive, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
 
 function parseLab(data) {
   const orders = /^cat > \/tmp\/alldoc_airflow\/orders\.csv <<'CSV'\n([\s\S]+?)\nCSV$/m.exec(data)?.[1];
@@ -9,21 +9,24 @@ function parseLab(data) {
   return {orders, template};
 }
 
-async function prepareAirflowSource(markdown) {
+export async function prepareAirflowSource(markdown) {
   const {groups, bootstrap: {orders, template}} = parseCourse(markdown, 'airflow', parseExternalExample, /;\s*/, parseLab);
+  async function build(salesExample) {
+    if (salesExample?.language !== 'python') throw new Error('Falta el ejemplo del pipeline de ventas de Airflow');
+    const salesBody = salesExample.code.split('\n').map(line => line ? '    ' + line : '').join('\n');
+    const sales = template.replace('dag_id="alldoc_ejemplo"', 'dag_id="alldoc_resumen_ventas"')
+      .replace(/\n    pass$/, '\n' + salesBody);
+    const lab = await createCourseArchive('airflow-laboratorio', {
+      'orders.csv': orders, 'dag_ejemplo.py': template, 'dag_resumen_ventas.py': sales,
+    });
+    return {'airflow-laboratorio.zip': lab};
+  }
+  if (!groups.length) return {groups,dependentDownload:{source:'pipeline-ventas/definicion',example:'1',build}};
   const salesExample = groups.find(group => group.key === 'pipeline-ventas')?.children[0]?.body.examples[0];
-  if (salesExample?.language !== 'python') throw new Error('Falta el ejemplo del pipeline de ventas de Airflow');
-  const salesBody = salesExample.code.split('\n').map(line => line ? '    ' + line : '').join('\n');
-  const sales = template.replace('dag_id="alldoc_ejemplo"', 'dag_id="alldoc_resumen_ventas"')
-    .replace(/\n    pass$/, '\n' + salesBody);
-  const lab = await createCourseArchive('airflow-laboratorio', {
-    'orders.csv': orders, 'dag_ejemplo.py': template, 'dag_resumen_ventas.py': sales,
-  });
-  return {groups, downloads: {'airflow-laboratorio.zip': lab}};
+  return {groups,downloads:await build(salesExample)};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'airflow', component: 'Airflow',
-    parse: prepareAirflowSource, check: process.argv.includes('--check')});
-  console.log(`airflow: ${count} fichas cotejadas con specs/airflow.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'airflow'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

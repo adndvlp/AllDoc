@@ -9,7 +9,7 @@ test('excel: catálogo, referencias entre hojas, recálculo y persistencia', asy
   await page.goto('/', {waitUntil: 'networkidle'});
   const catalog = page.locator('[data-catalog]');
   await catalog.locator('[data-catalog-item="hojas-de-calculo"] > details > summary').click();
-  await catalog.getByLabel('Excel', {exact: true}).click();
+  await catalog.locator('summary[aria-label="Excel"]').click();
   const group = catalog.locator('[data-excel-group="agregaciones"]');
   await expect(group.locator('details')).not.toHaveAttribute('open', '');
   await group.getByLabel('Agregaciones', {exact: true}).click();

@@ -1,4 +1,4 @@
-// Generado desde specs/matplotlib.md por scripts/prepare-matplotlib-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const matplotlibKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/matplotlib/fundamentos/definicion": [
     "matplotlib",

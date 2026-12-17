@@ -103,7 +103,7 @@ function splitHeadings(markdown, marker) {
 }
 
 export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\s*/, parseBootstrap = pythonBootstrap,
-  {areaId = 'analisis-de-datos', dataRequired = true, parseNote, allowRelatedOnly} = {}) {
+  {areaId = 'analisis-de-datos', dataRequired = true, parseNote, allowRelatedOnly, prepareBlocks} = {}) {
   if (!routeSegment.test(areaId) || !routeSegment.test(tool)) throw new Error('Área o herramienta inválidas para la ruta');
   const prefix = areaId + '/' + tool;
   const sections = splitHeadings(markdown.replaceAll('\r\n', '\n'), '## ').slice(1);
@@ -113,6 +113,7 @@ export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\
     throw new Error('Faltan los datos compartidos o las fuentes de ' + tool);
   }
   const bootstrap = data ? parseBootstrap(data) : undefined;
+  const extract = prepareBlocks?.({text:markdown.replaceAll('\r\n','\n'),tool,bootstrap});
   if (data && !bootstrap) throw new Error('No se pudieron preparar los datos de ' + tool);
   const groupKeys = new Set();
   const groups = sections.map(section => {
@@ -139,7 +140,11 @@ export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\
       noteKeys.add(leaf);
       return {meta: {id, label, description, keywords}, body: {id, remember, ...(note ? {note} : {}),
         ...details,
-        examples: examples.map((example, index) => parseExample(example, `${tool}/${key}/${leaf}/${index + 1}`, note))}};
+        examples: examples.map((example, index) => {
+          const visual = extract?.(example);
+          const result = parseExample(visual?.source ?? example, `${tool}/${key}/${leaf}/${index + 1}`, note, visual?.blocks);
+          return visual ? {...result,blocks:visual.blocks} : result;
+        })}};
     });
     if (children[0]?.meta.label !== 'Definición') throw new Error(`Falta Definición inicial en ${key}`);
     return {key, label, children};
@@ -147,40 +152,34 @@ export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\
   return {groups, bootstrap};
 }
 
-export async function emitCourse({
-  tool, component, dataset, parse, check, shortcuts, dataExtension = 'py', outputRoot = new URL('../../', import.meta.url),
-}) {
-  const {groups, bootstrap, download = bootstrap, downloads = {}} = await parse(await readFile(new URL('../../specs/' + tool + '.md', import.meta.url), 'utf8'));
-  const generated = `// Generado desde specs/${tool}.md por scripts/prepare-${tool}-notes.mjs.\n`;
+/** En memoria para que la publicación y la migración comparen las mismas salidas. */
+export function courseFiles({tool,component,dataset,shortcuts,dataExtension='py'}, {groups,bootstrap,download=bootstrap,downloads={}}, {migrated=false}={}) {
+  const files = new Map();
+  const emit = (path,bytes) => {
+    if (files.has(path)) throw Error('Archivo de curso duplicado: '+path);
+    files.set(path,bytes);
+  };
+  const generated = migrated ? "// Generado por npm run content:generate. Edita las fuentes Markdown.\n" : `// Generado desde specs/${tool}.md por scripts/prepare-${tool}-notes.mjs.\n`;
   const identifier = value => value.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-  async function emit(name, content) {
-    const path = new URL(name, outputRoot);
-    if (check) {
-      if (!(await readFile(path)).equals(Buffer.from(content))) throw new Error(`Archivo desactualizado: ${name}`);
-      return;
-    }
-    await mkdir(new URL('.', path), {recursive: true});
-    await writeFile(path, content);
-  }
   const curriculum = groups.map(({key, label, children}) => ({key, label,
     children: children.map(({meta: {id, label, description}}) => ({id, label, description})),
   }));
   const keywords = Object.fromEntries(groups.flatMap(group => group.children.map(({meta}) => [meta.id, meta.keywords])));
-  await emit(`src/content/${tool}-curriculum.ts`, generated + `export const ${identifier(tool)}Curriculum = ` + JSON.stringify(curriculum, null, 2) + ';\n');
-  await emit(`src/content/${tool}-search-keywords.ts`, generated + `export const ${identifier(tool)}Keywords: Readonly<Record<string, readonly string[]>> = ` + JSON.stringify(keywords, null, 2) + ';\n');
+  emit(`src/content/${tool}-curriculum.ts`, generated + `export const ${identifier(tool)}Curriculum = ` + JSON.stringify(curriculum, null, 2) + ';\n');
+  emit(`src/content/${tool}-search-keywords.ts`, generated + `export const ${identifier(tool)}Keywords: Readonly<Record<string, readonly string[]>> = ` + JSON.stringify(keywords, null, 2) + ';\n');
   if (dataset) {
     const exportName = identifier(dataset) + 'Bootstrap';
-    await emit(`src/practice/datasets/rows/${dataset}.ts`, generated + `export const ${exportName} = ` + JSON.stringify(bootstrap) + ';\n');
-    await emit(`static/practice/${tool}/datos.${dataExtension}`, download + '\n');
+    emit(`src/practice/datasets/rows/${dataset}.ts`, generated + `export const ${exportName} = ` + JSON.stringify(bootstrap) + ';\n');
+    emit(`static/practice/${tool}/datos.${dataExtension}`, download + '\n');
   }
   for (const [name, content] of Object.entries(downloads)) {
-    await emit(`static/practice/${tool}/${name}`, typeof content === 'string' ? content + '\n' : content);
+    emit(`static/practice/${tool}/${name}`, typeof content === 'string' ? content + '\n' : content);
   }
   for (const group of groups) {
-    await emit(`src/content/notes/${tool}/${group.key}.ts`, generated + 'export const notes = ' + JSON.stringify(group.children.map(({body}) => body), null, 2) + ';\n');
+    emit(`src/content/notes/${tool}/${group.key}.ts`, generated + 'export const notes = ' + JSON.stringify(group.children.map(({body}) => body), null, 2) + ';\n');
     for (const {meta} of group.children) {
       const mdx = `---\nhide_table_of_contents: true\n---\n\nimport {${component}CourseCard} from '@site/src/components/${component}Notes';\nimport {notes} from '@site/src/content/notes/${tool}/${group.key}';\n\n<${component}CourseCard note={notes.find(note => note.id === ${JSON.stringify(meta.id)})} />\n`;
-      await emit(`docs/${meta.id}.mdx`, mdx);
+      emit(`docs/${meta.id}.mdx`, mdx);
     }
   }
   if (shortcuts) {
@@ -189,7 +188,7 @@ export async function emitCourse({
     const routes = [[root, first], ...groups.map(({key, children}) => [root + '/' + key, children[0].meta.id])];
     for (const [source, target] of routes) {
       const destination = '/apuntes/' + target;
-      await emit(`static/apuntes/${source}/index.html`, `<!doctype html>
+      emit(`static/apuntes/${source}/index.html`, `<!doctype html>
 <!-- Generado desde specs/${tool}.md por scripts/prepare-${tool}-notes.mjs. -->
 <html lang="es-MX">
 <head>
@@ -210,5 +209,20 @@ export async function emitCourse({
 `);
     }
   }
-  return groups.reduce((count, group) => count + group.children.length, 0);
+  return files;
+}
+
+export async function emitCourse(options) {
+  const {tool,parse,check,outputRoot=new URL('../../',import.meta.url)}=options;
+  const course=await parse(await readFile(new URL('../../specs/' + tool + '.md', import.meta.url), 'utf8'));
+  for (const [name,content] of courseFiles(options,course)) {
+    const path = new URL(name, outputRoot);
+    if (check) {
+      if (!(await readFile(path)).equals(Buffer.from(content))) throw new Error(`Archivo desactualizado: ${name}`);
+    } else {
+      await mkdir(new URL('.',path),{recursive:true});
+      await writeFile(path,content);
+    }
+  }
+  return course.groups.reduce((count, group) => count + group.children.length, 0);
 }

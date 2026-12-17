@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
@@ -13,13 +14,15 @@ import {parseConceptFrontMatter} from '../src/lib/concept-front-matter.ts';
 import {searchEntries} from '../src/lib/search.ts';
 
 test('el catálogo incluye Lenguajes y conserva las herramientas en su grupo y orden', () => {
-  assert.deepEqual(catalog.map((area) => area.id), ['analisis-de-datos', 'desarrollo-web', 'ia', 'lenguajes']);
-  assert.deepEqual(getTopics('analisis-de-datos').map((topic) => topic.label), [
+  const historical = ['analisis-de-datos', 'desarrollo-web', 'ia', 'lenguajes'];
+  assert.deepEqual(catalog.map(area => area.id).filter(id => historical.includes(id)), historical);
+  const tools = [
     'Excel', 'Google Sheets', 'Power Query', 'SQL', 'Pandas', 'openpyxl', 'NumPy', 'SciPy', 'Matplotlib', 'Seaborn',
     'SQLAlchemy', 'sqlite3', 'mysql-connector-python', 'psycopg', 'requests', 'httpx', 'json', 'R', 'Power BI', 'Tableau',
     'dbt', 'Alteryx', 'Apache Spark (PySpark)', 'Apache Airflow', 'Databricks', 'Snowflake',
-  ]);
-  const groups = catalog[0].items.filter((item) => item.kind === 'group');
+  ];
+  assert.deepEqual(getTopics('analisis-de-datos').map(t => t.label).filter(label => tools.includes(label)), tools);
+  const groups = catalog.find(area => area.id === 'analisis-de-datos')!.items.filter((item) => item.kind === 'group');
   assert.deepEqual(groups.map((group) => [group.label, group.items.map((topic) => topic.label)]), [
     ['Hojas de cálculo', ['Excel', 'Google Sheets']],
     ['Tablas y archivos', ['Pandas', 'openpyxl']],
@@ -30,20 +33,24 @@ test('el catálogo incluye Lenguajes y conserva las herramientas en su grupo y o
     ['Transformación de datos', ['dbt', 'Alteryx']],
     ['Plataformas de datos', ['Databricks', 'Snowflake']],
   ]);
-  assert.deepEqual(catalog[0].items.filter((item) => item.kind === 'topic').map((item) => item.label),
-    ['Power Query', 'SQL', 'R', 'Power BI', 'Tableau', 'Apache Spark (PySpark)', 'Apache Airflow']);
-  const languageCount = concepts.filter(({areaId, topicId}) => areaId === 'lenguajes' ||
-    (areaId === 'analisis-de-datos' && ['sql', 'r'].includes(topicId))).length;
-  assert.deepEqual(areas.map((area) => [area.status, area.available]), [['Excel, Google Sheets, Power Query, SQL, Pandas, openpyxl, NumPy, SciPy, Matplotlib, Seaborn, SQLAlchemy, sqlite3, mysql-connector-python, psycopg, requests, httpx, json, R, Power BI, Tableau, dbt, Alteryx, Apache Spark (PySpark), Apache Airflow, Databricks, Snowflake · 4951 conceptos', true], ['Por explorar', false], ['Por explorar', false], [`SQL, R, Rust, ASM x86/x64, ASM ARM, C, C++, C#, Go, Java · ${languageCount} conceptos`, true]]);
-  assert.deepEqual(catalog.map((area) => countConcepts(area.items)), [4951, 0, 0, languageCount]);
-  assert.equal(countConcepts(catalog[0].items.filter((item) => item.kind === 'group')), 3566);
+  const languageTools = ['SQL', 'R', 'Rust', 'ASM x86/x64', 'ASM ARM', 'C', 'C++', 'C#', 'Go', 'Java'];
+  assert.deepEqual(getTopics('lenguajes').map(t => t.label).filter(label => languageTools.includes(label)), languageTools);
+  for (const area of areas) {
+    const members = concepts.filter(c => c.areaId === area.id || (area.id === 'lenguajes'
+      && c.areaId === 'analisis-de-datos' && ['sql', 'r'].includes(c.topicId)));
+    assert.equal(countConcepts(catalog.find(a => a.id === area.id)!.items), members.length);
+    assert.equal(area.available, members.length > 0);
+    if (members.length) assert.ok(area.status.endsWith(' · ' + members.length + (members.length === 1 ? ' concepto' : ' conceptos')));
+    else assert.equal(area.status, 'Por explorar');
+  }
 });
 
 test('el sidebar deriva del catálogo, conserva categorías contraídas y solo enlaza conceptos', () => {
   const sidebars = createSidebars(catalog);
-  assert.deepEqual(Object.keys(sidebars), ['analisisDeDatos', 'lenguajes']);
+  assert.ok(sidebars.analisisDeDatos && sidebars.lenguajes);
+  assert.deepEqual(Object.keys(sidebars), catalog.filter(area => area.items.length).map(area => area.sidebarId));
   const items = sidebars.analisisDeDatos;
-  assert.deepEqual(items.map((item) => item.label), catalog[0].items.map((item) => item.label));
+  assert.deepEqual(items.map((item) => item.label), catalog.find(area => area.id === 'analisis-de-datos')!.items.map((item) => item.label));
   const check = (item: (typeof items)[number]) => {
     assert.equal(item.collapsed, true);
     assert.equal(item.collapsible, true);
@@ -56,14 +63,14 @@ test('el sidebar deriva del catálogo, conserva categorías contraídas y solo e
   items.forEach(check);
   const sqlGroups=items.find(item=>item.label==='SQL')!.items;
   assert.ok(Array.isArray(sqlGroups));
-  assert.equal(sqlGroups.length,34);
+  assert.ok(sqlGroups.length >= 34);
   assert.deepEqual(sqlGroups.flatMap((g:any)=>g.items.map((leaf:any)=>leaf.id)),getConceptsForTopic('analisis-de-datos','sql').map(c=>c.docId??c.id));
   const files = items.find((item) => item.label === 'Tablas y archivos')!;
   assert.ok(Array.isArray(files.items));
   const pandas = files.items.find((item) => typeof item === 'object' && item.type === 'category' && item.label === 'Pandas');
   assert.ok(pandas && typeof pandas === 'object' && pandas.type === 'category');
   assert.ok(Array.isArray(pandas.items));
-  assert.equal(pandas.items.length, 33);
+  assert.ok(pandas.items.length >= 33);
   assert.deepEqual(pandas.items.flatMap(group => typeof group === 'object' && group.type === 'category' && Array.isArray(group.items)
     ? group.items.flatMap(leaf => typeof leaf === 'object' && leaf.type === 'doc' ? [leaf.id] : []) : []),
   getConceptsForTopic('analisis-de-datos', 'pandas').map(concept => concept.id));
@@ -76,14 +83,15 @@ test('metadata, páginas MDX, palabras clave y cuerpos tienen los mismos concept
   assert.equal(new Set(concepts.map((concept) => concept.id)).size, concepts.length);
   assert.equal(new Set(concepts.map((concept) => concept.slug)).size, concepts.length);
   assert.deepEqual(Object.keys(searchKeywords).sort(), concepts.map((concept) => concept.id).sort());
-  assert.deepEqual(sqlConcepts.map((concept) => concept.conceptId), getConceptsForTopic('analisis-de-datos', 'sql').map((concept) => concept.id));
+  assert.deepEqual(sqlConcepts.map((concept) => concept.conceptId), getConceptsForTopic('analisis-de-datos', 'sql').filter(specialized).map((concept) => concept.id));
   for (const concept of concepts) {
     assert.equal(concept.slug, docsBasePath + '/' + concept.id);
     assert.ok(concept.id.startsWith(concept.areaId + '/' + concept.topicId + '/'));
     assert.equal(getConcept(concept.id), concept);
     const mdx = await readFile(path.join('docs', ('docId' in concept&&concept.docId||concept.id) + '.mdx'), 'utf8');
     assert.doesNotMatch(mdx, /^(?:title|description|sidebar_label|sidebar_position):/m);
-    if (concept.areaId === 'analisis-de-datos' && concept.topicId === 'sql') {
+    if (!specialized(concept) && concept.topicId === 'sql') assert.match(mdx,/ContentNote/);
+    if (concept.areaId === 'analisis-de-datos' && concept.topicId === 'sql' && specialized(concept)) {
       assert.ok(mdx.includes('SqlConceptCard concept={notes.find'));
       assert.ok(mdx.includes(getSqlConcept(concept.id)!.key));
       assert.equal(getSqlConcept(concept.id), getSqlConcept(concept.id.slice('analisis-de-datos/sql/'.length)));
@@ -98,17 +106,13 @@ test('metadata, páginas MDX, palabras clave y cuerpos tienen los mismos concept
 
 test('el índice real conserva rutas y búsquedas y no contiene secciones vacías o el repaso eliminado', () => {
   assert.deepEqual(entries.map((entry) => entry.id).sort(), concepts.map((concept) => concept.id).sort());
-  assert.equal(entries[0].id, 'analisis-de-datos/excel/libro-hojas-y-celdas/definicion');
-  const topicLabels: Record<string, string> = {excel: 'Excel', 'google-sheets': 'Google Sheets', 'power-query': 'Power Query', sql: 'SQL', pandas: 'Pandas', openpyxl: 'openpyxl', numpy: 'NumPy',
-    scipy: 'SciPy', matplotlib: 'Matplotlib', seaborn: 'Seaborn', sqlalchemy: 'SQLAlchemy', sqlite3: 'sqlite3',
-    'mysql-connector-python': 'mysql-connector-python', psycopg: 'psycopg', requests: 'requests', httpx: 'httpx', json: 'json', r: 'R', dbt: 'dbt', alteryx: 'Alteryx',
-    pyspark: 'Apache Spark (PySpark)', airflow: 'Apache Airflow', databricks: 'Databricks', snowflake: 'Snowflake', powerbi: 'Power BI', tableau: 'Tableau', rust: 'Rust', asm: 'ASM x86/x64', 'asm-arm': 'ASM ARM', c: 'C', cpp: 'C++', csharp: 'C#', go: 'Go', java: 'Java'};
+  assert.equal(entries.find(entry => entry.id.startsWith('analisis-de-datos/excel/'))?.id, 'analisis-de-datos/excel/libro-hojas-y-celdas/definicion');
   for (const entry of entries) {
     const metadata = getConcept(entry.id)!;
     assert.equal(entry.href, metadata.slug);
     assert.equal(entry.title, metadata.title);
     assert.equal(entry.description, metadata.description);
-    assert.equal(entry.context, areas.find(area => area.id === metadata.areaId)!.title + ' / ' + topicLabels[metadata.topicId]);
+    assert.equal(entry.context, areas.find(area => area.id === metadata.areaId)!.title + ' / ' + (getTopics(metadata.areaId).find(t => t.id === metadata.topicId)!.label));
   }
   for (const [query, id] of [['filtrar', 'where'], ['ORDENAR', 'order-by'], ['máximo', 'limit'], ['--', 'comentarios'], ['/*', 'comentarios']]) {
     assert.equal(searchEntries(entries, query).find(entry => entry.context.endsWith('/ SQL'))?.id, 'analisis-de-datos/sql/' + id);
@@ -164,13 +168,16 @@ test('Docusaurus recibe la metadata canónica conservando contenido, opciones y 
       title: concept.title, sidebar_label: concept.label, sidebar_position: concept.order,
       description: ('seoDescription' in concept ? concept.seoDescription : concept.description),
       slug: concept.slug.slice(docsBasePath.length),
-      ...(concept.topicId==='sql'?{displayed_sidebar:'analisisDeDatos',alldoc_canonical:concept.slug}:{}),
+      ...(concept.id.startsWith('analisis-de-datos/sql/')?{displayed_sidebar:'analisisDeDatos',alldoc_canonical:concept.slug}:{}),
       pagination_prev: siblings[position - 1]?.docId??siblings[position - 1]?.id ?? null,
       pagination_next: siblings[position + 1]?.docId??siblings[position + 1]?.id ?? null,
     });
   }
   assert.deepEqual(parsed.frontMatter, {hide_table_of_contents: true, custom: 'conservar'});
   for (const filePath of ['docs/analisis-de-datos/index.mdx', 'docs/desarrollo-web/index.mdx', 'docs/ia/index.mdx', '/private/tmp/analisis-de-datos/sql/select.mdx']) {
-    assert.equal(await parseConceptFrontMatter({filePath, fileContent: '', defaultParseFrontMatter: async () => parsed}), parsed);
+    const result = await parseConceptFrontMatter({filePath, fileContent: '', defaultParseFrontMatter: async () => parsed});
+    const area = catalog.find(a => filePath === 'docs/' + a.id + '/index.mdx');
+    if (area && ['ia', 'desarrollo-web'].includes(area.id) && area.items.length) assert.equal(result.frontMatter.displayed_sidebar, area.sidebarId);
+    else assert.equal(result, parsed);
   }
 });

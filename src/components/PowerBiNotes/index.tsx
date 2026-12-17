@@ -3,7 +3,7 @@ import {ConceptNote} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import styles from '../SqlNotes/styles.module.css';
 
-function PowerBiSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar el modelo de Power BI</summary>
     <p>Usa Power BI Desktop en Windows para preparar el modelo. Cada ficha indica cuándo necesitas Power BI Service, Fabric o Report Builder.</p>
@@ -21,5 +21,5 @@ export function PowerBiCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Power BI');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="powerbi" language="dax"
-    controls={<PowerBiSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

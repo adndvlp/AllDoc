@@ -33,6 +33,10 @@ export function getDatasetManifest(reference: DatasetReference): DatasetManifest
   return manifests.find(manifest =>
     manifest.reference.id === reference.id && manifest.reference.version === reference.version);
 }
+export function getPythonSchema(reference: DatasetReference) {
+  const manifest=getDatasetManifest(reference);
+  return manifest && pythonDatasets.get(manifest)?.schema;
+}
 export async function loadPracticeDataset(reference:DatasetReference){
   const manifest = getDatasetManifest(reference);
   if (!manifest || pythonDatasets.has(manifest)) throw new Error('Dataset tabular desconocido o versión no disponible');

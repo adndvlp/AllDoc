@@ -1,4 +1,4 @@
-// Generado desde specs/snowflake.md por scripts/prepare-snowflake-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const snowflakeKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/snowflake/arquitectura/definicion": [
     "Arquitectura",

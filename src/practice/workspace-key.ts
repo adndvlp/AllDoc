@@ -1,4 +1,5 @@
 import type {DatasetReference} from './contracts.ts';
+import {identifier} from './guards.ts';
 import {asmDataset, asmRuntimeId, asmToolKey} from './adapters/asm/environment.ts';
 import {asmRecipeExampleIds} from './adapters/asm/examples.ts';
 import {cDatasetForExample, cRuntimeId, cToolKey} from './adapters/c/environment.ts';
@@ -14,6 +15,7 @@ export function encodeWorkspaceKey(toolKey: string, profileId: string, dataset: 
 }
 
 export function isWorkspaceKey(key: unknown, toolKey: string, profileId: string, dataset: DatasetReference): key is string {
+  if (!identifier(key)) return false;
   if (toolKey === cToolKey && profileId === cRuntimeId) return cPracticeExampleIds.some(example => {
     const expected = cDatasetForExample(example);
     return dataset.id === expected.id && dataset.version === expected.version && key === encodeWorkspaceKey(toolKey, profileId, dataset, example);

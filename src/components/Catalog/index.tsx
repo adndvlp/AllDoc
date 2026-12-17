@@ -3,14 +3,19 @@ import Link from '@docusaurus/Link';
 import {catalog, countConcepts, type CatalogNode} from '@site/src/content/catalog';
 import type {AreaId} from '@site/src/content/areas';
 import type {ConceptMeta} from '@site/src/content/concepts';
-import {sqlPathForLocation} from '@site/src/content/sql/placements';
+import {contentIndex} from '@site/src/content/indexes';
 import Icon from '@site/src/components/Icon';
 import TopicIcon from '@site/src/components/TopicIcon';
 import styles from './styles.module.css';
 
+function destination(areaId: AreaId, concept: ConceptMeta) {
+  const target = contentIndex.target(areaId,concept.id);
+  return target?.kind === 'doc' ? target.page.path : concept.slug;
+}
+
 function Concepts({concepts,areaId,compact=false}:{concepts:readonly ConceptMeta[];areaId:AreaId;compact?:boolean}){
  return <ul className={styles.concepts}>{concepts.map(concept=><li key={concept.id}>
-  <Link to={compact?sqlPathForLocation(concept.id,areaId as 'analisis-de-datos'|'lenguajes')??concept.slug:concept.slug} aria-label={compact?concept.label:undefined}>
+  <Link to={destination(areaId,concept)} aria-label={compact?concept.label:undefined}>
    <span><strong>{compact?concept.label:concept.title}</strong><span>{compact?concept.description:concept.label}</span></span><Icon name="arrow" size={16}/>
   </Link>
  </li>)}</ul>;
@@ -24,7 +29,7 @@ function CatalogItem({node, prefix}: {node: CatalogNode; prefix: string}) {
     <details className={styles.disclosure}>
       <summary className={styles.trigger} aria-label={node.label} aria-describedby={count || hint ? descriptionId : undefined}>
         <span className={styles.chevron} aria-hidden="true">›</span>
-        <span className={styles.icon}><TopicIcon label={node.label} /></span>
+        <span className={styles.icon}> {node.kind === 'topic' && node.icon ? <Icon name={node.icon} size={16} /> : <TopicIcon label={node.label} />}</span>
         <span className={styles.copy}><span className={styles.name}>{node.label}</span>{hint && <span className={styles.hint}>{hint}</span>}</span>
         <span id={descriptionId} className={styles.count}>{count ? `${count} ${count === 1 ? 'concepto' : 'conceptos'}` : null}<span className="sr-only">{hint ? ` ${hint}` : ''}</span></span>
       </summary>

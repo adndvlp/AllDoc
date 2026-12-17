@@ -1,7 +1,8 @@
+import type {areaIds} from './generated/catalog.ts';
 import type {IconName} from '../components/Icon';
 import {catalog, getTopics} from './catalog.ts';
 
-export type AreaId = 'analisis-de-datos' | 'desarrollo-web' | 'ia' | 'lenguajes';
+export type AreaId = 'analisis-de-datos' | 'desarrollo-web' | 'ia' | 'lenguajes' | typeof areaIds[number];
 
 type Area = {
   id: AreaId;

@@ -1,4 +1,4 @@
-import {emitCourse, fence, parseCourse} from './lib/course-notes.mjs';
+import {fence, parseCourse} from './lib/course-notes.mjs';
 
 const nativeGroups = new Set(['query', 'funciones-de-base-de-datos', 'importacion-y-fuentes-externas']);
 const nativeFormulas = new Set([
@@ -42,7 +42,6 @@ function workbook(data) {
 export const parseGoogleSheetsSource = markdown => parseCourse(markdown, 'google-sheets', parseExample, /;\s*/, workbook);
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'google-sheets', component: 'GoogleSheets', dataset: 'google-sheets-ventas',
-    dataExtension: 'json', parse: parseGoogleSheetsSource, check: process.argv.includes('--check')});
-  console.log(`Google Sheets: ${count} fichas cotejadas con specs/google-sheets.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'google-sheets'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

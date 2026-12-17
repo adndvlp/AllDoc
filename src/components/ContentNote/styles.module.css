@@ -1,0 +1,11 @@
+.note { overflow-wrap: anywhere; color: var(--text-secondary); }
+.note h2 { font-size: 1rem; line-height: 1.4; font-weight: 600; color: var(--text-primary); margin: 0 0 .375rem; }
+.note p, .note ul, .note ol { margin: 0 0 .625rem; line-height: 1.55; }
+.note :is(p, ul, ol):last-child { margin-bottom: 0; }
+.note li + li { margin-top: .325rem; }
+.note :is(ul,ol) { padding-inline-start: 1.4rem; }
+.note li > p { margin: 0; }
+.note details > summary { font-size: .9rem; }
+.objective { margin-bottom: 1rem; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-size: .875rem; margin-bottom: .75rem; }
+.links a { min-height: 44px; display: inline-flex; align-items: center; }

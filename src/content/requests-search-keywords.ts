@@ -1,4 +1,4 @@
-// Generado desde specs/requests.md por scripts/prepare-requests-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const requestsKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/requests/http-y-apis/definicion": [
     "HTTP",

@@ -1,4 +1,4 @@
-// Generado desde specs/openpyxl.md por scripts/prepare-openpyxl-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/openpyxl/integraciones/definicion",

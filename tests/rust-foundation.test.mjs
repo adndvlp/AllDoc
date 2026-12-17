@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile, readdir} from 'node:fs/promises';
@@ -135,13 +136,13 @@ test('Rust publica sus fichas con identidad canónica en catálogo, sidebar y b�
   const rust = getTopics('lenguajes').find(topic => topic.id === 'rust');
   assert.ok(rust, 'Rust aparece en Lenguajes');
   assert.ok(!getTopics('analisis-de-datos').some(topic => topic.id === 'rust'));
-  assert.deepEqual(rust.sections.map(({id, label, collapsed, concepts}) => ({id, label, collapsed, ids: concepts.map(concept => concept.id)})),
+  assert.deepEqual(rust.sections.filter(section=>section.concepts.some(specialized)).map(({id, label, collapsed, concepts}) => ({id, label, collapsed, ids: concepts.filter(specialized).map(concept => concept.id)})),
     rustCurriculum.map(({key, label, collapsed, children}) => ({id: key, label, collapsed, ids: children.map(concept => concept.id)})));
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'Rust');
   assert.equal(sidebar.collapsed, true);
-  assert.deepEqual(sidebar.items.map(item => item.label), rustCurriculum.map(group => group.label));
+  assert.deepEqual(sidebar.items.map(item => item.label), rust.sections.map(group => group.label));
   const indexed = entries.filter(entry => entry.id.startsWith('lenguajes/rust/'));
-  assert.deepEqual(indexed.map(({id, href, context}) => ({id, href, context})),
+  assert.deepEqual(indexed.filter(specialized).map(({id, href, context}) => ({id, href, context})),
     publishedConcepts.map(({id, path}) => ({id, href: path, context: 'Lenguajes / Rust'})));
   const scope = indexed.find(entry => entry.id.endsWith('/ambito-de-bloque'));
   assert.ok(scope.keywords.includes('E0425'));

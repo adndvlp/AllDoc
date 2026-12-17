@@ -3,7 +3,7 @@ import {ConceptNote} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import styles from '../SqlNotes/styles.module.css';
 
-function DatabricksSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar el laboratorio de Databricks</summary>
     <p>Los ejemplos se ejecutan en tu workspace de Databricks con Unity Catalog. Los resultados de las fichas son los esperados para los datos de ejemplo.</p>
@@ -22,5 +22,5 @@ export function DatabricksCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Databricks');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="databricks" language="sql"
-    controls={<DatabricksSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

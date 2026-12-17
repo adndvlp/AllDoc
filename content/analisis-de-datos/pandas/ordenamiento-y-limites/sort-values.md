@@ -1,0 +1,38 @@
+---
+titulo: sort_values
+orden: 20
+busqueda:
+  - sort_values
+  - ordenar montos con desempate
+  - pandas ordenamiento y límites
+plantilla: curso
+---
+
+## Explicación
+
+Ordena una o más columnas y permite una dirección por columna.
+
+## Ejemplo [1] · Ordenar montos con desempate
+
+```python probar
+pedidos.sort_values(['monto','pedido_id'], ascending=[False,True])[['pedido_id','monto']]
+```
+
+ascending=False ordena de mayor a menor.
+
+### Resultado · Ver resultado en pandas 2.2.3
+
+```text
+   pedido_id  monto
+5        106    300
+1        102    200
+3        104    200
+2        103    150
+6        107    150
+0        101    100
+4        105     50
+```
+
+## Para recordar
+
+ascending=False ordena de mayor a menor.

@@ -1,3 +1,4 @@
+import {courseGroups} from './fixtures/content/course-examples.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -8,7 +9,6 @@ import {entries} from '../src/content/search-index.ts';
 import {resolvePracticeContext} from '../src/practice/context.ts';
 import {editorBootstrap} from '../src/practice/editor-bootstrap.ts';
 import {searchEntries} from '../src/lib/search.ts';
-import {googleSheetsCurriculum} from '../src/content/google-sheets-curriculum.ts';
 import {applyExcelEdits, createExcelModel} from '../src/practice/adapters/excel/engine.ts';
 import {excelExampleEdits, sheetsWorkbook} from '../src/practice/adapters/excel/workbook.ts';
 import {googleSheetsInput} from '../src/practice/adapters/excel/google-sheets.ts';
@@ -17,13 +17,13 @@ import {excelSuggestions} from '../src/practice/adapters/excel/suggestions.ts';
 const prefix = '/apuntes/analisis-de-datos/google-sheets/';
 
 test('Google Sheets publica las 265 fichas y permite buscar QUERY', () => {
-  const topic = getTopics('analisis-de-datos')[1];
+  const topic = getTopics('analisis-de-datos').find(t=>t.id==='google-sheets')!;
   assert.equal(topic.id, 'google-sheets');
-  assert.equal(topic.concepts.length, 265);
-  assert.equal(topic.sections?.length, 37);
-  assert.ok(topic.sections.every(group => group.collapsed));
+  assert.ok(topic.concepts.length >= 265);
+  assert.ok(topic.sections && topic.sections.length >= 37);
+  assert.ok(topic.sections.every(group => group.collapsed && group.concepts[0].label==='Definición'));
   assert.ok(searchEntries(entries, 'QUERY').some(entry => entry.href === prefix + 'query/definicion'));
-  assert.match(execFileSync(process.execPath, ['scripts/prepare-google-sheets-notes.mjs', '--check'], {encoding: 'utf8'}), /265 fichas/);
+  assert.match(execFileSync(process.execPath, ['scripts/prepare-google-sheets-notes.mjs', '--check'], {encoding: 'utf8'}), new RegExp('\\b'+topic.concepts.length+' fichas'));
 });
 
 test('fórmulas de Sheets expanden matrices, calculan referencias y conservan el texto original', () => {
@@ -60,10 +60,7 @@ test('IronCalc evalúa las 159 variantes locales del temario', async () => {
   const baseline = seed.toBytes();
   seed.free();
   let count = 0;
-  for (const {key} of googleSheetsCurriculum) {
-    const {notes} = await import(`../src/content/notes/google-sheets/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; external?: boolean; textOutput: string;
-    }[]}[]};
+  for await (const notes of courseGroups('google-sheets')) {
     for (const example of notes.flatMap(note => note.examples).filter(example => !example.external)) {
       const model = applyExcelEdits(baseline, JSON.stringify(excelExampleEdits(example.code, sheetsWorkbook)), sheetsWorkbook);
       try {

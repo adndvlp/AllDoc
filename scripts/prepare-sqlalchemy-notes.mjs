@@ -1,4 +1,4 @@
-import {emitCourse, fence, parseCourse, parseTextExample} from './lib/course-notes.mjs';
+import {fence, parseCourse, parseTextExample} from './lib/course-notes.mjs';
 
 function parseExample(part, id) {
   const {title, language, code, hint, heading, textOutput} = parseTextExample(part, id, 'Resultado(?: esperado)?', 'python|bash');
@@ -21,7 +21,6 @@ export function parseSqlalchemySource(markdown) {
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'sqlalchemy', component: 'Sqlalchemy', dataset: 'sqlalchemy-sales',
-    parse: parseSqlalchemySource, check: process.argv.includes('--check')});
-  console.log(`SQLAlchemy: ${count} fichas cotejadas con specs/sqlalchemy.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'sqlalchemy'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

@@ -1,4 +1,4 @@
-// Generado desde specs/airflow.md por scripts/prepare-airflow-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/airflow/compatibilidad/definicion",

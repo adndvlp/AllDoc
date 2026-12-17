@@ -1,4 +1,4 @@
-// Generado desde specs/powerbi.md por scripts/prepare-powerbi-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/powerbi/calidad-y-limpieza/definicion",

@@ -1,4 +1,4 @@
-// Generado desde specs/seaborn.md por scripts/prepare-seaborn-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/seaborn/histogramas/definicion",

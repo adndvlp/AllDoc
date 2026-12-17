@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
@@ -226,7 +227,7 @@ test('B5 publica las 29 fichas AArch64 en orden, con búsqueda y recetas locales
   const offset = basics.length + memoryAndFlow.length + callsAndProjects.length + localEnvironments.length;
   const sections = topic.sections.slice(offset, offset + aarch64Groups.length);
   assert.deepEqual(sections.map(section => [section.id,
-    section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), aarch64Groups);
+    section.concepts.filter(specialized).map(concept => concept.id.split('/').at(-1)).join(' ')]), aarch64Groups);
   assert.ok(sections.every(section => section.collapsed));
   const source = await readFile(new URL('../specs/asm-arm.md', import.meta.url), 'utf8');
   const {groups} = parseAsmArmSource(source);
@@ -281,7 +282,7 @@ test('B3 publica 42 fichas y lleva al proyecto ASM+C desde la búsqueda', () => 
   const offset = basics.length + memoryAndFlow.length;
   const sections = topic.sections.slice(offset, offset + callsAndProjects.length);
   assert.deepEqual(sections.map(section => [section.id,
-    section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), callsAndProjects);
+    section.concepts.filter(specialized).map(concept => concept.id.split('/').at(-1)).join(' ')]), callsAndProjects);
   assert.ok(sections.every(section => section.collapsed));
   const route = '/apuntes/lenguajes/asm-arm/proyectos/proyecto-vector';
   assert.ok(searchEntries(entries, 'biblioteca de estadísticas').some(item => item.href === route));
@@ -294,7 +295,7 @@ test('B4 publica las 16 fichas de QtARMSim y Linux EABI con sus dos entornos loc
   const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
   const offset = basics.length + memoryAndFlow.length + callsAndProjects.length;
   assert.deepEqual(topic.sections.slice(offset, offset + localEnvironments.length).map(section => [section.id,
-    section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), localEnvironments);
+    section.concepts.filter(specialized).map(concept => concept.id.split('/').at(-1)).join(' ')]), localEnvironments);
   assert.equal(groups.length, 2);
   for (const group of groups) {
     const qt = group.key === 'qtarmsim';
@@ -357,7 +358,7 @@ test('el proyecto ASM+C publica sus archivos juntos, con salida 12 y una receta 
 test('B1 publica los cinco grupos y sus 48 fichas en el orden del SDD', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'asm-arm');
   assert.deepEqual(topic.sections.slice(0, basics.length).map(section => [section.id,
-    section.concepts.map(concept => concept.id.split('/').at(-1)).join(' ')]), basics);
+    section.concepts.filter(specialized).map(concept => concept.id.split('/').at(-1)).join(' ')]), basics);
   for (const [query, leaf] of [['A32 T32 A64', 'arquitectura/conjuntos-instrucciones'],
     ['complemento a dos ARM', 'representacion/complemento-a-dos'],
     ['thumb_func', 'sintaxis/estado-directivas'], ['NZCV ARM', 'registros/nzcv'], ['SMULL', 'aritmetica/multiplicacion-larga']]) {
@@ -372,7 +373,7 @@ test('B2 publica las 51 fichas en orden y la búsqueda de ldr = lleva a la pseud
   for (const [index, [key, leaves]] of memoryAndFlow.entries()) {
     const section = topic.sections[basics.length + index];
     assert.equal(section?.id, key);
-    assert.deepEqual(section.concepts.map(concept => concept.id), leaves.split(' ').map(leaf => `lenguajes/asm-arm/${key}/${leaf}`));
+    assert.deepEqual(section.concepts.filter(specialized).map(concept => concept.id), leaves.split(' ').map(leaf => `lenguajes/asm-arm/${key}/${leaf}`));
     assert.ok(section.collapsed);
   }
   const route = '/apuntes/lenguajes/asm-arm/direccionamiento/direcciones-literales';

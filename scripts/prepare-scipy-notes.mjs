@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseTextExample} from './lib/course-notes.mjs';
+import {parseCourse, parseTextExample} from './lib/course-notes.mjs';
 
 const outputByExample = new Map([
   ['scipy/robusta/rankdata/1', '[1.  2.5 2.5 4.  5. ]\n[1. 2. 2. 3. 4.]'],
@@ -19,8 +19,9 @@ function parseExample(part, id) {
     resultLabel: 'Ver resultado esperado', ...(external ? {external: true} : {})};
 }
 
+export const parseScipySource = markdown => parseCourse(markdown, 'scipy', parseExample, /\s+/);
+
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'scipy', component: 'Scipy', dataset: 'scipy-business',
-    parse: markdown => parseCourse(markdown, 'scipy', parseExample, /\s+/), check: process.argv.includes('--check')});
-  console.log(`SciPy: ${count} fichas cotejadas con specs/scipy.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'scipy'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

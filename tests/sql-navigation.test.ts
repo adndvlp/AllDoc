@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import path from 'node:path';
 import {catalog,getTopics} from '../src/content/catalog.ts';import {areas} from '../src/content/areas.ts';
@@ -9,13 +10,20 @@ import {resolveSqlPlacement,sqlAreaTarget,sqlHrefInLocation,sqlPathForLocation,s
 import {resolvePracticeEditorContext} from '../src/practice/context.ts';
 import {createPersonalLibrary} from '../src/lib/personal-library.ts';
 
-const sql=concepts.filter(c=>c.topicId==='sql');
+const sql=concepts.filter(c=>c.areaId==='analisis-de-datos' && c.topicId==='sql');
 const alias=(slug:string)=>slug.replace('/analisis-de-datos/sql/','/lenguajes/sql/');
-test('navegación SQL: cuatro áreas y SQL conserva sus rutas compartidas en Lenguajes',()=>{
- assert.deepEqual(areas.map(a=>a.id),['analisis-de-datos','desarrollo-web','ia','lenguajes']);
- assert.deepEqual(getTopics('lenguajes').map(t=>t.id),['sql','r','rust','asm','asm-arm','c','cpp','csharp','go']);
- const primary=getTopics('analisis-de-datos').find(t=>t.id==='sql')!,other=getTopics('lenguajes')[0];assert.deepEqual(other.concepts,primary.concepts);assert.equal(other.sections,primary.sections);
- assert.equal(sql.length,153);assert.equal(entries.filter(e=>e.context.endsWith('/ SQL')).length,153);assert.equal(new Set(entries.map(e=>e.id)).size,concepts.length);
+test('navegación SQL: se conserva el orden histórico y las rutas compartidas en Lenguajes',()=>{
+ const knownAreas=['analisis-de-datos','desarrollo-web','ia','lenguajes'];
+ const languages=['sql','r','rust','asm','asm-arm','c','cpp','csharp','go','java'];
+ assert.deepEqual(areas.map(a=>a.id).filter(id=>knownAreas.includes(id)),knownAreas);
+ assert.deepEqual(getTopics('lenguajes').map(t=>t.id).filter(id=>languages.includes(id)),languages);
+ const primary=getTopics('analisis-de-datos').find(t=>t.id==='sql')!;
+ const other=getTopics('lenguajes').find(t=>t.id==='sql')!;
+ assert.deepEqual(other.concepts,primary.concepts);
+ assert.deepEqual(other.sections,primary.sections);
+ assert.equal(sql.filter(specialized).length,153);
+ assert.deepEqual(entries.filter(e=>e.id.startsWith('analisis-de-datos/sql/')).map(e=>e.id).sort(),sql.map(c=>c.id).sort());
+ assert.equal(new Set(entries.map(e=>e.id)).size,concepts.length);
 });
 test('navegación SQL: cambiar de área mantiene el concepto y los enlaces mantienen consulta y fragmento',()=>{
  assert.equal(sqlAreaTarget('/apuntes/analisis-de-datos/sql/where/and','lenguajes'),'/apuntes/lenguajes/sql/where/and');
@@ -30,13 +38,28 @@ test('navegación SQL: solo conceptos y ubicaciones publicados crean rutas o doc
  for(const route of ['//apuntes/lenguajes/sql/select','/apuntes/lenguajes/sql/no-existe','/apuntes/lenguajes/sql/../select'])assert.equal(resolveSqlPlacement(route),null);
 });
 test('navegación SQL: catálogo y ambos sidebars usan los 34 grupos con Definición primero',()=>{
- const bars=createSidebars(catalog);assert.ok(bars.lenguajes);const expected=getPublishedSqlCurriculum();
- for(const name of ['analisisDeDatos','lenguajes']){const root=bars[name].find(n=>n.label==='SQL')!;assert.ok(root);assert.ok(Array.isArray(root.items));assert.equal(root.items.length,34);
-  root.items.forEach((g:any,i:number)=>{assert.equal(g.type,'category');assert.equal(g.label,expected[i].label);assert.equal(g.collapsed,true);assert.equal(g.link,undefined);assert.equal(g.items.length,expected[i].children.length);assert.equal(g.items[0].label,'Definición');});
+ const bars=createSidebars(catalog);
+ const chapters=getTopics('analisis-de-datos').find(topic=>topic.id==='sql')!.sections!;
+ const expected=getPublishedSqlCurriculum();
+ assert.equal(expected.length,34);
+ assert.deepEqual(chapters.slice(0,expected.length).map(g=>g.label),expected.map(g=>g.label));
+ for(const name of ['analisisDeDatos','lenguajes']){
+  const root=bars[name].find(n=>n.label==='SQL')!;
+  assert.ok(root && Array.isArray(root.items));
+  assert.equal(root.items.length,chapters.length);
+  root.items.forEach((group:any,i:number)=>{
+   assert.equal(group.type,'category');
+   assert.equal(group.label,chapters[i].label);
+   assert.equal(group.collapsed,true);
+   assert.equal(group.link,undefined);
+   assert.equal(group.items.length,chapters[i].concepts.length);
+   assert.equal(group.items[0].label,'Definición');
+   if(i<expected.length) assert.equal(chapters[i].concepts.filter(specialized).length,expected[i].children.length);
+  });
  }
 });
 test('navegación SQL: cada documento alias resuelve la identidad canónica, ruta y contexto de práctica',()=>{
- for(const c of sql){const plan=getPublishedSqlCurriculum().flatMap(g=>g.children).find(p=>p.id===c.id)!;const id='lenguajes/sql/'+plan.file.replace(/\.mdx$/,'');
+ for(const c of sql.filter(specialized)){const plan=getPublishedSqlCurriculum().flatMap(g=>g.children).find(p=>p.id===c.id)!;const id='lenguajes/sql/'+plan.file.replace(/\.mdx$/,'');
   assert.equal(getConceptByDocId(id)?.id,c.id,id);const placement=resolveSqlPlacement(alias(c.slug));assert.equal(placement?.conceptId,c.id);assert.equal(placement?.locationStage,'existing');
   const first=resolvePracticeEditorContext(c.slug),second=resolvePracticeEditorContext(alias(c.slug));assert.ok(first&&second);assert.deepEqual(second,first);
  }

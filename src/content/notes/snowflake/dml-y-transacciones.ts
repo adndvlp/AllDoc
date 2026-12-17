@@ -1,4 +1,4 @@
-// Generado desde specs/snowflake.md por scripts/prepare-snowflake-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/snowflake/dml-y-transacciones/definicion",

@@ -1,4 +1,4 @@
-// Generado desde specs/dbt.md por scripts/prepare-dbt-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/dbt/semantic-layer-y-metricflow/definicion",

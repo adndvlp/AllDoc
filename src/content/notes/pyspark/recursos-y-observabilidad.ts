@@ -1,4 +1,4 @@
-// Generado desde specs/pyspark.md por scripts/prepare-pyspark-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/pyspark/recursos-y-observabilidad/definicion",
@@ -40,12 +40,12 @@ export const notes = [
       {
         "id": "pyspark/recursos-y-observabilidad/spill-gc-y-oom/1",
         "title": "Diagnosticar una agregación lenta",
+        "code": "",
         "steps": [
           "ejecutar una agregación",
           "abrir Spark UI > Stages > etapa lenta",
           "revisar Peak Execution Memory, Spill y GC Time."
         ],
-        "code": "",
         "external": true,
         "hint": "",
         "textOutput": "Se identifican métricas del stage; los datos pequeños pueden mostrar spill cero.",

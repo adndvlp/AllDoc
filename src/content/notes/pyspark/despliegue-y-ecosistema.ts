@@ -1,4 +1,4 @@
-// Generado desde specs/pyspark.md por scripts/prepare-pyspark-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/pyspark/despliegue-y-ecosistema/definicion",
@@ -58,6 +58,7 @@ export const notes = [
       {
         "id": "pyspark/despliegue-y-ecosistema/orquestacion-y-seguridad/1",
         "title": "Diseñar una ejecución diaria",
+        "code": "",
         "steps": [
           "crear una tarea spark-submit con fecha de proceso",
           "asignar identidad con mínimo privilegio",
@@ -65,7 +66,6 @@ export const notes = [
           "comprobar recuentos",
           "configurar reintentos y alertas."
         ],
-        "code": "",
         "external": true,
         "hint": "",
         "textOutput": "Un DAG externo ejecuta y monitorea el job; repetir la fecha no duplica datos si el job es idempotente.",

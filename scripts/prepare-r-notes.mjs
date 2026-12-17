@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse} from './lib/course-notes.mjs';
+import {parseCourse} from './lib/course-notes.mjs';
 import {rBasePackages, rPackages} from '../src/practice/adapters/r/environment.ts';
 
 const packages = new Set([...rPackages, ...rBasePackages]);
@@ -25,7 +25,6 @@ export const parseRSource = markdown => parseCourse(markdown, 'r', parseExample,
   data => data.match(/^```r\n([\s\S]+?)\n```$/m)?.[1]);
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'r', component: 'R', dataset: 'r-commerce', dataExtension: 'R',
-    parse: parseRSource, check: process.argv.includes('--check')});
-  console.log(`R: ${count} fichas cotejadas con specs/r.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'r'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

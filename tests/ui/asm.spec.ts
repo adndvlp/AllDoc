@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {codeFileTitle} from './code-file-title';
 import {readFile} from 'node:fs/promises';
 import {expectSelectedHeaderArea} from './header-helpers';
 
@@ -99,7 +100,7 @@ test('asm: estadísticas muestra informes normal y vacío y el ZIP C+ASM', async
   await expect(report.getByRole('region')).toContainText('n=6 sum=19 min=-7 max=12');
   await expect(report.getByRole('region')).toContainText('n=0 sum=0 min=NA max=NA');
   const project = note.locator('[data-asm-example="Validar la estructura de estadísticas desde C"]');
-  await expect(project.getByText('main.c', {exact: true})).toBeVisible();
+  await expect(codeFileTitle(project, 'main.c')).toBeVisible();
   await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
   await expect(project.getByRole('link', {name: 'Descargar proyecto ZIP'})).toHaveAttribute('href', '/practice/asm/estadisticas-c-asm.zip');
   await expect(report.getByRole('button', {name: 'Probar este ejemplo: Generar el informe en Linux x86-64', exact: true})).toBeVisible();
@@ -111,7 +112,7 @@ test('asm: MASM y códigos de E/S muestran perfiles y recetas de inspección', a
   await expect(page.getByRole('heading', {name: 'MASM', exact: true})).toBeVisible();
   const note = page.locator('[data-asm-concept]');
   await note.getByText('Inspeccionar en tu entorno', {exact: true}).click();
-  await expect(note.getByText(/Developer Command Prompt x64/)).toBeVisible();
+  await expect(note.locator('details[open]').getByText(/Developer Command Prompt x64/)).toBeVisible();
   await expect(note.locator('pre').filter({hasText: 'ml64 /nologo'})).toContainText('dumpbin /headers /symbols');
   await note.getByText('Ver inspección esperada', {exact: true}).click();
   await expect(note.getByRole('region')).toContainText('COFF AMD64');
@@ -148,7 +149,7 @@ test('asm: proyecto de módulos con rutas de archivos y descarga local', async (
   await expect(page.getByRole('heading', {name: 'Bibliotecas y Makefile', exact: true})).toBeVisible();
   const example = page.locator('[data-asm-example="Construir la biblioteca y ejecutar su prueba"]');
   for (const file of ['main.asm', 'lib/math.asm', 'include/constants.inc', 'Makefile']) {
-    await expect(example.getByText(file, {exact: true})).toBeVisible();
+    await expect(codeFileTitle(example, file)).toBeVisible();
   }
   await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
   await expect(example.locator('pre').filter({hasText: 'make build && make test'})).toBeVisible();

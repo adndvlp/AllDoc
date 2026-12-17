@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {codeFileTitle} from './code-file-title';
 import {readFile} from 'node:fs/promises';
 import {expectSelectedHeaderArea} from './header-helpers';
 
@@ -83,7 +84,7 @@ test('asm arm: proyecto ASM+C con archivos, descarga y salida esperada', async (
   await expect(page.getByRole('heading', {name: 'Biblioteca de estadísticas ASM+C', exact: true})).toBeVisible();
   const example = page.locator('[data-asm-arm-example="Construir y probar la biblioteca"]');
   for (const filename of ['arranque.s', 'main.c', 'estadisticas.s', 'verificar-abi.s', 'Makefile']) {
-    await expect(example.getByText(filename, {exact: true})).toBeVisible();
+    await expect(codeFileTitle(example, filename)).toBeVisible();
   }
   await example.getByText('Ejecutar en tu entorno', {exact: true}).click();
   const download = example.getByRole('link', {name: 'Descargar proyecto ZIP'});
@@ -109,7 +110,7 @@ test('asm arm: Cortex-M3 conecta el mapa de memoria con el proyecto descargable'
   await expect(page).toHaveURL(root + '/arranque');
   const project = page.locator('[data-asm-arm-example="Construir y arrancar el firmware Cortex-M3"]');
   for (const filename of ['reset.s', 'ejercicio.s', 'memoria.ld', 'Makefile']) {
-    await expect(project.getByText(filename, {exact: true})).toBeVisible();
+    await expect(codeFileTitle(project, filename)).toBeVisible();
   }
   await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
   const download = project.getByRole('link', {name: 'Descargar proyecto ZIP'});
@@ -133,7 +134,7 @@ test('asm arm: Raspberry Pi Zero enlaza el mapa y descarga el proyecto con cable
   await expect(page).toHaveURL(root + '/proyecto-led');
   const project = page.locator('[data-asm-arm-example="Construir el proyecto Raspberry Pi Zero"]');
   for (const filename of ['start.s', 'gpio.s', 'timer.s', 'memory.ld', 'Makefile', 'config.txt', 'README.md']) {
-    await expect(project.getByText(filename, {exact: true})).toBeVisible();
+    await expect(codeFileTitle(project, filename)).toBeVisible();
   }
   await expect(project.locator('pre').filter({hasText: 'pin 11'})).toContainText('GPIO27, pin 13');
   await project.getByText('Ejecutar en tu entorno', {exact: true}).click();
@@ -157,7 +158,7 @@ test('asm arm: Arduino Due conecta IRQ13 con el firmware y descarga sus seis arc
   await expect(page).toHaveURL(root + '/proyecto-due');
   const project = page.locator('[data-asm-arm-example="Construir el proyecto de Arduino Due"]');
   for (const filename of ['start.s', 'pio.s', 'systick.s', 'memory.ld', 'Makefile', 'README.md']) {
-    await expect(project.getByText(filename, {exact: true})).toBeVisible();
+    await expect(codeFileTitle(project, filename)).toBeVisible();
   }
   await expect(project.locator('pre').filter({hasText: 'bossac --port'})).toContainText('D7 / PC23');
   await project.getByText('Ejecutar en tu entorno', {exact: true}).click();

@@ -1,4 +1,4 @@
-// Generado desde specs/pyspark.md por scripts/prepare-pyspark-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/pyspark/etl-y-modelado/definicion",
@@ -72,13 +72,13 @@ export const notes = [
       {
         "id": "pyspark/etl-y-modelado/data-lake-warehouse-y-lakehouse/1",
         "title": "Inspeccionar capacidades de una tabla",
+        "code": "",
         "steps": [
           "elegir un proveedor de tabla compatible",
           "registrar un catálogo de prueba",
           "escribir una tabla",
           "consultar su historial, esquema y operaciones soportadas según documentación del proveedor."
         ],
-        "code": "",
         "external": true,
         "hint": "",
         "textOutput": "Se obtiene una tabla gestionada con las capacidades ofrecidas por el proveedor, no por todo DataFrame genérico.",

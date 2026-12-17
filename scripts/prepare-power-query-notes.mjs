@@ -1,4 +1,4 @@
-import {createCourseArchive, emitCourse, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {createCourseArchive, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
 
 const queryNames = ['Pedidos', 'Clientes', 'Leads', 'Presupuesto', 'Importacion'];
 
@@ -15,14 +15,13 @@ export function parsePowerQuerySource(markdown) {
   return parseCourse(markdown, 'power-query', parseExternalExample, /,\s*/, baseQueries);
 }
 
-async function preparePowerQuerySource(markdown) {
+export async function preparePowerQuerySource(markdown) {
   const {groups, bootstrap: files} = parsePowerQuerySource(markdown);
   const zip = await createCourseArchive('power-query-datos', files);
   return {groups, downloads: {'power-query-datos.zip': zip}};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'power-query', component: 'PowerQuery',
-    parse: preparePowerQuerySource, check: process.argv.includes('--check')});
-  console.log(`power-query: ${count} fichas cotejadas con specs/power-query.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'power-query'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

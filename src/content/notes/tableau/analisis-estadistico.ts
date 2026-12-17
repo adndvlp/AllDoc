@@ -1,4 +1,4 @@
-// Generado desde specs/tableau.md por scripts/prepare-tableau-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/tableau/analisis-estadistico/definicion",

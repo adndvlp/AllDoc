@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 const localOnly = new Map([
   ['metodos-http/get', 'Ejecuta este ejemplo en Python local con acceso a Internet.'],
@@ -11,13 +11,18 @@ const localOnly = new Map([
   ['pruebas-de-integraciones-http/pytest-httpx', 'Ejecuta el archivo de prueba con pytest y pytest-httpx en Python local.'],
 ]);
 
+export function adaptHttpx(example) {
+  if (example.external) return example;
+  const practiceCode = example.code.replace(/^(?:asyncio\.run\(main\(\)\)|anyio\.run\(main\))$/m, 'await main()');
+  return practiceCode === example.code ? example : {...example, practiceCode};
+}
+
 export function parseHttpxSource(markdown) {
   const {groups, bootstrap: api} = parseCourse(markdown, 'httpx', (part, id) => {
     const example = parseInlineExample(part, id);
     const reason = localOnly.get(id.split('/').slice(1, -1).join('/'));
     if (reason) return {...example, external: true, hint: [example.hint, reason].join(' ')};
-    const practiceCode = example.code.replace(/^(?:asyncio\.run\(main\(\)\)|anyio\.run\(main\))$/m, 'await main()');
-    return practiceCode === example.code ? example : {...example, practiceCode};
+    return adaptHttpx(example);
   });
   const download = api.trimEnd();
   const bootstrap = download + '\n\nimport pandas as _pandas\npedidos = _pandas.DataFrame(PEDIDOS)';
@@ -25,7 +30,6 @@ export function parseHttpxSource(markdown) {
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'httpx', component: 'Httpx', dataset: 'httpx-orders',
-    parse: parseHttpxSource, check: process.argv.includes('--check')});
-  console.log(`httpx: ${count} fichas cotejadas con specs/httpx.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'httpx'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

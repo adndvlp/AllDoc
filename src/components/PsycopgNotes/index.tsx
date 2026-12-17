@@ -13,7 +13,7 @@ with psycopg.connect(DSN) as conn:
         pass
     conn.rollback()`;
 
-function PsycopgSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar tu entorno de PostgreSQL</summary>
     <p>Usa Python 3.10 o posterior y una base de práctica en PostgreSQL 15 o posterior. Los ejemplos con t-strings requieren Python 3.14 o posterior.</p>
@@ -34,5 +34,5 @@ export function PsycopgCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Psycopg');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="psycopg" language="python"
-    controls={<PsycopgSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

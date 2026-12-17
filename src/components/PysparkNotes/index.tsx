@@ -4,7 +4,7 @@ import {ConceptNote} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import styles from '../SqlNotes/styles.module.css';
 
-function PysparkSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar el laboratorio de PySpark</summary>
     <p>Los ejemplos usan PySpark 4.1.0, Python 3.10 o posterior y Java 17 o posterior compatible con Spark.</p>
@@ -27,5 +27,5 @@ export function PysparkCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de PySpark');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="pyspark" language="python"
-    controls={<PysparkSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

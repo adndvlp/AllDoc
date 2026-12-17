@@ -1,4 +1,5 @@
-import {emitCourse, fence, parseCourse} from './lib/course-notes.mjs';
+import {fence, parseCourse} from './lib/course-notes.mjs';
+import {legacyBlocks} from './content/legacy-blocks.mjs';
 
 const nativeOnly = new Set([
   'excel/xlookup-y-xmatch/multiples-criterios/1',
@@ -7,7 +8,7 @@ const nativeOnly = new Set([
   'excel/control-de-calidad-y-conciliacion/control-de-errores-y-excepciones/1',
 ]);
 
-function parseExample(part, id) {
+function parseExample(part, id, note, blocks) {
   const [line, ...body] = part.trimEnd().split('\n');
   const source = body.join('\n').trim();
   const result = source.match(/^\*\*Resultado esperado\*\* (.+)$/m);
@@ -17,7 +18,7 @@ function parseExample(part, id) {
   const [, language = 'text', code = ''] = snippet ?? [];
   const hint = (snippet ? block.replace(snippet[0], '') : block).trim();
   const external = language !== 'excel' || nativeOnly.has(id);
-  const scope = external ? ' Practica este ejemplo en Excel con las funciones indicadas en la ficha.' : '';
+  const scope = external && !blocks ? ' Practica este ejemplo en Excel con las funciones indicadas en la ficha.' : '';
   return {id, title: line.slice(5), language, code, hint: hint + scope,
     textOutput: result[1], resultLabel: 'Ver resultado esperado', ...(external ? {external: true} : {})};
 }
@@ -35,10 +36,9 @@ function workbook(data) {
   return JSON.stringify([...sheets, {name: 'Scratch', rows: []}]);
 }
 
-export const parseExcelSource = markdown => parseCourse(markdown, 'excel', parseExample, /,\s*/, workbook);
+export const parseExcelSource = markdown => parseCourse(markdown, 'excel', parseExample, /,\s*/, workbook, {prepareBlocks:legacyBlocks});
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'excel', component: 'Excel', dataset: 'excel-sales', dataExtension: 'json',
-    parse: parseExcelSource, check: process.argv.includes('--check')});
-  console.log(`Excel: ${count} fichas cotejadas con specs/excel.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'excel'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

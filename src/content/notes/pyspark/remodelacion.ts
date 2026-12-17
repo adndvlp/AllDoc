@@ -1,4 +1,4 @@
-// Generado desde specs/pyspark.md por scripts/prepare-pyspark-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/pyspark/remodelacion/definicion",

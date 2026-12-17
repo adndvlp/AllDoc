@@ -1,3 +1,4 @@
+import {getTopics} from '../../src/content/catalog';
 import {readFile} from 'node:fs/promises';
 import {expect, test} from '@playwright/test';
 
@@ -11,7 +12,8 @@ test('tableau: catálogo, procedimientos, fórmulas y descarga del laboratorio',
   const topic = page.locator('[data-catalog="analisis-de-datos"] [data-catalog-item="tableau"]');
   const summary = topic.locator(':scope > details > summary');
   await expect(summary).toHaveAccessibleName('Tableau');
-  await expect(summary).toContainText('189 conceptos');
+  const count=getTopics('analisis-de-datos').find(topic=>topic.id==='tableau')!.concepts.length;
+  await expect(summary).toContainText(count+' conceptos');
   await expect(topic.locator('details[open]')).toHaveCount(0);
   await summary.click();
   const group = topic.locator('[data-tableau-group="entorno-de-trabajo"]');

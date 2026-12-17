@@ -1,7 +1,25 @@
 # AllDoc
 
-Biblioteca personal de apuntes breves para recordar conceptos. Docusaurus, React,
-TypeScript, MDX y CSS Modules. Solo modo oscuro.
+Biblioteca de fichas para aprender desde cero y consultar ejemplos. Docusaurus, React,
+TypeScript y CSS Modules. Solo modo oscuro.
+
+## Añadir una ficha o una tecnología
+
+Empieza en [plantillas/](plantillas/README.md). Puedes añadir un área completa con cuatro archivos Markdown o una ficha con un solo archivo en un grupo de `content/`. Para localizar una carpeta y un orden libre usa `npm run content:list -- pandas/importar-datos` o `npm run content:list -- sql/select`. El generador construye el catálogo, el menú, las palabras de búsqueda, la paginación y los documentos. Para los apoyos visuales y la práctica opcional consulta el [contrato v1](specs/contenido/formato-v1.md).
+
+~~~sh
+npm run content:validate
+npm run content:generate
+npm run content:check
+~~~
+
+`validate` y `check` solo leen. `generate` actualiza las salidas que constan en [el manifiesto](src/content/generated/files.json) y comprueba sus huellas. Si detecta un archivo modificado, guarda tus cambios fuera de los generados y aplícalos a la fuente. No hace falta iniciar un servidor para validar ni generar.
+
+Para revisar las fichas sin preparar los motores ejecuta `npm run content:preview -- --solo-lectura` y abre http://127.0.0.1:3000. Para probar el editor usa `npm run content:preview` con el entorno de desarrollo preparado. Cierra la vista con Ctrl+C.
+
+Los [25 cursos de análisis de datos](content/analisis-de-datos) admiten fichas en Markdown. Puedes ver cómo se escribe [una selección en Excel](content/analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion.md) o [read_csv de pandas](content/analisis-de-datos/pandas/importar-datos/read-csv.md). SQL y los ocho lenguajes compilados aceptan [ampliaciones con Markdown](specs/contenido/formato-v1.md#ampliar-un-curso-con-fichas-especializadas) y conservan el flujo específico de sus ejemplos originales. Consulta el [estado de la migración](specs/verification/contenido/README.md) y [cómo añadir un bloque o proveedor](specs/contenido/extensiones.md).
+
+Para localizar ejemplos con instrucciones de puro texto usa `npm run content:review`. Filtra por tecnología o grupo con `npm run content:review -- excel/libro-hojas-y-celdas`. La consulta indica qué Markdown abrir y qué ejemplo revisar.
 
 ## Ejecutar
 
@@ -32,6 +50,9 @@ consulta [la configuración del runtime](specs/practice-runtime-deployment.md).
 ## Estructura
 
 ~~~text
+content/                  # Áreas, tecnologías, grupos y fichas Markdown v1
+plantillas/               # Ejemplos para copiar, fuera del catálogo
+scripts/content/          # Descubrimiento, validación, publicación y migración
 docs/
 ├── analisis-de-datos/
 │   ├── index.mdx
@@ -112,7 +133,7 @@ variantes de SQLite, PostgreSQL, MySQL, SQL Server, MariaDB y Oracle SQL.
 Los grupos del catálogo empiezan contraídos. Al abrir una ficha SQL por enlace
 directo, el sidebar abre los grupos que contienen esa ficha. pandas reúne 224
 fichas nuevas en 33 grupos y conserva el apunte original de DataFrame.
-[Temario de pandas](specs/pandas.md).
+[Temario de pandas](content/analisis-de-datos/pandas).
 Pulsar un grupo o una sección despliega o contrae su contenido, sin abrir una página.
 Se navega al pulsar un concepto. La agrupación y el orden se definen en
 src/content/catalog.ts y sidebars.ts los consume; las carpetas y las rutas de los
@@ -223,36 +244,22 @@ Guarda resultados en `benchmarks/verifications/` y una nueva medición en
 pendientes navegador y rendimiento. Procedimiento y límites en
 [benchmarks/README.md](benchmarks/README.md).
 
-## Editar un concepto
+## Editar un concepto de un curso histórico
 
-La metadata común se edita en [src/content/concepts.ts](src/content/concepts.ts):
-ID global, área, herramienta, título, descripción breve, etiqueta y orden.
-Las rutas se derivan del ID, por ejemplo `analisis-de-datos/sql/select`.
-El catálogo de áreas, herramientas y grupos se define en
-[src/content/catalog.ts](src/content/catalog.ts); el sidebar se genera desde él.
-Las herramientas vacías conservan su lugar y solo los conceptos publicados
-aportan enlaces, recuentos y entradas de búsqueda.
+Si el curso ya tiene una carpeta en [content/](content/), sigue el [flujo Markdown](plantillas/README.md). Las nuevas áreas y tecnologías se añaden por esa vía. El [adaptador histórico](src/content/legacy/index.ts) mantiene el orden y las ubicaciones de los cursos originales. El [índice común](src/content/indexes.ts) combina sus fichas con el catálogo generado.
 
 Los ejemplos, resultados, recordatorios y notas SQL se editan en los módulos de
 [src/content/notes/sql/](src/content/notes/sql/). El índice
 [src/content/notes/sql.ts](src/content/notes/sql.ts) reúne los módulos y los vincula
 a la metadata por ID global.
 [src/content/sql.ts](src/content/sql.ts) conserva la API usada por los MDX.
-El temario de pandas se edita en [specs/pandas.md](specs/pandas.md). Ejecuta
-`npm run prepare:pandas` para regenerar la metadata, los cuerpos por grupo,
-los documentos MDX y los datos descargables. El apunte original de DataFrame
-está en [src/content/notes/pandas.ts](src/content/notes/pandas.ts).
-Ambas herramientas comparten la presentación compacta de
-[ConceptNote](src/components/ConceptNote/index.tsx), con resultado inicialmente
-cerrado; pandas muestra su índice como encabezado de fila, separado de los datos.
-Los cuerpos de nuevas herramientas siguen la carpeta `src/content/notes/`;
-el build los separa por herramienta para que la portada cargue solo su catálogo.
-Cada variante incluye el ejemplo, una aclaración corta y el resultado opcional.
-Las palabras clave de búsqueda están en
-[src/content/search-keywords.ts](src/content/search-keywords.ts).
+El temario de pandas se edita en [content/analisis-de-datos/pandas](content/analisis-de-datos/pandas).
+Los datos del laboratorio y sus fuentes siguen en [specs/pandas.md](specs/pandas.md).
+El ejercicio independiente de [DataFrame](src/content/notes/pandas.ts) conserva su borrador y URL.
+Para las nuevas fichas escribe los términos de búsqueda en `busqueda` y ejecuta `npm run content:generate`.
+El generador separa los cuerpos por grupo y la portada lee el catálogo.
 
-Para añadir un concepto, registra su metadata, cuerpo, palabras clave y página
-MDX en la herramienta correspondiente. Las páginas SQL actuales siguen usando
+Las páginas SQL actuales siguen usando
 `<SqlConceptCard conceptId="select" />`; también se admite su ID global.
 Docusaurus obtiene título, descripción, orden y slug desde la metadata común,
 así que esos campos no se repiten en el frontmatter de cada concepto.

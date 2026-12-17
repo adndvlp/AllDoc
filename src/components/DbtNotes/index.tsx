@@ -8,7 +8,7 @@ const install = `python -m venv .venv
 source .venv/bin/activate
 python -m pip install 'dbt-core>=1.10.6,<1.11' 'dbt-postgres>=1.10,<1.11'`;
 
-function DbtSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar el proyecto de dbt</summary>
     <p>El laboratorio usa Python 3.11, dbt Core 1.10 y PostgreSQL 15 o posterior.</p>
@@ -31,5 +31,5 @@ export function DbtCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de dbt');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="dbt" language="sql"
-    controls={<DbtSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

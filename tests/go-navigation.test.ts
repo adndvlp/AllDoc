@@ -1,3 +1,4 @@
+import {specializedSections} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -16,7 +17,7 @@ const href = '/apuntes/' + append;
 test('Go publica B1 a B7 en Lenguajes y conserva la ficha canónica de append', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'go');
   assert.equal(topic?.label, 'Go', 'Falta Go en Lenguajes');
-  assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
+  assert.deepEqual(specializedSections(topic.sections).map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]), [
     ['fundamentos', true, 9, root + '/fundamentos/definicion'],
     ['variables-constantes', true, 9, root + '/variables-constantes/definicion'],
     ['tipos', true, 9, root + '/tipos/definicion'],

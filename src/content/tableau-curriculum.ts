@@ -1,4 +1,4 @@
-// Generado desde specs/tableau.md por scripts/prepare-tableau-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const tableauCurriculum = [
   {
     "key": "entorno-de-trabajo",
@@ -469,7 +469,7 @@ export const tableauCurriculum = [
       {
         "id": "analisis-de-datos/tableau/graficos-basicos/definicion",
         "label": "Definición",
-        "description": "La visualización debe corresponder a la pregunta: comparación, evolución, composición, relación o distribución."
+        "description": "Para comparar las ventas de dos regiones, dibuja una barra por región. La longitud de cada barra representa la suma de sus ventas."
       },
       {
         "id": "analisis-de-datos/tableau/graficos-basicos/barras-y-apiladas",

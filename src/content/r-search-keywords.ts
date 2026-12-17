@@ -1,4 +1,4 @@
-// Generado desde specs/r.md por scripts/prepare-r-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const rKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/r/entorno-y-paquetes/definicion": [
     "R",

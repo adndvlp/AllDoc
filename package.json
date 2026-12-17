@@ -4,6 +4,12 @@
   "private": true,
   "description": "Apuntes personales para recordar conceptos de un vistazo.",
   "scripts": {
+    "content:list": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs list",
+    "content:review": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs review",
+    "content:validate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs validate",
+    "content:generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs generate",
+    "content:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs check",
+    "content:preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs preview",
     "start": "node --experimental-strip-types scripts/serve-with-runtime.mjs dev",
     "build": "docusaurus build",
     "serve": "node --experimental-strip-types scripts/serve-with-runtime.mjs serve",
@@ -168,9 +174,15 @@
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "esbuild": "0.28.2",
     "jszip": "3.10.2",
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm-table": "2.0.1",
+    "mdast-util-to-string": "4.0.0",
+    "micromark-extension-gfm-table": "2.1.2",
     "typescript": "latest",
-    "webpack": "latest"
+    "webpack": "latest",
+    "yaml": "2.9.0"
   },
   "engines": {
     "node": ">=22.18.0"

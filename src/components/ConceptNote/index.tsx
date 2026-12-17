@@ -1,29 +1,20 @@
 import CodeBlock from '@theme/CodeBlock';
 import {useId,type ReactNode} from 'react';
 import {HtmlClassNameProvider} from '@docusaurus/theme-common';
-import {usePractice} from '../PracticeProvider';
+import {TryExample} from './TryExample';
+import {Blocks} from '../ContentBlock';
+import type {Block} from '@site/src/content/authoring/contracts';
 import styles from '../SqlNotes/styles.module.css';
 
 type TabularOutput = {
   columns: readonly string[]; rows: readonly (readonly string[])[]; rowLabels?: readonly string[];
 };
 type Example = {id: string; title: string; code: string; instructions?: string; practiceCode?: string; steps?: readonly string[]; verbatimOutput?: boolean;
-  hint: string; language?: string; external?: boolean} & (
+  hint: string; blocks?: readonly Block[]; language?: string; external?: boolean} & (
   | {output: TabularOutput; textOutput?: never; resultLabel?: never}
   | {output?: never; textOutput: string; resultLabel: string}
 );
 export type NoteContent<T extends Example = Example> = {title: string; description: string; examples: readonly T[]; remember: string; note?: string};
-
-// Solo la acción depende de la sesión. Los cambios del editor no vuelven a
-// renderizar el contenido editorial, sus tablas ni el resaltado de código.
-function TryExample({example, language}: {example: Example; language: string}) {
-  const practice = usePractice();
-  if (example.external || practice.context?.profile.languageId !== language) return null;
-  return <button className={styles.tryExample} type="button"
-    data-practice-example={example.id} aria-label={'Probar este ejemplo: ' + example.title}
-    aria-haspopup="dialog" aria-controls="alldoc-practice-panel" title="Probar este ejemplo"
-    onClick={(event) => {event.currentTarget.focus({preventScroll: true}); void practice.openExample({id: example.id, code: example.practiceCode ?? example.code, languageId: language});}}>Probar</button>;
-}
 
 /** La presentación compacta es común; cada herramienta aporta lenguaje y contenido. */
 export function ConceptNote<T extends Example>({concept, conceptId, kind, language, htmlClassName = 'concept-note-page', controls, afterContent, renderAction, renderCode, showResults=true, resultLabel='Ver resultado', formatText}: {
@@ -50,7 +41,8 @@ export function ConceptNote<T extends Example>({concept, conceptId, kind, langua
               {example.steps.map((step, position) => <li key={position}>{format(step)}</li>)}
             </ol>}
             {example.hint && <p className={styles.hint}>{format(example.hint)}</p>}
-            {showResults&&(example.code||example.steps?.length||example.hint)&&<details className={styles.result}>
+            <Blocks items={example.blocks} />
+            {showResults&&(example.blocks?.length||example.code||example.steps?.length||example.hint)&&<details className={styles.result}>
               <summary>{example.output ? <>{resultLabel} <span>{example.output.rows.length} filas</span></> : example.resultLabel}</summary>
               <div className={styles.tableWrapper} role="region" tabIndex={0} aria-labelledby={`${resultId}-${index}`}>
                 {example.output ? <table>

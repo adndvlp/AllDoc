@@ -1,4 +1,4 @@
-// Generado desde specs/powerbi.md por scripts/prepare-powerbi-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const powerbiCurriculum = [
   {
     "key": "power-bi-y-flujo-de-trabajo",
@@ -903,7 +903,7 @@ export const powerbiCurriculum = [
       {
         "id": "analisis-de-datos/powerbi/visuales-basicos/definicion",
         "label": "Definición",
-        "description": "Los gráficos comparan magnitudes, tendencias y proporciones. La elección depende del tipo de pregunta."
+        "description": "Un gráfico de barras permite comparar cantidades. Cada barra representa una categoría y su longitud muestra cuánto se vendió."
       },
       {
         "id": "analisis-de-datos/powerbi/visuales-basicos/barras-y-columnas",

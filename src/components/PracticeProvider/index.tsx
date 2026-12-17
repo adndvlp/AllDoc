@@ -3,36 +3,22 @@ import {useLocation} from '@docusaurus/router';
 import {resolvePracticeEditorContext} from '@site/src/practice/context';
 import type {SessionSnapshot} from '@site/src/practice/session-manager';
 import type {createBrowserPracticeSession} from '@site/src/practice/browser-session';
-import {canUseRustPractice} from '@site/src/practice/adapters/rust/support';
-import {canUseCPractice} from '@site/src/practice/adapters/c/environment';
-import {canUseAsmPractice} from '@site/src/practice/adapters/asm/environment';
-import {isAsmArmLanguage} from '@site/src/practice/adapters/asm-arm/environment';
-import {canUseGoPractice} from '@site/src/practice/adapters/go/environment';
+import {practiceRegistry} from '@site/src/practice/profiles';
 
+declare const __ALLDOC_READ_ONLY__: boolean;
+const readOnly = typeof __ALLDOC_READ_ONLY__ !== 'undefined' && __ALLDOC_READ_ONLY__;
 type Session = ReturnType<typeof createBrowserPracticeSession>;
 type Example = {id: string; code: string; languageId: string};
 const empty: SessionSnapshot = {context: null, openRequested: false, visible: false, phase: 'hidden', generation: 0,
   draft: null, schema: {version: 0, entities: []}, events: [], notice: null, error: null};
 const getEmpty = () => empty; const subscribeEmpty = () => () => {};
-const canUseCsharpPractice = () => typeof globalThis.WebAssembly?.compile === 'function'
-  && typeof Worker === 'function' && typeof MessageChannel === 'function'
-  && typeof globalThis.crypto?.subtle?.digest === 'function';
-
 function usePracticeController() {
   const {pathname} = useLocation();
-  const rustSupported = useSyncExternalStore(subscribeEmpty, canUseRustPractice, () => false);
-  const cSupported = useSyncExternalStore(subscribeEmpty, canUseCPractice, () => false);
-  const asmSupported = useSyncExternalStore(subscribeEmpty, canUseAsmPractice, () => false);
-  const csharpSupported = useSyncExternalStore(subscribeEmpty, canUseCsharpPractice, () => false);
-  const goSupported = useSyncExternalStore(subscribeEmpty, canUseGoPractice, () => false);
-  const context = useMemo(() => {
-    const result = resolvePracticeEditorContext(pathname);
-    const language = result?.profile.languageId;
-    if ((language === 'rust' && !rustSupported) || ((language === 'c' || language === 'cpp') && !cSupported)
-      || ((language === 'nasm' || isAsmArmLanguage(language)) && !asmSupported)
-      || (language === 'csharp' && !csharpSupported) || (language === 'go' && !goSupported)) return null;
-    return result;
-  }, [pathname, rustSupported, cSupported, asmSupported, csharpSupported, goSupported]);
+  const resolved = useMemo(()=>readOnly ? null : resolvePracticeEditorContext(pathname),[pathname]);
+  const provider = resolved && practiceRegistry.bindingFor(resolved.profile.id);
+  const available = useSyncExternalStore(subscribeEmpty,()=>provider?.supported() ?? false,()=>false);
+  const context = available ? resolved : null;
+  const ui = useMemo(()=>context && provider?.ui(context),[context,provider]);
   const [session, setSession] = useState<Session | null>(null);
   const [requested, setRequested] = useState(false); const [error, setError] = useState<string | null>(null);
   const current = useRef({context, requested}); current.current = {context, requested};
@@ -75,7 +61,7 @@ function usePracticeController() {
     window.addEventListener('pagehide', flush);
     return () => {dead.current = true; window.removeEventListener('pagehide', flush); void handle.current?.dispose();};
   }, []);
-  return {context, state, manager: session?.manager ?? null, requested, visible: Boolean(context && requested), open, openExample, collapse, error};
+  return {context, ui, state, manager: session?.manager ?? null, requested, visible: Boolean(context && requested), open, openExample, collapse, error};
 }
 const Context = createContext<ReturnType<typeof usePracticeController> | null>(null);
 export default function PracticeProvider({children}: {children: ReactNode}) {

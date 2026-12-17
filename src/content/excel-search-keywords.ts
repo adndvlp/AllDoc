@@ -1,4 +1,4 @@
-// Generado desde specs/excel.md por scripts/prepare-excel-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/excel/libro-hojas-y-celdas/definicion": [
     "libro",

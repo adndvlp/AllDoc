@@ -1,4 +1,4 @@
-// Generado desde specs/httpx.md por scripts/prepare-httpx-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const httpxKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/httpx/fundamentos-http/definicion": [
     "HTTPX",

@@ -1,4 +1,4 @@
-// Generado desde specs/databricks.md por scripts/prepare-databricks-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const databricksKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/databricks/arquitectura-y-fundamentos/definicion": [
     "lakehouse",

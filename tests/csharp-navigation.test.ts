@@ -1,3 +1,4 @@
+import {specializedSections} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -20,7 +21,7 @@ const route = '/apuntes/' + nullable;
 test('Lenguajes incluye C# y su ficha nullable bajo una ruta canónica', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'csharp');
   assert.equal(topic?.label, 'C#', 'Falta C# en Lenguajes');
-  assert.deepEqual(topic?.sections?.map(item => [item.id, item.collapsed, item.concepts.length, item.concepts[0].id]), [
+  assert.deepEqual(specializedSections(topic?.sections).map(item => [item.id, item.collapsed, item.concepts.length, item.concepts[0].id]), [
     ['fundamentos', true, 9, tool + '/fundamentos/definicion'], ['tipos-y-variables', true, 19, definition],
     ['operadores', true, 13, tool + '/operadores/definicion'], ['cadenas', true, 14, tool + '/cadenas/definicion'],
     ['control-de-flujo', true, 9, tool + '/control-de-flujo/definicion'], ['metodos', true, 11, tool + '/metodos/definicion'],

@@ -1,4 +1,4 @@
-import {createCourseArchive, emitCourse, fence, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {createCourseArchive, fence, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
 
 const tables = ['clientes', 'pedidos', 'productos', 'items', 'leads', 'tiendas_geo', 'modelo_lineal', 'ab_prueba'];
 
@@ -22,14 +22,13 @@ function parseLab(data) {
   return {...files, 'preparar-datos.md': guide};
 }
 
-async function prepareAlteryxSource(markdown) {
+export async function prepareAlteryxSource(markdown) {
   const {groups, bootstrap} = parseCourse(markdown, 'alteryx', parseExternalExample, /;\s*/, parseLab);
   const lab = await createCourseArchive('alteryx-laboratorio', bootstrap);
   return {groups, downloads: {'alteryx-laboratorio.zip': lab}};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'alteryx', component: 'Alteryx',
-    parse: prepareAlteryxSource, check: process.argv.includes('--check')});
-  console.log(`alteryx: ${count} fichas cotejadas con specs/alteryx.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'alteryx'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

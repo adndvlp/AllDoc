@@ -3,7 +3,7 @@ import {ConceptNote} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import styles from '../SqlNotes/styles.module.css';
 
-function AlteryxSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar los datos de Alteryx</summary>
     <p>Los pasos se siguen en Alteryx Designer Desktop para Windows, con los nombres de las herramientas en inglés. Cada ficha indica cuándo hace falta Server, Alteryx One o algún complemento. Las salidas que ves en AllDoc son los resultados esperados.</p>
@@ -20,5 +20,5 @@ export function AlteryxCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Alteryx');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="alteryx" language="text"
-    controls={<AlteryxSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

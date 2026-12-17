@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 function parseExample(part, id) {
   const procedure = /^#### (.+)\n\nPasos: (.+)\n\n\*\*Resultado esperado\*\* (.+)$/.exec(part.trimEnd());
@@ -15,7 +15,6 @@ export function parsePysparkSource(markdown) {
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'pyspark', component: 'Pyspark',
-    parse: parsePysparkSource, check: process.argv.includes('--check')});
-  console.log(`pyspark: ${count} fichas cotejadas con specs/pyspark.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'pyspark'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

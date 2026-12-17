@@ -1,4 +1,4 @@
-// Generado desde specs/pyspark.md por scripts/prepare-pyspark-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const pysparkKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/pyspark/spark-session/definicion": [
     "SparkSession",

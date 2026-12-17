@@ -1,4 +1,4 @@
-// Generado desde specs/scipy.md por scripts/prepare-scipy-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/scipy/io/definicion",

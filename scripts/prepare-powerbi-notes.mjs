@@ -1,4 +1,5 @@
-import {createCourseArchive, emitCourse, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {createCourseArchive, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {legacyBlocks} from './content/legacy-blocks.mjs';
 
 const tables = ['Clientes', 'Productos', 'Pedidos', 'Metas', 'Sucios', 'PresupuestoAncho', 'Accesos'];
 
@@ -20,14 +21,13 @@ function parseLab(data) {
   return {...files, 'preparar-modelo.md': guide};
 }
 
-async function preparePowerBiSource(markdown) {
-  const {groups, bootstrap} = parseCourse(markdown, 'powerbi', parseExternalExample, /,\s*/, parseLab);
+export async function preparePowerBiSource(markdown) {
+  const {groups, bootstrap} = parseCourse(markdown, 'powerbi', parseExternalExample, /,\s*/, parseLab, {prepareBlocks:legacyBlocks});
   const lab = await createCourseArchive('powerbi-laboratorio', bootstrap);
   return {groups, downloads: {'powerbi-laboratorio.zip': lab}};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'powerbi', component: 'PowerBi',
-    parse: preparePowerBiSource, check: process.argv.includes('--check')});
-  console.log(`powerbi: ${count} fichas cotejadas con specs/powerbi.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'powerbi'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

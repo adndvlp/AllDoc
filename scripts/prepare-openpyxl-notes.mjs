@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 const localLibraries = new Map([
   ['openpyxl/objetos-adicionales/insertar-imagen/1', 'Para practicar este ejemplo, instala Pillow en tu entorno local.'],
@@ -16,8 +16,9 @@ function parseExample(part, id, note) {
   return example;
 }
 
+export const parseOpenpyxlSource = markdown => parseCourse(markdown, 'openpyxl', parseExample);
+
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'openpyxl', component: 'Openpyxl', dataset: 'openpyxl-sales',
-    parse: markdown => parseCourse(markdown, 'openpyxl', parseExample), check: process.argv.includes('--check')});
-  console.log(`openpyxl: ${count} fichas cotejadas con specs/openpyxl.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'openpyxl'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

@@ -1,3 +1,4 @@
+import {specializedSections} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
@@ -25,7 +26,7 @@ const sixthGroups = ['c-moderno', 'concurrencia-plataformas'];
 test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'c');
   assert.ok(topic, 'C debe aparecer en Lenguajes');
-  assert.deepEqual(topic.sections?.map(section => section.id), [...firstGroups, ...secondGroups, ...thirdGroups, ...fourthGroups, ...fifthGroups, ...sixthGroups]);
+  assert.deepEqual(specializedSections(topic.sections).map(section => section.id), [...firstGroups, ...secondGroups, ...thirdGroups, ...fourthGroups, ...fifthGroups, ...sixthGroups]);
   assert.ok(topic.sections?.every(section => section.collapsed && section.concepts[0]?.id.endsWith('/definicion')));
   assert.deepEqual(topic.sections?.find(section => section.id === 'punteros')?.concepts.slice(0, 3).map(note => note.id),
     [definition, group + '/direccion', indirection]);
@@ -36,7 +37,7 @@ test('C aparece en Lenguajes y el sidebar cierra sus categorías por defecto', (
   assert.equal(sidebar?.className, 'sidebar-open-active');
   const groups = sidebar?.items;
   assert.ok(Array.isArray(groups));
-  assert.equal(groups.length, 23);
+  assert.equal(groups.length, topic.sections?.length);
   const pointers = groups.find(item => typeof item !== 'string' && item.type === 'category' && item.label === 'Punteros');
   assert.ok(pointers && typeof pointers !== 'string' && pointers.type === 'category' && Array.isArray(pointers.items));
   assert.equal(pointers.collapsed, true);

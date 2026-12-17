@@ -1,3 +1,4 @@
+import {courseGroups} from './fixtures/content/course-examples.ts';
 import {test, before, after} from 'node:test';
 import assert from 'node:assert/strict';
 import {loadPyodide, type PyodideAPI} from 'pyodide';
@@ -7,7 +8,6 @@ import {pythonPackages} from '../src/practice/adapters/python/packages.ts';
 import {createDatasetAdapter} from '../src/practice/datasets/index.ts';
 import {isCompletionResult, isRuntimeEvent} from '../src/practice/protocol.ts';
 import {initializePythonVM} from '../src/practice/adapters/python/initialize.ts';
-import {pandasCurriculum} from '../src/content/pandas-curriculum.ts';
 import type {CompletionRequest, MaterializedDataset, RunRequest, RuntimeEvent} from '../src/practice/contracts.ts';
 
 let pyodide: PyodideAPI; let dataset: MaterializedDataset;
@@ -134,10 +134,7 @@ test('Pyodide real: los 214 ejemplos integrados de pandas ejecutan sobre los dat
   assert.deepEqual(schema(value.inspect().entities), schema(course.schema.entities));
   let executed = 0;
   let external = 0;
-  for (const {key} of pandasCurriculum) {
-    const {notes} = await import(`../src/content/notes/pandas/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('pandas')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) { external++; continue; }
       await value.reset();
@@ -155,7 +152,6 @@ test('Pyodide real: los 214 ejemplos integrados de pandas ejecutan sobre los dat
 });
 
 test('Pyodide real: json muestra pedidos anidados, ejecuta sus ejemplos y recupera los datos iniciales', async () => {
-  const {jsonCurriculum} = await import('../src/content/json-curriculum.ts');
   const course = await createDatasetAdapter().materialize({id: 'json-pedidos', version: 1}, 'pyodide', new AbortController().signal);
   const value = createPythonEngine(pyodide);
   engines.push(value);
@@ -176,10 +172,7 @@ test('Pyodide real: json muestra pedidos anidados, ejecuta sus ejemplos y recupe
 
   let executed = 0;
   let external = 0;
-  for (const {key} of jsonCurriculum) {
-    const {notes} = await import(`../src/content/notes/json/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; language: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('json')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) { external++; continue; }
       assert.equal(example.language, 'python');
@@ -195,7 +188,6 @@ test('Pyodide real: json muestra pedidos anidados, ejecuta sus ejemplos y recupe
 });
 
 test('Pyodide real: NumPy muestra sus arrays y reproduce las salidas de los 196 ejemplos del editor', async () => {
-  const {numpyCurriculum} = await import('../src/content/numpy-curriculum.ts');
   const course = await createDatasetAdapter().materialize({id: 'numpy-ventas', version: 1}, 'pyodide', new AbortController().signal);
   const value = createPythonEngine(pyodide);
   engines.push(value);
@@ -213,10 +205,7 @@ test('Pyodide real: NumPy muestra sus arrays y reproduce las salidas de los 196 
   const differences: {id: string; expected: string; actual: string}[] = [];
   const local: string[] = [];
   let executed = 0;
-  for (const {key} of numpyCurriculum) {
-    const {notes} = await import(`../src/content/notes/numpy/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; textOutput: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('numpy')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) {local.push(example.id); continue;}
       await value.reset();
@@ -265,17 +254,13 @@ test('Pyodide real: sqlite3 inspecciona una copia de la base, conserva cambios y
 });
 
 test('Pyodide real: las 131 fichas compatibles de sqlite3 se ejecutan con los datos compartidos', async () => {
-  const {sqlite3Curriculum} = await import('../src/content/sqlite3-curriculum.ts');
   const dataset = await createDatasetAdapter().materialize({id: 'sqlite3-tienda', version: 1}, 'pyodide', new AbortController().signal);
   const value = createPythonEngine(pyodide);
   engines.push(value);
   await value.init(dataset);
   const local: string[] = [];
   let executed = 0;
-  for (const {key} of sqlite3Curriculum) {
-    const {notes} = await import(`../src/content/notes/sqlite3/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; textOutput: string; language: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('sqlite3')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) {local.push(example.id); continue;}
       assert.equal(example.language, 'python');
@@ -324,7 +309,6 @@ test('Pyodide real: openpyxl carga los datos, modifica archivos XLSX y permite r
 });
 
 test('Pyodide real: ejecuta las 168 fichas compatibles de openpyxl', async () => {
-  const {openpyxlCurriculum} = await import('../src/content/openpyxl-curriculum.ts');
   await pyodide.loadPackage('openpyxl');
   const dataset = await createDatasetAdapter().materialize({id: 'openpyxl-ventas', version: 1}, 'pyodide', new AbortController().signal);
   const value = createPythonEngine(pyodide);
@@ -332,10 +316,7 @@ test('Pyodide real: ejecuta las 168 fichas compatibles de openpyxl', async () =>
   await value.init(dataset);
   let count = 0;
   const external: string[] = [];
-  for (const {key} of openpyxlCurriculum) {
-    const {notes} = await import(`../src/content/notes/openpyxl/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('openpyxl')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) {external.push(example.id); continue;}
       await value.reset();
@@ -352,7 +333,6 @@ test('Pyodide real: ejecuta las 168 fichas compatibles de openpyxl', async () =>
 });
 
 test('Pyodide real: SciPy carga sus datos, completa stats y verifica 177 ejemplos', async () => {
-  const {scipyCurriculum} = await import('../src/content/scipy-curriculum.ts');
   await pyodide.loadPackage('scipy');
   assert.equal(pyodide.runPython('import scipy; scipy.__version__'), pythonPackages.lock.packages.scipy.version);
   const dataset = await createDatasetAdapter().materialize({id: 'scipy-negocio', version: 1}, 'pyodide', new AbortController().signal);
@@ -370,10 +350,7 @@ test('Pyodide real: SciPy carga sus datos, completa stats y verifica 177 ejemplo
   const differences: {id: string; expected: string; actual: string}[] = [];
   const local: string[] = [];
   let executed = 0;
-  for (const {key} of scipyCurriculum) {
-    const {notes} = await import(`../src/content/notes/scipy/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; textOutput: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('scipy')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) {
         local.push(example.id);
@@ -422,7 +399,6 @@ test('Pyodide real: SQLAlchemy comparte datos entre Core, ORM e inspector y rest
 });
 
 test('Pyodide real: SQLAlchemy reproduce las salidas de los 228 ejemplos web', async () => {
-  const {sqlalchemyCurriculum} = await import('../src/content/sqlalchemy-curriculum.ts');
   await pyodide.loadPackage('sqlalchemy');
   const dataset = await createDatasetAdapter().materialize({id: 'sqlalchemy-ventas', version: 1}, 'pyodide', new AbortController().signal);
   const value = createPythonEngine(pyodide);
@@ -432,10 +408,7 @@ test('Pyodide real: SQLAlchemy reproduce las salidas de los 228 ejemplos web', a
   const differences: {id: string; expected: string; actual: string}[] = [];
   const external: string[] = [];
   let executed = 0;
-  for (const {key} of sqlalchemyCurriculum) {
-    const {notes} = await import(`../src/content/notes/sqlalchemy/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; textOutput: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('sqlalchemy')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) {
         external.push(example.id);
@@ -500,7 +473,6 @@ test('Pyodide real: Matplotlib captura show antes de close, mantiene figuras y d
 });
 
 test('Pyodide real: ejecuta y renderiza los 148 ejemplos web de Matplotlib', async () => {
-  const {matplotlibCurriculum} = await import('../src/content/matplotlib-curriculum.ts');
   await pyodide.loadPackage('matplotlib');
   const dataset = await createDatasetAdapter().materialize({id: 'matplotlib-ventas', version: 1}, 'pyodide', new AbortController().signal);
   const value = createPythonEngine(pyodide, {figures: true});
@@ -509,10 +481,7 @@ test('Pyodide real: ejecuta y renderiza los 148 ejemplos web de Matplotlib', asy
   const textOnly = new Set(['matplotlib/gestion-figuras/limpiar-cerrar/1', 'matplotlib/interactividad/definicion/1']);
   const external: string[] = [], failures: string[] = [];
   let executed = 0;
-  for (const {key} of matplotlibCurriculum) {
-    const {notes} = await import(`../src/content/notes/matplotlib/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('matplotlib')) {
     for (const example of notes.flatMap(note => note.examples)) {
       if (example.external) {
         external.push(example.id);
@@ -561,7 +530,6 @@ test('Pyodide real: Seaborn prepara las ventas, completa sns y Objects y conserv
 });
 
 test('Pyodide real: Seaborn ejecuta los 162 ejemplos web y exporta las figuras de Objects', async () => {
-  const {seabornCurriculum} = await import('../src/content/seaborn-curriculum.ts');
   await pyodide.loadPackage('seaborn');
   const dataset = await createDatasetAdapter().materialize({id: 'seaborn-sucursales', version: 1}, 'pyodide', new AbortController().signal);
   const value = createPythonEngine(pyodide, {figures: true});
@@ -586,10 +554,7 @@ test('Pyodide real: Seaborn ejecuta los 162 ejemplos web y exporta las figuras d
   ]);
   const external: string[] = [], failures: string[] = [];
   let executed = 0;
-  for (const {key} of seabornCurriculum) {
-    const {notes} = await import(`../src/content/notes/seaborn/${key}.ts`) as {notes: {examples: {
-      id: string; code: string; external?: boolean;
-    }[]}[]};
+  for await (const notes of courseGroups('seaborn')) {
     for (const {id, code, external: local} of notes.flatMap(note => note.examples)) {
       if (local) {
         external.push(id);

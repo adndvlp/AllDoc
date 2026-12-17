@@ -1,4 +1,4 @@
-// Generado desde specs/requests.md por scripts/prepare-requests-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/requests/concurrencia/definicion",

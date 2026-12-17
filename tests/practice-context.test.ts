@@ -8,7 +8,7 @@ import {createPracticeContextResolver, workspaceKey} from '../src/practice/conte
 import {pandasConcept, registration, sqlProfile} from './fixtures/practice.ts';
 
 test('las herramientas habilitan sus proveedores diferidos sin crear motores al resolver contexto', async () => {
-  assert.deepEqual(practiceRegistry.list().map((profile) => [profile.id, profile.toolKey, profile.availability]), [
+  assert.deepEqual(practiceRegistry.list().filter(profile=>!profile.id.startsWith('v1/')).map((profile) => [profile.id, profile.toolKey, profile.availability]), [
     ['c-browsercc', 'lenguajes/c', 'enabled'],
     ['rust-wasip1', 'lenguajes/rust', 'enabled'],
     ['asm-blink-x64', 'lenguajes/asm', 'enabled'],

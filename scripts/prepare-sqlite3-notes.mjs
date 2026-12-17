@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 function parseExample(part, id) {
   const example = parseInlineExample(part, id);
@@ -12,13 +12,12 @@ function parseExample(part, id) {
   return example;
 }
 
-function parseSqlite3Source(markdown) {
+export function parseSqlite3Source(markdown) {
   const {groups, bootstrap} = parseCourse(markdown, 'sqlite3', parseExample);
   return {groups, bootstrap: bootstrap + '\n\ncon = abrir_demo()'};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'sqlite3', component: 'Sqlite3', dataset: 'sqlite3-shop',
-    parse: parseSqlite3Source, check: process.argv.includes('--check')});
-  console.log(`sqlite3: ${count} fichas cotejadas con specs/sqlite3.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'sqlite3'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

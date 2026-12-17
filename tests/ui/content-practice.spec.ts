@@ -1,0 +1,68 @@
+import {test,expect} from '@playwright/test';
+import {openPracticeRegion,practiceResults} from './practice-helpers';
+
+test.skip(process.env.ALLDOC_CONTENT_FIXTURE !== '1','Requiere la muestra de autoría con --practice.');
+
+test('dos tecnologías Markdown usan Python real y mantienen borradores independientes',async ({page})=>{
+  test.setTimeout(145_000);
+  const url='/apuntes/matematicas/aritmetica/dobles/';
+  const panel=page.locator('dialog[data-practice-panel]');
+  const editor=panel.getByRole('textbox',{name:'Código Aritmética'});
+  const execute=panel.getByRole('button',{name:'Ejecutar',exact:true});
+  const results=practiceResults(page);
+  await page.goto(url+'definicion',{waitUntil:'networkidle'});
+  await page.locator('[data-practice-example]').click();
+  await expect(execute).toBeEnabled({timeout:45000});
+  await expect(panel.locator('[data-practice-region="data"]')).toHaveCount(0);
+  await expect(results).toHaveCount(0);
+  await expect(editor).toHaveText('print(3 + 3)');
+  await execute.click();
+  await openPracticeRegion(page,'results');
+  await expect(results.getByText('6',{exact:true})).toBeVisible({timeout:20000});
+  await openPracticeRegion(page,'editor');
+  await editor.fill('print(3 + 4)');
+  await execute.click();
+  await openPracticeRegion(page,'results');
+  await expect(results.getByText('7',{exact:true})).toBeVisible();
+  await openPracticeRegion(page,'editor');
+  await editor.fill('print(1 / 0)');
+  await editor.press('ControlOrMeta+Enter');
+  await openPracticeRegion(page,'results');
+  await expect(results).toContainText('ZeroDivisionError');
+  await openPracticeRegion(page,'editor');
+  await editor.fill('print(3 + 4)');
+  await expect(panel.getByText('Guardado local',{exact:true})).toBeVisible();
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator('[data-practice-trigger]').click();
+  await expect(editor).toHaveText('print(3 + 4)');
+  await page.goto(url+'suma',{waitUntil:'networkidle'});
+  await page.locator('[data-practice-trigger]').click();
+  await expect(editor).toHaveText('print(3 + 4)');
+  await page.goto('/apuntes/matematicas/algebra/suma/definicion',{waitUntil:'networkidle'});
+  await page.locator('[data-practice-trigger]').click();
+  await expect(panel.getByRole('textbox',{name:'Código Álgebra'})).toHaveText('');
+  await page.goto(url+'precios',{waitUntil:'networkidle'});
+  await expect(page.locator('[data-practice-trigger], [data-practice-example]')).toHaveCount(0);
+});
+
+test('una tercera tecnología usa SQLite real con un grupo del mismo nombre',async ({page})=>{
+  const requests:string[]=[];
+  page.on('request',req=>requests.push(req.url()));
+  await page.goto('/apuntes/matematicas/consultas/dobles/definicion',{waitUntil:'networkidle'});
+  await expect(page.getByRole('heading',{level:1})).toHaveText('El doble con SQL');
+  expect(requests.some(url=>url.includes('notes-v1.matematicas.consultas.dobles'))).toBeTruthy();
+  expect(requests.filter(url=>/notes-v1\.matematicas\.aritmetica|\.wasm|practice-session/.test(url))).toEqual([]);
+  await page.locator('[data-practice-example]').click();
+  const panel=page.locator('dialog[data-practice-panel]');
+  const execute=panel.getByRole('button',{name:'Ejecutar',exact:true});
+  await expect(execute).toBeEnabled({timeout:20000});
+  await expect(panel.getByRole('textbox',{name:'Código Consultas'})).toHaveText('SELECT 3 + 3 AS total;');
+  await expect(practiceResults(page)).toHaveCount(0);
+  await execute.click();
+  await openPracticeRegion(page,'results');
+  await expect(practiceResults(page).getByRole('table')).toContainText('total');
+  await expect(practiceResults(page).getByRole('cell',{name:'6',exact:true})).toBeVisible();
+  await page.goto('/apuntes/analisis-de-datos/sql/select',{waitUntil:'networkidle'});
+  await page.locator('[data-practice-trigger]').click();
+  await expect(panel.getByRole('textbox',{name:'Código SQL'})).toHaveText('SELECT * FROM productos;');
+});

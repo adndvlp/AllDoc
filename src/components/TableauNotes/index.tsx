@@ -3,7 +3,7 @@ import {ConceptNote} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import styles from '../SqlNotes/styles.module.css';
 
-function TableauSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar los datos de Tableau</summary>
     <p>El temario usa Tableau Desktop 2024.2 o posterior con la interfaz en inglés. Tableau Desktop Public Edition también permite practicar con los CSV locales. Las fichas indican cuándo usar Prep, Server o Cloud.</p>
@@ -20,5 +20,5 @@ export function TableauCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Tableau');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="tableau" language="text"
-    controls={<TableauSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

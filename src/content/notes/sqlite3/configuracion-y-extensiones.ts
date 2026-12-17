@@ -1,4 +1,4 @@
-// Generado desde specs/sqlite3.md por scripts/prepare-sqlite3-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/sqlite3/configuracion-y-extensiones/definicion",

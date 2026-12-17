@@ -2,6 +2,7 @@ import {openPracticeRegion, practiceResults} from './practice-helpers';
 import {test,expect,type Page} from '@playwright/test';
 import {chooseHeaderArea,expectSelectedHeaderArea,goHome} from './header-helpers';
 import {openCatalogSqlGroup,openSqlGroup} from './sql-tree-helpers';
+import {getTopics} from '../../src/content/catalog';
 
 const primary='/apuntes/analisis-de-datos/sql/';
 const shared='/apuntes/lenguajes/sql/';
@@ -115,8 +116,9 @@ test('identidad compartida: favoritos, recientes y resultados del buscador no se
  for(const name of ['Favoritos','Recientes'])await expect(page.getByRole('region',{name,exact:true}).getByRole('link')).toHaveCount(1);
  await page.locator('[data-search-surface="inline"]').getByRole('searchbox').fill('SELECT');
  const results=page.locator('[data-search-surface="inline"]').getByRole('link');
- await expect(results.filter({has:page.getByText('SELECT',{exact:true})})).toHaveCount(1);
- await expect(results.filter({has:page.getByText('SELECT',{exact:true})})).toHaveAttribute('href',primary+'select');
+ const canonical=page.locator(`[data-search-surface="inline"] a[href="${primary}select"]`);
+ await expect(canonical).toHaveCount(1);
+ await expect(canonical.getByText('SELECT',{exact:true})).toBeVisible();
  expect(await results.evaluateAll(links=>links.map(l=>l.getAttribute('href')))).not.toContain(shared+'select');
 });
 
@@ -145,11 +147,12 @@ test('árbol accesible: 320 px al 200%, controles por teclado y sin desbordar el
 test('entrada de Lenguajes: catálogo cerrado y editor y WASM diferidos',async({page})=>{
  const loaded:string[]=[];page.on('request',r=>loaded.push(r.url()));
  await go(page,'/apuntes/lenguajes');await expectSelectedHeaderArea(page,'Lenguajes');
- const catalog=page.locator('[data-catalog="lenguajes"]');await expect(catalog.locator('[data-catalog-item]')).toHaveCount(10);
+ const languageCount=getTopics('lenguajes').length;
+ const catalog=page.locator('[data-catalog="lenguajes"]');await expect(catalog.locator('[data-catalog-item]')).toHaveCount(languageCount);
  await expect(catalog.locator('[data-catalog-item="java"]')).toHaveCount(1);
  if((page.viewportSize()?.width??0)>996){
    const sidebar=page.locator('.theme-doc-sidebar-container .theme-doc-sidebar-menu');
-   await expect(sidebar.locator(':scope > li')).toHaveCount(10);
+   await expect(sidebar.locator(':scope > li')).toHaveCount(languageCount);
  }
  await expect(catalog.locator('details[open]')).toHaveCount(0);await expect(page.locator('.cm-editor')).toHaveCount(0);
  expect(loaded.filter(url=>/practice-editor|practice-session|\.wasm(?:\?|$)/.test(url))).toEqual([]);

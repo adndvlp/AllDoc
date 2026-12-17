@@ -1,4 +1,5 @@
-import {createCourseArchive, emitCourse, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {createCourseArchive, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {legacyBlocks} from './content/legacy-blocks.mjs';
 
 const tables = ['ventas.csv', 'clientes.csv', 'metas.csv', 'leads.csv'];
 
@@ -20,14 +21,13 @@ function parseLab(data) {
   return {...files, 'preparar-datos.md': guide};
 }
 
-async function prepareTableauSource(markdown) {
-  const {groups, bootstrap} = parseCourse(markdown, 'tableau', parseExternalExample, /,\s*/, parseLab);
+export async function prepareTableauSource(markdown) {
+  const {groups, bootstrap} = parseCourse(markdown, 'tableau', parseExternalExample, /,\s*/, parseLab, {prepareBlocks:legacyBlocks});
   const lab = await createCourseArchive('tableau-laboratorio', bootstrap);
   return {groups, downloads: {'tableau-laboratorio.zip': lab}};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'tableau', component: 'Tableau',
-    parse: prepareTableauSource, check: process.argv.includes('--check')});
-  console.log(`tableau: ${count} fichas cotejadas con specs/tableau.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'tableau'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

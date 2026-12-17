@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 function parseExample(part, id) {
   const example = parseInlineExample(part, id);
@@ -11,8 +11,9 @@ function parseExample(part, id) {
   return example;
 }
 
+export const parseMatplotlibSource = markdown => parseCourse(markdown, 'matplotlib', parseExample);
+
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'matplotlib', component: 'Matplotlib', dataset: 'matplotlib-sales',
-    parse: markdown => parseCourse(markdown, 'matplotlib', parseExample), check: process.argv.includes('--check')});
-  console.log(`Matplotlib: ${count} fichas cotejadas con specs/matplotlib.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'matplotlib'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

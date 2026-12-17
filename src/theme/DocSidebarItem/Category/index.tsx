@@ -1,3 +1,4 @@
+import Icon, {type IconName} from '@site/src/components/Icon';
 import {Collapsible, useCollapsible} from '@docusaurus/theme-common';
 import {isActiveSidebarItem} from '@docusaurus/plugin-content-docs/client';
 import OriginalCategory from '@theme-original/DocSidebarItem/Category';
@@ -39,7 +40,8 @@ function ToggleCategory({item, activePath, onItemClick, level, tabIndex}: Props)
             onItemClick?.(item);
             setCollapsed(!collapsed);
           }}>
-          {item.className!=='sidebar-sql-group'&&<TopicIcon label={item.label} className={styles.icon} />}
+          {item.customProps?.icon ? <Icon name={item.customProps.icon as IconName} size={16} className={styles.icon} />
+            : !item.customProps?.hideTopicIcon && item.className!=='sidebar-sql-group' && <TopicIcon label={item.label} className={styles.icon} />}
           <span className={styles.label}>{item.label}</span>
         </button>
       </div>

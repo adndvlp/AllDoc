@@ -1,4 +1,4 @@
-// Generado desde specs/tableau.md por scripts/prepare-tableau-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const tableauKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/tableau/entorno-de-trabajo/definicion": [
     "workbook",

@@ -24,9 +24,9 @@ import {scipyBusinessManifest, scipyBusinessSchema} from '../src/practice/datase
 import {sqlalchemySalesManifest, sqlalchemySalesSchema} from '../src/practice/datasets/sqlalchemy-sales.ts';
 import {matplotlibSalesManifest, matplotlibSalesSchema} from '../src/practice/datasets/matplotlib-sales.ts';
 import {seabornBranchesManifest, seabornBranchesSchema} from '../src/practice/datasets/seaborn-branches.ts';
-import {isAsmArmLanguage} from '../src/practice/adapters/asm-arm/environment.ts';
-import {isCFileDataset} from '../src/practice/adapters/c/environment.ts';
 import {practiceRegistry} from '../src/practice/profiles.ts';
+import {legacy} from '../src/content/legacy/index.ts';
+import {markdownCatalog} from '../src/content/generated/catalog.ts';
 
 const require = createRequire(import.meta.url);
 const {transformSync} = require('@babel/core');
@@ -44,6 +44,22 @@ function compile<T>(path: string, imports: Record<string, unknown> = {}): T {
   new Function('require', 'exports', 'module', code)((id: string) => imports[id] ?? requireFromSource(id), module.exports, module);
   return module.exports as T;
 }
+
+test('el cliente compone los grupos migrados y los ampliados igual que Node',()=>{
+  const {composeCatalog}=compile<typeof import('../src/content/compose.ts')>('../src/content/compose.ts');
+  const toolKey='lenguajes/rust';
+  const group=legacy.groups.get(toolKey)![0];
+  const id=toolKey+'/'+group.id+'/prueba-del-cliente';
+  const additions = markdownCatalog.groups.some(g=>g.toolKey===toolKey && g.id===group.id) ? [] :
+    [{toolKey,id:group.id,titulo:group.label,orden:1}];
+  const index=composeCatalog(legacy,{
+    ...markdownCatalog, groups:[...markdownCatalog.groups,...additions],
+    notes:[...markdownCatalog.notes,{id,titulo:'Extra',descripcion:'Prueba',orden:10000,practiceProfileId:false}],
+  });
+  assert.equal(index.byDocId(id)?.id,id);
+  assert.equal(index.byPath('/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion')?.id,
+    'analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion');
+});
 
 function compileWorkspace() {
   const asm = compile<typeof import('../src/practice/adapters/asm/environment.ts')>('../src/practice/adapters/asm/environment.ts');
@@ -65,8 +81,7 @@ function regionModules(results: typeof import('../src/components/PracticeResults
   const cFiles = compile('../src/components/PracticePanel/CFileInspector.tsx',
     {'./styles.module.css': {}, './Region': region, '../PracticeResults': results});
   return {'./Region':region,'./DataInspector':inspector,'@site/src/practice/layout':compile<typeof import('../src/practice/layout.ts')>('../src/practice/layout.ts'),
-    './CInputs': cInputs, './CFileInspector': cFiles, '@site/src/practice/adapters/c/environment': {isCFileDataset},
-    '@site/src/practice/adapters/asm-arm/environment': {isAsmArmLanguage}};
+    './CInputs': cInputs, './CFileInspector': cFiles, './surfaces':compile('../src/components/PracticePanel/surfaces.ts')};
 }
 
 test('preset cliente: autocompletado SQL conserva arrays de columnas CTE y nombres de tablas al transformar iteradores',async()=>{
@@ -84,7 +99,10 @@ test('preset cliente: autocompletado SQL conserva arrays de columnas CTE y nombr
 test('ejemplos: las fichas ofrecen acciones accesibles con identidad estable solo en un contexto compatible', () => {
   const fixture: {context: ReturnType<typeof practiceContext> | null; openExample(): void} = {context: practiceContext(), openExample() {}};
   const {ConceptNote} = compile<{ConceptNote: import('react').ComponentType<{concept: (typeof sqlConcepts)[number]; conceptId: string; kind: string; language: string}>}>('../src/components/ConceptNote/index.tsx', {
-    '../PracticeProvider': {usePractice: () => fixture},
+    './TryExample':compile('../src/components/ConceptNote/TryExample.tsx',{
+      '../PracticeProvider':{usePractice:()=>fixture},'../SqlNotes/styles.module.css':{},
+    }),
+    '../ContentBlock':compile('../src/components/ContentBlock/index.tsx',{'@site/src/content/generated/block-views':{blockViews:{}}}),
     '@theme/CodeBlock': {__esModule: true, default: ({children}: {children: string}) => createElement('pre', null, children)},
     '@docusaurus/theme-common': {HtmlClassNameProvider: ({children}: {children: import('react').ReactNode}) => children},
     '../SqlNotes/styles.module.css': {},
@@ -250,6 +268,7 @@ test('panel con tercer perfil de prueba: etiqueta propia y controles de detener/
   const resultModule = compile<typeof import('../src/components/PracticeResults/index.tsx')>('../src/components/PracticeResults/index.tsx', {'../PracticePanel/styles.module.css': {}});
   const ws = {...workspace(), id: JSON.stringify(['analisis-de-datos/otro', 'otro', 'productos-basico', 1]), toolKey: 'analisis-de-datos/otro', profileId: 'otro', files: [{path: 'main.otro', content: 'ejemplo', languageId: 'otro'}], activeFile: 'main.otro'};
   const fixture = {context: {...practiceContext(), toolKey: ws.toolKey, workspaceKey: ws.id, conceptId: ws.toolKey + '/concepto', conceptSlug: '/apuntes/' + ws.toolKey + '/concepto', profile: {...practiceContext().profile, id: 'otro', toolKey: ws.toolKey, languageId: 'otro', label: 'Perfil de prueba'}},
+    ui: {surface:'code',label:'Perfil de prueba',showData:false,showInput:false,showChannels:false},
     state: {phase: 'running', draft: {workspace: ws, status: 'clean'}, schema: {version: 0, entities: []}, events: [], error: null},
     requested: true, visible: true, error: null};
   const {default: Panel} = compile<typeof import('../src/components/PracticePanel/index.tsx')>('../src/components/PracticePanel/index.tsx', {
@@ -266,7 +285,7 @@ test('panel con tercer perfil de prueba: etiqueta propia y controles de detener/
 
 test('regiones: el panel comparte Datos/Editor, no monta pestañas ni una salida vacía antes de ejecutar', () => {
   const resultModule=compile<typeof import('../src/components/PracticeResults/index.tsx')>('../src/components/PracticeResults/index.tsx',{'../PracticePanel/styles.module.css':{}});
-  const fixture={context:practiceContext(),state:{phase:'ready',generation:1,draft:{workspace:workspace(),status:'clean'},schema:{version:1,entities:[
+  const fixture={context:practiceContext(),ui:practiceRegistry.bindingFor('sql-sqlite')!.ui(practiceContext()),state:{phase:'ready',generation:1,draft:{workspace:workspace(),status:'clean'},schema:{version:1,entities:[
     {name:'productos',kind:'table',columns:[{name:'precio',type:'integer'}],rowCount:1,preview:{columns:[{name:'precio',type:'integer'}],rows:[[500]],truncated:false}},
     {name:'clientes',kind:'table',columns:[{name:'nombre',type:'text'}],rowCount:1,preview:{columns:[{name:'nombre',type:'text'}],rows:[['Ana']],truncated:false}},
   ]},events:[],error:null},visible:true,requested:true,error:null};

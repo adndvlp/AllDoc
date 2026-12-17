@@ -1,3 +1,4 @@
+import {getTopics} from '../../src/content/catalog';
 import {readFile} from 'node:fs/promises';
 import {expect, test} from '@playwright/test';
 
@@ -9,7 +10,8 @@ test('databricks: catálogo, búsqueda de COPY INTO y descarga de datos para el 
   const topic = platforms.locator('[data-catalog-item="databricks"]');
   const summary = topic.locator(':scope > details > summary');
   await expect(summary).toHaveAccessibleName('Databricks');
-  await expect(summary).toContainText('231 conceptos');
+  const count=getTopics('analisis-de-datos').find(topic=>topic.id==='databricks')!.concepts.length;
+  await expect(summary).toContainText(count+' conceptos');
   await expect(topic.locator('details[open]')).toHaveCount(0);
   await summary.click();
   const group = topic.locator('[data-databricks-group="arquitectura-y-fundamentos"]');

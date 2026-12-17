@@ -1,4 +1,4 @@
-// Generado desde specs/google-sheets.md por scripts/prepare-google-sheets-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/google-sheets/celdas-y-rangos/definicion": [
     "Celdas y rangos",

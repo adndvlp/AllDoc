@@ -3,17 +3,10 @@ import {copyWorkspace, MAX_CODE_BYTES, samePracticeInput, type DraftState, type 
 import {identifier} from './guards.ts';
 import {practicePhase} from './timing.ts';
 import {eventBytes, isCompletionResult, isRuntimeEvent} from './protocol.ts';
-import {rustSourceBytes} from './adapters/rust/environment.ts';
-import {cFile, cRuntimeId, cSourceBytes, isCFileDataset} from './adapters/c/environment.ts';
 import {cFileBytesLimit, type CFileSeed} from '../../scripts/lib/c-browser-files.mjs';
-import {isCProject} from '../../scripts/lib/c-browser-project.mjs';
-import {cppPracticeExample, cppRuntimeId} from './adapters/cpp/environment.ts';
-import {csharpPracticeExample, csharpRuntimeId, csharpSourceBytes} from './adapters/csharp/environment.ts';
-import {goPracticeExample, goRuntimeId, goSourceBytes, isGoFileDataset} from './adapters/go/environment.ts';
-import {cPracticeExample} from './adapters/c/examples.ts';
-import {asmSourceBytes} from './adapters/asm/environment.ts';
-import {asmPracticeExample} from './adapters/asm/examples.ts';
-import {isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
+import type {ProviderRegistry} from './providers/types.ts';
+import {replaceActive,runActive} from './providers/code.ts';
+import {practiceRegistry} from './profiles.ts';
 
 export type SessionSnapshot = Readonly<{
   context: PracticeEditorContext | null; openRequested: boolean; visible: boolean;
@@ -26,7 +19,7 @@ export type SessionSnapshot = Readonly<{
 }>;
 export type PracticeExampleRequest = Readonly<{id: string; workspaceId: string; languageId: string; code: string}>;
 export type SessionOptions = {
-  registry: PracticeRegistry; drafts: DraftStore;
+  registry: PracticeRegistry & Partial<Pick<ProviderRegistry,'bindingFor'>>; drafts: DraftStore;
   bootstrap(context: PracticeEditorContext): Promise<{workspace: Workspace; environment: EnvironmentManifest | null; schema?: RuntimeSchema}>;
   idleMs?: number; timeoutMs?: number; cancelGraceMs?: number; maxOutputBytes?: number;
 };
@@ -51,6 +44,14 @@ export interface PracticeSessionManager {
   dispose(): Promise<void>;
 }
 export function createPracticeSessionManager(options: SessionOptions): PracticeSessionManager {
+  const lookup = options.registry.bindingFor ?? practiceRegistry.bindingFor;
+  const providerFor = (ctx: PracticeEditorContext) => {
+    const provider = lookup(ctx.profile.id);
+    if (!provider && (options.registry.bindingFor || ctx.profile.id.startsWith('v1/'))) {
+      throw Error('Proveedor de práctica desconocido');
+    }
+    return provider;
+  };
   type Resource = {runtime: RuntimeAdapter; completion: CompletionAdapter; controller: AbortController; retired: boolean; ready: boolean};
   type Run = {request: RunRequest; resource: Resource; accepting: boolean; done: Promise<void>; resolve: () => void;
     timer: ReturnType<typeof setTimeout>; stopping?: Promise<void>; bytes: number};
@@ -155,8 +156,7 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
         if (!live(generation) || abort.signal.aborted) return;
         if (retirementError) throw retirementError;
         if (dataset.reference.id !== ctx.profile.defaultDataset.id || dataset.reference.version !== ctx.profile.defaultDataset.version) throw new Error('Dataset incompatible');
-        if (ctx.profile.runtimeId === cRuntimeId && isCFileDataset(dataset.reference)
-          || ctx.profile.runtimeId === goRuntimeId && isGoFileDataset(dataset.reference)) publish({dataFiles: dataset.files});
+        if (providerFor(ctx)?.ui(ctx).files) publish({dataFiles: dataset.files});
         // Publicar el recurso antes de await init permite disponer una inicialización cancelada.
         allocatedRuntime = factories.createRuntime();
         allocatedCompletion = factories.createCompletion(allocatedRuntime);
@@ -210,33 +210,23 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
     if (confirm && (!samePracticeInput(draft.workspace.input, seed.workspace.input)
       || draft.workspace.files.some((file, index) => file.content !== seed.workspace.files[index]?.content))
       && !confirm()) return false;
-    const practiceSeed = ctx.profile.languageId === 'c' ? cPracticeExample(ctx.conceptId)
-      : ctx.profile.languageId === 'cpp' ? cppPracticeExample(ctx.conceptId)
-      : ctx.profile.languageId === 'csharp' ? csharpPracticeExample(ctx.conceptId)
-      : ctx.profile.languageId === 'go' ? goPracticeExample(ctx.conceptId)
-      : ctx.profile.languageId === 'nasm' ? asmPracticeExample(ctx.conceptId)
-      : isAsmArmLanguage(ctx.profile.languageId) ? ctx.profile.defaultExampleId : undefined;
-    if (example && example.id === practiceSeed) {
-      // El workspace del ejemplo conserva el borrador al abrirse desde la ficha.
+    const provider = providerFor(ctx);
+    const active = options.drafts.get(ctx.workspaceKey)?.workspace ?? draft.workspace;
+    const candidate = example ? await (provider?.example ?? replaceActive)(ctx,seed.workspace,active,example) : seed.workspace;
+    if (!current() || (example && state.context?.conceptId !== ctx.conceptId)) return false;
+    if (candidate === 'keep') {
       publish({codeAction: (state.codeAction ?? 0) + 1});
       void prepare();
       return true;
     }
-    let content = example?.code;
-    if (content !== undefined && ctx.profile.runtimeId === 'ironcalc') {
-      const {readExcelEdits, getSpreadsheet} = await import('./adapters/excel/workbook.ts');
-      if (!current()) return false;
-      const previous = options.drafts.get(ctx.workspaceKey)?.workspace ?? draft.workspace;
-      const workbook = getSpreadsheet(seed.workspace.dataset.id);
-      const edits = readExcelEdits(previous.files.find(file => file.path === previous.activeFile)!.content, workbook);
-      content = JSON.stringify({...edits, ...readExcelEdits(content, workbook)});
-    }
-    const files = content !== undefined ? seed.workspace.files.map(file => file.path === seed.workspace.activeFile ? {...file, content} : file) : seed.workspace.files;
-    const validated = copyWorkspace({...seed.workspace, files});
+    if (candidate.id !== ctx.workspaceKey || candidate.profileId !== ctx.profile.id || candidate.toolKey !== ctx.toolKey
+        || candidate.environmentVersion !== seed.workspace.environmentVersion) throw Error('El ejemplo cambió el espacio de trabajo');
+    if (active.revision !== options.drafts.get(ctx.workspaceKey)?.workspace.revision) return false;
+    const validated = copyWorkspace(candidate);
     completionAbort?.abort();
     options.drafts.replace(ctx.workspaceKey, validated);
     const recovered = options.drafts.get(ctx.workspaceKey)?.previous;
-    const notice = ctx.profile.runtimeId === 'ironcalc'
+    const notice = provider?.ui(ctx).surface === 'sheet'
       ? recovered ? 'Libro preparado. Puedes recuperar el libro anterior.' : 'Libro preparado.'
       : recovered ? 'Código preparado. Puedes recuperar el código anterior.' : 'Código preparado.';
     publish({codeAction: (state.codeAction ?? 0) + 1, notice});
@@ -311,38 +301,28 @@ export function createPracticeSessionManager(options: SessionOptions): PracticeS
       const generation = state.generation;
       await prepare();
       if (!live(generation) || !resource?.ready || !state.draft || activeRun || !state.openRequested) return;
-      const value = state.draft.workspace; const file = value.files.find((entry) => entry.path === value.activeFile)!;
-      const c = state.context?.profile.runtimeId === cRuntimeId;
-      const cpp = state.context.profile.runtimeId === cppRuntimeId;
-      const csharp = state.context.profile.runtimeId === csharpRuntimeId;
-      const go = state.context.profile.runtimeId === goRuntimeId;
-      if (c || cpp || csharp || go || ['rust', 'nasm'].includes(file.languageId) || isAsmArmLanguage(file.languageId)) {
-        selection = undefined;
-        const limit = c || cpp ? cSourceBytes : csharp ? csharpSourceBytes : go ? goSourceBytes : file.languageId === 'rust' ? rustSourceBytes : asmSourceBytes;
-        const oversized = (c ? value.files : [file]).find(source => encoder.encode(source.content).byteLength > limit);
-        if (oversized) {
-          publish({notice: `${state.context.profile.label} admite hasta 64 KiB en ${oversized.path}.`});
-          return;
-        }
-        if (c && (!isCProject(value.files) || value.files.some(source => source.languageId !== 'c')
-          || (value.files.length > 1 && !state.context.profile.capabilities.multipleFiles))) {
-          publish({notice: 'Revisa los archivos de C y el límite de 256 KiB para el proyecto.'});
-          return;
-        }
-      }
+      const value = state.draft.workspace;
+      const ctx = state.context;
+      const provider = providerFor(ctx);
+      const ui = provider?.ui(ctx);
+      const plan = (provider?.planRun ?? runActive)(ctx,value,selection);
+      if ('error' in plan) {publish({notice:plan.error});return;}
+      const file = value.files.find(entry=>entry.path===plan.entryFile);
+      if (!file) throw Error('Archivo de entrada inexistente');
+      selection = plan.selection;
       if (selection && (!Number.isSafeInteger(selection.from) || !Number.isSafeInteger(selection.to)
         || selection.from < 0 || selection.to <= selection.from || selection.to > file.content.length)) throw new Error('Selección inválida');
       completionAbort?.abort(); const target = resource;
       const request: RunRequest = Object.freeze({runId: `run-${++sequence}`, generation: state.generation,
-        workspaceId: value.id, revision: value.revision, files: value.files, entryFile: c ? cFile : value.activeFile,
-        ...(value.input && {input: value.input}),
+        workspaceId: value.id, revision: value.revision, files: value.files, entryFile: plan.entryFile,
+        ...(plan.input && {input: plan.input}),
         ...(selection ? {selection: Object.freeze({...selection})} : {})});
-      const filePractice = c && isCFileDataset(value.dataset) || go && isGoFileDataset(value.dataset);
+      const filePractice = ui?.files;
       const maxOutputBytes = options.maxOutputBytes ?? 1_048_576 + (filePractice ? cFileBytesLimit : 0);
       let resolve!: () => void; const done = new Promise<void>((yes) => {resolve = yes;});
       const run: Run = {request, resource: target, accepting: true, done, resolve, bytes: 0,
-        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? (c || cpp ? 21_000 : csharp || go ? 16_000 : 10_000))};
-      const previousOutput = csharp && state.events.some(event => event.type === 'end' && event.status === 'success')
+        timer: setTimeout(() => {void stopRun(run, 'timeout');}, options.timeoutMs ?? provider?.timeoutMs ?? 10_000)};
+      const previousOutput = ui?.previousOutput && state.events.some(event => event.type === 'end' && event.status === 'success')
         ? Object.freeze(state.events.filter(event => event.type === 'stream')) : state.previousOutput;
       activeRun = run; publish({phase: 'running', events: [], previousOutput, notice: null, error: null});
       void (async () => {

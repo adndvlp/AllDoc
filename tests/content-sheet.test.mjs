@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validate} from '../src/content/blocks/hoja/validate.ts';
+import {excelSheets} from '../src/practice/adapters/excel/workbook.ts';
+
+const context = {resources:new Map([['excel-ventas@1',excelSheets]])};
+const params = {datos:'excel-ventas@1',pestana:'Sales',mostrar:'H1:I9',seleccionar:'I2:I9',descripcion:'Importes'};
+test('una hoja pequeña se puede escribir por completo en la ficha sin registrar un libro',()=>{
+  const fields={...params,datos:[['Nombre','Unidades'],['Uno',3],['Dos',0]],mostrar:'A1:B3',seleccionar:'B2:B3'};
+  const view=validate(fields,{resources:new Map()});
+  assert.equal(view.count,2);
+  assert.deepEqual(view.rows.map(row=>row.cells[1].value),['Unidades','3','0']);
+  assert.deepEqual(view.rows.map(row=>row.cells[1].selected),[false,true,true]);
+  for (const datos of [[],[[]],[['A','B'],[3]],[[{}]],[[null]],[[Infinity]],[[true]],123]) {
+    assert.throws(()=>validate({...fields,datos},context),/filas/);
+  }
+});
+test('la ventana de la hoja conserva encabezados y extremos inclusive', () => {
+  const result = validate(params,context);
+  assert.deepEqual(result.columns,['H','I']);
+  assert.equal(result.rows.length,9);
+  assert.equal(result.rows[0].cells[1].value,'amount');
+  assert.ok(result.rows[0].cells.every(cell => !cell.selected));
+  assert.deepEqual(result.rows.flatMap(r=>r.cells).filter(c=>c.selected).map(c=>Number(c.value)),[200,300,600,300,100,200,300,100]);
+  assert.equal(validate({...params,seleccionar:'H1:I1'},context).count,2);
+  assert.doesNotMatch(JSON.stringify(result),/Customers|Products|Targets/);
+});
+test('un bloque de hoja valida cada referencia y la ventana completa', () => {
+  for (const change of [{seleccionar:'A1:B3'},{seleccionar:'I2:I10'},{mostrar:'I2:H3'},{mostrar:'H0:I9'},
+    {mostrar:'H1:ZZ9'},{mostrar:'H1:I90'},{datos:'inventado'},{pestana:'No existe'},{descripcion:''},{tamanio:0}]) {
+    assert.throws(()=>validate({...params,...change},context));
+  }
+});
+
+import {archive} from '../scripts/content/migrate.mjs';
+import {parseExcelSource} from '../scripts/prepare-excel-notes.mjs';
+import {courseCards} from './fixtures/content/course-examples.ts';
+
+test('el curso muestra la selección del libro de esta ejecución y conserva el resultado', async () => {
+  const text = await archive('excel');
+  const result = source=>parseExcelSource(source).groups[0].children[1].body.examples[0];
+  const example = result(text);
+  const notes=await courseCards('excel','libro-hojas-y-celdas');
+  const card=notes.find(note=>note.id.endsWith('/rangos-y-seleccion'));
+  const current=card.examples[0];
+  if (!card.common) assert.deepEqual(current,example);
+  for (const field of ['id','external','code','textOutput','blocks']) {
+    assert.deepEqual(current[field],example[field],field);
+  }
+  assert.doesNotMatch(current.hint,/funciones indicadas/);
+  assert.equal(example.id,'excel/libro-hojas-y-celdas/rangos-y-seleccion/1');
+  assert.equal(example.external,true);
+  assert.equal(example.textOutput,'Se seleccionan 8 importes.');
+  assert.doesNotMatch(example.hint,/funciones indicadas/);
+  assert.equal(example.blocks[0].datos.count,8);
+  const changed = text.replace(/(\| *101 *\|.*\| *)200( *\|)/,'$1999$2');
+  assert.equal(result(changed).blocks[0].datos.rows[1].cells[1].value,'999');
+  const line = text.split('```hoja')[0].split('\n').length;
+  assert.throws(()=>result(text.replace('seleccionar: I2:I9','seleccionar: I0:I9')),new RegExp('excel.md:'+line+':'));
+  const definition=notes.find(note=>note.id.endsWith('/definicion'));
+  const previous=parseExcelSource(text).groups[0].children[0].body.examples[0];
+  if (!definition.common) assert.deepEqual(definition.examples[0],previous);
+  assert.deepEqual(previous,parseExcelSource(text.replace(/```hoja[\s\S]*?```/,'')).groups[0].children[0].body.examples[0]);
+});

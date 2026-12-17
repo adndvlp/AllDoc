@@ -1,5 +1,5 @@
 import {readFile} from 'node:fs/promises';
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 const localOnly = new Map([
   ['pruebas/librerias-mock', 'Instala requests-mock para ejecutarlo en Python local.'],
@@ -19,7 +19,6 @@ export function parseRequestsSource(markdown) {
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'requests', component: 'Requests', dataset: 'requests-orders',
-    parse: parseRequestsSource, check: process.argv.includes('--check')});
-  console.log(`requests: ${count} fichas cotejadas con specs/requests.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'requests'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

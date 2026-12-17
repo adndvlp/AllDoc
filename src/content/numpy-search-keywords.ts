@@ -1,4 +1,4 @@
-// Generado desde specs/numpy.md por scripts/prepare-numpy-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const numpyKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/numpy/ndarray-y-fundamentos/definicion": [
     "ndarray y fundamentos",

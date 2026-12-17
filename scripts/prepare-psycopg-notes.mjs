@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 export function parsePsycopgSource(markdown) {
   const {groups, bootstrap} = parseCourse(markdown, 'psycopg',
@@ -11,7 +11,6 @@ export function parsePsycopgSource(markdown) {
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'psycopg', component: 'Psycopg',
-    parse: parsePsycopgSource, check: process.argv.includes('--check')});
-  console.log(`psycopg: ${count} fichas cotejadas con specs/psycopg.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'psycopg'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

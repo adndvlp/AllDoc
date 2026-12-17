@@ -1,4 +1,4 @@
-// Generado desde specs/json.md por scripts/prepare-json-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/json/serializacion/definicion",

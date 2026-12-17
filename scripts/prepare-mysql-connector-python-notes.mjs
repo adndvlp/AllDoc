@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 const tool = 'mysql-connector-python';
 
@@ -16,7 +16,6 @@ export function parseMysqlConnectorPythonSource(markdown) {
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool, component: 'MysqlConnectorPython',
-    parse: parseMysqlConnectorPythonSource, check: process.argv.includes('--check')});
-  console.log(`${tool}: ${count} fichas cotejadas con specs/${tool}.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'mysql-connector-python'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

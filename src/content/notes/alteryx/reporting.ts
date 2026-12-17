@@ -1,4 +1,4 @@
-// Generado desde specs/alteryx.md por scripts/prepare-alteryx-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/alteryx/reporting/definicion",

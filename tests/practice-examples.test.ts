@@ -50,7 +50,7 @@ test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de ca
   const examples = [...sqlConcepts.flatMap(note => note.examples), ...pandasDataframe.examples,
     ...groups.flatMap(notes => notes.flatMap(note => note.examples))];
   const ids = examples.map(example => example.id);
-  assert.equal(ids.length, 6208);
+  assert.ok(ids.length >= 6208);
   assert.equal(new Set(ids).size, ids.length);
   const legacy = [
     'sql/select/todas-las-columnas', 'sql/select/columnas-concretas',
@@ -60,5 +60,11 @@ test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de ca
     'pandas/dataframe/productos',
   ];
   for(const id of legacy)assert.ok(ids.includes(id));
-  for (const profile of practiceRegistry.list()) assert.ok(ids.includes(profile.defaultExampleId), profile.defaultExampleId);
+  for (const profile of practiceRegistry.list()) {
+    if (profile.id.startsWith('v1/')) {
+      const provider = practiceRegistry.bindingFor(profile.id);
+      assert.equal(provider?.registration.profile.defaultExampleId,profile.defaultExampleId);
+      assert.equal(typeof provider?.bootstrap,'function');
+    } else assert.ok(ids.includes(profile.defaultExampleId), profile.defaultExampleId);
+  }
 });

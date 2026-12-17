@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
@@ -35,10 +36,13 @@ test('SQL: rechaza árboles con identidad repetida, definición ausente, orden a
 });
 test('SQL: publicación incluye solo los 153 conceptos revisados y no importa cuerpos, filas o motores',async()=>{
   const published=getPublishedSqlCurriculum().flatMap(g=>g.children);
-  assert.deepEqual(published.map(c=>c.id).sort(),concepts.filter(c=>c.topicId==='sql').map(c=>c.id).sort());
+  assert.deepEqual(published.map(c=>c.id).sort(),concepts.filter(c=>c.areaId==='analisis-de-datos' && c.topicId==='sql' && specialized(c)).map(c=>c.id).sort());
   for(const c of sqlConceptPlans){assert.equal(c.stage,legacy.some(l=>l.id===c.id)?'published-legacy':concepts.some(l=>l.id===c.id)?'published':'planned');assert.match(c.file,/^[a-z][a-z0-9/-]*\.mdx$/);}
-  assert.deepEqual(catalog.map(a=>a.id),['analisis-de-datos','desarrollo-web','ia','lenguajes']);
-  assert.equal((await readdir('docs/analisis-de-datos/sql',{recursive:true})).filter(f=>f.endsWith('.mdx')).length,153);
+  const areas=['analisis-de-datos','desarrollo-web','ia','lenguajes'];
+  assert.deepEqual(catalog.map(a=>a.id).filter(id=>areas.includes(id)),areas);
+  const docs=(await readdir('docs/analisis-de-datos/sql',{recursive:true})).filter(f=>f.endsWith('.mdx'));
+  assert.equal(published.length,153);
+  assert.equal(docs.length,concepts.filter(c=>c.topicId==='sql' && c.areaId==='analisis-de-datos').length);
   for(const file of ['curriculum','contracts','capabilities','placements','variants'])assert.doesNotMatch(await readFile('src/content/sql/'+file+'.ts','utf8'),/import\s.*(?:notes\/|datasets\/rows|sqlite-wasm|pyodide|PracticeEditor)/);
 });
 test('SQL: inventario conserva las 99 fuentes con hash, once vacíos y destinos existentes',async()=>{

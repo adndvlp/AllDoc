@@ -1,3 +1,4 @@
+import {specialized} from './fixtures/content/reference.ts';
 import {test,before} from 'node:test';
 import assert from 'node:assert/strict';
 import initSQLite,{type Sqlite3Static} from '@sqlite.org/sqlite-wasm';
@@ -14,7 +15,7 @@ const firstBlock=sqlConcepts.filter(c=>c.order<1500);
 
 test('bloque SELECT → CAST: publica exactamente 53 destinos completos, con las cinco identidades anteriores',()=>{
   const expected=sqlCurriculum.slice(0,14).flatMap(g=>g.children.map(c=>c.id));
-  assert.equal(expected.length,53);assert.deepEqual(concepts.filter(c=>c.topicId==='sql'&&c.order<1500).map(c=>c.id),expected);
+  assert.equal(expected.length,53);assert.deepEqual(concepts.filter(c=>c.areaId==='analisis-de-datos' && c.topicId==='sql' && specialized(c)&&c.order<1500).map(c=>c.id),expected);
   assert.deepEqual(firstBlock.map(c=>c.conceptId),expected);
   for(const c of firstBlock){assert.ok(c.description.trim());assert.ok(c.examples.length);assert.ok(c.examples.every(e=>e.code.trim()));}
   for(const id of ['select','where','limit','order-by','comentarios'])assert.ok(sqlConcepts.some(c=>c.conceptId==='analisis-de-datos/sql/'+id));
@@ -28,7 +29,7 @@ test('bloque SELECT → CAST: no se ofrece práctica local sin una salida verifi
  const c=sqlConcepts[0],example={...c.examples[0],output:{columns:[],rows:[]}};assert.equal(resolveNoteExample(c,example,'sqlite').action.kind,'disabled');
 });
 test('bloque SELECT → CAST: documentos modulares resuelven todos los destinos sin importar el corpus completo',async()=>{
- for(const c of concepts.filter(c=>c.topicId==='sql')){const file=await readFile('docs/'+(c.docId??c.id)+'.mdx','utf8');assert.match(file,/notes\/sql\/[a-z-]+'/);assert.doesNotMatch(file,/@site\/src\/content\/sql['"]/);assert.ok(file.includes(sqlConcepts.find(n=>n.conceptId===c.id)!.key));}
+ for(const c of concepts.filter(c=>c.areaId==='analisis-de-datos' && c.topicId==='sql' && specialized(c))){const file=await readFile('docs/'+(c.docId??c.id)+'.mdx','utf8');assert.match(file,/notes\/sql\/[a-z-]+'/);assert.doesNotMatch(file,/@site\/src\/content\/sql['"]/);assert.ok(file.includes(sqlConcepts.find(n=>n.conceptId===c.id)!.key));}
 });
 let sqlite:Sqlite3Static;
 before(async()=>{sqlite=await (initSQLite as unknown as (o:object)=>Promise<Sqlite3Static>)({print(){},printErr(){}});});

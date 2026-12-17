@@ -4,8 +4,8 @@ import {defaultKeymap, history, historyKeymap} from '@codemirror/commands';
 import {autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap} from '@codemirror/autocomplete';
 import {HighlightStyle, indentOnInput, syntaxHighlighting} from '@codemirror/language';
 import {tags} from '@lezer/highlight';
-import {editorLanguage} from './editor-language.ts';
-import {isAsmArmLanguage} from './adapters/asm-arm/environment.ts';
+import {practiceRegistry} from './profiles.ts';
+import type {Extension} from '@codemirror/state';
 import {createEditorCompletionSource, type SemanticCompletion} from './editor-completion.ts';
 import type {RunRequest, RuntimeSchema, Workspace} from './contracts.ts';
 
@@ -16,7 +16,7 @@ export type EditorHandle = {
   measure?(): void;
   destroy(): void;
 };
-type Options = {workspace: Workspace; schema: RuntimeSchema; helpId: string;
+type Options = {label(): string; workspace: Workspace; schema: RuntimeSchema; helpId: string;
   onChange(id: string, path: string, content: string): void; onExecute(selection?: RunRequest['selection']): void;
   onComplete?: SemanticCompletion;
   onSelection?(id: string, path: string, selection?: RunRequest['selection']): void};
@@ -50,11 +50,16 @@ export async function mountPracticeEditor(parent: HTMLElement, options: Options)
   let schema = options.schema; let version = 0; let destroyed = false;
   const stateKey = (workspace: Workspace) => JSON.stringify([workspace.id, workspace.activeFile]);
   const name = (workspace: Workspace) => workspace.files.find((file) => file.path === workspace.activeFile)!;
-  const attrs = (workspace: Workspace) => EditorView.contentAttributes.of({role: 'textbox', 'aria-multiline': 'true',
-    'aria-label': `Código ${workspace.toolKey === 'analisis-de-datos/sql' ? 'SQL' : workspace.toolKey === 'analisis-de-datos/pandas' ? 'pandas' : name(workspace).languageId === 'r' ? 'R' : name(workspace).languageId === 'c' ? 'C' : name(workspace).languageId === 'cpp' ? 'C++' : name(workspace).languageId === 'csharp' ? 'C#' : name(workspace).languageId === 'go' ? 'Go' : name(workspace).languageId === 'rust' ? 'Rust' : name(workspace).languageId === 'nasm' ? 'ASM' : isAsmArmLanguage(name(workspace).languageId) ? 'ASM ARM' : name(workspace).languageId}`, 'aria-describedby': options.helpId,
+  const attrs = () => EditorView.contentAttributes.of({role: 'textbox', 'aria-multiline': 'true',
+    'aria-label': 'Código ' + options.label(), 'aria-describedby': options.helpId,
     spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off'});
   const semantic = options.onComplete ? createEditorCompletionSource(options.onComplete) : undefined;
-  const initialLanguage = await editorLanguage(name(current).languageId, schema, semantic);
+  const extension = (workspace:Workspace,next:RuntimeSchema) => {
+    const provider = practiceRegistry.bindingFor(workspace.profileId);
+    if (!provider) throw Error('Proveedor de editor no disponible');
+    return provider.language(next,semantic);
+  };
+  const initialLanguage = await extension(current,schema);
   const extensions = [theme, syntaxHighlighting(highlighting), history(), lineNumbers(), drawSelection(), dropCursor(),
     highlightSpecialChars(), indentOnInput(), closeBrackets(), autocompletion(),
     Prec.highest(keymap.of([{key: 'Mod-Enter', run(view) {
@@ -72,15 +77,15 @@ export async function mountPracticeEditor(parent: HTMLElement, options: Options)
         options.onSelection?.(current.id, current.activeFile, empty ? undefined : {from, to});
       }
     })];
-  const createState = (workspace: Workspace, support: Awaited<ReturnType<typeof editorLanguage>>) => EditorState.create({
-    doc: name(workspace).content, extensions: [...extensions, language.of(support), attributes.of(attrs(workspace))]});
+  const createState = (workspace: Workspace, support: Extension) => EditorState.create({
+    doc: name(workspace).content, extensions: [...extensions, language.of(support), attributes.of(attrs())]});
   const view = new EditorView({parent, state: createState(current, initialLanguage)});
   return {
     async update(workspace, nextSchema) {
       const token = ++version;
       const same = current.id === workspace.id && current.activeFile === workspace.activeFile;
       if (same && schema === nextSchema && view.state.doc.toString() === name(workspace).content) {current = workspace; return;}
-      const support = await editorLanguage(name(workspace).languageId, nextSchema, semantic);
+      const support = await extension(workspace,nextSchema);
       if (destroyed || token !== version) return;
       if (!same) {
         states.set(stateKey(current), view.state); current = workspace;
@@ -89,7 +94,7 @@ export async function mountPracticeEditor(parent: HTMLElement, options: Options)
       } else current = workspace;
       schema = nextSchema;
       const content = name(workspace).content;
-      view.dispatch({effects: [language.reconfigure(support), attributes.reconfigure(attrs(workspace))],
+      view.dispatch({effects: [language.reconfigure(support), attributes.reconfigure(attrs())],
         ...(view.state.doc.toString() !== content ? {changes: {from: 0, to: view.state.doc.length, insert: content}, annotations: Transaction.addToHistory.of(false)} : {})});
       const {from, to, empty} = view.state.selection.main;
       options.onSelection?.(current.id, current.activeFile, empty ? undefined : {from, to});

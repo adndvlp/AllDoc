@@ -1,4 +1,4 @@
-import {emitCourse, parseCourse, parseTextExample} from './lib/course-notes.mjs';
+import {parseCourse, parseTextExample} from './lib/course-notes.mjs';
 
 function parseExample(part, id, note) {
   const {title, code: sourceCode, hint, heading, textOutput} = parseTextExample(part, id, 'Resultado (?:comprobado|esperado)');
@@ -16,11 +16,7 @@ export function parsePandasSource(markdown) {
   return parseCourse(markdown, 'pandas', parseExample);
 }
 
-export function preparePandasNotes({check = false} = {}) {
-  return emitCourse({tool: 'pandas', component: 'Pandas', dataset: 'pandas-commerce', parse: parsePandasSource, check});
-}
-
 if (import.meta.main) {
-  const count = await preparePandasNotes({check: process.argv.includes('--check')});
-  console.log(`pandas: ${count} fichas cotejadas con specs/pandas.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'pandas'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

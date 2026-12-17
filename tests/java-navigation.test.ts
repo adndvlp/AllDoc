@@ -1,3 +1,4 @@
+import {specializedSections} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -17,7 +18,7 @@ const intro = root + '/introduccion/definicion';
 test('Java ordena las 242 fichas de los bloques A, B y C en el menú de Lenguajes', async () => {
   const topic = getTopics('lenguajes').find(item => item.id === 'java');
   assert.equal(topic?.label, 'Java', 'Falta Java en Lenguajes');
-  const sections = topic.sections ?? [];
+  const sections = specializedSections(topic.sections);
   assert.deepEqual(sections.map(({id, concepts}) => [id, concepts.length]), [
     ['introduccion', 10], ['sintaxis', 6], ['tipos-variables', 12], ['operadores', 11], ['consola', 7],
     ['condicionales', 7], ['bucles', 9], ['arrays', 10], ['metodos', 10], ['cadenas', 15],

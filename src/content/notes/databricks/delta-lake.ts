@@ -1,4 +1,4 @@
-// Generado desde specs/databricks.md por scripts/prepare-databricks-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/databricks/delta-lake/definicion",

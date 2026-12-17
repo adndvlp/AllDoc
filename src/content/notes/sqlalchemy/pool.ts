@@ -1,4 +1,4 @@
-// Generado desde specs/sqlalchemy.md por scripts/prepare-sqlalchemy-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/sqlalchemy/pool/definicion",

@@ -1,0 +1,22 @@
+.chart {
+  container-type: inline-size;
+  margin: 1rem 0;
+  color: var(--text-primary);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.chart figcaption { margin-bottom: .75rem; font-weight: 600; }
+.plot { display: grid; grid-template-columns: minmax(min-content, 25%) minmax(0,1fr) auto; gap: .875rem .75rem; }
+.row { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+.row strong { text-align: end; font-variant-numeric: tabular-nums; }
+.track { background: color-mix(in srgb, var(--text-secondary) 10%, transparent); border-inline-start: 1px solid var(--text-secondary); }
+.bar { height: 1.25rem; background: var(--accent); border-radius: 0 .2rem .2rem 0; }
+@container (max-width: 24rem) {
+  .plot { grid-template-columns: minmax(0, 1fr) auto; }
+  .row { row-gap: .375rem; }
+  .track { grid-row: 2; grid-column: 1 / -1; }
+  .bar { height: .875rem; }
+}
+@media (forced-colors: active) {
+  .bar { background: Highlight; forced-color-adjust: none; }
+}

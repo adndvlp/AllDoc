@@ -1,4 +1,4 @@
-import {createCourseArchive, emitCourse, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
+import {createCourseArchive, parseCourse, parseInlineExample} from './lib/course-notes.mjs';
 
 function projectFiles(data) {
   const [setup, reference] = data.split('### Recursos de referencia\n');
@@ -17,13 +17,13 @@ export function parseDbtSource(markdown) {
   return parseCourse(markdown, 'dbt', (part, id) => ({...parseInlineExample(part, id), external: true}), /\s+·\s+/, projectFiles);
 }
 
-async function prepareDbtSource(markdown) {
+export async function prepareDbtSource(markdown) {
   const {groups, bootstrap: files} = parseDbtSource(markdown);
   const zip = await createCourseArchive('tienda_dbt', files, ['tests', 'macros', 'snapshots', 'analyses']);
   return {groups, downloads: {'tienda_dbt.zip': zip}};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'dbt', component: 'Dbt', parse: prepareDbtSource, check: process.argv.includes('--check')});
-  console.log(`dbt: ${count} fichas cotejadas con specs/dbt.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'dbt'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

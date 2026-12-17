@@ -6,11 +6,14 @@ import {themes} from 'prism-react-renderer';
 import {paletteBootstrapScript} from './src/content/palettes';
 import {parseConceptFrontMatter} from './src/lib/concept-front-matter.ts';
 import {docsBasePath} from './src/content/concepts.ts';
+import {markdownCatalog} from './src/content/generated/catalog.ts';
 import {validateRuntimeLocation, validateLocalPreview} from './src/practice/isolation/policy.ts';
 import {readVerifiedCppRecipes} from './scripts/lib/cpp-web-recipes.mjs';
 import {readCsharpBrowserEvidence} from './scripts/lib/csharp-web-recipes.mjs';
 import {readVerifiedGoRecipes} from './scripts/lib/go-browser-recipes.mjs';
 
+// Los grupos convertidos conservan sus rutas de importación históricas.
+const convertedTools = new Set(markdownCatalog.technologies.filter(t=>t.slot).map(t=>t.id));
 const practiceOrigin = process.env.PRACTICE_ORIGIN ?? (new URL(process.env.SITE_URL ?? 'http://localhost:3000').hostname === 'localhost' ? 'http://localhost:3001' : '');
 if (practiceOrigin) validateRuntimeLocation(process.env.PRACTICE_APP_ORIGIN ?? (process.env.SITE_URL || 'http://127.0.0.1:3000'), practiceOrigin);
 const cppPreview = process.env.PRACTICE_CPP_PREVIEW === '1';
@@ -67,7 +70,9 @@ const config: Config = {
     return {
       name: 'alldoc-note-bodies',
       configureWebpack(_config, isServer) {
-        const plugins = [new webpack.DefinePlugin({__ASM_ARM_PREVIEW__: JSON.stringify(armPreview),
+        const plugins = [new webpack.DefinePlugin({
+          __ALLDOC_READ_ONLY__: JSON.stringify(process.env.ALLDOC_READ_ONLY==='1'),
+          __ASM_ARM_PREVIEW__: JSON.stringify(armPreview),
           __GO_PRACTICE_PREVIEW__: JSON.stringify(goPreview),
           __GO_VERIFIED_RECIPES__: JSON.stringify(goRecipes),
           __ASM_ARM_A64_PREVIEW__: JSON.stringify(armPreviewA64), __CPP_PRACTICE_PREVIEW__: JSON.stringify(cppPreview),
@@ -80,8 +85,12 @@ const config: Config = {
             test: /[/\\]src[/\\](?:content[/\\]notes|practice[/\\]datasets[/\\]rows)[/\\]/,
             name(noteModule: Module) {
               const resource = noteModule.nameForCondition() ?? '';
+              const v1 = /[/\\]notes[/\\]v1[/\\]([^/\\]+)[/\\]([^/\\]+)[/\\]([^/\\]+)\.ts$/.exec(resource);
+              if (v1) return 'notes-v1.' + v1.slice(1).join('.');
               const tool = resource.split(/[/\\](?:notes|rows)[/\\]/).at(-1)!.split(/[/\\]/)[0].replace(/\.[cm]?[jt]sx?$/, '');
-              const chapter = /[/\\]notes[/\\](?:sql|pandas|openpyxl|numpy|scipy|matplotlib|seaborn|sqlalchemy|sqlite3|json|excel|google-sheets|r)[/\\]/.test(resource)
+              const splitGroup = (convertedTools.has(tool) && /[/\\]notes[/\\]/.test(resource)) ||
+                /[/\\]notes[/\\]sql[/\\]/.test(resource);
+              const chapter = splitGroup
                 ? '-' + resource.split(/[/\\]/).at(-1)!.replace(/\.[cm]?[jt]sx?$/, '') : '';
               return 'notes-' + (/[/\\]practice[/\\]datasets[/\\]rows[/\\]/.test(resource) ? 'data-' : '') + tool + chapter;
             },

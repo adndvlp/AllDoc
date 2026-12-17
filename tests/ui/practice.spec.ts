@@ -19,11 +19,12 @@ async function fits(page: Page, element: Locator) {
   expect(rect.x + rect.width).toBeLessThanOrEqual(size.width + 1);
   expect(rect.y + rect.height).toBeLessThanOrEqual(size.height + 1);
 }
-async function searchTo(page: Page, query: string, title: string) {
+async function searchTo(page: Page, query: string, target: string) {
   await panel(page).getByRole('button', {name: 'Buscar un concepto', exact: true}).click();
   const search = page.getByRole('dialog', {name: 'Buscar en tus apuntes'});
   await search.getByRole('searchbox').fill(query);
-  await search.getByRole('link').filter({hasText: title}).first().click();
+  // WHERE se publica también en Google Sheets y en otros lenguajes.
+  await search.locator(`a[href="/apuntes/analisis-de-datos/${target}"]`).click();
   await expect(code(page)).toBeVisible();
   await expect(panel(page).getByRole('button', {name: 'Ejecutar', exact: true})).toBeEnabled({timeout: 25_000});
 }
@@ -47,8 +48,8 @@ test('entrada contextual: apertura diferida, editor real y SQL ejecutable', asyn
 
 test('borradores: SELECT/WHERE comparten edición y pandas conserva su propio contexto tras recargar', async ({page}) => {
   await go(page); await open(page); await code(page).fill('SELECT nombre FROM productos;');
-  await searchTo(page, 'WHERE', 'WHERE'); await expect(code(page)).toHaveText('SELECT nombre FROM productos;');
-  await searchTo(page, 'DataFrame', 'DataFrame'); await expect(code(page)).toHaveAccessibleName('Código pandas');
+  await searchTo(page, 'WHERE', 'sql/where'); await expect(code(page)).toHaveText('SELECT nombre FROM productos;');
+  await searchTo(page, 'DataFrame', 'pandas/dataframe'); await expect(code(page)).toHaveAccessibleName('Código pandas');
   await expect(code(page)).toContainText('pd.DataFrame'); await code(page).fill('productos.head(2)');
   await expect(panel(page).getByText('Guardado local', {exact: true})).toBeVisible();
   const {width,height}=page.viewportSize()!;
@@ -66,7 +67,7 @@ test('borradores: SELECT/WHERE comparten edición y pandas conserva su propio co
     })).toBe(0);
   }
   await expect(page).toHaveScreenshot('practice-pandas.png');
-  await searchTo(page, 'SELECT', 'SELECT'); await expect(code(page)).toHaveText('SELECT nombre FROM productos;');
+  await searchTo(page, 'SELECT', 'sql/select'); await expect(code(page)).toHaveText('SELECT nombre FROM productos;');
   await panel(page).getByRole('button', {name: 'Volver al apunte', exact: true}).click();
   await page.reload(); await expect(panel(page)).toBeHidden(); await open(page);
   await expect(code(page)).toHaveText('SELECT nombre FROM productos;');

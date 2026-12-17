@@ -1,4 +1,4 @@
-import {createCourseArchive, emitCourse, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
+import {createCourseArchive, parseCourse, parseExternalExample} from './lib/course-notes.mjs';
 
 const connectionTemplate = `[alldoc]
 account = "organizacion-cuenta"
@@ -16,14 +16,13 @@ function parseLab(data) {
   return {'preparar.sql': sql, 'ventas.csv': csv, 'connections.example.toml': connectionTemplate};
 }
 
-async function prepareSnowflakeSource(markdown) {
+export async function prepareSnowflakeSource(markdown) {
   const {groups, bootstrap} = parseCourse(markdown, 'snowflake', parseExternalExample, /;\s*/, parseLab);
   const lab = await createCourseArchive('snowflake-laboratorio', bootstrap);
   return {groups, downloads: {'snowflake-laboratorio.zip': lab}};
 }
 
 if (import.meta.main) {
-  const count = await emitCourse({tool: 'snowflake', component: 'Snowflake',
-    parse: prepareSnowflakeSource, check: process.argv.includes('--check')});
-  console.log(`snowflake: ${count} fichas cotejadas con specs/snowflake.md.`);
+  import('./content/cli.mjs').then(({run})=>run([process.argv.includes('--check')?'check':'generate'],'snowflake'))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }

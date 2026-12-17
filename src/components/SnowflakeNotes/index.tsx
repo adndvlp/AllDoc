@@ -7,7 +7,7 @@ import styles from '../SqlNotes/styles.module.css';
 const installPython = 'python -m pip install "snowflake-connector-python[pandas]" snowflake-snowpark-python';
 const openSession = 'from snowflake.snowpark import Session\nsession = Session.builder.config("connection_name", "alldoc").create()';
 
-function SnowflakeSetup() {
+export function CourseSetup() {
   return <details className={styles.more}>
     <summary>Preparar el laboratorio de Snowflake</summary>
     <ol>
@@ -29,5 +29,5 @@ export function SnowflakeCourseCard({note}: {note?: CourseNote}) {
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error('Ficha desconocida de Snowflake');
   return <ConceptNote concept={{...metadata, ...note}} conceptId={note.id} kind="snowflake" language="sql"
-    controls={<SnowflakeSetup />} formatText={inlineCode} />;
+    controls={<CourseSetup />} formatText={inlineCode} />;
 }

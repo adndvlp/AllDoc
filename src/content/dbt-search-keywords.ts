@@ -1,4 +1,4 @@
-// Generado desde specs/dbt.md por scripts/prepare-dbt-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const dbtKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/dbt/fundamentos-de-dbt/definicion": [
     "Fundamentos de dbt",

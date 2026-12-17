@@ -1,3 +1,4 @@
+import {specializedSections} from './fixtures/content/reference.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -26,7 +27,7 @@ test('C++ registra Funciones en Lenguajes y cada ficha usa su ruta canónica sin
   const topic = getTopics('lenguajes').find(item => item.id === 'cpp');
   assert.ok(topic, 'Falta C++ en Lenguajes');
   assert.equal(topic.label, 'C++');
-  assert.deepEqual(topic.sections?.map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]),
+  assert.deepEqual(specializedSections(topic.sections).map(({id, collapsed, concepts}) => [id, collapsed, concepts.length, concepts[0].id]),
     published.map(([key, count]) => [key, true, count, `lenguajes/cpp/${key}/definicion`]));
   const sidebar = createSidebars(catalog).lenguajes.find(item => item.label === 'C++');
   assert.equal(sidebar?.className, 'sidebar-open-active');

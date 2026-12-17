@@ -1,4 +1,4 @@
-// Generado desde specs/numpy.md por scripts/prepare-numpy-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/numpy/valores-unicos-y-conjuntos/definicion",

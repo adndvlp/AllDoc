@@ -1,4 +1,4 @@
-// Generado desde specs/sqlite3.md por scripts/prepare-sqlite3-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const sqlite3Keywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/sqlite3/conexion-a-sqlite/definicion": [
     "sqlite3",

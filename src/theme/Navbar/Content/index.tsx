@@ -7,7 +7,7 @@ import NavbarMobileSidebarToggle from '@theme/Navbar/MobileSidebar/Toggle';
 import SearchBar from '@theme/SearchBar';
 import PaletteSelector from '@site/src/components/PaletteSelector';
 import {areas} from '@site/src/content/areas';
-import {resolveSqlPlacement,sqlAreaTarget} from '@site/src/content/sql/placements';
+import {contentIndex} from '@site/src/content/indexes';
 import {useHomeArea} from '@site/src/components/HomeAreaProvider';
 import {useHeaderDisclosure} from '@site/src/hooks/useHeaderDisclosure';
 import styles from './styles.module.css';
@@ -47,8 +47,11 @@ export default function NavbarContent() {
       const onChoose = () => {if (closeAfterChoosing) disclosure.close(true);};
       if (pathname === '/') return <button key={area.id} type="button" className={styles.area}
         aria-pressed={active} onClick={() => {selectArea(area.id); onChoose();}}>{area.title}</button>;
-      const target=sqlAreaTarget(pathname,area.id);
-      const suffix=resolveSqlPlacement(target)?search+hash:'';
+      const page = contentIndex.byPath(pathname);
+      const placement = page && contentIndex.target(area.id,page.id);
+      const shared = page && contentIndex.byId(page.id)?.aliases?.length && placement?.kind === 'doc';
+      const target = shared ? placement.page.path : '/apuntes/' + area.id;
+      const suffix = shared ? search + hash : '';
       return <Link key={area.id} to={target+suffix} className={styles.area}
         aria-current={active ? 'page' : undefined} onClick={onChoose}>{area.title}</Link>;
     });

@@ -1,21 +1,43 @@
-// Generado desde specs/powerbi.md por scripts/prepare-powerbi-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/powerbi/visuales-basicos/definicion",
-    "remember": "Barras para comparar; líneas para evolución.",
+    "remember": "Si las barras parten de cero y usan la misma escala, la más larga indica el total mayor.",
     "examples": [
       {
         "id": "powerbi/visuales-basicos/definicion/1",
         "title": "Comparar categorías",
         "code": "",
         "steps": [
-          "Crea gráfico de barras agrupadas con Categoria en eje Y y Ventas en X.",
-          "Ordena por Ventas descendente."
+          "Abre el modelo del laboratorio. Productos y Pedidos se relacionan por ProductoID, el número que identifica cada producto.",
+          "Elige un gráfico de barras agrupadas. Arrastra Categoria de Productos al eje Y para ver un nombre por fila.",
+          "Arrastra la medida Ventas al eje X. Para cada pedido completado (completed) multiplica Cantidad por Precio y suma los importes de cada categoría.",
+          "Ordena de mayor a menor por Ventas. La barra de Tecnologia supera a Muebles por 200. El pedido cancelado de 50 queda fuera."
         ],
         "external": true,
         "hint": "",
         "textOutput": "Tecnologia 650 primero; Muebles 450 segundo.",
-        "resultLabel": "Ver resultado esperado"
+        "resultLabel": "Ver resultado esperado",
+        "blocks": [
+          {
+            "tipo": "grafica",
+            "datos": {
+              "title": "Importe de los pedidos completados por categoría",
+              "bars": [
+                {
+                  "label": "Tecnologia",
+                  "value": 650,
+                  "percent": 100
+                },
+                {
+                  "label": "Muebles",
+                  "value": 450,
+                  "percent": 69.23076923076923
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   },

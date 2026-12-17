@@ -7,7 +7,7 @@ test('dbt: abre los apuntes desde Transformación de datos y descarga el proyect
   await page.goto('/', {waitUntil: 'networkidle'});
   const catalog = page.locator('[data-catalog="analisis-de-datos"]');
   await catalog.getByLabel('Transformación de datos', {exact: true}).click();
-  await catalog.getByLabel('dbt', {exact: true}).click();
+  await catalog.locator('[data-catalog-item="dbt"] > details > summary[aria-label="dbt"]').click();
   const group = catalog.locator('[data-dbt-group="fundamentos-de-dbt"]');
   await expect(group.locator('details')).not.toHaveAttribute('open', '');
   await group.getByLabel('Fundamentos de dbt', {exact: true}).click();

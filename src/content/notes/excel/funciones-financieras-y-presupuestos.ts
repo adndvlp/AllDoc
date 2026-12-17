@@ -1,4 +1,4 @@
-// Generado desde specs/excel.md por scripts/prepare-excel-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
     "id": "analisis-de-datos/excel/funciones-financieras-y-presupuestos/definicion",

@@ -1,30 +1,11 @@
 import {test, expect} from '@playwright/test';
-import {readFileSync} from 'node:fs';
-import {createRequire} from 'node:module';
-import path from 'node:path';
+import {modules,type DraftApi} from './draft-helpers';
 import {workspace} from '../fixtures/practice-session.ts';
-
-const loadDependency = createRequire(path.resolve('package.json'));
-const {transformSync} = loadDependency('@babel/core');
-// Elimina tipos/módulos para evaluar el código real con APIs nativas del navegador.
-// El preset de producción se comprueba por separado en client-compilation.test.ts.
-const modules = Object.fromEntries(['guards', 'drafts', 'indexeddb-drafts'].map((name) => {
-  const filename = path.resolve(`src/practice/${name}.ts`);
-  return [`./${name}.ts`, transformSync(readFileSync(filename, 'utf8'), {filename, babelrc: false, configFile: false,
-    presets: [loadDependency.resolve('@babel/preset-typescript')],
-    plugins: [loadDependency.resolve('@babel/plugin-transform-modules-commonjs')]}).code as string];
-}));
 
 test('IndexedDB real: persistir, reabrir y resolver conflictos atómicos con copia recuperable', async ({page}) => {
   await page.goto('/');
   const result = await page.evaluate(async ({modules, seed}) => {
-    const cache: Record<string, {exports: unknown}> = {};
-    const load = (id: string): any => {
-      if (cache[id]) return cache[id].exports;
-      const module = {exports: {}}; cache[id] = module;
-      new Function('require', 'module', 'exports', modules[id])(load, module, module.exports); return module.exports;
-    };
-    const {createIndexedDBDraftRepository} = load('./indexeddb-drafts.ts') as typeof import('../../src/practice/indexeddb-drafts.ts');
+    const {createIndexedDBDraftRepository} = new Function(modules+'\nreturn drafts;')() as DraftApi;
     const name = `practice-test-${crypto.randomUUID()}`;
     const a = createIndexedDBDraftRepository({name}); const b = createIndexedDBDraftRepository({name});
     const missing = await a.read(seed.id);
@@ -48,14 +29,7 @@ test('IndexedDB real: persistir, reabrir y resolver conflictos atómicos con cop
 test('IndexedDB real: el store recupera archivos activos, revisiones y falla a memoria si no hay almacenamiento', async ({page}) => {
   await page.goto('/');
   const result = await page.evaluate(async ({modules, seed}) => {
-    const cache: Record<string, {exports: unknown}> = {};
-    const load = (id: string): any => {
-      if (cache[id]) return cache[id].exports;
-      const module = {exports: {}}; cache[id] = module;
-      new Function('require', 'module', 'exports', modules[id])(load, module, module.exports); return module.exports;
-    };
-    const {createIndexedDBDraftRepository} = load('./indexeddb-drafts.ts') as typeof import('../../src/practice/indexeddb-drafts.ts');
-    const {createDraftStore} = load('./drafts.ts') as typeof import('../../src/practice/drafts.ts');
+    const {createIndexedDBDraftRepository, createDraftStore} = new Function(modules+'\nreturn drafts;')() as DraftApi;
     const name = `practice-test-${crypto.randomUUID()}`;
     const first = createDraftStore(() => createIndexedDBDraftRepository({name}));
     await first.load(seed); first.edit(seed.id, seed.activeFile, 'SELECT nombre FROM productos;');

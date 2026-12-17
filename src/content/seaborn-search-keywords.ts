@@ -1,4 +1,4 @@
-// Generado desde specs/seaborn.md por scripts/prepare-seaborn-notes.mjs.
+// Generado por npm run content:generate. Edita las fuentes Markdown.
 export const seabornKeywords: Readonly<Record<string, readonly string[]>> = {
   "analisis-de-datos/seaborn/introduccion/definicion": [
     "Introducción y entorno",
