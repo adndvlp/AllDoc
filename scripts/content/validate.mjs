@@ -13,7 +13,7 @@ const fields = {
   area: ['version','icono'],
   technology: ['icono','practica'],
   group: [],
-  note: ['busqueda','requiere','practica','plantilla'],
+  note: ['busqueda','requiere','practica','plantilla','ensena','terminos','referencia','anticipa'],
 };
 const icons = new Set(['arrow','data','web','ai','search','close','book','layers','check','star']);
 const isText = value => typeof value === 'string' && value.trim().length > 0;
@@ -50,10 +50,36 @@ export async function definitions(options = {}) {
   return {blocks, presets, languages, resources, courses, visualReviews, partial:options.partial===true};
 }
 
+const sections = ['objetivo','explicacion','proposito','idea','definicion','comprueba','respuesta','error','nota','recordar','ejercicio','solucion'];
+
 function includesBlock(note,type) {
   const has = block=>block.tipo===type || (block.tipo==='lista' && block.datos.items.some(parts=>parts.some(has)));
-  return [note.objetivo,note.explicacion,note.recordar,note.nota,note.error,note.ejercicio,
+  return [...sections.map(key=>note[key]),note.comparacion?.contenido,
     ...note.ejemplos.flatMap(e=>[e.contenido,e.resultado])].some(parts=>parts?.some(has));
+}
+
+const https = value => isText(value) && /^https:\/\//i.test(value) && URL.canParse(value) &&
+  !new URL(value).username && !new URL(value).password && !/[\s\\]/.test(value);
+
+// Cabecera del contrato desde cero. Las fichas con plantilla: curso conservan el formato histórico.
+function validateConcept(meta, report) {
+  const own = ['ensena','terminos','referencia','anticipa'];
+  if (meta.plantilla === 'curso') {
+    for (const key of own) if (meta[key] !== undefined) report(key,`El campo «${key}» es del contrato desde cero. Quita plantilla: curso y completa las secciones nuevas.`);
+    return;
+  }
+  if (typeof meta.ensena !== 'string' || !segment.test(meta.ensena)) {
+    report('ensena','Indica en ensena el único concepto de la ficha, en minúsculas y con guiones, por ejemplo celda o rango-de-celdas.');
+  }
+  const terms = meta.terminos;
+  if (!Array.isArray(terms) || !terms.length || !terms.every(isText) || new Set(terms.map(t=>t.trim())).size !== terms.length) {
+    report('terminos','Escribe en terminos una lista de textos únicos con las formas en que aparece el concepto.');
+  }
+  if (!https(meta.referencia)) report('referencia','Enlaza en referencia la documentación oficial con una URL HTTPS sin credenciales.');
+  const ahead = meta.anticipa;
+  if (ahead !== undefined && (!Array.isArray(ahead) || !ahead.every(item=>typeof item === 'string' && segment.test(item)) || new Set(ahead).size !== ahead.length)) {
+    report('anticipa','Usa en anticipa una lista de conceptos únicos en minúsculas y con guiones.');
+  }
 }
 
 function validateHeader(file, report) {
@@ -81,6 +107,7 @@ function validateHeader(file, report) {
   }
   if (kind === 'note') {
     if (meta.practica !== undefined && meta.practica !== false) report('practica','Una ficha solo admite practica: false.');
+    validateConcept(meta,report);
     for (const key of ['busqueda','requiere']) {
       const list = meta[key];
       // Algunas listas históricas repiten un sinónimo. La transferencia compara cada término.
@@ -243,7 +270,7 @@ export function validate(tree, legacy, defs) {
           onLink:(href,at) => links.push({href,at}),onTry(language,at) {
           if (!profile || profile.language !== language) errors.push(diagnostic(at,`Para usar ${language} probar habilita una práctica compatible.`));
         }});
-        const descripcion = body.explicacion[0].datos.map(part => part.value ?? toString(part)).join('');
+        const descripcion = body[literal ? 'explicacion' : 'idea'][0].datos.map(part => part.value ?? toString(part)).join('');
         if (profile && body.ejemplos.some(example=>!identifier(example.id))) {
           report('titulo','Acorta el nombre de la ficha o la clave de Ejemplo. El máximo es de 256 caracteres para el ID completo.');
         }
@@ -254,9 +281,6 @@ export function validate(tree, legacy, defs) {
         keywords[id] = meta.busqueda ?? [];
         const visual=defs.visualReviews?.get(id);
         if (visual && !includesBlock(body,visual)) warnings.push(diagnostic(file,'Añade un bloque '+visual+' para mostrar el procedimiento.'));
-        if (literal) continue;
-        if (!body.objetivo) warnings.push(diagnostic(file,'Puedes añadir ## Qué aprenderás.'));
-        if (!body.ejercicio && !file.body.includes('¿')) warnings.push(diagnostic(file,'Añade una pregunta para comprobar lo aprendido.'));
       } catch (error) {errors.push(error.message);}
     }
   }

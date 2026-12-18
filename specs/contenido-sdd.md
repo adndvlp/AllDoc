@@ -22,6 +22,7 @@ Usa el índice para abrir solo el anexo de la tarea. Cada anexo identifica entra
 | D | [D1–D4 · Apoyos visuales](contenido/04-visuales.md) | Excel muestra las celdas y Power BI y Tableau muestran barras | C4 |
 | E | [E1–E4 · Práctica intercambiable](contenido/05-practica.md) | Dos tecnologías reutilizan un motor con borradores separados | C4, independiente de D |
 | F | [F1–F4 · Migración](contenido/06-migracion.md) | Cada tecnología cambia de fuente con comprobación y reversión propias | D4 y E4 de IronCalc para empezar con Excel |
+| G | [G1–G8 · Fichas para aprender desde cero](contenido/07-didactica.md) | Cada tecnología es una ruta que se entiende desde su primera ficha, con maquetas y fichas compartidas montables, y pasa `content:audit` | C4 y D4. G5 requiere la aprobación del responsable |
 
 Dentro de cada anexo se sigue el orden indicado. Las tareas repetibles se ejecutan para **una sola tecnología o proveedor por vez**. Para reanudar, consultar el último registro en `specs/verification/contenido/`. En ausencia de registros se empieza en A1. La tabla describe el plan y los registros documentan el avance real.
 
@@ -36,14 +37,15 @@ Dentro de cada anexo se sigue el orden indicado. Las tareas repetibles se ejecut
 | 5. Proveedores del editor | Alta | Los [19 perfiles activos](verification/contenido/E4.md) usan el contrato. Dos configuraciones están disponibles para tecnologías nuevas. |
 | 6. Pilotos de Excel, Power BI y Tableau | Alta | Los tres cursos se editan en Markdown. Se reescribió un ejemplo visual en cada uno. |
 | 7. Migración del resto | Alta | Progresiva. [25 cursos convertidos](verification/contenido/F4.md) y nueve con fichas especializadas que admiten ampliaciones. |
-| 8. Revisión didáctica | Progresiva | `npm run content:review` localiza ejemplos de solo texto. La [prueba con principiantes](contenido/04-visuales.md#revisión-didáctica-separada) sigue pendiente. |
+| 8. Fichas desde cero | Máxima | Diseño completo en [G · Fichas para aprender desde cero](contenido/07-didactica.md). [G1](verification/contenido/G1.md) implementa el contrato de ficha y su lectura. Siguiente entrega: G2. |
 
 ### Encargo listo para copiar
 
 ```text
 Añade una ficha en content/<area>/<tecnologia>/<grupo>/<nombre>.md.
 Usa npm run content:list -- <tecnologia>/<grupo> y lee plantillas/ficha.md.
-Usa palabras que entienda quien empieza de cero. Incluye un ejemplo con su resultado.
+Sigue specs/contenido/07-didactica.md: un solo concepto, todas las secciones y cada término explicado.
+Incluye un apoyo visual en la idea intuitiva y en cada ejemplo con su resultado.
 Para una tabla, hoja o gráfica consulta solo ese bloque en specs/contenido/formato-v1.md.
 Ejecuta npm run content:validate, npm run content:generate y npm run content:check.
 Corrige el Markdown si hay errores. Conserva los cambios generados.
@@ -110,4 +112,4 @@ Se mantienen Docusaurus, React, TypeScript, el alojamiento estático y el aislam
 - Una tecnología nueva selecciona una práctica existente sin modificar el panel. Otra se publica sin práctica. Una configuración desconocida señala el archivo y la línea antes de generar páginas.
 - Se puede regresar a la fuente anterior de una tecnología conservando enlaces, favoritos, recientes, borradores y ejemplos ejecutables. Se conservan las pruebas especializadas de [SQL](sql-sdd.md), [práctica](practice-sdd.md) y [navegadores](browser-compatibility-sdd.md).
 
-Estos criterios miden la extensibilidad. La revisión didáctica se comprueba aparte con las preguntas de los [pilotos](contenido/04-visuales.md).
+Estos criterios miden la extensibilidad. La calidad didáctica se comprueba aparte con la auditoría y la revisión de [G](contenido/07-didactica.md).

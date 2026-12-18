@@ -6,7 +6,19 @@ import {discoverBlocks,parseNote} from '../scripts/content/parse.mjs';
 const blocks = await discoverBlocks(undefined,{requireViews:false});
 const sample = (await readTree('tests/fixtures/content/v1')).files.find(f => f.kind === 'note');
 const parse = (text, extra = {}) => parseNote({...readSource('---\ntitulo: Doble\norden: 10\n---\n'+text,'doble.md'), id: 'a/b/c/doble'}, {blocks,...extra});
-const body = '## Explicación\nEl **doble** de [tres](a/b/c/definicion) es seis.\n## Ejemplo\nVALOR\n### Resultado\n6\n## Para recordar\nSuma.';
+const body = [
+  '## Qué aprenderás\nCalcular un doble.',
+  '## Para qué sirve\nEvita contar dos veces.',
+  '## Idea intuitiva\nEl **doble** de [tres](a/b/c/definicion) es seis.',
+  '## Definición precisa\nEs la suma de un número consigo mismo.',
+  '## Ejemplo\nVALOR\n### Resultado\n6',
+  '## Comprueba\n¿Cuál es el doble de cuatro?\n### Respuesta\nOcho.',
+  '## Error frecuente\nSumar dos en lugar de repetir.',
+  '## Para recordar\nSuma.',
+  '## Ejercicio\n¿Cuál es el doble de cinco?\n### Solución\nDiez.',
+].join('\n');
+const legacyBody = '## Explicación\nEl doble de tres es seis.\n## Ejemplo [1]\nVALOR\n### Resultado\n6\n## Para recordar\nSuma.';
+const without = name => body.replace(new RegExp('## '+name+'\\n[^]*?(?=\\n## |$)'),'');
 
 test('la plantilla contiene una tabla accesible y un ejemplo con identidad propia', () => {
   const card = parseNote(sample,{blocks});
@@ -16,10 +28,48 @@ test('la plantilla contiene una tabla accesible y un ejemplo con identidad propi
   assert.equal(table.datos.head.length,2);
 });
 
+test('el contrato desde cero reparte cada sección y sus respuestas plegables', () => {
+  const note = parse(body.replace('VALOR','Tres y tres.')+'\n## Si vienes de otra herramienta\nEs igual.');
+  for (const key of ['objetivo','proposito','idea','definicion','comprueba','respuesta','error','recordar','ejercicio','solucion']) {
+    assert.ok(note[key]?.length, key);
+  }
+  assert.equal(note.idea[0].tipo,'texto');
+  assert.equal(note.respuesta[0].datos[0].value,'Ocho.');
+  assert.equal(note.solucion[0].datos[0].value,'Diez.');
+  assert.deepEqual(note.comparacion,{titulo:'Si vienes de otra herramienta',contenido:[{tipo:'texto',datos:[{type:'text',value:'Es igual.'}]}]});
+  assert.equal(note.explicacion,undefined);
+});
+
+test('cada sección obligatoria falta con archivo, línea y nombre', () => {
+  for (const name of ['Qué aprenderás','Para qué sirve','Idea intuitiva','Definición precisa','Comprueba','Error frecuente','Para recordar','Ejercicio']) {
+    assert.throws(()=>parse(without(name).replace('VALOR','Tres.')),new RegExp('doble\\.md:\\d+:\\d+.*'+name),name);
+  }
+  assert.throws(()=>parse(body.replace('VALOR','Tres.').replace('### Respuesta\nOcho.','')),/doble\.md:\d+:\d+.*Respuesta/);
+  assert.throws(()=>parse(body.replace('VALOR','Tres.').replace('### Solución\nDiez.','')),/doble\.md:\d+:\d+.*Solución/);
+});
+
+test('rechaza secciones del formato heredado, desordenadas o generadas', () => {
+  const ok = body.replace('VALOR','Tres.');
+  assert.throws(()=>parse(ok.replace('## Idea intuitiva','## Explicación')),/Explicación/);
+  assert.throws(()=>parse(ok.replace('## Qué aprenderás\nCalcular un doble.\n','## Qué aprenderás\nCalcular un doble.\n## Antes de empezar\nNada.\n')),
+    /doble\.md:\d+:\d+.*Antes de empezar.*genera/);
+  const moved = without('Para recordar').replace('## Comprueba','## Para recordar\nSuma.\n## Comprueba');
+  assert.throws(()=>parse(moved),/fuera de orden/);
+  assert.throws(()=>parse(ok.replace('El **doble**','```text\nseis\n```\n\nEl **doble**')),/idea intuitiva con un párrafo/);
+  assert.throws(()=>parse(ok+'\n## Si vienes de C\nA.\n## Si vienes de Java\nB.'),/repetido/);
+});
+
+test('las fichas de cursos convertidos conservan su formato histórico', () => {
+  const note = parse(legacyBody.replace('VALOR','Tres.'),{literal:true});
+  assert.equal(note.explicacion[0].tipo,'texto');
+  assert.equal(note.ejemplos[0].id,'a/b/c/doble/1');
+  assert.throws(()=>parse(body.replace('VALOR','Tres.'),{literal:true}),/Qué aprenderás|Para qué sirve/);
+});
+
 test('distingue encabezados de código y admite listas y varios ejemplos', () => {
   const code = '## Resultado\nprint({"valor": "<b>"})';
   const note = parse(body.replace('VALOR','```python probar\n'+code+'\n```').replace('## Ejemplo','## Ejemplo [uno]')
-    .replace('## Para recordar','## Ejemplo [dos]\n1. Dos\n2. Tres\n### Resultado\nBien\n## Para recordar'));
+    .replace('## Comprueba','## Ejemplo [dos]\n1. Dos\n2. Tres\n### Resultado\nBien\n## Comprueba'));
   assert.equal(note.ejemplos[0].contenido[0].datos.code,code);
   assert.equal(note.ejemplos[0].contenido[0].datos.probar,true);
   assert.equal(note.ejemplos[1].contenido[0].tipo,'lista');
@@ -44,10 +94,10 @@ test('un bloque externo al lector entra por el registro', () => {
 
 test('una cerca sin cerrar indica dónde empezó y no consume el final de la ficha',()=>{
   for (const fence of ['```','~~~~']) {
-    const last=body+'\n\n'+fence+'text\nfin';
+    const last=body.replace('VALOR','Tres.')+'\n\n'+fence+'text\nfin';
     assert.throws(()=>parse(last),/doble\.md:\d+:\d+.*Cierra/);
     assert.throws(()=>parse(last+'\n'+fence.slice(1)),/Cierra/);
-    assert.equal(parse(last+'\n'+fence).recordar.at(-1).datos.code,'fin');
+    assert.equal(parse(last+'\n'+fence).solucion.at(-1).datos.code,'fin');
   }
 });
 

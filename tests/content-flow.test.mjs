@@ -6,6 +6,7 @@ import {readContent, validate} from '../scripts/content/validate.mjs';
 import {outputs} from '../scripts/content/generate.mjs';
 import {composeCatalog} from '../src/content/compose.ts';
 import {commonCard} from './fixtures/content/course-examples.ts';
+import {promote} from './fixtures/content/desde-cero.mjs';
 
 const sample = await readFile('plantillas/ficha.md','utf8');
 
@@ -13,10 +14,7 @@ test('el inicio de Python y R sobrevive al pasar una ficha a Markdown común',as
   const source=await readContent();
   const ids=['json/deserializacion/definicion','r/entorno-y-paquetes/definicion','httpx/streaming-asincrono/definicion'];
   const files=ids.map(id=>source.tree.files.find(file=>file.id==='analisis-de-datos/'+id));
-  for (const file of files) {
-    delete file.meta.plantilla;
-    file.body+='\n## Ejercicio\n\n¿Qué valor esperas?\n';
-  }
+  for (const file of files) promote(file);
   const promoted=validate(source.tree,source.legacy,source.defs);
   assert.deepEqual(promoted.errors,[]);
   assert.equal(Object.keys(promoted.starters).length,12);
@@ -33,6 +31,14 @@ test('el inicio de Python y R sobrevive al pasar una ficha a Markdown común',as
   const invalid=validate(source.tree,source.legacy,source.defs);
   assert.equal(invalid.errors.length,2);
   for(const file of files.slice(0,2)) assert.ok(invalid.errors.some(error=>error.includes(file.file+':')&&error.includes('inicio')));
+});
+
+test('una ficha con formato heredado no admite campos del contrato desde cero',async()=>{
+  const source=await readContent();
+  const file=source.tree.files.find(item=>item.id==='analisis-de-datos/excel/libro-hojas-y-celdas/definicion');
+  file.meta.ensena='libro';
+  const result=validate(source.tree,source.legacy,source.defs);
+  assert.ok(result.errors.some(error=>error.includes(file.file+':')&&/ensena.*plantilla/.test(error)),result.errors.join('\n'));
 });
 
 test('la plantilla visual funciona en un área nueva sin recursos ni proveedor',async()=>{

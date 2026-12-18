@@ -60,6 +60,30 @@ test('un proveedor registrado declara su lenguaje sin editar el lector de Markdo
   await assert.rejects(definitions({presets:new Map([['otro',{...preset,language:'tabla'}]])}),/tabla/);
 });
 
+test('el contrato desde cero exige concepto, términos y referencia oficial',()=>{
+  assert.deepEqual(run(input.files).errors,[]);
+  const result=run(input.files);
+  assert.equal(result.catalog.notes.at(-1).descripcion,'El doble de una cantidad es lo que obtienes al juntar esa cantidad con otra igual.');
+  assert.equal(result.bodies.get(original.id).referencia,'https://dle.rae.es/doble');
+  assert.deepEqual(result.bodies.get(original.id).terminos,['doble','dobles']);
+  for (const [change, expected] of [
+    [{ensena:undefined},/definicion\.md.*ensena/], [{ensena:'Doble Cantidad'},/ensena/],
+    [{terminos:undefined},/terminos/], [{terminos:[]},/terminos/], [{terminos:['doble','doble']},/terminos/],
+    [{referencia:undefined},/referencia/], [{referencia:'http://dle.rae.es/doble'},/referencia/],
+    [{referencia:'https://usuario:clave@dle.rae.es/doble'},/referencia/],
+    [{anticipa:'suma'},/anticipa/], [{anticipa:['Suma']},/anticipa/],
+  ]) {
+    const item = structuredClone(original);
+    Object.assign(item.meta,change);
+    for (const [key,value] of Object.entries(change)) if (value===undefined) delete item.meta[key];
+    assert.match(run([...input.files.slice(0,-1),item]).errors.join('\n'),expected,JSON.stringify(change));
+  }
+  const item = structuredClone(original);
+  item.meta.anticipa=['suma'];
+  assert.deepEqual(run([...input.files.slice(0,-1),item]).errors,[]);
+  assert.deepEqual(run([...input.files.slice(0,-1),item]).bodies.get(item.id).anticipa,['suma']);
+});
+
 test('la ausencia de un apoyo previsto solo genera un aviso en la ficha marcada',()=>{
   const requested=new Map([[original.id,'hoja']]);
   const result=validate(input,legacy,{...defs,visualReviews:requested});

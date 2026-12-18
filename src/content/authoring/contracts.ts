@@ -12,10 +12,14 @@ export type BlockContext = {
   languages?: ReadonlySet<string>;
 };
 export type Example = {id: string; titulo?:string; contenido: Block[]; resultado: Block[]};
+/** Ficha del contrato desde cero. Las fichas con plantilla: curso se publican con su formato histórico. */
 export type Note = {
   id: string; titulo: string; requiere: string[];
-  objetivo?: Block[]; explicacion: Block[]; ejemplos: Example[]; recordar: Block[];
-  nota?: Block[]; error?: Block[]; ejercicio?: Block[];
+  ensena: string; terminos: string[]; referencia: string; anticipa: string[];
+  objetivo: Block[]; proposito: Block[]; idea: Block[]; definicion: Block[];
+  ejemplos: Example[]; comprueba: Block[]; respuesta: Block[]; error: Block[]; nota?: Block[];
+  recordar: Block[]; ejercicio: Block[]; solucion: Block[];
+  comparacion?: {titulo: string; contenido: Block[]};
 };
 export type Area = {id: string; titulo: string; descripcion: string; orden: number; icono: IconName};
 export type Technology = {areaId: string; id: string; titulo: string; orden: number; icono?: IconName; practica?: string; slot?: boolean};

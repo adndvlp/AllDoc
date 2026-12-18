@@ -6,20 +6,43 @@ Copia la [plantilla de ficha](../../plantillas/ficha.md) o el [área completa](.
 
 Si el grupo ya existe, crea únicamente un archivo como `dobles.md`. El nombre del archivo identifica la ficha. Usa palabras en minúsculas sin acentos, separadas por guiones. El título visible sí lleva acentos.
 
-```markdown
+Cada ficha enseña **un solo concepto** a alguien que no sabe nada del tema. Explica cada término que uses, primero con palabras cotidianas y después con la definición oficial, y muéstralo con un apoyo visual. Las reglas completas y el porqué están en [G · Fichas para aprender desde cero](07-didactica.md).
+
+````markdown
 ---
 titulo: El doble de una cantidad
-orden: 20
+orden: 10
 busqueda: [doble, sumar dos veces]
+ensena: doble
+terminos: [doble, dobles]
+referencia: https://dle.rae.es/doble
 ---
 
 ## Qué aprenderás
 
-A calcular cuántas piezas hay en dos cajas iguales.
+A calcular el doble de una cantidad y a comprobar el resultado contando.
 
-## Explicación
+## Para qué sirve
 
-El doble de una cantidad se obtiene sumando esa cantidad consigo misma.
+Muchas situaciones repiten la misma cantidad dos veces: dos cajas iguales o dos entradas al mismo precio. Si sabes calcular el doble, no necesitas contar los objetos uno por uno.
+
+## Idea intuitiva
+
+El doble de una cantidad es lo que obtienes al juntar esa cantidad con otra igual.
+
+```grafica
+tipo: barras
+titulo: Fichas en una caja y en dos cajas iguales
+valores:
+  - [Una caja, 3]
+  - [Dos cajas, 6]
+```
+
+La barra de dos cajas mide el doble que la de una caja porque reúne dos veces la misma cantidad.
+
+## Definición precisa
+
+El doble de un número es el resultado de sumarlo consigo mismo. Es igual al resultado de multiplicarlo por 2.
 
 ## Ejemplo
 
@@ -34,14 +57,34 @@ Hay tres fichas en cada caja. ¿Cuántas hay en las dos juntas? Cuenta primero u
 
 Hay seis fichas en total. Se suman 3 + 3 porque las dos cajas tienen la misma cantidad.
 
+## Comprueba
+
+Una caja tiene cinco fichas. ¿Cuántas fichas hay en dos cajas iguales?
+
+### Respuesta
+
+Diez. El doble de 5 es 5 + 5 = 10.
+
+## Error frecuente
+
+Sumar 2 a la cantidad en lugar de repetirla. Con tres fichas, 3 + 2 = 5 no es el doble porque falta una ficha. El doble se obtiene sumando la cantidad consigo misma: 3 + 3 = 6.
+
 ## Para recordar
 
 Para hallar el doble, repite la cantidad una vez y suma.
-```
+
+## Ejercicio
+
+En cada bolsa hay cuatro naranjas. ¿Cuántas naranjas hay en dos bolsas iguales?
+
+### Solución
+
+Ocho. Cada bolsa aporta cuatro naranjas, así que se suman 4 + 4 = 8.
+````
 
 ## Abrir una sección desde cero
 
-Esta carpeta contiene un área completa. Los cuatro archivos son suficientes. El contenido de `definicion.md` es el ejemplo anterior con `orden: 10`. El grupo se llama «El doble de una cantidad». Para una segunda ficha usa otro problema, por ejemplo `precios.md` con orden 20.
+Esta carpeta contiene un área completa. Los cuatro archivos son suficientes. El contenido de `definicion.md` es el ejemplo anterior. El grupo se llama «El doble de una cantidad». Para una segunda ficha usa otro problema, por ejemplo `precios.md` con orden 20.
 
 ```text
 content/matematicas/
@@ -88,7 +131,10 @@ orden: 10
 - Los cuatro tipos usan cabecera YAML. `titulo` es texto no vacío y `orden` es un entero positivo único entre hermanos. Los saltos de diez permiten insertar material. La versión se hereda del área. El área incluye un párrafo de descripción. Tecnología y grupo tienen solo cabecera.
 - El área admite `icono` del catálogo de iconos y usa `book` por defecto. La tecnología admite `icono` y `practica`. Si se omiten, usa un icono genérico y lectura sin editor. Para añadir a un área histórica se reutiliza su definición existente.
 - Cada grupo empieza por `definicion.md`. En el menú aparece «Definición» y como encabezado se usa el título del grupo. El título de esa ficha debe coincidir con el del grupo. Las demás usan su título en ambos sitios.
-- Son obligatorios `## Explicación`, al menos un `## Ejemplo` con su `### Resultado` y `## Para recordar`, en ese orden. La primera explicación comienza con un párrafo breve que también sirve de descripción para búsqueda. `## Qué aprenderás` al inicio y `## Error frecuente` o `## Ejercicio` al final son opcionales. Entre `## Para recordar` y `## Error frecuente` puedes incluir `## Nota`.
+- Las secciones van en este orden: `## Qué aprenderás`, `## Para qué sirve`, `## Idea intuitiva`, `## Definición precisa`, al menos un `## Ejemplo` con su `### Resultado`, `## Comprueba` con `### Respuesta`, `## Error frecuente`, `## Nota` opcional, `## Para recordar` y `## Ejercicio` con `### Solución`. Al final puedes añadir una comparación opcional, como `## Si vienes de Python`. Todas las demás son obligatorias.
+- La idea intuitiva comienza con un párrafo breve que resume el concepto. Ese párrafo también es la descripción para la búsqueda. «Antes de empezar» la genera el sistema y no se escribe.
+- El resultado de cada ejemplo se ve siempre. La respuesta de «Comprueba» y la solución del ejercicio aparecen plegadas para que el lector lo intente primero.
+- La cabecera exige `ensena` con el único concepto de la ficha, en minúsculas y con guiones, `terminos` con las formas en que aparece ese concepto en el texto y `referencia` con un enlace HTTPS a la documentación oficial. `anticipa` es una lista opcional de conceptos que se mencionan antes de enseñarlos.
 - Con varios ejemplos, usa `## Ejemplo [contar]` y `## Ejemplo [sumar]`. Cada clave es estable y única en la ficha. Para un ejemplo sin clave se usa `ejemplo`. Las claves no se muestran. Para dar un título visible usa `## Ejemplo [sumar] · Sumar los dos precios`. Cada resultado termina antes del próximo encabezado de nivel 2.
 - La ficha admite `busqueda` y `requiere` como listas de textos, ambas vacías por defecto. En `requiere` usa IDs canónicos completos, por ejemplo `[matematicas/aritmetica/dobles/definicion]` desde otra ficha. Los prerrequisitos se muestran como enlaces. Nunca obligan a completar otra página.
 - Se admiten párrafos, negritas, cursivas, código en línea, listas, enlaces a fichas o HTTPS, tablas Markdown y bloques registrados. Se rechazan campos y bloques desconocidos, JSX, HTML crudo, importaciones y expresiones ejecutables. El contenido de un bloque de código se trata como texto, incluidos los ejemplos de HTML.
@@ -174,7 +220,7 @@ En un curso convertido la práctica se hereda de la tecnología original. En una
 =15+15
 ```
 
-Las fichas que ya existían pueden llevar `plantilla: curso`. Con esta opción se conserva la presentación original, el código literal y las claves históricas de los ejemplos. Conserva las claves como `[1]` cuando edites esos ejercicios. En algunas fichas la leyenda aparece tras `### Resultado · ` y la salida usa un bloque `text` para conservar los espacios. Al pasar a la plantilla normal usa `### Resultado` sin leyenda. Para escribir con todas las secciones y el formato enriquecido del contrato v1 quita esa línea y verifica de nuevo los ejemplos. Los nuevos archivos empiezan directamente con [ficha.md](../../plantillas/ficha.md).
+Las fichas que ya existían pueden llevar `plantilla: curso`. Con esta opción se conserva la presentación original, el código literal y las claves históricas de los ejemplos. Conserva las claves como `[1]` cuando edites esos ejercicios. En algunas fichas la leyenda aparece tras `### Resultado · ` y la salida usa un bloque `text` para conservar los espacios. Para pasar una ficha al contrato desde cero quita esa línea, añade `ensena`, `terminos` y `referencia`, escribe todas las secciones y usa `### Resultado` sin leyenda. Verifica de nuevo los ejemplos. Los nuevos archivos empiezan directamente con [ficha.md](../../plantillas/ficha.md).
 
 Algunas fichas proporcionan el ejemplo con el que se abre el editor de Python o R. En ellas mantén la clave del ejemplo y el bloque marcado `probar` aunque quites `plantilla: curso`. La validación indica la ruta y la clave si falta el código inicial. HTTPX conserva la diferencia entre el programa que se muestra y el que ejecuta el editor.
 
@@ -182,6 +228,6 @@ Para una representación o un motor todavía sin registrar consulta la [guía de
 
 ## Revisión de autor
 
-Para encontrar ejemplos sin apoyo dentro de un grupo, ejecuta `npm run content:review -- excel/libro-hojas-y-celdas`. Sustituye el curso y el grupo por los tuyos. El informe deja fuera el resultado desplegable porque el lector puede necesitar una referencia antes de intentar el ejercicio.
+Para encontrar ejemplos sin apoyo dentro de un grupo, ejecuta `npm run content:review -- excel/libro-hojas-y-celdas`. Sustituye el curso y el grupo por los tuyos.
 
-Antes de publicar, comprueba si alguien puede contestar «¿qué quiero conseguir?», «¿qué tengo delante?», «¿qué hago?» y «¿cómo sé que funcionó?». Define cada término nuevo al usarlo o enlaza una explicación previa. Muestra el estado inicial cuando la acción dependa de una hoja, una gráfica o una interfaz. Explica por qué sale ese resultado. El validador comprueba la estructura. La claridad requiere lectura humana.
+Antes de publicar, repasa la [revisión de cada ficha](07-didactica.md#8-revisión-de-cada-ficha). El validador comprueba la estructura. Que la ficha se entienda requiere leerla como alguien que empieza de cero.

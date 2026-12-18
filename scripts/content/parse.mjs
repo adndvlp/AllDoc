@@ -28,9 +28,29 @@ export async function discoverBlocks(folder = blockRoot, {requireViews = true} =
 
 export const markdown = text => fromMarkdown(text, {extensions:[gfmTable()], mdastExtensions:[gfmTableFromMarkdown()]});
 const standard = new Set(['texto','codigo','lista','tabla']);
-const headingNames = new Map([['Qué aprenderás','objetivo'],['Explicación','explicacion'],['Ejemplo','ejemplos'],
-  ['Para recordar','recordar'],['Nota','nota'],['Error frecuente','error'],['Ejercicio','ejercicio']]);
-const order = [...headingNames.values()];
+// Dos contratos conviven mientras dura la migración. Las fichas con plantilla: curso conservan
+// el formato histórico. Las demás siguen el contrato desde cero de specs/contenido/07-didactica.md.
+const contracts = {
+  curso: {
+    headings: new Map([['Qué aprenderás','objetivo'],['Explicación','explicacion'],['Ejemplo','ejemplos'],
+      ['Para recordar','recordar'],['Nota','nota'],['Error frecuente','error'],['Ejercicio','ejercicio']]),
+    required: ['explicacion','ejemplos','recordar'],
+    first: ['explicacion','Comienza la explicación con un párrafo breve.'],
+    start: 'Comienza con ## Qué aprenderás o ## Explicación.',
+    answers: {},
+  },
+  'desde-cero': {
+    headings: new Map([['Qué aprenderás','objetivo'],['Para qué sirve','proposito'],['Idea intuitiva','idea'],
+      ['Definición precisa','definicion'],['Ejemplo','ejemplos'],['Comprueba','comprueba'],['Error frecuente','error'],
+      ['Nota','nota'],['Para recordar','recordar'],['Ejercicio','ejercicio'],['Si vienes de…','comparacion']]),
+    required: ['objetivo','proposito','idea','definicion','ejemplos','comprueba','error','recordar','ejercicio'],
+    first: ['idea','Comienza la idea intuitiva con un párrafo breve. También sirve de resumen.'],
+    start: 'Comienza con ## Qué aprenderás.',
+    // Subsecciones plegables que cierran una sección con su respuesta.
+    answers: {comprueba:['Respuesta','respuesta'], ejercicio:['Solución','solucion']},
+  },
+};
+const generated = new Set(['Antes de empezar']);
 
 export function position(source,node) {
   const {line,column} = node.position.start;
@@ -131,17 +151,26 @@ export function readBlock(node, source, context) {
 
 export function parseNote(source, context) {
   const {id,meta,body} = source;
+  const contract = contracts[context.literal ? 'curso' : 'desde-cero'];
+  const order = [...contract.headings.values()];
+  const name = key => [...contract.headings].find(([,value]) => value === key)[0];
   const result = {id, titulo:meta.titulo, requiere:meta.requiere ?? [], ejemplos:[]};
+  if (!context.literal) {
+    for (const key of ['ensena','terminos','referencia']) if (meta[key] !== undefined) result[key] = meta[key];
+    result.anticipa = meta.anticipa ?? [];
+  }
   const keys = new Set();
   let section, example, destination, header, tries = 0, implicit = false;
   const invalid = (node,message) => { throw Error(diagnostic(node ? position(source,node) : {file:source.file}, message)); };
   function complete() {
     if (destination && !destination.length) invalid(header, 'Completa el contenido de ' + toString(header) + '.');
     if (section === 'ejemplos' && !example.resultado) invalid(header, 'Falta ### Resultado para ' + example.id);
+    const answer = contract.answers[section];
+    if (answer && !result[answer[1]]) invalid(header, `Falta ### ${answer[0]} en ## ${name(section)}.`);
   }
   for (const node of markdown(body).children) {
     if (node.type !== 'heading') {
-      if (!destination) invalid(node,'Comienza con ## Qué aprenderás o ## Explicación.');
+      if (!destination) invalid(node, contract.start);
       destination.push(readBlock(node,source,{...context,exampleTitle:example?.titulo ?? 'Ejemplo '+result.ejemplos.length,onTry(language,at) {
         if (destination !== example?.contenido || ++tries > 1) invalid(node,'Usa probar una sola vez en el contenido de cada ejemplo.');
         context.onTry?.(language,at);
@@ -159,9 +188,18 @@ export function parseNote(source, context) {
       header = node;
       continue;
     }
+    const answer = contract.answers[section];
+    if (node.depth === 3 && answer && title === answer[0] && !result[answer[1]]) {
+      if (!destination.length) invalid(node,`Escribe el contenido de ${name(section)} antes de ### ${answer[0]}.`);
+      destination = result[answer[1]] = [];
+      header = node;
+      continue;
+    }
     complete();
+    if (node.depth === 2 && generated.has(title)) invalid(node,`Quita ## ${title}: la genera el sistema a partir de los conceptos.`);
     const match = /^Ejemplo(?: \[([a-z0-9-]+)\])?(?: · (.+))?$/.exec(title);
-    const next = headingNames.get(match ? 'Ejemplo' : title);
+    const comparison = !context.literal && /^Si vienes de \S.*$/.test(title);
+    const next = contract.headings.get(match ? 'Ejemplo' : comparison ? 'Si vienes de…' : title);
     if (node.depth !== 2 || !next || order.indexOf(next) < order.indexOf(section) || (next !== 'ejemplos' && result[next])) {
       invalid(node,'Encabezado desconocido, repetido o fuera de orden. Revisa «' + title + '».');
     }
@@ -179,12 +217,14 @@ export function parseNote(source, context) {
       implicit = !match[1];
       destination = item.contenido;
       result.ejemplos.push(item);
+    } else if (comparison) {
+      result.comparacion = {titulo:title, contenido:[]};
+      destination = result.comparacion.contenido;
     } else destination = result[next] = [];
   }
   complete();
-  for (const [name,key] of headingNames) {
-    if (['explicacion','ejemplos','recordar'].includes(key) && !result[key]?.length) invalid(header,'Falta ## ' + name + '.');
-  }
-  if (result.explicacion[0].tipo !== 'texto') invalid(header,'Comienza la explicación con un párrafo breve.');
+  for (const key of contract.required) if (!result[key]?.length) invalid(header,'Falta ## ' + name(key) + '.');
+  const [first,message] = contract.first;
+  if (result[first][0].tipo !== 'texto') invalid(header,message);
   return result;
 }

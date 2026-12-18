@@ -2,6 +2,7 @@
 import {cp,readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {ficha} from '../../tests/fixtures/content/desde-cero.mjs';
 
 const root = fileURLToPath(new URL('../..',import.meta.url));
 const dir = resolve(process.argv[2] ?? '');
@@ -12,32 +13,13 @@ await mkdir(target);
 await cp(join(root,'tests/fixtures/content/v1/matematicas'),target,{recursive:true});
 const file = path=>join(target,path);
 const arithmetic='aritmetica/dobles/';
-await writeFile(file(arithmetic+'precios.md'),`---
-titulo: El doble de un precio
-orden: 20
-requiere: [matematicas/aritmetica/dobles/definicion]
-practica: false
----
-
-## Qué aprenderás
-Calcula el precio de dos cajas.
-
-## Explicación
-Suma dos veces el precio de una caja.
-
-## Ejemplo
-Si cada caja cuesta tres pesos, ¿cuánto cuestan dos?
-
-\`\`\`html
-<output>3 + 3</output>
-\`\`\`
-
-### Resultado
-Seis pesos.
-
-## Para recordar
-Dos veces el mismo precio.
-`);
+await writeFile(file(arithmetic+'precios.md'),ficha({
+  titulo:'El doble de un precio',orden:20,ensena:'precio-doble',
+  cabecera:'requiere: [matematicas/aritmetica/dobles/definicion]\npractica: false\n',
+  objetivo:'Calcula el precio de dos cajas.',idea:'Suma dos veces el precio de una caja.',
+  ejemplo:'Si cada caja cuesta tres pesos, ¿cuánto cuestan dos?\n\n```html\n<output>3 + 3</output>\n```',
+  resultado:'Seis pesos.',recordar:'Dos veces el mismo precio.',
+}));
 if (process.argv.includes('--practice')) {
   const config = file('aritmetica/_technology.md');
   const note = file(arithmetic+'definicion.md');
@@ -47,31 +29,12 @@ if (process.argv.includes('--practice')) {
   await mkdir(file('algebra/suma'),{recursive:true});
   await writeFile(file('algebra/_technology.md'),'---\ntitulo: Álgebra\norden: 20\npractica: python-basico\n---\n');
   await writeFile(file('algebra/suma/_group.md'),'---\ntitulo: Sumar incógnitas\norden: 10\n---\n');
-  const sum = `---
-titulo: Sumar incógnitas
-orden: 10
----
-
-## Qué aprenderás
-Suma dos cantidades.
-
-## Explicación
-Si x vale tres, calcula x + x.
-
-## Ejemplo
-¿Cuánto vale la suma?
-
-\`\`\`python probar
-x = 3
-print(x + x)
-\`\`\`
-
-### Resultado
-Seis.
-
-## Para recordar
-Sustituye cada letra por su valor.
-`;
+  const sum = ficha({
+    titulo:'Sumar incógnitas',orden:10,ensena:'sumar-incognitas',
+    objetivo:'Suma dos cantidades.',idea:'Si x vale tres, calcula x + x.',
+    ejemplo:'¿Cuánto vale la suma?\n\n```python probar\nx = 3\nprint(x + x)\n```',
+    resultado:'Seis.',recordar:'Sustituye cada letra por su valor.',
+  });
   await writeFile(file('algebra/suma/definicion.md'),sum);
   await writeFile(file(arithmetic+'suma.md'),sum.replace('Sumar incógnitas','Otra suma').replace('orden: 10','orden: 30'));
 }
@@ -82,30 +45,13 @@ if (process.argv.includes('--practice')) {
   await mkdir(file(group),{recursive:true});
   await writeFile(file('consultas/_technology.md'),'---\ntitulo: Consultas\norden: 30\npractica: sqlite-negocio\n---\n');
   await writeFile(file(group+'_group.md'),'---\ntitulo: El doble con SQL\norden: 10\n---\n');
-  await writeFile(file(group+'definicion.md'),`---
-titulo: El doble con SQL
-orden: 10
----
-
-## Qué aprenderás
-Suma dos números con una consulta.
-
-## Explicación
-SELECT escribe el resultado en una tabla.
-
-## Ejemplo [suma] · Sumar dos veces
-¿Qué valor recibe la columna total?
-
-\`\`\`sql probar
-SELECT 3 + 3 AS total;
-\`\`\`
-
-### Resultado
-La columna total contiene 6.
-
-## Para recordar
-La palabra AS da nombre a la columna.
-`);
+  await writeFile(file(group+'definicion.md'),ficha({
+    titulo:'El doble con SQL',orden:10,ensena:'doble-con-sql',
+    objetivo:'Suma dos números con una consulta.',idea:'SELECT escribe el resultado en una tabla.',
+    encabezado:'## Ejemplo [suma] · Sumar dos veces',
+    ejemplo:'¿Qué valor recibe la columna total?\n\n```sql probar\nSELECT 3 + 3 AS total;\n```',
+    resultado:'La columna total contiene 6.',recordar:'La palabra AS da nombre a la columna.',
+  }));
 }
 
 if (process.argv.includes('--courses')) {

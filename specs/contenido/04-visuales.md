@@ -56,4 +56,4 @@ En los tres pilotos comprobar zoom de texto al 200 %, acentos, foco, desplazamie
 
 ## Revisión didáctica separada
 
-Pedir a un lector principiante que explique qué incluye I2:I9, qué significa la barra más larga de cada gráfico y qué pasaría si se incluye la venta cancelada en Power BI. Anotar las dificultades sin atribuirlas automáticamente al componente. Si solo hubo pruebas técnicas, registrar la revisión con lectores como pendiente. La extensión de estos apoyos al resto del catálogo se decide ficha por ficha.
+Pedir a un lector principiante que explique qué incluye I2:I9, qué significa la barra más larga de cada gráfico y qué pasaría si se incluye la venta cancelada en Power BI. Anotar las dificultades sin atribuirlas automáticamente al componente. Si solo hubo pruebas técnicas, registrar la revisión con lectores como pendiente. La extensión de estos apoyos al resto del catálogo se rige por [G · Fichas para aprender desde cero](07-didactica.md).

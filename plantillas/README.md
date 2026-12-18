@@ -43,7 +43,7 @@ Para probar el editor prepara [los recursos de práctica](../README.md#ejecutar)
 
 ## Qué puede ver el lector
 
-- Escribe la explicación, el ejemplo, el resultado y lo que conviene recordar. Empieza con palabras que entienda quien nunca ha usado la herramienta.
+- Cada ficha enseña un solo concepto a quien nunca ha usado la herramienta. Sigue el orden de [ficha.md](ficha.md): qué aprenderás, para qué sirve, idea intuitiva, definición precisa, ejemplo con resultado, comprueba, error frecuente, para recordar y ejercicio. La cabecera indica el concepto (`ensena`), cómo aparece en el texto (`terminos`) y la documentación oficial (`referencia`).
 - Copia una [hoja, gráfica o sección de código](../specs/contenido/formato-v1.md#partes-opcionales-que-puedes-copiar-dentro-de-un-ejemplo) cuando ayude a entender el ejemplo.
 - Para ofrecer Python agrega `practica: python-basico` en la cabecera de `_technology.md`. Usa una cerca `python probar` en el ejemplo. «Probar» prepara el código. «Ejecutar» lo ejecuta. La práctica es opcional.
 - Para ofrecer SQL con datos de ejemplo, elige `practica: sqlite-negocio` en `_technology.md` y usa `sql probar` en la ficha. Solo se puede elegir una configuración por tecnología.
@@ -57,4 +57,4 @@ Para mejorar una ficha existente, conserva el nombre y los identificadores de lo
 
 ## Instrucción breve para un modelo
 
-> Usa `npm run content:list -- <tecnologia>/<grupo>` y lee `plantillas/ficha.md`. Crea un único Markdown con un nombre libre. Explica el concepto desde cero, muestra un ejemplo concreto y explica el resultado. Si necesitas un apoyo visual, consulta solo ese bloque del contrato v1. Ejecuta `npm run content:validate`, `npm run content:generate` y `npm run content:check`. Corrige los errores en el Markdown. Conserva las rutas existentes.
+> Usa `npm run content:list -- <tecnologia>/<grupo>` y lee `plantillas/ficha.md` y `specs/contenido/07-didactica.md`. Crea un único Markdown con un nombre libre. Enseña un solo concepto desde cero con todas las secciones de la plantilla, explica cada término que uses y muestra el resultado de cada ejemplo. Si necesitas un apoyo visual, consulta solo ese bloque del contrato v1. Ejecuta `npm run content:validate`, `npm run content:generate` y `npm run content:check`. Corrige los errores en el Markdown. Conserva las rutas existentes.

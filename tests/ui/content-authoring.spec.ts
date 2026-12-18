@@ -19,11 +19,14 @@ test('un área nueva llega a portada, búsqueda, paginación, favoritos y recien
   await expect(page).toHaveURL(path);
   await expect(page.getByRole('heading',{level:1})).toHaveText('El doble de una cantidad');
   await expect(page.getByRole('cell',{name:'Primera'})).toBeVisible();
-  const details = page.locator('[data-content-example] details');
-  await expect(details.getByText(/seis fichas/)).toBeHidden();
+  await expect(page.locator('[data-content-result]').getByText(/seis fichas/)).toBeVisible();
+  await expect(page.getByRole('heading',{level:2,name:'Idea intuitiva'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'dle.rae.es'})).toHaveAttribute('href','https://dle.rae.es/doble');
+  const details = page.locator('[data-content-note] details').first();
+  await expect(details.getByText(/Diez/)).toBeHidden();
   await details.locator('summary').focus();
   await page.keyboard.press('Enter');
-  await expect(details.getByText(/seis fichas/)).toBeVisible();
+  await expect(details.getByText(/Diez/)).toBeVisible();
   await page.getByRole('button',{name:'Guardar en favoritos',exact:true}).click();
   await page.reload({waitUntil:'networkidle'});
   await expect(page.getByRole('button',{name:'Quitar de favoritos',exact:true})).toBeVisible();
@@ -48,6 +51,7 @@ test('el documento se lee sin JavaScript', async ({browser,baseURL}) => {
   try {
     await page.goto(path);
     await expect(page.getByRole('table')).toBeVisible();
-    await expect(page.locator('[data-content-example] summary')).toHaveText('Ver resultado esperado');
+    await expect(page.locator('[data-content-result]')).toContainText('seis fichas');
+    await expect(page.locator('[data-content-note] details summary')).toHaveText(['Ver respuesta','Ver solución']);
   } finally { await page.close(); }
 });
