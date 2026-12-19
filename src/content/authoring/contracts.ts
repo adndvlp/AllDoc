@@ -27,10 +27,18 @@ export type Group = {toolKey: string; id: string; titulo: string; orden: number}
 export type NoteMeta = {
   id: string; titulo: string; descripcion: string; orden: number; practiceProfileId: string | false;
 };
+/** Ficha de content/_compartidas montada sin cambios. Cada montaje le da una ubicación en un grupo. */
+export type SharedMeta = Omit<NoteMeta, 'orden'>;
+export type Mount = {id: string; docId: string; group: string; orden: number};
+/** Datos de «Antes de empezar» que dependen de la ruta de cada tecnología. */
+export type RouteLink = {titulo: string; href: string};
+export type Route = {antes: RouteLink[]; supone: string[]; anticipa: RouteLink[]};
 export type MarkdownCatalog = {
   areas: readonly Area[];
   technologies: readonly Technology[];
   groups: readonly Group[];
   notes: readonly NoteMeta[];
-  placements?: readonly Page[];
+  shared?: readonly SharedMeta[];
+  mounts?: readonly Mount[];
+  placements?: readonly (Page & {from?: string})[];
 };

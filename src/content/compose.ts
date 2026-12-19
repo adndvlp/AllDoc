@@ -1,7 +1,7 @@
 import {docsBasePath, type AreaDefinition, type CatalogArea, type CatalogSource, type CatalogTopic,
-  type ConceptMeta, type Page, type Target, type TopicDefinition} from './model.ts';
+  type ConceptMeta, type Location, type Page, type Target, type TopicDefinition} from './model.ts';
 import type {AreaId} from './areas.ts';
-import type {MarkdownCatalog} from './authoring/contracts.ts';
+import type {MarkdownCatalog, Mount, NoteMeta} from './authoring/contracts.ts';
 
 export type ContentIndex = Readonly<{
   catalog: readonly CatalogArea[];
@@ -9,7 +9,8 @@ export type ContentIndex = Readonly<{
   byId(id: string): ConceptMeta | undefined;
   byDocId(id: string): Page | undefined;
   byPath(path: string): Page | undefined;
-  target(areaId: string, id: string): Target | undefined;
+  /** Sin tecnología, devuelve la primera ubicación de la ficha en el área. */
+  target(areaId: string, id: string, topicId?: string): Target | undefined;
   neighbors(page: Page): {previous?: Target; next?: Target};
 }>;
 
@@ -32,12 +33,22 @@ function groupBy<T>(list: readonly T[], key: (item: T) => string) {
 export function buildCatalog(
   areas: readonly AreaDefinition[], entries: readonly ConceptMeta[],
   groups: CatalogSource['groups'] = new Map(),
-  lookup?: (areaId: string, id: string) => Target | undefined,
+  lookup?: (areaId: string, id: string, topicId: string) => Target | undefined,
 ): CatalogArea[] {
   if (new Set(entries.map(entry => entry.id)).size !== entries.length) throw Error('IDs de concepto duplicados');
   if (new Set(areas.map(area => area.id)).size !== areas.length) throw Error('IDs de área duplicados');
   const assigned = new Set<string>();
-  const byTool = groupBy(entries, c => c.areaId + '/' + c.topicId);
+  // Una ficha compartida pertenece a cada tecnología que la monta, con el orden de ese montaje.
+  const byTool = new Map<string,{concept:ConceptMeta; order:number}[]>();
+  const place = (key: string, concept: ConceptMeta, order: number) => {
+    const list = byTool.get(key);
+    if (list) list.push({concept,order});
+    else byTool.set(key,[{concept,order}]);
+  };
+  for (const c of entries) {
+    place(c.areaId + '/' + c.topicId,c,c.order);
+    for (const at of c.locations ?? []) place(at.areaId + '/' + at.topicId,c,at.order);
+  }
   const result = areas.map((area): CatalogArea => {
     const nodes = new Set<string>();
     function register(id: string) {
@@ -47,7 +58,7 @@ export function buildCatalog(
     function attach(topic: TopicDefinition): CatalogTopic {
       register(topic.id);
       const key = (topic.sharedFrom ?? area.id) + '/' + topic.id;
-      const members = (byTool.get(key) ?? []).sort((a,b) => a.order - b.order);
+      const members = (byTool.get(key) ?? []).sort((a,b) => a.order - b.order).map(item => item.concept);
       const remaining = new Map(members.map(c => [c.id,c]));
       const sections = groups.get(key)?.map(({id,label,ids}) => ({
         id, label, collapsed: true as const,
@@ -61,7 +72,7 @@ export function buildCatalog(
       if (sections && remaining.size) throw Error('Ficha sin grupo: ' + remaining.keys().next().value);
       members.forEach(c => assigned.add(c.id));
       return {...topic, areaId:area.id, concepts:members, ...(sections?.length && {sections}),
-        ...(lookup && {target: (id: string) => lookup(area.id,id)})};
+        ...(lookup && {target: (id: string) => lookup(area.id,id,topic.id)})};
     }
     return {...area, items:area.items.map(node => {
       if (node.kind === 'topic') return attach(node);
@@ -92,7 +103,10 @@ function extend(legacy: CatalogSource, data: MarkdownCatalog) {
   const supplements = groupBy(legacy.supplements ?? [],item=>item.group);
   const notes = groupBy(data.notes,n => n.id.slice(0,n.id.lastIndexOf('/')));
   const sections = groupBy(data.groups,g => g.toolKey);
-  const aliases = groupBy(data.placements ?? [],page=>page.id);
+  const aliases = groupBy((data.placements ?? []).filter(page => !page.from),page=>page.id);
+  const mounts = groupBy(data.mounts ?? [],mount => mount.group);
+  const shared = new Map((data.shared ?? []).map(note => [note.id,note]));
+  const mounted = new Map<string,ConceptMeta & {locations: Location[]}>();
   // Una ampliación puede usar los grupos originales sin declarar la tecnología
   // otra vez. Los grupos y fichas nuevos siguen al material ya publicado.
   // El preset de Docusaurus trata el spread como concatenación de arrays.
@@ -109,7 +123,11 @@ function extend(legacy: CatalogSource, data: MarkdownCatalog) {
     let order = previous ? originalOrder.get(previous.at(-1)?.ids.at(-1) ?? '') ?? 0 : 0;
     for (const group of (sections.get(key) ?? []).sort(byOrder)) {
       const path = key + '/' + group.id;
-      const members = (notes.get(path) ?? []).sort(byOrder);
+      const members: (NoteMeta & {mount?: Mount})[] = [...(notes.get(path) ?? []),...(mounts.get(path) ?? []).map(mount => {
+        const note = shared.get(mount.id);
+        if (!note) throw Error('Montaje de una ficha compartida ausente: ' + mount.docId);
+        return {...note,orden:mount.orden,mount};
+      })].sort(byOrder);
       const ids = definitions.get(group.id)?.ids ?? [];
       const last = ids.length ? originalOrder.get(ids.at(-1)!) : undefined;
       ids.push(...members.map(c=>c.id));
@@ -118,6 +136,18 @@ function extend(legacy: CatalogSource, data: MarkdownCatalog) {
         const definition = note.id === path + '/definicion';
         // El orden histórico (incluidos los saltos entre bloques SQL) queda intacto.
         const position=last===undefined ? ++order : last+(i+1)/(members.length+1);
+        if (note.mount) {
+          const at = {areaId:tool.areaId as AreaId,topicId:tool.id,order:position,docId:note.mount.docId,path:docsBasePath+'/'+note.mount.docId};
+          const known = mounted.get(note.id);
+          if (known) known.locations.push(at);
+          else {
+            const concept = {id:note.id,areaId:at.areaId,topicId:at.topicId,order:position,title:note.titulo,label:note.titulo,
+              slug:at.path,docId:at.docId,description:note.descripcion,practiceProfileId:note.practiceProfileId,locations:[]};
+            mounted.set(note.id,concept);
+            concepts.push(concept);
+          }
+          continue;
+        }
         concepts.push({id:note.id,areaId:tool.areaId as AreaId,topicId:tool.id,order:position,
           title:definition ? group.titulo : note.titulo, label:definition ? 'Definición' : note.titulo,
           slug:docsBasePath + '/' + note.id, description:note.descripcion, practiceProfileId:note.practiceProfileId,
@@ -128,13 +158,15 @@ function extend(legacy: CatalogSource, data: MarkdownCatalog) {
         concepts.push({...concept,order:++order});
       }
       notes.delete(path);
+      mounts.delete(path);
     }
     sections.delete(key);
     const chapters=Array.from(definitions.values());
     if (previous) groups.set(key,chapters);
     else unique(groups,key,chapters,'Tecnología');
   }
-  if (notes.size || sections.size) throw Error('Ficha sin grupo o grupo sin tecnología');
+  if (notes.size || sections.size || mounts.size) throw Error('Ficha sin grupo o grupo sin tecnología');
+  for (const concept of mounted.values()) if (!concept.locations.length) delete (concept as Partial<typeof concept>).locations;
   const slots = new Map(data.technologies.filter(t=>t.slot).map(t=>[t.areaId+'/'+t.id,t]));
   const definitions = areas.map(area => {
     const fill = (topic:TopicDefinition):TopicDefinition => {
@@ -159,19 +191,29 @@ export function composeCatalog(legacy: CatalogSource, data: MarkdownCatalog): Co
   const ids = new Map<string,ConceptMeta>();
   const docs = new Map<string,Page>();
   const paths = new Map<string,Page>();
+  // Cada ubicación se identifica por área, tecnología y ficha. Una ficha montada tiene una por tecnología.
   const targets = new Map<string,Target>();
+  const firsts = new Map<string,Target>();
   const neighbors = new Map<string,{previous?: Target;next?: Target}>();
   const areaPaths = new Set(definitions.map(a => docsBasePath + '/' + a.id));
-  const target = (area: string,id: string) => targets.get(area + '/' + id);
-  function register(page: Page) {
-    if (areaPaths.has(page.path) || !ids.has(page.id)) throw Error('Ruta de ficha inválida: ' + page.path);
+  const target = (area: string,id: string,topic?: string) => topic === undefined
+    ? firsts.get(area + '/' + id) : targets.get(area + '/' + topic + '/' + id);
+  function locate(area: string,topic: string,id: string,value: Target) {
+    unique(targets,area+'/'+topic+'/'+id,value,'Ubicación');
+    if (!firsts.has(area+'/'+id)) firsts.set(area+'/'+id,value);
+  }
+  function register(page: Page,topic = page.topicId ?? ids.get(page.id)?.topicId) {
+    if (areaPaths.has(page.path) || !ids.has(page.id) || !topic) throw Error('Ruta de ficha inválida: ' + page.path);
     unique(docs,page.docId,page,'Documento');
     unique(paths,page.path,page,'Ruta');
-    unique(targets,page.areaId+'/'+page.id,{kind:'doc',page},'Ubicación');
+    locate(page.areaId,topic,page.id,{kind:'doc',page});
   }
+  for (const concept of concepts) unique(ids,concept.id,concept,'ID');
   for (const concept of concepts) {
-    unique(ids,concept.id,concept,'ID');
-    register({id:concept.id,areaId:concept.areaId,docId:concept.docId ?? concept.id,path:concept.slug});
+    register({id:concept.id,areaId:concept.areaId,docId:concept.docId ?? concept.id,path:concept.slug},concept.topicId);
+    for (const at of concept.locations ?? []) {
+      register({id:concept.id,areaId:at.areaId,docId:at.docId,path:at.path,topicId:at.topicId});
+    }
   }
   for (const page of legacy.placements) register(page);
   for (const page of data.placements ?? []) register(page);
@@ -180,16 +222,16 @@ export function composeCatalog(legacy: CatalogSource, data: MarkdownCatalog): Co
     const topics = area.items.flatMap(node => node.kind === 'group' ? node.items : [node]);
     for (const topic of topics) {
       for (const c of topic.concepts) {
-        if (!target(area.id,c.id)) {
+        if (!target(area.id,c.id,topic.id)) {
           if (!topic.sharedFrom || topic.multipleLocations) throw Error('Falta el documento de ' + area.id + '/' + c.id);
-          targets.set(area.id+'/'+c.id,{kind:'link',href:c.slug});
+          locate(area.id,topic.id,c.id,{kind:'link',href:c.slug});
         }
       }
       topic.concepts.forEach((c,i,list) => {
-        const dest = target(area.id,c.id);
+        const dest = target(area.id,c.id,topic.id);
         if (dest?.kind === 'doc') neighbors.set(dest.page.docId,{
-          previous: i ? target(area.id,list[i-1].id) : undefined,
-          next: i+1 < list.length ? target(area.id,list[i+1].id) : undefined,
+          previous: i ? target(area.id,list[i-1].id,topic.id) : undefined,
+          next: i+1 < list.length ? target(area.id,list[i+1].id,topic.id) : undefined,
         });
       });
     }

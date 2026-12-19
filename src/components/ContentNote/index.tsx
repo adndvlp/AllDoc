@@ -2,7 +2,7 @@ import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 import {HtmlClassNameProvider} from '@docusaurus/theme-common';
 import {getConcept} from '@site/src/content/concepts';
-import type {Block, Note} from '@site/src/content/authoring/contracts';
+import type {Block, Note, Route} from '@site/src/content/authoring/contracts';
 import {Blocks} from '../ContentBlock';
 import styles from '../SqlNotes/styles.module.css';
 import reading from './styles.module.css';
@@ -23,17 +23,25 @@ function Folded({label,items}: {label:string; items:Block[]}) {
 }
 
 /** Lector del contrato desde cero (specs/contenido/07-didactica.md). */
-export default function ContentNote({note,children}: {note:Note; children?:ReactNode}) {
+export default function ContentNote({note,ruta,children}: {note:Note; ruta?:Route; children?:ReactNode}) {
+  // «Antes de empezar» une las fichas que la ruta de esta tecnología enseña antes y los prerrequisitos escritos a mano.
+  const links = [...(ruta?.antes ?? [])];
+  for (const id of note.requiere) {
+    const item = getConcept(id)!;
+    if (!links.some(link => link.href === item.slug)) links.push({titulo:item.title,href:item.slug});
+  }
+  const assumed = ruta?.supone ?? [];
   return <HtmlClassNameProvider className="concept-note-page">
     <section className={styles.concept + ' ' + reading.note} aria-label={note.titulo} data-content-note={note.id}>
       <Section title="Qué aprenderás" items={note.objetivo} className={reading.objective} />
-      {note.requiere.length > 0 && <nav className={reading.links} aria-label="Antes de empezar">
+      {(links.length > 0 || assumed.length > 0) && <nav className={reading.links} aria-label="Antes de empezar">
         <span>Antes de empezar</span>
-        {note.requiere.map(id => {
-          const item = getConcept(id)!;
-          return <Link key={id} to={item.slug}>{item.title}</Link>;
-        })}
+        {links.map(link => <Link key={link.href} to={link.href}>{link.titulo}</Link>)}
+        {assumed.length > 0 && <span className={reading.assumed}>Se da por sabido: {assumed.join(' y ')}.</span>}
       </nav>}
+      {ruta?.anticipa.map(link => <p key={link.href} className={reading.ahead}>
+        Aquí aparece «{link.titulo}». Lo estudiarás en detalle en <Link to={link.href}>{link.titulo}</Link>.
+      </p>)}
       <Section title="Para qué sirve" items={note.proposito} />
       <Section title="Idea intuitiva" items={note.idea} />
       <Section title="Definición precisa" items={note.definicion}>

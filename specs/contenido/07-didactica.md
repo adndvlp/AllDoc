@@ -79,7 +79,7 @@ Una biblioteca que se usa escribiendo código de un lenguaje supone las bases de
 
 Usan `python-basico`: pandas, NumPy, SciPy, Matplotlib, Seaborn, openpyxl, requests, httpx, json, SQLAlchemy, sqlite3, psycopg, mysql-connector-python, PySpark y Airflow.
 
-Por la misma regla, dbt y Snowflake usan `sql-basico`, y Databricks usa ambos paquetes. Lo que se supone de SQL se define en G2, tomando como referencia los primeros grupos del curso de SQL. Los paquetes se versionan en `content/_supuestos/<paquete>.md` con `titulo`, `terminos` y la lista anterior.
+Por la misma regla, dbt y Snowflake usan `sql-basico`, y Databricks usa ambos paquetes. `sql-basico` supone lo que enseñan los primeros veinte grupos del curso de SQL, de `SELECT` al orden lógico de ejecución. Las consultas que modifican datos, el diseño de tablas, las subconsultas, las operaciones de conjuntos, `WITH`, las funciones de ventana y las transacciones se explican en la ficha. Los paquetes se versionan en `content/_supuestos/<paquete>.md` con `titulo`, `terminos` y la lista de lo que se supone. Sus `terminos` son formas propias del lenguaje, como `def` o `SELECT`, y nunca palabras comunes del español: en una tecnología sin el paquete, cada uno exige una ficha anterior que lo enseñe.
 
 ## 4. Estructura de una ficha
 
@@ -240,11 +240,11 @@ Si falta, la auditoría falla y sugiere qué ficha compartida montar y dónde. C
 - Las formas con mayúsculas o símbolos (`PIC`, `I2:I9`, `DataFrame`) se buscan exactas en el texto y en el código.
 - Dentro de una ruta, dos conceptos no pueden compartir un término.
 
-**Dependencias y orden.** Las dependencias de una ficha son los conceptos cuyos términos aparecen en ella. No se declaran a mano. Un ciclo es un error: hay que enseñar un concepto sin el otro o fusionarlos.
+**Dependencias y orden.** Las dependencias de una ficha son los conceptos cuyos términos aparecen en ella, salvo los declarados en `anticipa`. No se declaran a mano. Dos fichas que se usan entre sí forman un ciclo, y un ciclo es un error: hay que enseñar un concepto sin el otro o fusionarlos.
 
-**Uso adelantado.** Usar un concepto que enseña una ficha posterior de la ruta es un error. La única excepción es declararlo en `anticipa: [concepto]`. Entonces el lector ve el aviso «Lo estudiarás en detalle en …» con su enlace.
+**Uso adelantado.** Usar un concepto que enseña una ficha posterior de la ruta es un error. La única excepción es declararlo en `anticipa: [concepto]`. Entonces el lector ve el aviso «Lo estudiarás en detalle en …» con su enlace. Esa mención es un anticipo, no una dependencia, así que la ficha posterior puede usar la anterior sin formar un ciclo. Un montaje puede añadir `anticipa` en su cabecera sin perder la identidad compartida, porque el orden depende de cada ruta.
 
-**«Antes de empezar».** Sirve a quien llega a una ficha desde la búsqueda. Enlaza las fichas de la ruta que enseñan los conceptos usados, en orden de dependencias. Indica también el paquete supuesto. Quien sigue la ruta ya las leyó.
+**«Antes de empezar».** Sirve a quien llega a una ficha desde la búsqueda. Enlaza las fichas de la ruta que enseñan los conceptos usados, en el orden de la ruta. Indica también el paquete supuesto. Quien sigue la ruta ya las leyó. Como depende de la ruta, cada ubicación de una ficha montada tiene su propia lista.
 
 ## 6. Maquetas
 

@@ -13,6 +13,8 @@ export function getConceptByDocId(docId: string) {
   return page && getConcept(page.id);
 }
 
+// Incluye las fichas compartidas que esa tecnología monta, con el orden de su montaje.
 export function getConceptsForTopic(areaId: AreaId, topicId: string): ConceptMeta[] {
-  return concepts.filter(c => c.areaId === areaId && c.topicId === topicId).sort((a,b) => a.order - b.order);
+  return concepts.flatMap(c => [c,...(c.locations ?? [])].filter(at => at.areaId === areaId && at.topicId === topicId)
+    .map(at => ({concept:c,order:at.order}))).sort((a,b) => a.order - b.order).map(item => item.concept);
 }

@@ -8,13 +8,21 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {diagnostic, ordinal, readTree, segment} from './read.mjs';
 import {discoverBlocks, markdown, parseNote} from './parse.mjs';
+import {mount, routes} from './route.mjs';
 
 const fields = {
   area: ['version','icono'],
-  technology: ['icono','practica'],
+  technology: ['icono','practica','supone'],
   group: [],
   note: ['busqueda','requiere','practica','plantilla','ensena','terminos','referencia','anticipa'],
+  // Ficha de content/_compartidas. No tiene orden propio: lo da cada montaje.
+  shared: ['busqueda','ensena','terminos','referencia','anticipa'],
+  // Paquete de content/_supuestos.
+  assumption: ['terminos'],
+  // Archivo de un grupo que monta una ficha compartida.
+  mount: ['monta','busqueda','anticipa','practica'],
 };
+const pair = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const icons = new Set(['arrow','data','web','ai','search','close','book','layers','check','star']);
 const isText = value => typeof value === 'string' && value.trim().length > 0;
 const byOrder = (a,b) => a.orden - b.orden;
@@ -61,6 +69,15 @@ function includesBlock(note,type) {
 const https = value => isText(value) && /^https:\/\//i.test(value) && URL.canParse(value) &&
   !new URL(value).username && !new URL(value).password && !/[\s\\]/.test(value);
 
+function validateAhead(meta, report) {
+  const ahead = meta.anticipa;
+  if (ahead !== undefined && (!Array.isArray(ahead) || !ahead.every(item=>typeof item === 'string' && segment.test(item)) || new Set(ahead).size !== ahead.length)) {
+    report('anticipa','Usa en anticipa una lista de conceptos únicos en minúsculas y con guiones.');
+  }
+}
+
+const isTerms = terms => Array.isArray(terms) && terms.length > 0 && terms.every(isText) && new Set(terms.map(t=>t.trim())).size === terms.length;
+
 // Cabecera del contrato desde cero. Las fichas con plantilla: curso conservan el formato histórico.
 function validateConcept(meta, report) {
   const own = ['ensena','terminos','referencia','anticipa'];
@@ -71,28 +88,24 @@ function validateConcept(meta, report) {
   if (typeof meta.ensena !== 'string' || !segment.test(meta.ensena)) {
     report('ensena','Indica en ensena el único concepto de la ficha, en minúsculas y con guiones, por ejemplo celda o rango-de-celdas.');
   }
-  const terms = meta.terminos;
-  if (!Array.isArray(terms) || !terms.length || !terms.every(isText) || new Set(terms.map(t=>t.trim())).size !== terms.length) {
-    report('terminos','Escribe en terminos una lista de textos únicos con las formas en que aparece el concepto.');
-  }
+  if (!isTerms(meta.terminos)) report('terminos','Escribe en terminos una lista de textos únicos con las formas en que aparece el concepto.');
   if (!https(meta.referencia)) report('referencia','Enlaza en referencia la documentación oficial con una URL HTTPS sin credenciales.');
-  const ahead = meta.anticipa;
-  if (ahead !== undefined && (!Array.isArray(ahead) || !ahead.every(item=>typeof item === 'string' && segment.test(item)) || new Set(ahead).size !== ahead.length)) {
-    report('anticipa','Usa en anticipa una lista de conceptos únicos en minúsculas y con guiones.');
-  }
+  validateAhead(meta,report);
 }
 
-function validateHeader(file, report) {
+function validateHeader(file, report, library) {
   const {meta,kind,body} = file;
-  const accepted = ['titulo','orden',...fields[kind]];
+  const role = kind === 'note' && meta.monta !== undefined ? 'mount' : kind;
+  const free = kind === 'shared' || kind === 'assumption';
+  const accepted = ['titulo',...(free ? [] : ['orden']),...fields[role]];
   for (const key of Object.keys(meta)) {
     if (!accepted.includes(key)) {
       const suggestion = accepted.find(k => k.split('').sort().join('') === key.split('').sort().join(''));
       report(key,`El campo «${key}» no existe. Usa ${suggestion ? '«'+suggestion+'»' : accepted.join(', ')}.`);
     }
   }
-  if (!isText(meta.titulo)) report('titulo','Escribe un titulo con texto.');
-  if (!Number.isSafeInteger(meta.orden) || meta.orden < 1) report('orden','Usa un entero positivo en orden.');
+  if ((role !== 'mount' || meta.titulo !== undefined) && !isText(meta.titulo)) report('titulo','Escribe un titulo con texto.');
+  if (!free && (!Number.isSafeInteger(meta.orden) || meta.orden < 1)) report('orden','Usa un entero positivo en orden.');
   if (meta.icono !== undefined && !icons.has(meta.icono)) report('icono','Usa un icono disponible, por ejemplo book.');
   if (kind === 'area') {
     if (meta.version !== 1) report('version','Indica version: 1.');
@@ -105,9 +118,24 @@ function validateHeader(file, report) {
   if (kind === 'group' || kind === 'technology') {
     if (body.trim()) report('contenido','Deja únicamente la cabecera YAML.');
   }
-  if (kind === 'note') {
+  if (kind === 'technology' && meta.supone !== undefined) {
+    const list = [meta.supone].flat();
+    if (!list.every(item => typeof item === 'string' && segment.test(item)) || new Set(list).size !== list.length) {
+      report('supone','Usa en supone una lista de paquetes de content/_supuestos, por ejemplo [python-basico].');
+    }
+  }
+  if (kind === 'assumption') {
+    if (!isTerms(meta.terminos)) report('terminos','Escribe en terminos las formas que se dan por sabidas, por ejemplo [def, print].');
+    if (!body.trim()) report('contenido','Enumera en el cuerpo lo que se supone.');
+  }
+  if (role === 'mount') {
+    if (typeof meta.monta !== 'string' || !pair.test(meta.monta)) report('monta','Indica en monta la familia y la ficha compartida, por ejemplo base/columna.');
+    else if (!library.has(meta.monta)) report('monta',`La ficha compartida «${meta.monta}» no existe. Créala en content/_compartidas/${meta.monta}.md o revisa monta.`);
+  }
+  if (kind === 'note' || kind === 'shared') {
     if (meta.practica !== undefined && meta.practica !== false) report('practica','Una ficha solo admite practica: false.');
-    validateConcept(meta,report);
+    if (role === 'mount') validateAhead(meta,report);
+    else validateConcept(meta,report);
     for (const key of ['busqueda','requiere']) {
       const list = meta[key];
       // Algunas listas históricas repiten un sinónimo. La transferencia compara cada término.
@@ -153,6 +181,11 @@ export function validate(tree, legacy, defs) {
   const areas = new Set(), profiles = new Map(), groups = new Map(), siblings = new Map();
   const shared = new Map();
   const existing = new Map();
+  // Fichas compartidas por clave familia/ficha, paquetes supuestos y datos de cada ruta.
+  const library = new Map(), packages = new Map(), technologies = new Map(), entries = new Map();
+  const sharedNotes = new Map(), pages = new Map();
+  const route = toolKey => entries.get(toolKey) ?? entries.set(toolKey,[]).get(toolKey);
+  const describe = blocks => blocks[0].datos.map(part => part.value ?? toString(part)).join('');
   for (const [key,sections] of legacy.groups) {
     for (const [pos,group] of sections.entries()) {
       existing.set(key+'/'+group.id,{toolKey:key,id:group.id,titulo:group.label,orden:pos+1});
@@ -185,7 +218,8 @@ export function validate(tree, legacy, defs) {
     for (const alias of c.aliases ?? []) paths.add(alias);
   }
   for (const page of legacy.placements) docs.add(page.docId);
-  const files = [...tree.files].sort((a,b) => a.parts.length - b.parts.length ||
+  const rank = file => ({assumption:0,shared:1})[file.kind] ?? 2;
+  const files = [...tree.files].sort((a,b) => rank(a) - rank(b) || a.parts.length - b.parts.length ||
     Number(a.kind === 'note') - Number(b.kind === 'note') || ordinal(a.file,b.file));
   for (const file of files) {
     const {id,parts,meta,kind} = file;
@@ -195,14 +229,29 @@ export function validate(tree, legacy, defs) {
     const parent = kind === 'note' ? parts.join('/') : parts.slice(0,-1).join('/');
     const report = (key, message) => errors.push(diagnostic(where(file,key),message));
     const before = errors.length;
-    validateHeader(file,report);
+    validateHeader(file,report,library);
+    if (kind === 'assumption' || kind === 'shared') {
+      if (errors.length !== before) continue;
+      if (kind === 'assumption') {
+        packages.set(id,{titulo:meta.titulo.trim(),terminos:meta.terminos});
+        continue;
+      }
+      try {
+        const body = parseNote(file,{...defs,literal:false,onLink:(href,at) => links.push({href,at}),onTry(language,at) {
+          errors.push(diagnostic(at,'Una ficha compartida no usa probar. Redefine el ejemplo en el montaje de cada tecnología con práctica.'));
+        }});
+        library.set(file.key,{file,body});
+      } catch (error) {errors.push(error.message);}
+      continue;
+    }
     const key = course && kind==='technology' ? 'slot/'+toolKey : parent + '/' + meta.orden;
     if (orders.has(key)) report('orden','Orden duplicado. Elige otro valor entre hermanos.');
     orders.add(key);
     if (sources.has(id)) report('id','ID duplicado ' + id);
     sources.set(id,file);
     if (errors.length !== before) continue;
-    const common = {titulo:meta.titulo.trim(),orden:meta.orden};
+    const source = kind === 'note' && meta.monta !== undefined ? library.get(meta.monta) : undefined;
+    const common = {titulo:(meta.titulo ?? source.body.titulo).trim(),orden:meta.orden};
     if (kind === 'area') {
       if (areas.has(id)) report('titulo','Área duplicada. Omite _area.md.');
       areas.add(id);
@@ -211,6 +260,9 @@ export function validate(tree, legacy, defs) {
       if (!areas.has(areaId)) report('titulo','Falta el área ' + areaId);
       if (tools.has(id) && (!course || legacy.groups.has(id))) report('titulo','Tecnología o alias duplicado ' + id);
       tools.add(id);
+      const supone = [meta.supone ?? []].flat();
+      for (const item of supone) if (!packages.has(item)) report('supone',`El paquete «${item}» no existe. Créalo en content/_supuestos/${item}.md o revisa supone.`);
+      technologies.set(id,{file,supone:supone.filter(item => packages.has(item))});
       catalog.technologies.push({...common,areaId,id:tool,...(meta.icono && {icono:meta.icono}),...(course && {slot:true})});
       if (course) {
         if (course.profileId) profiles.set(id, {profileId:course.profileId,language:course.language});
@@ -248,37 +300,71 @@ export function validate(tree, legacy, defs) {
       if (!group) report('titulo','Falta _group.md para ' + parent);
       if (existing.has(parent) && id===parent+'/definicion') report('titulo','Este grupo ya tiene una definición.');
       if (ids.has(id) || paths.has('/apuntes/'+id) || docs.has(id)) report('titulo','ID, ruta o documento duplicado ' + id);
-      ids.add(id);
+      if (!source) ids.add(id);
       paths.add('/apuntes/'+id);
       docs.add(id);
-      for (const location of shared.get(toolKey) ?? []) {
-        const docId=location+id.slice(areaId.length);
-        const path='/apuntes/'+docId;
-        if (docs.has(docId) || paths.has(path)) report('titulo','Ubicación duplicada '+docId);
-        docs.add(docId);
-        paths.add(path);
-        (catalog.placements ??= []).push({id,areaId:location,docId,path});
-      }
+      // Una tecnología publicada en varias áreas repite cada página en las demás.
+      const place = (concept,extra) => {
+        for (const location of shared.get(toolKey) ?? []) {
+          const docId=location+id.slice(areaId.length);
+          const path='/apuntes/'+docId;
+          if (docs.has(docId) || paths.has(path)) report('titulo','Ubicación duplicada '+docId);
+          docs.add(docId);
+          paths.add(path);
+          (catalog.placements ??= []).push({id:concept,areaId:location,docId,path,...extra});
+        }
+      };
       const profile = meta.practica === false ? undefined : profiles.get(toolKey);
+      const step = {group:parent,orden:meta.orden,source:file,where:key => where(file,key),docId:id,href:'/apuntes/'+id,titulo:common.titulo};
       try {
         if (meta.plantilla !== undefined && (!course || meta.plantilla !== 'curso')) {
           report('plantilla','Quita plantilla. Solo las fichas de cursos convertidos admiten curso.');
           continue;
         }
         const literal = meta.plantilla==='curso';
-        const body = parseNote(file, {...defs,literal,adaptExample:literal ? undefined : course?.adapt,
+        const context = {...defs,literal,adaptExample:literal ? undefined : course?.adapt,
           onLink:(href,at) => links.push({href,at}),onTry(language,at) {
           if (!profile || profile.language !== language) errors.push(diagnostic(at,`Para usar ${language} probar habilita una práctica compatible.`));
-        }});
-        const descripcion = body[literal ? 'explicacion' : 'idea'][0].datos.map(part => part.value ?? toString(part)).join('');
+        }};
+        let body;
+        if (source) {
+          const partial = parseNote(file,{...context,partial:true});
+          // Sin redefiniciones, el montaje es otra ubicación de la misma ficha compartida.
+          if (!file.body.trim() && meta.titulo === undefined && meta.busqueda === undefined) {
+            const concept = source.body.id;
+            if (id === parent+'/definicion') {
+              report('monta','La primera ficha del grupo es propia. Monta la ficha compartida con otro nombre de archivo.');
+              continue;
+            }
+            place(concept,{topicId:tool,from:id});
+            if (!sharedNotes.has(concept)) {
+              sharedNotes.set(concept,{id:concept,titulo:source.body.titulo,descripcion:describe(source.body.idea),practiceProfileId:false});
+              bodies.set(concept,source.body);
+              keywords[concept] = source.file.meta.busqueda ?? [];
+              ids.add(concept);
+            }
+            siblings.get(parent)?.push({...common,id,mount:concept});
+            pages.set(id,{id:concept});
+            const anticipa = [...new Set([...source.body.anticipa,...(meta.anticipa ?? [])])];
+            route(toolKey).push({...step,note:{...source.body,anticipa}});
+            continue;
+          }
+          body = mount(source.body,partial,id,meta,file);
+        } else body = parseNote(file,context);
+        place(id);
+        const descripcion = describe(body[literal ? 'explicacion' : 'idea']);
         if (profile && body.ejemplos.some(example=>!identifier(example.id))) {
           report('titulo','Acorta el nombre de la ficha o la clave de Ejemplo. El máximo es de 256 caracteres para el ID completo.');
         }
         const note = {...common,id,descripcion,practiceProfileId:profile?.profileId ?? false};
         if (literal) cards.set(id,courseBody(file,body,course));
-        else bodies.set(id,body);
+        else {
+          bodies.set(id,body);
+          pages.set(id,{id});
+          route(toolKey).push({...step,note:body});
+        }
         siblings.get(parent)?.push(note);
-        keywords[id] = meta.busqueda ?? [];
+        keywords[id] = meta.busqueda ?? source?.file.meta.busqueda ?? [];
         const visual=defs.visualReviews?.get(id);
         if (visual && !includesBlock(body,visual)) warnings.push(diagnostic(file,'Añade un bloque '+visual+' para mostrar el procedimiento.'));
       } catch (error) {errors.push(error.message);}
@@ -295,7 +381,22 @@ export function validate(tree, legacy, defs) {
       if (first?.id !== path+'/definicion') errors.push(diagnostic(sources.get(path),'El grupo debe comenzar con definicion.md.'));
       else if (first.titulo !== group.titulo) errors.push(diagnostic(where(sources.get(first.id),'titulo'),'Usa el título de _group.md en definicion.md.'));
     }
-    catalog.notes.push(...notes);
+    catalog.notes.push(...notes.filter(note => !note.mount));
+    for (const note of notes) if (note.mount) (catalog.mounts ??= []).push({id:note.mount,docId:note.id,group:path,orden:note.orden});
+  }
+  if (sharedNotes.size) catalog.shared = [...sharedNotes.values()];
+  // La ruta de una tecnología sigue el menú: primero los grupos ya publicados y después los nuevos, cada uno por orden.
+  const position = step => [existing.has(step.group) ? 0 : 1, groups.get(step.group).orden, step.orden];
+  const compare = (a,b) => position(a).map((value,i) => value - position(b)[i]).find(Boolean) ?? ordinal(a.docId,b.docId);
+  const ways = routes({library,packages,technologies:[...entries].map(([toolKey,list]) => ({
+    file: technologies.get(toolKey)?.file ?? {file:'content/'+toolKey+'/_technology.md'},
+    supone: technologies.get(toolKey)?.supone ?? [],
+    entries: list.sort(compare),
+  }))});
+  errors.push(...ways.errors);
+  for (const [docId,page] of pages) {
+    const ruta = ways.pages.get(docId);
+    if (ruta && (ruta.antes.length || ruta.supone.length || ruta.anticipa.length)) page.ruta = ruta;
   }
   for (const link of links) if (!paths.has(link.href)) errors.push(diagnostic(link.at,'Comprueba el enlace ' + link.href));
   dependencies(catalog.notes,sources,ids,errors,warnings);
@@ -306,7 +407,8 @@ export function validate(tree, legacy, defs) {
     }
   }
   const starters=courseStarters(defs.courses ?? new Map(),{cards,bodies,sources,errors,partial:defs.partial});
-  return {catalog,bodies,cards,keywords,practice,starters,errors:errors.sort(byPosition),warnings:warnings.sort(byPosition)};
+  return {catalog,bodies,cards,keywords,practice,starters,pages,routes:ways.pages,
+    errors:errors.sort(byPosition),warnings:warnings.sort(byPosition)};
 }
 
 export async function readContent(sourceRoot = 'content', options = {}) {

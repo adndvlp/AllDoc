@@ -42,11 +42,38 @@ export function readSource(input, file) {
 
 const reserved = ['_area.md', '_technology.md', '_group.md'];
 const decoder = new TextDecoder('utf-8', {fatal: true});
+// Carpetas de la raíz que no son áreas: fichas compartidas por familia y conocimientos supuestos.
+const libraries = {_compartidas: 'shared', _supuestos: 'assumption'};
 
 export async function readTree(root, {knownAreas = [],knownGroups = new Map()} = {}) {
   const files = [];
   const errors = [];
   const known = new Set(knownAreas);
+  async function read(folder, name, file, record) {
+    try {
+      const source = readSource(decoder.decode(await readFile(join(folder,name))), file);
+      files.push({...source, ...record});
+    } catch (error) {
+      errors.push(error.message.startsWith(file + ':') ? error.message : diagnostic({file},'Revisa el archivo y su codificación UTF-8.'));
+    }
+  }
+  // _compartidas/<familia>/<ficha>.md y _supuestos/<paquete>.md.
+  async function library(parts) {
+    const folder = join(root,...parts);
+    const kind = libraries[parts[0]];
+    const depth = kind === 'shared' ? 2 : 1;
+    for (const entry of (await readdir(folder,{withFileTypes:true})).sort((a,b) => ordinal(a.name,b.name))) {
+      const file = ['content',...parts,entry.name].join('/');
+      const stem = entry.name.replace(/\.md$/,'');
+      if (entry.isDirectory() && parts.length < depth && segment.test(entry.name)) await library([...parts,entry.name]);
+      else if (entry.isFile() && parts.length === depth && entry.name.endsWith('.md') && segment.test(stem)) {
+        const id = kind === 'shared' ? ['compartidas',parts[1],stem].join('/') : stem;
+        await read(folder, entry.name, file, {kind, parts, id, key: kind === 'shared' ? parts[1]+'/'+stem : stem});
+      } else if (entry.isDirectory() || entry.isSymbolicLink() || /\.md$/i.test(entry.name)) {
+        errors.push(diagnostic({file}, kind === 'shared' ? 'Usa _compartidas/familia/ficha.md.' : 'Usa _supuestos/paquete.md.'));
+      }
+    }
+  }
   async function walk(parts) {
     const folder = join(root,...parts);
     const names = (await readdir(folder,{withFileTypes:true})).sort((a,b) => ordinal(a.name,b.name));
@@ -66,6 +93,8 @@ export async function readTree(root, {knownAreas = [],knownGroups = new Map()} =
       const file = ['content',...parts,name].join('/');
       if (entry.isSymbolicLink()) {
         errors.push(diagnostic({file},'Elimina el enlace simbólico y usa una fuente local.'));
+      } else if (entry.isDirectory() && !depth && libraries[name]) {
+        await library([name]);
       } else if (entry.isDirectory()) {
         if (depth >= 3 || !segment.test(name)) errors.push(diagnostic({file},'Revisa el nombre o la profundidad del directorio.'));
         else await walk([...parts,name]);
@@ -76,12 +105,7 @@ export async function readTree(root, {knownAreas = [],knownGroups = new Map()} =
           continue;
         }
         const kind = name === parent ? ['area','technology','group'][depth-1] : 'note';
-        try {
-          const source = readSource(decoder.decode(await readFile(join(folder,name))), file);
-          files.push({...source, kind, parts, id: (kind === 'note' ? [...parts,stem] : parts).join('/')});
-        } catch (error) {
-          errors.push(error.message.startsWith(file + ':') ? error.message : diagnostic({file},'Revisa el archivo y su codificación UTF-8.'));
-        }
+        await read(folder, name, file, {kind, parts, id: (kind === 'note' ? [...parts,stem] : parts).join('/')});
       }
     }
   }

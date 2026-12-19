@@ -14,7 +14,8 @@ test('el inicio de Python y R sobrevive al pasar una ficha a Markdown común',as
   const source=await readContent();
   const ids=['json/deserializacion/definicion','r/entorno-y-paquetes/definicion','httpx/streaming-asincrono/definicion'];
   const files=ids.map(id=>source.tree.files.find(file=>file.id==='analisis-de-datos/'+id));
-  for (const file of files) promote(file);
+  // R no supone las bases de Python: su ficha usa print, así que aquí lo enseña ella misma.
+  for (const file of files) promote(file,file.id.includes('/r/') ? 'print' : undefined);
   const promoted=validate(source.tree,source.legacy,source.defs);
   assert.deepEqual(promoted.errors,[]);
   assert.equal(Object.keys(promoted.starters).length,12);

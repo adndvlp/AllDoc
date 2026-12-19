@@ -9,7 +9,8 @@ const closing = [
 const exercise = ['## Ejercicio', '', 'Repite el ejemplo con otro valor.', '', '### Solución', '', 'Cambia el valor y compara el resultado.', ''];
 
 // Lleva una ficha heredada al contrato nuevo conservando sus ejemplos y su recordatorio.
-export function promote(file, ensena = 'concepto-de-prueba') {
+// Cada ficha enseña un concepto distinto, porque una ruta no enseña dos veces el mismo.
+export function promote(file, ensena = file.id.split('/').slice(2).join('-')) {
   delete file.meta.plantilla;
   Object.assign(file.meta, {ensena, terminos: [ensena.replaceAll('-', ' ')], referencia: 'https://dle.rae.es/concepto'});
   const first = file.body.indexOf('\n## Ejemplo');
@@ -22,10 +23,12 @@ export function promote(file, ensena = 'concepto-de-prueba') {
 }
 
 // Construye una ficha válida a partir de lo que distingue a cada caso de prueba.
-export function ficha({titulo, orden, ensena, cabecera = '', objetivo, idea, ejemplo, resultado, encabezado = '## Ejemplo', recordar}) {
+// Sin orden, sirve como ficha compartida de content/_compartidas.
+export function ficha({titulo, orden, ensena, terminos = [ensena.replaceAll('-', ' ')], cabecera = '', objetivo, idea,
+  ejemplo, resultado, encabezado = '## Ejemplo', recordar}) {
   return [
-    '---', 'titulo: ' + titulo, 'orden: ' + orden, cabecera + 'ensena: ' + ensena,
-    'terminos: [' + ensena.replaceAll('-', ' ') + ']', 'referencia: https://dle.rae.es/doble', '---', '',
+    '---', 'titulo: ' + titulo, ...(orden === undefined ? [] : ['orden: ' + orden]), cabecera + 'ensena: ' + ensena,
+    'terminos: [' + terminos.join(', ') + ']', 'referencia: https://dle.rae.es/doble', '---', '',
     '## Qué aprenderás', '', objetivo, '',
     '## Para qué sirve', '', 'Evita repetir el cálculo a mano.', '',
     '## Idea intuitiva', '', idea, '',

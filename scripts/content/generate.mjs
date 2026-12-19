@@ -71,24 +71,29 @@ import AreaOverview from '@site/src/components/AreaOverview';
 <AreaOverview areaId="${area.id}" />`);
   }
   const groups = new Map();
+  const parent = id => id.slice(0,id.lastIndexOf('/'));
   for (const [id,body] of bodies) {
-    const group = id.slice(0,id.lastIndexOf('/'));
-    const course = defs.courses?.get(group.slice(0,group.lastIndexOf('/')));
-    const setup = course ? `import {CourseSetup} from '@site/src/components/${course.setup.component}';\n` : '';
-    const props = course?.setup.props ? ` {...${JSON.stringify(course.setup.props)}}` : '';
+    const group = parent(id);
     if (!groups.has(group)) groups.set(group,{});
     groups.get(group)[id] = body;
-    add(`docs/${id}.mdx`,`---
+  }
+  // Cada ubicación tiene su página. Una ficha compartida montada sin cambios no se publica sola.
+  for (const [docId,{id,ruta}] of content.pages ?? new Map([...bodies.keys()].map(id => [id,{id}]))) {
+    const course = defs.courses?.get(parent(parent(docId)));
+    const setup = course ? `import {CourseSetup} from '@site/src/components/${course.setup.component}';\n` : '';
+    const props = course?.setup.props ? ` {...${JSON.stringify(course.setup.props)}}` : '';
+    const route = ruta ? ` ruta={${JSON.stringify(ruta)}}` : '';
+    add(`docs/${docId}.mdx`,`---
 hide_table_of_contents: true
 ---
 
 import ContentNote from '@site/src/components/ContentNote';
-import {notes} from '@site/src/content/notes/v1/${group}';
+import {notes} from '@site/src/content/notes/v1/${parent(id)}';
 ${setup}
-<ContentNote note={notes["${id}"]}${course ? `>\n  <CourseSetup${props} />\n</ContentNote>` : ' />'}`);
+<ContentNote note={notes["${id}"]}${route}${course ? `>\n  <CourseSetup${props} />\n</ContentNote>` : ' />'}`);
   }
-  for (const {id,docId} of catalog.placements ?? []) {
-    add('docs/'+docId+'.mdx',files.get('docs/'+id+'.mdx'));
+  for (const {id,docId,from} of catalog.placements ?? []) {
+    add('docs/'+docId+'.mdx',files.get('docs/'+(from ?? id)+'.mdx'));
   }
   for (const [group,notes] of groups) {
     add('src/content/notes/v1/'+group+'.ts',generated+

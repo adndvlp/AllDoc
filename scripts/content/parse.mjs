@@ -170,7 +170,7 @@ export function parseNote(source, context) {
   }
   for (const node of markdown(body).children) {
     if (node.type !== 'heading') {
-      if (!destination) invalid(node, contract.start);
+      if (!destination) invalid(node, context.partial ? 'Escribe solo las secciones que redefines, cada una con su encabezado ##.' : contract.start);
       destination.push(readBlock(node,source,{...context,exampleTitle:example?.titulo ?? 'Ejemplo '+result.ejemplos.length,onTry(language,at) {
         if (destination !== example?.contenido || ++tries > 1) invalid(node,'Usa probar una sola vez en el contenido de cada ejemplo.');
         context.onTry?.(language,at);
@@ -223,8 +223,13 @@ export function parseNote(source, context) {
     } else destination = result[next] = [];
   }
   complete();
-  for (const key of contract.required) if (!result[key]?.length) invalid(header,'Falta ## ' + name(key) + '.');
   const [first,message] = contract.first;
+  // Un montaje solo trae las secciones que redefine. El resto se hereda de la ficha compartida.
+  if (context.partial) {
+    if (result[first] && result[first][0].tipo !== 'texto') invalid(header,message);
+    return result;
+  }
+  for (const key of contract.required) if (!result[key]?.length) invalid(header,'Falta ## ' + name(key) + '.');
   if (result[first][0].tipo !== 'texto') invalid(header,message);
   return result;
 }

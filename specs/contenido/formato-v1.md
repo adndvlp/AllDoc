@@ -139,6 +139,33 @@ orden: 10
 - La ficha admite `busqueda` y `requiere` como listas de textos, ambas vacías por defecto. En `requiere` usa IDs canónicos completos, por ejemplo `[matematicas/aritmetica/dobles/definicion]` desde otra ficha. Los prerrequisitos se muestran como enlaces. Nunca obligan a completar otra página.
 - Se admiten párrafos, negritas, cursivas, código en línea, listas, enlaces a fichas o HTTPS, tablas Markdown y bloques registrados. Se rechazan campos y bloques desconocidos, JSX, HTML crudo, importaciones y expresiones ejecutables. El contenido de un bloque de código se trata como texto, incluidos los ejemplos de HTML.
 
+## Fichas compartidas y ruta de cada tecnología
+
+Un concepto que necesitan varias tecnologías se escribe una vez en `content/_compartidas/<familia>/<ficha>.md`. Es una ficha completa sin `orden`, y no puede usar `probar`. No se publica sola. Para mostrarla en un grupo, crea allí un archivo con solo la cabecera:
+
+```markdown
+---
+monta: base/columna
+orden: 20
+---
+```
+
+- Un montaje sin redefiniciones es otra ubicación de la misma ficha. Comparte la búsqueda y el favorito, y en cada tecnología aparece en su menú y su paginación.
+- Debajo de la cabecera puedes redefinir secciones. Cada sección escrita sustituye a la de la ficha compartida, y cada `## Ejemplo [clave]` sustituye al ejemplo de esa clave. También puedes cambiar `titulo` y `busqueda`. Con cualquier redefinición el montaje tiene identidad propia. Los cambios de la ficha compartida llegan a todas las secciones que no redefinas.
+- El montaje admite además `anticipa` y `practica: false`. La primera ficha del grupo, `definicion.md`, siempre es propia.
+
+La ruta de una tecnología es el orden del menú. Cada concepto de una ficha lo enseña la propia ficha, una ficha anterior de la ruta o un paquete de `content/_supuestos` que la tecnología declara con `supone: [python-basico]` en `_technology.md`. Las formas de `terminos` en minúsculas se buscan como palabra completa sin distinguir mayúsculas. Las que llevan mayúsculas o símbolos, como `SELECT` o `I2:I9`, se buscan exactas, también dentro del código.
+
+La validación falla en estos casos:
+
+- un concepto se usa sin enseñarse antes. Si existe una ficha compartida que lo enseña, el mensaje indica qué montar y en qué grupo;
+- un concepto se enseña en una ficha posterior y no está en `anticipa`;
+- dos fichas se usan entre sí;
+- un concepto se enseña dos veces en la ruta;
+- dos conceptos de la ruta comparten un término.
+
+«Antes de empezar» enlaza automáticamente las fichas anteriores que la ficha usa y el paquete supuesto. Cada ubicación de una ficha montada calcula su propia lista.
+
 ## Partes opcionales que puedes copiar dentro de un ejemplo
 
 **Hoja de cálculo.** Puedes escribir las filas directamente en `datos`. Cada fila empieza con un guion y tiene el mismo número de celdas. La primera celda es A1. Usa comillas para conservar ceros iniciales y `""` para una celda vacía. La [plantilla visual](../../plantillas/ficha-visual.md) compara las mismas cantidades en la hoja y en una gráfica.

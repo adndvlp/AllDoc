@@ -8,14 +8,15 @@ import Icon from '@site/src/components/Icon';
 import TopicIcon from '@site/src/components/TopicIcon';
 import styles from './styles.module.css';
 
-function destination(areaId: AreaId, concept: ConceptMeta) {
-  const target = contentIndex.target(areaId,concept.id);
+// Una ficha montada en varias tecnologías enlaza la ubicación de la tecnología que se está viendo.
+function destination(areaId: AreaId, topicId: string, concept: ConceptMeta) {
+  const target = contentIndex.target(areaId,concept.id,topicId);
   return target?.kind === 'doc' ? target.page.path : concept.slug;
 }
 
-function Concepts({concepts,areaId,compact=false}:{concepts:readonly ConceptMeta[];areaId:AreaId;compact?:boolean}){
+function Concepts({concepts,areaId,topicId,compact=false}:{concepts:readonly ConceptMeta[];areaId:AreaId;topicId:string;compact?:boolean}){
  return <ul className={styles.concepts}>{concepts.map(concept=><li key={concept.id}>
-  <Link to={destination(areaId,concept)} aria-label={compact?concept.label:undefined}>
+  <Link to={destination(areaId,topicId,concept)} aria-label={compact?concept.label:undefined}>
    <span><strong>{compact?concept.label:concept.title}</strong><span>{compact?concept.description:concept.label}</span></span><Icon name="arrow" size={16}/>
   </Link>
  </li>)}</ul>;
@@ -38,9 +39,9 @@ function CatalogItem({node, prefix}: {node: CatalogNode; prefix: string}) {
           <details className={styles.disclosure}><summary className={styles.trigger} aria-label={group.label}>
            <span className={styles.chevron} aria-hidden="true">›</span><span className={styles.copy}><span className={styles.name}>{group.label}</span></span>
            <span className={styles.count}>{group.concepts.length} conceptos</span>
-          </summary><Concepts concepts={group.concepts} areaId={node.areaId} compact/></details>
+          </summary><Concepts concepts={group.concepts} areaId={node.areaId} topicId={node.id} compact/></details>
         </li>)}</ul>
-        : node.concepts.length ?<Concepts concepts={node.concepts} areaId={node.areaId}/>: <p className={styles.emptyTopic}>Sin apuntes todavía</p>}
+        : node.concepts.length ?<Concepts concepts={node.concepts} areaId={node.areaId} topicId={node.id}/>: <p className={styles.emptyTopic}>Sin apuntes todavía</p>}
     </details>
   </li>;
 }

@@ -15,8 +15,11 @@ export type ConceptMeta = {
   seoDescription?: string;
   docId?: string;
   aliases?: readonly string[];
+  /** Otras tecnologías que montan la misma ficha compartida. */
+  locations?: readonly Location[];
   practiceProfileId?: string | false;
 };
+export type Location = Readonly<{areaId: AreaId; topicId: string; order: number; docId: string; path: string}>;
 
 export type TopicDefinition = {kind: 'topic'; id: string; label: string; sharedFrom?: AreaId;
   icon?: IconName; preferExactKeywords?: boolean; openActive?: boolean; multipleLocations?: boolean};
@@ -38,7 +41,7 @@ export type CatalogNode = CatalogTopic | CatalogGroup;
 export type CatalogArea = Omit<AreaDefinition, 'items'> & {items: readonly CatalogNode[]};
 
 export type SectionDefinition = {id: string; label: string; ids: readonly string[]};
-export type Page = Readonly<{id: string; areaId: string; docId: string; path: string}>;
+export type Page = Readonly<{id: string; areaId: string; docId: string; path: string; topicId?: string}>;
 export type Target = {kind: 'doc'; page: Page} | {kind: 'link'; href: string};
 export type CatalogSource = {
   areas: readonly AreaDefinition[];
