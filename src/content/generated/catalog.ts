@@ -1110,9 +1110,9 @@ group("analisis-de-datos/dbt/extensibilidad-e-integraciones",[
   ["sqlfluff-y-desarrollo","SQLFluff y desarrollo","SQLFluff analiza estilo SQL; el templater dbt puede resolver Jinja con el proyecto y adaptador configurados.",80,false],
 ]);
 group("analisis-de-datos/excel/libro-hojas-y-celdas",[
-  ["hoja","Hoja","Una hoja es como un papel cuadriculado. Las columnas, que van de arriba abajo, se marcan con letras. Los renglones, que en una hoja se llaman filas y van de izquierda a derecha, se marcan con números. Cada dato ocupa una casilla, y cualquier casilla se encuentra diciendo su columna y su fila.",5,"excel-ironcalc"],
-  ["celda","Celda","Cada casilla de una hoja se llama celda. Su dirección es la letra de su columna seguida del número de su fila. Funciona como una esquina, que queda señalada por las dos calles que se cruzan en ella, pero con un orden fijo: primero la letra y después el número. B3 es la casilla donde se cruzan la columna B y la fila 3.",7,"excel-ironcalc"],
-  ["definicion","Libro, hojas y celdas","Un libro es el archivo de Excel, y funciona como un cuaderno: el cuaderno es uno solo, tiene varias hojas y en cada hoja se escribe en casillas. Al guardar el libro se guardan juntas todas sus hojas. Y como un cuaderno recién comprado, un libro recién creado trae una sola hoja: las demás se añaden cuando hacen falta.",10,"excel-ironcalc"],
+  ["hoja","Hoja","Una hoja es un papel cuadriculado. Las columnas van de arriba abajo y se nombran con letras. Las filas van de izquierda a derecha y se nombran con números.",5,"excel-ironcalc"],
+  ["celda","Celda","Cada casilla de una hoja es una celda. Su dirección es la letra de su columna y el número de su fila, en ese orden: B3 es el cruce de la columna B y la fila 3.",7,"excel-ironcalc"],
+  ["definicion","Libro, hojas y celdas","Un libro es un archivo de Excel. Es como un cuaderno: uno solo, con varias hojas. Uno recién creado trae una sola hoja.",10,"excel-ironcalc"],
   ["rangos-y-seleccion","Rangos y selección","Un rango es un grupo de celdas. En I2:I9, la letra I indica la columna y los números 2 y 9 indican las filas donde empieza y termina la selección.",20,"excel-ironcalc"],
   ["tipos-de-datos-y-formatos","Tipos de datos y formatos","Una celda puede contener números, texto, fechas, valores lógicos, fórmulas o errores; el formato cambia su presentación.",30,"excel-ironcalc"],
   ["fechas-y-porcentajes","Fechas y porcentajes","Excel representa fechas mediante números de serie y porcentajes como fracciones numéricas.",40,"excel-ironcalc"],
@@ -11029,7 +11029,7 @@ export const markdownCatalog: MarkdownCatalog = {...{
   ],
   "shared": [
     {
-      "descripcion": "Un archivo es un trabajo guardado con un nombre. Se parece a un sobre con una etiqueta: dentro va el contenido y la etiqueta dice qué es y cómo encontrarlo.",
+      "descripcion": "Un archivo es un trabajo guardado con un nombre, como un sobre con su etiqueta.",
       "id": "compartidas/base/archivo",
       "practiceProfileId": false,
       "titulo": "Archivo"

@@ -31,7 +31,6 @@
 .arrow { display: inline-flex; flex-direction: column; align-items: center; color: var(--text-secondary); font-size: .8125rem; }
 .edge { font-style: italic; }
 .glyph::after { content: '⟶'; font-size: 1.25rem; line-height: 1; }
-.diagram figcaption { margin-top: .5rem; color: var(--text-secondary); }
 @container (max-width: 30rem) {
   .flow { flex-direction: column; align-items: flex-start; }
   .step { flex-direction: column; align-items: flex-start; }

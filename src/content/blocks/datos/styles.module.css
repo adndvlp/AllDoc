@@ -12,7 +12,6 @@
 .table mark { background: none; color: var(--text-primary); font-weight: 700; padding: 0 .125rem; outline: 2px solid var(--accent); outline-offset: 1px; border-radius: .125rem; }
 .operation { display: flex; flex-direction: column; align-items: center; margin: 0; color: var(--text-primary); }
 .glyph::after { content: '⟶'; font-size: 1.25rem; line-height: 1; }
-.data figcaption { margin-top: .5rem; font-size: .875rem; }
 @container (max-width: 32rem) {
   .flow { flex-direction: column; align-items: flex-start; }
   .operation { flex-direction: row; gap: .5rem; }

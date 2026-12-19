@@ -19,7 +19,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Una celda es la casilla que se forma donde se cruzan una fila y una columna de una hoja. Su dirección, que la documentación oficial de Excel llama referencia de celda, se escribe con la letra de la columna seguida del número de la fila. Por ejemplo, la celda donde se cruzan la columna B y la fila 3 es B3. La letra va siempre primero."
+            "value": "Una celda es el cruce de una fila y una columna de una hoja. Su dirección, que la ayuda de Excel llama referencia de celda, es la letra de la columna seguida del número de la fila."
           }
         ],
         "tipo": "texto"
@@ -32,7 +32,57 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "En la hoja Sales quieres llegar a la celda A2, la del primer número de pedido. Haz clic en el cuadro de nombres (Name Box), arriba a la izquierda, encima de la columna A. Borra lo que tenga, escribe A2 y pulsa la tecla Entrar (Enter), la que confirma lo que acabas de escribir. Recuerda que basta con seguir la maqueta si no tienes Excel."
+                "value": "En la hoja Sales, ve a la celda A2:"
+              }
+            ],
+            "tipo": "texto"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Haz clic en el cuadro de nombres (Name Box), arriba a la izquierda."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Borra lo que tenga y escribe A2."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Pulsa Entrar (Enter)."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Así se ve antes de pulsar Entrar:"
               }
             ],
             "tipo": "texto"
@@ -223,7 +273,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Excel selecciona la celda A2, que contiene 101. La celda seleccionada se marca con un borde y su dirección queda en el cuadro de nombres."
+                "value": "Excel marca A2, que contiene 101. Se llama cuadro «de nombres» porque también muestra los nombres que pongas a las celdas."
               }
             ],
             "tipo": "texto"
@@ -406,15 +456,6 @@ export const notes: Record<string, Note> = {
               ]
             },
             "tipo": "interfaz"
-          },
-          {
-            "datos": [
-              {
-                "type": "text",
-                "value": "Llegas a A2 porque Excel lee la letra como columna y el número como fila, igual que tú. El cuadro se llama «de nombres» porque también puede mostrar nombres que pongas a las celdas; por ahora te enseña su dirección."
-              }
-            ],
-            "tipo": "texto"
           }
         ],
         "titulo": "Ir a una celda con el cuadro de nombres"
@@ -425,7 +466,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Ahora haces el camino inverso. En la hoja Products, price significa precio. Haz clic en el precio del Cable, que es 50, y mira el cuadro de nombres."
+                "value": "En la hoja Products, haz clic en el precio del Cable, 50, y mira el cuadro de nombres."
               }
             ],
             "tipo": "texto"
@@ -658,7 +699,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "El cuadro de nombres muestra D4. El precio está en la columna D, porque su título price está en D1, y el Cable ocupa la fila 4. El cuadro de nombres siempre enseña la dirección de la celda seleccionada, así que te ahorra contar."
+                "value": "D4: columna D, la de price (precio), y fila 4, la del Cable. El cuadro siempre muestra la dirección de la celda marcada, así que no tienes que contar."
               }
             ],
             "tipo": "texto"
@@ -672,7 +713,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En la hoja Customers escribes C5 en el cuadro de nombres y pulsas Entrar. ¿Qué contiene la celda que queda seleccionada? ¿Qué escribirías para seleccionar el nombre de Marta? La maqueta empieza en la columna B."
+            "value": "En Customers escribes C5 en el cuadro de nombres y pulsas Entrar. ¿Qué contiene esa celda? ¿Qué escribirías para ir al nombre de Marta? La maqueta omite la columna A."
           }
         ],
         "tipo": "texto"
@@ -914,7 +955,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Contar las filas desde el primer dato en lugar de leer su número. En la hoja Pedidos, quien busca la cantidad del primer pedido piensa «primera fila» y escribe B1. Pero B1 contiene el título Cantidad, no un dato, porque la fila 1 está ocupada por los títulos. El primer pedido está en la fila 2, así que su cantidad es B2. La corrección es leer el número que aparece a la izquierda de la fila, sin contar."
+            "value": "Contar las filas desde el primer dato. La cantidad del primer pedido no está en B1, porque la fila 1 tiene los títulos: está en B2. Lee el número del borde izquierdo en vez de contar."
           }
         ],
         "tipo": "texto"
@@ -926,7 +967,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Cada casilla de una hoja se llama celda. Su dirección es la letra de su columna seguida del número de su fila. Funciona como una esquina, que queda señalada por las dos calles que se cruzan en ella, pero con un orden fijo: primero la letra y después el número. B3 es la casilla donde se cruzan la columna B y la fila 3."
+            "value": "Cada casilla de una hoja es una celda. Su dirección es la letra de su columna y el número de su fila, en ese orden: B3 es el cruce de la columna B y la fila 3."
           }
         ],
         "tipo": "texto"
@@ -1031,7 +1072,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Dentro de una hoja no hay dos celdas con la misma dirección, porque cada columna y cada fila se cruzan en un solo punto. En otra hoja, B3 es otra celda, con su propio contenido."
+            "value": "En una hoja no hay dos celdas con la misma dirección. Otra hoja tiene su propia B3."
           }
         ],
         "tipo": "texto"
@@ -1042,7 +1083,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "A encontrar una celda a partir de su dirección, por ejemplo B3, y a escribir la dirección de una celda que estás viendo."
+            "value": "A leer y escribir la dirección de una celda, como B3."
           }
         ],
         "tipo": "texto"
@@ -1053,7 +1094,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Si alguien te dice «el total está en la tercera casilla de la segunda columna», tienes que contar y es fácil equivocarse. Si te dice «está en B3», vas directo a ese lugar. Para hablar de un dato sin dudas, cada casilla de una hoja necesita un nombre corto que no se repita dentro de esa hoja."
+            "value": "«La tercera casilla de la segunda columna» obliga a contar. «B3» te lleva directo."
           }
         ],
         "tipo": "texto"
@@ -1095,7 +1136,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Debajo está B4: sigues en la misma columna, así que la letra no cambia, y bajas una fila, así que el número sube de 3 a 4. A la derecha está C3: sigues en la misma fila, así que el número no cambia, y pasas a la columna siguiente, de B a C."
+            "value": "Debajo, B4: misma columna y una fila más. A la derecha, C3: misma fila y la columna siguiente."
           }
         ],
         "tipo": "texto"
@@ -1106,7 +1147,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "C5 está vacía: es la celda del país de Leo, porque la columna C guarda los países y Leo ocupa la fila 5, y ese dato no se escribió. Para seleccionar el nombre de Marta escribes B4, porque los nombres están en la columna B y Marta ocupa la fila 4."
+            "value": "C5 está vacía: es el país de Leo, que no se anotó. Para el nombre de Marta escribes B4: columna de nombres, fila de Marta."
           }
         ],
         "tipo": "texto"
@@ -1126,7 +1167,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Creas un libro nuevo y le añades dos hojas con el botón del signo más que está junto a las pestañas. ¿Cuántos archivos tienes? ¿Cuántas hojas?"
+            "value": "Creas un libro nuevo y le añades dos hojas con el signo más. ¿Cuántos archivos tienes? ¿Cuántas hojas?"
           }
         ],
         "tipo": "texto"
@@ -1137,7 +1178,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En Excel, cada archivo se llama libro. Cada libro tiene hojas, también llamadas hojas de cálculo, y se le pueden agregar tantas hojas como se quiera, o crear libros nuevos para separar los datos. Un libro nuevo empieza con una sola hoja. Al guardarlo, Excel pide un nombre y le añade la extensión xlsx, la de los libros de Excel."
+            "value": "En Excel, cada archivo es un libro. Tiene hojas, también llamadas hojas de cálculo, y se le pueden agregar tantas como se quiera. Al guardarlo, Excel le añade la extensión xlsx."
           }
         ],
         "tipo": "texto"
@@ -1150,7 +1191,46 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Abres el libro ventas.xlsx, el de la tienda de las fichas anteriores. La hoja que ves es Sales, que significa ventas, con los números de pedido en la columna A. Excel lo muestra en una ventana, el recuadro que ocupa la pantalla mientras trabajas. Mira dos zonas. Arriba del todo, la barra de título (Title Bar) muestra el nombre del archivo. Debajo de la cuadrícula, las pestañas de hoja (Sheet Tabs) muestran una pestaña por cada hoja del libro, seguidas del botón del signo más. Cuenta las pestañas, sin contar el signo más."
+                "value": "Abre ventas.xlsx y mira dos zonas:"
+              }
+            ],
+            "tipo": "texto"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "arriba, la barra de título (Title Bar), con el nombre del archivo;"
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "abajo, las pestañas de hoja (Sheet Tabs): una por hoja y, al final, el signo más."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": null
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Cuenta las pestañas, sin el signo más."
               }
             ],
             "tipo": "texto"
@@ -1341,7 +1421,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "El libro ventas.xlsx tiene seis hojas: Sales, Customers, Products, Targets, Leads y Scratch. Son seis porque hay seis pestañas y cada pestaña corresponde a una hoja; el signo más no es una hoja, es el botón para añadir otra. Las seis están dentro de un único archivo, ventas.xlsx, así que al guardarlo se guardan todas a la vez."
+                "value": "Seis hojas en un solo archivo, ventas.xlsx. El signo más no es una hoja: sirve para añadir otra."
               }
             ],
             "tipo": "texto"
@@ -1355,7 +1435,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Abres un libro llamado tienda.xlsx y ves estas pestañas. ¿Cuántas hojas tiene? ¿Cuántos archivos son? Si añades una hoja para abril, ¿cuántas tendrá?"
+            "value": "Abres tienda.xlsx y ves estas pestañas. ¿Cuántas hojas tiene? ¿Cuántos archivos son? Si añades una para abril, ¿cuántas tendrá?"
           }
         ],
         "tipo": "texto"
@@ -1550,7 +1630,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Crear un libro nuevo cuando lo que querías era una hoja nueva. Quien quiere separar los clientes de los pedidos hace clic en Archivo (File), la primera palabra de la cinta de opciones, que es la franja de botones bajo la barra de título. Después elige Nuevo (New) y Libro en blanco (Blank workbook). Así Excel crea otro libro, vacío y separado del primero: sus pestañas ya no muestran Sales ni las demás hojas. Al guardar, los clientes acaban en otro archivo. Para añadir una hoja al mismo libro se usa el botón del signo más, al final de las pestañas de hoja."
+            "value": "Crear un libro cuando querías una hoja. Hacer clic en Archivo (File), la primera palabra de la cinta de opciones (la franja de botones bajo el título), y elegir Nuevo (New) y Libro en blanco (Blank workbook) crea otro archivo, sin tus hojas. Para añadir una hoja al mismo libro, usa el signo más."
           }
         ],
         "tipo": "texto"
@@ -1733,15 +1813,6 @@ export const notes: Record<string, Note> = {
           ]
         },
         "tipo": "interfaz"
-      },
-      {
-        "datos": [
-          {
-            "type": "text",
-            "value": "En la maqueta, la cinta resaltada es donde empieza el camino equivocado, el de Archivo, y las pestañas resaltadas son donde está el correcto, el signo más."
-          }
-        ],
-        "tipo": "texto"
       }
     ],
     "id": "analisis-de-datos/excel/libro-hojas-y-celdas/definicion",
@@ -1750,7 +1821,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un libro es el archivo de Excel, y funciona como un cuaderno: el cuaderno es uno solo, tiene varias hojas y en cada hoja se escribe en casillas. Al guardar el libro se guardan juntas todas sus hojas. Y como un cuaderno recién comprado, un libro recién creado trae una sola hoja: las demás se añaden cuando hacen falta."
+            "value": "Un libro es un archivo de Excel. Es como un cuaderno: uno solo, con varias hojas. Uno recién creado trae una sola hoja."
           }
         ],
         "tipo": "texto"
@@ -1814,7 +1885,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "El libro es la caja exterior: lo que guardas, abres y compartes como un solo archivo. Las hojas viven dentro de él, y las celdas, dentro de cada hoja. El diagrama dibuja solo tres hojas para no llenarse; en el ejemplo verás que ventas.xlsx tiene seis."
+            "value": "El libro contiene hojas, y cada hoja, celdas con datos: en Sales, A2 guarda 101. Al guardar el libro se guardan todas sus hojas. El dibujo muestra tres de ellas."
           }
         ],
         "tipo": "texto"
@@ -1825,7 +1896,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "A reconocer un libro, el archivo de Excel que reúne una o varias hojas, y a decir cuántas hojas tiene uno y cómo se llaman."
+            "value": "A reconocer un libro de Excel y a contar sus hojas."
           }
         ],
         "tipo": "texto"
@@ -1836,7 +1907,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Una tienda anota sus pedidos, sus clientes y sus productos. Si lo mezcla todo en una sola cuadrícula, cada consulta se vuelve un desorden. Si lo guarda en tres archivos separados, tiene que abrir y buscar cada uno por su lado. Excel resuelve las dos cosas: guarda todo en un único archivo y pone cada tipo de dato en su propia hoja."
+            "value": "Una tienda anota pedidos, clientes y productos. En una sola cuadrícula se mezclan; en tres archivos, se dispersan. Un libro los junta en un archivo, cada uno en su hoja."
           }
         ],
         "tipo": "texto"
@@ -1878,7 +1949,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un archivo y tres hojas. Como dice la definición, el libro nuevo empieza con una sola hoja, y cada clic en el signo más añade una hoja dentro de ese mismo libro. Añadir hojas nunca crea archivos nuevos."
+            "value": "Un archivo y tres hojas: el libro nuevo trae una y añades dos. Añadir hojas nunca crea archivos."
           }
         ],
         "tipo": "texto"
@@ -1889,7 +1960,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Tiene cuatro hojas, una por pestaña: Enero, Febrero, Marzo y Resumen. Es un solo archivo, tienda.xlsx, porque todas las pestañas pertenecen al mismo libro. Con la hoja de abril tendrá cinco hojas y seguirá siendo un solo archivo."
+            "value": "Cuatro hojas, una por pestaña, en un solo archivo, tienda.xlsx. Con la de abril tendrá cinco y seguirá siendo un archivo."
           }
         ],
         "tipo": "texto"
@@ -1910,7 +1981,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En la hoja Pedidos, ¿qué precio aparece en la columna C y en la fila 2? ¿Y a qué pedido corresponde?"
+            "value": "En Pedidos, ¿qué hay en la columna C, fila 2?"
           }
         ],
         "tipo": "texto"
@@ -1921,7 +1992,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En Excel, cada hoja se llama hoja de cálculo. Excel nombra las columnas con letras (de A a XFD, 16.384 columnas) y las filas con números (del 1 al 1.048.576). Después de la columna Z, los nombres pasan a tener dos letras (AA, AB, AC…) y más adelante tres. Un archivo de Excel puede tener varias hojas. Sus nombres aparecen en las pestañas de hoja, debajo de la cuadrícula, y el botón del signo más (+) que está junto a ellas añade una hoja nueva."
+            "value": "En Excel, la hoja se llama hoja de cálculo. Tras la Z, las columnas siguen con dos letras (AA, AB…) y después con tres; las filas llegan a 1.048.576. Las pestañas de hoja, bajo la cuadrícula, muestran sus nombres, y el signo más (+) añade otra."
           }
         ],
         "tipo": "texto"
@@ -1934,7 +2005,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Desde aquí, las maquetas dibujan la ventana de Excel. Si tienes Excel, puedes repetir cada paso en él; si no, basta con seguir la maqueta, que muestra lo que verías. Cada zona resaltada lleva su nombre en español y, entre paréntesis, en inglés, por si tu Excel está en inglés. Por ahora fíjate solo en la cuadrícula: las demás zonas se explican cuando hacen falta. Además, cada maqueta dibuja solo la parte de la hoja que el ejemplo necesita, así que no siempre empieza en la columna A. Las letras de arriba y los números de la izquierda te dicen qué parte estás viendo."
+                "value": "Desde aquí las maquetas dibujan Excel: si no lo tienes, basta con mirarlas. Cada zona lleva también su nombre en inglés, por si tu Excel está en inglés. Fíjate solo en la cuadrícula."
               }
             ],
             "tipo": "texto"
@@ -1943,10 +2014,40 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "El archivo ventas.xlsx guarda los datos de una tienda. Sus hojas y sus títulos están en inglés, y la ficha los traduce. En la hoja Products, que significa productos, la fila 1 tiene los títulos product_name (nombre del producto), category (categoría) y price (precio). Esta maqueta empieza en la columna B, porque la columna A guarda un código de cada producto que aquí no hace falta. Quieres saber el precio del Monitor. Busca el título price en la fila 1: está en la columna D. Después busca Monitor en la columna B: está en la fila 3."
+                "value": "En la hoja Products (productos) de ventas.xlsx, ¿cuánto cuesta el Monitor?"
               }
             ],
             "tipo": "texto"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En la fila 1, busca price (precio): columna D."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En la columna B, product_name (nombre del producto), busca Monitor: fila 3."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
           },
           {
             "datos": {
@@ -2176,7 +2277,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "El Monitor cuesta 300. La columna D guarda los precios porque su título, en la fila 1, es price. La fila 3 es la del Monitor porque ese nombre aparece en su columna B. El dato está en el cruce de las dos. En la columna C, Electronics significa electrónica y Accessories, accesorios."
+                "value": "300, en el cruce de la columna D y la fila 3. La maqueta omite la columna A, que guarda un código de producto."
               }
             ],
             "tipo": "texto"
@@ -2190,7 +2291,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "El mismo archivo tiene seis hojas. Sus nombres aparecen en las pestañas de hoja (Sheet Tabs), debajo de la cuadrícula: Sales (ventas), Customers (clientes), Products (productos), Targets (objetivos), Leads (contactos) y Scratch (borrador). La pestaña subrayada es la de la hoja que ves: Sales, con sus números de pedido en la columna A. Haz clic en la pestaña Customers."
+                "value": "ventas.xlsx tiene seis hojas, una por pestaña. La subrayada es la que ves: Sales (ventas), con order_id (número de pedido) en la columna A. Haz clic en Customers (clientes)."
               }
             ],
             "tipo": "texto"
@@ -2381,7 +2482,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "La cuadrícula cambia y muestra la hoja Customers. Ahora la pestaña subrayada es Customers."
+                "value": "Ahora ves Customers, con name (nombre) y country (país); Mexico es México y Spain, España. Su columna A, con un código de cliente, queda fuera de la maqueta. Sales sigue igual: solo cambiaste de hoja."
               }
             ],
             "tipo": "texto"
@@ -2585,15 +2686,6 @@ export const notes: Record<string, Note> = {
               ]
             },
             "tipo": "interfaz"
-          },
-          {
-            "datos": [
-              {
-                "type": "text",
-                "value": "Customers tiene su propia cuadrícula con otros datos: name es el nombre del cliente y country, su país (Mexico es México y Spain, España). Como todas, empieza en la columna A y en la fila 1. La maqueta la muestra desde la columna B porque la columna A guarda un código de cada cliente que aquí no hace falta. Los datos de Sales siguen guardados en su hoja; solo cambiaste la que ves. Cada pestaña abre una hoja distinta del mismo archivo."
-              }
-            ],
-            "tipo": "texto"
           }
         ],
         "titulo": "Pasar de una hoja a otra"
@@ -2604,7 +2696,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En la hoja Customers, ¿en qué columna y en qué fila está el país de Eva? Recuerda que la maqueta empieza en la columna B."
+            "value": "En Customers, ¿en qué columna y en qué fila está el país de Eva? La maqueta omite la columna A."
           }
         ],
         "tipo": "texto"
@@ -2846,7 +2938,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Intercambiar columnas y filas: buscar «la fila C» o «la columna 3». En la hoja, las letras solo nombran columnas y los números solo nombran filas, así que esas posiciones no existen. Quien busca «la columna 3» suele acabar en la fila 3 y lee un dato equivocado. La corrección es usar siempre la letra para la columna, que va de arriba abajo, y el número para la fila, que va de izquierda a derecha."
+            "value": "Decir «la fila C» o «la columna 3». Las letras siempre nombran columnas y los números, filas. Quien busca «la columna 3» acaba en la fila 3 y lee otro dato."
           }
         ],
         "tipo": "texto"
@@ -2858,7 +2950,33 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Una hoja es como un papel cuadriculado. Las columnas, que van de arriba abajo, se marcan con letras. Los renglones, que en una hoja se llaman filas y van de izquierda a derecha, se marcan con números. Cada dato ocupa una casilla, y cualquier casilla se encuentra diciendo su columna y su fila."
+            "value": "Una hoja es un papel cuadriculado. Las "
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "columnas"
+              }
+            ],
+            "type": "strong"
+          },
+          {
+            "type": "text",
+            "value": " van de arriba abajo y se nombran con letras. Las "
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "filas"
+              }
+            ],
+            "type": "strong"
+          },
+          {
+            "type": "text",
+            "value": " van de izquierda a derecha y se nombran con números."
           }
         ],
         "tipo": "texto"
@@ -2963,7 +3081,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Las letras de arriba nombran las columnas y los números de la izquierda nombran las filas. Para encontrar el precio del pedido 103 no hace falta leer todo: bajas por la columna C hasta la fila 4. Encima de la cuadrícula, el cuadro de nombres escribe juntas la letra y el número de la casilla marcada, C4. Debajo aparece el nombre de la hoja, Pedidos. A cada casilla se la llama celda, y en la ficha siguiente aprenderás a usar esos nombres."
+            "value": "El precio del pedido 103 está en la columna C, fila 4. Cada casilla se llama celda y, arriba, el cuadro de nombres la nombra C4; los verás en la ficha siguiente. Abajo, la pestaña dice el nombre de la hoja: Pedidos."
           }
         ],
         "tipo": "texto"
@@ -2974,7 +3092,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "A reconocer una hoja: una cuadrícula con las columnas marcadas con letras y las filas con números. Podrás encontrar un dato diciendo en qué columna y en qué fila está."
+            "value": "A encontrar un dato en una hoja por su columna y su fila."
           }
         ],
         "tipo": "texto"
@@ -2985,7 +3103,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Anotas los pedidos de una tienda: número de pedido, cantidad y precio. Si lo escribes todo seguido en un párrafo, para saber el precio del tercer pedido tienes que leerlo entero. Si cada pedido ocupa su propio renglón y cada dato tiene un lugar fijo, lo encuentras de un vistazo. Una hoja te da ese orden ya preparado."
+            "value": "Si anotas los pedidos de una tienda en un párrafo, para saber un precio tienes que leerlo entero. En una cuadrícula cada dato tiene su lugar y lo encuentras de un vistazo."
           }
         ],
         "tipo": "texto"
@@ -3009,15 +3127,6 @@ export const notes: Record<string, Note> = {
           }
         ],
         "tipo": "texto"
-      },
-      {
-        "datos": [
-          {
-            "type": "text",
-            "value": "Un dato queda ubicado con dos señas: una letra y un número."
-          }
-        ],
-        "tipo": "texto"
       }
     ],
     "referencia": "https://support.microsoft.com/es-es/excel/get-started/overview-of-formulas-in-excel",
@@ -3027,7 +3136,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "100, del pedido 101. La columna C guarda los precios, porque su título en la fila 1 es Precio. En la fila 2, la columna A dice 101, así que ese precio es del pedido 101."
+            "value": "100, el precio del pedido 101: la columna C es la de Precio y la fila 2, la del pedido 101."
           }
         ],
         "tipo": "texto"
@@ -3038,7 +3147,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En la columna C y en la fila 6, y dice Mexico, es decir, México. Los países están en la columna C, porque ahí está el título country. Eva está en la fila 6, porque su nombre aparece en la columna B de esa fila."
+            "value": "Columna C, fila 6: Mexico, es decir, México. Los países están bajo country y Eva ocupa la fila 6. La casilla del país de Leo está vacía: no se anotó."
           }
         ],
         "tipo": "texto"

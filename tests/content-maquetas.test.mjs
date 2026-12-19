@@ -90,7 +90,9 @@ test('interfaz · sin color, la zona resaltada lleva su nombre y la alternativa 
   assert.doesNotMatch(visibleText(html), /Cinta de opciones \(Ribbon\)/);
   assert.match(html, /class="sr-only"[^>]*>.*Cinta de opciones \(Ribbon\), debajo de la barra de título/s);
   assert.match(html, /Cuadro de nombres \(Name Box\), a la izquierda de la barra de fórmulas: B2\. Resaltada\./);
-  assert.match(html, /<figcaption[^>]*>Excel con la celda B2 seleccionada/);
+  assert.match(html, /<figcaption class="sr-only">Excel con la celda B2 seleccionada/);
+  // Quien ve la maqueta lee la explicación en la ficha; el pie repetido solo llena la pantalla.
+  assert.doesNotMatch(visibleText(html), /Excel con la celda B2 seleccionada/);
 });
 
 test('interfaz · en celular la barra de estado tiene su fila y la cuadrícula se desplaza sin partir palabras', async () => {
@@ -149,7 +151,7 @@ test('diagrama · sin color, cada rótulo y cada flecha se leen como texto', () 
   const html = render('diagrama', diagrama(flow));
   assert.match(visibleText(html), /hola\.cbl.*compilar.*Programa.*ejecutar.*Hola, mundo/);
   assert.match(html, /class="sr-only"[^>]*>.*hola\.cbl → Programa: compilar/s);
-  assert.match(html, /<figcaption[^>]*>El compilador convierte/);
+  assert.match(html, /<figcaption class="sr-only">El compilador convierte/);
   assert.match(render('diagrama', diagrama(book)), /class="sr-only"[^>]*>.*Libro contiene Hoja/s);
 });
 
@@ -176,7 +178,7 @@ test('memoria · sin color, la casilla resaltada y la inexistente se distinguen 
   assert.match(visibleText(html), /sin casilla/);
   assert.match(visibleText(html), /▲/);
   assert.match(html, /class="sr-only"[^>]*>.*<th[^>]*>Índice/s);
-  assert.match(html, /<figcaption[^>]*>La palabra Hola/);
+  assert.match(html, /<figcaption class="sr-only">La palabra Hola/);
 });
 
 // datos: tablas con una operación.
@@ -210,7 +212,7 @@ test('datos · sin color, lo resaltado se marca y la operación se lee', () => {
   const html = render('datos', datos(sales));
   assert.match(html, /<mark[^>]*>Cuaderno<\/mark>/);
   assert.match(visibleText(html), /ventas.*importe > 10.*resultado/);
-  assert.match(html, /<figcaption[^>]*>El filtro conserva/);
+  assert.match(html, /<figcaption class="sr-only">El filtro conserva/);
 });
 
 // terminal: lo que escribe el lector y lo que muestra el programa.

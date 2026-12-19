@@ -46,6 +46,7 @@ export default function InterfaceView({datos}: {datos: Datos}) {
       <li>{`Maqueta de ${datos.app.nombre}.`}</li>
       {datos.zonas.map(zone => <li key={zone.id}>{describe(zone, datos.hoja)}</li>)}
     </ul>
-    <figcaption>{datos.descripcion}</figcaption>
+    {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
+    <figcaption className="sr-only">{datos.descripcion}</figcaption>
   </figure>;
 }

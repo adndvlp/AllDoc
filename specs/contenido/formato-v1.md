@@ -203,7 +203,7 @@ valores:
   - [Sur, 1050]
 ```
 
-**Maquetas.** Dibujan una interfaz, una estructura, la memoria, unos datos o una terminal. Todas exigen `descripcion`: el texto que lee quien no ve la maqueta. Sin color, lo resaltado sigue marcado con texto, un borde o un símbolo.
+**Maquetas.** Dibujan una interfaz, una estructura, la memoria, unos datos o una terminal. Todas exigen `descripcion`: el texto que lee quien no ve la maqueta. No aparece en pantalla, porque el texto de la ficha ya explica la maqueta a quien la ve; lo mismo vale para `hoja`. Sin color, lo resaltado sigue marcado con texto, un borde o un símbolo.
 
 Interfaz de una aplicación. `resaltar` marca una o varias zonas y muestra su nombre en español y en inglés. `valores` cambia lo que muestra cada zona, y `hoja` rellena la cuadrícula, con 8 columnas y 12 filas como mucho. Las pestañas de hoja marcan como activa la de `hoja.pestana` y terminan con el botón del signo más (Nueva hoja). Si escribes `valores.pestanas`, la lista debe incluirla. Si el texto de una celda no cabe en celular, la cuadrícula se desplaza en horizontal en lugar de partir la palabra. Si una zona no existe, el error enumera las válidas. Por ahora la única aplicación es `excel`, y cada una se añadirá cuando su tecnología se reescriba.
 

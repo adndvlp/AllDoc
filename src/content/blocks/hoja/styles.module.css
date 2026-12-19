@@ -72,4 +72,3 @@
 .sheet td[data-right]::after { border-right-width: 2px; }
 .status { border-radius: 0 0 .5rem .5rem; border-top: 0; justify-content: space-between; }
 .status strong { color: var(--accent); border-bottom: 2px solid currentColor; }
-.sheet figcaption { margin-top: .5rem; }

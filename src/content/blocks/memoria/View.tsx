@@ -29,6 +29,7 @@ export default function MemoryView({datos}: {datos: Datos}) {
         </tr>)}</tbody>
       </table>
     </div>
-    <figcaption>{datos.descripcion}</figcaption>
+    {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
+    <figcaption className="sr-only">{datos.descripcion}</figcaption>
   </figure>;
 }

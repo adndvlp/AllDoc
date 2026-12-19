@@ -19246,7 +19246,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "fed45fb8c3af2134aafd3112de9e1baa58ed90b06849d11274dcf1a71944a576"
+      "sha256": "0bc56dd30a2a1cb83c7aea88293604068ea714b64e8b5c77a0f51f46493ea195"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -22406,11 +22406,11 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "f76e4480432f30db1ea852a064146fad80fe739b9ffe554689ff841c83fb650a"
+      "sha256": "268bb6af9f8db22179aa4ac49d99757cb4d082f237db4b6d1ac44562f1f46754"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",
-      "sha256": "35410c4fcfeb6a1d7ab96f9bd694b0a5354088fa0753ac79c9d8b7b206dc6bf4"
+      "sha256": "d7e5fd8679e5f102e7548cf38218031dc91f6a3710f6a8be31befcf4f6b2ae67"
     },
     {
       "path": "src/content/numpy-curriculum.ts",

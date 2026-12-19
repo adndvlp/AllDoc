@@ -30,6 +30,7 @@ export default function SheetView({datos}: {datos: ReturnType<typeof validate>})
       <strong>{datos.sheet}</strong>
       <span>{datos.count === 1 ? '1 celda seleccionada' : datos.count + ' celdas seleccionadas'}</span>
     </div>
-    <figcaption>{datos.description}</figcaption>
+    {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
+    <figcaption className="sr-only">{datos.description}</figcaption>
   </figure>;
 }

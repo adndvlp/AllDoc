@@ -8,15 +8,15 @@ busqueda: [archivo, nombre de archivo, extensión, guardar]
 
 ## Qué aprenderás
 
-A reconocer un archivo por su nombre y a saber qué tipo de contenido anuncia mirando las letras que van después del punto.
+A reconocer un archivo por su nombre y a leer su extensión.
 
 ## Para qué sirve
 
-Escribes una lista de gastos en la computadora y la apagas. Al día siguiente quieres seguir con esa misma lista, no empezar de nuevo. Para eso, tu trabajo tiene que quedar guardado con un nombre que te permita encontrarlo y volver a abrirlo.
+Escribes una lista de gastos y apagas la computadora. Mañana quieres seguir con esa lista, no empezarla de nuevo. Para eso debe quedar guardada con un nombre.
 
 ## Idea intuitiva
 
-Un archivo es un trabajo guardado con un nombre. Se parece a un sobre con una etiqueta: dentro va el contenido y la etiqueta dice qué es y cómo encontrarlo.
+Un archivo es un trabajo guardado con un nombre, como un sobre con su etiqueta.
 
 ```diagrama
 tipo: flujo
@@ -30,17 +30,17 @@ flechas:
 descripcion: Tu lista se guarda con el nombre gastos.xlsx. Otro día abres ese nombre y aparece la lista tal como la dejaste.
 ```
 
-Ese trabajo lo haces en una aplicación, que es lo que usas en la computadora o en el celular para una tarea, como el navegador con el que lees esto. Guardar es pedirle a la aplicación que conserve tu trabajo como archivo, y abrir es pedirle que te lo vuelva a mostrar.
+El trabajo se hace en una aplicación: lo que usas en la computadora o el celular para una tarea, como el navegador con el que lees esto. **Guardar** conserva el trabajo como archivo; **abrir** lo vuelve a mostrar.
 
-El nombre gastos.xlsx tiene dos partes separadas por un punto. La primera, gastos, la eliges tú. La segunda, xlsx, se llama extensión y anuncia qué tipo de contenido hay dentro: xlsx es la extensión de Excel, una aplicación para ordenar números y textos en cuadrículas.
+En gastos.xlsx, el punto separa dos partes: gastos, que eliges tú, y xlsx, la **extensión**, que anuncia el tipo de contenido. xlsx es la de Excel, una aplicación para ordenar datos en cuadrículas.
 
 ## Definición precisa
 
-Un archivo es información guardada con un nombre para poder abrirla más tarde. Su nombre completo tiene dos partes separadas por un punto: primero el nombre que elige quien lo guarda y después una extensión de tres o cuatro caracteres, casi siempre letras. La extensión también forma parte del nombre. Indica qué aplicación creó el archivo o puede abrirlo, y normalmente la añade la propia aplicación al guardar. Así lo explica la documentación de Windows, el sistema con el que funcionan muchas computadoras, que publica Microsoft, la empresa que también hace Excel. Por ejemplo, xlsx corresponde a Excel, txt a los archivos de solo texto y jpg a las fotos.
+Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, de tres o cuatro caracteres, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel.
 
 ## Ejemplo [1] · Separar el nombre y la extensión
 
-Tienes tres archivos: vacaciones.jpg, gastos.xlsx y receta.txt. En cada nombre, busca el punto. Lo que está antes es el nombre que se eligió; lo que está después es la extensión.
+Corta cada nombre por el punto.
 
 ```datos
 tablas:
@@ -60,32 +60,32 @@ descripcion: Tres nombres de archivo. Al cortarlos por el punto queda, en la col
 
 ### Resultado
 
-Las extensiones son jpg, xlsx y txt. Sin abrir ningún archivo sabes qué anuncia cada uno: vacaciones.jpg, una foto; gastos.xlsx, datos de Excel; y receta.txt, solo texto. La computadora usa esa misma pista para elegir con qué aplicación abrir cada uno.
+jpg, xlsx y txt. La computadora usa esa pista para elegir con qué aplicación abrir cada archivo.
 
 ## Comprueba
 
-Tienes dos archivos: informe.txt e informe.xlsx. ¿Son el mismo archivo?
+¿Son el mismo archivo informe.txt e informe.xlsx?
 
 ### Respuesta
 
-No. Coinciden en la parte elegida, informe, pero la extensión también es parte del nombre, y es distinta. Son dos archivos diferentes: uno anuncia solo texto y el otro, datos de Excel.
+No. La extensión también es parte del nombre, y es distinta: uno anuncia texto y el otro, datos de Excel.
 
 ## Error frecuente
 
-Cambiar la extensión a mano para convertir el archivo. Por ejemplo, renombrar foto.jpg como foto.xlsx esperando obtener datos de Excel. La documentación de Windows advierte que cambiar la extensión no convierte el archivo a otro tipo: solo cambia su nombre. El contenido sigue siendo una foto, así que ahora el nombre anuncia algo que no hay dentro y Excel no podrá leerlo como datos. Para cambiar de tipo hay que abrir el archivo con su aplicación y guardarlo de nuevo como el otro tipo, si esa aplicación lo permite.
+Renombrar foto.jpg como foto.xlsx para convertirla. Microsoft advierte que cambiar la extensión no convierte el archivo: solo cambia el nombre. Sigue siendo una foto y Excel no podrá leerla. Para cambiar de tipo, ábrelo en su aplicación y guárdalo como el otro tipo, si lo permite.
 
 ## Para recordar
 
-Guardar un trabajo con nombre lo convierte en algo que puedes reabrir.
+Guardar con nombre permite reabrir el trabajo.
 
-Las letras tras el punto anuncian qué contenido debería haber dentro.
+Lo que sigue al punto anuncia el contenido.
 
-Renombrar la extensión cambia la etiqueta, nunca el contenido.
+Renombrar cambia la etiqueta, nunca lo de dentro.
 
 ## Ejercicio
 
-Te pasan cuatro archivos: ventas-marzo.xlsx, perro.jpg, notas.txt y clientes.xlsx. ¿Cuántos anuncian datos de Excel? ¿Cuál es la parte elegida de cada uno?
+¿Cuántos de estos archivos anuncian datos de Excel: ventas-marzo.xlsx, perro.jpg, notas.txt y clientes.xlsx? ¿Cuál es la parte elegida de cada uno?
 
 ### Solución
 
-Dos anuncian datos de Excel: ventas-marzo.xlsx y clientes.xlsx, porque su extensión es xlsx. Las partes elegidas son ventas-marzo, perro, notas y clientes. El guion de ventas-marzo pertenece a la parte elegida, porque solo el punto separa la extensión.
+Dos: ventas-marzo.xlsx y clientes.xlsx, por su extensión xlsx. Las partes elegidas son ventas-marzo, perro, notas y clientes. El guion es parte del nombre elegido: solo el punto separa la extensión.

@@ -9,15 +9,15 @@ busqueda: [libro, worksheet, celda, rango, libro de Excel, xlsx]
 
 ## Qué aprenderás
 
-A reconocer un libro, el archivo de Excel que reúne una o varias hojas, y a decir cuántas hojas tiene uno y cómo se llaman.
+A reconocer un libro de Excel y a contar sus hojas.
 
 ## Para qué sirve
 
-Una tienda anota sus pedidos, sus clientes y sus productos. Si lo mezcla todo en una sola cuadrícula, cada consulta se vuelve un desorden. Si lo guarda en tres archivos separados, tiene que abrir y buscar cada uno por su lado. Excel resuelve las dos cosas: guarda todo en un único archivo y pone cada tipo de dato en su propia hoja.
+Una tienda anota pedidos, clientes y productos. En una sola cuadrícula se mezclan; en tres archivos, se dispersan. Un libro los junta en un archivo, cada uno en su hoja.
 
 ## Idea intuitiva
 
-Un libro es el archivo de Excel, y funciona como un cuaderno: el cuaderno es uno solo, tiene varias hojas y en cada hoja se escribe en casillas. Al guardar el libro se guardan juntas todas sus hojas. Y como un cuaderno recién comprado, un libro recién creado trae una sola hoja: las demás se añaden cuando hacen falta.
+Un libro es un archivo de Excel. Es como un cuaderno: uno solo, con varias hojas. Uno recién creado trae una sola hoja.
 
 ```diagrama
 tipo: contenedor
@@ -33,15 +33,20 @@ nodos:
 descripcion: El libro ventas.xlsx contiene las hojas Sales, Customers y Products, entre otras. Cada hoja contiene sus propias celdas, como A2 con 101 en Sales o B2 con Ana en Customers.
 ```
 
-El libro es la caja exterior: lo que guardas, abres y compartes como un solo archivo. Las hojas viven dentro de él, y las celdas, dentro de cada hoja. El diagrama dibuja solo tres hojas para no llenarse; en el ejemplo verás que ventas.xlsx tiene seis.
+El libro contiene hojas, y cada hoja, celdas con datos: en Sales, A2 guarda 101. Al guardar el libro se guardan todas sus hojas. El dibujo muestra tres de ellas.
 
 ## Definición precisa
 
-En Excel, cada archivo se llama libro. Cada libro tiene hojas, también llamadas hojas de cálculo, y se le pueden agregar tantas hojas como se quiera, o crear libros nuevos para separar los datos. Un libro nuevo empieza con una sola hoja. Al guardarlo, Excel pide un nombre y le añade la extensión xlsx, la de los libros de Excel.
+En Excel, cada archivo es un libro. Tiene hojas, también llamadas hojas de cálculo, y se le pueden agregar tantas como se quiera. Al guardarlo, Excel le añade la extensión xlsx.
 
 ## Ejemplo [1] · Contar las hojas de un libro
 
-Abres el libro ventas.xlsx, el de la tienda de las fichas anteriores. La hoja que ves es Sales, que significa ventas, con los números de pedido en la columna A. Excel lo muestra en una ventana, el recuadro que ocupa la pantalla mientras trabajas. Mira dos zonas. Arriba del todo, la barra de título (Title Bar) muestra el nombre del archivo. Debajo de la cuadrícula, las pestañas de hoja (Sheet Tabs) muestran una pestaña por cada hoja del libro, seguidas del botón del signo más. Cuenta las pestañas, sin contar el signo más.
+Abre ventas.xlsx y mira dos zonas:
+
+- arriba, la barra de título (Title Bar), con el nombre del archivo;
+- abajo, las pestañas de hoja (Sheet Tabs): una por hoja y, al final, el signo más.
+
+Cuenta las pestañas, sin el signo más.
 
 ```interfaz
 app: excel
@@ -59,19 +64,19 @@ descripcion: Excel con el libro ventas.xlsx abierto. La barra de título, resalt
 
 ### Resultado
 
-El libro ventas.xlsx tiene seis hojas: Sales, Customers, Products, Targets, Leads y Scratch. Son seis porque hay seis pestañas y cada pestaña corresponde a una hoja; el signo más no es una hoja, es el botón para añadir otra. Las seis están dentro de un único archivo, ventas.xlsx, así que al guardarlo se guardan todas a la vez.
+Seis hojas en un solo archivo, ventas.xlsx. El signo más no es una hoja: sirve para añadir otra.
 
 ## Comprueba
 
-Creas un libro nuevo y le añades dos hojas con el botón del signo más que está junto a las pestañas. ¿Cuántos archivos tienes? ¿Cuántas hojas?
+Creas un libro nuevo y le añades dos hojas con el signo más. ¿Cuántos archivos tienes? ¿Cuántas hojas?
 
 ### Respuesta
 
-Un archivo y tres hojas. Como dice la definición, el libro nuevo empieza con una sola hoja, y cada clic en el signo más añade una hoja dentro de ese mismo libro. Añadir hojas nunca crea archivos nuevos.
+Un archivo y tres hojas: el libro nuevo trae una y añades dos. Añadir hojas nunca crea archivos.
 
 ## Error frecuente
 
-Crear un libro nuevo cuando lo que querías era una hoja nueva. Quien quiere separar los clientes de los pedidos hace clic en Archivo (File), la primera palabra de la cinta de opciones, que es la franja de botones bajo la barra de título. Después elige Nuevo (New) y Libro en blanco (Blank workbook). Así Excel crea otro libro, vacío y separado del primero: sus pestañas ya no muestran Sales ni las demás hojas. Al guardar, los clientes acaban en otro archivo. Para añadir una hoja al mismo libro se usa el botón del signo más, al final de las pestañas de hoja.
+Crear un libro cuando querías una hoja. Hacer clic en Archivo (File), la primera palabra de la cinta de opciones (la franja de botones bajo el título), y elegir Nuevo (New) y Libro en blanco (Blank workbook) crea otro archivo, sin tus hojas. Para añadir una hoja al mismo libro, usa el signo más.
 
 ```interfaz
 app: excel
@@ -87,8 +92,6 @@ hoja:
 descripcion: Excel con el libro ventas.xlsx y dos zonas resaltadas. En la cinta de opciones, la palabra Archivo es el comienzo del camino que crea otro libro. Al final de las pestañas de hoja, el botón del signo más añade una hoja a este mismo libro.
 ```
 
-En la maqueta, la cinta resaltada es donde empieza el camino equivocado, el de Archivo, y las pestañas resaltadas son donde está el correcto, el signo más.
-
 ## Para recordar
 
 Un libro es un solo archivo con todas sus hojas dentro.
@@ -99,7 +102,7 @@ Hay tantas hojas como pestañas abajo de la cuadrícula.
 
 ## Ejercicio
 
-Abres un libro llamado tienda.xlsx y ves estas pestañas. ¿Cuántas hojas tiene? ¿Cuántos archivos son? Si añades una hoja para abril, ¿cuántas tendrá?
+Abres tienda.xlsx y ves estas pestañas. ¿Cuántas hojas tiene? ¿Cuántos archivos son? Si añades una para abril, ¿cuántas tendrá?
 
 ```interfaz
 app: excel
@@ -120,4 +123,4 @@ descripcion: Excel con el libro tienda.xlsx abierto en la hoja Enero, que anota 
 
 ### Solución
 
-Tiene cuatro hojas, una por pestaña: Enero, Febrero, Marzo y Resumen. Es un solo archivo, tienda.xlsx, porque todas las pestañas pertenecen al mismo libro. Con la hoja de abril tendrá cinco hojas y seguirá siendo un solo archivo.
+Cuatro hojas, una por pestaña, en un solo archivo, tienda.xlsx. Con la de abril tendrá cinco y seguirá siendo un archivo.

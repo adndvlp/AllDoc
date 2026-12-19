@@ -9,15 +9,15 @@ busqueda: [hoja, hoja de cálculo, filas, columnas, pestaña]
 
 ## Qué aprenderás
 
-A reconocer una hoja: una cuadrícula con las columnas marcadas con letras y las filas con números. Podrás encontrar un dato diciendo en qué columna y en qué fila está.
+A encontrar un dato en una hoja por su columna y su fila.
 
 ## Para qué sirve
 
-Anotas los pedidos de una tienda: número de pedido, cantidad y precio. Si lo escribes todo seguido en un párrafo, para saber el precio del tercer pedido tienes que leerlo entero. Si cada pedido ocupa su propio renglón y cada dato tiene un lugar fijo, lo encuentras de un vistazo. Una hoja te da ese orden ya preparado.
+Si anotas los pedidos de una tienda en un párrafo, para saber un precio tienes que leerlo entero. En una cuadrícula cada dato tiene su lugar y lo encuentras de un vistazo.
 
 ## Idea intuitiva
 
-Una hoja es como un papel cuadriculado. Las columnas, que van de arriba abajo, se marcan con letras. Los renglones, que en una hoja se llaman filas y van de izquierda a derecha, se marcan con números. Cada dato ocupa una casilla, y cualquier casilla se encuentra diciendo su columna y su fila.
+Una hoja es un papel cuadriculado. Las **columnas** van de arriba abajo y se nombran con letras. Las **filas** van de izquierda a derecha y se nombran con números.
 
 ```hoja
 datos:
@@ -31,15 +31,19 @@ seleccionar: C4
 descripcion: Una hoja llamada Pedidos. Las columnas se llaman A, B y C, y las filas van de la 1 a la 4. La casilla marcada está en la columna C y en la fila 4, y contiene el precio del pedido 103, que es 300.
 ```
 
-Las letras de arriba nombran las columnas y los números de la izquierda nombran las filas. Para encontrar el precio del pedido 103 no hace falta leer todo: bajas por la columna C hasta la fila 4. Encima de la cuadrícula, el cuadro de nombres escribe juntas la letra y el número de la casilla marcada, C4. Debajo aparece el nombre de la hoja, Pedidos. A cada casilla se la llama celda, y en la ficha siguiente aprenderás a usar esos nombres.
+El precio del pedido 103 está en la columna C, fila 4. Cada casilla se llama celda y, arriba, el cuadro de nombres la nombra C4; los verás en la ficha siguiente. Abajo, la pestaña dice el nombre de la hoja: Pedidos.
 
 ## Definición precisa
 
-Una hoja es una cuadrícula de filas y columnas. Las columnas se identifican con letras, empezando por A de izquierda a derecha, y las filas con números, empezando por 1 de arriba abajo. Después de la columna Z, los nombres pasan a tener dos letras (AA, AB, AC…). Un mismo archivo puede reunir varias hojas, y cada una tiene un nombre propio que se muestra en una pestaña.
+Una hoja es una cuadrícula de filas y columnas. Las columnas se nombran con letras desde la A, y después de la Z con dos letras (AA, AB, AC…). Las filas se numeran desde el 1. Un archivo puede tener varias hojas, cada una con su nombre en una pestaña.
 
 ## Ejemplo [1] · Encontrar un dato por su columna y su fila
 
-En la hoja Pedidos quieres saber qué cantidad pidió el pedido 102. Primero busca, en la fila 1, el título Cantidad: está en la columna B. Después busca, en la columna A, el pedido 102: está en la fila 3. El dato está donde se cruzan esa columna y esa fila.
+¿Cuántas unidades pidió el pedido 102?
+
+1. En la fila 1, busca el título Cantidad: columna B.
+2. En la columna A, busca 102: fila 3.
+3. Lee el cruce de las dos.
 
 ```hoja
 datos:
@@ -55,11 +59,11 @@ descripcion: En la hoja Pedidos está marcada la casilla de la columna B y la fi
 
 ### Resultado
 
-El pedido 102 pidió 1 unidad. La columna B guarda las cantidades porque su título, en la fila 1, dice Cantidad; la fila 3 guarda el pedido 102 porque ese número está en su columna A. Su cruce es la única casilla con ese dato.
+1 unidad, en el cruce de la columna B y la fila 3.
 
 ## Ejemplo [2] · Pasar de una hoja a otra
 
-Un archivo de la tienda tiene dos hojas: Pedidos y Clientes. Cada una tiene su propia cuadrícula, que empieza otra vez en la columna A y en la fila 1. Para ver los clientes, eliges la hoja Clientes por el nombre de su pestaña.
+El archivo de la tienda tiene dos hojas, Pedidos y Clientes. Elige Clientes por su pestaña.
 
 ```hoja
 datos:
@@ -75,19 +79,19 @@ descripcion: La hoja Clientes tiene su propia cuadrícula. En la fila 1 están l
 
 ### Resultado
 
-La hoja Clientes muestra otros datos en las mismas posiciones: su columna A guarda nombres, no números de pedido. Cada hoja es una cuadrícula independiente dentro del mismo archivo, así que la columna A y la fila 2 contienen 101 en Pedidos y Ana en Clientes.
+Clientes es otra cuadrícula, que también empieza en la columna A y la fila 1. Por eso la columna A y la fila 2 guardan 101 en Pedidos y Ana en Clientes.
 
 ## Comprueba
 
-En la hoja Pedidos, ¿qué precio aparece en la columna C y en la fila 2? ¿Y a qué pedido corresponde?
+En Pedidos, ¿qué hay en la columna C, fila 2?
 
 ### Respuesta
 
-100, del pedido 101. La columna C guarda los precios, porque su título en la fila 1 es Precio. En la fila 2, la columna A dice 101, así que ese precio es del pedido 101.
+100, el precio del pedido 101: la columna C es la de Precio y la fila 2, la del pedido 101.
 
 ## Error frecuente
 
-Intercambiar columnas y filas: buscar «la fila C» o «la columna 3». En la hoja, las letras solo nombran columnas y los números solo nombran filas, así que esas posiciones no existen. Quien busca «la columna 3» suele acabar en la fila 3 y lee un dato equivocado. La corrección es usar siempre la letra para la columna, que va de arriba abajo, y el número para la fila, que va de izquierda a derecha.
+Decir «la fila C» o «la columna 3». Las letras siempre nombran columnas y los números, filas. Quien busca «la columna 3» acaba en la fila 3 y lee otro dato.
 
 ## Para recordar
 
@@ -95,11 +99,9 @@ Las letras señalan columnas; los números, filas.
 
 Cada pestaña abre una cuadrícula distinta que vuelve a empezar en A y en 1.
 
-Un dato queda ubicado con dos señas: una letra y un número.
-
 ## Ejercicio
 
-Esta es la hoja Productos de la misma tienda. ¿En qué columna y en qué fila está el precio del cable?
+En esta hoja Productos, ¿en qué columna y en qué fila está el precio del cable?
 
 ```hoja
 datos:
@@ -115,4 +117,4 @@ descripcion: La hoja Productos. En la fila 1 están los títulos Producto, Categ
 
 ### Solución
 
-En la columna C y en la fila 4, y vale 50. Los precios están en la columna C, porque ahí está el título Precio. El cable está en la fila 4, porque la palabra Cable aparece en la columna A de esa fila.
+Columna C, fila 4: vale 50. Los precios están bajo el título Precio y el cable ocupa la fila 4.

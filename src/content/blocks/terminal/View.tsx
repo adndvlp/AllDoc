@@ -10,6 +10,7 @@ export default function TerminalView({datos}: {datos: ReturnType<typeof validate
         ? <><span className={styles.prompt} aria-hidden="true">{datos.indicador}</span> <span className="sr-only">Escribes: </span>{line.texto}</>
         : <><span className="sr-only">La terminal muestra: </span>{line.texto}</>}
     </span>)}</pre>
-    <figcaption>{datos.descripcion}</figcaption>
+    {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
+    <figcaption className="sr-only">{datos.descripcion}</figcaption>
   </figure>;
 }

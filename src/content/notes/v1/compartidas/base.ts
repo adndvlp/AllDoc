@@ -8,7 +8,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Tienes dos archivos: informe.txt e informe.xlsx. ¿Son el mismo archivo?"
+            "value": "¿Son el mismo archivo informe.txt e informe.xlsx?"
           }
         ],
         "tipo": "texto"
@@ -19,7 +19,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un archivo es información guardada con un nombre para poder abrirla más tarde. Su nombre completo tiene dos partes separadas por un punto: primero el nombre que elige quien lo guarda y después una extensión de tres o cuatro caracteres, casi siempre letras. La extensión también forma parte del nombre. Indica qué aplicación creó el archivo o puede abrirlo, y normalmente la añade la propia aplicación al guardar. Así lo explica la documentación de Windows, el sistema con el que funcionan muchas computadoras, que publica Microsoft, la empresa que también hace Excel. Por ejemplo, xlsx corresponde a Excel, txt a los archivos de solo texto y jpg a las fotos."
+            "value": "Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, de tres o cuatro caracteres, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel."
           }
         ],
         "tipo": "texto"
@@ -32,7 +32,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Tienes tres archivos: vacaciones.jpg, gastos.xlsx y receta.txt. En cada nombre, busca el punto. Lo que está antes es el nombre que se eligió; lo que está después es la extensión."
+                "value": "Corta cada nombre por el punto."
               }
             ],
             "tipo": "texto"
@@ -143,7 +143,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Las extensiones son jpg, xlsx y txt. Sin abrir ningún archivo sabes qué anuncia cada uno: vacaciones.jpg, una foto; gastos.xlsx, datos de Excel; y receta.txt, solo texto. La computadora usa esa misma pista para elegir con qué aplicación abrir cada uno."
+                "value": "jpg, xlsx y txt. La computadora usa esa pista para elegir con qué aplicación abrir cada archivo."
               }
             ],
             "tipo": "texto"
@@ -157,7 +157,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Te pasan cuatro archivos: ventas-marzo.xlsx, perro.jpg, notas.txt y clientes.xlsx. ¿Cuántos anuncian datos de Excel? ¿Cuál es la parte elegida de cada uno?"
+            "value": "¿Cuántos de estos archivos anuncian datos de Excel: ventas-marzo.xlsx, perro.jpg, notas.txt y clientes.xlsx? ¿Cuál es la parte elegida de cada uno?"
           }
         ],
         "tipo": "texto"
@@ -169,7 +169,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Cambiar la extensión a mano para convertir el archivo. Por ejemplo, renombrar foto.jpg como foto.xlsx esperando obtener datos de Excel. La documentación de Windows advierte que cambiar la extensión no convierte el archivo a otro tipo: solo cambia su nombre. El contenido sigue siendo una foto, así que ahora el nombre anuncia algo que no hay dentro y Excel no podrá leerlo como datos. Para cambiar de tipo hay que abrir el archivo con su aplicación y guardarlo de nuevo como el otro tipo, si esa aplicación lo permite."
+            "value": "Renombrar foto.jpg como foto.xlsx para convertirla. Microsoft advierte que cambiar la extensión no convierte el archivo: solo cambia el nombre. Sigue siendo una foto y Excel no podrá leerla. Para cambiar de tipo, ábrelo en su aplicación y guárdalo como el otro tipo, si lo permite."
           }
         ],
         "tipo": "texto"
@@ -181,7 +181,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un archivo es un trabajo guardado con un nombre. Se parece a un sobre con una etiqueta: dentro va el contenido y la etiqueta dice qué es y cómo encontrarlo."
+            "value": "Un archivo es un trabajo guardado con un nombre, como un sobre con su etiqueta."
           }
         ],
         "tipo": "texto"
@@ -240,7 +240,33 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Ese trabajo lo haces en una aplicación, que es lo que usas en la computadora o en el celular para una tarea, como el navegador con el que lees esto. Guardar es pedirle a la aplicación que conserve tu trabajo como archivo, y abrir es pedirle que te lo vuelva a mostrar."
+            "value": "El trabajo se hace en una aplicación: lo que usas en la computadora o el celular para una tarea, como el navegador con el que lees esto. "
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "Guardar"
+              }
+            ],
+            "type": "strong"
+          },
+          {
+            "type": "text",
+            "value": " conserva el trabajo como archivo; "
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "abrir"
+              }
+            ],
+            "type": "strong"
+          },
+          {
+            "type": "text",
+            "value": " lo vuelve a mostrar."
           }
         ],
         "tipo": "texto"
@@ -249,7 +275,20 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "El nombre gastos.xlsx tiene dos partes separadas por un punto. La primera, gastos, la eliges tú. La segunda, xlsx, se llama extensión y anuncia qué tipo de contenido hay dentro: xlsx es la extensión de Excel, una aplicación para ordenar números y textos en cuadrículas."
+            "value": "En gastos.xlsx, el punto separa dos partes: gastos, que eliges tú, y xlsx, la "
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "extensión"
+              }
+            ],
+            "type": "strong"
+          },
+          {
+            "type": "text",
+            "value": ", que anuncia el tipo de contenido. xlsx es la de Excel, una aplicación para ordenar datos en cuadrículas."
           }
         ],
         "tipo": "texto"
@@ -260,7 +299,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "A reconocer un archivo por su nombre y a saber qué tipo de contenido anuncia mirando las letras que van después del punto."
+            "value": "A reconocer un archivo por su nombre y a leer su extensión."
           }
         ],
         "tipo": "texto"
@@ -271,7 +310,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Escribes una lista de gastos en la computadora y la apagas. Al día siguiente quieres seguir con esa misma lista, no empezar de nuevo. Para eso, tu trabajo tiene que quedar guardado con un nombre que te permita encontrarlo y volver a abrirlo."
+            "value": "Escribes una lista de gastos y apagas la computadora. Mañana quieres seguir con esa lista, no empezarla de nuevo. Para eso debe quedar guardada con un nombre."
           }
         ],
         "tipo": "texto"
@@ -282,7 +321,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Guardar un trabajo con nombre lo convierte en algo que puedes reabrir."
+            "value": "Guardar con nombre permite reabrir el trabajo."
           }
         ],
         "tipo": "texto"
@@ -291,7 +330,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Las letras tras el punto anuncian qué contenido debería haber dentro."
+            "value": "Lo que sigue al punto anuncia el contenido."
           }
         ],
         "tipo": "texto"
@@ -300,7 +339,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Renombrar la extensión cambia la etiqueta, nunca el contenido."
+            "value": "Renombrar cambia la etiqueta, nunca lo de dentro."
           }
         ],
         "tipo": "texto"
@@ -313,7 +352,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "No. Coinciden en la parte elegida, informe, pero la extensión también es parte del nombre, y es distinta. Son dos archivos diferentes: uno anuncia solo texto y el otro, datos de Excel."
+            "value": "No. La extensión también es parte del nombre, y es distinta: uno anuncia texto y el otro, datos de Excel."
           }
         ],
         "tipo": "texto"
@@ -324,7 +363,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Dos anuncian datos de Excel: ventas-marzo.xlsx y clientes.xlsx, porque su extensión es xlsx. Las partes elegidas son ventas-marzo, perro, notas y clientes. El guion de ventas-marzo pertenece a la parte elegida, porque solo el punto separa la extensión."
+            "value": "Dos: ventas-marzo.xlsx y clientes.xlsx, por su extensión xlsx. Las partes elegidas son ventas-marzo, perro, notas y clientes. El guion es parte del nombre elegido: solo el punto separa la extensión."
           }
         ],
         "tipo": "texto"

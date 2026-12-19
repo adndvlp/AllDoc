@@ -15,5 +15,4 @@
 .line { display: block; min-height: 1.4em; }
 .line[data-kind='escribe'] { color: var(--text-primary); font-weight: 600; }
 .prompt { color: var(--accent); user-select: none; }
-.terminal figcaption { margin-top: .5rem; }
 @media (forced-colors: active) { .prompt { color: CanvasText; } }

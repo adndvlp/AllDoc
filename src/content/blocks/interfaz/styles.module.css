@@ -41,7 +41,6 @@
 .grid tbody tr { background: #000; }
 .grid td { text-align: end; font-family: var(--ifm-font-family-monospace); }
 .grid td[data-selected] { outline: 2px solid var(--app-accent); outline-offset: -2px; color: var(--text-primary); font-weight: 600; }
-.mockup figcaption { margin-top: .5rem; font-size: .875rem; }
 @container (max-width: 24rem) { .zone { padding: .25rem .375rem; } }
 @media (forced-colors: active) {
   .frame { border-top-color: CanvasText; }

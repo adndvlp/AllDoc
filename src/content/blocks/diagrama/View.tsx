@@ -32,6 +32,7 @@ export default function DiagramView({datos}: {datos: Datos}) {
       <span className={styles.nodes}>{step.nodos.map((node, j) => <span key={j} className={styles.label}>{node.rotulo}</span>)}</span>
     </li>)}</ol>}
     {datos.relaciones.length > 0 && <ul className="sr-only">{datos.relaciones.map((text, i) => <li key={i}>{text}</li>)}</ul>}
-    <figcaption>{datos.descripcion}</figcaption>
+    {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
+    <figcaption className="sr-only">{datos.descripcion}</figcaption>
   </figure>;
 }
