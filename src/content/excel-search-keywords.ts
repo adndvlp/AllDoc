@@ -1,30 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/edicion-y-pegado/definicion": [
-    "editar",
-    "copiar",
-    "pegar"
-  ],
-  "analisis-de-datos/excel/edicion-y-pegado/pegado-especial": [
-    "paste special",
-    "pegar valores"
-  ],
-  "analisis-de-datos/excel/edicion-y-pegado/transponer": [
-    "transpose",
-    "transponer"
-  ],
-  "analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series": [
-    "fill handle",
-    "serie"
-  ],
-  "analisis-de-datos/excel/edicion-y-pegado/flash-fill": [
-    "relleno rápido",
-    "flash fill"
-  ],
-  "analisis-de-datos/excel/edicion-y-pegado/buscar-y-reemplazar": [
-    "find",
-    "replace"
-  ],
   "analisis-de-datos/excel/formulas-y-operadores/definicion": [
     "formula",
     "calcular",

@@ -316,6 +316,43 @@ test('interfaz · el cuadro Mover o copiar muestra la lista, la casilla y los bo
   assert.throws(() => interfaz({app: 'excel-mover-o-copiar', hoja: {datos: [['a']], mostrar: 'A1:A1', seleccionar: 'A1'}, descripcion: 'x'}, context), /no tiene cuadrícula/);
 });
 
+test('interfaz · los cuadros Pegado especial y Buscar y reemplazar muestran sus listas, cuadros y casillas', () => {
+  const paste = interfaz({app: 'excel-pegado-especial', resaltar: 'pegar', valores: {pegar: ['Todo', 'Valores', 'Formatos']},
+    elegir: {pegar: 'Valores'}, descripcion: 'Pegado especial con Valores elegido.'}, context);
+  assert.deepEqual(paste.zonas.map(zone => zone.id), ['barra-de-titulo', 'pegar', 'transponer', 'botones']);
+  const pasted = render('interfaz', paste);
+  assert.match(pasted, /Pegar \(Paste\), en el centro del cuadro: Todo, Valores \(elegida\), Formatos\. Resaltada\./);
+  assert.match(pasted, /Transponer \(Transpose\), debajo de la lista: ☐ Transponer\./);
+  const replace = interfaz({app: 'excel-buscar-y-reemplazar', resaltar: ['buscar', 'reemplazar-con'],
+    valores: {'pestanas-del-cuadro': ['Buscar', 'Reemplazar'], buscar: 'cancelled', 'reemplazar-con': 'canceled'},
+    elegir: {'pestanas-del-cuadro': 'Reemplazar'}, descripcion: 'Reemplazar cancelled por canceled.'}, context);
+  const replaced = render('interfaz', replace);
+  // Cada cuadro de texto lleva su rótulo visible, como en Excel.
+  assert.match(replaced, /Buscar:<\/span><span[^>]*>cancelled</);
+  assert.match(replaced, /Reemplazar con \(Replace with\), debajo del cuadro Buscar: canceled\. Resaltada\./);
+  // Las casillas solo se dibujan al desplegar Opciones >>.
+  assert.match(replaced, /Botón Opciones \(Options button\), debajo de los cuadros de texto: Opciones &gt;&gt;\./);
+  assert.doesNotMatch(replaced, /Coincidir/);
+  const options = render('interfaz', interfaz({app: 'excel-buscar-y-reemplazar', resaltar: 'opciones',
+    valores: {'boton-opciones': 'Opciones <<', opciones: ['☐ Coincidir mayúsculas y minúsculas', '☑ Coincidir con el contenido de toda la celda']}, descripcion: 'Opciones desplegadas.'}, context));
+  assert.match(options, /Opciones \(Options\), [^:]+: ☐ Coincidir mayúsculas y minúsculas, ☑ Coincidir con el contenido de toda la celda\. Resaltada\./);
+  // Un botón de la cinta que actúa sin lista, como Relleno rápido.
+  const button = interfaz({app: 'excel-menu', resaltar: 'boton', valores: {cinta: ['Inicio', 'Datos'], boton: 'Relleno rápido'},
+    elegir: {cinta: 'Datos'}, descripcion: 'El botón Relleno rápido en Datos.'}, context);
+  assert.equal(button.zonas.find(zone => zone.id === 'lista').valor, null);
+  assert.doesNotMatch(render('interfaz', button), /Lista desplegable/);
+  // El controlador de relleno se dibuja en la última celda de la selección y se cuenta en el texto alternativo.
+  const fill = interfaz({app: 'excel', hoja: {datos: [['1'], ['2'], ['']], mostrar: 'A1:A3', seleccionar: 'A1:A2', relleno: true}, descripcion: 'Dos números.'}, context);
+  const filled = render('interfaz', fill);
+  assert.match(filled, /data-fill-handle="true">2</);
+  assert.match(filled, /el controlador de relleno, un cuadrito, está en la esquina inferior derecha de A2/);
+  // La propuesta en gris de Relleno rápido se marca por celda y se dice en el texto alternativo.
+  const preview = render('interfaz', interfaz({app: 'excel', hoja: {datos: [['ana'], ['luis'], ['eva']], mostrar: 'A1:A3', seleccionar: 'A2', propuesta: 'A3'}, descripcion: 'Propuesta.'}, context));
+  assert.match(preview, /data-suggested="true">eva</);
+  assert.match(preview, /A3 se ve en gris: es lo que Excel propone y aún no está escrito/);
+  assert.throws(() => interfaz({app: 'excel', hoja: {datos: [['a'], ['b']], mostrar: 'A1:A1', seleccionar: 'A1', propuesta: 'A2'}, descripcion: 'x'}, context), /todas las celdas de hoja\.propuesta/);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

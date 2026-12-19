@@ -103,10 +103,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": true,
                         "value": "order_id"
@@ -118,6 +121,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": false,
                         "value": "101"
@@ -129,6 +133,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A3",
                         "selected": false,
                         "value": "102"
@@ -140,6 +145,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A4",
                         "selected": false,
                         "value": "103"
@@ -313,10 +319,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": false,
                         "value": "order_id"
@@ -328,6 +337,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": true,
                         "value": "101"
@@ -339,6 +349,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A3",
                         "selected": false,
                         "value": "102"
@@ -350,6 +361,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A4",
                         "selected": false,
                         "value": "103"
@@ -527,20 +539,25 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Products",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B1",
                         "selected": false,
                         "value": "product_name"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C1",
                         "selected": false,
                         "value": "category"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D1",
                         "selected": false,
                         "value": "price"
@@ -552,16 +569,19 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B2",
                         "selected": false,
                         "value": "Mouse"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C2",
                         "selected": false,
                         "value": "Electronics"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D2",
                         "selected": false,
                         "value": "100"
@@ -573,16 +593,19 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B3",
                         "selected": false,
                         "value": "Monitor"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C3",
                         "selected": false,
                         "value": "Electronics"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D3",
                         "selected": false,
                         "value": "300"
@@ -594,16 +617,19 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B4",
                         "selected": false,
                         "value": "Cable"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C4",
                         "selected": false,
                         "value": "Accessories"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D4",
                         "selected": true,
                         "value": "50"
@@ -792,15 +818,19 @@ export const notes: Record<string, Note> = {
             ],
             "inmovilizadas": 0,
             "pestana": "Customers",
+            "propuesta": null,
+            "relleno": null,
             "rows": [
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B1",
                     "selected": true,
                     "value": "name"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C1",
                     "selected": false,
                     "value": "country"
@@ -812,11 +842,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B2",
                     "selected": false,
                     "value": "Ana"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C2",
                     "selected": false,
                     "value": "Mexico"
@@ -828,11 +860,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B3",
                     "selected": false,
                     "value": "Luis"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C3",
                     "selected": false,
                     "value": "Mexico"
@@ -844,11 +878,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B4",
                     "selected": false,
                     "value": "Marta"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C4",
                     "selected": false,
                     "value": "Spain"
@@ -860,11 +896,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B5",
                     "selected": false,
                     "value": "Leo"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C5",
                     "selected": false,
                     "value": ""
@@ -876,11 +914,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B6",
                     "selected": false,
                     "value": "Eva"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C6",
                     "selected": false,
                     "value": "Mexico"
@@ -1334,10 +1374,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": true,
                         "value": "order_id"
@@ -1349,6 +1392,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": false,
                         "value": "101"
@@ -1360,6 +1404,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A3",
                         "selected": false,
                         "value": "102"
@@ -1371,6 +1416,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A4",
                         "selected": false,
                         "value": "103"
@@ -1559,15 +1605,19 @@ export const notes: Record<string, Note> = {
             ],
             "inmovilizadas": 0,
             "pestana": "Enero",
+            "propuesta": null,
+            "relleno": null,
             "rows": [
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A1",
                     "selected": true,
                     "value": "Día"
                   },
                   {
+                    "propuesta": false,
                     "ref": "B1",
                     "selected": false,
                     "value": "Ventas"
@@ -1579,11 +1629,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A2",
                     "selected": false,
                     "value": "1"
                   },
                   {
+                    "propuesta": false,
                     "ref": "B2",
                     "selected": false,
                     "value": "200"
@@ -1595,11 +1647,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A3",
                     "selected": false,
                     "value": "2"
                   },
                   {
+                    "propuesta": false,
                     "ref": "B3",
                     "selected": false,
                     "value": "150"
@@ -1771,10 +1825,13 @@ export const notes: Record<string, Note> = {
             ],
             "inmovilizadas": 0,
             "pestana": "Sales",
+            "propuesta": null,
+            "relleno": null,
             "rows": [
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A1",
                     "selected": true,
                     "value": "order_id"
@@ -1786,6 +1843,7 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A2",
                     "selected": false,
                     "value": "101"
@@ -1797,6 +1855,7 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A3",
                     "selected": false,
                     "value": "102"
@@ -1808,6 +1867,7 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A4",
                     "selected": false,
                     "value": "103"
@@ -2194,15 +2254,19 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": false,
                         "value": "order_id"
                       },
                       {
+                        "propuesta": false,
                         "ref": "B1",
                         "selected": false,
                         "value": "order_date"
@@ -2214,11 +2278,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": false,
                         "value": "101"
                       },
                       {
+                        "propuesta": false,
                         "ref": "B2",
                         "selected": true,
                         "value": "46027"
@@ -2739,10 +2805,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": true,
                         "value": "25%"
@@ -3260,10 +3329,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "SalesCopy",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": true,
                         "value": "order_id"
@@ -3275,6 +3347,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": false,
                         "value": "101"
@@ -3286,6 +3359,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A3",
                         "selected": false,
                         "value": "102"
@@ -3297,6 +3371,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A4",
                         "selected": false,
                         "value": "103"
@@ -3485,10 +3560,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": true,
                         "value": ""
@@ -4030,20 +4108,25 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Products",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B1",
                         "selected": false,
                         "value": "product_name"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C1",
                         "selected": false,
                         "value": "category"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D1",
                         "selected": false,
                         "value": "price"
@@ -4055,16 +4138,19 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B2",
                         "selected": false,
                         "value": "Mouse"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C2",
                         "selected": false,
                         "value": "Electronics"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D2",
                         "selected": false,
                         "value": "100"
@@ -4076,16 +4162,19 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B3",
                         "selected": false,
                         "value": "Monitor"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C3",
                         "selected": false,
                         "value": "Electronics"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D3",
                         "selected": true,
                         "value": "300"
@@ -4097,16 +4186,19 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B4",
                         "selected": false,
                         "value": "Cable"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C4",
                         "selected": false,
                         "value": "Accessories"
                       },
                       {
+                        "propuesta": false,
                         "ref": "D4",
                         "selected": false,
                         "value": "50"
@@ -4294,10 +4386,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": true,
                         "value": "order_id"
@@ -4309,6 +4404,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": false,
                         "value": "101"
@@ -4320,6 +4416,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A3",
                         "selected": false,
                         "value": "102"
@@ -4331,6 +4428,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A4",
                         "selected": false,
                         "value": "103"
@@ -4505,15 +4603,19 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Customers",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B1",
                         "selected": true,
                         "value": "name"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C1",
                         "selected": false,
                         "value": "country"
@@ -4525,11 +4627,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B2",
                         "selected": false,
                         "value": "Ana"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C2",
                         "selected": false,
                         "value": "Mexico"
@@ -4541,11 +4645,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B3",
                         "selected": false,
                         "value": "Luis"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C3",
                         "selected": false,
                         "value": "Mexico"
@@ -4557,11 +4663,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "B4",
                         "selected": false,
                         "value": "Marta"
                       },
                       {
+                        "propuesta": false,
                         "ref": "C4",
                         "selected": false,
                         "value": "Spain"
@@ -4738,15 +4846,19 @@ export const notes: Record<string, Note> = {
             ],
             "inmovilizadas": 0,
             "pestana": "Customers",
+            "propuesta": null,
+            "relleno": null,
             "rows": [
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B1",
                     "selected": true,
                     "value": "name"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C1",
                     "selected": false,
                     "value": "country"
@@ -4758,11 +4870,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B2",
                     "selected": false,
                     "value": "Ana"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C2",
                     "selected": false,
                     "value": "Mexico"
@@ -4774,11 +4888,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B3",
                     "selected": false,
                     "value": "Luis"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C3",
                     "selected": false,
                     "value": "Mexico"
@@ -4790,11 +4906,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B4",
                     "selected": false,
                     "value": "Marta"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C4",
                     "selected": false,
                     "value": "Spain"
@@ -4806,11 +4924,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B5",
                     "selected": false,
                     "value": "Leo"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C5",
                     "selected": false,
                     "value": ""
@@ -4822,11 +4942,13 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "B6",
                     "selected": false,
                     "value": "Eva"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C6",
                     "selected": false,
                     "value": "Mexico"
@@ -5257,10 +5379,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": false,
                         "value": "order_id"
@@ -5272,6 +5397,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": false,
                         "value": "101"
@@ -5283,6 +5409,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A3",
                         "selected": false,
                         "value": "102"
@@ -5294,6 +5421,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A4",
                         "selected": false,
                         "value": "103"
@@ -5305,6 +5433,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A5",
                         "selected": false,
                         "value": "104"
@@ -5316,6 +5445,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A6",
                         "selected": false,
                         "value": "105"
@@ -5327,6 +5457,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A7",
                         "selected": false,
                         "value": "106"
@@ -5338,6 +5469,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A8",
                         "selected": false,
                         "value": "107"
@@ -5349,6 +5481,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A9",
                         "selected": true,
                         "value": "108"
@@ -5536,10 +5669,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": true,
                         "value": "order_id"
@@ -5551,6 +5687,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A2",
                         "selected": false,
                         "value": "101"
@@ -5562,6 +5699,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A3",
                         "selected": false,
                         "value": "102"
@@ -5573,6 +5711,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A4",
                         "selected": false,
                         "value": "103"
@@ -5763,25 +5902,31 @@ export const notes: Record<string, Note> = {
             ],
             "inmovilizadas": 0,
             "pestana": "Targets",
+            "propuesta": null,
+            "relleno": null,
             "rows": [
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A1",
                     "selected": true,
                     "value": "month"
                   },
                   {
+                    "propuesta": false,
                     "ref": "B1",
                     "selected": false,
                     "value": "target"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C1",
                     "selected": false,
                     "value": "actual"
                   },
                   {
+                    "propuesta": false,
                     "ref": "D1",
                     "selected": false,
                     "value": ""
@@ -5793,21 +5938,25 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A2",
                     "selected": false,
                     "value": "2026-01-01"
                   },
                   {
+                    "propuesta": false,
                     "ref": "B2",
                     "selected": false,
                     "value": "600"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C2",
                     "selected": false,
                     "value": "500"
                   },
                   {
+                    "propuesta": false,
                     "ref": "D2",
                     "selected": false,
                     "value": ""
@@ -5819,21 +5968,25 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A3",
                     "selected": false,
                     "value": "2026-02-01"
                   },
                   {
+                    "propuesta": false,
                     "ref": "B3",
                     "selected": false,
                     "value": "650"
                   },
                   {
+                    "propuesta": false,
                     "ref": "C3",
                     "selected": false,
                     "value": "700"
                   },
                   {
+                    "propuesta": false,
                     "ref": "D3",
                     "selected": false,
                     "value": ""
@@ -5845,21 +5998,25 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "propuesta": false,
                     "ref": "A4",
                     "selected": false,
                     "value": ""
                   },
                   {
+                    "propuesta": false,
                     "ref": "B4",
                     "selected": false,
                     "value": ""
                   },
                   {
+                    "propuesta": false,
                     "ref": "C4",
                     "selected": false,
                     "value": ""
                   },
                   {
+                    "propuesta": false,
                     "ref": "D4",
                     "selected": false,
                     "value": ""
@@ -6146,7 +6303,8 @@ export const notes: Record<string, Note> = {
     ],
     "terminos": [
       "atajo de teclado",
-      "atajos de teclado"
+      "atajos de teclado",
+      "Ctrl"
     ],
     "titulo": "Ir al final de los datos"
   },
@@ -6327,15 +6485,19 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 1,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A1",
                         "selected": false,
                         "value": "order_id"
                       },
                       {
+                        "propuesta": false,
                         "ref": "B1",
                         "selected": false,
                         "value": "order_date"
@@ -6347,11 +6509,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A6",
                         "selected": false,
                         "value": "105"
                       },
                       {
+                        "propuesta": false,
                         "ref": "B6",
                         "selected": false,
                         "value": "2026-02-05"
@@ -6363,11 +6527,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A7",
                         "selected": false,
                         "value": "106"
                       },
                       {
+                        "propuesta": false,
                         "ref": "B7",
                         "selected": false,
                         "value": "2026-02-05"
@@ -6379,11 +6545,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A8",
                         "selected": false,
                         "value": "107"
                       },
                       {
+                        "propuesta": false,
                         "ref": "B8",
                         "selected": false,
                         "value": "2026-02-10"
@@ -6395,11 +6563,13 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "A9",
                         "selected": true,
                         "value": "108"
                       },
                       {
+                        "propuesta": false,
                         "ref": "B9",
                         "selected": false,
                         "value": "2026-02-15"
@@ -6831,10 +7001,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I1",
                         "selected": false,
                         "value": "amount"
@@ -6846,6 +7019,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I2",
                         "selected": true,
                         "value": "200"
@@ -6857,6 +7031,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I3",
                         "selected": true,
                         "value": "300"
@@ -6868,6 +7043,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I4",
                         "selected": true,
                         "value": "600"
@@ -6879,6 +7055,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I5",
                         "selected": true,
                         "value": "300"
@@ -6890,6 +7067,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I6",
                         "selected": true,
                         "value": "100"
@@ -6901,6 +7079,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I7",
                         "selected": true,
                         "value": "200"
@@ -6912,6 +7091,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I8",
                         "selected": true,
                         "value": "300"
@@ -6923,6 +7103,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I9",
                         "selected": true,
                         "value": "100"
@@ -7692,10 +7873,13 @@ export const notes: Record<string, Note> = {
                 ],
                 "inmovilizadas": 0,
                 "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
                 "rows": [
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I1",
                         "selected": false,
                         "value": "amount"
@@ -7707,6 +7891,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I2",
                         "selected": true,
                         "value": "$200.00"
@@ -7718,6 +7903,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I3",
                         "selected": false,
                         "value": "300"
@@ -7729,6 +7915,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "propuesta": false,
                         "ref": "I4",
                         "selected": false,
                         "value": "600"

@@ -3682,27 +3682,27 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series.mdx",
-      "sha256": "9b8d7b7fc995dad64e0c2e3f9a5d0bdece9d7b656c805db773cf4d75af22a887"
+      "sha256": "fdb92d128487ce55417ec44f36eaf73d4d0e3e4c70edd5572576f8e4ac788618"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/buscar-y-reemplazar.mdx",
-      "sha256": "24144055cea917231c234b34d979c3a8a5b43504545a17c4803620c7fd440d8d"
+      "sha256": "d8e1ac2439582b74d2f2aed1fdafdcef70618a80fb58d46c6f9dd8c9a95f16d4"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/definicion.mdx",
-      "sha256": "4f9ee89378eff419818b32ce75f1285127e4d5f387e8ac59eddba729a36d37f9"
+      "sha256": "09d973052a1fe173bbb6a0e94397cd534060628ad7ed5bab69717dca25d9e9c8"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/flash-fill.mdx",
-      "sha256": "33202f794ecaebc535cca670f24ceedb9193355484ffc4b4e78dedb93f229e90"
+      "sha256": "e0b50858782366ea8274d526ab24d4d59407095304c7146dd84efdf35005b0fe"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/pegado-especial.mdx",
-      "sha256": "5ab79dd1fa0882c2872cf64098c79260a005ff896351f2d7c119ee1816e7940a"
+      "sha256": "ec154feeec612c443ff06363a701d610f3a280f50792dfc63218748179ffea21"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/transponer.mdx",
-      "sha256": "344c1e3cf4fd67c1a63180a1c4adf90c138290c82c0fce509a42c99079a04ea0"
+      "sha256": "61e6409caa926559dbe7f0ec4c53eb989d0eaebddfa818cfad1dfd507dabd1be"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/correl.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "14ffab1d522d2bf68dc48c5ee1a87ed652c1caf86ec3c0e39fbd7772201aaef2"
+      "sha256": "4ed9bc38cbaa0b16aca1038e21cf366b963312ebe00b2eecf9315bc0ed9bac58"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "88ec0cfcc3d4123f8cffdea196b31e068486ba26ff733c4ea87d8d183da607d7"
+      "sha256": "7c0f9e55de583f6a59c419f1d1c258bfe8ba8b18617defd931f3a5792e277a34"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,11 +19262,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "82fc4abe5aff7265b98748220468860f300fc301091f05b4593f4f68974f7660"
+      "sha256": "5e2bbd6b4ef27a752185cf42b2895c87559f3729aafc40e0c3f5d56d316d5dd4"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "ecc911bc237b555930c676dbb582c3b36dd45a81c2ef091b04983bedb76f0119"
+      "sha256": "4e30ffa0654d687509e8cab2ba73345176a85221af9485c01f34a9fc6fe7dae6"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19843,10 +19843,6 @@
     {
       "path": "src/content/notes/excel/dax-en-excel.ts",
       "sha256": "2ea5d13e2536ed6765418bdedf7dccb7922cddede5e0d0bb83c3b91c314141a7"
-    },
-    {
-      "path": "src/content/notes/excel/edicion-y-pegado.ts",
-      "sha256": "9782efc790fd1245cfb1ea92ceb311b98f825c4dd9e60df75aab29c330fbf121"
     },
     {
       "path": "src/content/notes/excel/estadistica-descriptiva.ts",
@@ -22417,8 +22413,12 @@
       "sha256": "10f33f6cbb24d2e19e5afbedde1c68e89b6254ac1200a7dd7af73fbd0c24ff01"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
+      "sha256": "0dc5db0bb445a6049aa7e911e99d45ce5ecd015fd19b22cacb2226c3b578573e"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "0bcb91573b3fa770ff10cdf2d68e6a84149d92c1eb3a859615e1b41dfc3a67b7"
+      "sha256": "c5fce32e62b05792af6d56a4e006b8d87befbcbf1e28205d7c2a40ff76e6536e"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

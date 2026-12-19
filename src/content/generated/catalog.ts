@@ -1122,12 +1122,12 @@ group("analisis-de-datos/excel/libro-hojas-y-celdas",[
   ["gestion-de-hojas","Mover y copiar hojas","Copiar una hoja es como fotocopiar una página del cuaderno: tienes dos iguales y puedes rayar una sin tocar la otra. Mover es cambiar la página de sitio.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/edicion-y-pegado",[
-  ["definicion","Edición y pegado","Excel permite introducir, copiar y transformar valores o fórmulas directamente en la cuadrícula.",10,"excel-ironcalc"],
-  ["pegado-especial","Pegado especial","Permite pegar solo valores, fórmulas, formatos u otras propiedades.",20,"excel-ironcalc"],
-  ["transponer","Transponer","Cambia filas por columnas o viceversa.",30,"excel-ironcalc"],
-  ["autorrelleno-y-series","Autorrelleno y series","El controlador de relleno extiende patrones y fórmulas.",40,"excel-ironcalc"],
-  ["flash-fill","Flash Fill","Relleno rápido infiere un patrón de texto a partir de ejemplos.",50,"excel-ironcalc"],
-  ["buscar-y-reemplazar","Buscar y reemplazar","Localiza o sustituye texto en el rango seleccionado.",60,"excel-ironcalc"],
+  ["definicion","Edición y pegado","Copiar es como calcar: el original se queda donde está y te llevas un duplicado. Pegar es dejar ese duplicado donde eliges.",10,"excel-ironcalc"],
+  ["pegado-especial","Pegado especial","Una celda guarda dos cosas por separado: lo que vale y cómo se ve. Pegado especial te deja elegir cuál llevarte.",20,"excel-ironcalc"],
+  ["transponer","Transponer","Transponer es girar la tabla: la primera fila pasa a ser la primera columna.",30,"excel-ironcalc"],
+  ["autorrelleno-y-series","Autorrelleno y series","Le das a Excel el principio de una serie y él sigue el patrón. Es como contar de cinco en cinco después de oír 5 y 10.",40,"excel-ironcalc"],
+  ["flash-fill","Relleno rápido","Le muestras a Excel el resultado de dos filas y él deduce la regla para las demás. Es como alguien que te ve hacerlo dos veces y sigue solo.",50,"excel-ironcalc"],
+  ["buscar-y-reemplazar","Buscar y reemplazar","Dices qué texto buscar y por cuál cambiarlo, y Excel recorre las celdas por ti.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/formulas-y-operadores",[
   ["definicion","Fórmulas y operadores","Una fórmula empieza con = y calcula un resultado a partir de constantes, referencias y funciones.",10,"excel-ironcalc"],

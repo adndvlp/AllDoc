@@ -4648,28 +4648,40 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series": [
     "fill handle",
-    "serie"
+    "serie",
+    "autorrelleno",
+    "numerar filas"
   ],
   "analisis-de-datos/excel/edicion-y-pegado/buscar-y-reemplazar": [
     "find",
-    "replace"
+    "replace",
+    "buscar",
+    "reemplazar",
+    "sustituir texto"
   ],
   "analisis-de-datos/excel/edicion-y-pegado/definicion": [
     "editar",
     "copiar",
-    "pegar"
+    "pegar",
+    "Ctrl+C",
+    "Ctrl+V"
   ],
   "analisis-de-datos/excel/edicion-y-pegado/flash-fill": [
     "relleno rápido",
-    "flash fill"
+    "flash fill",
+    "extraer texto"
   ],
   "analisis-de-datos/excel/edicion-y-pegado/pegado-especial": [
     "paste special",
-    "pegar valores"
+    "pegar valores",
+    "pegar formatos",
+    "pegar sin formato"
   ],
   "analisis-de-datos/excel/edicion-y-pegado/transponer": [
     "transpose",
-    "transponer"
+    "transponer",
+    "girar datos",
+    "filas a columnas"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/correl": [
     "correlación",

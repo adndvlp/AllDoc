@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "edicion-y-pegado",
-    "label": "Edición y pegado",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/edicion-y-pegado/definicion",
-        "label": "Definición",
-        "description": "Excel permite introducir, copiar y transformar valores o fórmulas directamente en la cuadrícula."
-      },
-      {
-        "id": "analisis-de-datos/excel/edicion-y-pegado/pegado-especial",
-        "label": "Pegado especial",
-        "description": "Permite pegar solo valores, fórmulas, formatos u otras propiedades."
-      },
-      {
-        "id": "analisis-de-datos/excel/edicion-y-pegado/transponer",
-        "label": "Transponer",
-        "description": "Cambia filas por columnas o viceversa."
-      },
-      {
-        "id": "analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series",
-        "label": "Autorrelleno y series",
-        "description": "El controlador de relleno extiende patrones y fórmulas."
-      },
-      {
-        "id": "analisis-de-datos/excel/edicion-y-pegado/flash-fill",
-        "label": "Flash Fill",
-        "description": "Relleno rápido infiere un patrón de texto a partir de ejemplos."
-      },
-      {
-        "id": "analisis-de-datos/excel/edicion-y-pegado/buscar-y-reemplazar",
-        "label": "Buscar y reemplazar",
-        "description": "Localiza o sustituye texto en el rango seleccionado."
-      }
-    ]
-  },
-  {
     "key": "formulas-y-operadores",
     "label": "Fórmulas y operadores",
     "children": [

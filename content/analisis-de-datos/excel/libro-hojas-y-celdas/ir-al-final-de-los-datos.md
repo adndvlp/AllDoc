@@ -2,7 +2,7 @@
 titulo: Ir al final de los datos
 orden: 47
 ensena: atajo-de-teclado
-terminos: [atajo de teclado, atajos de teclado]
+terminos: [atajo de teclado, atajos de teclado, Ctrl]
 referencia: https://support.microsoft.com/es-es/office/m%C3%A9todos-abreviados-de-teclado-de-excel-1798d9d5-842a-42b8-9c99-9b7213f0040f
 busqueda: [Ctrl flechas, atajo de teclado, ir al final, Ctrl+Inicio]
 ---

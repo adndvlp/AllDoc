@@ -86,13 +86,33 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana e inmovilizar.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, inmovilizar, relleno y propuesta.');
     }
+    if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
       descripcion: raw.descripcion, ...(input.inmovilizar === undefined ? {} : {inmovilizar: input.inmovilizar})} as Parameters<typeof sheet>[0], context);
     if (result.columns.length > 8 || result.rows.length > 12) throw Error('Muestra en la maqueta como mucho 8 columnas y 12 filas.');
-    hoja = {columns: result.columns, rows: result.rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen};
+    // El controlador de relleno es el cuadrito de la esquina inferior derecha de la selección.
+    const relleno = input.relleno ? result.selection.split(':').at(-1)! : null;
+    // La propuesta es lo que Excel ofrece en gris antes de aceptarlo, como la vista previa de Relleno rápido.
+    let propuesta: string | null = null;
+    const rows = result.rows.map(row => ({...row, cells: row.cells.map(cell => ({...cell, propuesta: false}))}));
+    if (input.propuesta !== undefined) {
+      const match = typeof input.propuesta === 'string' && /^([A-Z]+)([1-9]\d*)(?::([A-Z]+)([1-9]\d*))?$/.exec(input.propuesta);
+      if (!match) throw Error('En hoja.propuesta escribe la celda o el rango que Excel propone en gris, por ejemplo P4:P6.');
+      const column = (name: string) => [...name].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+      const [left, top, right, bottom] = [column(match[1]), Number(match[2]), column(match[3] ?? match[1]), Number(match[4] ?? match[2])];
+      const inside = (ref: string) => {
+        const [, name, number] = /^([A-Z]+)(\d+)$/.exec(ref)!;
+        return column(name) >= left && column(name) <= right && Number(number) >= top && Number(number) <= bottom;
+      };
+      let count = 0;
+      for (const row of rows) for (const cell of row.cells) if (inside(cell.ref)) { cell.propuesta = true; count++; }
+      if (count !== (right - left + 1) * (bottom - top + 1)) throw Error('Muestra en la maqueta todas las celdas de hoja.propuesta.');
+      propuesta = input.propuesta as string;
+    }
+    hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen, relleno, propuesta};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);
