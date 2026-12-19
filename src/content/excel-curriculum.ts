@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "libro-hojas-y-celdas",
-    "label": "Libro, hojas y celdas",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion",
-        "label": "Rangos y selección",
-        "description": "Un rango es un grupo de celdas. En I2:I9, la letra I indica la columna y los números 2 y 9 indican las filas donde empieza y termina la selección."
-      },
-      {
-        "id": "analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos",
-        "label": "Tipos de datos y formatos",
-        "description": "Una celda puede contener números, texto, fechas, valores lógicos, fórmulas o errores; el formato cambia su presentación."
-      },
-      {
-        "id": "analisis-de-datos/excel/libro-hojas-y-celdas/fechas-y-porcentajes",
-        "label": "Fechas y porcentajes",
-        "description": "Excel representa fechas mediante números de serie y porcentajes como fracciones numéricas."
-      },
-      {
-        "id": "analisis-de-datos/excel/libro-hojas-y-celdas/navegacion-y-paneles",
-        "label": "Navegación y paneles",
-        "description": "La navegación rápida y los paneles inmovilizados facilitan trabajar con tablas extensas."
-      },
-      {
-        "id": "analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas",
-        "label": "Gestión de hojas",
-        "description": "Las hojas se renombran, copian, mueven u ocultan sin cambiar el contenido de las demás."
-      }
-    ]
-  },
-  {
     "key": "edicion-y-pegado",
     "label": "Edición y pegado",
     "children": [

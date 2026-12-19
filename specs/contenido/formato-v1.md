@@ -191,7 +191,7 @@ seleccionar: I2:I9
 descripcion: Ocho importes de la columna I, desde la fila 2 hasta la 9.
 ```
 
-Puedes usar también `datos: google-ventas@1`, `pestana: Ventas`, `mostrar: E1:F3` y `seleccionar: E2:F2`. El bloque reproduce los valores guardados en el libro. Las fórmulas se muestran como texto. La selección debe caber dentro de la ventana. Una sola celda se escribe sin rango, `seleccionar: B3`, y así aparece en el cuadro de nombres.
+Puedes usar también `datos: google-ventas@1`, `pestana: Ventas`, `mostrar: E1:F3` y `seleccionar: E2:F2`. El bloque reproduce los valores guardados en el libro. Las fórmulas se muestran como texto. La selección debe caber dentro de la ventana. Una sola celda se escribe sin rango, `seleccionar: B3`, y así aparece en el cuadro de nombres. Con `inmovilizar: 1` la hoja dibuja la fila 1 encima de la ventana y una línea gruesa debajo, como Inmovilizar paneles; `mostrar` empieza entonces después de las filas inmovilizadas, por ejemplo `mostrar: A6:B9`.
 
 **Gráfica.** La ficha aporta los valores en el orden en que se deben ver.
 
@@ -205,7 +205,7 @@ valores:
 
 **Maquetas.** Dibujan una interfaz, una estructura, la memoria, unos datos o una terminal. Todas exigen `descripcion`: el texto que lee quien no ve la maqueta. No aparece en pantalla, porque el texto de la ficha ya explica la maqueta a quien la ve; lo mismo vale para `hoja`. Sin color, lo resaltado sigue marcado con texto, un borde o un símbolo.
 
-Interfaz de una aplicación. `resaltar` marca una o varias zonas y muestra su nombre en español y en inglés. `valores` cambia lo que muestra cada zona, y `hoja` rellena la cuadrícula, con 8 columnas y 12 filas como mucho. Las pestañas de hoja marcan como activa la de `hoja.pestana` y terminan con el botón del signo más (Nueva hoja). Si escribes `valores.pestanas`, la lista debe incluirla. Si el texto de una celda no cabe en celular, la cuadrícula se desplaza en horizontal en lugar de partir la palabra. Si una zona no existe, el error enumera las válidas. Por ahora la única aplicación es `excel`, y cada una se añadirá cuando su tecnología se reescriba.
+Interfaz de una aplicación. `resaltar` marca una o varias zonas y muestra su nombre en español y en inglés. `valores` cambia lo que muestra cada zona, y `hoja` rellena la cuadrícula, con 8 columnas y 12 filas como mucho. Las pestañas de hoja marcan como activa la de `hoja.pestana` y terminan con el botón del signo más (Nueva hoja). Si escribes `valores.pestanas`, la lista debe incluirla. `elegir` marca en una zona con lista el elemento que el lector elige, que debe estar en `valores`; `hoja.inmovilizar` funciona como en el bloque `hoja`. Si el texto de una celda no cabe en celular, la cuadrícula se desplaza en horizontal en lugar de partir la palabra. Si una zona no existe, el error enumera las válidas. Como en Excel, el rango seleccionado se ve como un bloque sombreado y el cuadro de nombres muestra la celda activa, la primera del rango. Las aplicaciones son `excel`; `excel-menu`, un botón de la cinta con su lista abierta (`cinta`, `boton` y `lista`, con `elegir` para la pestaña y la opción), como General ▾ en Inicio o Inmovilizar paneles en Vista; y `excel-mover-o-copiar`, el cuadro que se abre con clic derecho en una pestaña: título, la lista Antes de la hoja, la casilla Crear una copia y los botones Aceptar y Cancelar. Cada aplicación nueva se añadirá cuando su tecnología se reescriba.
 
 ```interfaz
 app: excel

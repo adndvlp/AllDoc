@@ -4037,28 +4037,36 @@
       "sha256": "6530097744eb5d310edea57f202982a23437620b6f7cddd15c57a9d87d0df694"
     },
     {
+      "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/fecha-como-numero.mdx",
+      "sha256": "0e40bb67ed496d0662f0b6ed70fd2ee1adaa14336785d7670cc3fdf7d9b1ddb7"
+    },
+    {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/fechas-y-porcentajes.mdx",
-      "sha256": "0c0a8c6b3de87a817a7b1ed8935e6e3f0d795ea87123e8bff77507a7fe5464e6"
+      "sha256": "a1a6ad002432b3725856bdd0b3a9c8238b4c33890dc715625ca896c4d12935fe"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas.mdx",
-      "sha256": "2139ef5b27f45612f2cf251e13e646a1c07931c71c15166f712dd3ce653a2ef2"
+      "sha256": "b82a881072b9221c56372d2fcc8603d213221ce30d9b8db60309d5e934c240d5"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/hoja.mdx",
       "sha256": "aa143115db578b49c6cb7a393f0fb2cca4f7724ca64b48c8376776f431f10a4c"
     },
     {
+      "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/ir-al-final-de-los-datos.mdx",
+      "sha256": "f9a59cf2a96e1a7ffb6f08271f24cc116b3da78ebba59e0d99d611103d58be65"
+    },
+    {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/navegacion-y-paneles.mdx",
-      "sha256": "fb0eebcd1eb2027cee9942822030a340d93a2f710ee219544eeec532f26b483e"
+      "sha256": "1d54a12ecf3339f80fd278e084fdbb18770162feac2ba6010e3ff3e8f3d8b3d8"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion.mdx",
-      "sha256": "714d09ad9760b421b181c87d42244d74b036d934a83eaa0398f77f738d2e5092"
+      "sha256": "70e7b7df62bd2c0cb4d23352c3dbc9694368874363867490e2fcb9e7e074c414"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos.mdx",
-      "sha256": "18c4e598c0ad6c08ee5aaec730fbc1148472fc188feb5731d912fd6886219439"
+      "sha256": "acb25d5577163842ae7bab15a49a4d9c46d27e4a3b2c4f17bade64f23c7aeb09"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion.mdx",
@@ -19234,11 +19242,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "9b257a46e90ec5e033e9426f8e3fc166ab268677e1e5e194b114ac8374c28483"
+      "sha256": "14ffab1d522d2bf68dc48c5ee1a87ed652c1caf86ec3c0e39fbd7772201aaef2"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "b71bd1305188eec8398c3702c1193da2dc12fa7b25d91a56a20e4345f8097402"
+      "sha256": "88ec0cfcc3d4123f8cffdea196b31e068486ba26ff733c4ea87d8d183da607d7"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19246,11 +19254,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "0bc56dd30a2a1cb83c7aea88293604068ea714b64e8b5c77a0f51f46493ea195"
+      "sha256": "b110afda6101d7fe9fa08aba21900ad3edcad160907bb06c2861a6938a222959"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "14a278ebd0b1bbb61d15e00eaacedc51079d8b7d05b5683f6b1f74f61ac0be3d"
+      "sha256": "852c39174d6d4b78681a0985a5097261732651b62a1fd6e0ac61e533047d006e"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19875,10 +19883,6 @@
     {
       "path": "src/content/notes/excel/importacion-y-conexiones.ts",
       "sha256": "e7cc3728ecccd94186d696b4b971db176122692469481b7d02d6cd1199ce9083"
-    },
-    {
-      "path": "src/content/notes/excel/libro-hojas-y-celdas.ts",
-      "sha256": "f4fd2b74fd3b8f42240152dee71b8cbe0a0a5fbc0bf6c4e0dafad746cef398f8"
     },
     {
       "path": "src/content/notes/excel/limpieza-y-transformacion-de-datos.ts",
@@ -22406,7 +22410,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "268bb6af9f8db22179aa4ac49d99757cb4d082f237db4b6d1ac44562f1f46754"
+      "sha256": "0bcb91573b3fa770ff10cdf2d68e6a84149d92c1eb3a859615e1b41dfc3a67b7"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

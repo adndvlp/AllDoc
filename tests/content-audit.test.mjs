@@ -213,10 +213,12 @@ test('sobre el contenido actual no hay errores y cada ficha está en el contrato
   assert.ok(total, result.stdout.slice(0, 300));
   assert.equal(Number(done) + Number(pending), Number(total));
   assert.ok(Number(total) >= 6848);
-  // G5: la ficha modelo de Excel cumple el contrato y sus hermanas siguen pendientes.
-  const group = spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '--experimental-strip-types',
-    'scripts/content/cli.mjs', 'audit', 'excel/libro-hojas-y-celdas'], {encoding: 'utf8'});
+  // G6: el primer grupo de Excel cumple entero el contrato; el siguiente sigue pendiente.
+  const audit = filter => spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '--experimental-strip-types',
+    'scripts/content/cli.mjs', 'audit', filter], {encoding: 'utf8'});
+  const group = audit('excel/libro-hojas-y-celdas');
   assert.equal(group.status, 0, group.stdout);
-  assert.match(group.stdout, /\ncontent\/analisis-de-datos\/excel\/libro-hojas-y-celdas\/definicion\.md · en el contrato/);
-  assert.match(group.stdout, /\ncontent\/analisis-de-datos\/excel\/libro-hojas-y-celdas\/rangos-y-seleccion\.md · pendiente · A1 · Lleva plantilla: curso/);
+  assert.match(group.stdout, /^Auditoría desde cero · analisis-de-datos\/excel\/libro-hojas-y-celdas · (\d+) fichas · \1 en el contrato · 0 pendientes · 0 errores/);
+  const next = audit('excel/edicion-y-pegado');
+  assert.match(next.stdout, /\ncontent\/analisis-de-datos\/excel\/edicion-y-pegado\/pegado-especial\.md · pendiente · A1 · Lleva plantilla: curso/);
 });

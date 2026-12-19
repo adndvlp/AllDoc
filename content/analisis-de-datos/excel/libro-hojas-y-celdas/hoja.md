@@ -5,7 +5,7 @@ orden: 5
 
 ## Definición precisa
 
-En Excel, la hoja se llama hoja de cálculo. Tras la Z, las columnas siguen con dos letras (AA, AB…) y después con tres; las filas llegan a 1.048.576. Las pestañas de hoja, bajo la cuadrícula, muestran sus nombres, y el signo más (+) añade otra.
+En Excel, la hoja se llama hoja de cálculo. Tras la Z, las columnas siguen con dos letras (AA, AB…) y después con tres; las filas llegan a 1 048 576. Las pestañas de hoja, bajo la cuadrícula, muestran sus nombres, y el signo más (+) añade otra.
 
 ## Ejemplo [1] · Encontrar un dato por su columna y su fila
 

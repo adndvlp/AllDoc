@@ -44,7 +44,8 @@ test('el curso muestra la selección del libro de esta ejecución y conserva el 
   const card=notes.find(note=>note.id.endsWith('/rangos-y-seleccion'));
   const current=card.examples[0];
   if (!card.common) assert.deepEqual(current,example);
-  for (const field of ['id','external','code','textOutput','blocks']) {
+  // Reescrita con el contrato desde cero (G6), la ficha cambia su maqueta y su resultado, pero conserva el ejemplo y su práctica.
+  for (const field of card.common ? ['id','external'] : ['id','external','code','textOutput','blocks']) {
     assert.deepEqual(current[field],example[field],field);
   }
   assert.doesNotMatch(current.hint,/funciones indicadas/);

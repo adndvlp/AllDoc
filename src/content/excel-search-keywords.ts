@@ -1,28 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion": [
-    "A1",
-    "A1:B9",
-    "seleccionar rango"
-  ],
-  "analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos": [
-    "número como texto",
-    "fecha",
-    "moneda"
-  ],
-  "analisis-de-datos/excel/libro-hojas-y-celdas/fechas-y-porcentajes": [
-    "serial fecha",
-    "porcentaje"
-  ],
-  "analisis-de-datos/excel/libro-hojas-y-celdas/navegacion-y-paneles": [
-    "Ctrl flechas",
-    "freeze panes",
-    "encabezados"
-  ],
-  "analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas": [
-    "duplicar hoja",
-    "mover pestaña"
-  ],
   "analisis-de-datos/excel/edicion-y-pegado/definicion": [
     "editar",
     "copiar",

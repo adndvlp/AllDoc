@@ -56,6 +56,8 @@
   color: var(--text-secondary);
 }
 .sheet tbody th { width: 1%; }
+/* Borde grueso bajo las filas inmovilizadas, como la línea que dibuja Excel. */
+.sheet tr[data-frozen-edge] :is(th, td) { border-bottom: 4px solid currentColor; }
 .sheet table tbody tr { background: black; }
 .sheet tbody td { text-align: end; font-family: var(--ifm-font-family-monospace); }
 .sheet td[data-selected] { color: var(--text-primary); background: color-mix(in srgb,var(--accent) 18%,#000); }

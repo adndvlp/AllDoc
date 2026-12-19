@@ -4,6 +4,8 @@ type Sheet = {name: string; rows: readonly (readonly string[])[]};
 type Options = {
   datos: string | (string | number)[][];
   pestana: string; mostrar: string; seleccionar: string; descripcion: string;
+  /** Filas superiores que siguen a la vista aunque la hoja se desplace, como con Inmovilizar paneles. */
+  inmovilizar?: number;
 };
 
 function source({datos,pestana}: Options, resources: BlockContext['resources']): Sheet {
@@ -43,10 +45,12 @@ function letters(n: number) {
 
 export function validate(raw: Options, {resources}: BlockContext) {
   const keys = ['pestana','mostrar','seleccionar','descripcion'] as const;
-  if (!Object.hasOwn(raw,'datos') || Object.keys(raw).length !== keys.length+1 ||
-      keys.some(k => typeof raw[k] !== 'string' || !raw[k].trim())) {
-    throw Error('Completa solo los campos datos, ' + keys.join(', ') + '.');
+  const extra = Object.keys(raw).filter(key => key !== 'datos' && key !== 'inmovilizar' && !(keys as readonly string[]).includes(key));
+  if (!Object.hasOwn(raw,'datos') || extra.length || keys.some(k => typeof raw[k] !== 'string' || !raw[k].trim())) {
+    throw Error('Completa los campos datos, ' + keys.join(', ') + ' y, si quieres, inmovilizar.');
   }
+  const frozen = raw.inmovilizar ?? 0;
+  if (!Number.isInteger(frozen) || frozen < 0) throw Error('En inmovilizar escribe cuántas filas superiores quedan fijas, por ejemplo 1.');
   const sheet = source(raw,resources);
   const view = range(raw.mostrar);
   // Una sola celda se puede escribir sin rango, como B3, y así se muestra.
@@ -56,19 +60,22 @@ export function validate(raw: Options, {resources}: BlockContext) {
   if (selection.top < view.top || selection.left < view.left || selection.bottom > view.bottom || selection.right > view.right) {
     throw Error('Incluye la selección completa en el rango que se muestra.');
   }
+  if (frozen && view.top <= frozen) throw Error(`Con inmovilizar: ${frozen}, empieza mostrar después de la fila ${frozen}: esas filas se dibujan solas encima.`);
   const columns = Array.from({length:view.right-view.left+1},(_,i) => letters(view.left+i));
-  const rows = sheet.rows.slice(view.top-1,view.bottom).map((values,i) => {
-    const number = view.top+i;
+  // Las filas inmovilizadas se dibujan primero; después, la parte desplazada de la hoja.
+  const numbers = [...Array.from({length:frozen},(_,i) => i+1), ...Array.from({length:view.bottom-view.top+1},(_,i) => view.top+i)];
+  const rows = numbers.map(number => {
+    const values = sheet.rows[number-1];
     const cells = columns.map((name,j) => {
       const column = view.left+j;
       const selected = number >= selection.top && number <= selection.bottom &&
         column >= selection.left && column <= selection.right;
       return {ref:name+number, value:values[column-1] ?? '', selected};
     });
-    return {number,cells};
+    return {number,cells,fija:number <= frozen};
   });
   const [from, to] = (single ? raw.seleccionar + ':' + raw.seleccionar : raw.seleccionar).split(':');
-  return {columns,rows,selection:from === to ? from : raw.seleccionar,sheet:raw.pestana,description:raw.descripcion,
+  return {columns,rows,frozen,selection:from === to ? from : raw.seleccionar,sheet:raw.pestana,description:raw.descripcion,
     count:(selection.bottom-selection.top+1)*(selection.right-selection.left+1)};
 }
 

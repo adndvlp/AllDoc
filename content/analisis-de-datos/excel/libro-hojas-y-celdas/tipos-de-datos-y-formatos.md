@@ -1,25 +1,50 @@
 ---
-titulo: Tipos de datos y formatos
+monta: hoja-de-calculo/formato-de-numero
 orden: 30
-busqueda:
-  - número como texto
-  - fecha
-  - moneda
-plantilla: curso
+titulo: Formatos de número
+busqueda: [número como texto, fecha, moneda, formato de número]
 ---
-
-## Explicación
-
-Una celda puede contener números, texto, fechas, valores lógicos, fórmulas o errores; el formato cambia su presentación.
 
 ## Ejemplo [1] · Mostrar moneda
 
-Selecciona Sales!I2 y aplica formato Moneda con dos decimales. Practica este ejemplo en Excel con las funciones indicadas en la ficha.
+En la hoja Sales, I2 guarda 200, el importe del pedido 101.
+
+1. Haz clic en I2.
+2. En la cinta, pulsa Inicio (Home). Las palabras de la cinta también son pestañas: al pulsar una, cambian los botones de debajo.
+3. Busca la lista de formatos de número: su botón muestra el formato de la celda, y en una celda sin formato dice General. Pulsa su flecha ▾ y elige Moneda (Currency).
+
+```interfaz
+app: excel-menu
+resaltar: [boton, lista]
+valores:
+  cinta: [Archivo, Inicio, Insertar, Fórmulas, Datos]
+  boton: General ▾
+  lista: [General, Número, Moneda, Contabilidad, Fecha corta, Fecha larga, Porcentaje, …]
+elegir:
+  cinta: Inicio
+  lista: Moneda
+descripcion: La cinta con la pestaña Inicio elegida. Debajo, el botón General con su lista abierta y Moneda elegida.
+```
+
+```interfaz
+app: excel
+resaltar: [cuadricula, barra-de-formulas]
+valores:
+  barra-de-titulo: ventas.xlsx - Excel
+  barra-de-formulas: '200'
+  pestanas: [Sales, Customers, Products, Targets, Leads, Scratch]
+hoja:
+  datos:
+    - ["", "", "", "", "", "", "", "", amount]
+    - ["", "", "", "", "", "", "", "", $200.00]
+    - ["", "", "", "", "", "", "", "", 300]
+    - ["", "", "", "", "", "", "", "", 600]
+  pestana: Sales
+  mostrar: I1:I4
+  seleccionar: I2
+descripcion: Excel con el importe del pedido 101 seleccionado. En la cuadrícula se ve $200.00 y la barra de fórmulas, resaltada, muestra 200.
+```
 
 ### Resultado
 
-200 aparece con símbolo monetario y dos decimales; el valor sigue siendo 200.
-
-## Para recordar
-
-Cambiar el formato no convierte necesariamente el tipo.
+I2 se ve $200.00. Con Moneda, la barra de fórmulas (Formula Bar), a la derecha de fx, sigue mostrando 200: el valor no cambió.

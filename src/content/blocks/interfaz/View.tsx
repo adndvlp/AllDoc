@@ -9,7 +9,8 @@ type Zona = Datos['zonas'][number];
 function describe(zone: Zona, hoja: Datos['hoja']) {
   const shown = zone.cuadricula && hoja
     ? hoja.rows.flatMap(row => row.cells.map(cell => `${cell.ref} ${cell.value || 'vacía'}${cell.selected ? ' (seleccionada)' : ''}`)).join(', ')
-    : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item).join(', ');
+      + (hoja.inmovilizadas ? `; ${hoja.inmovilizadas === 1 ? 'la fila 1 queda inmovilizada' : `las filas 1 a ${hoja.inmovilizadas} quedan inmovilizadas`} encima de la parte desplazada` : '')
+    : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
   return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${button}${zone.resaltada ? ' Resaltada.' : ''}`;
 }
@@ -18,9 +19,10 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
   // Como en Excel, el texto de una celda no se parte: si no cabe, la cuadrícula se desplaza.
   return <div className={styles.scroll}><table className={styles.grid}>
     <thead><tr><td />{hoja.columns.map(name => <th key={name}>{name}</th>)}</tr></thead>
-    <tbody>{hoja.rows.map(row => <tr key={row.number}>
+    <tbody>{hoja.rows.map((row, i) => <tr key={row.number} data-frozen-edge={row.fija && !hoja.rows[i + 1]?.fija || undefined}>
       <th>{row.number}</th>
-      {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}>{cell.value}</td>)}
+      {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}
+        data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}>{cell.value}</td>)}
     </tr>)}</tbody>
   </table></div>;
 }
@@ -33,10 +35,10 @@ export default function InterfaceView({datos}: {datos: Datos}) {
       {datos.zonas.map(zone => <div key={zone.id} className={styles.zone} style={{gridArea: zone.area}}
         data-zone={zone.id} data-highlight={zone.resaltada || undefined}>
         {zone.resaltada && <span className={styles.callout}>{`${zone.es} (${zone.en})`}</span>}
-        {zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content}>
+        {zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || undefined}>
           {zone.prefijo && <span className={styles.prefix}>{zone.prefijo}</span>}
           {Array.isArray(zone.valor)
-            ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || undefined}>{item}</span>)
+            ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || item === zone.elegido || undefined}>{item}</span>)
             : <span className={styles.value}>{zone.valor}</span>}
           {zone.boton && <span className={styles.button} title={`${zone.boton.es} (${zone.boton.en})`}>{zone.boton.texto}</span>}
         </span>}

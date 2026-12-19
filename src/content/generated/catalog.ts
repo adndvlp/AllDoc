@@ -1113,11 +1113,13 @@ group("analisis-de-datos/excel/libro-hojas-y-celdas",[
   ["hoja","Hoja","Una hoja es un papel cuadriculado. Las columnas van de arriba abajo y se nombran con letras. Las filas van de izquierda a derecha y se nombran con números.",5,"excel-ironcalc"],
   ["celda","Celda","Cada casilla de una hoja es una celda. Su dirección es la letra de su columna y el número de su fila, en ese orden: B3 es el cruce de la columna B y la fila 3.",7,"excel-ironcalc"],
   ["definicion","Libro, hojas y celdas","Un libro es un archivo de Excel. Es como un cuaderno: uno solo, con varias hojas. Uno recién creado trae una sola hoja.",10,"excel-ironcalc"],
-  ["rangos-y-seleccion","Rangos y selección","Un rango es un grupo de celdas. En I2:I9, la letra I indica la columna y los números 2 y 9 indican las filas donde empieza y termina la selección.",20,"excel-ironcalc"],
-  ["tipos-de-datos-y-formatos","Tipos de datos y formatos","Una celda puede contener números, texto, fechas, valores lógicos, fórmulas o errores; el formato cambia su presentación.",30,"excel-ironcalc"],
-  ["fechas-y-porcentajes","Fechas y porcentajes","Excel representa fechas mediante números de serie y porcentajes como fracciones numéricas.",40,"excel-ironcalc"],
-  ["navegacion-y-paneles","Navegación y paneles","La navegación rápida y los paneles inmovilizados facilitan trabajar con tablas extensas.",50,"excel-ironcalc"],
-  ["gestion-de-hojas","Gestión de hojas","Las hojas se renombran, copian, mueven u ocultan sin cambiar el contenido de las demás.",60,"excel-ironcalc"],
+  ["rangos-y-seleccion","Rangos y selección","Un rango es un bloque de celdas vecinas. Se nombra con la primera celda, dos puntos y la última: B2:B4 va de B2 a B4, las dos incluidas. Los dos puntos se leen «hasta».",20,"excel-ironcalc"],
+  ["tipos-de-datos-y-formatos","Formatos de número","Una celda guarda un valor, y el formato de número decide cómo se muestra. Es como escribir una cantidad con o sin el signo de pesos: la cantidad es la misma.",30,"excel-ironcalc"],
+  ["fechas-y-porcentajes","Porcentajes","25% significa 25 de cada 100: 25 ÷ 100 = 0.25. La hoja guarda 0.25, y el formato Porcentaje lo muestra como 25%.",40,"excel-ironcalc"],
+  ["fecha-como-numero","Fecha como número","La hoja numera los días uno tras otro, como las páginas de un calendario muy largo. Ese número es el número de serie de la fecha, y el formato de fecha lo muestra como día, mes y año.",45,"excel-ironcalc"],
+  ["ir-al-final-de-los-datos","Ir al final de los datos","Un atajo de teclado es una combinación de teclas que hace algo de inmediato. Ctrl+↓ significa: mantén pulsada la tecla Ctrl (Control), abajo a la izquierda del teclado, y pulsa la flecha hacia abajo.",47,"excel-ironcalc"],
+  ["navegacion-y-paneles","Inmovilizar paneles","Inmovilizar es como sujetar con un clip la primera línea de una lista larga: el resto se desplaza por debajo y los títulos siguen a la vista. Una línea gruesa marca dónde termina la parte fija.",50,"excel-ironcalc"],
+  ["gestion-de-hojas","Mover y copiar hojas","Copiar una hoja es como fotocopiar una página del cuaderno: tienes dos iguales y puedes rayar una sin tocar la otra. Mover es cambiar la página de sitio.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/edicion-y-pegado",[
   ["definicion","Edición y pegado","Excel permite introducir, copiar y transformar valores o fórmulas directamente en la cuadrícula.",10,"excel-ironcalc"],

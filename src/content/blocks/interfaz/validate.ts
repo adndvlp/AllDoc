@@ -5,15 +5,19 @@ import {apps} from './apps/index.ts';
 type Value = string | number | readonly (string | number)[];
 export type Zone = {
   id: string; es: string; en: string; donde: string; area: string;
-  defecto?: Value; prefijo?: string; hoja?: boolean; seleccion?: boolean;
+  defecto?: Value; prefijo?: string; hoja?: boolean;
+  /** Muestra la selección de la cuadrícula: entera, o solo la celda activa, la primera, como el cuadro de nombres de Excel. */
+  seleccion?: boolean | 'activa';
   /** Enumera las pestañas de las hojas y marca la que muestra la cuadrícula. */
   pestanas?: boolean;
   /** Botón fijo al final de la zona, como el signo más que añade una hoja. */
   boton?: {texto: string; es: string; en: string};
+  /** Muestra la lista de la zona en columna, como la lista de un cuadro de diálogo. */
+  columna?: boolean;
 };
 /** Apariencia de una aplicación: sus zonas y cómo se colocan en una cuadrícula CSS. */
 export type App = {id: string; nombre: string; acento: string; columnas: string; plantilla: readonly string[]; zonas: readonly Zone[]};
-type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; hoja?: unknown; descripcion?: unknown};
+type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unknown; hoja?: unknown; descripcion?: unknown};
 
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -51,7 +55,7 @@ function value(item: unknown, id: string): string | string[] {
 }
 
 export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<string, App> = apps) {
-  const fields = ['app', 'resaltar', 'valores', 'hoja', 'descripcion'];
+  const fields = ['app', 'resaltar', 'valores', 'elegir', 'hoja', 'descripcion'];
   const extra = Object.keys(raw).find(key => !fields.includes(key));
   if (extra) throw Error(`El campo «${extra}» no existe. Usa ${fields.join(', ')}.`);
   const app = typeof raw.app === 'string' ? registry.get(raw.app) : undefined;
@@ -69,30 +73,39 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   const given = raw.valores ?? {};
   if (typeof given !== 'object' || Array.isArray(given)) throw Error('Escribe en valores un mapa de zona a texto.');
   const values = new Map(Object.entries(given).map(([id, item]) => [zone(id, 'valores'), value(item, id)]));
+  // elegir marca, en una zona con lista, el elemento que el lector elige, como una hoja en Antes de la hoja.
+  const picked = raw.elegir ?? {};
+  if (typeof picked !== 'object' || Array.isArray(picked)) throw Error('Escribe en elegir un mapa de zona al elemento elegido.');
+  const chosen = new Map(Object.entries(picked).map(([id, item]) => {
+    const list = values.get(zone(id, 'elegir'));
+    if (!Array.isArray(list) || !list.includes(String(item))) throw Error(`En elegir, «${String(item)}» no está en la lista de valores.${id}.`);
+    return [id, String(item)];
+  }));
   const grid = app.zonas.find(item => item.hoja);
   let hoja = null;
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana e inmovilizar.');
     }
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
-      descripcion: raw.descripcion} as Parameters<typeof sheet>[0], context);
+      descripcion: raw.descripcion, ...(input.inmovilizar === undefined ? {} : {inmovilizar: input.inmovilizar})} as Parameters<typeof sheet>[0], context);
     if (result.columns.length > 8 || result.rows.length > 12) throw Error('Muestra en la maqueta como mucho 8 columnas y 12 filas.');
-    hoja = {columns: result.columns, rows: result.rows, selection: result.selection, pestana: result.sheet};
+    hoja = {columns: result.columns, rows: result.rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);
     const tab = item.pestanas && hoja ? hoja.pestana : null;
     // Sin pestañas propias, la zona muestra la de la hoja dibujada.
-    const fallback = item.seleccion && hoja ? hoja.selection : tab && own === undefined ? [tab]
+    const fallback = item.seleccion && hoja ? (item.seleccion === 'activa' ? hoja.selection.split(':')[0] : hoja.selection) : tab && own === undefined ? [tab]
       : item.defecto === undefined ? null : value(item.defecto, item.id);
     if (tab && own !== undefined && ![own].flat().includes(tab)) {
       throw Error(`La hoja dibujada es «${tab}», pero no está en ${item.es}. Añádela a valores.${item.id}.`);
     }
     return {id: item.id, es: item.es, en: item.en, donde: item.donde, area: item.area, prefijo: item.prefijo ?? null,
       valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja), activa: tab,
+      elegido: chosen.get(item.id) ?? null, columna: Boolean(item.columna),
       boton: item.boton ?? null};
   });
   return {

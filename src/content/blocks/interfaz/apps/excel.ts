@@ -11,7 +11,8 @@ export const excel: App = {
     {id: 'cinta', es: 'Cinta de opciones', en: 'Ribbon', donde: 'debajo de la barra de título', area: 'cinta',
       defecto: ['Archivo', 'Inicio', 'Insertar', 'Fórmulas', 'Datos']},
     {id: 'cuadro-de-nombres', es: 'Cuadro de nombres', en: 'Name Box', donde: 'a la izquierda de la barra de fórmulas',
-      area: 'nombre', defecto: 'A1', seleccion: true},
+      // Con un rango seleccionado, el cuadro de nombres muestra la celda activa, la primera del rango.
+      area: 'nombre', defecto: 'A1', seleccion: 'activa'},
     {id: 'barra-de-formulas', es: 'Barra de fórmulas', en: 'Formula Bar', donde: 'a la derecha del cuadro de nombres, encima de la cuadrícula',
       area: 'formula', defecto: '', prefijo: 'fx'},
     {id: 'cuadricula', es: 'Cuadrícula', en: 'Grid', donde: 'en el centro', area: 'cuadricula', hoja: true},

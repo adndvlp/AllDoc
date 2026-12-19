@@ -40,7 +40,7 @@ test('el inicio de Python y R sobrevive al pasar una ficha a Markdown común',as
 
 test('una ficha con formato heredado no admite campos del contrato desde cero',async()=>{
   const source=await readContent();
-  const file=source.tree.files.find(item=>item.id==='analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion');
+  const file=source.tree.files.find(item=>item.id==='analisis-de-datos/excel/edicion-y-pegado/pegado-especial');
   file.meta.ensena='rango';
   const result=validate(source.tree,source.legacy,source.defs);
   assert.ok(result.errors.some(error=>error.includes(file.file+':')&&/ensena.*plantilla/.test(error)),result.errors.join('\n'));

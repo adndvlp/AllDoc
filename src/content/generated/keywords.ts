@@ -5048,13 +5048,20 @@ export const keywords: Record<string, readonly string[]> = {
     "libro de Excel",
     "xlsx"
   ],
+  "analisis-de-datos/excel/libro-hojas-y-celdas/fecha-como-numero": [
+    "serial fecha",
+    "número de serie",
+    "fecha"
+  ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/fechas-y-porcentajes": [
     "serial fecha",
     "porcentaje"
   ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas": [
     "duplicar hoja",
-    "mover pestaña"
+    "mover pestaña",
+    "copiar hoja",
+    "cambiar nombre de hoja"
   ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/hoja": [
     "hoja",
@@ -5063,20 +5070,30 @@ export const keywords: Record<string, readonly string[]> = {
     "columnas",
     "pestaña"
   ],
+  "analisis-de-datos/excel/libro-hojas-y-celdas/ir-al-final-de-los-datos": [
+    "Ctrl flechas",
+    "atajo de teclado",
+    "ir al final",
+    "Ctrl+Inicio"
+  ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/navegacion-y-paneles": [
     "Ctrl flechas",
     "freeze panes",
-    "encabezados"
+    "encabezados",
+    "inmovilizar",
+    "fijar fila"
   ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion": [
     "A1",
     "A1:B9",
-    "seleccionar rango"
+    "seleccionar rango",
+    "rango de celdas"
   ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos": [
     "número como texto",
     "fecha",
-    "moneda"
+    "moneda",
+    "formato de número"
   ],
   "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion": [
     "data cleaning",

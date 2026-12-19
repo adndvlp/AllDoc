@@ -283,3 +283,53 @@ test('hoja · una celda seleccionada se escribe y se muestra sin rango', () => {
   assert.equal(hoja({...base, seleccionar: 'A2:B3'}, context).selection, 'A2:B3');
   assert.throws(() => hoja({...base, seleccionar: 'B4'}, context), /selección completa/);
 });
+
+test('hoja · las filas inmovilizadas se dibujan encima de la parte desplazada', () => {
+  const datos = [['Pedido'], [101], [102], [103], [104], [105]];
+  const base = {datos, pestana: 'Pedidos', mostrar: 'A5:A6', seleccionar: 'A6', descripcion: 'Pedidos desplazados.'};
+  const result = hoja({...base, inmovilizar: 1}, context);
+  assert.deepEqual(result.rows.map(row => [row.number, row.fija, row.cells[0].value]), [[1, true, 'Pedido'], [5, false, '104'], [6, false, '105']]);
+  const html = render('hoja', result);
+  assert.match(html, /<tr data-frozen-edge="true">/);
+  assert.match(html, /La fila 1 está inmovilizada/);
+  // Sin inmovilizar, la hoja sigue igual que antes.
+  assert.deepEqual(hoja(base, context).rows.map(row => row.number), [5, 6]);
+  assert.throws(() => hoja({...base, mostrar: 'A1:A6', inmovilizar: 1}, context), /empieza mostrar después de la fila 1/);
+  assert.throws(() => hoja({...base, inmovilizar: 1.5}, context), /inmovilizar/);
+  const {descripcion, ...grid} = base;
+  const excel = interfaz({app: 'excel', hoja: {...grid, inmovilizar: 1}, descripcion: 'Excel con la fila 1 fija.'}, context);
+  assert.equal(excel.hoja.inmovilizadas, 1);
+  assert.match(render('interfaz', excel), /A1 Pedido, A5 104, A6 105 \(seleccionada\); la fila 1 queda inmovilizada/);
+});
+
+test('interfaz · el cuadro Mover o copiar muestra la lista, la casilla y los botones', () => {
+  const dialog = interfaz({app: 'excel-mover-o-copiar', resaltar: ['antes-de-la-hoja', 'crear-una-copia'],
+    valores: {'antes-de-la-hoja': ['Sales', 'Customers', '(mover al final)'], 'crear-una-copia': '☑ Crear una copia'},
+    elegir: {'antes-de-la-hoja': 'Customers'}, descripcion: 'El cuadro Mover o copiar con la casilla marcada.'}, context);
+  assert.deepEqual(dialog.zonas.map(zone => zone.id), ['barra-de-titulo', 'antes-de-la-hoja', 'crear-una-copia', 'botones']);
+  const html = render('interfaz', dialog);
+  assert.match(html, /Antes de la hoja \(Before sheet\), en el centro del cuadro: Sales, Customers \(elegida\), \(mover al final\)\. Resaltada\./);
+  assert.match(html, /data-active="true">Customers</);
+  assert.throws(() => interfaz({app: 'excel-mover-o-copiar', valores: {'antes-de-la-hoja': ['Sales']}, elegir: {'antes-de-la-hoja': 'Leads'}, descripcion: 'x'}, context),
+    /«Leads» no está en la lista de valores\.antes-de-la-hoja/);
+  assert.match(html, /Botones \(Buttons\), abajo del cuadro: Aceptar, Cancelar\./);
+  assert.throws(() => interfaz({app: 'excel-mover-o-copiar', hoja: {datos: [['a']], mostrar: 'A1:A1', seleccionar: 'A1'}, descripcion: 'x'}, context), /no tiene cuadrícula/);
+});
+
+test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
+  const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
+  assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');
+  const html = render('interfaz', excel);
+  assert.match(html, /<td data-selected="true" data-active-cell="true">200<\/td>/);
+  assert.match(html, /<td data-selected="true">300<\/td>/);
+});
+
+test('interfaz · un botón de la cinta muestra su lista abierta y lo elegido', () => {
+  const menu = interfaz({app: 'excel-menu', resaltar: ['boton', 'lista'],
+    valores: {cinta: ['Archivo', 'Inicio', 'Vista'], boton: 'General ▾', lista: ['General', 'Moneda', 'Porcentaje']},
+    elegir: {cinta: 'Inicio', lista: 'Moneda'}, descripcion: 'La lista de formatos de número con Moneda elegida.'}, context);
+  const html = render('interfaz', menu);
+  assert.match(html, /Cinta de opciones \(Ribbon\), debajo de la barra de título: Archivo, Inicio \(elegida\), Vista\./);
+  assert.match(html, /Lista desplegable \(Drop-down list\), debajo del botón, al pulsarlo: General, Moneda \(elegida\), Porcentaje\. Resaltada\./);
+  assert.match(html, /data-column="true"/);
+});
