@@ -3826,27 +3826,27 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones.mdx",
-      "sha256": "48f10b78135d24797c0e8c1f62573d81af17b13aba81c26aa4e263c0b19f8430"
+      "sha256": "c167e7b5d1cdd8756c999206c47ab92f3d30a68ef6e506a2168c67fe994577d9"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/comparaciones.mdx",
-      "sha256": "24038a914aa31a8233e24984ac46e61f299ba26184f63f9d94a3c46b8743f742"
+      "sha256": "9956ab367c5393ea092b31d004167555ad4e04e5fc74c69730881d57d5f28d78"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/concatenacion-con.mdx",
-      "sha256": "df21975767d16cfdd3454a8ea1a103a33829371641fd8a8b049b6c7b50465d33"
+      "sha256": "ee1d3bf555b2b6eed0f8c612d1e753992c1076ab7a252798480f13a1fe30db11"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/definicion.mdx",
-      "sha256": "377c602c70fc73bc23ba794f61a9fbddda78a33faa35dfbd695064da61484648"
+      "sha256": "a09699c3591d9ba123366238fc616859d1c0fa017bf65a5fd7a6c18cee1e0e13"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/operadores-aritmeticos.mdx",
-      "sha256": "206ff89241bbc59fc2de6e0d3c02ee42ef91e6792daeda06d61f6abe9f24b42c"
+      "sha256": "b523c6021e968871d8d0299b4dc612ea919119fe130acf4b74c51c7a243d18d8"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/precedencia-y-parentesis.mdx",
-      "sha256": "65237dbc0cbcc4be2b59c9a862ecc13736754218f9a32469ab7c57122b8da4df"
+      "sha256": "6a942f5973c04cac47804271928812672771688970a57e8cf83b838201f80ff3"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/concat-y-textjoin.mdx",
@@ -4066,7 +4066,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos.mdx",
-      "sha256": "acb25d5577163842ae7bab15a49a4d9c46d27e4a3b2c4f17bade64f23c7aeb09"
+      "sha256": "f127e81242884ebcf0372fe51370b9557c443124db1cc2dc249e7b3b632c7715"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "4ed9bc38cbaa0b16aca1038e21cf366b963312ebe00b2eecf9315bc0ed9bac58"
+      "sha256": "5a953da6cb0c3d88a3f3e1aa75ca05c100164336a61c0cc169ad6ca517a6713c"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "7c0f9e55de583f6a59c419f1d1c258bfe8ba8b18617defd931f3a5792e277a34"
+      "sha256": "b5c063289d01d7569b2afabe9c86f7cecc44a440b3d2ffe5c4e122f430cc561a"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "5e2bbd6b4ef27a752185cf42b2895c87559f3729aafc40e0c3f5d56d316d5dd4"
+      "sha256": "0b4146e50f6bd9d1441646a81daa183c6a2c14930f6891b7fee99a82b22705b4"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19859,10 +19859,6 @@
     {
       "path": "src/content/notes/excel/formulas-reutilizables-y-matrices.ts",
       "sha256": "a6a3bcd30b60a4053ce4f56e0aa10490c3e8dfb737c966fddf0ab22f4ac7cd1e"
-    },
-    {
-      "path": "src/content/notes/excel/formulas-y-operadores.ts",
-      "sha256": "62162d23ee20fe5f983c6c1c095098b0492b01b76e534d6fbacafd8d2f46c6fe"
     },
     {
       "path": "src/content/notes/excel/funciones-de-texto.ts",
@@ -22417,8 +22413,12 @@
       "sha256": "0dc5db0bb445a6049aa7e911e99d45ce5ecd015fd19b22cacb2226c3b578573e"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",
+      "sha256": "173556aa7ffbec04b1b5af23707d3fad9a9f99753d17695009d296d34e7e6bf2"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "c5fce32e62b05792af6d56a4e006b8d87befbcbf1e28205d7c2a40ff76e6536e"
+      "sha256": "90a3b6ce808f653e3186613829ccb7b1a1d1bab22a7a8d27e33195a3c59040ac"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

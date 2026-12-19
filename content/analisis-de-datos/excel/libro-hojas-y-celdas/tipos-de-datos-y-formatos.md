@@ -1,5 +1,6 @@
 ---
 monta: hoja-de-calculo/formato-de-numero
+anticipa: [formula]
 orden: 30
 titulo: Formatos de número
 busqueda: [número como texto, fecha, moneda, formato de número]

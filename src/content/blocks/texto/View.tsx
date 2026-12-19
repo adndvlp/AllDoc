@@ -1,12 +1,11 @@
 import Link from '@docusaurus/Link';
 import type {Inline} from '../../authoring/contracts';
+import {pieces} from './wrap';
 
 // El navegador puede partir una línea tras un guion, así que `-encoding` quedaba como «-» y «encoding»,
 // y parecía una raya de la frase. Una palabra corta con guion no se parte; se puede partir entre palabras.
 function keepHyphenated(value:string) {
-  return value.split(/(\s+)/).map((word,i) => /^\S{2,24}$/.test(word) && word.includes('-')
-    ? <span key={i} style={{whiteSpace:'nowrap'}}>{word}</span>
-    : word);
+  return pieces(value).map(({text,keep},i) => keep ? <span key={i} style={{whiteSpace:'nowrap'}}>{text}</span> : text);
 }
 
 export function RichText({items}: {items:Inline[]}) {

@@ -12,6 +12,7 @@ import {validate as memoria} from '../src/content/blocks/memoria/validate.ts';
 import {validate as datos} from '../src/content/blocks/datos/validate.ts';
 import {validate as terminal} from '../src/content/blocks/terminal/validate.ts';
 import {validate as hoja} from '../src/content/blocks/hoja/validate.ts';
+import {pieces} from '../src/content/blocks/texto/wrap.ts';
 
 const context = {file: 'ficha.md', line: 1, column: 1, resources: new Map()};
 const blocks = await discoverBlocks(undefined, {requireViews: false});
@@ -369,4 +370,11 @@ test('interfaz · un botón de la cinta muestra su lista abierta y lo elegido', 
   assert.match(html, /Cinta de opciones \(Ribbon\), debajo de la barra de título: Archivo, Inicio \(elegida\), Vista\./);
   assert.match(html, /Lista desplegable \(Drop-down list\), debajo del botón, al pulsarlo: General, Moneda \(elegida\), Porcentaje\. Resaltada\./);
   assert.match(html, /data-column="true"/);
+});
+
+test('texto · una fórmula corta en código no se parte en dos líneas', () => {
+  assert.deepEqual(pieces('=(Sales!I2+Sales!I3)*90%'), [{text: '=(Sales!I2+Sales!I3)*90%', keep: true}]);
+  assert.deepEqual(pieces('Main-Class: x'), [{text: 'Main-Class:', keep: true}, {text: ' ', keep: false}, {text: 'x', keep: false}]);
+  // Lo que no es fórmula ni lleva guion sigue partiéndose donde haga falta.
+  assert.deepEqual(pieces('Sales!I2:I5'), [{text: 'Sales!I2:I5', keep: false}]);
 });

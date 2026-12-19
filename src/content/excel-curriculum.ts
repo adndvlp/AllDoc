@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "formulas-y-operadores",
-    "label": "Fórmulas y operadores",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/formulas-y-operadores/definicion",
-        "label": "Definición",
-        "description": "Una fórmula empieza con = y calcula un resultado a partir de constantes, referencias y funciones."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-y-operadores/operadores-aritmeticos",
-        "label": "Operadores aritméticos",
-        "description": "+, -, *, /, ^ y % realizan operaciones numéricas."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-y-operadores/comparaciones",
-        "label": "Comparaciones",
-        "description": "=, <>, >, <, >= y <= producen TRUE o FALSE."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-y-operadores/precedencia-y-parentesis",
-        "label": "Precedencia y paréntesis",
-        "description": "Los operadores siguen un orden; los paréntesis fijan qué se calcula primero."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-y-operadores/concatenacion-con",
-        "label": "Concatenación con &",
-        "description": "Une valores como texto."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones",
-        "label": "Argumentos y funciones",
-        "description": "Una función recibe argumentos dentro de paréntesis; algunos son opcionales."
-      }
-    ]
-  },
-  {
     "key": "referencias",
     "label": "Referencias",
     "children": [

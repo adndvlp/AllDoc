@@ -1,35 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/formulas-y-operadores/definicion": [
-    "formula",
-    "calcular",
-    "igual"
-  ],
-  "analisis-de-datos/excel/formulas-y-operadores/operadores-aritmeticos": [
-    "sumar",
-    "restar",
-    "multiplicar",
-    "dividir"
-  ],
-  "analisis-de-datos/excel/formulas-y-operadores/comparaciones": [
-    "igual",
-    "diferente",
-    "mayor",
-    "menor"
-  ],
-  "analisis-de-datos/excel/formulas-y-operadores/precedencia-y-parentesis": [
-    "orden operaciones",
-    "paréntesis"
-  ],
-  "analisis-de-datos/excel/formulas-y-operadores/concatenacion-con": [
-    "ampersand",
-    "juntar texto"
-  ],
-  "analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones": [
-    "argumentos",
-    "sintaxis",
-    "funciones"
-  ],
   "analisis-de-datos/excel/referencias/definicion": [
     "referencia",
     "A1",

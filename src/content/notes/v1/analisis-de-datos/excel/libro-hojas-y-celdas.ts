@@ -7702,7 +7702,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Rangos y selección"
   },
   "analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos": {
-    "anticipa": [],
+    "anticipa": [
+      "formula"
+    ],
     "comprueba": [
       {
         "datos": [

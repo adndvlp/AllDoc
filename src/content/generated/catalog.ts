@@ -1130,12 +1130,12 @@ group("analisis-de-datos/excel/edicion-y-pegado",[
   ["buscar-y-reemplazar","Buscar y reemplazar","Dices qué texto buscar y por cuál cambiarlo, y Excel recorre las celdas por ti.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/formulas-y-operadores",[
-  ["definicion","Fórmulas y operadores","Una fórmula empieza con = y calcula un resultado a partir de constantes, referencias y funciones.",10,"excel-ironcalc"],
-  ["operadores-aritmeticos","Operadores aritméticos","+, -, *, /, ^ y % realizan operaciones numéricas.",20,"excel-ironcalc"],
-  ["comparaciones","Comparaciones","=, <>, >, <, >= y <= producen TRUE o FALSE.",30,"excel-ironcalc"],
-  ["precedencia-y-parentesis","Precedencia y paréntesis","Los operadores siguen un orden; los paréntesis fijan qué se calcula primero.",40,"excel-ironcalc"],
-  ["concatenacion-con","Concatenación con &","Une valores como texto.",50,"excel-ironcalc"],
-  ["argumentos-y-funciones","Argumentos y funciones","Una función recibe argumentos dentro de paréntesis; algunos son opcionales.",60,"excel-ironcalc"],
+  ["definicion","Fórmulas y operadores","Una fórmula es una receta que la celda guarda. La celda enseña el plato, el resultado; la receta se lee en la barra de fórmulas.",10,"excel-ironcalc"],
+  ["operadores-aritmeticos","Operadores aritméticos","Los operadores son los botones de una calculadora escritos con el teclado.",20,"excel-ironcalc"],
+  ["comparaciones","Comparaciones","Una comparación es una pregunta de sí o no. Excel responde TRUE, que es sí, o FALSE, que es no.",30,"excel-ironcalc"],
+  ["precedencia-y-parentesis","Precedencia y paréntesis","Como en la escuela: primero se multiplica y se divide, y después se suma y se resta. Lo que va entre paréntesis se hace antes que nada.",40,"excel-ironcalc"],
+  ["concatenacion-con","Concatenación con &","El signo & es pegamento: junta lo que tiene a la izquierda con lo que tiene a la derecha, sin añadir espacios.",50,"excel-ironcalc"],
+  ["argumentos-y-funciones","Argumentos y funciones","Una función es una máquina con nombre: le das datos y te devuelve un resultado.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/referencias",[
   ["definicion","Referencias","Una referencia identifica celdas cuyo contenido usa una fórmula.",10,"excel-ironcalc"],
