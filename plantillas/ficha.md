@@ -37,10 +37,16 @@ El doble de un precio es la suma de ese precio consigo mismo. Equivale a multipl
 
 Una libreta cuesta 15 pesos. ¿Cuánto cuestan dos?
 
-| Compra | Suma | Total |
-| --- | --- | --- |
-| Una libreta | 15 | 15 pesos |
-| Dos libretas | 15 + 15 | 30 pesos |
+```datos
+tablas:
+  - nombre: compra
+    columnas: [Compra, Suma, Total]
+    filas:
+      - [Una libreta, '15', 15 pesos]
+      - [Dos libretas, 15 + 15, 30 pesos]
+    resaltar: {filas: [2]}
+descripcion: La segunda fila suma dos veces el precio de una libreta y llega a 30 pesos.
+```
 
 ### Resultado
 

@@ -37,14 +37,23 @@ El doble de un número es el resultado de sumarlo consigo mismo. Es igual al res
 
 Hay tres fichas en cada caja. ¿Cuántas hay en las dos juntas? Cuenta primero una caja y después las dos.
 
-| Caja | Fichas |
-| --- | --- |
-| Primera | ● ● ● |
-| Segunda | ● ● ● |
+```diagrama
+tipo: contenedor
+nodos:
+  - {id: primera, rotulo: Primera caja}
+  - {id: ficha-1, rotulo: Ficha 1, dentro: primera}
+  - {id: ficha-2, rotulo: Ficha 2, dentro: primera}
+  - {id: ficha-3, rotulo: Ficha 3, dentro: primera}
+  - {id: segunda, rotulo: Segunda caja}
+  - {id: ficha-4, rotulo: Ficha 4, dentro: segunda}
+  - {id: ficha-5, rotulo: Ficha 5, dentro: segunda}
+  - {id: ficha-6, rotulo: Ficha 6, dentro: segunda}
+descripcion: Dos cajas iguales. La primera guarda las fichas 1 a 3 y la segunda, las fichas 4 a 6.
+```
 
 ### Resultado
 
-Hay seis fichas en total. Se suman 3 + 3 porque las dos cajas tienen la misma cantidad.
+Hay seis fichas en total. Al contar la segunda caja sigues desde 4 y terminas en 6, lo mismo que sumar 3 + 3 porque las dos cajas tienen la misma cantidad.
 
 ## Comprueba
 

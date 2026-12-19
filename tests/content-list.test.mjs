@@ -5,31 +5,6 @@ import {listContent} from '../scripts/content/list.mjs';
 
 const sample=await readContent('plantillas/contenido');
 
-test('la revisión identifica cada ejemplo de solo texto y reconoce bloques dentro de listas',()=>{
-  const [note]=sample.catalog.notes;
-  const original=sample.bodies.get(note.id);
-  const first=original.ejemplos[0];
-  const key='aritmetica/dobles';
-  assert.match(listContent(sample,key,'review'),/^0 de 1/);
-  const text={tipo:'texto',datos:[{type:'text',value:'Suma los dos precios.'}]};
-  const list=block=>({tipo:'lista',datos:{items:[[block]],start:1}});
-  const body={...original,ejemplos:[first,
-    {id:note.id+'/solo',contenido:[list(text)],resultado:first.contenido},
-    {id:note.id+'/visual',contenido:[list({tipo:'diagrama',datos:{}})]},
-  ]};
-  const revised={...sample,bodies:new Map([[note.id,body]])};
-  assert.match(listContent(revised,'','review'),/1\/1 · matematicas\/aritmetica/);
-  assert.match(listContent(revised,'aritmetica','review'),/1\/1 · matematicas\/aritmetica\/dobles/);
-  const report=listContent(revised,key,'review');
-  assert.match(report,/definicion\.md · Ejemplo \[solo\]/);
-  assert.doesNotMatch(report,/\[visual\]/);
-  const legacy={...sample,cards:new Map([[note.id,{examples:[
-    {id:'curso/1',code:'print(1)'},{id:'curso/2',code:'',blocks:[{tipo:'hoja'}]},
-    {id:'curso/3',steps:['Primero','Después']},
-  ]}]])};
-  assert.match(listContent(legacy,key,'review'),/definicion\.md · Ejemplo \[3\]$/);
-  assert.match(listContent(sample,'sql','review'),/No hay fichas Markdown/);
-});
 test('las consultas orientan desde el área, aunque aún no tenga tecnologías',()=>{
   const areas=listContent(sample);
   assert.match(areas,/ia · IA/);

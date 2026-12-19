@@ -20,12 +20,12 @@ const body = [
 const legacyBody = '## Explicación\nEl doble de tres es seis.\n## Ejemplo [1]\nVALOR\n### Resultado\n6\n## Para recordar\nSuma.';
 const without = name => body.replace(new RegExp('## '+name+'\\n[^]*?(?=\\n## |$)'),'');
 
-test('la plantilla contiene una tabla accesible y un ejemplo con identidad propia', () => {
+test('la plantilla contiene una maqueta accesible y un ejemplo con identidad propia', () => {
   const card = parseNote(sample,{blocks});
   assert.equal(card.ejemplos[0].id, sample.id+'/ejemplo');
-  const table=card.ejemplos[0].contenido.find(b => b.tipo === 'tabla');
-  assert.equal(table.datos.rows.length, 2);
-  assert.equal(table.datos.head.length,2);
+  const boxes=card.ejemplos[0].contenido.find(b => b.tipo === 'diagrama');
+  assert.deepEqual(boxes.datos.raices.map(box => [box.rotulo, box.hijos.length]), [['Primera caja', 3], ['Segunda caja', 3]]);
+  assert.match(boxes.datos.descripcion, /fichas 1 a 3.*fichas 4 a 6/);
 });
 
 test('el contrato desde cero reparte cada sección y sus respuestas plegables', () => {

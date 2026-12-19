@@ -20,7 +20,7 @@ export function validate(raw: Record<string, unknown>) {
 export const visual = false;
 ```
 
-El registro rechaza un bloque que no exporte `visual`. Si los datos validados mezclan contenido y disposición, exporta también `lectura(datos)`. Devuelve los textos que el lector lee como contenido, y la ruta de cada tecnología solo busca conceptos en ellos. Por ejemplo, la interfaz devuelve los valores escritos por el autor y el nombre de las zonas resaltadas, pero no las etiquetas de la apariencia.
+El registro rechaza un bloque que no exporte `visual`. Si el validador comprueba cifras contra un libro registrado, lanza el error con la regla de la auditoría: `throw Object.assign(Error(mensaje), {rule: 'A7'})`. Así `content:audit` lo clasifica como A7. Si los datos validados mezclan contenido y disposición, exporta también `lectura(datos)`. Devuelve los textos que el lector lee como contenido, y la ruta de cada tecnología solo busca conceptos en ellos. Por ejemplo, la interfaz devuelve los valores escritos por el autor y el nombre de las zonas resaltadas, pero no las etiquetas de la apariencia.
 
 El archivo `View.tsx` se ejecuta en React. Debe poder renderizar el contenido inicial en el servidor y sin interacción.
 

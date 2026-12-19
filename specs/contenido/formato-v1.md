@@ -315,6 +315,42 @@ Para una representación o un motor todavía sin registrar consulta la [guía de
 
 ## Revisión de autor
 
-Para encontrar ejemplos sin apoyo dentro de un grupo, ejecuta `npm run content:review -- excel/libro-hojas-y-celdas`. Sustituye el curso y el grupo por los tuyos.
+Para comprobar un grupo con las reglas de la [auditoría](07-didactica.md#7-auditoría-automática), ejecuta `npm run content:audit -- excel/libro-hojas-y-celdas`. Sustituye el curso y el grupo por los tuyos. También puedes indicar un área, una tecnología o una ficha, como `excel/libro-hojas-y-celdas/definicion`. Cada error indica el archivo, la línea y la regla.
+- Las fichas con `plantilla: curso` aparecen como pendientes.
+- Los avisos A6 señalan palabras que quizá no se entienden.
+- `content:review` es el nombre anterior del comando y sigue funcionando.
+
+**Cifras que salen de un libro.** Si una tabla de `datos` copia filas de un libro registrado, declara la pestaña en `fuente`. La auditoría comprueba que cada fila esté en el libro.
+
+```datos
+tablas:
+  - nombre: ventas
+    fuente: excel-ventas@1/Sales
+    columnas: [order_id, amount]
+    filas: [[101, 200], [102, 300]]
+descripcion: Dos ventas copiadas de la pestaña Sales.
+```
+
+Una gráfica puede declarar la columna que da nombre a cada barra y la que se suma. Con `filtro`, solo se suman las filas que cumplen esos valores.
+
+```grafica
+tipo: barras
+titulo: Ventas completadas por canal
+valores:
+  - [Online, 800]
+  - [Store, 400]
+fuente: {datos: excel-ventas@1, pestana: Sales, etiqueta: channel, valor: amount, filtro: {status: completed}}
+```
+
+**Salidas comprobadas en el motor.** Después de ejecutar un ejemplo con código, registra su salida en `_salidas.json`, junto a `_technology.md`. Muestra esa misma salida en `### Resultado` con un bloque `text` o `terminal`. Si el código o el resultado cambian sin actualizar el registro, la auditoría falla.
+
+```json
+{
+  "motor": "Python 3.12",
+  "salidas": {
+    "tablas/total/ejemplo": {"codigo": "print(3 + 5)", "salida": "8"}
+  }
+}
+```
 
 Antes de publicar, repasa la [revisión de cada ficha](07-didactica.md#8-revisión-de-cada-ficha). El validador comprueba la estructura. Que la ficha se entienda requiere leerla como alguien que empieza de cero.

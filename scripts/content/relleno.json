@@ -1,0 +1,20 @@
+{
+  "descripcion": "Frases de relleno que la auditoría rechaza (regla A5). Se comparan sin distinguir mayúsculas y como palabras completas. Añade una frase cuando se repita en fichas y no enseñe nada.",
+  "frases": [
+    "practica este ejemplo en",
+    "con las funciones indicadas en la ficha",
+    "con el entorno indicado en la ficha",
+    "como puedes ver",
+    "como se puede ver",
+    "como ya sabes",
+    "como hemos visto",
+    "es muy fácil",
+    "es muy sencillo",
+    "fácil, ¿verdad?",
+    "simplemente",
+    "obviamente",
+    "no te preocupes",
+    "veamos un ejemplo",
+    "en este ejemplo veremos"
+  ]
+}

@@ -48,6 +48,8 @@ const libraries = {_compartidas: 'shared', _supuestos: 'assumption'};
 export async function readTree(root, {knownAreas = [],knownGroups = new Map()} = {}) {
   const files = [];
   const errors = [];
+  // Salidas del motor registradas por tecnología. La auditoría las compara con cada resultado (regla A7).
+  const outputs = [];
   const known = new Set(knownAreas);
   async function read(folder, name, file, record) {
     try {
@@ -93,6 +95,13 @@ export async function readTree(root, {knownAreas = [],knownGroups = new Map()} =
       const file = ['content',...parts,name].join('/');
       if (entry.isSymbolicLink()) {
         errors.push(diagnostic({file},'Elimina el enlace simbólico y usa una fuente local.'));
+      } else if (depth === 2 && name === '_salidas.json' && entry.isFile()) {
+        try {
+          const text = decoder.decode(await readFile(join(folder,name)));
+          outputs.push({file, toolKey: parts.join('/'), text, data: JSON.parse(text)});
+        } catch {
+          errors.push(diagnostic({file},'Revisa el JSON y su codificación UTF-8.'));
+        }
       } else if (entry.isDirectory() && !depth && libraries[name]) {
         await library([name]);
       } else if (entry.isDirectory()) {
@@ -114,5 +123,5 @@ export async function readTree(root, {knownAreas = [],knownGroups = new Map()} =
   });
   if (info?.isDirectory()) await walk([]);
   else if (info) errors.push(diagnostic({file:'content'},'La raíz debe ser un directorio local.'));
-  return {files, errors};
+  return {files, errors, outputs};
 }

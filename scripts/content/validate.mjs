@@ -23,6 +23,8 @@ const fields = {
   mount: ['monta','busqueda','anticipa','practica'],
 };
 const pair = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Regla de la auditoría (specs/contenido/07-didactica.md §7) para cada campo de la cabecera de una ficha.
+const headerRules = {ensena:'A1', terminos:'A1', referencia:'A1', plantilla:'A1', monta:'A3', anticipa:'A4'};
 const icons = new Set(['arrow','data','web','ai','search','close','book','layers','check','star']);
 const isText = value => typeof value === 'string' && value.trim().length > 0;
 const byOrder = (a,b) => a.orden - b.orden;
@@ -171,9 +173,44 @@ function dependencies(notes, sources, ids, errors, warnings) {
   for (const note of notes) visit(note.id);
 }
 
+// Salidas del motor que una tecnología registra en _salidas.json. Cada clave es grupo/ficha/clave de un ejemplo con código.
+function registeredOutputs(records, bodies, errors, rules) {
+  const outputs = new Map(), examples = new Map();
+  for (const body of bodies.values()) for (const example of body.ejemplos) examples.set(example.id,example);
+  for (const record of records) {
+    const fail = (at,message) => {
+      const text = diagnostic(at,message);
+      errors.push(text);
+      rules.set(text,'A7');
+    };
+    const spot = key => {
+      const index = record.text.indexOf(JSON.stringify(key));
+      if (index < 0) return {file:record.file};
+      const before = record.text.slice(0,index);
+      return {file:record.file, line:before.split('\n').length, column:index - before.lastIndexOf('\n')};
+    };
+    const {motor,salidas} = record.data ?? {};
+    if (!isText(motor) || !salidas || typeof salidas !== 'object' || Array.isArray(salidas) || Object.keys(record.data).length !== 2) {
+      fail({file:record.file},'Escribe en _salidas.json solo motor, con el nombre y la versión, y salidas.');
+      continue;
+    }
+    for (const [key,item] of Object.entries(salidas)) {
+      const example = examples.get(record.toolKey+'/'+key);
+      if (!example?.contenido.some(block => block.tipo === 'codigo')) {
+        fail(spot(key),`La salida registrada «${key}» no corresponde a ningún ejemplo con código de content/${record.toolKey}. Usa grupo/ficha/clave.`);
+      } else if (!item || typeof item.codigo !== 'string' || typeof item.salida !== 'string' || Object.keys(item).length !== 2) {
+        fail(spot(key),`Escribe en «${key}» solo codigo y salida, como textos.`);
+      } else outputs.set(example.id,{motor:motor.trim(),codigo:item.codigo,salida:item.salida,file:record.file});
+    }
+  }
+  return outputs;
+}
+
 // La validación no importa índices generados. Las dos entradas se combinan solo por sus identidades.
 export function validate(tree, legacy, defs) {
   const errors = [...tree.errors], warnings = [];
+  // Regla de la auditoría de cada error que la tiene. Los demás son errores de validación.
+  const rules = new Map();
   const catalog = {areas:[], technologies:[], groups:[], notes:[]};
   const cards = new Map();
   const keywords = {}, bodies = new Map(), practice = [], sources = new Map(), links = [];
@@ -227,7 +264,11 @@ export function validate(tree, legacy, defs) {
     const toolKey = areaId+'/'+tool;
     const course = defs.courses?.get(toolKey);
     const parent = kind === 'note' ? parts.join('/') : parts.slice(0,-1).join('/');
-    const report = (key, message) => errors.push(diagnostic(where(file,key),message));
+    const report = (key, message) => {
+      const text = diagnostic(where(file,key),message);
+      errors.push(text);
+      if ((kind === 'note' || kind === 'shared') && headerRules[key]) rules.set(text,headerRules[key]);
+    };
     const before = errors.length;
     validateHeader(file,report,library);
     if (kind === 'assumption' || kind === 'shared') {
@@ -241,7 +282,10 @@ export function validate(tree, legacy, defs) {
           errors.push(diagnostic(at,'Una ficha compartida no usa probar. Redefine el ejemplo en el montaje de cada tecnología con práctica.'));
         }});
         library.set(file.key,{file,body});
-      } catch (error) {errors.push(error.message);}
+      } catch (error) {
+        errors.push(error.message);
+        if (error.rule) rules.set(error.message,error.rule);
+      }
       continue;
     }
     const key = course && kind==='technology' ? 'slot/'+toolKey : parent + '/' + meta.orden;
@@ -315,13 +359,14 @@ export function validate(tree, legacy, defs) {
         }
       };
       const profile = meta.practica === false ? undefined : profiles.get(toolKey);
-      const step = {group:parent,orden:meta.orden,source:file,where:key => where(file,key),docId:id,href:'/apuntes/'+id,titulo:common.titulo};
+      // origin es la ficha compartida de un montaje: allí están las secciones que hereda.
+      const step = {group:parent,orden:meta.orden,source:file,origin:source?.file,where:key => where(file,key),docId:id,href:'/apuntes/'+id,titulo:common.titulo};
+      const literal = meta.plantilla==='curso';
       try {
         if (meta.plantilla !== undefined && (!course || meta.plantilla !== 'curso')) {
           report('plantilla','Quita plantilla. Solo las fichas de cursos convertidos admiten curso.');
           continue;
         }
-        const literal = meta.plantilla==='curso';
         const context = {...defs,literal,adaptExample:literal ? undefined : course?.adapt,
           onLink:(href,at) => links.push({href,at}),onTry(language,at) {
           if (!profile || profile.language !== language) errors.push(diagnostic(at,`Para usar ${language} probar habilita una práctica compatible.`));
@@ -367,7 +412,10 @@ export function validate(tree, legacy, defs) {
         keywords[id] = meta.busqueda ?? source?.file.meta.busqueda ?? [];
         const visual=defs.visualReviews?.get(id);
         if (visual && !includesBlock(body,visual)) warnings.push(diagnostic(file,'Añade un bloque '+visual+' para mostrar el procedimiento.'));
-      } catch (error) {errors.push(error.message);}
+      } catch (error) {
+        errors.push(error.message);
+        if (error.rule && !literal) rules.set(error.message,error.rule);
+      }
     }
   }
   catalog.areas.sort(byOrder);
@@ -388,12 +436,16 @@ export function validate(tree, legacy, defs) {
   // La ruta de una tecnología sigue el menú: primero los grupos ya publicados y después los nuevos, cada uno por orden.
   const position = step => [existing.has(step.group) ? 0 : 1, groups.get(step.group).orden, step.orden];
   const compare = (a,b) => position(a).map((value,i) => value - position(b)[i]).find(Boolean) ?? ordinal(a.docId,b.docId);
-  const ways = routes({library,packages,blocks:defs.blocks,technologies:[...entries].map(([toolKey,list]) => ({
+  const rutas = [...entries].map(([toolKey,list]) => ({
+    toolKey,
     file: technologies.get(toolKey)?.file ?? {file:'content/'+toolKey+'/_technology.md'},
     supone: technologies.get(toolKey)?.supone ?? [],
     entries: list.sort(compare),
-  }))});
+  }));
+  const ways = routes({library,packages,blocks:defs.blocks,technologies:rutas});
   errors.push(...ways.errors);
+  for (const [text,rule] of ways.rules) rules.set(text,rule);
+  const outputs = registeredOutputs(tree.outputs ?? [],bodies,errors,rules);
   for (const [docId,page] of pages) {
     const ruta = ways.pages.get(docId);
     if (ruta && (ruta.antes.length || ruta.supone.length || ruta.anticipa.length)) page.ruta = ruta;
@@ -408,6 +460,7 @@ export function validate(tree, legacy, defs) {
   }
   const starters=courseStarters(defs.courses ?? new Map(),{cards,bodies,sources,errors,partial:defs.partial});
   return {catalog,bodies,cards,keywords,practice,starters,pages,routes:ways.pages,
+    rules,library,packages,rutas,outputs,
     errors:errors.sort(byPosition),warnings:warnings.sort(byPosition)};
 }
 

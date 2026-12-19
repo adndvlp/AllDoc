@@ -90,6 +90,6 @@ test('la ausencia de un apoyo previsto solo genera un aviso en la ficha marcada'
   assert.deepEqual(result.errors,[]);
   assert.equal(result.warnings.length,1);
   assert.match(result.warnings[0],/definicion.*hoja/);
-  requested.set(original.id,'tabla');
+  requested.set(original.id,'diagrama');
   assert.deepEqual(validate(input,legacy,{...defs,visualReviews:requested}).warnings,[]);
 });

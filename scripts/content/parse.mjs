@@ -146,7 +146,8 @@ export function readBlock(node, source, context) {
   try {
     return {tipo, datos:module.validate(raw,{...at,resources:context.resources ?? new Map(),languages:context.languages ?? languages})};
   } catch (error) {
-    fail(`${tipo} · ${error.message}`);
+    // Un bloque puede marcar su error con una regla de la auditoría, por ejemplo A7 si las cifras no coinciden con su fuente.
+    throw Object.assign(Error(diagnostic(at, `${tipo} · ${error.message}`)), error.rule && {rule:error.rule});
   }
 }
 
@@ -162,7 +163,10 @@ export function parseNote(source, context) {
   }
   const keys = new Set();
   let section, example, destination, header, tries = 0, implicit = false;
-  const invalid = (node,message) => { throw Error(diagnostic(node ? position(source,node) : {file:source.file}, message)); };
+  // Estructura de la ficha (A1). En un montaje, una sección desconocida es un error de la ruta (A3).
+  const invalid = (node,message) => {
+    throw Object.assign(Error(diagnostic(node ? position(source,node) : {file:source.file}, message)), {rule:context.partial ? 'A3' : 'A1'});
+  };
   function complete() {
     if (destination && !destination.length) invalid(header, 'Completa el contenido de ' + toString(header) + '.');
     if (section === 'ejemplos' && !example.resultado) invalid(header, 'Falta ### Resultado para ' + example.id);

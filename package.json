@@ -5,6 +5,7 @@
   "description": "Apuntes personales para recordar conceptos de un vistazo.",
   "scripts": {
     "content:list": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs list",
+    "content:audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs audit",
     "content:review": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs review",
     "content:validate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs validate",
     "content:generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs generate",

@@ -37,7 +37,7 @@ Dentro de cada anexo se sigue el orden indicado. Las tareas repetibles se ejecut
 | 5. Proveedores del editor | Alta | Los [19 perfiles activos](verification/contenido/E4.md) usan el contrato. Dos configuraciones están disponibles para tecnologías nuevas. |
 | 6. Pilotos de Excel, Power BI y Tableau | Alta | Los tres cursos se editan en Markdown. Se reescribió un ejemplo visual en cada uno. |
 | 7. Migración del resto | Alta | Progresiva. [25 cursos convertidos](verification/contenido/F4.md) y nueve con fichas especializadas que admiten ampliaciones. |
-| 8. Fichas desde cero | Máxima | Diseño completo en [G · Fichas para aprender desde cero](contenido/07-didactica.md). [G1](verification/contenido/G1.md) implementa el contrato de ficha y su lectura. [G2](verification/contenido/G2.md) añade fichas compartidas montables y la ruta completa. [G3](verification/contenido/G3.md) añade las maquetas. Siguiente entrega: G4. |
+| 8. Fichas desde cero | Máxima | Diseño completo en [G · Fichas para aprender desde cero](contenido/07-didactica.md). [G1](verification/contenido/G1.md) implementa el contrato de ficha y su lectura. [G2](verification/contenido/G2.md) añade fichas compartidas montables y la ruta completa. [G3](verification/contenido/G3.md) añade las maquetas. [G4](verification/contenido/G4.md) añade la auditoría `content:audit`. Siguiente entrega: G5. |
 
 ### Encargo listo para copiar
 

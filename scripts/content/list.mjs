@@ -1,5 +1,4 @@
 import {composeCatalog} from '../../src/content/compose.ts';
-import {reviewContent} from './review.mjs';
 
 function suggest(file,entries,previous=0) {
   const last=entries.reduce((order,entry)=>Math.max(order,entry.orden),previous*10);
@@ -8,8 +7,7 @@ function suggest(file,entries,previous=0) {
 }
 
 // Usa el árbol de trabajo para no recomendar un orden que acaba de ocuparse.
-export function listContent(content,query='',mode='list') {
-  if (mode==='review' && !query) return reviewContent(content);
+export function listContent(content,query='') {
   const {legacy,catalog,defs,practice}=content;
   const published=composeCatalog(legacy,catalog);
   const tools=[];
@@ -32,7 +30,6 @@ export function listContent(content,query='',mode='list') {
   const parts=query.replace(/^content\//,'').replace(/\/$/,'').split('/');
   const area=parts.length===1 && published.catalog.find(area=>area.id===parts[0]);
   if (area) {
-    if (mode==='review') return reviewContent(content,area.id);
     const count=legacy.areas.find(original=>original.id===area.id)?.items.length ?? 0;
     const newTools=catalog.technologies.filter(tool=>tool.areaId===area.id && !tool.slot);
     return [
@@ -50,7 +47,6 @@ export function listContent(content,query='',mode='list') {
   const chapters=topic.sections ?? [];
   const historical=legacy.groups.get(key) ?? [];
   if (!tail.length) {
-    if (mode==='review') return reviewContent(content,key);
     const newGroups=catalog.groups.filter(group=>group.toolKey===key && !historical.some(old=>old.id===group.id));
     return [
       'Grupo nuevo en content/'+key+'/ · '+suggest('_group.md',newGroups)+' · incluye definicion.md',
@@ -59,7 +55,6 @@ export function listContent(content,query='',mode='list') {
   }
   const group=chapters.find(group=>group.id===tail[0]);
   if (!group) throw missing();
-  if (mode==='review') return reviewContent(content,key+'/'+group.id);
   const path=key+'/'+group.id+'/';
   const notes=catalog.notes.filter(note=>note.id.startsWith(path)).sort((a,b)=>a.orden-b.orden);
   const preset=practice.find(binding=>binding.toolKey===key)?.preset;

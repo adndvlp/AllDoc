@@ -49,9 +49,9 @@ Para probar el editor prepara [los recursos de práctica](../README.md#ejecutar)
 - Para ofrecer SQL con datos de ejemplo, elige `practica: sqlite-negocio` en `_technology.md` y usa `sql probar` en la ficha. Solo se puede elegir una configuración por tecnología.
 - En los [cursos convertidos](../content/analisis-de-datos) una ficha nueva hereda el laboratorio o la descarga. Usa [ficha.md](ficha.md) directamente. La marca `plantilla: curso` conserva los ejemplos anteriores. Consulta el [contrato v1](../specs/contenido/formato-v1.md#cursos-convertidos) si los editas.
 
-## Encontrar fichas que necesitan un apoyo
+## Auditar las fichas
 
-Usa `npm run content:review` para contar, por tecnología, las fichas Markdown con algún ejemplo de puro texto. Acota la búsqueda con `npm run content:review -- excel` y luego con `npm run content:review -- excel/libro-hojas-y-celdas`. La última consulta indica el archivo y el ejemplo. Las listas de pasos cuentan como texto si no contienen código, una tabla u otro bloque de apoyo. La consulta solo lee las fichas.
+Usa `npm run content:audit` para contar, por tecnología, las fichas que cumplen el contrato desde cero y las pendientes. Acota la búsqueda con `npm run content:audit -- excel` y luego con `npm run content:audit -- excel/libro-hojas-y-celdas`. Cada error indica el archivo, la línea y la regla de la [auditoría](../specs/contenido/07-didactica.md#7-auditoría-automática), por ejemplo una idea intuitiva sin maqueta (A2). Ni el código ni las tablas Markdown cuentan como maqueta. La consulta solo lee las fichas. Las tres fichas de esta carpeta pasan la auditoría sin errores ni avisos.
 
 Para mejorar una ficha existente, conserva el nombre y los identificadores de los ejemplos. Si tiene `plantilla: curso`, puedes añadir una hoja o gráfica al final del ejemplo, justo antes de `### Resultado`. Para cambiar a la plantilla completa sigue [las reglas de los cursos convertidos](../specs/contenido/formato-v1.md#cursos-convertidos).
 

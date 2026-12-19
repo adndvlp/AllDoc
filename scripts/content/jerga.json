@@ -1,0 +1,13 @@
+{
+  "descripcion": "Diccionario de jerga de la auditoría (regla A6, aviso). «ingles» enumera palabras inglesas que se avisan aunque vayan en minúscula si ningún concepto de la ruta las enseña. «permitidas» son nombres propios que no necesitan ficha. Los nombres de las tecnologías del catálogo se permiten sin escribirlos aquí.",
+  "ingles": [
+    "array", "backend", "batch", "bug", "bytecode", "cache", "callback", "commit", "dashboard", "dataset", "debug", "debugger",
+    "default", "deploy", "endpoint", "feature", "file", "folder", "framework", "frontend", "hardcode", "input", "key", "log",
+    "merge", "output", "path", "performance", "pipeline", "plugin", "pull", "push", "query", "render", "runtime", "script",
+    "string", "timestamp", "value", "workflow", "workspace"
+  ],
+  "permitidas": [
+    "Android", "Apple", "Chrome", "Edge", "Firefox", "GitHub", "Google", "Linux", "Mac", "macOS", "Microsoft", "Office",
+    "Safari", "Unicode", "Windows"
+  ]
+}

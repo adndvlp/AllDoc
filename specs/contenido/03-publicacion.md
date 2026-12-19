@@ -111,7 +111,7 @@ En [docusaurus.config.ts](../../docusaurus.config.ts) modificar `noteBodyChunks`
 | `npm run content:preview` | Generar y arrancar el servidor local existente. Para reflejar otra edición repetir la generación |
 | `npm run content:preview -- --solo-lectura` | Generar e iniciar solo Docusaurus en el puerto 3000 con los controles de práctica desactivados |
 | `npm run content:list` | Mostrar rutas, nombres reservados y órdenes disponibles para crear áreas, tecnologías, grupos y fichas |
-| `npm run content:review` | Identificar ejemplos sin código, tabla ni apoyo visual por tecnología, grupo o archivo |
+| `npm run content:audit` | Auditar el contrato desde cero por área, tecnología, grupo o ficha. Informa de las fichas en el contrato, pendientes, errores y avisos ([§7 de G](07-didactica.md#7-auditoría-automática)). `content:review` es su alias |
 
 Unificar los cuatro comandos en `scripts/content/cli.mjs`. `validate` y `check` solo leen. `check` también compara el manifiesto y las huellas con el plan, incluso si el árbol está vacío. Usar código de salida 1 ante errores o diferencias. `preview` inicia `npm start` solo después de generar correctamente. Añadir `tests/content-sync.test.mjs` a la suite que ya descubre `npm test` y ejecutar `content:check` antes de compilar en [el flujo de publicación](../../.github/workflows/deploy.yml). Documentar el flujo en el README al habilitarlo. Las pruebas no despliegan ni modifican la rama publicada.
 

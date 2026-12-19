@@ -30,14 +30,14 @@ export function mount(shared, partial, id, meta, source) {
   });
   for (const key of own.keys()) {
     const heading = new RegExp('^## Ejemplo' + (key === 'ejemplo' ? '' : ' \\[' + key + '\\]'), 'm');
-    throw Error(diagnostic(locate(source, heading), `La ficha compartida ${meta.monta} no tiene ## Ejemplo [${key}]. Redefine un ejemplo que exista.`));
+    throw Object.assign(Error(diagnostic(locate(source, heading), `La ficha compartida ${meta.monta} no tiene ## Ejemplo [${key}]. Redefine un ejemplo que exista.`)), {rule: 'A3'});
   }
   body.anticipa = [...new Set([...shared.anticipa, ...(meta.anticipa ?? [])])];
   return body;
 }
 
 // Un bloque puede exportar lectura(datos) para decir qué texto es contenido y cuál es solo disposición.
-function strings(value, out, blocks) {
+export function strings(value, out, blocks) {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) for (const item of value) strings(item, out, blocks);
   else if (value && typeof value === 'object') {
@@ -58,22 +58,29 @@ export function noteText(note, blocks) {
 
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const word = /[\p{L}\p{N}_]/u;
-const plain = term => !/\p{Lu}/u.test(term) && /^[\p{L}\p{N} -]+$/u.test(term);
+export const plain = term => !/\p{Lu}/u.test(term) && /^[\p{L}\p{N} -]+$/u.test(term);
 // Las formas en minúsculas valen como palabra completa sin distinguir mayúsculas. Las demás se buscan exactas.
 export function pattern(term) {
   const before = word.test(term[0]) ? '(?<![\\p{L}\\p{N}_])' : '';
   const after = word.test(term.at(-1)) ? '(?![\\p{L}\\p{N}_])' : '';
   return new RegExp(before + escape(term).replaceAll(' ', '\\s+') + after, plain(term) ? 'giu' : 'gu');
 }
-const normal = term => plain(term) ? term.toLocaleLowerCase('es') : term;
+export const normal = term => plain(term) ? term.toLocaleLowerCase('es') : term;
 
 /**
  * Comprueba cada ruta y devuelve los datos de «Antes de empezar» por documento.
  * technologies: [{file, supone, entries:[{docId, href, titulo, note, source, where, group, orden}]}] en orden de lectura.
  * library: fichas compartidas por clave familia/ficha. packages: conocimientos supuestos por identificador.
+ * rules asigna a cada error su regla de la auditoría: A3 si la ruta no está completa y A4 si el orden falla.
  */
 export function routes({technologies, library, packages, blocks}) {
   const errors = [];
+  const rules = new Map();
+  const fail = (rule, at, message) => {
+    const text = diagnostic(at, message);
+    errors.push(text);
+    rules.set(text, rule);
+  };
   const pages = new Map();
   const patterns = new Map();
   const find = term => patterns.get(term) ?? patterns.set(term, pattern(term)).get(term);
@@ -82,13 +89,13 @@ export function routes({technologies, library, packages, blocks}) {
     entries.forEach((entry, i) => {
       const {ensena, terminos} = entry.note;
       if (taught.has(ensena)) {
-        errors.push(diagnostic(entry.where('ensena'), `El concepto «${ensena}» ya se enseña en ${entries[taught.get(ensena)].docId}. Cada concepto se enseña una sola vez por ruta.`));
+        fail('A3', entry.where('ensena'), `El concepto «${ensena}» ya se enseña en ${entries[taught.get(ensena)].docId}. Cada concepto se enseña una sola vez por ruta.`);
       } else taught.set(ensena, i);
       for (const term of terminos) {
         const key = normal(term);
         const other = owner.get(key);
         if (other !== undefined && other !== i) {
-          errors.push(diagnostic(entry.where('terminos'), `El término «${term}» ya pertenece a «${entries[other].note.ensena}» en esta ruta. Usa una forma propia.`));
+          fail('A3', entry.where('terminos'), `El término «${term}» ya pertenece a «${entries[other].note.ensena}» en esta ruta. Usa una forma propia.`);
         } else owner.set(key, i);
       }
     });
@@ -119,9 +126,9 @@ export function routes({technologies, library, packages, blocks}) {
         } else if (!reported.has(candidate.package ?? candidate.library)) {
           reported.add(candidate.package ?? candidate.library);
           const shared = candidate.library ?? [...library].find(([, item]) => item.body.terminos.some(t => normal(t) === normal(candidate.term)))?.[0];
-          errors.push(diagnostic(at, shared
+          fail('A3', at, shared
             ? `Usas «${candidate.term}», pero ninguna ficha anterior de esta ruta lo enseña. Añade un archivo con monta: ${shared} en content/${entry.group} con un orden menor que ${entry.orden}.`
-            : `Usas «${candidate.term}», pero ninguna ficha anterior de esta ruta lo enseña. Enséñalo antes o, si esta tecnología da por sabidas las «${packages.get(candidate.package).titulo}», declara supone: ${candidate.package} en ${file.file}.`));
+            : `Usas «${candidate.term}», pero ninguna ficha anterior de esta ruta lo enseña. Enséñalo antes o, si esta tecnología da por sabidas las «${packages.get(candidate.package).titulo}», declara supone: ${candidate.package} en ${file.file}.`);
         }
       }
       return found;
@@ -147,10 +154,10 @@ export function routes({technologies, library, packages, blocks}) {
           const key = [...new Set(path)].sort().join();
           if (!cycles.has(key)) {
             cycles.add(key);
-            errors.push(diagnostic(at, `Rompe el ciclo ${path.map(k => entries[k].note.ensena).join(' → ')}: cada ficha usa la otra. Enseña un concepto sin el otro o fusiónalos.`));
+            fail('A3', at, `Rompe el ciclo ${path.map(k => entries[k].note.ensena).join(' → ')}: cada ficha usa la otra. Enseña un concepto sin el otro o fusiónalos.`);
           }
         } else {
-          errors.push(diagnostic(at, `Usas «${term}» antes de enseñarlo: se enseña en una ficha posterior, ${entries[j].docId}. Muévela antes o declara anticipa: [${entries[j].note.ensena}].`));
+          fail('A4', at, `Usas «${term}» antes de enseñarlo: se enseña en una ficha posterior, ${entries[j].docId}. Muévela antes o declara anticipa: [${entries[j].note.ensena}].`);
         }
       }
     });
@@ -165,5 +172,5 @@ export function routes({technologies, library, packages, blocks}) {
       });
     });
   }
-  return {errors, pages};
+  return {errors, pages, rules};
 }

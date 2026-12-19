@@ -19,7 +19,7 @@ Para revisar las fichas sin preparar los motores ejecuta `npm run content:previe
 
 Los [25 cursos de análisis de datos](content/analisis-de-datos) admiten fichas en Markdown. Puedes ver cómo se escribe [una selección en Excel](content/analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion.md) o [read_csv de pandas](content/analisis-de-datos/pandas/importar-datos/read-csv.md). SQL y los ocho lenguajes compilados aceptan [ampliaciones con Markdown](specs/contenido/formato-v1.md#ampliar-un-curso-con-fichas-especializadas) y conservan el flujo específico de sus ejemplos originales. Consulta el [estado de la migración](specs/verification/contenido/README.md) y [cómo añadir un bloque o proveedor](specs/contenido/extensiones.md).
 
-Para localizar ejemplos con instrucciones de puro texto usa `npm run content:review`. Filtra por tecnología o grupo con `npm run content:review -- excel/libro-hojas-y-celdas`. La consulta indica qué Markdown abrir y qué ejemplo revisar.
+Para ver cuántas fichas cumplen ya el contrato desde cero usa `npm run content:audit`. Filtra por tecnología, grupo o ficha con `npm run content:audit -- excel/libro-hojas-y-celdas`. Cada error indica el archivo, la línea y la regla que incumple.
 
 ## Ejecutar
 

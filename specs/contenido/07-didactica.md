@@ -272,7 +272,7 @@ Todos los bloques nuevos siguen la [guía de extensiones](extensiones.md):
 
 ## 7. Auditoría automática
 
-`npm run content:audit -- [área|tecnología|tecnología/grupo]` sustituye a `content:review` y conserva ese nombre como alias. Solo lee archivos. Informa del avance por tecnología: fichas en el contrato nuevo, fichas pendientes y errores. Incluye las fichas especializadas como pendientes hasta que tengan su capa didáctica (G7).
+`npm run content:audit -- [área|tecnología|tecnología/grupo|tecnología/grupo/ficha]` sustituye a `content:review` y conserva ese nombre como alias. Solo lee archivos. Informa del avance por tecnología: fichas en el contrato nuevo, fichas pendientes y errores. Incluye las fichas especializadas como pendientes hasta que tengan su capa didáctica (G7).
 
 | Regla | Error si… |
 | --- | --- |
@@ -283,6 +283,43 @@ Todos los bloques nuevos siguen la [guía de extensiones](extensiones.md):
 | A5 · Relleno | «Para recordar» copia otra línea. Aparece una frase de relleno registrada. |
 | A6 · Jerga (aviso) | Una palabra de código en línea, en inglés o con mayúscula inicial dentro de una frase no se resuelve a ningún concepto. Se revisa a mano. |
 | A7 · Datos | Una hoja, unos datos o una gráfica no coinciden con el conjunto registrado del que dicen provenir. Un resultado ejecutable no coincide con la salida del motor. |
+
+**Cómo se aplican las reglas** ([audit.mjs](../../scripts/content/audit.mjs), desde G4):
+
+- **Pendientes y errores.**
+  - Una ficha con `plantilla: curso`, o una especializada sin capa didáctica, incumple A1 por su formato. Se cuenta como **pendiente**, no como error, y su motivo lleva la etiqueta A1. Así la base de partida da 6.848 pendientes y 0 errores.
+  - El comando termina con código 1 si hay errores en la selección. Los pendientes y los avisos no cambian el código.
+  - Una tecnología se cierra con cero errores y cero pendientes.
+- **Errores de la validación.**
+  - A1, A3 y A4, y las cifras de A7, los detecta `content:validate`, porque impiden generar la ficha. La auditoría los recoge con su regla en lugar de detenerse.
+  - Un error de validación sin regla, como un enlace roto, se informa como «Validación».
+- **A2.** Cuentan los bloques cuyo módulo exporta `visual = true`, también dentro de una lista. Un ejemplo cumple si tiene uno en su contenido o en su resultado.
+- **A5.**
+  - Una frase de «Para recordar» de tres palabras o más no puede repetir otra frase de la ficha. La comparación ignora mayúsculas y puntuación.
+  - Las frases de relleno están en [relleno.json](../../scripts/content/relleno.json). Se buscan como palabras completas y sin distinguir mayúsculas.
+- **A6, solo aviso.** Se revisan las palabras de los párrafos, las listas y las tablas, sin «Si vienes de…».
+  - **Candidatas:**
+    - las palabras del código en línea;
+    - las de la lista `ingles` de [jerga.json](../../scripts/content/jerga.json);
+    - las que empiezan con mayúscula fuera del inicio de una frase.
+  - **No se revisan:** lo que va entre paréntesis (el nombre en inglés de §3), las palabras de una letra y las que llevan cifras, como `B3`.
+  - **Una candidata se resuelve con:**
+    - un término de la ruta;
+    - un término de un paquete supuesto o de una ficha compartida;
+    - el nombre de una tecnología del catálogo;
+    - la lista `permitidas`;
+    - un texto que el lector ve en una maqueta de la ficha.
+  - El código no cuenta como maqueta: mostrar una palabra en un bloque de código no la explica.
+- **A7 · Cifras.**
+  - Una tabla de `datos` puede declarar `fuente: libro/pestaña`. Cada fila debe estar en esa pestaña con esas columnas.
+  - Una `grafica` puede declarar `fuente` con `datos`, `pestana`, `etiqueta`, `valor` y un `filtro` opcional. Cada barra debe valer la suma de `valor` para su etiqueta.
+  - `hoja` lee el libro registrado directamente, así que no puede discrepar.
+  - Los libros son los recursos de práctica registrados, como `excel-ventas@1`.
+- **A7 · Salidas.**
+  - Cada tecnología registra en `content/<área>/<tecnología>/_salidas.json` la salida del motor de sus ejemplos con código. El archivo lleva `motor`, con el nombre y la versión, y `salidas`, cuyas claves son `grupo/ficha/clave` y cuyos valores tienen `codigo` y `salida`.
+  - La auditoría no ejecuta nada. Compara el código del ejemplo con el registrado, y la salida con el primer bloque `text` o `terminal` del resultado.
+  - Una clave que no corresponde a ningún ejemplo es un error de validación. Un ejemplo con `probar` y sin salida registrada genera un aviso.
+  - Quien redacta el grupo en G8 ejecuta el ejemplo en su motor y registra la salida, según el punto 12 de §8.
 
 ## 8. Revisión de cada ficha
 
@@ -380,7 +417,7 @@ Dos apariencias de `interfaz`, la de `excel` y una de prueba, deben compartir el
 
 ### G5 · Ficha modelo de Excel
 
-**Prueba inicial.** `npm run content:audit -- excel/libro-hojas-y-celdas/definicion` falla en A1–A3.
+**Prueba inicial.** `npm run content:audit -- excel/libro-hojas-y-celdas/definicion` la muestra pendiente por A1, porque lleva `plantilla: curso`. Si se quita `plantilla` sin reescribirla, la auditoría falla en A1 con archivo y línea.
 
 **Cambio.**
 - Reescribir `definicion.md` de «Libro, hojas y celdas» con el contrato. Si enseña más de un concepto, se divide en fichas nuevas y se conservan los IDs.

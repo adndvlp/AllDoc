@@ -9,20 +9,30 @@ export async function run(args=process.argv.slice(2),tool) {
     root:{type:'string',default:'.'},transfer:{type:'string'},'solo-lectura':{type:'boolean'},
   }});
   const [command,query] = positionals;
-  const queryCommand=command==='list' || command==='review';
+  // review es el nombre anterior de audit y se conserva como alias.
+  const audit=command==='audit' || command==='review';
+  const queryCommand=command==='list' || audit;
   if (positionals.length > (queryCommand?2:1) || (!queryCommand && !['validate','generate','check','preview'].includes(command))) {
-    throw Error('Elige validate, generate, check, preview, list o review. Para list y review puedes indicar área, tecnología o tecnología/grupo.');
+    throw Error('Elige validate, generate, check, preview, list o audit. Para list y audit puedes indicar área, tecnología, tecnología/grupo o, en audit, una ficha.');
   }
   const root = resolve(values.root);
   const readOnly=values['solo-lectura'];
   if (readOnly && command!=='preview') throw Error('Usa --solo-lectura con content:preview.');
   if (values.transfer && command !== 'generate') throw Error('La transferencia requiere generate.');
   const content = await readContent(join(root,'content'));
+  // La auditoría informa de los errores de validación con su regla en lugar de detenerse en ellos.
+  if (audit) {
+    const {auditContent}=await import('./audit.mjs');
+    const result=auditContent(content,query);
+    console.log(result.report);
+    if (result.errors.length) process.exitCode=1;
+    return;
+  }
   for (const warning of content.warnings) console.warn('Aviso · ' + warning);
   if (content.errors.length) throw Error(content.errors.join('\n'));
   if (queryCommand) {
     const {listContent}=await import('./list.mjs');
-    console.log(listContent(content,query,command));
+    console.log(listContent(content,query));
     return;
   }
   const {areas,technologies,groups,notes} = content.catalog;
