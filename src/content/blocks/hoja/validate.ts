@@ -68,3 +68,11 @@ export function validate(raw: Options, {resources}: BlockContext) {
   return {columns,rows,selection:raw.seleccionar,sheet:raw.pestana,description:raw.descripcion,
     count:(selection.bottom-selection.top+1)*(selection.right-selection.left+1)};
 }
+
+// Cuenta como apoyo visual en la auditoría (specs/contenido/07-didactica.md §6).
+export const visual = true;
+
+// La ruta lee de la hoja lo que el lector ve como contenido: pestaña, selección, valores y descripción.
+export function lectura(datos: ReturnType<typeof validate>): string[] {
+  return [datos.sheet, datos.selection, datos.description, ...datos.rows.flatMap(row => row.cells.map(cell => cell.value))];
+}

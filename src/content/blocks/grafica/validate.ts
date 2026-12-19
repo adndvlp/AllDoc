@@ -17,3 +17,6 @@ export function validate(raw: BarChart) {
   }
   return {title:raw.titulo, bars:raw.valores.map(([label,value]) => ({label,value,percent:max ? value/max*100 : 0}))};
 }
+
+// Cuenta como apoyo visual en la auditoría (specs/contenido/07-didactica.md §6).
+export const visual = true;

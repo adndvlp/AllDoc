@@ -7,3 +7,6 @@ export function validate(raw: {head: Inline[][]; rows: Inline[][][]}) {
   }
   return raw;
 }
+
+// No cuenta como apoyo visual: el lector lo lee como texto (specs/contenido/07-didactica.md §6).
+export const visual = false;

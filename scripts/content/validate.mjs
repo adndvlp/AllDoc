@@ -388,7 +388,7 @@ export function validate(tree, legacy, defs) {
   // La ruta de una tecnología sigue el menú: primero los grupos ya publicados y después los nuevos, cada uno por orden.
   const position = step => [existing.has(step.group) ? 0 : 1, groups.get(step.group).orden, step.orden];
   const compare = (a,b) => position(a).map((value,i) => value - position(b)[i]).find(Boolean) ?? ordinal(a.docId,b.docId);
-  const ways = routes({library,packages,technologies:[...entries].map(([toolKey,list]) => ({
+  const ways = routes({library,packages,blocks:defs.blocks,technologies:[...entries].map(([toolKey,list]) => ({
     file: technologies.get(toolKey)?.file ?? {file:'content/'+toolKey+'/_technology.md'},
     supone: technologies.get(toolKey)?.supone ?? [],
     entries: list.sort(compare),

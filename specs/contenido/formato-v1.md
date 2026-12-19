@@ -203,6 +203,66 @@ valores:
   - [Sur, 1050]
 ```
 
+**Maquetas.** Dibujan una interfaz, una estructura, la memoria, unos datos o una terminal. Todas exigen `descripcion`: el texto que lee quien no ve la maqueta. Sin color, lo resaltado sigue marcado con texto, un borde o un símbolo.
+
+Interfaz de una aplicación. `resaltar` marca una o varias zonas y muestra su nombre en español y en inglés. `valores` cambia lo que muestra cada zona, y `hoja` rellena la cuadrícula, con 8 columnas y 12 filas como mucho. Si una zona no existe, el error enumera las válidas. Por ahora la única aplicación es `excel`, y cada una se añadirá cuando su tecnología se reescriba.
+
+```interfaz
+app: excel
+resaltar: cuadro-de-nombres
+valores:
+  barra-de-formulas: =B2*2
+hoja:
+  datos: [[Producto, Precio], [Lápiz, 5]]
+  mostrar: A1:B2
+  seleccionar: B2
+descripcion: El cuadro de nombres muestra B2, la celda seleccionada.
+```
+
+Diagrama de cajas anidadas (`contenedor`), de árbol (`arbol`) o de pasos unidos por flechas (`flujo`). En los dos primeros, `dentro` indica el nodo que contiene a otro. En un flujo, cada flecha es `[desde, hasta, rótulo]` y une pasos consecutivos.
+
+```diagrama
+tipo: flujo
+nodos:
+  - {id: fuente, rotulo: hola.cbl}
+  - {id: programa, rotulo: Programa}
+  - {id: salida, rotulo: 'Hola, mundo'}
+flechas:
+  - [fuente, programa, compilar]
+  - [programa, salida, ejecutar]
+descripcion: El compilador convierte el código fuente en un programa que se ejecuta.
+```
+
+Memoria. Una casilla por valor, con su índice desde `desde`, que vale 0 si se omite. `fuera` muestra posiciones sin casilla, justo antes o después de las casillas, y `grupos` les pone nombre.
+
+```memoria
+casillas: [H, o, l, a]
+grupos: [{nombre: texto, desde: 0, hasta: 3}]
+resaltar: [1]
+fuera: [4]
+descripcion: La palabra ocupa las casillas 0 a 3. La posición 4 no existe.
+```
+
+Datos antes y después de una operación. Con `operacion`, la última tabla es el resultado. `resaltar` admite `filas` contadas desde 1, `columnas` por nombre y `celdas` como `[fila, columna]`.
+
+```datos
+tablas:
+  - {nombre: ventas, columnas: [producto, importe], filas: [[Lápiz, 5], [Cuaderno, 20]], resaltar: {filas: [2]}}
+  - {nombre: resultado, columnas: [producto, importe], filas: [[Cuaderno, 20]]}
+operacion: importe > 10
+descripcion: El filtro conserva solo la venta de más de 10.
+```
+
+Terminal. Cada línea es `escribe`, lo que teclea el lector, o `muestra`, lo que responde el programa. `indicador` vale `$` si se omite.
+
+```terminal
+lineas:
+  - escribe: cobc -x hola.cbl
+  - escribe: ./hola
+  - muestra: Hola, mundo
+descripcion: Compilas el programa y lo ejecutas.
+```
+
 **Código.** Un bloque `python` presenta código copiable. Una tecnología con `practica: python-basico` en `_technology.md` puede ofrecer el ejemplo siguiente en el editor. «Probar» prepara el código. Para ejecutarlo pulsa «Ejecutar».
 
 ```python probar

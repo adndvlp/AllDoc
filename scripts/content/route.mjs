@@ -36,20 +36,23 @@ export function mount(shared, partial, id, meta, source) {
   return body;
 }
 
-function strings(value, out) {
+// Un bloque puede exportar lectura(datos) para decir qué texto es contenido y cuál es solo disposición.
+function strings(value, out, blocks) {
   if (typeof value === 'string') out.push(value);
-  else if (Array.isArray(value)) for (const item of value) strings(item, out);
+  else if (Array.isArray(value)) for (const item of value) strings(item, out, blocks);
   else if (value && typeof value === 'object') {
-    for (const [key, item] of Object.entries(value)) if (!hidden.has(key)) strings(item, out);
+    const reader = typeof value.tipo === 'string' && 'datos' in value ? blocks?.get(value.tipo)?.lectura : undefined;
+    if (reader) out.push(...reader(value.datos));
+    else for (const [key, item] of Object.entries(value)) if (!hidden.has(key)) strings(item, out, blocks);
   }
   return out;
 }
 
 // Texto que lee quien sigue la ruta. La comparación con otras herramientas es opcional y no cuenta.
-export function noteText(note) {
+export function noteText(note, blocks) {
   const out = [note.titulo];
-  for (const key of sections) strings(note[key], out);
-  for (const example of note.ejemplos) strings([example.titulo, example.contenido, example.resultado], out);
+  for (const key of sections) strings(note[key], out, blocks);
+  for (const example of note.ejemplos) strings([example.titulo, example.contenido, example.resultado], out, blocks);
   return out.join('\n');
 }
 
@@ -69,7 +72,7 @@ const normal = term => plain(term) ? term.toLocaleLowerCase('es') : term;
  * technologies: [{file, supone, entries:[{docId, href, titulo, note, source, where, group, orden}]}] en orden de lectura.
  * library: fichas compartidas por clave familia/ficha. packages: conocimientos supuestos por identificador.
  */
-export function routes({technologies, library, packages}) {
+export function routes({technologies, library, packages, blocks}) {
   const errors = [];
   const pages = new Map();
   const patterns = new Map();
@@ -100,7 +103,7 @@ export function routes({technologies, library, packages}) {
       for (const term of item.body.terminos) if (!owner.has(normal(term)) && !known.has(normal(term))) candidates.push({term, library: key});
     }
     const uses = entries.map((entry, i) => {
-      let text = noteText(entry.note);
+      let text = noteText(entry.note, blocks);
       for (const term of entry.note.terminos) text = text.replace(find(term), ' ');
       const found = new Map();
       const reported = new Set();

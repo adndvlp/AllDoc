@@ -1,0 +1,242 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readdir, readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {discoverBlocks} from '../scripts/content/parse.mjs';
+import {noteText} from '../scripts/content/route.mjs';
+import {render, visibleText} from './fixtures/content/view.ts';
+import {checkApp, validate as interfaz} from '../src/content/blocks/interfaz/validate.ts';
+import {apps} from '../src/content/blocks/interfaz/apps/index.ts';
+import {validate as diagrama} from '../src/content/blocks/diagrama/validate.ts';
+import {validate as memoria} from '../src/content/blocks/memoria/validate.ts';
+import {validate as datos} from '../src/content/blocks/datos/validate.ts';
+import {validate as terminal} from '../src/content/blocks/terminal/validate.ts';
+import {validate as hoja} from '../src/content/blocks/hoja/validate.ts';
+
+const context = {file: 'ficha.md', line: 1, column: 1, resources: new Map()};
+const blocks = await discoverBlocks(undefined, {requireViews: false});
+
+test('cada bloque declara si cuenta como apoyo visual', () => {
+  const visual = [...blocks].filter(([, module]) => module.visual === true).map(([name]) => name).sort();
+  assert.deepEqual(visual, ['datos', 'diagrama', 'grafica', 'hoja', 'interfaz', 'memoria', 'terminal']);
+  for (const [name, module] of blocks) assert.equal(typeof module.visual, 'boolean', name);
+});
+
+test('ningún bloque carga la sesión ni los motores de práctica', async () => {
+  const root = 'src/content/blocks';
+  const files = (await readdir(root, {recursive: true})).filter(file => /\.(ts|tsx)$/.test(file));
+  assert.ok(files.length > 20);
+  for (const file of files) {
+    const source = await readFile(join(root, file), 'utf8');
+    for (const [, path] of source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
+      assert.doesNotMatch(path, /practice|PracticePanel|runtime/i, file);
+    }
+  }
+});
+
+// interfaz: una maqueta polimórfica por aplicación.
+const excel = {
+  app: 'excel', resaltar: 'cuadro-de-nombres', valores: {'barra-de-formulas': '=B2*2'},
+  hoja: {datos: [['Producto', 'Precio'], ['Lápiz', 5]], mostrar: 'A1:B2', seleccionar: 'B2:B2'},
+  descripcion: 'Excel con la celda B2 seleccionada. El cuadro de nombres muestra B2.',
+};
+const prueba = {
+  id: 'prueba', nombre: 'Prueba', columnas: '1fr 2fr', plantilla: ['menu menu', 'panel lienzo'], acento: '#5b6cff',
+  zonas: [
+    {id: 'menu', es: 'Menú', en: 'Menu', donde: 'arriba', area: 'menu', defecto: 'Archivo'},
+    {id: 'panel', es: 'Panel', en: 'Panel', donde: 'a la izquierda', area: 'panel'},
+    {id: 'lienzo', es: 'Lienzo', en: 'Canvas', donde: 'a la derecha', area: 'lienzo', hoja: true},
+  ],
+};
+
+test('interfaz · Excel nombra cada zona en español e inglés y muestra la cuadrícula', () => {
+  const result = interfaz(excel, context);
+  const name = result.zonas.find(zone => zone.id === 'cuadro-de-nombres');
+  assert.equal(name.valor, 'B2');
+  assert.equal(name.resaltada, true);
+  assert.equal(result.zonas.find(zone => zone.id === 'barra-de-formulas').valor, '=B2*2');
+  assert.deepEqual(result.hoja.rows[1].cells.map(cell => cell.value), ['Lápiz', '5']);
+  assert.equal(result.hoja.rows[1].cells[1].selected, true);
+  assert.match(render('interfaz', result), /Name Box/);
+});
+
+test('interfaz · una zona inexistente enumera las válidas', () => {
+  assert.throws(() => interfaz({...excel, resaltar: 'barra-formulas'}, context), /«barra-formulas».*barra-de-formulas.*cuadro-de-nombres/);
+  assert.throws(() => interfaz({...excel, valores: {formula: '=1'}}, context), /«formula».*Usa/);
+  assert.throws(() => interfaz({...excel, app: 'calc'}, context), /«calc».*excel/);
+  assert.throws(() => interfaz({...excel, descripcion: ''}, context), /descripcion/);
+});
+
+test('interfaz · sin color, la zona resaltada lleva su nombre y la alternativa describe todas', () => {
+  const html = render('interfaz', interfaz(excel, context));
+  assert.match(visibleText(html), /Cuadro de nombres \(Name Box\)/);
+  assert.doesNotMatch(visibleText(html), /Cinta de opciones \(Ribbon\)/);
+  assert.match(html, /class="sr-only"[^>]*>.*Cinta de opciones \(Ribbon\), debajo de la barra de título/s);
+  assert.match(html, /Cuadro de nombres \(Name Box\), a la izquierda de la barra de fórmulas: B2\. Resaltada\./);
+  assert.match(html, /<figcaption[^>]*>Excel con la celda B2 seleccionada/);
+});
+
+test('interfaz · dos apariencias comparten el contrato y el lector común', () => {
+  for (const app of apps.values()) assert.doesNotThrow(() => checkApp(app), app.id);
+  const registry = new Map([['prueba', prueba]]);
+  const own = interfaz({app: 'prueba', resaltar: ['panel'], valores: {panel: ['Uno', 'Dos']},
+    hoja: {datos: [['A'], [1]], mostrar: 'A1:A2', seleccionar: 'A2:A2'}, descripcion: 'Una aplicación de prueba.'}, context, registry);
+  const base = interfaz(excel, context);
+  assert.deepEqual(Object.keys(own).sort(), Object.keys(base).sort());
+  assert.deepEqual(Object.keys(own.zonas[0]).sort(), Object.keys(base.zonas[0]).sort());
+  assert.match(visibleText(render('interfaz', own)), /Panel \(Panel\).*Uno.*Dos/);
+  assert.throws(() => checkApp({...prueba, plantilla: ['menu menu', 'panel otra']}), /otra/);
+  assert.throws(() => checkApp({...prueba, zonas: [...prueba.zonas, prueba.zonas[0]]}), /menu/);
+});
+
+// diagrama: contenedor, árbol o flujo.
+const book = {tipo: 'contenedor', descripcion: 'Un libro contiene hojas y cada hoja contiene celdas.', nodos: [
+  {id: 'caja-libro', rotulo: 'Libro'}, {id: 'caja-hoja', rotulo: 'Hoja', dentro: 'caja-libro'}, {id: 'caja-celda', rotulo: 'Celda B2', dentro: 'caja-hoja'}]};
+const flow = {tipo: 'flujo', descripcion: 'El compilador convierte el código fuente en un programa que se ejecuta.', nodos: [
+  {id: 'fuente', rotulo: 'hola.cbl'}, {id: 'programa', rotulo: 'Programa'}, {id: 'salida', rotulo: 'Hola, mundo'}],
+  flechas: [['fuente', 'programa', 'compilar'], ['programa', 'salida', 'ejecutar']]};
+const tree = {tipo: 'arbol', descripcion: 'El nivel 01 agrupa a los niveles 05.', nodos: [
+  {id: 'cliente', rotulo: '01 CLIENTE'}, {id: 'nombre', rotulo: '05 NOMBRE', dentro: 'cliente'}, {id: 'saldo', rotulo: '05 SALDO', dentro: 'cliente'}]};
+
+test('diagrama · contenedores, árbol y flujo se ordenan sin bibliotecas', () => {
+  const nested = diagrama(book);
+  assert.equal(nested.raices[0].rotulo, 'Libro');
+  assert.equal(nested.raices[0].hijos[0].hijos[0].rotulo, 'Celda B2');
+  assert.deepEqual(diagrama(flow).pasos.map(step => step.nodos.map(node => node.rotulo)), [['hola.cbl'], ['Programa'], ['Hola, mundo']]);
+  assert.deepEqual(diagrama(flow).pasos[1].entradas.map(edge => edge.rotulo), ['compilar']);
+  assert.equal(diagrama(tree).raices[0].hijos.length, 2);
+});
+
+test('diagrama · un nodo sin rótulo, una referencia o un ciclo se rechazan', () => {
+  assert.throws(() => diagrama({...book, nodos: [...book.nodos, {id: 'vacia'}]}), /«vacia».*rótulo/);
+  assert.throws(() => diagrama({...book, nodos: [{id: 'a', rotulo: 'A', dentro: 'b'}]}), /«b»/);
+  assert.throws(() => diagrama({...flow, flechas: [...flow.flechas, ['salida', 'fuente', 'otra vez']]}), /ciclo/);
+  assert.throws(() => diagrama({...flow, flechas: [...flow.flechas, ['fuente', 'salida', 'directo']]}), /pasos consecutivos/);
+  assert.throws(() => diagrama({...book, flechas: [['caja-libro', 'caja-hoja']]}), /flechas/);
+});
+
+test('diagrama · sin color, cada rótulo y cada flecha se leen como texto', () => {
+  const html = render('diagrama', diagrama(flow));
+  assert.match(visibleText(html), /hola\.cbl.*compilar.*Programa.*ejecutar.*Hola, mundo/);
+  assert.match(html, /class="sr-only"[^>]*>.*hola\.cbl → Programa: compilar/s);
+  assert.match(html, /<figcaption[^>]*>El compilador convierte/);
+  assert.match(render('diagrama', diagrama(book)), /class="sr-only"[^>]*>.*Libro contiene Hoja/s);
+});
+
+// memoria: casillas con índice.
+const word = {casillas: ['H', 'o', 'l', 'a'], grupos: [{nombre: 'texto', desde: 0, hasta: 3}], resaltar: [1], fuera: [4],
+  descripcion: 'La palabra Hola ocupa cuatro casillas, de la 0 a la 3.'};
+
+test('memoria · cada casilla tiene índice y una posición inexistente se marca', () => {
+  const result = memoria(word);
+  assert.deepEqual(result.casillas.map(cell => [cell.indice, cell.valor, cell.existe]), [[0, 'H', true], [1, 'o', true], [2, 'l', true], [3, 'a', true], [4, '', false]]);
+  assert.equal(result.casillas[1].resaltada, true);
+  assert.deepEqual(result.grupos, [{nombre: 'texto', desde: 0, hasta: 3, columna: 1, ancho: 4}]);
+  assert.equal(memoria({...word, desde: 1, resaltar: [4], fuera: undefined, grupos: undefined}).casillas.at(-1).indice, 4);
+});
+
+test('memoria · resaltar fuera de las casillas indica el intervalo válido', () => {
+  assert.throws(() => memoria({...word, resaltar: [7]}), /7.*0 a 4/);
+  assert.throws(() => memoria({...word, grupos: [{nombre: 'texto', desde: 2, hasta: 9}]}), /«texto».*0 a 3/);
+  assert.throws(() => memoria({...word, fuera: [2]}), /2/);
+});
+
+test('memoria · sin color, la casilla resaltada y la inexistente se distinguen con texto', () => {
+  const html = render('memoria', memoria(word));
+  assert.match(visibleText(html), /sin casilla/);
+  assert.match(visibleText(html), /▲/);
+  assert.match(html, /class="sr-only"[^>]*>.*<th[^>]*>Índice/s);
+  assert.match(html, /<figcaption[^>]*>La palabra Hola/);
+});
+
+// datos: tablas con una operación.
+const sales = {
+  tablas: [
+    {nombre: 'ventas', columnas: ['producto', 'importe'], filas: [['Lápiz', 5], ['Cuaderno', 20]], resaltar: {filas: [2]}},
+    {nombre: 'resultado', columnas: ['producto', 'importe'], filas: [['Cuaderno', 20]], resaltar: {columnas: ['importe']}},
+  ],
+  operacion: 'importe > 10', descripcion: 'El filtro conserva solo la venta de más de 10.',
+};
+
+test('datos · las tablas de entrada y salida conservan la operación', () => {
+  const result = datos(sales);
+  assert.equal(result.operacion, 'importe > 10');
+  assert.equal(result.tablas.length, 2);
+  assert.deepEqual(result.tablas[0].filas[1].map(cell => cell.resaltada), [true, true]);
+  assert.deepEqual(result.tablas[1].filas[0].map(cell => cell.resaltada), [false, true]);
+  assert.equal(result.tablas[1].columnas[1].resaltada, true);
+  assert.equal(datos({...sales, operacion: undefined, tablas: [sales.tablas[0]]}).operacion, null);
+});
+
+test('datos · una fila de otro ancho nombra la tabla y la fila', () => {
+  const wide = structuredClone(sales);
+  wide.tablas[0].filas[1].push('extra');
+  assert.throws(() => datos(wide), /fila 2 de «ventas».*3 valores.*2 columnas/);
+  assert.throws(() => datos({...sales, operacion: undefined, tablas: [{...sales.tablas[0], resaltar: {columnas: ['precio']}}]}), /«precio»/);
+  assert.throws(() => datos({...sales, tablas: [sales.tablas[0]]}), /operación.*dos tablas/);
+});
+
+test('datos · sin color, lo resaltado se marca y la operación se lee', () => {
+  const html = render('datos', datos(sales));
+  assert.match(html, /<mark[^>]*>Cuaderno<\/mark>/);
+  assert.match(visibleText(html), /ventas.*importe > 10.*resultado/);
+  assert.match(html, /<figcaption[^>]*>El filtro conserva/);
+});
+
+// terminal: lo que escribe el lector y lo que muestra el programa.
+const session = {indicador: '$', lineas: [{escribe: 'cobc -x hola.cbl'}, {escribe: './hola'}, {muestra: 'Hola, mundo'}],
+  descripcion: 'Compilas hola.cbl y ejecutas el programa, que muestra un saludo.'};
+
+test('terminal · distingue lo que se escribe de lo que se muestra', () => {
+  const result = terminal(session);
+  assert.deepEqual(result.lineas.map(line => [line.tipo, line.texto]), [['escribe', 'cobc -x hola.cbl'], ['escribe', './hola'], ['muestra', 'Hola, mundo']]);
+  assert.equal(result.indicador, '$');
+  assert.equal(terminal({...session, indicador: undefined}).indicador, '$');
+});
+
+test('terminal · una línea sin tipo indica su número', () => {
+  assert.throws(() => terminal({...session, lineas: [{escribe: 'ls'}, 'archivo.txt']}), /línea 2.*escribe o muestra/);
+  assert.throws(() => terminal({...session, lineas: [{escribe: 'ls', muestra: 'a'}]}), /línea 1/);
+  assert.throws(() => terminal({...session, lineas: []}), /líneas/);
+});
+
+test('terminal · sin color, el indicador y la alternativa separan entrada y salida', () => {
+  const html = render('terminal', terminal(session));
+  assert.match(visibleText(html), /\$ cobc -x hola\.cbl \$ \.\/hola Hola, mundo/);
+  assert.match(html, /class="sr-only"[^>]*>Escribes: <\/span>cobc/);
+  assert.match(html, /class="sr-only"[^>]*>La terminal muestra: <\/span>Hola, mundo/);
+});
+
+test('la ruta solo lee de una maqueta lo que el lector ve como contenido', () => {
+  const sheet = hoja({datos: [['Producto'], ['Lápiz']], pestana: 'Ventas', mostrar: 'A1:A2', seleccionar: 'A2:A2', descripcion: 'Una columna.'}, context);
+  const text = noteText({titulo: 'Ficha', objetivo: [{tipo: 'interfaz', datos: interfaz(excel, context)}, {tipo: 'hoja', datos: sheet}],
+    ejemplos: [{titulo: 'Ejemplo', contenido: [{tipo: 'diagrama', datos: diagrama(book)}], resultado: []}]}, blocks);
+  assert.match(text, /Cuadro de nombres/);
+  assert.match(text, /=B2\*2/);
+  assert.doesNotMatch(text, /Cinta de opciones|Ribbon/);
+  assert.match(text, /Lápiz/);
+  assert.doesNotMatch(text, /\bA1\b/);
+  assert.match(text, /Celda B2/);
+  assert.doesNotMatch(text, /caja-/);
+});
+
+test('las cinco maquetas se escriben en Markdown dentro de una ficha', async () => {
+  const {readSource} = await import('../scripts/content/read.mjs');
+  const {parseNote} = await import('../scripts/content/parse.mjs');
+  const {ficha} = await import('./fixtures/content/desde-cero.mjs');
+  const fences = [
+    '```interfaz\napp: excel\nresaltar: cuadro-de-nombres\nhoja:\n  datos: [[Producto, Precio], [Lápiz, 5]]\n  mostrar: A1:B2\n  seleccionar: B2\ndescripcion: Excel con B2 seleccionada.\n```',
+    '```diagrama\ntipo: contenedor\nnodos:\n  - {id: libro, rotulo: Libro}\n  - {id: hoja, rotulo: Hoja, dentro: libro}\ndescripcion: El libro contiene la hoja.\n```',
+    '```memoria\ncasillas: [H, o, l, a]\nfuera: [4]\ndescripcion: Cuatro casillas y una posición sin casilla.\n```',
+    '```datos\ntablas:\n  - {nombre: ventas, columnas: [producto], filas: [[Lápiz]]}\ndescripcion: Una tabla con una venta.\n```',
+    '```terminal\nlineas:\n  - escribe: ./hola\n  - muestra: Hola\ndescripcion: Ejecutas el programa.\n```',
+  ];
+  const text = ficha({titulo: 'Maquetas', orden: 10, ensena: 'maqueta', objetivo: 'Ver cada maqueta.', idea: 'Cada maqueta dibuja algo.',
+    ejemplo: fences.join('\n\n'), resultado: 'Se ven las cinco.', recordar: 'Hay cinco maquetas.'});
+  const note = parseNote({...readSource(text, 'maquetas.md'), id: 'a/b/c/maquetas'}, {blocks, literal: false});
+  assert.deepEqual(note.ejemplos[0].contenido.map(block => block.tipo), ['interfaz', 'diagrama', 'memoria', 'datos', 'terminal']);
+  assert.equal(note.ejemplos[0].contenido[0].datos.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'B2');
+  const broken = text.replace('resaltar: cuadro-de-nombres', 'resaltar: nombre');
+  assert.throws(() => parseNote({...readSource(broken, 'maquetas.md'), id: 'a/b/c/maquetas'}, {blocks, literal: false}),
+    /maquetas\.md:\d+:\d+ · interfaz · Zona «nombre» desconocida/);
+});

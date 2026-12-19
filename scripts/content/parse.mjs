@@ -21,6 +21,7 @@ export async function discoverBlocks(folder = blockRoot, {requireViews = true} =
     }
     const entry = await import(pathToFileURL(join(dir, 'validate.ts')).href);
     if (typeof entry.validate !== 'function') throw Error('Falta validate en ' + name);
+    if (typeof entry.visual !== 'boolean') throw Error('Exporta visual = true o false en ' + name + '/validate.ts');
     blocks.set(name, entry);
   }
   return blocks;

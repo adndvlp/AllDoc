@@ -9,3 +9,6 @@ export function validate(raw: {language: string; code: string; probar: boolean; 
   if (!(context?.languages ?? languages).has(raw.language) || !raw.code.trim()) throw Error('Escribe código e indica su lenguaje o usa text.');
   return raw;
 }
+
+// No cuenta como apoyo visual: el lector lo lee como texto (specs/contenido/07-didactica.md §6).
+export const visual = false;

@@ -262,7 +262,7 @@ Todos los bloques nuevos siguen la [guía de extensiones](extensiones.md):
 
 | Bloque | Contrato | Uso típico |
 | --- | --- | --- |
-| `interfaz` | `app`, `resaltar`, `valores` por zona, `hoja` opcional para la cuadrícula y `descripcion`. Cada aplicación es un módulo de apariencia en `src/content/blocks/interfaz/apps/<app>.tsx` que declara sus zonas con nombre en español e inglés. Una zona desconocida produce un error que enumera las válidas. | Excel, Google Sheets, Power Query, Power BI, Tableau, Alteryx, Snowflake, Databricks y Airflow |
+| `interfaz` | `app`, `resaltar`, `valores` por zona, `hoja` opcional para la cuadrícula y `descripcion`. Cada aplicación es un módulo de datos en `src/content/blocks/interfaz/apps/<app>.ts` que declara sus zonas con nombre en español e inglés y su plantilla de CSS grid. Es `.ts` y no `.tsx` porque el validador se ejecuta en Node al generar. Una zona desconocida produce un error que enumera las válidas. | Excel, Google Sheets, Power Query, Power BI, Tableau, Alteryx, Snowflake, Databricks y Airflow |
 | `diagrama` | `tipo: contenedor`, `arbol` o `flujo`. Nodos y flechas con rótulo. Disposición propia en HTML o SVG, sin bibliotecas de terceros. En pantallas estrechas se apila en vertical. | Libro ⊃ hojas ⊃ celdas, niveles de COBOL, compilar y ejecutar, flujos de datos |
 | `memoria` | Secuencia de casillas con índice, valor, agrupaciones con nombre y resaltado. Una posición sin casilla se indica de forma explícita. | Arrays, cadenas, bytes, registros, pila, `PIC S9(5)V99` |
 | `datos` | Una o varias tablas con una `operacion` opcional entre ellas. Resalta filas, columnas o celdas. | Estado de entrada y salida en pandas, SQL, Power Query, dbt, Alteryx y Spark |

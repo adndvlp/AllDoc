@@ -1,0 +1,99 @@
+import type {BlockContext} from '../../authoring/contracts.ts';
+import {validate as sheet} from '../hoja/validate.ts';
+import {apps} from './apps/index.ts';
+
+type Value = string | number | readonly (string | number)[];
+export type Zone = {
+  id: string; es: string; en: string; donde: string; area: string;
+  defecto?: Value; prefijo?: string; hoja?: boolean; seleccion?: boolean;
+};
+/** Apariencia de una aplicación: sus zonas y cómo se colocan en una cuadrícula CSS. */
+export type App = {id: string; nombre: string; acento: string; columnas: string; plantilla: readonly string[]; zonas: readonly Zone[]};
+type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; hoja?: unknown; descripcion?: unknown};
+
+const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+const cells = (row: string) => row.trim().split(/\s+/);
+const reference = /^[A-Z]+[1-9]\d*$/;
+
+export function checkApp(app: App): App {
+  if (!segment.test(app.id) || !isText(app.nombre)) throw Error('La apariencia necesita un id en minúsculas y un nombre.');
+  if (!/^#[0-9a-f]{6}$/i.test(app.acento) || !isText(app.columnas)) throw Error(`Indica en ${app.id} un acento #rrggbb y las columnas.`);
+  const ids = new Set<string>(), areas = new Set<string>();
+  for (const zone of app.zonas) {
+    if (!segment.test(zone.id) || ids.has(zone.id)) throw Error(`Zona repetida o inválida en ${app.id}: ${zone.id}`);
+    if (![zone.es, zone.en, zone.donde].every(isText) || !/^[a-z]+$/.test(zone.area) || areas.has(zone.area)) {
+      throw Error(`Completa es, en, donde y un área única para la zona ${zone.id} de ${app.id}.`);
+    }
+    ids.add(zone.id);
+    areas.add(zone.area);
+  }
+  const width = app.plantilla.map(row => cells(row).length);
+  if (!width.length || width.some(n => n !== width[0])) throw Error(`Escribe en la plantilla de ${app.id} filas con las mismas columnas.`);
+  const used = new Set(app.plantilla.flatMap(cells));
+  for (const area of used) if (area !== '.' && !areas.has(area)) throw Error(`El área «${area}» de la plantilla de ${app.id} no es una zona.`);
+  for (const area of areas) if (!used.has(area)) throw Error(`La zona con área «${area}» no aparece en la plantilla de ${app.id}.`);
+  if (app.zonas.filter(zone => zone.hoja).length > 1) throw Error(`${app.id} admite una sola zona con cuadrícula.`);
+  return app;
+}
+
+function value(item: unknown, id: string): string | string[] {
+  if (typeof item === 'string' || typeof item === 'number') return String(item);
+  if (Array.isArray(item) && item.length && item.every(part => typeof part === 'string' || typeof part === 'number')) return item.map(String);
+  throw Error(`El valor de «${id}» es un texto o una lista de textos.`);
+}
+
+export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<string, App> = apps) {
+  const fields = ['app', 'resaltar', 'valores', 'hoja', 'descripcion'];
+  const extra = Object.keys(raw).find(key => !fields.includes(key));
+  if (extra) throw Error(`El campo «${extra}» no existe. Usa ${fields.join(', ')}.`);
+  const app = typeof raw.app === 'string' ? registry.get(raw.app) : undefined;
+  if (!app) throw Error(`Aplicación «${String(raw.app)}» desconocida. Usa ${[...registry.keys()].join(', ')}.`);
+  checkApp(app);
+  if (!isText(raw.descripcion)) throw Error('Escribe en descripcion lo que muestra la maqueta para quien no la ve.');
+  const names = app.zonas.map(zone => zone.id);
+  const zone = (id: unknown, field: string) => {
+    if (typeof id !== 'string' || !names.includes(id)) {
+      throw Error(`Zona «${String(id)}» desconocida en ${app.nombre} (${field}). Usa ${[...names].sort().join(', ')}.`);
+    }
+    return id;
+  };
+  const marked = new Set([raw.resaltar ?? []].flat().map(id => zone(id, 'resaltar')));
+  const given = raw.valores ?? {};
+  if (typeof given !== 'object' || Array.isArray(given)) throw Error('Escribe en valores un mapa de zona a texto.');
+  const values = new Map(Object.entries(given).map(([id, item]) => [zone(id, 'valores'), value(item, id)]));
+  const grid = app.zonas.find(item => item.hoja);
+  let hoja = null;
+  if (raw.hoja !== undefined) {
+    const input = raw.hoja as Record<string, unknown>;
+    if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana.');
+    }
+    const pick = typeof input.seleccionar === 'string' && reference.test(input.seleccionar) ? input.seleccionar + ':' + input.seleccionar : input.seleccionar;
+    const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: pick,
+      descripcion: raw.descripcion} as Parameters<typeof sheet>[0], context);
+    if (result.columns.length > 8 || result.rows.length > 12) throw Error('Muestra en la maqueta como mucho 8 columnas y 12 filas.');
+    const [from, to] = result.selection.split(':');
+    hoja = {columns: result.columns, rows: result.rows, selection: from === to ? from : result.selection};
+  }
+  const zonas = app.zonas.map(item => {
+    const own = values.get(item.id);
+    const fallback = item.seleccion && hoja ? hoja.selection : item.defecto === undefined ? null : value(item.defecto, item.id);
+    return {id: item.id, es: item.es, en: item.en, donde: item.donde, area: item.area, prefijo: item.prefijo ?? null,
+      valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja)};
+  });
+  return {
+    app: {id: app.id, nombre: app.nombre, acento: app.acento, columnas: app.columnas, plantilla: app.plantilla.map(row => `"${row.trim()}"`).join(' ')},
+    zonas, hoja, descripcion: raw.descripcion.trim(),
+  };
+}
+
+// La ruta solo lee lo que escribió el autor y el nombre de las zonas resaltadas, no la apariencia por defecto.
+export function lectura(datos: ReturnType<typeof validate>): string[] {
+  return [datos.descripcion, ...datos.zonas.flatMap(zone => [
+    ...(zone.resaltada ? [zone.es, zone.en] : []), ...(zone.propio ? [zone.valor ?? ''].flat() : []),
+  ]), ...(datos.hoja ? [datos.hoja.selection, ...datos.hoja.rows.flatMap(row => row.cells.map(cell => cell.value))] : [])];
+}
+
+export const visual = true;

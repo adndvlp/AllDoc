@@ -15,7 +15,12 @@ export function validate(raw: Record<string, unknown>) {
   }
   return {valor: raw.valor.trim()};
 }
+
+// Obligatorio. La auditoría solo cuenta como apoyo visual los bloques con visual = true.
+export const visual = false;
 ```
+
+El registro rechaza un bloque que no exporte `visual`. Si los datos validados mezclan contenido y disposición, exporta también `lectura(datos)`. Devuelve los textos que el lector lee como contenido, y la ruta de cada tecnología solo busca conceptos en ellos. Por ejemplo, la interfaz devuelve los valores escritos por el autor y el nombre de las zonas resaltadas, pero no las etiquetas de la apariencia.
 
 El archivo `View.tsx` se ejecuta en React. Debe poder renderizar el contenido inicial en el servidor y sin interacción.
 
@@ -35,7 +40,9 @@ valor: Dos filas por tres columnas dan seis celdas.
 
 Ejecuta `npm run content:generate` y `npm run typecheck`. El generador descubre ambos archivos y construye [el registro de vistas](../../src/content/generated/block-views.ts). El lector busca la vista por nombre. El bloque de ejemplo anterior sirve para ilustrar el contrato. Los de [barras](../../src/content/blocks/grafica) y [hoja](../../src/content/blocks/hoja) están disponibles en el proyecto.
 
-Añade una prueba de datos buenos, otra del error más probable y una de lectura accesible. Para estilos específicos usa un módulo CSS en la misma carpeta. Si necesitas controles pesados, difiere su carga hasta que el usuario los pida.
+Añade una prueba de datos buenos, otra del error más probable y una de lectura accesible. [view.ts](../../tests/fixtures/content/view.ts) dibuja la vista en el servidor, y `visibleText` comprueba lo que se ve sin color ni lector de pantalla. [content-maquetas.test.mjs](../../tests/content-maquetas.test.mjs) sirve de modelo.
+
+**Una aplicación para la maqueta `interfaz`.** Añade `src/content/blocks/interfaz/apps/<app>.ts` con un objeto `App` y regístralo en [apps/index.ts](../../src/content/blocks/interfaz/apps/index.ts). Cada zona declara `id`, su nombre en español (`es`) y en inglés (`en`), `donde` y un `area` de la `plantilla` de CSS grid. Opcionalmente declara `defecto`, `prefijo`, `hoja` para la cuadrícula y `seleccion` para mostrar el rango seleccionado. El lector común no conoce ninguna aplicación: la apariencia llega en los datos validados. `checkApp` comprueba el módulo. La prueba debe validar una maqueta de la nueva aplicación con el mismo contrato que `excel`. Para estilos específicos usa un módulo CSS en la misma carpeta. Si necesitas controles pesados, difiere su carga hasta que el usuario los pida.
 
 ## Un proveedor para el editor
 

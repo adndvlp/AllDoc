@@ -16,7 +16,13 @@ test('el registro admite una carpeta nueva y comprueba la vista antes de publica
   t.after(()=>rm(folder,{recursive:true,force:true}));
   const path = join(folder,'ejemplo');
   await mkdir(path);
-  await writeFile(join(path,'validate.ts'),'export function validate(value: string) {return value;}');
+  // Sin visual, la auditoría no sabría si el bloque cuenta como apoyo.
+  const loose = await mkdtemp(join(tmpdir(),'alldoc-visual-'));
+  t.after(()=>rm(loose,{recursive:true,force:true}));
+  await mkdir(join(loose,'suelto'));
+  await writeFile(join(loose,'suelto','validate.ts'),'export function validate(value: string) {return value;}');
+  await assert.rejects(discoverBlocks(loose,{requireViews:false}),/visual.*suelto/);
+  await writeFile(join(path,'validate.ts'),'export function validate(value: string) {return value;}\nexport const visual = false;');
   await assert.rejects(discoverBlocks(folder),/ejemplo\/View.tsx/);
   await writeFile(join(path,'View.tsx'),'export default function View({datos}:{datos:string}) {return datos;}');
   const blocks = await discoverBlocks(folder);
