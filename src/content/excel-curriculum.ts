@@ -1,47 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "referencias",
-    "label": "Referencias",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/referencias/definicion",
-        "label": "Definición",
-        "description": "Una referencia identifica celdas cuyo contenido usa una fórmula."
-      },
-      {
-        "id": "analisis-de-datos/excel/referencias/relativas",
-        "label": "Relativas",
-        "description": "La referencia A1 cambia de fila o columna al copiarse."
-      },
-      {
-        "id": "analisis-de-datos/excel/referencias/absolutas",
-        "label": "Absolutas",
-        "description": "$A$1 fija columna y fila al copiar una fórmula."
-      },
-      {
-        "id": "analisis-de-datos/excel/referencias/mixtas",
-        "label": "Mixtas",
-        "description": "$A1 fija columna; A$1 fija fila."
-      },
-      {
-        "id": "analisis-de-datos/excel/referencias/entre-hojas-y-libros",
-        "label": "Entre hojas y libros",
-        "description": "Una referencia puede apuntar a otra hoja o archivo."
-      },
-      {
-        "id": "analisis-de-datos/excel/referencias/referencias-3d",
-        "label": "Referencias 3D",
-        "description": "Una referencia 3D reúne la misma celda de hojas consecutivas."
-      },
-      {
-        "id": "analisis-de-datos/excel/referencias/rangos-con-nombre",
-        "label": "Rangos con nombre",
-        "description": "Un nombre representa una referencia o constante reutilizable."
-      }
-    ]
-  },
-  {
     "key": "tablas-de-excel",
     "label": "Tablas de Excel",
     "children": [

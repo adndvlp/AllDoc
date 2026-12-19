@@ -1,11 +1,37 @@
 {
   "motor": "IronCalc 0.9.1",
   "salidas": {
-    "formulas-y-operadores/definicion/1": {"codigo": "=Sales!E2*Sales!F2", "salida": "200"},
-    "formulas-y-operadores/operadores-aritmeticos/1": {"codigo": "=Sales!I2*90%", "salida": "180"},
-    "formulas-y-operadores/comparaciones/1": {"codigo": "=Targets!C2>=Targets!B2", "salida": "FALSE"},
-    "formulas-y-operadores/precedencia-y-parentesis/1": {"codigo": "=2+3*4\n=(2+3)*4", "salida": "14\n20"},
-    "formulas-y-operadores/concatenacion-con/1": {"codigo": "=Customers!A2&\" - \"&Customers!B2", "salida": "C1 - Ana"},
-    "formulas-y-operadores/argumentos-y-funciones/1": {"codigo": "=MAX(10,30,20)", "salida": "30"}
+    "formulas-y-operadores/definicion/1": {
+      "codigo": "=Sales!E2*Sales!F2",
+      "salida": "200"
+    },
+    "formulas-y-operadores/operadores-aritmeticos/1": {
+      "codigo": "=Sales!I2*90%",
+      "salida": "180"
+    },
+    "formulas-y-operadores/comparaciones/1": {
+      "codigo": "=Targets!C2>=Targets!B2",
+      "salida": "FALSE"
+    },
+    "formulas-y-operadores/precedencia-y-parentesis/1": {
+      "codigo": "=2+3*4\n=(2+3)*4",
+      "salida": "14\n20"
+    },
+    "formulas-y-operadores/concatenacion-con/1": {
+      "codigo": "=Customers!A2&\" - \"&Customers!B2",
+      "salida": "C1 - Ana"
+    },
+    "formulas-y-operadores/argumentos-y-funciones/1": {
+      "codigo": "=MAX(10,30,20)",
+      "salida": "30"
+    },
+    "referencias/definicion/1": {
+      "codigo": "=Sales!I2",
+      "salida": "200"
+    },
+    "referencias/entre-hojas-y-libros/1": {
+      "codigo": "=Customers!B2",
+      "salida": "Ana"
+    }
   }
 }

@@ -1,35 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/referencias/definicion": [
-    "referencia",
-    "A1",
-    "anclar"
-  ],
-  "analisis-de-datos/excel/referencias/relativas": [
-    "relativa",
-    "arrastrar"
-  ],
-  "analisis-de-datos/excel/referencias/absolutas": [
-    "absoluta",
-    "fijar",
-    "dólar"
-  ],
-  "analisis-de-datos/excel/referencias/mixtas": [
-    "mixta",
-    "tabla de multiplicación"
-  ],
-  "analisis-de-datos/excel/referencias/entre-hojas-y-libros": [
-    "sheet reference",
-    "vínculo externo"
-  ],
-  "analisis-de-datos/excel/referencias/referencias-3d": [
-    "3D reference",
-    "consolidar hojas"
-  ],
-  "analisis-de-datos/excel/referencias/rangos-con-nombre": [
-    "named range",
-    "administrador nombres"
-  ],
   "analisis-de-datos/excel/tablas-de-excel/definicion": [
     "Excel Table",
     "Ctrl+T",

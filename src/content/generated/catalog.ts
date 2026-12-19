@@ -1138,13 +1138,13 @@ group("analisis-de-datos/excel/formulas-y-operadores",[
   ["argumentos-y-funciones","Argumentos y funciones","Una función es una máquina con nombre: le das datos y te devuelve un resultado.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/referencias",[
-  ["definicion","Referencias","Una referencia identifica celdas cuyo contenido usa una fórmula.",10,"excel-ironcalc"],
-  ["relativas","Relativas","La referencia A1 cambia de fila o columna al copiarse.",20,"excel-ironcalc"],
-  ["absolutas","Absolutas","$A$1 fija columna y fila al copiar una fórmula.",30,"excel-ironcalc"],
-  ["mixtas","Mixtas","$A1 fija columna; A$1 fija fila.",40,"excel-ironcalc"],
-  ["entre-hojas-y-libros","Entre hojas y libros","Una referencia puede apuntar a otra hoja o archivo.",50,"excel-ironcalc"],
-  ["referencias-3d","Referencias 3D","Una referencia 3D reúne la misma celda de hojas consecutivas.",60,"excel-ironcalc"],
-  ["rangos-con-nombre","Rangos con nombre","Un nombre representa una referencia o constante reutilizable.",70,"excel-ironcalc"],
+  ["definicion","Referencias","Una referencia es como una ventana a otra celda: no guarda una copia, mira lo que hay al otro lado.",10,"excel-ironcalc"],
+  ["relativas","Relativas","Una referencia relativa no recuerda una dirección fija, sino un camino: «la celda de la columna E en mi misma fila». Si la fórmula baja una fila, el camino lleva a la fila de abajo.",20,"excel-ironcalc"],
+  ["absolutas","Absolutas","El $ es un clavo: sujeta lo que va justo detrás. $A fija la columna A, y $31, la fila 31.",30,"excel-ironcalc"],
+  ["mixtas","Mixtas","Es una tabla de multiplicar: cada celda cruza el número de su fila con el de su columna.",40,"excel-ironcalc"],
+  ["entre-hojas-y-libros","Entre hojas y libros","Ya sabes leer otra hoja con Customers!B2. Un vínculo a otro libro añade delante el nombre del archivo.",50,"excel-ironcalc"],
+  ["referencias-3d","Referencias 3D","Las hojas son como páginas apiladas. Una referencia 3D atraviesa el montón y toma la misma celda de cada página.",60,"excel-ironcalc"],
+  ["rangos-con-nombre","Rangos con nombre","Un nombre es una etiqueta pegada a un rango, como poner «especias» a un cajón en lugar de «cajón 3».",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/tablas-de-excel",[
   ["definicion","Tablas de Excel","Una tabla de Excel es un objeto con encabezados, filtros y referencias que se amplían al incorporar filas.",10,"excel-ironcalc"],

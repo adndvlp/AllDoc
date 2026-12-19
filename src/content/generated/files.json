@@ -4354,31 +4354,31 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/absolutas.mdx",
-      "sha256": "d0dcaf1711062c0dc1ef7e2bd771d779bda4bee4ede0902166c729fe08f5b391"
+      "sha256": "a91b78b1e21275a677f477ee0fc5c5555e09ba245c170ba333ae0d694ee3816e"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/definicion.mdx",
-      "sha256": "43e874b039b19afb08965c75c1d021029a37c097d8d6e662b9de7539d1e9649d"
+      "sha256": "84001a5132e23883800dae4c4f7d76797d8c2d0746ab2bb437165d8192122a14"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/entre-hojas-y-libros.mdx",
-      "sha256": "8cb46298678b4d4daf292317a7d8766e61f028b7fda5fc8b1bb0963512aa5ae8"
+      "sha256": "7cb603949914a17191d5f7f2e9cb9965906e990dd50a4b435652b6e292ffbc68"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/mixtas.mdx",
-      "sha256": "06efa0f859f65f3e27545da6669f42d3d64e9f5a9a762947da0b01d2beba0c2c"
+      "sha256": "37e92e28662c2085133718765b6d509ea88e76b40818cd30ad939e8c0757f724"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/rangos-con-nombre.mdx",
-      "sha256": "73edaf2c63f15406802e7902bd18aa95708bd529024cb70dc4e0f582c6bcf22e"
+      "sha256": "3a587a8426fa61d545e097e454ce79ef87bb9f3137938cf99fff21b754550f94"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/referencias-3d.mdx",
-      "sha256": "1d775df32abbc683fcb6283aae7fd1dc29fd0128bf4e89fc7b9fd174d55e319d"
+      "sha256": "f50170d07c70740bc247ddfc899b8cd0f5dbd37fe8876a78d434daa2537dc71e"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/relativas.mdx",
-      "sha256": "214063af02d66440d880965b68089e76d031acb9f400599c229eb0cc73f1565d"
+      "sha256": "762132e776e206b2fd6b8a09930010b1d5765acc26018b98bf8506771e0c9c5a"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/columna-calculada-y.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "5a953da6cb0c3d88a3f3e1aa75ca05c100164336a61c0cc169ad6ca517a6713c"
+      "sha256": "2ecd349c9d614f3ce8babd9fb09b1464a1759980f12494b44717e35b93ca4522"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "b5c063289d01d7569b2afabe9c86f7cecc44a440b3d2ffe5c4e122f430cc561a"
+      "sha256": "fdb956f85c6dfb1a308fa0b2e0a9c83dc9616ae96ceb3b88e6c1a5011aa49f94"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "0b4146e50f6bd9d1441646a81daa183c6a2c14930f6891b7fee99a82b22705b4"
+      "sha256": "d1d8fdaf5e726577407791b27e98feb9b43a34a5b4e5525b457ec319c261d374"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19923,10 +19923,6 @@
     {
       "path": "src/content/notes/excel/pronosticos-y-analisis-estadistico.ts",
       "sha256": "02d2cf06669bdfa7ce3949660555e82b4b44576178a3eecc5a6d1eb1017a99e3"
-    },
-    {
-      "path": "src/content/notes/excel/referencias.ts",
-      "sha256": "4b14687d353ccdeaff78f50e8dc336dda78119c8a8e5c8b0707bd03876d171ba"
     },
     {
       "path": "src/content/notes/excel/tablas-de-excel.ts",
@@ -22419,6 +22415,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
       "sha256": "90a3b6ce808f653e3186613829ccb7b1a1d1bab22a7a8d27e33195a3c59040ac"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",
+      "sha256": "f54f069e57b5f752cbdde703f14eb8cc8f2b8bc9a742abc853c456df49dfeedd"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",
