@@ -352,6 +352,26 @@ test('interfaz · los cuadros Pegado especial y Buscar y reemplazar muestran sus
   assert.match(preview, /data-suggested="true">eva</);
   assert.match(preview, /A3 se ve en gris: es lo que Excel propone y aún no está escrito/);
   assert.throws(() => interfaz({app: 'excel', hoja: {datos: [['a'], ['b']], mostrar: 'A1:A1', seleccionar: 'A1', propuesta: 'A2'}, descripcion: 'x'}, context), /todas las celdas de hoja\.propuesta/);
+  // Una tabla de Excel marca sus encabezados con el botón de filtro y alterna el tono de las filas.
+  const table = interfaz({app: 'excel', hoja: {datos: [['qty', 'price'], ['2', '100'], ['1', '300'], ['3', '100'], ['', '']], mostrar: 'A1:B5', seleccionar: 'A2', tabla: 'A1:B4'}, descripcion: 'Una tabla.'}, context);
+  assert.deepEqual(table.hoja.rows.map(row => row.cells[0].tabla), ['encabezado', 'banda', 'fila', 'banda', null]);
+  const drawn = render('interfaz', table);
+  assert.match(drawn, /data-table="encabezado">qty<span[^>]*>▾<\/span>/);
+  assert.match(drawn, /A1:B4 es una tabla de Excel: su primera fila lleva los encabezados, cada uno con un botón de filtro \(▾\), y las filas alternan dos tonos/);
+  assert.throws(() => interfaz({app: 'excel', hoja: {datos: [['a'], ['b']], mostrar: 'A1:A2', seleccionar: 'A1', tabla: 'C1:C2'}, descripcion: 'x'}, context), /alguna celda de hoja\.tabla/);
+  assert.throws(() => interfaz({app: 'excel', hoja: {datos: [['a']], mostrar: 'A1:A1', seleccionar: 'A1', tabla: 'tSales'}, descripcion: 'x'}, context), /rango de la tabla de Excel/);
+  // Una celda con su botón de lista, como el total de una tabla al seleccionarlo.
+  const total = render('interfaz', interfaz({app: 'excel', hoja: {datos: [['amount'], ['200'], ['2100']], mostrar: 'A1:A3', seleccionar: 'A3', tabla: 'A1:A3', lista: 'A3'}, descripcion: 'Total.'}, context));
+  assert.match(total, /data-table="fila">2100<span[^>]*>▾<\/span>/);
+  assert.match(total, /A3 lleva a su derecha el botón de su lista \(▾\)/);
+  assert.throws(() => interfaz({app: 'excel', hoja: {datos: [['a']], mostrar: 'A1:A1', seleccionar: 'A1', lista: 'B1'}, descripcion: 'x'}, context), /celda visible/);
+  // Los cuadros de las tablas: Crear tabla y la pestaña Diseño de tabla.
+  const create = render('interfaz', interfaz({app: 'excel-crear-tabla', resaltar: 'rango', valores: {rango: '=$A$1:$I$9'}, descripcion: 'Crear tabla.'}, context));
+  assert.match(create, /¿Dónde están los datos de la tabla\?<\/span><span[^>]*>=\$A\$1:\$I\$9</);
+  assert.match(create, /La tabla tiene encabezados \(My table has headers\), debajo del rango: ☑ La tabla tiene encabezados\./);
+  const design = interfaz({app: 'excel-diseno-de-tabla', resaltar: 'nombre-de-tabla', valores: {'nombre-de-tabla': 'tSales'}, elegir: {}, descripcion: 'Diseño de tabla.'}, context);
+  assert.equal(design.zonas.find(zone => zone.id === 'nombre-de-tabla').valor, 'tSales');
+  assert.match(render('interfaz', design), /Opciones de estilo de tabla \(Table Style Options\), a la derecha: ☑ Fila de encabezado, ☐ Fila de totales/);
 });
 
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {

@@ -4382,23 +4382,23 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/columna-calculada-y.mdx",
-      "sha256": "8b9a65bfef115b53293d5111ea42af8a8c94047898925dd5b66a3bb98784a588"
+      "sha256": "ac2b0c0ee8b570f02da2545c791e94b3399ff7f8d5538bbfbdd18d67e4b2e6fa"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/definicion.mdx",
-      "sha256": "b6040cf18e6448997a539e73d608baa8d281f397588f766925e0ead66f92d0a1"
+      "sha256": "e00396cfe6d5dca59dbc6986689a4f6c26224a32c3f9ce5940b401cf81124198"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/expansion-y-redimensionamiento.mdx",
-      "sha256": "0ea934f9b32cfc8df8836614352669e5e39230ceb9176f366258b3739a2002fe"
+      "sha256": "bf15b917e0bceb1091128cc188bf42d45b0ce0e0d28f590dec0365f996172c73"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/fila-de-totales.mdx",
-      "sha256": "42b3f571155ac4c3912ae2a75cb388d570768dc9c91cabefe22dc3a2a1fd3ac2"
+      "sha256": "bd0c935ce165c3a23df57738fbc3ec3d0e29e67e529d29dbd067876dadb4568b"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas.mdx",
-      "sha256": "8a20466dcf5ad7002b35c14a95b6b30e1b7f6b2ebb062dd317177f8d35b49f74"
+      "sha256": "f61df30cc2c5373d102268fe74fed91f8f9f6c17a58aded860b24663138e98bf"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "2ecd349c9d614f3ce8babd9fb09b1464a1759980f12494b44717e35b93ca4522"
+      "sha256": "fe8ce0ee440fcc273b11d252c2ed47f029ac50da63518b215a6ddc31bcd64e3c"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "fdb956f85c6dfb1a308fa0b2e0a9c83dc9616ae96ceb3b88e6c1a5011aa49f94"
+      "sha256": "6345b255b87dfff40f338b4feef94109201cb415cf44bcd4f9d3e1265b973e3c"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "d1d8fdaf5e726577407791b27e98feb9b43a34a5b4e5525b457ec319c261d374"
+      "sha256": "ca86ca1e827faf9d07c11810ec9a007c45c6bb77d85c70d34a2f59ef2efc9896"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19923,10 +19923,6 @@
     {
       "path": "src/content/notes/excel/pronosticos-y-analisis-estadistico.ts",
       "sha256": "02d2cf06669bdfa7ce3949660555e82b4b44576178a3eecc5a6d1eb1017a99e3"
-    },
-    {
-      "path": "src/content/notes/excel/tablas-de-excel.ts",
-      "sha256": "54d9a5b4da66e7ee7aa0ae943dba4a8615d76ae8946a8a69bff234f2379ea822"
     },
     {
       "path": "src/content/notes/excel/tablas-dinamicas.ts",
@@ -22406,19 +22402,23 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
-      "sha256": "0dc5db0bb445a6049aa7e911e99d45ce5ecd015fd19b22cacb2226c3b578573e"
+      "sha256": "0bbfffa6213e0497c40c8088f9034e07fa0d012508dda372073d85477312e5e0"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",
-      "sha256": "173556aa7ffbec04b1b5af23707d3fad9a9f99753d17695009d296d34e7e6bf2"
+      "sha256": "b3c4465a63f97adaf5ca2045eab89a31e1279cc4463b2d3346492d75eeb2f509"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "90a3b6ce808f653e3186613829ccb7b1a1d1bab22a7a8d27e33195a3c59040ac"
+      "sha256": "f0c7563f8f4d98baff5f1eae0692be828c23be2cf8dfb1ee5a7e1435d45cbeb1"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",
-      "sha256": "f54f069e57b5f752cbdde703f14eb8cc8f2b8bc9a742abc853c456df49dfeedd"
+      "sha256": "074e9e2943d8ef01eabd22b47a4bb88f493e8a620eb4ee3d2d19cbef8844fcba"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-de-excel.ts",
+      "sha256": "f4ca0aa189928010eb8c7204fcce0b68f4c30652303ebe569e04a27c759335a2"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

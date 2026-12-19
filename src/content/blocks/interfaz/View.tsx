@@ -12,6 +12,8 @@ function describe(zone: Zona, hoja: Datos['hoja']) {
       + (hoja.inmovilizadas ? `; ${hoja.inmovilizadas === 1 ? 'la fila 1 queda inmovilizada' : `las filas 1 a ${hoja.inmovilizadas} quedan inmovilizadas`} encima de la parte desplazada` : '')
       + (hoja.relleno ? `; el controlador de relleno, un cuadrito, está en la esquina inferior derecha de ${hoja.relleno}` : '')
       + (hoja.propuesta ? `; ${hoja.propuesta} se ve en gris: es lo que Excel propone y aún no está escrito` : '')
+      + (hoja.tabla ? `; ${hoja.tabla} es una tabla de Excel: su primera fila lleva los encabezados, cada uno con un botón de filtro (▾), y las filas alternan dos tonos` : '')
+      + (hoja.lista ? `; ${hoja.lista} lleva a su derecha el botón de su lista (▾)` : '')
     : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
   return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${button}${zone.resaltada ? ' Resaltada.' : ''}`;
@@ -25,7 +27,8 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
       <th>{row.number}</th>
       {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}
-        data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined}>{cell.value}</td>)}
+        data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-table={cell.tabla ?? undefined}>
+        {cell.value}{(cell.tabla === 'encabezado' || cell.lista) && <span className={styles.filter}>▾</span>}</td>)}
     </tr>)}</tbody>
   </table></div>;
 }

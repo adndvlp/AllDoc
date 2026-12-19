@@ -1,27 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/tablas-de-excel/definicion": [
-    "Excel Table",
-    "Ctrl+T",
-    "tabla"
-  ],
-  "analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas": [
-    "structured reference",
-    "tSales",
-    "columna"
-  ],
-  "analisis-de-datos/excel/tablas-de-excel/columna-calculada-y": [
-    "[@quantity]",
-    "calculated column"
-  ],
-  "analisis-de-datos/excel/tablas-de-excel/fila-de-totales": [
-    "total row",
-    "total visible"
-  ],
-  "analisis-de-datos/excel/tablas-de-excel/expansion-y-redimensionamiento": [
-    "resize table",
-    "autoexpand"
-  ],
   "analisis-de-datos/excel/agregaciones/definicion": [
     "agregación",
     "sumar",

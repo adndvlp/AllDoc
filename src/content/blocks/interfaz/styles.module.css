@@ -42,6 +42,10 @@
 .grid tbody tr { background: #000; }
 .grid tr[data-frozen-edge] :is(th, td) { border-bottom: 4px solid currentColor; }
 .grid td { text-align: end; font-family: var(--ifm-font-family-monospace); }
+/* Tabla de Excel: encabezados oscuros con su botón de filtro y filas en dos tonos, antes de la selección para que esta se vea encima. */
+.grid td[data-table='encabezado'] { background: color-mix(in srgb, #4472c4 55%, #000); font-weight: 600; text-align: start; }
+.grid td[data-table='banda'] { background: color-mix(in srgb, #4472c4 38%, #000); }
+.filter { display: inline-block; margin-inline-start: .375rem; padding: 0 .125rem; border: 1px solid currentColor; font-size: .75em; line-height: 1.1; }
 /* Como en Excel, el rango se ve como un bloque sombreado y la celda activa lleva el marco. */
 .grid td[data-selected] { background: color-mix(in srgb, var(--app-accent) 35%, #000); color: var(--text-primary); font-weight: 600; }
 .grid td[data-active-cell] { outline: 2px solid var(--app-accent); outline-offset: -2px; }
@@ -59,5 +63,6 @@
   .grid td[data-active-cell] { outline-color: Highlight; }
   .grid td[data-fill-handle]::after { background: Highlight; }
   .grid td[data-suggested] { color: GrayText; }
+  .grid td[data-table='encabezado'] { border-bottom: 3px solid CanvasText; }
   .grid td[data-selected] { background: Highlight; color: HighlightText; }
 }

@@ -1147,11 +1147,11 @@ group("analisis-de-datos/excel/referencias",[
   ["rangos-con-nombre","Rangos con nombre","Un nombre es una etiqueta pegada a un rango, como poner «especias» a un cajón en lugar de «cajón 3».",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/tablas-de-excel",[
-  ["definicion","Tablas de Excel","Una tabla de Excel es un objeto con encabezados, filtros y referencias que se amplían al incorporar filas.",10,"excel-ironcalc"],
-  ["referencias-estructuradas","Referencias estructuradas","Usan el nombre de tabla y de columna en vez de coordenadas.",20,"excel-ironcalc"],
-  ["columna-calculada-y","Columna calculada y @","Una fórmula de tabla puede referirse a la fila actual y extenderse a las demás.",30,"excel-ironcalc"],
-  ["fila-de-totales","Fila de totales","Agrega una fila de resumen con funciones como SUBTOTAL.",40,"excel-ironcalc"],
-  ["expansion-y-redimensionamiento","Expansión y redimensionamiento","La tabla se ajusta cuando se agregan registros contiguos o se cambia explícitamente su tamaño.",50,"excel-ironcalc"],
+  ["definicion","Tablas de Excel","Un rango es una lista escrita en un papel. Una tabla es esa lista dentro de una carpeta con etiqueta: la carpeta se llama tSales y cada columna tiene su nombre.",10,"excel-ironcalc"],
+  ["referencias-estructuradas","Referencias estructuradas","Para nombrar una columna dices de qué tabla es y cómo se llama.",20,"excel-ironcalc"],
+  ["columna-calculada-y","Columna calculada y @","La arroba, @, se lee «de esta fila»: [@actual] es una referencia estructurada al actual de la misma fila que la fórmula.",30,"excel-ironcalc"],
+  ["fila-de-totales","Fila de totales","Es la última línea de un ticket de compra: debajo de todo, el total.",40,"excel-ironcalc"],
+  ["expansion-y-redimensionamiento","Expansión y redimensionamiento","La tabla es una lista con elástico: crece sola si escribes justo debajo o justo al lado.",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/agregaciones",[
   ["definicion","Agregaciones","Las funciones de agregación resumen varios valores en un solo resultado.",10,"excel-ironcalc"],

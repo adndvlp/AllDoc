@@ -86,8 +86,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, inmovilizar, relleno y propuesta.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, inmovilizar, relleno, propuesta, tabla y lista.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -96,23 +96,50 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     // El controlador de relleno es el cuadrito de la esquina inferior derecha de la selección.
     const relleno = input.relleno ? result.selection.split(':').at(-1)! : null;
     // La propuesta es lo que Excel ofrece en gris antes de aceptarlo, como la vista previa de Relleno rápido.
-    let propuesta: string | null = null;
-    const rows = result.rows.map(row => ({...row, cells: row.cells.map(cell => ({...cell, propuesta: false}))}));
-    if (input.propuesta !== undefined) {
-      const match = typeof input.propuesta === 'string' && /^([A-Z]+)([1-9]\d*)(?::([A-Z]+)([1-9]\d*))?$/.exec(input.propuesta);
-      if (!match) throw Error('En hoja.propuesta escribe la celda o el rango que Excel propone en gris, por ejemplo P4:P6.');
-      const column = (name: string) => [...name].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+    const column = (name: string) => [...name].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+    const area = (text: unknown, error: string) => {
+      const match = typeof text === 'string' && /^([A-Z]+)([1-9]\d*)(?::([A-Z]+)([1-9]\d*))?$/.exec(text);
+      if (!match) throw Error(error);
       const [left, top, right, bottom] = [column(match[1]), Number(match[2]), column(match[3] ?? match[1]), Number(match[4] ?? match[2])];
-      const inside = (ref: string) => {
+      return {top, size: (right - left + 1) * (bottom - top + 1), at: (ref: string) => {
         const [, name, number] = /^([A-Z]+)(\d+)$/.exec(ref)!;
-        return column(name) >= left && column(name) <= right && Number(number) >= top && Number(number) <= bottom;
-      };
+        return column(name) >= left && column(name) <= right && Number(number) >= top && Number(number) <= bottom ? Number(number) : 0;
+      }};
+    };
+    // La propuesta es lo que Excel ofrece en gris antes de aceptarlo, como la vista previa de Relleno rápido.
+    let propuesta: string | null = null;
+    // Una tabla de Excel: la primera fila del rango lleva los encabezados con su botón de filtro y las demás alternan dos tonos.
+    let tabla: string | null = null;
+    const rows = result.rows.map(row => ({...row, cells: row.cells.map(cell => ({...cell, propuesta: false, tabla: null as null | 'encabezado' | 'banda' | 'fila', lista: false}))}));
+    if (input.propuesta !== undefined) {
+      const range = area(input.propuesta, 'En hoja.propuesta escribe la celda o el rango que Excel propone en gris, por ejemplo P4:P6.');
       let count = 0;
-      for (const row of rows) for (const cell of row.cells) if (inside(cell.ref)) { cell.propuesta = true; count++; }
-      if (count !== (right - left + 1) * (bottom - top + 1)) throw Error('Muestra en la maqueta todas las celdas de hoja.propuesta.');
+      for (const row of rows) for (const cell of row.cells) if (range.at(cell.ref)) { cell.propuesta = true; count++; }
+      if (count !== range.size) throw Error('Muestra en la maqueta todas las celdas de hoja.propuesta.');
       propuesta = input.propuesta as string;
     }
-    hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen, relleno, propuesta};
+    if (input.tabla !== undefined) {
+      const range = area(input.tabla, 'En hoja.tabla escribe el rango de la tabla de Excel, con su fila de encabezados, por ejemplo A1:I9.');
+      let count = 0;
+      for (const row of rows) for (const cell of row.cells) {
+        const number = range.at(cell.ref);
+        if (!number) continue;
+        cell.tabla = number === range.top ? 'encabezado' : (number - range.top) % 2 ? 'banda' : 'fila';
+        count++;
+      }
+      if (!count) throw Error('Muestra en la maqueta alguna celda de hoja.tabla.');
+      tabla = input.tabla as string;
+    }
+    // Una celda con su botón de lista (▾), como la de una fila de totales al seleccionarla.
+    let lista: string | null = null;
+    if (input.lista !== undefined) {
+      const cell = typeof input.lista === 'string' && /^[A-Z]+[1-9]\d*$/.test(input.lista)
+        ? rows.flatMap(row => row.cells).find(item => item.ref === input.lista) : undefined;
+      if (!cell) throw Error('En hoja.lista escribe una celda visible de la maqueta, por ejemplo I10.');
+      cell.lista = true;
+      lista = input.lista as string;
+    }
+    hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen, relleno, propuesta, tabla, lista};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);

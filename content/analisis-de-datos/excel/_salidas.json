@@ -32,6 +32,10 @@
     "referencias/entre-hojas-y-libros/1": {
       "codigo": "=Customers!B2",
       "salida": "Ana"
+    },
+    "tablas-de-excel/referencias-estructuradas/1": {
+      "codigo": "=MAX(tSales[amount])",
+      "salida": "600"
     }
   }
 }

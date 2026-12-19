@@ -48,8 +48,21 @@ valores:
   cuadro-de-nombres: importes
   barra-de-formulas: '200'
   pestanas: [Sales, SalesCopy, Customers, Products, Targets, Leads, Scratch, Jan, Feb]
-hoja: {datos: excel-ventas@1, pestana: Sales, mostrar: H1:I9, seleccionar: I2:I9}
-descripcion: Excel en la hoja Sales con I2:I9 seleccionadas. En el cuadro de nombres, resaltado, está escrito importes.
+hoja:
+  datos:
+    - ['', '', '', '', '', '', '', channel, amount]
+    - ['', '', '', '', '', '', '', Online, '$200.00']
+    - ['', '', '', '', '', '', '', Store, '300']
+    - ['', '', '', '', '', '', '', Online, '600']
+    - ['', '', '', '', '', '', '', Online, '300']
+    - ['', '', '', '', '', '', '', Store, '100']
+    - ['', '', '', '', '', '', '', Online, '200']
+    - ['', '', '', '', '', '', '', Store, '300']
+    - ['', '', '', '', '', '', '', Online, '100']
+  pestana: Sales
+  mostrar: H1:I9
+  seleccionar: I2:I9
+descripcion: Excel en la hoja Sales con I2:I9 seleccionadas; I2 se ve $200.00 por su formato Moneda. En el cuadro de nombres, resaltado, está escrito importes.
 ```
 
 3. En Scratch, ve a A71 y escribe `=MAX(importes)`.

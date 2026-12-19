@@ -54,17 +54,17 @@ valores:
 hoja:
   datos:
     - ['', '', '', '', '', '', '', '', amount, '']
-    - ['', '', '', '', '', '', '', '', '200', '200']
+    - ['', '', '', '', '', '', '', '', '$200.00', '200']
     - ['', '', '', '', '', '', '', '', '300', '300']
     - ['', '', '', '', '', '', '', '', '600', '600']
     - ['', '', '', '', '', '', '', '', '300', '300']
   pestana: SalesCopy
   mostrar: I1:J5
   seleccionar: J3
-descripcion: Excel en la hoja SalesCopy después de pulsar Entrar y rellenar. Las columnas I y J muestran los mismos importes, 200, 300, 600 y 300, en las filas 2 a 5. J3 está seleccionada y la barra de fórmulas, resaltada, muestra =E3*F3.
+descripcion: Excel en la hoja SalesCopy después de pulsar Entrar y rellenar. Las columnas I y J muestran los mismos importes, 200, 300, 600 y 300, en las filas 2 a 5; I2 se ve $200.00 por su formato Moneda. J3 está seleccionada y la barra de fórmulas, resaltada, muestra =E3*F3.
 ```
 
-Cada fila usa su propia cantidad y su propio precio. J coincide con amount, así que las fórmulas están bien.
+Cada fila usa su propia cantidad y su propio precio. J coincide con amount, así que las fórmulas están bien. J2 no lleva el formato Moneda de I2.
 
 ## Comprueba
 

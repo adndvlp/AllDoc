@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "tablas-de-excel",
-    "label": "Tablas de Excel",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/tablas-de-excel/definicion",
-        "label": "Definición",
-        "description": "Una tabla de Excel es un objeto con encabezados, filtros y referencias que se amplían al incorporar filas."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas",
-        "label": "Referencias estructuradas",
-        "description": "Usan el nombre de tabla y de columna en vez de coordenadas."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-de-excel/columna-calculada-y",
-        "label": "Columna calculada y @",
-        "description": "Una fórmula de tabla puede referirse a la fila actual y extenderse a las demás."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-de-excel/fila-de-totales",
-        "label": "Fila de totales",
-        "description": "Agrega una fila de resumen con funciones como SUBTOTAL."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-de-excel/expansion-y-redimensionamiento",
-        "label": "Expansión y redimensionamiento",
-        "description": "La tabla se ajusta cuando se agregan registros contiguos o se cambia explícitamente su tamaño."
-      }
-    ]
-  },
-  {
     "key": "agregaciones",
     "label": "Agregaciones",
     "children": [
