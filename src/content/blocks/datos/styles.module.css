@@ -1,6 +1,8 @@
 .data { --line: color-mix(in srgb, var(--text-secondary) 28%, transparent); container-type: inline-size; margin: 1rem 0; min-width: 0; font-size: .8125rem; color: var(--text-secondary); }
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.inputs { display: flex; flex-wrap: wrap; gap: .75rem; min-width: 0; }
+/* En columna (contenedor estrecho), cada tabla no pasa del ancho disponible: la ancha se desplaza en su .scroll. */
+.inputs { display: flex; flex-wrap: wrap; gap: .75rem; min-width: 0; max-width: 100%; }
+.flow > .scroll { max-width: 100%; }
 .scroll { overflow-x: auto; min-width: 0; max-width: 100%; }
 .scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .table { display: table; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -153,6 +153,7 @@ orden: 20
 - Un montaje sin redefiniciones es otra ubicación de la misma ficha. Comparte la búsqueda y el favorito, y en cada tecnología aparece en su menú y su paginación.
 - Debajo de la cabecera puedes redefinir secciones. Cada sección escrita sustituye a la de la ficha compartida, y cada `## Ejemplo [clave]` sustituye al ejemplo de esa clave. También puedes cambiar `titulo` y `busqueda`. Con cualquier redefinición el montaje tiene identidad propia. Los cambios de la ficha compartida llegan a todas las secciones que no redefinas.
 - El montaje admite además `anticipa` y `practica: false`. `definicion.md` es la primera ficha propia del grupo. Solo las montadas pueden ir antes, como las compartidas que prepara el primer grupo de una tecnología: Excel monta `base/archivo`, `hoja-de-calculo/hoja` y `hoja-de-calculo/celda` antes de la definición de «Libro, hojas y celdas».
+- En un grupo publicado por un curso especializado, su ficha k ocupa el orden 10·(k+1): 10, 20, 30… Una ficha Markdown o un montaje se coloca entre ellas por su `orden`, y un orden ocupado es un error. Java monta `base/archivo` con `orden: 5` antes de su definición.
 
 La ruta de una tecnología es el orden del menú. Cada concepto de una ficha lo enseña la propia ficha, una ficha anterior de la ruta o un paquete de `content/_supuestos` que la tecnología declara con `supone: [python-basico]` en `_technology.md`. Las formas de `terminos` en minúsculas se buscan como palabra completa sin distinguir mayúsculas. Las que llevan mayúsculas o símbolos, como `SELECT` o `I2:I9`, se buscan exactas, también dentro del código.
 
@@ -253,7 +254,7 @@ operacion: importe > 10
 descripcion: El filtro conserva solo la venta de más de 10.
 ```
 
-Terminal. Cada línea es `escribe`, lo que teclea el lector, o `muestra`, lo que responde el programa. `indicador` vale `$` si se omite.
+Terminal. Cada línea es `escribe`, lo que teclea el lector, o `muestra`, lo que responde el programa. `indicador` vale `$` si se omite. La terminal de una `receta` se genera sola: no la copies.
 
 ```terminal
 lineas:
@@ -283,12 +284,38 @@ Todas las tecnologías del catálogo admiten fichas de lectura adicionales. Para
 
 En SQL, Rust, ASM x86/x64, ASM ARM, C, C++, C#, Go y Java se conservan los temarios originales. Puedes escribir una ampliación sin cambiar esas fuentes.
 
-1. Para añadir una ficha a un grupo existente, crea su carpeta si es necesario y añade solo el archivo nuevo. El grupo ya tiene una definición. No repitas las cabeceras de tecnología o de grupo.
+1. Para añadir una ficha a un grupo existente, crea su carpeta si es necesario y añade solo el archivo nuevo. El grupo ya tiene una definición. No repitas las cabeceras de tecnología o de grupo. Su `orden` la coloca entre las fichas publicadas, que ocupan 10, 20, 30…; con un orden mayor que el de la última va al final.
 2. Para un grupo nuevo, copia `_group.md` y `definicion.md` como en cualquier otro curso. Las ampliaciones se ordenan por `orden` después del material histórico.
 3. En SQL usa `content/analisis-de-datos/sql/`. El generador crea la segunda ubicación en Lenguajes con la misma identidad, favorito y borrador. La opción `sql probar` abre el editor SQLite. El resultado de lectura lo escribe el autor. El selector de seis dialectos y los resultados calculados del temario original continúan bajo el [contrato SQL](../sql-sdd.md).
 4. En los ocho lenguajes compilados puedes combinar ejemplos copiables, tablas y gráficos. Para ejecutar un proyecto se conserva su flujo de revisión específico, con sus archivos, entradas y límites por ejercicio.
 
-Para modificar una ficha especializada ya publicada usa su fuente original. El validador protege sus rutas y las ubicaciones secundarias.
+Para cambiar el código, las órdenes o la salida de una ficha especializada usa su fuente original. El validador protege sus rutas y las ubicaciones secundarias.
+
+### Capa didáctica de una ficha especializada
+
+Una ficha especializada pasa al contrato desde cero con un Markdown que lleva **su mismo ID**: `content/lenguajes/java/introduccion/definicion.md` es la capa de esa ficha de Java. En SQL, la definición de un grupo tiene el ID del grupo, así que la capa de `sql/select` es `content/analisis-de-datos/sql/select/definicion.md`.
+
+```markdown
+---
+ensena: java
+terminos: [Java]
+referencia: https://docs.oracle.com/javase/specs/jls/se21/html/jls-1.html
+---
+```
+
+- La cabecera admite solo `ensena`, `terminos`, `referencia`, `anticipa` y `requiere`. El título, el lugar en el menú, la búsqueda y la práctica siguen en la fuente del curso; `titulo`, `orden`, `busqueda` y `practica` son errores.
+- El cuerpo tiene todas las secciones de §4 y sus maquetas. No usa `probar`.
+- Cada ejemplo de la fuente se cita una vez, en `## Ejemplo [clave]` con la misma clave y un bloque `receta`. La clave es el final del ID del ejemplo: `ejemplo` en `java/introduccion/definicion/ejemplo`, `todas-las-columnas` en `sql/select/todas-las-columnas`.
+
+```receta
+clave: ejemplo
+```
+
+- La receta dibuja el código y «Ejecutar en tu entorno» igual que la ficha histórica, con sus archivos, descargas y práctica en el navegador si el curso la tiene. En SQL dibuja el selector de los seis dialectos, la variante, «Probar en SQLite» y la descarga de datos.
+- `### Resultado` empieza con lo que se ve al ejecutarla: una terminal con las órdenes y la salida esperada o, en SQL, la tabla que devuelve SQLite (hasta 20 filas). Debajo va tu explicación. Cuando la salida esperada es un diagnóstico y no un texto exacto, la terminal lo resume.
+- Si el ejemplo histórico no sirve para enseñar, cámbialo en su fuente y vuelve a verificarlo con el flujo de ese lenguaje. La capa nunca copia código.
+
+`content:generate` escribe la página de la ficha, y en SQL también su ubicación en Lenguajes, con `ContentNote` dentro de `CourseRecipes`. Esa envoltura aporta los componentes del curso al bloque `receta`, así que solo las páginas de las capas los cargan. Sin ella, la receta da un error al dibujarse. Recibe la página del generador del curso solo si sigue intacta; los generadores de los cursos omiten desde entonces esa página. Para revertir, borra la capa, ejecuta `content:generate` y después el generador del curso, por ejemplo `npm run prepare:java`.
 
 ## Cursos convertidos
 

@@ -14,5 +14,7 @@
 }
 .line { display: block; min-height: 1.4em; }
 .line[data-kind='escribe'] { color: var(--text-primary); font-weight: 600; }
+/* Una orden larga que no cabe sigue debajo con sangría: se lee como la misma orden, no como otra. */
+.line[data-kind='escribe'] { padding-inline-start: 2ch; text-indent: -2ch; }
 .prompt { color: var(--accent); user-select: none; }
 @media (forced-colors: active) { .prompt { color: CanvasText; } }

@@ -19209,6 +19209,14 @@
       "sha256": "fe6d582544c1e9c81642252f5f2809d04aa044542b4794eb6114dd7e4d915226"
     },
     {
+      "path": "docs/lenguajes/java/introduccion/archivo.mdx",
+      "sha256": "1f997745e9e36efe753f1dedb083bdbd20d660e3b11d2f271a6ca2c20f9ba90b"
+    },
+    {
+      "path": "docs/lenguajes/java/introduccion/definicion.mdx",
+      "sha256": "a856b4ab9025b99e754ab349e8d6bb440498824d41acf448a01569ac1c02d65d"
+    },
+    {
       "path": "src/content/airflow-curriculum.ts",
       "sha256": "3985cd5b730d9deb455c565f9ad9ec5e16a4a8606a49db821f211ccc3d927aca"
     },
@@ -19250,15 +19258,15 @@
     },
     {
       "path": "src/content/generated/block-views.ts",
-      "sha256": "8ffc913efe7afb97257ef1cc7de647cad3fb57cf1a0c1b9e2840e1e406238e2a"
+      "sha256": "6b98225b1d971b5828a0e4d59f949dc36c026e89184e7394507fe5f31bc6a22d"
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "b110afda6101d7fe9fa08aba21900ad3edcad160907bb06c2861a6938a222959"
+      "sha256": "82fc4abe5aff7265b98748220468860f300fc301091f05b4593f4f68974f7660"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "852c39174d6d4b78681a0985a5097261732651b62a1fd6e0ac61e533047d006e"
+      "sha256": "ecc911bc237b555930c676dbb582c3b36dd45a81c2ef091b04983bedb76f0119"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -22414,7 +22422,11 @@
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",
-      "sha256": "d7e5fd8679e5f102e7548cf38218031dc91f6a3710f6a8be31befcf4f6b2ae67"
+      "sha256": "716867da0411c1e31e314d7d00ea9bceee4379af8476281b4d85243c54e95287"
+    },
+    {
+      "path": "src/content/notes/v1/lenguajes/java/introduccion.ts",
+      "sha256": "685fb927acf4e1ac636a2a78fd60dcc8c2d9e0f6df681651cdeb265ef652321b"
     },
     {
       "path": "src/content/numpy-curriculum.ts",

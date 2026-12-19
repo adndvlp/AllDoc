@@ -10,6 +10,8 @@ export type BlockContext = {
   file: string; line: number; column: number;
   resources: ReadonlyMap<string, unknown>;
   languages?: ReadonlySet<string>;
+  /** ID del ejemplo cuando el bloque está en su contenido, por ejemplo lenguajes/java/introduccion/definicion/ejemplo. */
+  example?: string;
 };
 export type Example = {id: string; titulo?:string; contenido: Block[]; resultado: Block[]};
 /** Ficha del contrato desde cero. Las fichas con plantilla: curso se publican con su formato histórico. */
@@ -41,4 +43,6 @@ export type MarkdownCatalog = {
   shared?: readonly SharedMeta[];
   mounts?: readonly Mount[];
   placements?: readonly (Page & {from?: string})[];
+  /** Fichas especializadas con capa didáctica (G7). Conservan su ID, su título y su lugar en el menú. */
+  layers?: readonly string[];
 };

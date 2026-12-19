@@ -19,7 +19,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, de tres o cuatro caracteres, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel."
+            "value": "Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel."
           }
         ],
         "tipo": "texto"
@@ -39,7 +39,7 @@ export const notes: Record<string, Note> = {
           },
           {
             "datos": {
-              "descripcion": "Tres nombres de archivo. Al cortarlos por el punto queda, en la columna nombre, la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos de Excel o solo texto.",
+              "descripcion": "Tres nombres de archivo. Al cortarlos por el punto queda la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos de Excel o solo texto.",
               "operacion": "separar cada nombre por el punto",
               "tablas": [
                 {
@@ -74,7 +74,7 @@ export const notes: Record<string, Note> = {
                 {
                   "columnas": [
                     {
-                      "nombre": "nombre",
+                      "nombre": "parte elegida",
                       "resaltada": false
                     },
                     {
@@ -149,7 +149,7 @@ export const notes: Record<string, Note> = {
             "tipo": "texto"
           }
         ],
-        "titulo": "Separar el nombre y la extensión"
+        "titulo": "Separar la parte elegida y la extensión"
       }
     ],
     "ejercicio": [
@@ -275,7 +275,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En gastos.xlsx, el punto separa dos partes: gastos, que eliges tú, y xlsx, la "
+            "value": "En gastos.xlsx, el punto separa dos partes. La primera, gastos, la eliges tú. La segunda, xlsx, es la "
           },
           {
             "children": [
@@ -288,7 +288,7 @@ export const notes: Record<string, Note> = {
           },
           {
             "type": "text",
-            "value": ", que anuncia el tipo de contenido. xlsx es la de Excel, una aplicación para ordenar datos en cuadrículas."
+            "value": ": anuncia el tipo de contenido. xlsx es la de Excel, una aplicación para ordenar datos en cuadrículas."
           }
         ],
         "tipo": "texto"

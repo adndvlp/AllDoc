@@ -6,7 +6,7 @@ import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import RelatedNotes from '../RelatedNotes';
 import styles from '../SqlNotes/styles.module.css';
 
-type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}> & {
+export type AsmExample = Extract<NoteContent['examples'][number], {textOutput: string}> & {
   filename: string;
   cSource?: {filename: string; code: string};
   files?: readonly {filename: string; code: string; language: string}[];
@@ -21,7 +21,8 @@ export type AsmNote = Omit<CourseNote, 'examples'> & {
   related?: readonly string[];
 };
 
-function AsmExampleCode({example, kind}: {example: AsmExample; kind: string}) {
+/** Código y «Ejecutar en tu entorno» de un ejemplo de ensamblador. También lo usa el bloque receta (G7). */
+export function AsmExampleCode({example, kind}: {example: AsmExample; kind: string}) {
   const archiveUrl = useBaseUrl(example.archive ? `/practice/${kind}/${example.archive}` : '');
   return <>
     <CodeBlock language={example.language ?? 'nasm'} title={example.filename}>{example.code}</CodeBlock>

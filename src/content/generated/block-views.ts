@@ -16,12 +16,14 @@ import View6 from '../blocks/lista/View';
 import type {validate as validate6} from '../blocks/lista/validate';
 import View7 from '../blocks/memoria/View';
 import type {validate as validate7} from '../blocks/memoria/validate';
-import View8 from '../blocks/tabla/View';
-import type {validate as validate8} from '../blocks/tabla/validate';
-import View9 from '../blocks/terminal/View';
-import type {validate as validate9} from '../blocks/terminal/validate';
-import View10 from '../blocks/texto/View';
-import type {validate as validate10} from '../blocks/texto/validate';
+import View8 from '../blocks/receta/View';
+import type {validate as validate8} from '../blocks/receta/validate';
+import View9 from '../blocks/tabla/View';
+import type {validate as validate9} from '../blocks/tabla/validate';
+import View10 from '../blocks/terminal/View';
+import type {validate as validate10} from '../blocks/terminal/validate';
+import View11 from '../blocks/texto/View';
+import type {validate as validate11} from '../blocks/texto/validate';
 
 export const blockViews = {
   'codigo': View0 satisfies ComponentType<{datos: ReturnType<typeof validate0>}>,
@@ -32,7 +34,8 @@ export const blockViews = {
   'interfaz': View5 satisfies ComponentType<{datos: ReturnType<typeof validate5>}>,
   'lista': View6 satisfies ComponentType<{datos: ReturnType<typeof validate6>}>,
   'memoria': View7 satisfies ComponentType<{datos: ReturnType<typeof validate7>}>,
-  'tabla': View8 satisfies ComponentType<{datos: ReturnType<typeof validate8>}>,
-  'terminal': View9 satisfies ComponentType<{datos: ReturnType<typeof validate9>}>,
-  'texto': View10 satisfies ComponentType<{datos: ReturnType<typeof validate10>}>,
+  'receta': View8 satisfies ComponentType<{datos: ReturnType<typeof validate8>}>,
+  'tabla': View9 satisfies ComponentType<{datos: ReturnType<typeof validate9>}>,
+  'terminal': View10 satisfies ComponentType<{datos: ReturnType<typeof validate10>}>,
+  'texto': View11 satisfies ComponentType<{datos: ReturnType<typeof validate11>}>,
 };

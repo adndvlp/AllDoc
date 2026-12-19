@@ -1,5 +1,7 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import JSZip from 'jszip';
+import {coursePage, courseLayerFile, hasLayer} from './legacy-pages.mjs';
 
 export const fence = String.fromCharCode(96).repeat(3);
 const routeSegment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -153,7 +155,8 @@ export function parseCourse(markdown, tool, parseExample, keywordSeparator = /,\
 }
 
 /** En memoria para que la publicación y la migración comparen las mismas salidas. */
-export function courseFiles({tool,component,dataset,shortcuts,dataExtension='py'}, {groups,bootstrap,download=bootstrap,downloads={}}, {migrated=false}={}) {
+// layered dice qué fichas tienen capa didáctica (G7). Su página la escribe content:generate y aquí se omite.
+export function courseFiles({tool,component,dataset,shortcuts,dataExtension='py'}, {groups,bootstrap,download=bootstrap,downloads={}}, {migrated=false,layered=()=>false}={}) {
   const files = new Map();
   const emit = (path,bytes) => {
     if (files.has(path)) throw Error('Archivo de curso duplicado: '+path);
@@ -178,8 +181,7 @@ export function courseFiles({tool,component,dataset,shortcuts,dataExtension='py'
   for (const group of groups) {
     emit(`src/content/notes/${tool}/${group.key}.ts`, generated + 'export const notes = ' + JSON.stringify(group.children.map(({body}) => body), null, 2) + ';\n');
     for (const {meta} of group.children) {
-      const mdx = `---\nhide_table_of_contents: true\n---\n\nimport {${component}CourseCard} from '@site/src/components/${component}Notes';\nimport {notes} from '@site/src/content/notes/${tool}/${group.key}';\n\n<${component}CourseCard note={notes.find(note => note.id === ${JSON.stringify(meta.id)})} />\n`;
-      emit(`docs/${meta.id}.mdx`, mdx);
+      if (!layered(meta.id)) emit(`docs/${meta.id}.mdx`, coursePage({component, tool, group: group.key, id: meta.id}));
     }
   }
   if (shortcuts) {
@@ -215,7 +217,8 @@ export function courseFiles({tool,component,dataset,shortcuts,dataExtension='py'
 export async function emitCourse(options) {
   const {tool,parse,check,outputRoot=new URL('../../',import.meta.url)}=options;
   const course=await parse(await readFile(new URL('../../specs/' + tool + '.md', import.meta.url), 'utf8'));
-  for (const [name,content] of courseFiles(options,course)) {
+  const root=fileURLToPath(outputRoot);
+  for (const [name,content] of courseFiles(options,course,{layered:id => hasLayer(courseLayerFile(root,id))})) {
     const path = new URL(name, outputRoot);
     if (check) {
       if (!(await readFile(path)).equals(Buffer.from(content))) throw new Error(`Archivo desactualizado: ${name}`);

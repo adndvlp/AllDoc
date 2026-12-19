@@ -1,4 +1,4 @@
-import {specialized} from './fixtures/content/reference.ts';
+import {layered, specialized} from './fixtures/content/reference.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
@@ -95,8 +95,11 @@ test('metadata, páginas MDX, palabras clave y cuerpos tienen los mismos concept
     assert.doesNotMatch(mdx, /^(?:title|description|sidebar_label|sidebar_position):/m);
     if (!specialized(concept) && concept.topicId === 'sql') assert.match(mdx,/ContentNote/);
     if (concept.areaId === 'analisis-de-datos' && concept.topicId === 'sql' && specialized(concept)) {
-      assert.ok(mdx.includes('SqlConceptCard concept={notes.find'));
-      assert.ok(mdx.includes(getSqlConcept(concept.id)!.key));
+      if (layered(concept)) assert.match(mdx,/ContentNote/);
+      else {
+        assert.ok(mdx.includes('SqlConceptCard concept={notes.find'));
+        assert.ok(mdx.includes(getSqlConcept(concept.id)!.key));
+      }
       assert.equal(getSqlConcept(concept.id), getSqlConcept(concept.id.slice('analisis-de-datos/sql/'.length)));
       assert.equal(getSqlConcept(concept.id)?.description, concept.description);
     }

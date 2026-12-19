@@ -78,19 +78,22 @@ import AreaOverview from '@site/src/components/AreaOverview';
     groups.get(group)[id] = body;
   }
   // Cada ubicación tiene su página. Una ficha compartida montada sin cambios no se publica sola.
-  for (const [docId,{id,ruta}] of content.pages ?? new Map([...bodies.keys()].map(id => [id,{id}]))) {
+  for (const [docId,{id,ruta,receta}] of content.pages ?? new Map([...bodies.keys()].map(id => [id,{id}]))) {
     const course = defs.courses?.get(parent(parent(docId)));
     const setup = course ? `import {CourseSetup} from '@site/src/components/${course.setup.component}';\n` : '';
     const props = course?.setup.props ? ` {...${JSON.stringify(course.setup.props)}}` : '';
     const route = ruta ? ` ruta={${JSON.stringify(ruta)}}` : '';
+    // Una capa didáctica dibuja sus recetas con los componentes del curso; solo su página los carga.
+    const recipes = receta ? `import {CourseRecipes} from '@site/src/components/CourseRecipe';\n` : '';
+    const note = `<ContentNote note={notes["${id}"]}${route}${course ? `>\n  <CourseSetup${props} />\n</ContentNote>` : ' />'}`;
     add(`docs/${docId}.mdx`,`---
 hide_table_of_contents: true
 ---
 
 import ContentNote from '@site/src/components/ContentNote';
 import {notes} from '@site/src/content/notes/v1/${parent(id)}';
-${setup}
-<ContentNote note={notes["${id}"]}${route}${course ? `>\n  <CourseSetup${props} />\n</ContentNote>` : ' />'}`);
+${setup}${recipes}
+${receta ? `<CourseRecipes>${note}</CourseRecipes>` : note}`);
   }
   for (const {id,docId,from} of catalog.placements ?? []) {
     add('docs/'+docId+'.mdx',files.get('docs/'+(from ?? id)+'.mdx'));

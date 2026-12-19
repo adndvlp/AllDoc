@@ -13,6 +13,8 @@ const managed = [
   // Fichas compartidas, por familia: content/_compartidas/<familia>/<ficha>.md.
   /^src\/content\/notes\/v1\/compartidas\/[a-z0-9-]+\.ts$/,
   /^docs\/[a-z0-9-]+\/(?:index|[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+)\.mdx$/,
+  // La definición de un grupo SQL tiene el ID del grupo: con capa didáctica (G7), su página es docs/<área>/sql/<grupo>.mdx.
+  /^docs\/[a-z0-9-]+\/sql\/[a-z0-9-]+\.mdx$/,
 ];
 // Solo se permiten archivos de compatibilidad de herramientas registradas.
 for (const {tool,dataset,dataExtension,downloads=[]} of adapters.values()) {

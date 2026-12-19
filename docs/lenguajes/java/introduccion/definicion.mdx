@@ -2,7 +2,8 @@
 hide_table_of_contents: true
 ---
 
-import {JavaCourseCard} from '@site/src/components/JavaNotes';
-import {notes} from '@site/src/content/notes/java/introduccion';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/lenguajes/java/introduccion';
+import {CourseRecipes} from '@site/src/components/CourseRecipe';
 
-<JavaCourseCard note={notes.find(note => note.id === "lenguajes/java/introduccion/definicion")} />
+<CourseRecipes><ContentNote note={notes["lenguajes/java/introduccion/definicion"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/lenguajes/java/introduccion/archivo"}],"supone":[],"anticipa":[]}} /></CourseRecipes>

@@ -6361,6 +6361,9 @@ group("analisis-de-datos/tableau/integraciones",[
   ["rest-api-y-automatizacion","REST API y automatización","REST API permite gestionar contenido y tareas de un sitio mediante autenticación y permisos.",30,false],
   ["embedded-analytics-y-extensiones","Embedded Analytics y extensiones","Embedding API integra vistas publicadas en una web; extensiones pueden ampliar la funcionalidad de dashboards.",40,false],
 ]);
+group("lenguajes/java/introduccion",[
+  ["archivo","Archivo","Un archivo es un trabajo guardado con un nombre, como un sobre con su etiqueta.",5,false],
+]);
 export const markdownCatalog: MarkdownCatalog = {...{
   "areas": [],
   "groups": [
@@ -11019,7 +11022,16 @@ export const markdownCatalog: MarkdownCatalog = {...{
       "orden": 320,
       "titulo": "Integraciones",
       "toolKey": "analisis-de-datos/tableau"
+    },
+    {
+      "id": "introduccion",
+      "orden": 1,
+      "titulo": "Introducción y entorno",
+      "toolKey": "lenguajes/java"
     }
+  ],
+  "layers": [
+    "lenguajes/java/introduccion/definicion"
   ],
   "mounts": [
     {

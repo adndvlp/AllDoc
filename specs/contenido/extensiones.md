@@ -6,7 +6,7 @@ Para publicar contenido con las funciones existentes usa las [plantillas](../../
 
 Para presentar un dato destacado crea la carpeta `src/content/blocks/dato/`. El nombre de la carpeta será el de la cerca. Elige un nombre en minúsculas, único y distinto de los lenguajes de código.
 
-El archivo `validate.ts` se ejecuta al generar. Acepta datos YAML, verifica los campos y devuelve datos que se puedan guardar como JSON. El segundo argumento opcional tiene el [tipo BlockContext](../../src/content/authoring/contracts.ts) y da acceso a los recursos registrados, el archivo y la posición. Lanza un error en español con una corrección concreta.
+El archivo `validate.ts` se ejecuta al generar. Acepta datos YAML, verifica los campos y devuelve datos que se puedan guardar como JSON. El segundo argumento opcional tiene el [tipo BlockContext](../../src/content/authoring/contracts.ts) y da acceso a los recursos registrados, el archivo y la posición. Si el bloque va en el contenido de un ejemplo, `example` trae el ID de ese ejemplo: así `receta` comprueba que su clave es la del ejemplo. Lanza un error en español con una corrección concreta.
 
 ```ts
 export function validate(raw: Record<string, unknown>) {

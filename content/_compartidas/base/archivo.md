@@ -32,13 +32,13 @@ descripcion: Tu lista se guarda con el nombre gastos.xlsx. Otro día abres ese n
 
 El trabajo se hace en una aplicación: lo que usas en la computadora o el celular para una tarea, como el navegador con el que lees esto. **Guardar** conserva el trabajo como archivo; **abrir** lo vuelve a mostrar.
 
-En gastos.xlsx, el punto separa dos partes: gastos, que eliges tú, y xlsx, la **extensión**, que anuncia el tipo de contenido. xlsx es la de Excel, una aplicación para ordenar datos en cuadrículas.
+En gastos.xlsx, el punto separa dos partes. La primera, gastos, la eliges tú. La segunda, xlsx, es la **extensión**: anuncia el tipo de contenido. xlsx es la de Excel, una aplicación para ordenar datos en cuadrículas.
 
 ## Definición precisa
 
-Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, de tres o cuatro caracteres, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel.
+Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel.
 
-## Ejemplo [1] · Separar el nombre y la extensión
+## Ejemplo [1] · Separar la parte elegida y la extensión
 
 Corta cada nombre por el punto.
 
@@ -48,14 +48,14 @@ tablas:
     columnas: [nombre completo]
     filas: [[vacaciones.jpg], [gastos.xlsx], [receta.txt]]
   - nombre: partes
-    columnas: [nombre, extensión, anuncia]
+    columnas: [parte elegida, extensión, anuncia]
     filas:
       - [vacaciones, jpg, una foto]
       - [gastos, xlsx, datos de Excel]
       - [receta, txt, solo texto]
     resaltar: {columnas: [extensión]}
 operacion: separar cada nombre por el punto
-descripcion: Tres nombres de archivo. Al cortarlos por el punto queda, en la columna nombre, la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos de Excel o solo texto.
+descripcion: Tres nombres de archivo. Al cortarlos por el punto queda la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos de Excel o solo texto.
 ```
 
 ### Resultado

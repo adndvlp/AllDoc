@@ -7,6 +7,7 @@ import {createSQLiteEngine} from '../src/practice/adapters/sqlite/core.ts';
 import {getPublishedSqlCurriculum} from '../src/content/sql/curriculum.ts';
 import {publishedSqlMetadata} from '../src/content/sql/published.ts';
 import {sqlLocations,sqlDocIdForLocation} from '../src/content/sql/placements.ts';
+import {sqlPage,sqlLayerFile,hasLayer} from './lib/legacy-pages.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sqlite=await initSQLite({print(){},printErr(){}});const engine=createSQLiteEngine(sqlite);
@@ -26,9 +27,10 @@ try{
     outputs[e.id]={columns:table.columns.map(c=>c.name),rows:table.rows.map(r=>r.map(v=>v===null?'NULL':String(v)))};
    }
    notesCount++;
-   for(const location of sqlLocations){
+   // Con capa didáctica (G7), content:generate escribe las dos ubicaciones de la ficha.
+   for(const location of hasLayer(sqlLayerFile(root,note.key))?[]:sqlLocations){
     const filename=path.join(root,'docs',sqlDocIdForLocation(note.conceptId,location.id)+'.mdx');await mkdir(path.dirname(filename),{recursive:true});
-    await writeFile(filename,'---\nhide_table_of_contents: true\n---\n\nimport {SqlConceptCard} from \'@site/src/components/SqlNotes\';\nimport {notes} from \'@site/src/content/notes/sql/'+group.key+'\';\n\n<SqlConceptCard concept={notes.find(note => note.key === '+JSON.stringify(note.key)+')} />\n');routes++;
+    await writeFile(filename,sqlPage({group:group.key,key:note.key}));routes++;
    }
   }
   await writeFile(path.join(root,'src/content/notes/sql/results',group.key+'.ts'),(group.order<15?'// Salida de referencia: SQLite, negocio-relacional@1. Verificación WASM en tests/sql-first-block.test.ts.':'// Salida de referencia: SQLite WASM, negocio-relacional@1; semilla limpia por ejemplo.')+'\nexport default '+JSON.stringify(outputs,null,2)+';\n');

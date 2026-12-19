@@ -4,11 +4,13 @@ import {publicPresets} from '../../src/practice/providers/index.ts';
 import {languages as codeLanguages} from '../../src/content/blocks/codigo/validate.ts';
 import {identifier} from '../../src/practice/guards.ts';
 import {activeCourses,adapters,courseBody,courseStarters,prepareDownloads,readCourses} from './courses.mjs';
+import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {diagnostic, ordinal, readTree, segment} from './read.mjs';
 import {discoverBlocks, markdown, parseNote} from './parse.mjs';
 import {mount, routes} from './route.mjs';
+import {coursePage, courseComponents, sqlPage} from '../lib/legacy-pages.mjs';
 
 const fields = {
   area: ['version','icono'],
@@ -21,6 +23,8 @@ const fields = {
   assumption: ['terminos'],
   // Archivo de un grupo que monta una ficha compartida.
   mount: ['monta','busqueda','anticipa','practica'],
+  // Capa didáctica de una ficha especializada (G7): el mismo ID, con título, orden y receta de su fuente.
+  layer: ['requiere','ensena','terminos','referencia','anticipa'],
 };
 const pair = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Regla de la auditoría (specs/contenido/07-didactica.md §7) para cada campo de la cabecera de una ficha.
@@ -97,16 +101,19 @@ function validateConcept(meta, report) {
 
 function validateHeader(file, report, library) {
   const {meta,kind,body} = file;
-  const role = kind === 'note' && meta.monta !== undefined ? 'mount' : kind;
-  const free = kind === 'shared' || kind === 'assumption';
-  const accepted = ['titulo',...(free ? [] : ['orden']),...fields[role]];
+  const role = kind === 'note' && meta.monta !== undefined ? 'mount' : kind === 'note' && file.layer ? 'layer' : kind;
+  const free = kind === 'shared' || kind === 'assumption' || role === 'layer';
+  const accepted = role === 'layer' ? fields.layer : ['titulo',...(free ? [] : ['orden']),...fields[role]];
   for (const key of Object.keys(meta)) {
-    if (!accepted.includes(key)) {
+    // El título, el orden, la búsqueda y la práctica de una ficha especializada siguen en su fuente.
+    if (role === 'layer' && ['titulo','orden','busqueda','practica','plantilla'].includes(key)) {
+      report(key,`Una capa didáctica conserva «${key}» de la fuente especializada (${file.layer.source}). Quita ${key}.`);
+    } else if (!accepted.includes(key)) {
       const suggestion = accepted.find(k => k.split('').sort().join('') === key.split('').sort().join(''));
       report(key,`El campo «${key}» no existe. Usa ${suggestion ? '«'+suggestion+'»' : accepted.join(', ')}.`);
     }
   }
-  if ((role !== 'mount' || meta.titulo !== undefined) && !isText(meta.titulo)) report('titulo','Escribe un titulo con texto.');
+  if (role !== 'layer' && (role !== 'mount' || meta.titulo !== undefined) && !isText(meta.titulo)) report('titulo','Escribe un titulo con texto.');
   if (!free && (!Number.isSafeInteger(meta.orden) || meta.orden < 1)) report('orden','Usa un entero positivo en orden.');
   if (meta.icono !== undefined && !icons.has(meta.icono)) report('icono','Usa un icono disponible, por ejemplo book.');
   if (kind === 'area') {
@@ -135,7 +142,7 @@ function validateHeader(file, report, library) {
     else if (!library.has(meta.monta)) report('monta',`La ficha compartida «${meta.monta}» no existe. Créala en content/_compartidas/${meta.monta}.md o revisa monta.`);
   }
   if (kind === 'note' || kind === 'shared') {
-    if (meta.practica !== undefined && meta.practica !== false) report('practica','Una ficha solo admite practica: false.');
+    if (role !== 'layer' && meta.practica !== undefined && meta.practica !== false) report('practica','Una ficha solo admite practica: false.');
     if (role === 'mount') validateAhead(meta,report);
     else validateConcept(meta,report);
     for (const key of ['busqueda','requiere']) {
@@ -225,9 +232,16 @@ export function validate(tree, legacy, defs) {
   const mounted = new Set();
   const route = toolKey => entries.get(toolKey) ?? entries.set(toolKey,[]).get(toolKey);
   const describe = blocks => blocks[0].datos.map(part => part.value ?? toString(part)).join('');
+  // Fichas publicadas por su ID, con su grupo y su posición en él. Una capa didáctica (G7) conserva ese sitio.
+  // En su grupo, la ficha k ocupa el orden 10·(k+1); las fichas Markdown y los montajes se colocan entre ellas.
+  const published = new Map(), occupied = new Map();
   for (const [key,sections] of legacy.groups) {
     for (const [pos,group] of sections.entries()) {
       existing.set(key+'/'+group.id,{toolKey:key,id:group.id,titulo:group.label,orden:pos+1});
+      group.ids.forEach((id,k) => {
+        published.set(id,{group:key+'/'+group.id,index:k});
+        occupied.set(key+'/'+group.id+'/'+(k+1)*10,id);
+      });
     }
     const binding=legacy.openPractice?.get(key);
     if (binding) profiles.set(key,binding);
@@ -257,6 +271,25 @@ export function validate(tree, legacy, defs) {
     for (const alias of c.aliases ?? []) paths.add(alias);
   }
   for (const page of legacy.placements) docs.add(page.docId);
+  // Capa didáctica (G7): un Markdown con el ID de una ficha especializada. En SQL, la definición de un grupo
+  // tiene el ID del grupo, así que select/definicion.md es la capa de sql/select.
+  const concepts = new Map(legacy.concepts.map(c => [c.id,c]));
+  const layerOf = (id,toolKey,tool) => {
+    const conceptId = published.has(id) ? id
+      : id.endsWith('/definicion') && published.get(id.slice(0,-'/definicion'.length))?.index === 0 ? id.slice(0,-'/definicion'.length) : undefined;
+    if (!conceptId) return undefined;
+    const concept = concepts.get(conceptId);
+    const sql = toolKey === 'analisis-de-datos/sql';
+    const group = id.split('/')[2];
+    const docs = [concept.docId ?? concept.id,...legacy.placements.filter(page => page.id === conceptId).map(page => page.docId)];
+    // Página que escribía el generador del curso. content:generate solo la reemplaza si sigue intacta.
+    const text = sql ? sqlPage({group,key:id.split('/').slice(2).join('/')})
+      : coursePage({component:courseComponents[tool],tool,group,id:conceptId});
+    return {...published.get(conceptId),concept:conceptId,titulo:concept.title,slug:concept.slug,docs,
+      legacy:docs.map(docId => ({path:'docs/'+docId+'.mdx',text})),
+      source:sql ? 'src/content/notes/sql/'+group+'.ts' : 'specs/'+tool+'.md'};
+  };
+  const layers = [];
   const rank = file => ({assumption:0,shared:1})[file.kind] ?? 2;
   const files = [...tree.files].sort((a,b) => rank(a) - rank(b) || a.parts.length - b.parts.length ||
     Number(a.kind === 'note') - Number(b.kind === 'note') || ordinal(a.file,b.file));
@@ -272,6 +305,10 @@ export function validate(tree, legacy, defs) {
       if ((kind === 'note' || kind === 'shared') && headerRules[key]) rules.set(text,headerRules[key]);
     };
     const before = errors.length;
+    if (kind === 'note' && meta.monta === undefined) {
+      const layer = layerOf(id,toolKey,tool);
+      if (layer) file.layer = layer;
+    }
     validateHeader(file,report,library);
     if (kind === 'assumption' || kind === 'shared') {
       if (errors.length !== before) continue;
@@ -290,8 +327,51 @@ export function validate(tree, legacy, defs) {
       }
       continue;
     }
+    if (file.layer) {
+      const target = file.layer;
+      if (sources.has(id)) report('id','ID duplicado ' + id);
+      sources.set(id,file);
+      if (errors.length !== before) continue;
+      const recipes = defs.resources.get('recetas')?.get(target.concept);
+      if (!recipes) {
+        report('id',`No se encontraron las recetas de ${target.concept} en ${target.source}. Ejecuta el generador de ese curso.`);
+        continue;
+      }
+      try {
+        const resources = new Map([...defs.resources,['receta',recipes]]);
+        const body = parseNote(file,{...defs,resources,literal:false,onLink:(href,at) => links.push({href,at}),onTry(language,at) {
+          errors.push(diagnostic(at,'Una capa didáctica no usa probar. Cita el ejemplo de la fuente con un bloque receta.'));
+        }});
+        // Conserva el título publicado. Cada receta citada añade al resultado lo que muestra la terminal o SQLite.
+        body.titulo = target.titulo;
+        const cited = new Set();
+        for (const example of body.ejemplos) {
+          const found = example.contenido.filter(block => block.tipo === 'receta');
+          if (found.length > 1) errors.push(diagnostic(file,`Usa una sola receta en ${example.id}.`));
+          if (!found.length) continue;
+          cited.add(found[0].datos.clave);
+          const shown = defs.blocks.get('receta').outcome(found[0].datos,{file:file.file,line:1,column:1,resources});
+          if (shown) example.resultado.unshift(shown);
+        }
+        const missing = [...recipes.ejemplos.keys()].filter(key => !cited.has(key));
+        if (missing.length) {
+          report('id',`Cita cada ejemplo de ${target.source} con un bloque receta. Falta ${missing.map(key => '## Ejemplo ['+key+']').join(', ')}.`);
+        }
+        bodies.set(id,body);
+        target.docs.forEach((docId,i) => pages.set(docId,i ? {id,from:target.docs[0],receta:true} : {id,receta:true}));
+        route(toolKey).push({group:parent,orden:(target.index+1)*10,source:file,where:key => where(file,key),
+          docId:target.docs[0],href:target.slug,titulo:target.titulo,note:body});
+        layers.push({id,concept:target.concept,docs:target.docs,legacy:target.legacy});
+      } catch (error) {
+        errors.push(error.message);
+        if (error.rule) rules.set(error.message,error.rule);
+      }
+      continue;
+    }
     const key = course && kind==='technology' ? 'slot/'+toolKey : parent + '/' + meta.orden;
-    if (orders.has(key)) report('orden','Orden duplicado. Elige otro valor entre hermanos.');
+    if (kind === 'note' && occupied.has(key)) {
+      report('orden',`El orden ${meta.orden} es de la ficha publicada ${occupied.get(key)}. Usa uno entre dos decenas, como ${meta.orden-5} o ${meta.orden+5}.`);
+    } else if (orders.has(key)) report('orden','Orden duplicado. Elige otro valor entre hermanos.');
     orders.add(key);
     if (sources.has(id)) report('id','ID duplicado ' + id);
     sources.set(id,file);
@@ -438,8 +518,9 @@ export function validate(tree, legacy, defs) {
     for (const note of notes) if (note.mount) (catalog.mounts ??= []).push({id:note.mount,docId:note.id,group:path,orden:note.orden});
   }
   if (sharedNotes.size) catalog.shared = [...sharedNotes.values()];
+  if (layers.length) catalog.layers = layers.map(item => item.concept).sort(ordinal);
   // La ruta de una tecnología sigue el menú: primero los grupos ya publicados y después los nuevos, cada uno por orden.
-  const position = step => [existing.has(step.group) ? 0 : 1, groups.get(step.group).orden, step.orden];
+  const position = step => [existing.has(step.group) ? 0 : 1, (groups.get(step.group) ?? existing.get(step.group)).orden, step.orden];
   const compare = (a,b) => position(a).map((value,i) => value - position(b)[i]).find(Boolean) ?? ordinal(a.docId,b.docId);
   const rutas = [...entries].map(([toolKey,list]) => ({
     toolKey,
@@ -452,11 +533,12 @@ export function validate(tree, legacy, defs) {
   for (const [text,rule] of ways.rules) rules.set(text,rule);
   const outputs = registeredOutputs(tree.outputs ?? [],bodies,errors,rules);
   for (const [docId,page] of pages) {
-    const ruta = ways.pages.get(docId);
+    // La segunda ubicación de una ficha SQL repite la ruta de la primera.
+    const ruta = ways.pages.get(page.from ?? docId);
     if (ruta && (ruta.antes.length || ruta.supone.length || ruta.anticipa.length)) page.ruta = ruta;
   }
   for (const link of links) if (!paths.has(link.href)) errors.push(diagnostic(link.at,'Comprueba el enlace ' + link.href));
-  dependencies(catalog.notes,sources,ids,errors,warnings);
+  dependencies([...catalog.notes,...layers],sources,ids,errors,warnings);
   for (const key of defs.courses?.keys() ?? []) if (!sources.has(key)) errors.push('content/'+key+'/_technology.md:1:1 · Falta el curso migrado.');
   for (const {group,concept} of legacy.supplements ?? []) {
     if (defs.courses?.has(group.slice(0,group.lastIndexOf('/'))) && !groups.has(group)) {
@@ -465,8 +547,32 @@ export function validate(tree, legacy, defs) {
   }
   const starters=courseStarters(defs.courses ?? new Map(),{cards,bodies,sources,errors,partial:defs.partial});
   return {catalog,bodies,cards,keywords,practice,starters,pages,routes:ways.pages,
-    rules,library,packages,rutas,outputs,
+    rules,library,packages,rutas,outputs,layers,
     errors:errors.sort(byPosition),warnings:warnings.sort(byPosition)};
+}
+
+// Recetas de las fichas especializadas que pueden tener capa (G7), por ID de concepto.
+// Solo se leen los grupos con algún Markdown: src/content/notes/<lenguaje>/<grupo>.ts o notes/sql/<grupo>.ts.
+async function loadRecipes(tree, legacy) {
+  const recipes = new Map();
+  const groups = new Set();
+  for (const file of tree.files) {
+    const [areaId,tool,group] = file.parts;
+    if (file.kind === 'note' && file.meta?.monta === undefined && group && legacy.groups.has(areaId+'/'+tool)) groups.add(tool+'/'+group);
+  }
+  for (const path of [...groups].sort(ordinal)) {
+    const [tool,group] = path.split('/');
+    const url = new URL('../../src/content/notes/'+path+'.ts',import.meta.url);
+    if (!existsSync(url)) continue;
+    const sql = tool === 'sql';
+    for (const note of (await import(url.href)).notes) {
+      const concept = sql ? note.conceptId : note.id;
+      recipes.set(concept,{fuente:sql ? 'src/content/notes/sql/'+group+'.ts' : 'specs/'+tool+'.md',tipo:sql ? 'sql' : 'curso',
+        herramienta:tool,concepto:concept,ejemplos:new Map(note.examples.map(e => [e.id.slice(e.id.lastIndexOf('/')+1),e])),
+        ...(sql && {sql:note})});
+    }
+  }
+  return recipes;
 }
 
 export async function readContent(sourceRoot = 'content', options = {}) {
@@ -475,6 +581,7 @@ export async function readContent(sourceRoot = 'content', options = {}) {
   const courses = options.courses ?? await readCourses(resolve(sourceRoot,'..'),options.activeCourses ?? (local ? activeCourses : []));
   const defs = await definitions({...options,courses});
   const tree = await readTree(sourceRoot, {knownAreas:legacy.areas.map(a=>a.id),knownGroups:legacy.groups});
+  defs.resources.set('recetas',await loadRecipes(tree,legacy));
   const content = validate(tree,legacy,defs);
   if (!content.errors.length) await prepareDownloads(courses,content);
   return {tree,legacy,defs,...content};

@@ -144,7 +144,8 @@ export function readBlock(node, source, context) {
   const module = context.blocks.get(tipo);
   if (!module) fail('Falta registrar el bloque ' + tipo);
   try {
-    return {tipo, datos:module.validate(raw,{...at,resources:context.resources ?? new Map(),languages:context.languages ?? languages})};
+    return {tipo, datos:module.validate(raw,{...at,resources:context.resources ?? new Map(),languages:context.languages ?? languages,
+      ...(context.example && {example:context.example})})};
   } catch (error) {
     // Un bloque puede marcar su error con una regla de la auditoría, por ejemplo A7 si las cifras no coinciden con su fuente.
     throw Object.assign(Error(diagnostic(at, `${tipo} · ${error.message}`)), error.rule && {rule:error.rule});
@@ -176,7 +177,8 @@ export function parseNote(source, context) {
   for (const node of markdown(body).children) {
     if (node.type !== 'heading') {
       if (!destination) invalid(node, context.partial ? 'Escribe solo las secciones que redefines, cada una con su encabezado ##.' : contract.start);
-      destination.push(readBlock(node,source,{...context,exampleTitle:example?.titulo ?? 'Ejemplo '+result.ejemplos.length,onTry(language,at) {
+      destination.push(readBlock(node,source,{...context,exampleTitle:example?.titulo ?? 'Ejemplo '+result.ejemplos.length,
+        example:destination === example?.contenido ? example.id : undefined,onTry(language,at) {
         if (destination !== example?.contenido || ++tries > 1) invalid(node,'Usa probar una sola vez en el contenido de cada ejemplo.');
         context.onTry?.(language,at);
         return example.id;

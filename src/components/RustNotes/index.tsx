@@ -5,14 +5,15 @@ import {ConceptNote, type NoteContent} from '../ConceptNote';
 import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import styles from '../SqlNotes/styles.module.css';
 
-type RustExample = Extract<NoteContent['examples'][number], {textOutput: string}> & {
+export type RustExample = Extract<NoteContent['examples'][number], {textOutput: string}> & {
   files: readonly {path: string; language: string; code: string}[];
   commands?: string;
   resultKind: string;
 };
 type RustNote = CourseNote & {examples: readonly RustExample[]};
 
-function RustExampleCode({example}: {example: RustExample}) {
+/** Código y «Ejecutar en tu entorno» de un ejemplo de Rust. También lo usa el bloque receta (G7). */
+export function RustExampleCode({example}: {example: RustExample}) {
   const compile = `rustc ${example.resultKind === 'prueba' ? '--test ' : ''}--edition=${rustEdition} main.rs -o ejemplo`;
   const commands = example.commands ?? (example.resultKind === 'error-compilacion' ? compile : `${compile}\n./ejemplo`);
   const simple = !example.commands;

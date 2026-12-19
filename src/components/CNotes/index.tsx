@@ -7,7 +7,7 @@ import {inlineCode, type CourseNote} from '../PythonCourseNote';
 import RelatedNotes from '../RelatedNotes';
 import styles from '../SqlNotes/styles.module.css';
 
-type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: string}>, 'hint'> & {
+export type CExample = Omit<Extract<NoteContent['examples'][number], {textOutput: string}>, 'hint'> & {
   filename: string;
   commands: string;
   requirements: string;
@@ -50,11 +50,43 @@ function formatExpected({expected, filename, expectedFiles}: CExample): string {
   return [`stdout ${channel(stdout)}`, `stderr ${channel(stderr)}`, `Código de salida ${status}`, ...files].join('\n');
 }
 
-const languageLabels = {c: 'C', cpp: 'C++', csharp: 'C#', go: 'Go', java: 'Java'};
+export const languageLabels = {c: 'C', cpp: 'C++', csharp: 'C#', go: 'Go', java: 'Java'};
+
+/** Código y «Ejecutar en tu entorno» de un ejemplo compilado. También lo usa el bloque receta (G7). */
+export function CompiledExampleCode({example, language}: {example: CExample; language: keyof typeof languageLabels}) {
+  const fixtureBase = useBaseUrl(`/practice/${language}/`);
+  return <>
+    <CodeBlock language={example.language ?? language} title={example.filename}>{example.code}</CodeBlock>
+    <details className={styles.more}>
+      <summary>Ejecutar en tu entorno</summary>
+      <p>{example.requirements}</p>
+      {example.minimumLanguageVersion && example.targetFramework &&
+        <p>Este ejemplo requiere C# {example.minimumLanguageVersion} o posterior. El proyecto usa <code>{example.targetFramework}</code>.</p>}
+      {example.projectArchive ? <>
+        <p><a href={fixtureBase + example.projectArchive} download>
+          {example.projectArchive.endsWith('/todo-console.zip') ? 'Descargar solución ZIP' : 'Descargar proyecto ZIP'}
+        </a></p>
+        <p>Descomprime el ZIP y abre una terminal en la carpeta <code>{example.projectArchive.split('/').at(-1)?.slice(0, -4)}</code>.</p>
+      </> : example.archive ? <>
+        <p><a href={fixtureBase + example.archive} download>Descargar proyecto ZIP</a></p>
+        <p>Descomprime el ZIP y abre una terminal en la carpeta del proyecto.</p>
+        {example.sourceFiles?.map(file => <details key={file.path} className={styles.more}>
+          <summary>{file.path}</summary>
+          <CodeBlock language={file.language} title={file.path}>{file.code}</CodeBlock>
+        </details>)}
+      </> : <p>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</p>}
+      {example.inputFiles && <p>{example.archive ? 'El ZIP incluye los datos de entrada.'
+        : 'Guarda los datos con la ruta indicada junto al código.'}</p>}
+      {example.inputFiles && <ul>{example.inputFiles.map(path => <li key={path}>
+        <a href={fixtureBase + path} download>Descargar {path}</a>
+      </li>)}</ul>}
+      {example.language !== 'bash' && <CodeBlock language="bash">{example.commands}</CodeBlock>}
+    </details>
+  </>;
+}
 
 export function CompiledCourseCard({note, language, practiceExample}: {note?: CompiledNote;
   language: keyof typeof languageLabels; practiceExample?: string}) {
-  const fixtureBase = useBaseUrl(`/practice/${language}/`);
   const metadata = note && getConcept(note.id);
   if (!note || !metadata) throw new Error(`Ficha desconocida de ${languageLabels[language]}`);
   const examples = note.examples.map(example => ({
@@ -66,34 +98,7 @@ export function CompiledCourseCard({note, language, practiceExample}: {note?: Co
       {note.related && <RelatedNotes ids={note.related} />}
       {note.reference && <p><a href={note.reference}>Referencia oficial</a></p>}
     </>}
-    renderCode={example => <>
-      <CodeBlock language={example.language ?? language} title={example.filename}>{example.code}</CodeBlock>
-      <details className={styles.more}>
-        <summary>Ejecutar en tu entorno</summary>
-        <p>{example.requirements}</p>
-        {example.minimumLanguageVersion && example.targetFramework &&
-          <p>Este ejemplo requiere C# {example.minimumLanguageVersion} o posterior. El proyecto usa <code>{example.targetFramework}</code>.</p>}
-        {example.projectArchive ? <>
-          <p><a href={fixtureBase + example.projectArchive} download>
-            {example.projectArchive.endsWith('/todo-console.zip') ? 'Descargar solución ZIP' : 'Descargar proyecto ZIP'}
-          </a></p>
-          <p>Descomprime el ZIP y abre una terminal en la carpeta <code>{example.projectArchive.split('/').at(-1)?.slice(0, -4)}</code>.</p>
-        </> : example.archive ? <>
-          <p><a href={fixtureBase + example.archive} download>Descargar proyecto ZIP</a></p>
-          <p>Descomprime el ZIP y abre una terminal en la carpeta del proyecto.</p>
-          {example.sourceFiles?.map(file => <details key={file.path} className={styles.more}>
-            <summary>{file.path}</summary>
-            <CodeBlock language={file.language} title={file.path}>{file.code}</CodeBlock>
-          </details>)}
-        </> : <p>Guarda el código como <code>{example.filename}</code> y abre una terminal en esa carpeta.</p>}
-        {example.inputFiles && <p>{example.archive ? 'El ZIP incluye los datos de entrada.'
-          : 'Guarda los datos con la ruta indicada junto al código.'}</p>}
-        {example.inputFiles && <ul>{example.inputFiles.map(path => <li key={path}>
-          <a href={fixtureBase + path} download>Descargar {path}</a>
-        </li>)}</ul>}
-        {example.language !== 'bash' && <CodeBlock language="bash">{example.commands}</CodeBlock>}
-      </details>
-    </>} />;
+    renderCode={example => <CompiledExampleCode example={example} language={language} />} />;
 }
 
 export function CCourseCard({note}: {note?: CompiledNote}) {

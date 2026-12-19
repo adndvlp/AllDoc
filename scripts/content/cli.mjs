@@ -1,8 +1,10 @@
 import {spawn} from 'node:child_process';
+import {existsSync, readFileSync} from 'node:fs';
 import {parseArgs} from 'node:util';
 import {join,resolve} from 'node:path';
 import {readContent} from './validate.mjs';
 import {apply,check,outputs} from './generate.mjs';
+import {hash} from './files.mjs';
 
 export async function run(args=process.argv.slice(2),tool) {
   const {positionals,values} = parseArgs({args,allowPositionals:true, options:{
@@ -54,7 +56,14 @@ export async function run(args=process.argv.slice(2),tool) {
     console.log(files.size + ' archivos verificados.');
     return;
   }
-  const transfer = values.transfer && await (await import('./transfer.mjs')).transferFor(content,values.transfer);
+  const moved = values.transfer && await (await import('./transfer.mjs')).transferFor(content,values.transfer);
+  // Una capa didáctica (G7) recibe la página que escribía el generador de su curso, solo si sigue intacta.
+  const handover = new Map();
+  for (const {path,text} of content.layers.flatMap(layer => layer.legacy)) {
+    const file = join(root,path);
+    if (existsSync(file) && hash(readFileSync(file)) === hash(text)) handover.set(path,hash(text));
+  }
+  const transfer = moved || handover.size ? new Map([...handover,...(moved || [])]) : undefined;
   const count = await apply(files,root,{transfer});
   console.log(count + ' archivos actualizados.');
   if (command === 'preview') {

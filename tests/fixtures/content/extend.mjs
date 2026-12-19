@@ -12,7 +12,9 @@ export async function extendSample(directory) {
   for (const [key,[group]] of legacy.groups) {
     const folder=join(directory,key,group.id);
     await mkdir(folder,{recursive:true});
+    // La ficha publicada k ocupa el orden 10·(k+1). Con un orden mayor que el de la última, la nueva va al final.
+    const last=text=>text.replace(/^orden: 20$/m,'orden: '+(group.ids.length*10+5));
     const sql=sample.replace('### Resultado','```sql probar\nSELECT 15+15 AS total;\n```\n\n### Resultado');
-    await writeFile(join(folder,'dos-precios.md'), key==='analisis-de-datos/sql'?sql:visual,{flag:'wx'});
+    await writeFile(join(folder,'dos-precios.md'), last(key==='analisis-de-datos/sql'?sql:visual),{flag:'wx'});
   }
 }

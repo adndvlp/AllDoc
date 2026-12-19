@@ -23184,5 +23184,11 @@ export const keywords: Record<string, readonly string[]> = {
     "nombre de archivo",
     "extensión",
     "guardar"
+  ],
+  "lenguajes/java/introduccion/archivo": [
+    "archivo",
+    "nombre de archivo",
+    "extensión",
+    "guardar"
   ]
 };

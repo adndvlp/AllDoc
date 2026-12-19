@@ -128,14 +128,29 @@ function extend(legacy: CatalogSource, data: MarkdownCatalog) {
         if (!note) throw Error('Montaje de una ficha compartida ausente: ' + mount.docId);
         return {...note,orden:mount.orden,mount};
       })].sort(byOrder);
-      const ids = definitions.get(group.id)?.ids ?? [];
-      const last = ids.length ? originalOrder.get(ids.at(-1)!) : undefined;
-      ids.push(...members.map(c=>c.id));
+      // En un grupo publicado, su ficha k ocupa el orden 10·(k+1): 10, 20, 30… Una ficha Markdown o un montaje
+      // se coloca entre ellas por su orden. Con 5 va antes de la primera; con un orden mayor que el de la última, al final.
+      const published = definitions.get(group.id)?.ids ?? [];
+      const slot = (orden: number) => Math.min(published.length, Math.max(0, Math.ceil(orden / 10) - 1));
+      const at = (index: number) => originalOrder.get(published[index])!;
+      const place = (note: {id: string; mount?: {docId: string}}) => note.id + '|' + (note.mount?.docId ?? '');
+      const placed = new Map<string, number>();
+      const ids: string[] = [];
+      for (let s = 0; s <= published.length; s++) {
+        const between = members.filter(note => slot(note.orden) === s);
+        // El orden histórico (incluidos los saltos entre bloques SQL) queda intacto: las nuevas caen entre dos enteros.
+        const low = published.length ? (s ? at(s - 1) : at(0) - 1) : 0;
+        const high = published.length ? (s < published.length ? at(s) : at(published.length - 1) + 1) : 0;
+        between.forEach((note, k) => {
+          placed.set(place(note), published.length ? low + (k + 1) * (high - low) / (between.length + 1) : ++order);
+          ids.push(note.id);
+        });
+        if (s < published.length) ids.push(published[s]);
+      }
       definitions.set(group.id,{id:group.id,label:group.titulo,ids});
-      for (const [i,note] of members.entries()) {
+      for (const note of members) {
         const definition = note.id === path + '/definicion';
-        // El orden histórico (incluidos los saltos entre bloques SQL) queda intacto.
-        const position=last===undefined ? ++order : last+(i+1)/(members.length+1);
+        const position = placed.get(place(note))!;
         if (note.mount) {
           const at = {areaId:tool.areaId as AreaId,topicId:tool.id,order:position,docId:note.mount.docId,path:docsBasePath+'/'+note.mount.docId};
           const known = mounted.get(note.id);
