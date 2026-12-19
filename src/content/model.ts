@@ -2,6 +2,8 @@ import type {IconName} from '../components/Icon';
 import type {AreaId} from './areas.ts';
 
 export const docsBasePath = '/apuntes';
+/** Una ficha compartida (content/_compartidas) tiene una identidad propia que no pertenece a ninguna tecnología. */
+export const isSharedConcept = (id: string) => id.startsWith('compartidas/');
 
 export type ConceptMeta = {
   id: string;

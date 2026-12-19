@@ -7,7 +7,7 @@
     "string", "timestamp", "value", "workflow", "workspace"
   ],
   "permitidas": [
-    "Android", "Apple", "Chrome", "Edge", "Firefox", "GitHub", "Google", "Linux", "Mac", "macOS", "Microsoft", "Office",
+    "Android", "Apple", "Chrome", "Edge", "España", "Firefox", "GitHub", "Google", "Linux", "Mac", "macOS", "México", "Microsoft", "Office",
     "Safari", "Unicode", "Windows"
   ]
 }

@@ -4025,8 +4025,16 @@
       "sha256": "5f2caddfe953aada0250b3721c6c329d9c9545b346d0e7da54cdf04d71d1dfc8"
     },
     {
+      "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/archivo.mdx",
+      "sha256": "059dfd56a15f7dbcd4b44b5473f38e6551d3a7b90dc7278cf55140448ccc41bf"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/celda.mdx",
+      "sha256": "3575757c0de4794036445735930b998fa950220d3c226e660f291d00c432a87b"
+    },
+    {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/definicion.mdx",
-      "sha256": "831de7834c130c1ee44200a716b52dcc91a5ed1bc2954040cc76b86c7f3798b8"
+      "sha256": "6530097744eb5d310edea57f202982a23437620b6f7cddd15c57a9d87d0df694"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/fechas-y-porcentajes.mdx",
@@ -4035,6 +4043,10 @@
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas.mdx",
       "sha256": "2139ef5b27f45612f2cf251e13e646a1c07931c71c15166f712dd3ce653a2ef2"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/hoja.mdx",
+      "sha256": "aa143115db578b49c6cb7a393f0fb2cca4f7724ca64b48c8376776f431f10a4c"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/navegacion-y-paneles.mdx",
@@ -19222,11 +19234,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "497cc86aee06dfcd67c41353587942a6fa2d1b6a77a8bf479e482c61fd2f6234"
+      "sha256": "9b257a46e90ec5e033e9426f8e3fc166ab268677e1e5e194b114ac8374c28483"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "d3093afbe477105db094a29a48bd26524f5a4ae3a32980b79a16f320a7d32ea1"
+      "sha256": "b71bd1305188eec8398c3702c1193da2dc12fa7b25d91a56a20e4345f8097402"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19234,11 +19246,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "8cf869d2715023f4bab566ce98bb027e6cd0b034c3e5783ec149014a0fff3f13"
+      "sha256": "fed45fb8c3af2134aafd3112de9e1baa58ed90b06849d11274dcf1a71944a576"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "dca5bfb7d41090230664e524ada874fd4445f9060441b197a6110bc7526cabc9"
+      "sha256": "14a278ebd0b1bbb61d15e00eaacedc51079d8b7d05b5683f6b1f74f61ac0be3d"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19866,7 +19878,7 @@
     },
     {
       "path": "src/content/notes/excel/libro-hojas-y-celdas.ts",
-      "sha256": "2d2bec0528c36bdb15f827f1a804884601e1243478b1a1b516c71a7b425f7612"
+      "sha256": "f4fd2b74fd3b8f42240152dee71b8cbe0a0a5fbc0bf6c4e0dafad746cef398f8"
     },
     {
       "path": "src/content/notes/excel/limpieza-y-transformacion-de-datos.ts",
@@ -22391,6 +22403,14 @@
     {
       "path": "src/content/notes/tableau/validacion-de-datos.ts",
       "sha256": "10f33f6cbb24d2e19e5afbedde1c68e89b6254ac1200a7dd7af73fbd0c24ff01"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
+      "sha256": "f76e4480432f30db1ea852a064146fad80fe739b9ffe554689ff841c83fb650a"
+    },
+    {
+      "path": "src/content/notes/v1/compartidas/base.ts",
+      "sha256": "35410c4fcfeb6a1d7ab96f9bd694b0a5354088fa0753ac79c9d8b7b206dc6bf4"
     },
     {
       "path": "src/content/numpy-curriculum.ts",

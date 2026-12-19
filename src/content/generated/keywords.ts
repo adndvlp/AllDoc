@@ -5034,11 +5034,19 @@ export const keywords: Record<string, readonly string[]> = {
     "folder",
     "combinar archivos"
   ],
+  "analisis-de-datos/excel/libro-hojas-y-celdas/celda": [
+    "celda",
+    "dirección de celda",
+    "A1",
+    "B3"
+  ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/definicion": [
     "libro",
     "worksheet",
     "celda",
-    "rango"
+    "rango",
+    "libro de Excel",
+    "xlsx"
   ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/fechas-y-porcentajes": [
     "serial fecha",
@@ -5047,6 +5055,13 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas": [
     "duplicar hoja",
     "mover pestaña"
+  ],
+  "analisis-de-datos/excel/libro-hojas-y-celdas/hoja": [
+    "hoja",
+    "hoja de cálculo",
+    "filas",
+    "columnas",
+    "pestaña"
   ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/navegacion-y-paneles": [
     "Ctrl flechas",
@@ -23146,5 +23161,11 @@ export const keywords: Record<string, readonly string[]> = {
     "view data",
     "underlying data",
     "export CSV"
+  ],
+  "compartidas/base/archivo": [
+    "archivo",
+    "nombre de archivo",
+    "extensión",
+    "guardar"
   ]
 };

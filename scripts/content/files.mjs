@@ -10,6 +10,8 @@ export const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const managed = [
   /^src\/content\/generated\/(catalog|keywords|block-views|practice|starters)\.ts$/,
   /^src\/content\/notes\/v1\/[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+\.ts$/,
+  // Fichas compartidas, por familia: content/_compartidas/<familia>/<ficha>.md.
+  /^src\/content\/notes\/v1\/compartidas\/[a-z0-9-]+\.ts$/,
   /^docs\/[a-z0-9-]+\/(?:index|[a-z0-9-]+\/[a-z0-9-]+\/[a-z0-9-]+)\.mdx$/,
 ];
 // Solo se permiten archivos de compatibilidad de herramientas registradas.
@@ -36,7 +38,7 @@ export function withManifest(outputs) {
   return sorted;
 }
 
-function permitted(path) {
+export function permitted(path) {
   if (typeof path !== 'string' || !managed.some(pattern => pattern.test(path))) throw Error('Ruta no administrada: ' + path);
 }
 

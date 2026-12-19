@@ -152,7 +152,7 @@ orden: 20
 
 - Un montaje sin redefiniciones es otra ubicación de la misma ficha. Comparte la búsqueda y el favorito, y en cada tecnología aparece en su menú y su paginación.
 - Debajo de la cabecera puedes redefinir secciones. Cada sección escrita sustituye a la de la ficha compartida, y cada `## Ejemplo [clave]` sustituye al ejemplo de esa clave. También puedes cambiar `titulo` y `busqueda`. Con cualquier redefinición el montaje tiene identidad propia. Los cambios de la ficha compartida llegan a todas las secciones que no redefinas.
-- El montaje admite además `anticipa` y `practica: false`. La primera ficha del grupo, `definicion.md`, siempre es propia.
+- El montaje admite además `anticipa` y `practica: false`. `definicion.md` es la primera ficha propia del grupo. Solo las montadas pueden ir antes, como las compartidas que prepara el primer grupo de una tecnología: Excel monta `base/archivo`, `hoja-de-calculo/hoja` y `hoja-de-calculo/celda` antes de la definición de «Libro, hojas y celdas».
 
 La ruta de una tecnología es el orden del menú. Cada concepto de una ficha lo enseña la propia ficha, una ficha anterior de la ruta o un paquete de `content/_supuestos` que la tecnología declara con `supone: [python-basico]` en `_technology.md`. Las formas de `terminos` en minúsculas se buscan como palabra completa sin distinguir mayúsculas. Las que llevan mayúsculas o símbolos, como `SELECT` o `I2:I9`, se buscan exactas, también dentro del código.
 
@@ -191,7 +191,7 @@ seleccionar: I2:I9
 descripcion: Ocho importes de la columna I, desde la fila 2 hasta la 9.
 ```
 
-Puedes usar también `datos: google-ventas@1`, `pestana: Ventas`, `mostrar: E1:F3` y `seleccionar: E2:F2`. El bloque reproduce los valores guardados en el libro. Las fórmulas se muestran como texto. La selección debe caber dentro de la ventana.
+Puedes usar también `datos: google-ventas@1`, `pestana: Ventas`, `mostrar: E1:F3` y `seleccionar: E2:F2`. El bloque reproduce los valores guardados en el libro. Las fórmulas se muestran como texto. La selección debe caber dentro de la ventana. Una sola celda se escribe sin rango, `seleccionar: B3`, y así aparece en el cuadro de nombres.
 
 **Gráfica.** La ficha aporta los valores en el orden en que se deben ver.
 
@@ -205,7 +205,7 @@ valores:
 
 **Maquetas.** Dibujan una interfaz, una estructura, la memoria, unos datos o una terminal. Todas exigen `descripcion`: el texto que lee quien no ve la maqueta. Sin color, lo resaltado sigue marcado con texto, un borde o un símbolo.
 
-Interfaz de una aplicación. `resaltar` marca una o varias zonas y muestra su nombre en español y en inglés. `valores` cambia lo que muestra cada zona, y `hoja` rellena la cuadrícula, con 8 columnas y 12 filas como mucho. Si una zona no existe, el error enumera las válidas. Por ahora la única aplicación es `excel`, y cada una se añadirá cuando su tecnología se reescriba.
+Interfaz de una aplicación. `resaltar` marca una o varias zonas y muestra su nombre en español y en inglés. `valores` cambia lo que muestra cada zona, y `hoja` rellena la cuadrícula, con 8 columnas y 12 filas como mucho. Las pestañas de hoja marcan como activa la de `hoja.pestana` y terminan con el botón del signo más (Nueva hoja). Si escribes `valores.pestanas`, la lista debe incluirla. Si el texto de una celda no cabe en celular, la cuadrícula se desplaza en horizontal en lugar de partir la palabra. Si una zona no existe, el error enumera las válidas. Por ahora la única aplicación es `excel`, y cada una se añadirá cuando su tecnología se reescriba.
 
 ```interfaz
 app: excel

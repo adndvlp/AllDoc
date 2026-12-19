@@ -25,13 +25,17 @@
   font-size: .75rem;
   font-weight: 600;
 }
-.callout::before { content: '▶ '; }
 .content { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .625rem; overflow-wrap: anywhere; }
 .prefix { font-style: italic; font-weight: 600; }
 .value { font-family: var(--ifm-font-family-monospace); color: var(--text-primary); }
-.item:first-child { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
-.grid { display: table; width: 100%; margin: 0; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.grid :is(th, td) { padding: .2rem .375rem; border: 1px solid var(--line); font-size: inherit; overflow-wrap: anywhere; }
+.button {
+  display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem;
+  border: 1px solid currentColor; border-radius: 50%; font-weight: 700; line-height: 1;
+}
+.item[data-active] { font-weight: 600; color: var(--text-primary); text-decoration: underline; text-underline-offset: .2em; }
+.scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+.grid { display: table; width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grid :is(th, td) { padding: .2rem .375rem; border: 1px solid var(--line); font-size: inherit; }
 .grid th, .grid thead td { text-align: center; font-weight: 550; background: color-mix(in srgb, var(--text-primary) 8%, #000); }
 .grid thead td, .grid tbody th { width: 2.25rem; }
 .grid tbody tr { background: #000; }

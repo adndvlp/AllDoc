@@ -9,18 +9,20 @@ type Zona = Datos['zonas'][number];
 function describe(zone: Zona, hoja: Datos['hoja']) {
   const shown = zone.cuadricula && hoja
     ? hoja.rows.flatMap(row => row.cells.map(cell => `${cell.ref} ${cell.value || 'vacía'}${cell.selected ? ' (seleccionada)' : ''}`)).join(', ')
-    : [zone.valor ?? ''].flat().join(', ');
-  return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${zone.resaltada ? ' Resaltada.' : ''}`;
+    : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item).join(', ');
+  const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
+  return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${button}${zone.resaltada ? ' Resaltada.' : ''}`;
 }
 
 function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
-  return <table className={styles.grid}>
+  // Como en Excel, el texto de una celda no se parte: si no cabe, la cuadrícula se desplaza.
+  return <div className={styles.scroll}><table className={styles.grid}>
     <thead><tr><td />{hoja.columns.map(name => <th key={name}>{name}</th>)}</tr></thead>
     <tbody>{hoja.rows.map(row => <tr key={row.number}>
       <th>{row.number}</th>
       {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}>{cell.value}</td>)}
     </tr>)}</tbody>
-  </table>;
+  </table></div>;
 }
 
 /** Maqueta común a todas las aplicaciones. La apariencia llega en los datos validados. */
@@ -34,8 +36,9 @@ export default function InterfaceView({datos}: {datos: Datos}) {
         {zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content}>
           {zone.prefijo && <span className={styles.prefix}>{zone.prefijo}</span>}
           {Array.isArray(zone.valor)
-            ? zone.valor.map((item, i) => <span key={i} className={styles.item}>{item}</span>)
+            ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || undefined}>{item}</span>)
             : <span className={styles.value}>{zone.valor}</span>}
+          {zone.boton && <span className={styles.button} title={`${zone.boton.es} (${zone.boton.en})`}>{zone.boton.texto}</span>}
         </span>}
       </div>)}
     </div>

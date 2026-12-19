@@ -49,7 +49,9 @@ export function validate(raw: Options, {resources}: BlockContext) {
   }
   const sheet = source(raw,resources);
   const view = range(raw.mostrar);
-  const selection = range(raw.seleccionar);
+  // Una sola celda se puede escribir sin rango, como B3, y así se muestra.
+  const single = /^[A-Z]+[1-9]\d*$/.test(raw.seleccionar);
+  const selection = range(single ? raw.seleccionar + ':' + raw.seleccionar : raw.seleccionar);
   if (view.bottom > sheet.rows.length || view.right > (sheet.rows[0]?.length ?? 0)) throw Error('La ventana excede los datos de la hoja.');
   if (selection.top < view.top || selection.left < view.left || selection.bottom > view.bottom || selection.right > view.right) {
     throw Error('Incluye la selección completa en el rango que se muestra.');
@@ -65,7 +67,8 @@ export function validate(raw: Options, {resources}: BlockContext) {
     });
     return {number,cells};
   });
-  return {columns,rows,selection:raw.seleccionar,sheet:raw.pestana,description:raw.descripcion,
+  const [from, to] = (single ? raw.seleccionar + ':' + raw.seleccionar : raw.seleccionar).split(':');
+  return {columns,rows,selection:from === to ? from : raw.seleccionar,sheet:raw.pestana,description:raw.descripcion,
     count:(selection.bottom-selection.top+1)*(selection.right-selection.left+1)};
 }
 

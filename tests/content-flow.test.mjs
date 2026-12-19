@@ -16,6 +16,10 @@ test('el inicio de Python y R sobrevive al pasar una ficha a Markdown común',as
   const files=ids.map(id=>source.tree.files.find(file=>file.id==='analisis-de-datos/'+id));
   // R no supone las bases de Python: su ficha usa print, así que aquí lo enseña ella misma.
   for (const file of files) promote(file,file.id.includes('/r/') ? 'print' : undefined);
+  // json y R usan «archivo», que enseña la ficha compartida base/archivo: cada ruta la monta antes.
+  for (const group of ['json/deserializacion','r/entorno-y-paquetes']) {
+    source.tree.files.push(extra('analisis-de-datos/'+group,'archivo','---\nmonta: base/archivo\norden: 5\n---\n'));
+  }
   const promoted=validate(source.tree,source.legacy,source.defs);
   assert.deepEqual(promoted.errors,[]);
   assert.equal(Object.keys(promoted.starters).length,12);
@@ -36,8 +40,8 @@ test('el inicio de Python y R sobrevive al pasar una ficha a Markdown común',as
 
 test('una ficha con formato heredado no admite campos del contrato desde cero',async()=>{
   const source=await readContent();
-  const file=source.tree.files.find(item=>item.id==='analisis-de-datos/excel/libro-hojas-y-celdas/definicion');
-  file.meta.ensena='libro';
+  const file=source.tree.files.find(item=>item.id==='analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion');
+  file.meta.ensena='rango';
   const result=validate(source.tree,source.legacy,source.defs);
   assert.ok(result.errors.some(error=>error.includes(file.file+':')&&/ensena.*plantilla/.test(error)),result.errors.join('\n'));
 });
@@ -97,9 +101,13 @@ test('añadir solo un Markdown en un grupo migrado conserva páginas, práctica 
   assert.equal(index.byId(card.id).practiceProfileId,'excel-ironcalc');
   const original=outputs(source);
   const generated=outputs(result,source.defs);
+  // Desde G5 el grupo ya tiene fichas del contrato: su archivo de cuerpos suma la nueva y conserva las demás.
+  const group='src/content/notes/v1/'+path+'.ts';
   for (const [name,bytes] of original) {
-    if (!name.startsWith('src/content/generated/')) assert.deepEqual(generated.get(name),bytes,name);
+    if (!name.startsWith('src/content/generated/') && name!==group) assert.deepEqual(generated.get(name),bytes,name);
   }
+  for (const id of ['definicion','hoja','celda']) assert.deepEqual(result.bodies.get(path+'/'+id),source.bodies.get(path+'/'+id),id);
+  assert.match(generated.get(group),new RegExp('"'+card.id+'"'));
   assert.match(generated.get('docs/'+card.id+'.mdx'),/ContentNote/);
   assert.match(generated.get('docs/'+card.id+'.mdx'),/CourseSetup/);
 });

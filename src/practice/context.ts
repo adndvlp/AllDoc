@@ -1,4 +1,5 @@
 import {concepts, docsBasePath, type ConceptMeta} from '../content/concepts.ts';
+import {isSharedConcept} from '../content/model.ts';
 import type {PracticeContext, PracticeEditorContext, PracticeProfile, PracticeRegistry} from './contracts.ts';
 import {datasetReference, identifier} from './guards.ts';
 import {practiceRegistry} from './profiles.ts';
@@ -25,9 +26,10 @@ function createResolver({registry, entries = concepts}: Options, editing: boolea
   const ids = new Set<string>();
   for (const entry of entries) {
     if (ids.has(entry.id) || byPath.has(entry.slug)) throw new Error('Concepto o ruta duplicados en el contexto de práctica');
-    if (!entry.id.startsWith(entry.areaId + '/' + entry.topicId + '/') || entry.slug !== docsBasePath + '/' + entry.id) {
-      throw new Error('Metadata de concepto incoherente: ' + entry.id);
-    }
+    // Una ficha compartida montada vive en la ruta de su primer montaje y nunca abre práctica.
+    const coherent = isSharedConcept(entry.id) ? entry.practiceProfileId === false && entry.slug.startsWith(docsBasePath + '/' + entry.areaId + '/' + entry.topicId + '/')
+      : entry.id.startsWith(entry.areaId + '/' + entry.topicId + '/') && entry.slug === docsBasePath + '/' + entry.id;
+    if (!coherent) throw new Error('Metadata de concepto incoherente: ' + entry.id);
     ids.add(entry.id);
     byPath.set(entry.slug, Object.freeze({...entry}));
     for(const alias of entry.aliases??[]){

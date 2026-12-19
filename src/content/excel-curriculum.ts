@@ -5,11 +5,6 @@ export const excelCurriculum = [
     "label": "Libro, hojas y celdas",
     "children": [
       {
-        "id": "analisis-de-datos/excel/libro-hojas-y-celdas/definicion",
-        "label": "Definición",
-        "description": "Un libro contiene hojas; cada hoja organiza valores en filas y columnas. Una celda es la intersección de ambas."
-      },
-      {
         "id": "analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion",
         "label": "Rangos y selección",
         "description": "Un rango es un grupo de celdas. En I2:I9, la letra I indica la columna y los números 2 y 9 indican las filas donde empieza y termina la selección."

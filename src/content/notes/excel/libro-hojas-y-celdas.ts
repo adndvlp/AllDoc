@@ -1,22 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/libro-hojas-y-celdas/definicion",
-    "remember": "La dirección combina columna y fila.",
-    "examples": [
-      {
-        "id": "excel/libro-hojas-y-celdas/definicion/1",
-        "title": "Localizar un pedido",
-        "language": "text",
-        "code": "",
-        "hint": "En Sales, escribe A2 en el cuadro de nombres y pulsa Enter. Practica este ejemplo en Excel con las funciones indicadas en la ficha.",
-        "textOutput": "Se selecciona la celda que contiene 101.",
-        "resultLabel": "Ver resultado esperado",
-        "external": true
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion",
     "remember": "Los dos extremos de un rango están incluidos.",
     "examples": [

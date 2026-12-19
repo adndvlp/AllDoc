@@ -96,8 +96,10 @@ ${setup}
     add('docs/'+docId+'.mdx',files.get('docs/'+(from ?? id)+'.mdx'));
   }
   for (const [group,notes] of groups) {
+    // El grupo de una ficha compartida es su familia (compartidas/base): está un nivel más arriba.
+    const up = '../'.repeat(group.split('/').length + 1);
     add('src/content/notes/v1/'+group+'.ts',generated+
-      "import type {Note} from '../../../../authoring/contracts.ts';\n"+
+      "import type {Note} from '"+up+"authoring/contracts.ts';\n"+
       `export const notes: Record<string, Note> = ${stable(notes)};`);
   }
   for (const course of defs.courses?.values() ?? []) {

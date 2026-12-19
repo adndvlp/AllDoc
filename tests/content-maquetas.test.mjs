@@ -60,6 +60,23 @@ test('interfaz · Excel nombra cada zona en español e inglés y muestra la cuad
   assert.match(render('interfaz', result), /Name Box/);
 });
 
+test('interfaz · la pestaña de la hoja dibujada queda marcada como activa, también sin color', () => {
+  const tabs = {...excel, valores: {pestanas: ['Ventas', 'Clientes']}, hoja: {...excel.hoja, pestana: 'Clientes'}};
+  const zone = interfaz(tabs, context).zonas.find(item => item.id === 'pestanas');
+  assert.deepEqual([zone.valor, zone.activa], [['Ventas', 'Clientes'], 'Clientes']);
+  const html = render('interfaz', interfaz(tabs, context));
+  assert.match(html, /data-active="true"[^>]*>Clientes</);
+  assert.doesNotMatch(html, /data-active="true"[^>]*>Ventas</);
+  assert.match(html, /Pestañas de hoja \(Sheet Tabs\)[^<]*: Ventas, Clientes \(activa\)/);
+  // El botón para añadir una hoja se dibuja al final y la alternativa textual lo nombra.
+  assert.match(html, /title="Nueva hoja \(New Sheet\)">\+</);
+  assert.match(html, /Clientes \(activa\)\. Al final, el botón Nueva hoja \(New Sheet\): \+\./);
+  // Sin pestañas escritas se ve solo la de la hoja. Una lista que no la incluye es un error.
+  assert.deepEqual(interfaz({...excel, hoja: {...excel.hoja, pestana: 'Ventas'}}, context).zonas.find(item => item.id === 'pestanas').valor, ['Ventas']);
+  assert.throws(() => interfaz({...tabs, valores: {pestanas: ['Ventas']}}, context), /«Clientes».*Pestañas de hoja.*valores\.pestanas/);
+  assert.equal(interfaz({...excel, hoja: undefined}, context).zonas.find(item => item.id === 'pestanas').activa, null);
+});
+
 test('interfaz · una zona inexistente enumera las válidas', () => {
   assert.throws(() => interfaz({...excel, resaltar: 'barra-formulas'}, context), /«barra-formulas».*barra-de-formulas.*cuadro-de-nombres/);
   assert.throws(() => interfaz({...excel, valores: {formula: '=1'}}, context), /«formula».*Usa/);
@@ -74,6 +91,19 @@ test('interfaz · sin color, la zona resaltada lleva su nombre y la alternativa 
   assert.match(html, /class="sr-only"[^>]*>.*Cinta de opciones \(Ribbon\), debajo de la barra de título/s);
   assert.match(html, /Cuadro de nombres \(Name Box\), a la izquierda de la barra de fórmulas: B2\. Resaltada\./);
   assert.match(html, /<figcaption[^>]*>Excel con la celda B2 seleccionada/);
+});
+
+test('interfaz · en celular la barra de estado tiene su fila y la cuadrícula se desplaza sin partir palabras', async () => {
+  const layout = apps.get('excel').plantilla;
+  assert.deepEqual(layout.slice(-2), ['pestanas pestanas', 'estado estado']);
+  const html = render('interfaz', interfaz(excel, context));
+  assert.match(html, /<div class="[^"]*scroll[^"]*"><table class="[^"]*grid/);
+  const css = await readFile('src/content/blocks/interfaz/styles.module.css', 'utf8');
+  assert.match(css, /\.grid \{[^}]*white-space: nowrap/);
+  assert.doesNotMatch(css, /\.grid :is\(th, td\) \{[^}]*overflow-wrap: anywhere/);
+  const pestanas = apps.get('excel').zonas.find(zone => zone.id === 'pestanas');
+  assert.throws(() => checkApp({...prueba, zonas: [{...prueba.zonas[0], boton: {texto: '+', es: '', en: 'New'}}, ...prueba.zonas.slice(1)]}), /botón/);
+  assert.deepEqual(pestanas.boton, {texto: '+', es: 'Nueva hoja', en: 'New Sheet'});
 });
 
 test('interfaz · dos apariencias comparten el contrato y el lector común', () => {
@@ -239,4 +269,15 @@ test('las cinco maquetas se escriben en Markdown dentro de una ficha', async () 
   const broken = text.replace('resaltar: cuadro-de-nombres', 'resaltar: nombre');
   assert.throws(() => parseNote({...readSource(broken, 'maquetas.md'), id: 'a/b/c/maquetas'}, {blocks, literal: false}),
     /maquetas\.md:\d+:\d+ · interfaz · Zona «nombre» desconocida/);
+});
+
+test('hoja · una celda seleccionada se escribe y se muestra sin rango', () => {
+  const base = {datos: [['Pedido', 'Precio'], [101, 100], [102, 300]], pestana: 'Pedidos', mostrar: 'A1:B3', descripcion: 'Precios.'};
+  for (const seleccionar of ['B3', 'B3:B3']) {
+    const result = hoja({...base, seleccionar}, context);
+    assert.deepEqual([result.selection, result.count, result.rows[2].cells[1].selected], ['B3', 1, true]);
+    assert.match(render('hoja', result), /Celda seleccionada B3/);
+  }
+  assert.equal(hoja({...base, seleccionar: 'A2:B3'}, context).selection, 'A2:B3');
+  assert.throws(() => hoja({...base, seleccionar: 'B4'}, context), /selección completa/);
 });

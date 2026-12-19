@@ -203,7 +203,7 @@ orden: 15
 ---
 ```
 
-La ficha aparece en el menú, la paginación y la búsqueda de ese grupo, en la posición de `orden`.
+La ficha aparece en el menú, la paginación y la búsqueda de ese grupo, en la posición de `orden`. Puede ir antes de `definicion.md`, que es siempre la primera ficha **propia** del grupo (desde G5).
 
 **Polimorfismo.** El archivo de montaje puede redefinir secciones de la ficha compartida:
 
@@ -250,7 +250,7 @@ Si falta, la auditoría falla y sugiere qué ficha compartida montar y dónde. C
 
 Cada módulo de bloque exporta `visual: true` o `visual: false`. La auditoría solo cuenta como apoyo los bloques visuales.
 
-- **Visuales hoy:** `hoja` y `grafica`.
+- **Visuales:** `hoja` y `grafica`, y desde G3 `interfaz`, `diagrama`, `memoria`, `datos` y `terminal`.
 - **No visuales:** `codigo`, `texto`, `lista` y `tabla`.
 
 Todos los bloques nuevos siguen la [guía de extensiones](extensiones.md):

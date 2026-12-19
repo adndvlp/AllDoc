@@ -221,6 +221,8 @@ export function validate(tree, legacy, defs) {
   // Fichas compartidas por clave familia/ficha, paquetes supuestos y datos de cada ruta.
   const library = new Map(), packages = new Map(), technologies = new Map(), entries = new Map();
   const sharedNotes = new Map(), pages = new Map();
+  // Fichas que vienen de un archivo con monta. No cuentan como la primera ficha propia del grupo.
+  const mounted = new Set();
   const route = toolKey => entries.get(toolKey) ?? entries.set(toolKey,[]).get(toolKey);
   const describe = blocks => blocks[0].datos.map(part => part.value ?? toString(part)).join('');
   for (const [key,sections] of legacy.groups) {
@@ -388,6 +390,7 @@ export function validate(tree, legacy, defs) {
               keywords[concept] = source.file.meta.busqueda ?? [];
               ids.add(concept);
             }
+            mounted.add(id);
             siblings.get(parent)?.push({...common,id,mount:concept});
             pages.set(id,{id:concept});
             const anticipa = [...new Set([...source.body.anticipa,...(meta.anticipa ?? [])])];
@@ -397,6 +400,7 @@ export function validate(tree, legacy, defs) {
           body = mount(source.body,partial,id,meta,file);
         } else body = parseNote(file,context);
         place(id);
+        if (source) mounted.add(id);
         const descripcion = describe(body[literal ? 'explicacion' : 'idea']);
         if (profile && body.ejemplos.some(example=>!identifier(example.id))) {
           report('titulo','Acorta el nombre de la ficha o la clave de Ejemplo. El máximo es de 256 caracteres para el ID completo.');
@@ -424,9 +428,10 @@ export function validate(tree, legacy, defs) {
   for (const group of catalog.groups) {
     const path = group.toolKey+'/'+group.id;
     const notes = siblings.get(path).sort(byOrder);
-    const first = notes[0];
+    // Las fichas compartidas que prepara el grupo pueden ir antes. La primera ficha propia es la definición.
+    const first = notes.find(note => !mounted.has(note.id));
     if (!existing.has(path)) {
-      if (first?.id !== path+'/definicion') errors.push(diagnostic(sources.get(path),'El grupo debe comenzar con definicion.md.'));
+      if (first?.id !== path+'/definicion') errors.push(diagnostic(sources.get(path),'La primera ficha propia del grupo debe ser definicion.md. Solo las fichas montadas pueden ir antes.'));
       else if (first.titulo !== group.titulo) errors.push(diagnostic(where(sources.get(first.id),'titulo'),'Usa el título de _group.md en definicion.md.'));
     }
     catalog.notes.push(...notes.filter(note => !note.mount));

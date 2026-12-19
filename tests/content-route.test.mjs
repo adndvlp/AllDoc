@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {readContent} from '../scripts/content/validate.mjs';
 import {outputs} from '../scripts/content/generate.mjs';
+import {manifest, permitted} from '../scripts/content/files.mjs';
 import {composeCatalog} from '../src/content/compose.ts';
 import {legacy} from '../src/content/legacy/index.ts';
 import {createSidebars} from '../src/lib/catalog-sidebar.ts';
@@ -67,6 +68,11 @@ test('una ficha compartida montada sin cambios es una identidad con una ubicaci�
   const files = outputs(content);
   assert.ok(files.has('docs/' + hojas + 'columna.mdx') && files.has('docs/' + cuentas + 'columna.mdx'));
   assert.ok(![...files.keys()].some(path => path.startsWith('docs/compartidas')));
+  // content:generate solo escribe rutas administradas, también la del cuerpo compartido.
+  for (const path of files.keys()) if (path !== manifest) permitted(path);
+  // Está un nivel por encima de los grupos de una tecnología, así que sube un directorio menos.
+  assert.match(files.get('src/content/notes/v1/compartidas/base.ts'), /from '\.\.\/\.\.\/\.\.\/authoring\/contracts\.ts'/);
+  assert.match(files.get('src/content/notes/v1/' + hojas.slice(0, -1) + '.ts'), /from '\.\.\/\.\.\/\.\.\/\.\.\/authoring\/contracts\.ts'/);
   const index = composeCatalog(legacy, content.catalog);
   const [a, b] = [hojas, cuentas].map(group => index.byDocId(group + 'columna'));
   assert.equal(a.id, id);
@@ -148,4 +154,16 @@ test('una ruta no enseña dos veces un concepto ni reparte un término entre dos
   assert.match(errors(twice), /total\.md:\d+:\d+.*«tabla».*ya se enseña/);
   const term = await build({[hojas + 'total.md']: edit(hojas + 'total.md', 'terminos: [total]', 'terminos: [total, tablas]')});
   assert.match(errors(term), /total\.md:\d+:\d+.*«tablas»/);
+});
+
+test('las fichas compartidas que prepara un grupo pueden ir antes de su definición, pero ninguna propia', async () => {
+  // G5: Excel monta archivo, hoja y celda antes de la definición de «Libro, hojas y celdas».
+  const before = await build({[hojas + 'columna.md']: header({monta: 'base/columna', orden: 5})});
+  assert.deepEqual(before.errors, []);
+  const index = composeCatalog(legacy, before.catalog);
+  const menu = createSidebars(index.catalog).matematicas[0].items[0].items.map(item => item.id);
+  assert.deepEqual(menu, [hojas + 'columna', hojas + 'definicion', hojas + 'total']);
+  assert.equal(index.byId(hojas + 'definicion').label, 'Definición');
+  const own = await build({[hojas + 'total.md']: edit(hojas + 'total.md', 'orden: 30', 'orden: 5')});
+  assert.match(errors(own), /tablas\/_group\.md:\d+:\d+.*primera ficha propia del grupo debe ser definicion\.md/);
 });

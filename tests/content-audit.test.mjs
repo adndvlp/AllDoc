@@ -114,7 +114,7 @@ test('A5 · «Para recordar» no copia otra línea y no hay frases de relleno', 
 });
 
 test('A6 · la jerga sin explicar es un aviso que no bloquea', async () => {
-  const sentence = 'Suma los precios como pide Juan, sin `bytecode` ni dataset, y mira cada Precio en la barra de fórmulas (Formula Bar).';
+  const sentence = 'Suma los precios como pide Juan, sin `bytecode` ni dataset, y mira cada Precio de la Tabla en la barra de fórmulas (Formula Bar).';
   const jargon = base[total].replace('Suma los precios de la columna.', sentence);
   const result = await audited({[total]: jargon});
   assert.deepEqual(result.errors, []);
@@ -122,7 +122,8 @@ test('A6 · la jerga sin explicar es un aviso que no bloquea', async () => {
   const line = lineOf(jargon, sentence);
   for (const word of ['Juan', 'bytecode', 'dataset']) assert.match(warnings, new RegExp(`total\\.md:${line}:\\d+ · A6 · «${word}» no se explica en esta ruta`));
   // «Precio» aparece en la maqueta y el nombre en inglés va entre paréntesis, como pide §3.
-  assert.doesNotMatch(warnings, /«(?:Precio|Formula|Bar)»/);
+  // «Tabla» es el término «tabla» con mayúscula, como un nombre de menú: también se resuelve.
+  assert.doesNotMatch(warnings, /«(?:Precio|Tabla|Formula|Bar)»/);
   assert.match(result.report, /0 errores · 3 avisos/);
   // Mostrar la palabra en un bloque de código no la explica.
   const shown = jargon.replace('Suma los precios como', '```text\nbytecode\n```\n\nSuma los precios como');
@@ -203,13 +204,19 @@ test('content:audit falla con los errores y content:review es su alias', async (
   }
 });
 
-test('sobre el contenido actual coincide con el diagnóstico: 6.848 fichas pendientes', () => {
+test('sobre el contenido actual no hay errores y cada ficha está en el contrato o pendiente', () => {
   const result = spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '--experimental-strip-types',
     'scripts/content/cli.mjs', 'audit'], {encoding: 'utf8'});
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^Auditoría desde cero · todo el contenido · 6848 fichas · 0 en el contrato · 6848 pendientes · 0 errores · 0 avisos\./);
-  assert.match(result.stdout, /\nanalisis-de-datos\/excel · \d+ fichas · 0 en el contrato · \d+ pendientes/);
-  const model = spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '--experimental-strip-types',
-    'scripts/content/cli.mjs', 'audit', 'excel/libro-hojas-y-celdas/definicion'], {encoding: 'utf8'});
-  assert.match(model.stdout, /\ncontent\/analisis-de-datos\/excel\/libro-hojas-y-celdas\/definicion\.md · pendiente · A1 · Lleva plantilla: curso/);
+  // La base de G4 eran 6.848 fichas pendientes. Cada grupo reescrito pasa fichas al contrato y suma las compartidas.
+  const [, total, done, pending] = /^Auditoría desde cero · todo el contenido · (\d+) fichas · (\d+) en el contrato · (\d+) pendientes · 0 errores/.exec(result.stdout) ?? [];
+  assert.ok(total, result.stdout.slice(0, 300));
+  assert.equal(Number(done) + Number(pending), Number(total));
+  assert.ok(Number(total) >= 6848);
+  // G5: la ficha modelo de Excel cumple el contrato y sus hermanas siguen pendientes.
+  const group = spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '--experimental-strip-types',
+    'scripts/content/cli.mjs', 'audit', 'excel/libro-hojas-y-celdas'], {encoding: 'utf8'});
+  assert.equal(group.status, 0, group.stdout);
+  assert.match(group.stdout, /\ncontent\/analisis-de-datos\/excel\/libro-hojas-y-celdas\/definicion\.md · en el contrato/);
+  assert.match(group.stdout, /\ncontent\/analisis-de-datos\/excel\/libro-hojas-y-celdas\/rangos-y-seleccion\.md · pendiente · A1 · Lleva plantilla: curso/);
 });

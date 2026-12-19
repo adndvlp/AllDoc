@@ -6,6 +6,10 @@ type Value = string | number | readonly (string | number)[];
 export type Zone = {
   id: string; es: string; en: string; donde: string; area: string;
   defecto?: Value; prefijo?: string; hoja?: boolean; seleccion?: boolean;
+  /** Enumera las pestañas de las hojas y marca la que muestra la cuadrícula. */
+  pestanas?: boolean;
+  /** Botón fijo al final de la zona, como el signo más que añade una hoja. */
+  boton?: {texto: string; es: string; en: string};
 };
 /** Apariencia de una aplicación: sus zonas y cómo se colocan en una cuadrícula CSS. */
 export type App = {id: string; nombre: string; acento: string; columnas: string; plantilla: readonly string[]; zonas: readonly Zone[]};
@@ -14,7 +18,6 @@ type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; hoja?: unknown
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const cells = (row: string) => row.trim().split(/\s+/);
-const reference = /^[A-Z]+[1-9]\d*$/;
 
 export function checkApp(app: App): App {
   if (!segment.test(app.id) || !isText(app.nombre)) throw Error('La apariencia necesita un id en minúsculas y un nombre.');
@@ -25,6 +28,9 @@ export function checkApp(app: App): App {
     if (![zone.es, zone.en, zone.donde].every(isText) || !/^[a-z]+$/.test(zone.area) || areas.has(zone.area)) {
       throw Error(`Completa es, en, donde y un área única para la zona ${zone.id} de ${app.id}.`);
     }
+    if (zone.boton && ![zone.boton.texto, zone.boton.es, zone.boton.en].every(isText)) {
+      throw Error(`Completa texto, es y en en el botón de la zona ${zone.id} de ${app.id}.`);
+    }
     ids.add(zone.id);
     areas.add(zone.area);
   }
@@ -34,6 +40,7 @@ export function checkApp(app: App): App {
   for (const area of used) if (area !== '.' && !areas.has(area)) throw Error(`El área «${area}» de la plantilla de ${app.id} no es una zona.`);
   for (const area of areas) if (!used.has(area)) throw Error(`La zona con área «${area}» no aparece en la plantilla de ${app.id}.`);
   if (app.zonas.filter(zone => zone.hoja).length > 1) throw Error(`${app.id} admite una sola zona con cuadrícula.`);
+  if (app.zonas.filter(zone => zone.pestanas).length > 1) throw Error(`${app.id} admite una sola zona de pestañas.`);
   return app;
 }
 
@@ -70,18 +77,23 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana'].includes(key))) {
       throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana.');
     }
-    const pick = typeof input.seleccionar === 'string' && reference.test(input.seleccionar) ? input.seleccionar + ':' + input.seleccionar : input.seleccionar;
-    const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: pick,
+    const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
       descripcion: raw.descripcion} as Parameters<typeof sheet>[0], context);
     if (result.columns.length > 8 || result.rows.length > 12) throw Error('Muestra en la maqueta como mucho 8 columnas y 12 filas.');
-    const [from, to] = result.selection.split(':');
-    hoja = {columns: result.columns, rows: result.rows, selection: from === to ? from : result.selection};
+    hoja = {columns: result.columns, rows: result.rows, selection: result.selection, pestana: result.sheet};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);
-    const fallback = item.seleccion && hoja ? hoja.selection : item.defecto === undefined ? null : value(item.defecto, item.id);
+    const tab = item.pestanas && hoja ? hoja.pestana : null;
+    // Sin pestañas propias, la zona muestra la de la hoja dibujada.
+    const fallback = item.seleccion && hoja ? hoja.selection : tab && own === undefined ? [tab]
+      : item.defecto === undefined ? null : value(item.defecto, item.id);
+    if (tab && own !== undefined && ![own].flat().includes(tab)) {
+      throw Error(`La hoja dibujada es «${tab}», pero no está en ${item.es}. Añádela a valores.${item.id}.`);
+    }
     return {id: item.id, es: item.es, en: item.en, donde: item.donde, area: item.area, prefijo: item.prefijo ?? null,
-      valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja)};
+      valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja), activa: tab,
+      boton: item.boton ?? null};
   });
   return {
     app: {id: app.id, nombre: app.nombre, acento: app.acento, columnas: app.columnas, plantilla: app.plantilla.map(row => `"${row.trim()}"`).join(' ')},
@@ -92,8 +104,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
 // La ruta solo lee lo que escribió el autor y el nombre de las zonas resaltadas, no la apariencia por defecto.
 export function lectura(datos: ReturnType<typeof validate>): string[] {
   return [datos.descripcion, ...datos.zonas.flatMap(zone => [
-    ...(zone.resaltada ? [zone.es, zone.en] : []), ...(zone.propio ? [zone.valor ?? ''].flat() : []),
-  ]), ...(datos.hoja ? [datos.hoja.selection, ...datos.hoja.rows.flatMap(row => row.cells.map(cell => cell.value))] : [])];
+    ...(zone.resaltada ? [zone.es, zone.en, ...(zone.boton ? [zone.boton.es, zone.boton.en] : [])] : []), ...(zone.propio ? [zone.valor ?? ''].flat() : []),
+  ]), ...(datos.hoja ? [datos.hoja.pestana, datos.hoja.selection, ...datos.hoja.rows.flatMap(row => row.cells.map(cell => cell.value))] : [])];
 }
 
 export const visual = true;

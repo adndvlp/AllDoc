@@ -10,7 +10,7 @@ export default function SheetView({datos}: {datos: ReturnType<typeof validate>})
     </div>
     <div className={styles.scroll} role="region" aria-label={'Celdas de ' + datos.sheet} tabIndex={0}>
       <table>
-        <caption className="sr-only">{datos.sheet}. Rango seleccionado {datos.selection}.</caption>
+        <caption className="sr-only">{datos.sheet}. {datos.count === 1 ? 'Celda seleccionada' : 'Rango seleccionado'} {datos.selection}.</caption>
         <thead><tr><td aria-hidden="true" />{datos.columns.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody>{datos.rows.map(({number,cells},i) =>
           <tr key={number}>

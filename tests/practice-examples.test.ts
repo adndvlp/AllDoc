@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readdir} from 'node:fs/promises';
 import {sqlConcepts} from '../src/content/notes/sql.ts';
 import {pandasDataframe} from '../src/content/notes/pandas.ts';
 import {practiceRegistry} from '../src/practice/profiles.ts';
@@ -49,7 +50,11 @@ test('ejemplos: IDs únicos, con los ejemplos anteriores y predeterminados de ca
     (await import(`../src/content/notes/${tool}/${key}.ts`)).notes as {examples: {id: string}[]}[])));
   const examples = [...sqlConcepts.flatMap(note => note.examples), ...pandasDataframe.examples,
     ...groups.flatMap(notes => notes.flatMap(note => note.examples))];
-  const ids = examples.map(example => example.id);
+  // Las fichas que pasan al contrato desde cero publican sus ejemplos en src/content/notes/v1 (G5 en adelante).
+  const contract = (await readdir('src/content/notes/v1', {recursive: true})).filter(file => file.endsWith('.ts'));
+  const bodies = await Promise.all(contract.map(async file =>
+    Object.values((await import(`../src/content/notes/v1/${file}`)).notes as Record<string, {ejemplos: {id: string}[]}>)));
+  const ids = [...examples.map(example => example.id), ...bodies.flat().flatMap(note => note.ejemplos.map(example => example.id))];
   assert.ok(ids.length >= 6208);
   assert.equal(new Set(ids).size, ids.length);
   const legacy = [

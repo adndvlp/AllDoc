@@ -218,7 +218,8 @@ function check(content, list) {
       // Lo que el lector ve en una maqueta, como un nombre de columna o de pestaña, no es jerga. El código sí puede serlo.
       const visible = new Set(parts(entry.note).flatMap(part => (part ?? []).filter(block => !['texto', 'lista', 'tabla', 'codigo'].includes(block.tipo)))
         .flatMap(block => strings(block, [], blocks)).flatMap(tokens));
-      const known = word => exact.has(word) || loose.has(normal(word)) || allowed.has(word) || visible.has(word);
+      // Un término en minúsculas vale sin distinguir mayúsculas, también al inicio de un nombre de menú como «Archivo».
+      const known = word => exact.has(word) || loose.has(word.toLocaleLowerCase('es')) || allowed.has(word) || visible.has(word);
       const sources = [entry.source, entry.origin].filter(Boolean);
       const reported = new Set();
       for (const paragraph of parts(entry.note).flatMap(part => segments(part))) {

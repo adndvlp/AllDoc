@@ -5,6 +5,7 @@ import {readFile, readdir} from 'node:fs/promises';
 import path from 'node:path';
 import {catalog, getTopics, buildCatalog, countConcepts, type AreaDefinition} from '../src/content/catalog.ts';
 import {areas} from '../src/content/areas.ts';
+import {isSharedConcept} from '../src/content/model.ts';
 import {concepts, getConcept, getConceptsForTopic, docsBasePath, type ConceptMeta} from '../src/content/concepts.ts';
 import {entries, buildSearchIndex} from '../src/content/search-index.ts';
 import {searchKeywords} from '../src/content/search-keywords.ts';
@@ -85,8 +86,10 @@ test('metadata, páginas MDX, palabras clave y cuerpos tienen los mismos concept
   assert.deepEqual(Object.keys(searchKeywords).sort(), concepts.map((concept) => concept.id).sort());
   assert.deepEqual(sqlConcepts.map((concept) => concept.conceptId), getConceptsForTopic('analisis-de-datos', 'sql').filter(specialized).map((concept) => concept.id));
   for (const concept of concepts) {
-    assert.equal(concept.slug, docsBasePath + '/' + concept.id);
-    assert.ok(concept.id.startsWith(concept.areaId + '/' + concept.topicId + '/'));
+    // Una ficha compartida se publica en la ruta de su primer montaje, no en la de su identidad.
+    const own = isSharedConcept(concept.id) ? concept.docId! : concept.id;
+    assert.equal(concept.slug, docsBasePath + '/' + own);
+    assert.ok(own.startsWith(concept.areaId + '/' + concept.topicId + '/'));
     assert.equal(getConcept(concept.id), concept);
     const mdx = await readFile(path.join('docs', ('docId' in concept&&concept.docId||concept.id) + '.mdx'), 'utf8');
     assert.doesNotMatch(mdx, /^(?:title|description|sidebar_label|sidebar_position):/m);
@@ -106,7 +109,9 @@ test('metadata, páginas MDX, palabras clave y cuerpos tienen los mismos concept
 
 test('el índice real conserva rutas y búsquedas y no contiene secciones vacías o el repaso eliminado', () => {
   assert.deepEqual(entries.map((entry) => entry.id).sort(), concepts.map((concept) => concept.id).sort());
-  assert.equal(entries.find(entry => entry.id.startsWith('analisis-de-datos/excel/'))?.id, 'analisis-de-datos/excel/libro-hojas-y-celdas/definicion');
+  // La ruta de Excel empieza con la ficha compartida «Archivo», montada antes de la definición del primer grupo.
+  assert.equal(entries.find(entry => entry.context.endsWith('/ Excel'))?.id, 'compartidas/base/archivo');
+  assert.equal(entries.find(entry => entry.id.startsWith('analisis-de-datos/excel/'))?.id, 'analisis-de-datos/excel/libro-hojas-y-celdas/hoja');
   for (const entry of entries) {
     const metadata = getConcept(entry.id)!;
     assert.equal(entry.href, metadata.slug);
