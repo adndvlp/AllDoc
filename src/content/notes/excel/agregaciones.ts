@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/count",
-    "remember": "COUNT no cuenta identificadores de texto.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/count/1",
-        "title": "Contar pedidos numéricos",
-        "language": "excel",
-        "code": "=COUNT(tSales[order_id])",
-        "hint": "COUNT no cuenta identificadores de texto.",
-        "textOutput": "8.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/counta-y-countblank",
     "remember": "Una fórmula que devuelve \"\" puede contarse en ambas.",
     "examples": [

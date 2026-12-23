@@ -1,9 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/agregaciones/count": [
-    "CONTAR",
-    "contar números"
-  ],
   "analisis-de-datos/excel/agregaciones/counta-y-countblank": [
     "CONTARA",
     "CONTAR.BLANCO"

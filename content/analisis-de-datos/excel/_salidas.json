@@ -44,6 +44,10 @@
     "agregaciones/average/1": {
       "codigo": "=AVERAGE(tSales[amount])",
       "salida": "262.5"
+    },
+    "agregaciones/count/1": {
+      "codigo": "=COUNT(tSales[order_id])",
+      "salida": "8"
     }
   }
 }

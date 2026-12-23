@@ -618,6 +618,568 @@ export const notes: Record<string, Note> = {
     ],
     "titulo": "AVERAGE"
   },
+  "analisis-de-datos/excel/agregaciones/count": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "En tSales, status guarda el estado de cada pedido. Hay seis completados, uno cancelado y uno pendiente. ¿Qué da "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=COUNT(tSales[status])"
+          },
+          {
+            "type": "text",
+            "value": "?"
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "Las tres primeras fechas de order_date son el 5, el 10 y el 20 de enero de 2026. En status se lee completed, completed y cancelled.",
+          "operacion": null,
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "order_date",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "status",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2026-01-05"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "completed"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2026-01-10"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "completed"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2026-01-20"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "cancelled"
+                  }
+                ]
+              ],
+              "nombre": "fecha y estado de los tres primeros pedidos"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "En un rango, la función COUNT cuenta las celdas que contienen números, incluidas las fechas que Excel reconoce. Omite las celdas vacías, el texto, los valores lógicos y los errores. En español se llama CONTAR."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, ve a A131. Para contar toda la columna de números de pedido, escribe la fórmula con la referencia estructurada de order_id."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": {
+              "code": "=COUNT(tSales[order_id])",
+              "exampleId": "analisis-de-datos/excel/agregaciones/count/1",
+              "exampleTitle": "Contar pedidos",
+              "language": "excel",
+              "probar": true
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Pulsa Entrar y vuelve a seleccionar A131."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 2
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/count/1",
+        "resultado": [
+          {
+            "datos": {
+              "code": "8",
+              "language": "text",
+              "probar": false
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Excel en la hoja Scratch después de pulsar Entrar. A131, seleccionada, muestra 8, y la barra de fórmulas, resaltada, muestra =COUNT(tSales[order_id]).",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A131",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "8"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B131",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 131
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A132",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B132",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 132
+                  }
+                ],
+                "selection": "A131",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A131"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=COUNT(tSales[order_id])"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Hay ocho pedidos. Cada fila de la columna order_id tiene un número, así que las ocho cuentan."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Contar pedidos"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La columna order_date contiene ocho fechas. El 5 de febrero se repite. ¿Qué da "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=COUNT(tSales[order_date])"
+          },
+          {
+            "type": "text",
+            "value": " y por qué?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ensena": "funcion-count",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Usar la columna de pedidos sin revisar si los números están guardados como texto. Si uno de los ocho lo estuviera, COUNT devolvería 7."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/count",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Fíjate en la primera fila de datos. Excel puede hacer cuentas con 101. En cambio, trata C1 como texto, aunque lleve una cifra."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "En los tres primeros pedidos de tSales, COUNT cuenta los números 101, 102 y 103 de order_id y da 3, resaltado. Los códigos C1, C2 y C1 de customer_id son texto y el recuento da 0.",
+          "operacion": null,
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "order_id",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "customer_id",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "101"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "C1"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "102"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "C2"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "103"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "C1"
+                  }
+                ]
+              ],
+              "nombre": "tres pedidos de tSales"
+            },
+            {
+              "columnas": [
+                {
+                  "nombre": "columna",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "resultado",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": true,
+                    "valor": "order_id"
+                  },
+                  {
+                    "resaltada": true,
+                    "valor": "3"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "customer_id"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "0"
+                  }
+                ]
+              ],
+              "nombre": "COUNT en esas tres filas"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A contar cuántas celdas de un rango tienen un número."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Cada pedido tiene un número en order_id y un código de cliente en customer_id. ¿Cuál de las dos columnas te sirve para contar pedidos con COUNT?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Para contar pedidos con COUNT, elige una columna con un número por pedido."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/count-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Da 0. Las ocho celdas contienen texto, aunque todas estén llenas."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Da 8. «Fecha como número» explica que Excel guarda cada fecha como un número de serie. Las dos celdas con el 5 de febrero cuentan por separado."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "COUNT",
+      "CONTAR"
+    ],
+    "titulo": "COUNT"
+  },
   "analisis-de-datos/excel/agregaciones/definicion": {
     "anticipa": [],
     "comprueba": [

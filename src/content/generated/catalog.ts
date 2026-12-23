@@ -1157,7 +1157,7 @@ group("analisis-de-datos/excel/agregaciones",[
   ["definicion","Agregaciones","Al pesar una bolsa de fruta lees un solo peso para todas las piezas. Con los pedidos también puedes obtener un resumen de toda la lista.",10,"excel-ironcalc"],
   ["sum","SUM","En vez de escribir 200 + 300 + 600, puedes indicar a SUM dónde están esos tres importes.",20,"excel-ironcalc"],
   ["average","AVERAGE","La media reparte el total a partes iguales: es lo que tocaría a cada pedido si todos costaran lo mismo.",30,"excel-ironcalc"],
-  ["count","COUNT","Cuenta celdas con valores numéricos, incluidas fechas reales.",40,"excel-ironcalc"],
+  ["count","COUNT","Fíjate en la primera fila de datos. Excel puede hacer cuentas con 101. En cambio, trata C1 como texto, aunque lleve una cifra.",40,"excel-ironcalc"],
   ["counta-y-countblank","COUNTA y COUNTBLANK","COUNTA cuenta celdas no vacías; COUNTBLANK cuenta vacías y resultados de fórmula de texto vacío.",50,"excel-ironcalc"],
   ["min-y-max","MIN y MAX","Encuentran el menor y mayor valor numérico.",60,"excel-ironcalc"],
   ["product","PRODUCT","Multiplica varios números.",70,"excel-ironcalc"],
