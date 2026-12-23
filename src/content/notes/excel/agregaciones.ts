@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/large-y-small",
-    "remember": "k=1 equivale al máximo o mínimo.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/large-y-small/1",
-        "title": "Segundo importe mayor",
-        "language": "excel",
-        "code": "=LARGE(tSales[amount],2)",
-        "hint": "k=1 equivale al máximo o mínimo.",
-        "textOutput": "300.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/subtotal",
     "remember": "109 suma omitiendo filas filtradas y ocultas manualmente.",
     "examples": [

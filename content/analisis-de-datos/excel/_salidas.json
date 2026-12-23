@@ -60,6 +60,10 @@
     "agregaciones/product/1": {
       "codigo": "=PRODUCT(Sales!E2:F2)",
       "salida": "200"
+    },
+    "agregaciones/large-y-small/1": {
+      "codigo": "=LARGE(tSales[amount],2)",
+      "salida": "300"
     }
   }
 }

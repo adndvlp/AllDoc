@@ -3478,7 +3478,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/large-y-small.mdx",
-      "sha256": "be85b3b1615e84ef2ef0ad3e46c437cbc8f43527adf2a501935aa1492eec61b3"
+      "sha256": "f99f2168f9415521c4c68370145d63c85e7100ec5cc98500adfdfa35a4fd8f67"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/min-y-max.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "e541c5bda379d1b31f1cc4ebfd8672f18830c3e5403e1f3d071c2de8e292a9b9"
+      "sha256": "3e45c79e598a988067accff457ad6995c73640b90e00f4bef3a908b57e683a5e"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "c282e9d9019840123cc389762d8713587160a01ebcb0e17094d2dd410c1342c9"
+      "sha256": "0860d06d1b854232eb84fe8bc12c6351c0811b71e99480b977d40c5b1161535f"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "fb3e426824e902ec2ded685304661530d62345b0f161e342fff18f8c911f9654"
+      "sha256": "c2723f6f3360480050e5d51f6dec29a068f60da5f466e896e738b783949454ff"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19814,7 +19814,7 @@
     },
     {
       "path": "src/content/notes/excel/agregaciones.ts",
-      "sha256": "0416f566e9c9d47422964806070985a449fc77549d725b38f77ac2127ec3b429"
+      "sha256": "19d41571b2875d83f2df941e2a3d446a468764532f851c59af9e90fa22591976"
     },
     {
       "path": "src/content/notes/excel/analisis-de-escenarios.ts",
@@ -22402,7 +22402,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
-      "sha256": "5bccfea4f3e19723561bd4efd5b9ab975296f535884a1c93f797e96c530f14c5"
+      "sha256": "23f9ad5a3621c89ba0896bf3ee81afc28013e19640c2767b706931950b42cc04"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",

@@ -1161,7 +1161,7 @@ group("analisis-de-datos/excel/agregaciones",[
   ["counta-y-countblank","COUNTA y COUNTBLANK","Recorre la columna country de la tabla tCustomers. Por cada cliente marca una de dos casillas, «tiene país» o «falta el país».",50,"excel-ironcalc"],
   ["min-y-max","MIN y MAX","Si ordenaras las cantidades de menor a mayor, los valores extremos quedarían en las dos puntas. En la tabla puedes encontrarlos sin ordenar nada.",60,"excel-ironcalc"],
   ["product","PRODUCT","SUM suma los números de un rango. PRODUCT los multiplica. Para dos unidades de 50, el cálculo es 2 por 50.",70,"excel-ironcalc"],
-  ["large-y-small","LARGE y SMALL","Devuelven el k-ésimo mayor o menor valor, contando repeticiones.",80,"excel-ironcalc"],
+  ["large-y-small","LARGE y SMALL","Imagina los importes ordenados de mayor a menor. Para encontrar el segundo, recorre la lista desde arriba y detente en la segunda fila.",80,"excel-ironcalc"],
   ["subtotal","SUBTOTAL","Resume filas visibles según el código de operación.",90,"excel-ironcalc"],
   ["aggregate","AGGREGATE","Resume un rango con opciones para ignorar errores u otras filas según la función.",100,"excel-ironcalc"],
 ]);

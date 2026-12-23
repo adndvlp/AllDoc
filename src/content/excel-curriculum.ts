@@ -5,11 +5,6 @@ export const excelCurriculum = [
     "label": "Agregaciones",
     "children": [
       {
-        "id": "analisis-de-datos/excel/agregaciones/large-y-small",
-        "label": "LARGE y SMALL",
-        "description": "Devuelven el k-ésimo mayor o menor valor, contando repeticiones."
-      },
-      {
         "id": "analisis-de-datos/excel/agregaciones/subtotal",
         "label": "SUBTOTAL",
         "description": "Resume filas visibles según el código de operación."

@@ -2543,6 +2543,529 @@ export const notes: Record<string, Note> = {
     ],
     "titulo": "Agregaciones"
   },
+  "analisis-de-datos/excel/agregaciones/large-y-small": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Mira los ocho importes de Sales. ¿Qué da "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=LARGE(tSales[amount],7)"
+          },
+          {
+            "type": "text",
+            "value": "?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "En "
+          },
+          {
+            "type": "inlineCode",
+            "value": "LARGE(rango, k)"
+          },
+          {
+            "type": "text",
+            "value": ", k es el puesto. La función devuelve el valor de ese puesto contando desde el mayor. "
+          },
+          {
+            "type": "inlineCode",
+            "value": "SMALL(rango, k)"
+          },
+          {
+            "type": "text",
+            "value": " cuenta desde el menor. Ambas empiezan en 1 y cuentan las repeticiones. En español se llaman K.ESIMO.MAYOR y K.ESIMO.MENOR."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, selecciona A171 y escribe la fórmula. La referencia estructurada "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "tSales[amount]"
+                      },
+                      {
+                        "type": "text",
+                        "value": " aporta los ocho importes y el 2 pide el segundo puesto."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": {
+              "code": "=LARGE(tSales[amount],2)",
+              "exampleId": "analisis-de-datos/excel/agregaciones/large-y-small/1",
+              "exampleTitle": "Segundo importe mayor",
+              "language": "excel",
+              "probar": true
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Pulsa Entrar y selecciona de nuevo A171."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 2
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/large-y-small/1",
+        "resultado": [
+          {
+            "datos": {
+              "code": "300",
+              "language": "text",
+              "probar": false
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Excel en la hoja Scratch después de pulsar Entrar. A171, seleccionada, muestra 300, y la barra de fórmulas, resaltada, muestra =LARGE(tSales[amount],2).",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A171",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "300"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B171",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 171
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A172",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B172",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 172
+                  }
+                ],
+                "selection": "A171",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A171"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=LARGE(tSales[amount],2)"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Detrás del 600 viene el 300. Si A171 tiene el formato de número de I2, verás $300.00. La tabla original conserva su orden."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Segundo importe mayor"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "¿Qué fórmula da el tercer importe más bajo y cuánto es?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ensena": "funcion-large",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Contar solo importes distintos y elegir 200 para el tercer puesto. "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=LARGE(tSales[amount],3)"
+          },
+          {
+            "type": "text",
+            "value": " da 300 porque hay varios pedidos de ese importe."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/large-y-small",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Imagina los importes ordenados de mayor a menor. Para encontrar el segundo, recorre la lista desde arriba y detente en la segunda fila."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "De mayor a menor, los importes son 600, 300, 300, 300 y 200 en los cinco primeros puestos. El puesto 2, 300, va resaltado.",
+          "operacion": null,
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "puesto",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "amount",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "1"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "600"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": true,
+                    "valor": "2"
+                  },
+                  {
+                    "resaltada": true,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "3"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "4"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "5"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "200"
+                  }
+                ]
+              ],
+              "nombre": "amount de mayor a menor"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A encontrar el número que ocupa un puesto concreto, contando desde el mayor o desde el menor."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Con MIN y MAX ya encontraste los valores extremos. ¿Cómo obtienes el segundo importe más alto si hay empates?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Elige el extremo por el que empiezas a contar y avanza un puesto por cada número."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/large-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Da 100. Después de 600 vienen tres importes de 300, dos de 200 y dos de 100. El primero de los dos 100 ocupa el puesto 7."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "inlineCode",
+            "value": "=SMALL(tSales[amount],3)"
+          },
+          {
+            "type": "text",
+            "value": " da 200. Desde el menor, los dos primeros importes son 100 y el siguiente es 200."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "LARGE",
+      "SMALL",
+      "K.ESIMO.MAYOR",
+      "K.ESIMO.MENOR"
+    ],
+    "titulo": "LARGE y SMALL"
+  },
   "analisis-de-datos/excel/agregaciones/min-y-max": {
     "anticipa": [],
     "comprueba": [
