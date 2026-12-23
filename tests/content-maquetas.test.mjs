@@ -285,6 +285,23 @@ test('hoja · una celda seleccionada se escribe y se muestra sin rango', () => {
   assert.throws(() => hoja({...base, seleccionar: 'B4'}, context), /selección completa/);
 });
 
+test('hoja e interfaz · desde desplaza los datos y conserva la selección y los huecos', () => {
+  // desde coloca los datos en otra celda, sin escribir las filas vacías de encima.
+  const far = interfaz({app: 'excel', hoja: {datos: [['2100'], ['']], desde: 'B101', mostrar: 'A101:B102', seleccionar: 'B101'}, descripcion: 'Lejos.'}, context);
+  assert.deepEqual(far.hoja.rows.map(row => row.cells.map(cell => cell.ref + '=' + cell.value)), [['A101=', 'B101=2100'], ['A102=', 'B102=']]);
+  assert.throws(() => interfaz({app: 'excel', hoja: {datos: [['1']], desde: '101', mostrar: 'A1:A1', seleccionar: 'A1'}, descripcion: 'x'}, context), /En desde escribe la celda/);
+  assert.throws(() => interfaz({app: 'excel', hoja: {datos: 'excel-ventas@1', pestana: 'Sales', desde: 'A2', mostrar: 'A1:A2', seleccionar: 'A1'}, descripcion: 'x'}, context), /quita desde/);
+  const distant = {datos: [[0]], desde: 'XFD1048576', mostrar: 'XFD1048576:XFD1048576', seleccionar: 'XFD1048576'};
+  assert.equal(interfaz({app: 'excel', hoja: distant, descripcion: 'Última celda.'}, context).hoja.rows[0].cells[0].value, '0');
+  assert.throws(() => interfaz({app: 'excel', hoja: {...distant, mostrar: 'A1:XFD1048576'}, descripcion: 'x'}, context), /8 columnas y 12 filas/);
+  const base = {datos: [[0, 1]], pestana: 'Scratch', desde: 'AA101', mostrar: 'Z100:AB101', seleccionar: 'AA101', descripcion: 'Valores.'};
+  const view = hoja({...base, inmovilizar: 1}, context);
+  assert.deepEqual(view.rows.map(row => row.cells.map(cell => cell.value)), [['', '', ''], ['', '', ''], ['', '0', '1']]);
+  assert.equal(view.rows[2].cells[1].selected, true);
+  assert.throws(() => hoja({...base, mostrar: 'Z100:AC101'}, context), /excede los datos/);
+  assert.throws(() => hoja({...base, desde: 'A9999999999999999999'}, context), /En desde escribe la celda/);
+});
+
 test('hoja · las filas inmovilizadas se dibujan encima de la parte desplazada', () => {
   const datos = [['Pedido'], [101], [102], [103], [104], [105]];
   const base = {datos, pestana: 'Pedidos', mostrar: 'A5:A6', seleccionar: 'A6', descripcion: 'Pedidos desplazados.'};

@@ -86,13 +86,13 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, inmovilizar, relleno, propuesta, tabla y lista.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, relleno, propuesta, tabla y lista.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
-      descripcion: raw.descripcion, ...(input.inmovilizar === undefined ? {} : {inmovilizar: input.inmovilizar})} as Parameters<typeof sheet>[0], context);
-    if (result.columns.length > 8 || result.rows.length > 12) throw Error('Muestra en la maqueta como mucho 8 columnas y 12 filas.');
+      descripcion: raw.descripcion, ...(input.inmovilizar === undefined ? {} : {inmovilizar: input.inmovilizar}),
+      ...(input.desde === undefined ? {} : {desde: input.desde})} as Parameters<typeof sheet>[0], context, {columns:8, rows:12});
     // El controlador de relleno es el cuadrito de la esquina inferior derecha de la selección.
     const relleno = input.relleno ? result.selection.split(':').at(-1)! : null;
     // La propuesta es lo que Excel ofrece en gris antes de aceptarlo, como la vista previa de Relleno rápido.
