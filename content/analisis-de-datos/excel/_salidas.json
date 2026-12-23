@@ -40,6 +40,10 @@
     "agregaciones/sum/1": {
       "codigo": "=SUM(tSales[amount])",
       "salida": "2100"
+    },
+    "agregaciones/average/1": {
+      "codigo": "=AVERAGE(tSales[amount])",
+      "salida": "262.5"
     }
   }
 }

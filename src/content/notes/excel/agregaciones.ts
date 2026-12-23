@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/average",
-    "remember": "Los ceros cuentan; las celdas vacías del rango no.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/average/1",
-        "title": "Ticket medio sin filtrar",
-        "language": "excel",
-        "code": "=AVERAGE(tSales[amount])",
-        "hint": "Los ceros cuentan; las celdas vacías del rango no.",
-        "textOutput": "262.5.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/count",
     "remember": "COUNT no cuenta identificadores de texto.",
     "examples": [

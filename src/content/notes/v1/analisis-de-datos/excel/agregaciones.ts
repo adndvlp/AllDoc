@@ -1,6 +1,623 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 import type {Note} from '../../../../authoring/contracts.ts';
 export const notes: Record<string, Note> = {
+  "analisis-de-datos/excel/agregaciones/average": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Sin cambiar I9 de Sales, imagina que el pedido 108 costara 0 en lugar de 100. ¿Qué media obtendrías?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La función AVERAGE devuelve la media aritmética. Suma los números y divide entre la cantidad de números que ha sumado. En un rango ignora el texto y las celdas vacías. Los ceros sí cuentan. En español se llama PROMEDIO."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, selecciona A121. Escribe esta fórmula para tomar con una referencia estructurada los ocho importes de amount."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": {
+              "code": "=AVERAGE(tSales[amount])",
+              "exampleId": "analisis-de-datos/excel/agregaciones/average/1",
+              "exampleTitle": "Importe medio por pedido",
+              "language": "excel",
+              "probar": true
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Pulsa Entrar y selecciona otra vez A121."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 2
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/average/1",
+        "resultado": [
+          {
+            "datos": {
+              "code": "262.5",
+              "language": "text",
+              "probar": false
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Excel en la hoja Scratch después de pulsar Entrar. A121, seleccionada de nuevo, muestra 262.5 con el formato General, y la barra de fórmulas, resaltada, muestra =AVERAGE(tSales[amount]).",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A121",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "262.5"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B121",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 121
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A122",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B122",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 122
+                  }
+                ],
+                "selection": "A121",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A121"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=AVERAGE(tSales[amount])"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "2100 entre 8 da 262.5. Con el formato de número de I2 puedes ver $262.50. Ningún pedido de la lista tiene ese importe exacto."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Importe medio por pedido"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La columna unit_price recoge el precio unitario de cada pedido. ¿Qué fórmula da la media de esos ocho precios y cuánto vale?"
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "columns": [
+            "E",
+            "F"
+          ],
+          "count": 8,
+          "description": "En Sales se ven quantity y unit_price. Los precios seleccionados en F2:F9 son 100, 300, 300, 100, 50, 50, 300 y 50.",
+          "frozen": 0,
+          "rows": [
+            {
+              "cells": [
+                {
+                  "ref": "E1",
+                  "selected": false,
+                  "value": "quantity"
+                },
+                {
+                  "ref": "F1",
+                  "selected": false,
+                  "value": "unit_price"
+                }
+              ],
+              "fija": false,
+              "number": 1
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E2",
+                  "selected": false,
+                  "value": "2"
+                },
+                {
+                  "ref": "F2",
+                  "selected": true,
+                  "value": "100"
+                }
+              ],
+              "fija": false,
+              "number": 2
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E3",
+                  "selected": false,
+                  "value": "1"
+                },
+                {
+                  "ref": "F3",
+                  "selected": true,
+                  "value": "300"
+                }
+              ],
+              "fija": false,
+              "number": 3
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E4",
+                  "selected": false,
+                  "value": "2"
+                },
+                {
+                  "ref": "F4",
+                  "selected": true,
+                  "value": "300"
+                }
+              ],
+              "fija": false,
+              "number": 4
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E5",
+                  "selected": false,
+                  "value": "3"
+                },
+                {
+                  "ref": "F5",
+                  "selected": true,
+                  "value": "100"
+                }
+              ],
+              "fija": false,
+              "number": 5
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E6",
+                  "selected": false,
+                  "value": "2"
+                },
+                {
+                  "ref": "F6",
+                  "selected": true,
+                  "value": "50"
+                }
+              ],
+              "fija": false,
+              "number": 6
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E7",
+                  "selected": false,
+                  "value": "4"
+                },
+                {
+                  "ref": "F7",
+                  "selected": true,
+                  "value": "50"
+                }
+              ],
+              "fija": false,
+              "number": 7
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E8",
+                  "selected": false,
+                  "value": "1"
+                },
+                {
+                  "ref": "F8",
+                  "selected": true,
+                  "value": "300"
+                }
+              ],
+              "fija": false,
+              "number": 8
+            },
+            {
+              "cells": [
+                {
+                  "ref": "E9",
+                  "selected": false,
+                  "value": "2"
+                },
+                {
+                  "ref": "F9",
+                  "selected": true,
+                  "value": "50"
+                }
+              ],
+              "fija": false,
+              "number": 9
+            }
+          ],
+          "selection": "F2:F9",
+          "sheet": "Sales"
+        },
+        "tipo": "hoja"
+      }
+    ],
+    "ensena": "funcion-average",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Confundir una celda vacía con un cero. Sin tocar I9, piensa qué pasaría si estuviera vacía. AVERAGE dividiría 2000 entre 7 y daría aproximadamente 285.71."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/average",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La media reparte el total a partes iguales: es lo que tocaría a cada pedido si todos costaran lo mismo."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "El total de 2100 se reparte entre los 8 pedidos y toca a 262.5 cada uno. Esa es la media.",
+          "pasos": [
+            {
+              "entradas": [],
+              "nodos": [
+                {
+                  "rotulo": "total 2100"
+                }
+              ]
+            },
+            {
+              "entradas": [
+                {
+                  "desde": "total 2100",
+                  "hasta": "entre 8 pedidos",
+                  "rotulo": "se reparte"
+                }
+              ],
+              "nodos": [
+                {
+                  "rotulo": "entre 8 pedidos"
+                }
+              ]
+            },
+            {
+              "entradas": [
+                {
+                  "desde": "entre 8 pedidos",
+                  "hasta": "262.5 cada uno",
+                  "rotulo": "da"
+                }
+              ],
+              "nodos": [
+                {
+                  "rotulo": "262.5 cada uno"
+                }
+              ]
+            }
+          ],
+          "raices": [],
+          "relaciones": [
+            "total 2100 → entre 8 pedidos: se reparte",
+            "entre 8 pedidos → 262.5 cada uno: da"
+          ],
+          "tipo": "flujo"
+        },
+        "tipo": "diagrama"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A calcular la media de un rango con AVERAGE."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Dos tiendas pueden sumar el mismo importe con cantidades distintas de pedidos. Para comparar el importe por pedido, necesitas la media."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Antes de calcular la media, distingue un importe de cero de un importe que falta. De eso depende entre cuántos divides."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/average-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Obtendrías 250. El total bajaría a 2000 y seguirías dividiendo entre 8 porque el 0 cuenta."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "inlineCode",
+            "value": "=AVERAGE(tSales[unit_price])"
+          },
+          {
+            "type": "text",
+            "value": " da 156.25. Los ocho precios suman 1250 y cada fila aporta un precio, sin importar cuántas unidades se pidieron."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "AVERAGE",
+      "PROMEDIO"
+    ],
+    "titulo": "AVERAGE"
+  },
   "analisis-de-datos/excel/agregaciones/definicion": {
     "anticipa": [],
     "comprueba": [

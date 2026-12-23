@@ -5,11 +5,6 @@ export const excelCurriculum = [
     "label": "Agregaciones",
     "children": [
       {
-        "id": "analisis-de-datos/excel/agregaciones/average",
-        "label": "AVERAGE",
-        "description": "Calcula la media aritmética de valores numéricos."
-      },
-      {
         "id": "analisis-de-datos/excel/agregaciones/count",
         "label": "COUNT",
         "description": "Cuenta celdas con valores numéricos, incluidas fechas reales."
