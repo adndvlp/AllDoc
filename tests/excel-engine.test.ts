@@ -64,6 +64,20 @@ test('las 125 variantes de fórmula marcadas para la web calculan en IronCalc', 
   assert.equal(count, 125);
 });
 
+test('las salidas registradas de Excel coinciden con los valores calculados en la práctica', () => {
+  const {salidas} = JSON.parse(readFileSync(new URL('../content/analisis-de-datos/excel/_salidas.json', import.meta.url), 'utf8')) as {
+    salidas: Record<string, {codigo: string; salida: string}>;
+  };
+  for (const [id, {codigo, salida}] of Object.entries(salidas)) {
+    const edits = excelExampleEdits(codigo);
+    const model = applyExcelEdits(baseline, JSON.stringify(edits));
+    try {
+      const actual = Object.keys(edits).map(address => model.getFormattedCellValue(5, Number(address.slice('Scratch!A'.length)), 1));
+      assert.equal(actual.join('\n'), salida, id);
+    } finally {model.free();}
+  }
+});
+
 test('SUBTOTAL incluye u omite las filas ocultas de Sales según el código y vuelve a calcular al mostrarlas', () => {
   const model = applyExcelEdits(baseline, '{}');
   const formulas = ['=SUBTOTAL(109,tSales[amount])', '=SUM(tSales[amount])',
