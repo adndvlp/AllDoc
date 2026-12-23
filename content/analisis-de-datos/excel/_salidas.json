@@ -92,6 +92,38 @@
     "funciones-logicas/choose/1": {
       "codigo": "=CHOOSE(2,\"Q1\",\"Q2\",\"Q3\",\"Q4\")",
       "salida": "Q2"
+    },
+    "nulos-tipos-y-errores/definicion/1": {
+      "codigo": "=ISBLANK(Customers!C5)",
+      "salida": "TRUE"
+    },
+    "nulos-tipos-y-errores/isblank-y-texto-vacio/1": {
+      "codigo": "=ISBLANK(Customers!C5)\n=ISBLANK(\"\")",
+      "salida": "TRUE\nFALSE"
+    },
+    "nulos-tipos-y-errores/isnumber-istext-e-islogical/1": {
+      "codigo": "=ISNUMBER(Sales!I2)\n=ISTEXT(Sales!C2)\n=ISLOGICAL(2>1)",
+      "salida": "TRUE\nTRUE\nTRUE"
+    },
+    "nulos-tipos-y-errores/iferror/1": {
+      "codigo": "=IFERROR(100/0,\"Sin base\")",
+      "salida": "Sin base"
+    },
+    "nulos-tipos-y-errores/ifna-isna-e-iserror/1": {
+      "codigo": "=IFNA(NA(),\"No encontrado\")\n=ISERROR(1/0)",
+      "salida": "No encontrado\nTRUE"
+    },
+    "nulos-tipos-y-errores/errores-frecuentes/1": {
+      "codigo": "=5/0",
+      "salida": "#DIV/0!"
+    },
+    "nulos-tipos-y-errores/value-y-numbervalue/1": {
+      "codigo": "=NUMBERVALUE(\"1.200,50\",\",\",\".\")",
+      "salida": "1200.5"
+    },
+    "nulos-tipos-y-errores/text/1": {
+      "codigo": "=TEXT(Sales!B2,\"yyyy-mm\")",
+      "salida": "2026-01"
     }
   }
 }

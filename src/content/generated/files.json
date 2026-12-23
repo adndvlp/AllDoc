@@ -4222,35 +4222,35 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/definicion.mdx",
-      "sha256": "5bf95dc49b986d959697e312a777c80231c0571adb359078d7918e7ab0672ecd"
+      "sha256": "ecf2b2d46c06598fe2d3b73d3dfa34de7e29f1387a47a0c19277131144dd8d3f"
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/errores-frecuentes.mdx",
-      "sha256": "6da337c693bc92a68dc55d14e6133408f0730151d98e41024e930a8d2efd974b"
+      "sha256": "281b79b4dc62b5a34bf3ee0482a6d51a0ac744bdc99d13543e5ebe229d8d6747"
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/iferror.mdx",
-      "sha256": "ce06ce5865ed7c9a962a4481cf2ea3f287b84eaf1bc6c5508f3f3a7746c553c2"
+      "sha256": "23f4b8609d836a219f5c0793c7bd3826ca35f302bf74486f8fca1fb332a2e893"
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/ifna-isna-e-iserror.mdx",
-      "sha256": "ff06b9ca7c2a727ba8faf84b365f1ab1e49f7dc4a4cfba312113d9d81f31accd"
+      "sha256": "750eef15aaa3ef11c493f9add353b42b06874568790d9a945221ce9f7e51bf1f"
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/isblank-y-texto-vacio.mdx",
-      "sha256": "e56d15596ef230685df7ee24126a09948eb50b6e8caa5bc837f8375c46d94d82"
+      "sha256": "5a45b9b81bef3ee352f9bb25223fa4f92341a0c57ef53ca8c48c0ac4f4f04509"
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/isnumber-istext-e-islogical.mdx",
-      "sha256": "e2b5eeb508ab27ff35ddf92aa6003596d57a6d09284a2baf05a2008c3e26f861"
+      "sha256": "e0daaf6e99c4ca402fbcf2f4984ba0c74a6839cd18cfd28e0e4d93536e0e7460"
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/text.mdx",
-      "sha256": "0d112fa3b04942ffe65be1d0ed0569d8677ec313d9fd4fda6b626b3c2327b1f8"
+      "sha256": "d6e3b6d9a90c791ccb1e463a37f22bd1dbf0e346c82a24117e2bf74d9895034f"
     },
     {
       "path": "docs/analisis-de-datos/excel/nulos-tipos-y-errores/value-y-numbervalue.mdx",
-      "sha256": "f6324394e645063dcb1a307276a612881539ffa9ec897a97de8fb86ec66d7781"
+      "sha256": "a79d70b38a7bdc0b35eb9c80917447cd4885d331f4475165cafc91e31677b167"
     },
     {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/definicion.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "627a9d55eec23c72088091dbb11671c542b3707824fb847f8ba52fb422c61a6b"
+      "sha256": "bd2a189b23a8a41654d897f2a1fd817e818756904635a41a9b102b386fadcee2"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "c5fef49a65cf634876c741dc18a7644a8a55bc608440f59f9cb86145c4263f35"
+      "sha256": "216ffa4c3febeae9ce43b6f1bf570173df947f6cce89763026f0618b8bc6baac"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "56bdaf4f778f757906e36b45f482a9f43985d9640a16d2e9af492957f9a88daf"
+      "sha256": "262e9b1c4f3835930a061f7fd6fb83a58e5c28f60c7835de5b49c6d0cda8bca1"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19895,10 +19895,6 @@
     {
       "path": "src/content/notes/excel/modelo-de-datos-y-power-pivot.ts",
       "sha256": "ad066ce868a31fc8e5e13df749ceca616d4d5030bf36d7ec8d44fb02ffc4f655"
-    },
-    {
-      "path": "src/content/notes/excel/nulos-tipos-y-errores.ts",
-      "sha256": "17fa734778d14b45e5d3d1d107d920dcdb00e429f37f5818a67237c90dcded4e"
     },
     {
       "path": "src/content/notes/excel/office-scripts-y-automatizacion-de-flujos.ts",
@@ -22411,6 +22407,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
       "sha256": "12f692f6aca5bd3e6b48017a361e9ba949790632e8dd303cd8b17c0482dcd0a5"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",
+      "sha256": "74c317134e12295d27ad4086210e2ebfd1b25590dd369407e52fdde68547f003"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",

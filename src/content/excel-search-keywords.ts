@@ -1,44 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/nulos-tipos-y-errores/definicion": [
-    "blanks",
-    "null",
-    "errores Excel"
-  ],
-  "analisis-de-datos/excel/nulos-tipos-y-errores/isblank-y-texto-vacio": [
-    "ESBLANCO",
-    "cadena vacía"
-  ],
-  "analisis-de-datos/excel/nulos-tipos-y-errores/isnumber-istext-e-islogical": [
-    "ESNUMERO",
-    "ESTEXTO",
-    "ESLOGICO"
-  ],
-  "analisis-de-datos/excel/nulos-tipos-y-errores/iferror": [
-    "SI.ERROR",
-    "controlar error"
-  ],
-  "analisis-de-datos/excel/nulos-tipos-y-errores/ifna-isna-e-iserror": [
-    "SI.ND",
-    "ESNOD",
-    "ESERROR"
-  ],
-  "analisis-de-datos/excel/nulos-tipos-y-errores/errores-frecuentes": [
-    "#REF",
-    "#VALUE",
-    "#NAME",
-    "#NUM"
-  ],
-  "analisis-de-datos/excel/nulos-tipos-y-errores/value-y-numbervalue": [
-    "VALOR",
-    "VALOR.NUMERO",
-    "texto a número"
-  ],
-  "analisis-de-datos/excel/nulos-tipos-y-errores/text": [
-    "TEXTO",
-    "formatear fecha",
-    "ceros"
-  ],
   "analisis-de-datos/excel/agregaciones-condicionales/definicion": [
     "SUMIF",
     "COUNTIFS",

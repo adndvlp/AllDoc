@@ -1,52 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "nulos-tipos-y-errores",
-    "label": "Nulos, tipos y errores",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/definicion",
-        "label": "Definición",
-        "description": "Excel distingue celdas vacías, texto vacío, cero y errores de cálculo."
-      },
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/isblank-y-texto-vacio",
-        "label": "ISBLANK y texto vacío",
-        "description": "ISBLANK verifica una celda realmente vacía; =\"\" comprueba también resultados de texto vacío."
-      },
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/isnumber-istext-e-islogical",
-        "label": "ISNUMBER, ISTEXT e ISLOGICAL",
-        "description": "Identifican números, texto y valores lógicos."
-      },
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/iferror",
-        "label": "IFERROR",
-        "description": "Sustituye cualquier error por un valor alternativo."
-      },
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/ifna-isna-e-iserror",
-        "label": "IFNA, ISNA e ISERROR",
-        "description": "IFNA trata #N/A; ISNA detecta ese error; ISERROR detecta cualquier error de Excel."
-      },
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/errores-frecuentes",
-        "label": "Errores frecuentes",
-        "description": "#DIV/0!, #N/A, #VALUE!, #REF!, #NAME? y #NUM! señalan problemas distintos."
-      },
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/value-y-numbervalue",
-        "label": "VALUE y NUMBERVALUE",
-        "description": "Convierten texto numérico en número; NUMBERVALUE permite indicar los separadores explícitamente."
-      },
-      {
-        "id": "analisis-de-datos/excel/nulos-tipos-y-errores/text",
-        "label": "TEXT",
-        "description": "Convierte un valor a texto con un formato indicado."
-      }
-    ]
-  },
-  {
     "key": "agregaciones-condicionales",
     "label": "Agregaciones condicionales",
     "children": [

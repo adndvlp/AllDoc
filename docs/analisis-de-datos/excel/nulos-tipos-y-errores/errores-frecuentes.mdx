@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/nulos-tipos-y-errores';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/nulos-tipos-y-errores/errores-frecuentes")} />
+<ContentNote note={notes["analisis-de-datos/excel/nulos-tipos-y-errores/errores-frecuentes"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"ISNUMBER, ISTEXT e ISLOGICAL","href":"/apuntes/analisis-de-datos/excel/nulos-tipos-y-errores/isnumber-istext-e-islogical"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

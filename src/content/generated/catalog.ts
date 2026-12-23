@@ -1175,14 +1175,14 @@ group("analisis-de-datos/excel/funciones-logicas",[
   ["choose","CHOOSE","Como al contar asientos desde la puerta, el primero ocupa el puesto 1. El orden de la lista determina qué hay en cada posición.",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/nulos-tipos-y-errores",[
-  ["definicion","Nulos, tipos y errores","Excel distingue celdas vacías, texto vacío, cero y errores de cálculo.",10,"excel-ironcalc"],
-  ["isblank-y-texto-vacio","ISBLANK y texto vacío","ISBLANK verifica una celda realmente vacía; =\"\" comprueba también resultados de texto vacío.",20,"excel-ironcalc"],
-  ["isnumber-istext-e-islogical","ISNUMBER, ISTEXT e ISLOGICAL","Identifican números, texto y valores lógicos.",30,"excel-ironcalc"],
-  ["iferror","IFERROR","Sustituye cualquier error por un valor alternativo.",40,"excel-ironcalc"],
-  ["ifna-isna-e-iserror","IFNA, ISNA e ISERROR","IFNA trata #N/A; ISNA detecta ese error; ISERROR detecta cualquier error de Excel.",50,"excel-ironcalc"],
-  ["errores-frecuentes","Errores frecuentes","#DIV/0!, #N/A, #VALUE!, #REF!, #NAME? y #NUM! señalan problemas distintos.",60,"excel-ironcalc"],
-  ["value-y-numbervalue","VALUE y NUMBERVALUE","Convierten texto numérico en número; NUMBERVALUE permite indicar los separadores explícitamente.",70,"excel-ironcalc"],
-  ["text","TEXT","Convierte un valor a texto con un formato indicado.",80,"excel-ironcalc"],
+  ["definicion","Nulos, tipos y errores","En una encuesta, dejar en blanco el número de visitas significa «sin respuesta». Escribir 0 significa que no hubo visitas.",10,"excel-ironcalc"],
+  ["isblank-y-texto-vacio","ISBLANK y texto vacío","Imagina dos sobres. Uno está vacío y el otro contiene una hoja sin letras. Por fuera parecen iguales.",20,"excel-ironcalc"],
+  ["isnumber-istext-e-islogical","ISNUMBER, ISTEXT e ISLOGICAL","Piensa en tres cajones. El aspecto de un dato puede engañar, así que comprueba qué guarda Excel.",30,"excel-ironcalc"],
+  ["iferror","IFERROR","Intenta repartir 100 entre varias cajas. Con cuatro cajas asignas 25 a cada una. Sin cajas, el reparto no está definido.",40,"excel-ironcalc"],
+  ["ifna-isna-e-iserror","IFNA, ISNA e ISERROR","Imagina una ventanilla de objetos perdidos. «No encontrado» describe la falta de un objeto. Un fallo en la propia ventanilla requiere otro aviso.",50,"excel-ironcalc"],
+  ["errores-frecuentes","Errores frecuentes","Como una señal en el camino, cada aviso te dirige a una comprobación distinta. Empieza por leerlo completo.",60,"excel-ironcalc"],
+  ["value-y-numbervalue","VALUE y NUMBERVALUE","Lee la cifra por partes. El punto agrupa miles. La coma separa los cincuenta centavos.",70,"excel-ironcalc"],
+  ["text","TEXT","Imagina una plantilla con cuatro huecos para el año, un guion y dos huecos para el mes.",80,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/agregaciones-condicionales",[
   ["definicion","Agregaciones condicionales","Las funciones terminadas en IF o IFS resumen datos que satisfacen criterios.",10,"excel-ironcalc"],
