@@ -3298,23 +3298,13 @@ export const notes: Record<string, Note> = {
     "requiere": [],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "Se añadirían los 600 del pedido cancelado a los 500 completados."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 1100
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "Sumarías 1100. Se añadirían los 600 del pedido cancelado a los 500 completados."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [

@@ -96,7 +96,7 @@ Sin editar la tabla, imagina que se completa el pedido pendiente de 300. En ese 
 
 ### Respuesta
 
-1500. Al cambiar su estado, la fila aporta 300 a los 1200 anteriores.
+Se verá 1500. Al cambiar su estado, la fila aporta 300 a los 1200 anteriores.
 
 ## Error frecuente
 

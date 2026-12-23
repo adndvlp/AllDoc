@@ -96,7 +96,7 @@ Si buscas P3 sin tocar los demás argumentos, ¿qué valor esperas?
 
 ### Respuesta
 
-50. Se cambia de fila y se sigue leyendo la columna del precio.
+Sale 50. Se cambia de fila y se sigue leyendo la columna del precio.
 
 ## Error frecuente
 

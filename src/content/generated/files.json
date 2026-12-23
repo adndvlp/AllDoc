@@ -22358,7 +22358,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones-condicionales.ts",
-      "sha256": "ba7301ccec8d15c7406eb5bcf963d2bcf67ca694075e6ff7d39429525d7d80b3"
+      "sha256": "4a5b37916f7a1144b0aeb5bd0abdea2d4f4ac560d484d530067a7d3afc485491"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
@@ -22366,7 +22366,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas.ts",
-      "sha256": "fe656a127054c9657d1ac299e40523e96e1466a8b2ed10cb81d7749a33c876b1"
+      "sha256": "43f10f4157deb4312e479ba108b3cd3a8ee0e8cf1466746fe5304d6e3f67eac0"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
@@ -22374,7 +22374,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/fechas-y-horas.ts",
-      "sha256": "fd2f7828da0e393fcc3ce6c2f41efe71c186eb3cef27cc67f50bfa597ca9f4be"
+      "sha256": "130ce6edf911d9f3082c448d67355a4f155556affa085fc0b209ee3ed9a1fb99"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-reutilizables-y-matrices.ts",
@@ -22418,7 +22418,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/xlookup-y-xmatch.ts",
-      "sha256": "d94261dd4c7bb76705bcadad7bdbef5258741d87b6f2bcc2fcad746ee824e592"
+      "sha256": "c0e9540f21fef960135a9ea22ab53c5432e2118f5cf68513bfa46182cd0fa07e"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

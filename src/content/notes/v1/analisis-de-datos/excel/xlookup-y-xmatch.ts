@@ -2339,23 +2339,13 @@ export const notes: Record<string, Note> = {
     "requiere": [],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "Es la primera coincidencia empezando desde la parte superior de la lista."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 101
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "Obtienes el pedido 101. Es la primera coincidencia empezando desde la parte superior de la lista."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [

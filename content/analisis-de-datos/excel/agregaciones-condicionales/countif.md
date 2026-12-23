@@ -86,7 +86,7 @@ Sin cambiar los datos, imagina que también se cancelan los pedidos 104 y 105. E
 
 ### Respuesta
 
-3. Se suman dos coincidencias a la que ya había.
+La fórmula dará 3. Se suman dos coincidencias a la que ya había.
 
 ## Error frecuente
 

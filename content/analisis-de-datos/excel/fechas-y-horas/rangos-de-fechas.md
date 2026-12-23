@@ -95,7 +95,7 @@ Si no compruebas el estado, ¿cuánto sumarías en enero?
 
 ### Respuesta
 
-1100. Se añadirían los 600 del pedido cancelado a los 500 completados.
+Sumarías 1100. Se añadirían los 600 del pedido cancelado a los 500 completados.
 
 ## Error frecuente
 

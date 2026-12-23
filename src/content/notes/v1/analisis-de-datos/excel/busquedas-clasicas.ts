@@ -1598,23 +1598,13 @@ export const notes: Record<string, Note> = {
     "requiere": [],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "Se cambia de fila y se sigue leyendo la columna del precio."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 50
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "Sale 50. Se cambia de fila y se sigue leyendo la columna del precio."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [

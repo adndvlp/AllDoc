@@ -86,7 +86,7 @@ Desde el final pasas por 108 y 107. El 106 es el primer pedido de C1 que encuent
 
 ### Respuesta
 
-101. Es la primera coincidencia empezando desde la parte superior de la lista.
+Obtienes el pedido 101. Es la primera coincidencia empezando desde la parte superior de la lista.
 
 ## Error frecuente
 

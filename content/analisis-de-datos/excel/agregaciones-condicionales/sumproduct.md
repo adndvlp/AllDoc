@@ -86,7 +86,7 @@ Si en la primera fila pasas de dos a tres unidades y conservas el precio, ¿cuá
 
 ### Respuesta
 
-2200. La unidad adicional suma 100 al importe anterior.
+Ahora da 2200. La unidad adicional suma 100 al importe anterior.
 
 ## Error frecuente
 

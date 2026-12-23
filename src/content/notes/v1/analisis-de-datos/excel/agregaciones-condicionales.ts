@@ -1116,23 +1116,13 @@ export const notes: Record<string, Note> = {
     "requiere": [],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "Se suman dos coincidencias a la que ya había."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 3
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "La fórmula dará 3. Se suman dos coincidencias a la que ya había."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [
@@ -3334,23 +3324,13 @@ export const notes: Record<string, Note> = {
     "requiere": [],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "Al cambiar su estado, la fila aporta 300 a los 1200 anteriores."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 1500
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "Se verá 1500. Al cambiar su estado, la fila aporta 300 a los 1200 anteriores."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [
@@ -4961,23 +4941,13 @@ export const notes: Record<string, Note> = {
     "requiere": [],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "Cada fila debe cumplir las dos condiciones, independientemente de cuál pruebes primero."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 800
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "Obtienes 800. Cada fila debe cumplir las dos condiciones, independientemente de cuál pruebes primero."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [
@@ -5486,23 +5456,13 @@ export const notes: Record<string, Note> = {
     "requiere": [],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "La unidad adicional suma 100 al importe anterior."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 2200
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "Ahora da 2200. La unidad adicional suma 100 al importe anterior."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [

@@ -86,7 +86,7 @@ Si intercambias las dos parejas completas, ¿cuánto obtienes?
 
 ### Respuesta
 
-800. Cada fila debe cumplir las dos condiciones, independientemente de cuál pruebes primero.
+Obtienes 800. Cada fila debe cumplir las dos condiciones, independientemente de cuál pruebes primero.
 
 ## Error frecuente
 
