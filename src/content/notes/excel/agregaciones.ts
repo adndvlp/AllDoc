@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/min-y-max",
-    "remember": "No indican por sí mismos la fila que contiene el extremo.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/min-y-max/1",
-        "title": "Extremos de importe",
-        "language": "excel",
-        "code": "=MIN(tSales[amount])\n=MAX(tSales[amount])",
-        "hint": "No indican por sí mismos la fila que contiene el extremo.",
-        "textOutput": "100 y 600.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/product",
     "remember": "Sirve cuando hay varios factores.",
     "examples": [

@@ -5,11 +5,6 @@ export const excelCurriculum = [
     "label": "Agregaciones",
     "children": [
       {
-        "id": "analisis-de-datos/excel/agregaciones/min-y-max",
-        "label": "MIN y MAX",
-        "description": "Encuentran el menor y mayor valor numérico."
-      },
-      {
         "id": "analisis-de-datos/excel/agregaciones/product",
         "label": "PRODUCT",
         "description": "Multiplica varios números."

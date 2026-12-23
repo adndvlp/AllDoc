@@ -2543,6 +2543,530 @@ export const notes: Record<string, Note> = {
     ],
     "titulo": "Agregaciones"
   },
+  "analisis-de-datos/excel/agregaciones/min-y-max": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Mira en Sales qué pedidos tienen una sola unidad. ¿Qué números de pedido son y cómo los encontraste?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "El mínimo y el máximo son los "
+          },
+          {
+            "children": [
+              {
+                "type": "text",
+                "value": "valores extremos"
+              }
+            ],
+            "type": "strong"
+          },
+          {
+            "type": "text",
+            "value": ". MIN devuelve el número menor y MAX devuelve el mayor. En un rango ambas funciones ignoran las celdas vacías, el texto y los valores lógicos."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, escribe la primera fórmula en A151 y la segunda en A152. Las dos usan la referencia estructurada de la columna quantity."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": {
+              "code": "=MIN(tSales[quantity])\n=MAX(tSales[quantity])",
+              "exampleId": "analisis-de-datos/excel/agregaciones/min-y-max/1",
+              "exampleTitle": "Unidades por pedido",
+              "language": "excel",
+              "probar": true
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Pulsa Entrar y vuelve a seleccionar A152."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 2
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/min-y-max/1",
+        "resultado": [
+          {
+            "datos": {
+              "code": "1\n4",
+              "language": "text",
+              "probar": false
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Excel en la hoja Scratch después de pulsar Entrar. A151 muestra 1 y A152, seleccionada, muestra 4. La barra de fórmulas resaltada contiene =MAX(tSales[quantity]).",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A151",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "1"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B151",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 151
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A152",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "4"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B152",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 152
+                  }
+                ],
+                "selection": "A152",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A152"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=MAX(tSales[quantity])"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Dos pedidos llevan una sola unidad y uno lleva cuatro. Aunque haya dos pedidos con el mínimo, MIN devuelve un solo 1."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Unidades por pedido"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "¿Cuánto separa al precio unitario más alto del más bajo? Escribe una sola fórmula."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ensena": "valor-extremo",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Tratar una cantidad vacía como si fuese 0. MIN omite el hueco. Si hubiera un 0 escrito, ese sería el mínimo."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/min-y-max",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Si ordenaras las cantidades de menor a mayor, los valores extremos quedarían en las dos puntas. En la tabla puedes encontrarlos sin ordenar nada."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "En tSales, junto a los precios unitarios, aparecen las cantidades 2, 1, 2, 3, 2, 4, 1 y 2. Se resaltan las dos cantidades de 1 unidad y la única de 4.",
+          "operacion": null,
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "quantity",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "unit_price",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "100"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": true,
+                    "valor": "1"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "3"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "100"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "50"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": true,
+                    "valor": "4"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "50"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": true,
+                    "valor": "1"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "50"
+                  }
+                ]
+              ],
+              "nombre": "cantidades y precios de tSales"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A encontrar el valor más bajo y el más alto de una columna, aunque se repitan."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Ya usaste MAX y MIN con columnas de una tabla de Excel. Ahora quieres saber cuántas unidades llevan los pedidos más pequeños y los más grandes. ¿Puede haber varios pedidos con el mismo mínimo?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Un mismo extremo puede corresponder a varias filas. Revisa la tabla si necesitas identificar todas."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/max-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Son el 102 y el 107. MIN indica la cantidad. Para identificar los pedidos, busca el 1 en la columna E y lee la columna A de esas mismas filas, la 3 y la 8."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "inlineCode",
+            "value": "=MAX(tSales[unit_price])-MIN(tSales[unit_price])"
+          },
+          {
+            "type": "text",
+            "value": " da 250. Del precio más alto, 300, se resta el más bajo, 50."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "valor extremo",
+      "valores extremos"
+    ],
+    "titulo": "MIN y MAX"
+  },
   "analisis-de-datos/excel/agregaciones/sum": {
     "anticipa": [],
     "comprueba": [

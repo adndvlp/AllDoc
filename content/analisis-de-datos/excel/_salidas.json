@@ -52,6 +52,10 @@
     "agregaciones/counta-y-countblank/1": {
       "codigo": "=COUNTA(tCustomers[country])\n=COUNTBLANK(tCustomers[country])",
       "salida": "4\n1"
+    },
+    "agregaciones/min-y-max/1": {
+      "codigo": "=MIN(tSales[quantity])\n=MAX(tSales[quantity])",
+      "salida": "1\n4"
     }
   }
 }

@@ -1,9 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/agregaciones/min-y-max": [
-    "mínimo",
-    "máximo"
-  ],
   "analisis-de-datos/excel/agregaciones/product": [
     "PRODUCTO",
     "multiplicar"

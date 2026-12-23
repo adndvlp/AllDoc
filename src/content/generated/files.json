@@ -3482,7 +3482,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/min-y-max.mdx",
-      "sha256": "da7696c8e96498f22eeb22c52db1d630ca586a6591e6efd0d2aa016dc60d60e0"
+      "sha256": "0bd5f91b5dada29f6d673c7255e9303d0674aee47e54c34b20d5d69756215768"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/product.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "c79e2e62d2cdc9ed3f40f894f3e2320c83d757ca874448f5bb6c4de121aa9080"
+      "sha256": "2e06f5f02c0bbad9ce72e4759bac9a91e003e2b749749737199363436a8b53ce"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "f5b6d51626ea5db110653b9f395be6d5bb19b512b7c2efa0e1a672cf3f240cf7"
+      "sha256": "d1436cd720f9f97e30ed6930cc2cce80083a50d6d64a0c11425a9fb021f23158"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,11 +19262,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "e5488ec3b5391ce7d9c72ce93728e429ae80762134a7638ade1f89c8d452b7f0"
+      "sha256": "96dc56f509991f2067d86aa7edecf0b03c061b9ee4842a843719c02db0cd2d2b"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "d7a0c72261e15d8ac51cfb444e3ca4ae71f4747b2d72586ae51e592d7b77f9f8"
+      "sha256": "d84303b1c5ea6847b66912ea7ddb57a67c905e529bade01668fe6c17bb6a6e7d"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19814,7 +19814,7 @@
     },
     {
       "path": "src/content/notes/excel/agregaciones.ts",
-      "sha256": "a0c0911b0ccdd2ac23c2d5fcdfcc3a6b1266e3ac7d968a4fbd9d7938688528c1"
+      "sha256": "c94c9c768374c11f0d48d28a84590a2abd66593811adb80d7e42654971dc8964"
     },
     {
       "path": "src/content/notes/excel/analisis-de-escenarios.ts",
@@ -22402,7 +22402,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
-      "sha256": "a875018adc1ef28b4146c8d6c9a55bd222ee1c86e5a24f9ea56b994329ca3f09"
+      "sha256": "bf98b625c2f85bb80dc631afc97d4d02f17b84b0ee04dd1201238e6905a592b4"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
