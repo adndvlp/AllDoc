@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/sum",
-    "remember": "El texto de un rango no se suma.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/sum/1",
-        "title": "Sumar pedidos",
-        "language": "excel",
-        "code": "=SUM(tSales[amount])",
-        "hint": "El texto de un rango no se suma.",
-        "textOutput": "2100.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/average",
     "remember": "Los ceros cuentan; las celdas vacías del rango no.",
     "examples": [

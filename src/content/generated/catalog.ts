@@ -1155,7 +1155,7 @@ group("analisis-de-datos/excel/tablas-de-excel",[
 ]);
 group("analisis-de-datos/excel/agregaciones",[
   ["definicion","Agregaciones","Al pesar una bolsa de fruta lees un solo peso para todas las piezas. Con los pedidos también puedes obtener un resumen de toda la lista.",10,"excel-ironcalc"],
-  ["sum","SUM","Suma números de un rango o argumentos individuales.",20,"excel-ironcalc"],
+  ["sum","SUM","En vez de escribir 200 + 300 + 600, puedes indicar a SUM dónde están esos tres importes.",20,"excel-ironcalc"],
   ["average","AVERAGE","Calcula la media aritmética de valores numéricos.",30,"excel-ironcalc"],
   ["count","COUNT","Cuenta celdas con valores numéricos, incluidas fechas reales.",40,"excel-ironcalc"],
   ["counta-y-countblank","COUNTA y COUNTBLANK","COUNTA cuenta celdas no vacías; COUNTBLANK cuenta vacías y resultados de fórmula de texto vacío.",50,"excel-ironcalc"],

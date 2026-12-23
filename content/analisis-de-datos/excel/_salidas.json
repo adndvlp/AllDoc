@@ -36,6 +36,10 @@
     "tablas-de-excel/referencias-estructuradas/1": {
       "codigo": "=MAX(tSales[amount])",
       "salida": "600"
+    },
+    "agregaciones/sum/1": {
+      "codigo": "=SUM(tSales[amount])",
+      "salida": "2100"
     }
   }
 }

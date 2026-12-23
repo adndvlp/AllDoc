@@ -30,7 +30,7 @@ const spreadsheetProfile: EnabledPracticeProfile = {
   id: 'excel-ironcalc', label: 'Excel', toolKey: 'analisis-de-datos/excel',
   languageId: 'excel', runtimeId: 'ironcalc', completionId: 'excel-formulas',
   completionDescription: 'Fórmulas en inglés · Ejemplo: SUM(A1:A8)',
-  defaultExampleId: 'excel/agregaciones/sum/1', defaultDataset: {id: 'excel-ventas', version: 1},
+  defaultExampleId: 'analisis-de-datos/excel/agregaciones/sum/1', defaultDataset: {id: 'excel-ventas', version: 1},
   executionLocation: 'browser', availability: 'enabled', editorAvailability: 'enabled',
   capabilities: {multipleFiles: false, tables: true, figures: false, preview: false, network: 'none'},
 };
