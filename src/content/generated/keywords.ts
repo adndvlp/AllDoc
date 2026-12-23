@@ -4418,7 +4418,9 @@ export const keywords: Record<string, readonly string[]> = {
     "agregación",
     "sumar",
     "promedio",
-    "contar"
+    "contar",
+    "barra de estado",
+    "recuento"
   ],
   "analisis-de-datos/excel/agregaciones/large-y-small": [
     "K.ESIMO.MAYOR",
@@ -4427,7 +4429,9 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/excel/agregaciones/min-y-max": [
     "mínimo",
-    "máximo"
+    "máximo",
+    "valor extremo",
+    "valores extremos"
   ],
   "analisis-de-datos/excel/agregaciones/product": [
     "PRODUCTO",
