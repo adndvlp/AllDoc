@@ -1166,13 +1166,13 @@ group("analisis-de-datos/excel/agregaciones",[
   ["aggregate","AGGREGATE","En una lista con 10, un error y 20, puedes sumar los dos números y dejar el error a la vista para revisarlo después.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-logicas",[
-  ["definicion","Funciones lógicas","Las funciones lógicas permiten decidir un resultado según condiciones.",10,"excel-ironcalc"],
-  ["if","IF","Devuelve un valor si una condición es verdadera y otro si es falsa.",20,"excel-ironcalc"],
-  ["and","AND","Es verdadero solo cuando todas las condiciones son verdaderas.",30,"excel-ironcalc"],
-  ["or-y-not","OR y NOT","OR exige al menos una condición verdadera; NOT invierte un valor lógico.",40,"excel-ironcalc"],
-  ["if-anidado-e-ifs","IF anidado e IFS","Evalúan varias condiciones ordenadas.",50,"excel-ironcalc"],
-  ["switch","SWITCH","Compara una expresión con valores concretos y devuelve la alternativa correspondiente.",60,"excel-ironcalc"],
-  ["choose","CHOOSE","Selecciona una alternativa según un índice numérico comenzando en 1.",70,"excel-ironcalc"],
+  ["definicion","Funciones lógicas","Piensa en una puerta que se abre al alcanzar una cantidad. La pregunta «¿llegué al mínimo?» tiene dos respuestas posibles.",10,"excel-ironcalc"],
+  ["if","IF","Imagina dos cajas con rótulos. Lees el importe una vez y eliges la caja que corresponda.",20,"excel-ironcalc"],
+  ["and","AND","Piensa en una lista de requisitos. Para aprobar el pedido debes poder marcar todas las casillas.",30,"excel-ironcalc"],
+  ["or-y-not","OR y NOT","Imagina dos puertas de entrada a la revisión. Basta atravesar una. También puedes preguntar lo contrario de «¿ya se completó?».",40,"excel-ironcalc"],
+  ["if-anidado-e-ifs","IF anidado e IFS","Piensa en una fila de preguntas. Al encontrar el primer sí, ya tienes la etiqueta y dejas de preguntar.",50,"excel-ironcalc"],
+  ["switch","SWITCH","Imagina un pequeño diccionario. Buscas una palabra y lees lo escrito a su lado. Puedes reservar una respuesta para lo que falte.",60,"excel-ironcalc"],
+  ["choose","CHOOSE","Como al contar asientos desde la puerta, el primero ocupa el puesto 1. El orden de la lista determina qué hay en cada posición.",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/nulos-tipos-y-errores",[
   ["definicion","Nulos, tipos y errores","Excel distingue celdas vacías, texto vacío, cero y errores de cálculo.",10,"excel-ironcalc"],

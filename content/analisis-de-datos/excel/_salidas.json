@@ -64,6 +64,34 @@
     "agregaciones/large-y-small/1": {
       "codigo": "=LARGE(tSales[amount],2)",
       "salida": "300"
+    },
+    "funciones-logicas/definicion/1": {
+      "codigo": "=IF(Targets!C2>=Targets!B2,\"Cumple\",\"No cumple\")",
+      "salida": "No cumple"
+    },
+    "funciones-logicas/if/1": {
+      "codigo": "=IF(Sales!I2>=300,\"Alto\",\"Bajo\")",
+      "salida": "Bajo"
+    },
+    "funciones-logicas/and/1": {
+      "codigo": "=AND(Sales!G2=\"completed\",Sales!I2>=200)",
+      "salida": "TRUE"
+    },
+    "funciones-logicas/or-y-not/1": {
+      "codigo": "=OR(Sales!G8=\"pending\",Sales!G8=\"cancelled\")\n=NOT(Sales!G8=\"completed\")",
+      "salida": "TRUE\nTRUE"
+    },
+    "funciones-logicas/if-anidado-e-ifs/1": {
+      "codigo": "=IFS(Sales!I2>=300,\"Alto\",Sales!I2>=200,\"Medio\",TRUE,\"Bajo\")",
+      "salida": "Medio"
+    },
+    "funciones-logicas/switch/1": {
+      "codigo": "=SWITCH(Sales!G2,\"completed\",\"Cerrado\",\"cancelled\",\"Cancelado\",\"Otro\")",
+      "salida": "Cerrado"
+    },
+    "funciones-logicas/choose/1": {
+      "codigo": "=CHOOSE(2,\"Q1\",\"Q2\",\"Q3\",\"Q4\")",
+      "salida": "Q2"
     }
   }
 }

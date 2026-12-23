@@ -3914,31 +3914,31 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/and.mdx",
-      "sha256": "32946c5e8768470030c346da1c0e732dfa9246f8bc817511c707deba2cdf8582"
+      "sha256": "c54c1bad189e2481b8c01e272aecd37eaf85565ce4b12d4506250915338ac46a"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/choose.mdx",
-      "sha256": "a13f98534d0ef9d49619bcdfd13dee886ecfc52d807d25c65b4ff6e1c0e1e8ae"
+      "sha256": "b65f062f1d46f00b7882b926032d86130126a2ce65459170dafdd294030204c9"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/definicion.mdx",
-      "sha256": "0959e247ba6363f2167cf510e1e9ce6ed4e9bbafee2e9fc8e98557bb0e0ac6c2"
+      "sha256": "57657d7a84037f6c8855a112974171d67026a29f6bf376a00492936b374c6c9b"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/if-anidado-e-ifs.mdx",
-      "sha256": "96ecd5ff5411380975525b3373445f295cd14fa5677d65a3343f964ae9e54ee1"
+      "sha256": "e028b1e4dac5b27d4bf48184191cff33fb7af2a4f437673f66803b648667dce8"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/if.mdx",
-      "sha256": "92527bd56d5b8daea4d6ef7e3b849493d5cb27c9a31360acdb582f50bfbf240d"
+      "sha256": "0c80983ddc089493142a82e002b4420f810db9aec6650f6cd24730f858d3dedd"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/or-y-not.mdx",
-      "sha256": "feb6b3c887c98c8884313931322ba8474aa784c6dc42b310782b07a71f563b04"
+      "sha256": "5fd713bf44eb7815aaa65d82cc2dd249761ba7be5f6139a428cf27a6b261dc56"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/switch.mdx",
-      "sha256": "bb5a389e87efefbcc71aaeaa209448da43a5e70e63f9f9fa6735e885c7a2d520"
+      "sha256": "a2b2de900e0f8b5494e90ae2ebece8e1bbe67c2456919ac925326447912e074f"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-numericas/abs-y-sign.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "0faa4e4af7ef37ebb4420f2de78597ddc5dfa110e85115933f5183d21363625f"
+      "sha256": "627a9d55eec23c72088091dbb11671c542b3707824fb847f8ba52fb422c61a6b"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "51d15430ac4f0222a3701d303d08c0a0a507d3412a14828432b2ce83b24d566e"
+      "sha256": "c5fef49a65cf634876c741dc18a7644a8a55bc608440f59f9cb86145c4263f35"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "5ae5cb9a3a7f57c040269153af0e82742a277bc7e4a4853e0aa04fb5263d1097"
+      "sha256": "56bdaf4f778f757906e36b45f482a9f43985d9640a16d2e9af492957f9a88daf"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19863,10 +19863,6 @@
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
       "sha256": "ab71f3079021fdfcfbe3317c4b9f3846867a90c5779bd616f59da92636c8c370"
-    },
-    {
-      "path": "src/content/notes/excel/funciones-logicas.ts",
-      "sha256": "cad2f77e851171933b230832a5bcc1170fb58e154a5fb8382a44177043e9372c"
     },
     {
       "path": "src/content/notes/excel/funciones-numericas.ts",
@@ -22407,6 +22403,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",
       "sha256": "f7d4bd9995eedf1e80398a36cb8e68f9058aa7069426603615676d1ca9f986b6"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-logicas.ts",
+      "sha256": "d0c92a41e9ab149258809251f90161608040ae0b49f3c91d3df3c462728b7fc2"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",

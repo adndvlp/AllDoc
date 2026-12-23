@@ -1,47 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "funciones-logicas",
-    "label": "Funciones lógicas",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/funciones-logicas/definicion",
-        "label": "Definición",
-        "description": "Las funciones lógicas permiten decidir un resultado según condiciones."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-logicas/if",
-        "label": "IF",
-        "description": "Devuelve un valor si una condición es verdadera y otro si es falsa."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-logicas/and",
-        "label": "AND",
-        "description": "Es verdadero solo cuando todas las condiciones son verdaderas."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-logicas/or-y-not",
-        "label": "OR y NOT",
-        "description": "OR exige al menos una condición verdadera; NOT invierte un valor lógico."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-logicas/if-anidado-e-ifs",
-        "label": "IF anidado e IFS",
-        "description": "Evalúan varias condiciones ordenadas."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-logicas/switch",
-        "label": "SWITCH",
-        "description": "Compara una expresión con valores concretos y devuelve la alternativa correspondiente."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-logicas/choose",
-        "label": "CHOOSE",
-        "description": "Selecciona una alternativa según un índice numérico comenzando en 1."
-      }
-    ]
-  },
-  {
     "key": "nulos-tipos-y-errores",
     "label": "Nulos, tipos y errores",
     "children": [

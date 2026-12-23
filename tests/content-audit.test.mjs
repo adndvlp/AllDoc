@@ -213,14 +213,27 @@ test('sobre el contenido actual no hay errores y cada ficha está en el contrato
   assert.ok(total, result.stdout.slice(0, 300));
   assert.equal(Number(done) + Number(pending), Number(total));
   assert.ok(Number(total) >= 6848);
-  // G6 y G8: los grupos reescritos de Excel cumplen entero el contrato; el siguiente sigue pendiente.
-  const audit = filter => spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', '--experimental-strip-types',
-    'scripts/content/cli.mjs', 'audit', filter], {encoding: 'utf8'});
-  for (const name of ['libro-hojas-y-celdas', 'edicion-y-pegado', 'formulas-y-operadores', 'referencias', 'tablas-de-excel', 'agregaciones']) {
-    const group = audit('excel/' + name);
-    assert.equal(group.status, 0, group.stdout);
-    assert.match(group.stdout, new RegExp(`^Auditoría desde cero · analisis-de-datos/excel/${name} · (\\d+) fichas · \\1 en el contrato · 0 pendientes · 0 errores`));
+});
+
+test('cada grupo cerrado en G6 y G8 conserva sus fichas y cumple el contrato entero', async () => {
+  const registro = JSON.parse(await readFile('tests/fixtures/content/grupos-g8.json', 'utf8'));
+  const content = await readContent();
+  // Una auditoría por tecnología permite verificar cada grupo sin releer los miles de archivos por cada uno.
+  for (const [tool, groups] of Object.entries(registro)) {
+    const {report, errors} = auditContent(content, tool);
+    assert.deepEqual(errors, []);
+    const lines = report.split('\n');
+    for (const [group, count] of Object.entries(groups)) {
+      const path = tool + '/' + group;
+      const line = lines.find(item => item.startsWith(path + ' · '));
+      assert.equal(line, path + ' · ' + count + (count === 1 ? ' ficha' : ' fichas') + ' · ' + count + ' en el contrato · 0 pendientes', path);
+    }
   }
-  const next = audit('excel/funciones-logicas');
-  assert.match(next.stdout, /\ncontent\/analisis-de-datos\/excel\/funciones-logicas\/and\.md · pendiente · A1 · Lleva plantilla: curso/);
+});
+
+test('el informe de una ficha de curso pendiente señala la plantilla que hay que sustituir', async () => {
+  const content = await readContent();
+  const file = content.tree.files.find(item => item.meta?.plantilla === 'curso');
+  assert.ok(file);
+  assert.ok(auditContent(content, file.id).report.includes(file.file + ' · pendiente · A1 · Lleva plantilla: curso'));
 });

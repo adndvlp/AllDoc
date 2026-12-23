@@ -1,0 +1,11 @@
+{
+  "analisis-de-datos/excel": {
+    "libro-hojas-y-celdas": 10,
+    "edicion-y-pegado": 6,
+    "formulas-y-operadores": 6,
+    "referencias": 7,
+    "tablas-de-excel": 5,
+    "agregaciones": 10,
+    "funciones-logicas": 7
+  }
+}

@@ -1,36 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/funciones-logicas/definicion": [
-    "IF",
-    "booleanos",
-    "condición"
-  ],
-  "analisis-de-datos/excel/funciones-logicas/if": [
-    "SI",
-    "condicional"
-  ],
-  "analisis-de-datos/excel/funciones-logicas/and": [
-    "Y",
-    "todas condiciones"
-  ],
-  "analisis-de-datos/excel/funciones-logicas/or-y-not": [
-    "O",
-    "NO",
-    "negar"
-  ],
-  "analisis-de-datos/excel/funciones-logicas/if-anidado-e-ifs": [
-    "SI anidado",
-    "SI.CONJUNTO"
-  ],
-  "analisis-de-datos/excel/funciones-logicas/switch": [
-    "CAMBIAR",
-    "SWITCH",
-    "etiquetas"
-  ],
-  "analisis-de-datos/excel/funciones-logicas/choose": [
-    "ELEGIR",
-    "índice"
-  ],
   "analisis-de-datos/excel/nulos-tipos-y-errores/definicion": [
     "blanks",
     "null",
