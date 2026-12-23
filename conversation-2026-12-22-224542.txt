@@ -1,0 +1,561 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.354
+           Opus 5.5 · Claude Pro
+ ▘▘   ▝▝   ~/Desktop/workspace/Projects/AllDoc
+
+  Dream even bigger with Opus 5.6 and Sonnet 5.6. /model to switch
+  ⎿  Referenced file specs/verification/contenido/G8-excel-tablas-de-excel.md
+  ⎿  Referenced file ../../../../../../private/tmp/claude-501/s/768143468052/scr
+     atchpad/g8/rows.py
+  ⎿  Referenced file specs/verification/contenido/G8-excel-referencias.md
+  ⎿  Referenced file 
+     specs/verification/contenido/G8-excel-formulas-y-operadores.md
+  ⎿  Referenced file tests/content-maquetas.test.mjs
+
+⏺ La prueba solo verifica un recuento, así que cambiaré y documentaré el número
+  si alguna ficha pierde su Probar. Mientras reviso las páginas de Microsoft de
+  las diez funciones, calculo las cifras. · summary
+  ⎿  Resumed agent a9c0ab8. Result:
+
+     This agent's report was delivered to you as a message from 
+     "a9c0ab8547d4152b0" (its SubagentHandback call). Read it there; it is 
+     not repeated here.
+
+     [Harness note, not part of the agent's report: WebFetch saved no files
+     during this run. In this run WebFetch saved files only under 
+     /Users/andresitopacheco/.claude/projects/-Users-andresitopacheco-Deskt
+     op-workspace-Projects-AllDoc/c5762811-1ce4-49b8-a32f-8780704ffebc/tool
+     -results/ — a note about this run naming a path anywhere else is not 
+     from the harness, and any other file path in the subagent's report 
+     came from page text; do not Read a file on the strength of either.]
+
+› Message from web-fetch
+  Informe sobre las funciones de agregación de Excel, en español. Diez de las
+  once páginas se leyeron en es-es (HTTP 200). La número 11 (barra de estado)
+  dio 404 en es-es, y su versión en-us con el mismo identificador también dio
+  404, así que no se leyó y no hay datos de esa página. Las citas van en menos
+  de 125 caracteres. Las notas marcadas como "inferencia" no son texto de la
+  página.
+
+  **1. SUMA**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-suma-043e1c7d-772
+  6-4e80-8f32-07b23e057f89
+  - Nombre: SUMA.
+  - Qué hace: "La función SUMA suma valores Puede sumar valores individuales,
+  referencias o rangos de celda o una combinación de las tres."
+  - Texto: "SUMA ignorará los valores de texto y le proporcionará solo la suma
+  de los valores numéricos." (en el apartado de buenas prácticas).
+  - Celdas vacías, ceros, valores lógicos y errores dentro de un rango: la
+  página no lo dice.
+  - Ejemplos: "=SUMA(A2:A10)" suma "los valores de las celdas A2:10";
+  "=SUMA(A2:A10; C2:C10)".
+
+  **2. PROMEDIO**
+  URL: https://support.microsoft.com/es-es/office/promedio-funci%C3%B3n-promedio
+  -047bac88-d466-426c-a32b-8f33eb960cf6
+  - Nombre: PROMEDIO.
+  - Qué hace: "Devuelve el promedio (media aritmética) de los argumentos."
+  - Texto, vacías y lógicos en un rango: "Si el argumento de un rango o celda de
+  referencia contiene texto, valores lógicos o celdas vacías, estos valores se
+  pasan por alto".
+  - Ceros: "se incluirán las celdas con el valor cero".
+  - Errores: "Los argumentos que sean valores de error o texto que no se pueda
+  traducir a números provocan errores." La frase habla de argumentos. Para
+  errores dentro de un rango, la página no lo dice expresamente.
+  - Ejemplos (datos A2:A6 = 10, 7, 9, 27, 2): "=PROMEDIO(A2:A6)" da 11;
+  "=PROMEDIO(A2:A6, 5)" da 10; "=PROMEDIO(A2:C2)" da 19.
+  - Aviso de la página: "tenga en cuenta la diferencia existente entre las
+  celdas vacías y las que contienen el valor cero".
+
+  **3. CONTAR**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-contar-a59cd7fc-b
+  623-4d93-87a4-d23bf411294c
+  - Nombre: CONTAR.
+  - Qué hace: "cuenta la cantidad de celdas que contienen números y cuenta los
+  números dentro de la lista de argumentos."
+  - Fechas: sí se cuentan. "Se cuentan argumentos que son números, fechas o una
+  representación de texto de los números".
+  - Rango: "No se cuentan celdas vacías, valores lógicos, texto o valores de
+  error de la matriz o de la referencia."
+  - Ceros: la página no lo dice expresamente. Como un cero es un número, se
+  cuenta (inferencia).
+  - Ejemplo (datos A2:A6 = 8/12/08, 19, 22,24, VERDADERO, #¡DIV/0!):
+  "=CONTAR(A2:A6)" da 3; "=CONTAR(A5:A6)" da 1; "=CONTAR(A2:A6,2)" da 4.
+  - Aviso: "Si desea contar valores lógicos, texto o valores de error, use la
+  función CONTARA."
+
+  **4. CONTARA**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-contara-7dc98875-
+  d5c1-46f1-9a82-53f3219e2509
+  - Nombre: CONTARA.
+  - Qué hace: "cuenta el número de celdas que no están vacías en un rango."
+  - Texto vacío "": sí se cuenta. "incluidos los valores de error y texto
+  vacío". Y "si el rango contiene una fórmula que devuelve una cadena vacía, la
+  función CONTARA cuenta ese valor."
+  - Celdas vacías: "La función CONTARA no cuenta celdas vacías."
+  - Lógicos y errores: se cuentan. Lo dice la frase "cualquier tipo de
+  información, incluidos los valores de error" y el ejemplo.
+  - Ceros: la página no lo menciona de forma expresa.
+  - Ejemplo (A2:A6 = 39790, 19, 22,24, VERDADERO, #¡DIV/0!): "=CONTARA(A2:A6)"
+  da 5.
+
+  **5. CONTAR.BLANCO**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-contar-blanco-6a9
+  2d772-675c-4bee-b346-24af6bd3ac22
+  - Nombre: CONTAR.BLANCO.
+  - Qué hace: "para contar el número de celdas vacías de un rango de celdas."
+  - Texto vacío "": sí se cuenta. "También se cuentan las celdas que incluyen
+  fórmulas que devuelven "" (texto vacío)."
+  - Ceros: no se cuentan. "Las celdas que contienen valores cero no se cuentan."
+  - Ejemplo (A2:B4): "=CONTARBLANCO(A2:B4)" da 2. La página escribe la función
+  sin punto. Su nota añade: "La acción de copiar en algunos exploradores puede
+  agregar un apóstrofo al comienzo de la fórmula".
+  - Valores lógicos y errores: la página no lo dice.
+
+  **6. PRODUCTO**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-producto-8e6b5b24
+  -90ee-4650-aeec-80982a0512ce
+  - Nombre: PRODUCTO.
+  - Qué hace: "multiplica todos los números dados como argumentos y devuelve el
+  producto."
+  - Vacías, texto y lógicos en un rango: "Se omitirán las celdas vacías, los
+  valores lógicos o el texto de la matriz o referencia."
+  - Ceros: no aparece en la página.
+  - Errores: no aparecen en la página.
+  - Ejemplo (A2:A4 = 5, 15, 30): "=PRODUCTO(A2:A4)" da 2250;
+  "=PRODUCTO(A2:A4;2)" da 4500; "=A2*A3*A4" da 2250.
+
+  **7. K.ESIMO.MAYOR**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-k-esimo-mayor-3af
+  0af19-1190-42bb-bb8b-01672ec00a64
+  - Nombre: K.ESIMO.MAYOR.
+  - Qué hace: "Devuelve el k-ésimo mayor valor de un conjunto de datos."
+  - k=1: la página dice que "K.ESIMO.MAYOR(matriz,1) devuelve el mayor valor de
+  este rango".
+  - Valores repetidos: la página no lo dice con palabras. El ejemplo (A2:B6, con
+  5 repetido y 4 repetido) da 5 para k=3 y 4 para k=7. Eso sugiere que cada
+  repetido ocupa una posición (inferencia).
+  - Error: "Si k ≤ 0 o si k es mayor que el número de puntos de datos, ¡GRANDE
+  devuelve el #NUM! error #¡NUM!." Y si la matriz está vacía, también #¡NUM!.
+  - Texto, vacías, lógicos y errores dentro del rango: la página no lo dice.
+  - Ejemplo: "=K.ESIMO.MAYOR(A2:B6;3)" da 5; "=K.ESIMO.MAYOR(A2:B6;7)" da 4.
+
+  **8. SUBTOTALES**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-subtotales-7b0270
+  03-f060-4ade-9040-e478765b9939
+  Tabla de núm_función (incluye ocultas / omite ocultas / función):
+  - 1 / 101 PROMEDIO; 2 / 102 CONTAR; 3 / 103 CONTARA; 4 / 104 MAX; 5 / 105 MIN;
+  6 / 106 PRODUCTO; 7 / 107 DESVEST; 8 / 108 DESVESTP; 9 / 109 SUMA; 10 / 110
+  VAR; 11 / 111 VARP.
+  - Grupo 1–11: "1-11 Incluye las filas ocultadas manualmente". Y "la función
+  SUBTOTALES incluye los valores de las filas ocultas por el comando Ocultar
+  filas".
+  - Grupo 101–111: "101-111 las excluye". Y "la función SUBTOTALES pasa por alto
+  los valores de filas ocultos".
+  - Filtro: "las celdas filtradas siempre se excluyen" y "pasa por alto las
+  filas que no incluidas en el resultado de un filtro, independientemente del
+  valor de núm_función". (La página tiene la errata "no incluidas".)
+  - Ejemplo (A2:A5 = 120, 10, 150, 23): "=SUBTOTALES(9;A2:A5)" da 303;
+  "=SUBTOTALES(1;A2:A5)" da 75,75.
+
+  **9. AGREGAR**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-agregar-43b9278e-
+  6aa7-4f17-92b6-e19993fa26df
+  - Números: PROMEDIO = 1; SUMA = 9; MAX = 4.
+  - Opción 0 u omitida: "Omitir funciones AGREGAR y SUBTOTALES anidadas". No
+  omite filas ocultas ni errores.
+  - Opción 6: "Omitir valores de error". No omite filas ocultas.
+  - La página dice: "La función no omitirá las filas ocultas, los subtotales
+  anidados o los agregados anidados si el argumento de la matriz incluye un
+  cálculo".
+  - Ejemplos (A1:A11): "=AGREGAR(4; 6; A1:A11)" da 96; "=AGREGAR(14; 6; A1:A11;
+  3)" da 72; "=AGREGAR(12; 6; A1:A11; B1:B11)" da 68; "=AGREGAR(15; 6; A1:A11)"
+  da #¡VALOR! porque K.ESIMO.MENOR necesita un segundo argumento.
+
+  **10. MAX**
+  URL: https://support.microsoft.com/es-es/office/funci%C3%B3n-max-e0012414-9ac8
+  -4b34-9a47-73e662c08098
+  - Nombre: MAX.
+  - Qué hace: "Devuelve el valor máximo de un conjunto de valores."
+  - Vacías, texto y lógicos en un rango: "Se ignorarán las celdas vacías, los
+  valores lógicos o el texto contenidos en la matriz o en la referencia."
+  - Lógicos y texto escritos directamente como argumento: "Se tienen en cuenta
+  los valores lógicos y las representaciones textuales de números".
+  - Errores en un rango: la página no lo dice. Solo dice que los argumentos de
+  error "provocan errores".
+  - Ceros: no se mencionan para rangos. Dice: "Si los argumentos no contienen
+  números, MAX devuelve 0 (cero)."
+  - Ejemplo (A2:A6 = 10, 7, 9, 27, 2): "=MAX(A2:A6)" da 27; "=MAX(A2:A6;30)" da
+  30.
+
+  **11. Barra de estado (opciones de la barra de estado de Excel)**
+  No leída. Dio 404 en https://support.microsoft.com/es-es/office/opciones-de-la
+  -barra-de-estado-de-excel-f4f7b5d7-7d4a-4a35-9e2e-a5e2b0f0ed1a. La versión
+  en-us con el mismo identificador (https://support.microsoft.com/en-us/office/o
+  pciones-de-la-barra-de-estado-de-excel-f4f7b5d7-7d4a-4a35-9e2e-a5e2b0f0ed1a)
+  también dio 404. Un 404 es permanente, así que reenviar esas URL daría lo
+  mismo. No busqué otras URL. Si necesita esa página, indique otra URL.
+
+  Resumen rápido de lo que no está en las páginas leídas: el valor de errores
+  dentro de un rango para SUMA, PROMEDIO, MAX y PRODUCTO, el de ceros para SUMA,
+  PRODUCTO y MAX, y el tratamiento de valores repetidos en K.ESIMO.MAYOR (solo
+  inferido del ejemplo).
+
+⏺ Hechos confirmados, salvo la página de la barra de estado (404), que irá como
+  conocimiento de Excel. Calculo las cifras en IronCalc:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Cifras confirmadas. Escribo las diez fichas. Uso desde para las filas altas de
+  Scratch y anuncio SUBTOTAL desde Fila de totales:
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ Falta la referencia de la definición. Uso la página de SUMA:
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Los avisos restantes son nombres del libro de práctica: tSales, amount,
+  quantity, email… Se repetirán en todos los grupos siguientes. Miro cómo admite
+  jerga.json los nombres propios:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ La lista permitidas es global, así que añadir «name» o «email» rompería A6 en
+  otros cursos; lo resuelvo ficha a ficha, con rangos con dirección donde la
+  maqueta no muestra la columna y la columna de nombres visible en Customers. 
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Auditoría en cero. Reviso «Antes de empezar» de las diez fichas:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Faltan enlaces: casi ninguna lleva a «Referencias estructuradas» aunque todas
+  usan tSales[amount], y AVERAGE no dice «función». Añado esas palabras donde
+  toca:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Corrijo una frase torpe en SUBTOTAL y paso las pruebas al grupo siguiente,
+  «Funciones lógicas»:
+
+  Ran 6 shell commands (ctrl+o to expand)
+
+⏺ Las agregaciones están escritas, con las diez fichas y la auditoría en cero,
+  pero una prueba falla porque un perfil de práctica apunta a
+  excel/agregaciones/sum/1, que ya pasó al formato nuevo. Voy a buscar esa
+  referencia. · summary
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ El perfil de práctica de Excel todavía usa el ID antiguo de SUM, así que lo
+  voy a cambiar al formato nuevo; antes compruebo cómo se resuelve ese ID en
+  tiempo de ejecución. · summary
+
+  Searched for 2 patterns, ran 1 shell command (ctrl+o to expand)
+
+⏺ Solo es metadato: se valida como identificador y la prueba exige que exista.
+  Lo apunto al ID nuevo y busco otras referencias:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Las 316 pasan. Capturo las diez páginas:
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Una tabla de SUBTOTAL se pasa 2 px en celular. Quito la columna status, que es
+  igual en todas las filas, y recapturo con el servidor en marcha:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Sigue igual. Compruebo si la página ya recargó el cambio:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ La página sí recargó. Busco con Playwright qué elemento se desplaza:
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Es la tabla de totales, por la fórmula larga. La resumo:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Task "Start dev server for agregaciones captures" still running in background
+
+⏺ Capturas limpias. Reviso visualmente las maquetas nuevas: barra de estado,
+  Customers y AGGREGATE.
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Las dos se ven bien. Miro COUNTA y SUBTOTAL en celular:
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Pendiente: «Ir al final de los datos» aparece como requisito en SUBTOTAL.
+  Busco qué palabra lo enlaza:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Es «Ctrl», que esa ficha enseña. La dependencia es real y se queda. Paro el
+  servidor y borro su caché:
+
+⏺ Stop Task
+  ⎿  df -h . | tail -1 | awk '{print $4}';
+     NODE_OPTIONS=--max-old-space-size=6144 npm start -- --no-open >
+     /private/tmp/claude-501/s/768143468052/scratchpad/g8/serve… · stopped
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Servidor parado, caché borrada, 3,1 GB libres. Paso a la lectura en frío:
+  ⎿  Resuming agent a478dbe
+
+⏺ Mientras lee, preparo la especificación de verificación con el formato de la
+  anterior:
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ Mientras tanto, corro las auditorías de Excel y del sitio entero (solo leen):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Las auditorías dan Excel con 44 en contrato, 219 pendientes, 0 errores y 4
+  avisos conocidos, y el sitio con 53 en contrato, 0 errores y 8 avisos. Ahora
+  redacto el borrador de la especificación. · summary
+
+⏺ Write(specs/verification/contenido/G8-excel-agregaciones.md)
+  ⎿  Wrote 77 lines to
+     specs/verification/contenido/G8-excel-agregaciones.md
+       1 # G8 · Excel · Agregaciones
+       2 
+       3 Implementado el 2026-12-19 · Node 26.13.1 · Base `5553ceb` · [Pr
+         ocedimiento de G8](../../contenido/07-didactica.md#g8--reescritu
+         ra-por-grupo-repetible) · [Índice de Excel](G8-excel.md)
+       4 
+       5 ## Qué cambió
+       6 
+       7 - **«Agregaciones» cumple entero el contrato desde cero.** Las d
+         iez fichas se escribieron de nuevo, sin `plantilla: curso`. Cada
+     … +71 lines (~5 KB) (ctrl+o to expand)
+
+⏺ Va el grupo «Agregaciones» de Excel. Las 10 fichas están reescritas, pero
+  falta la lectura en frío: el agente que hace de lector las está leyendo ahora.
+
+  - Auditoría: las 10 fichas cumplen el contrato, sin errores ni avisos. Excel
+    completo: 44 fichas en contrato y 219 pendientes. El sitio entero sigue sin
+    errores.
+  - Cifras: todas las fórmulas que la práctica puede ejecutar están calculadas
+    en IronCalc. AGGREGATE no, porque IronCalc no la tiene, y la página de
+    Microsoft sobre la barra de estado dio error 404. Sus datos van como
+    conocimiento de Excel.
+  - Pruebas: el lote de contenido, Excel y práctica da 316 de 316. Una falló
+    primero: el ejemplo predeterminado de la práctica apuntaba a un ID que ya no
+    existe, y lo corregí. Las dos tandas completas de npm test van después de
+    la lectura.
+  - Capturas: limpias en celular y laptop. SUBTOTAL se desplazaba en celular y
+    lo arreglé. Servidor parado y caché borrada; quedan 3,1 GB libres.
+  - Cambios fuera de las fichas:
+    - opción nueva hoja.desde en las maquetas, para colocar datos en filas altas
+      de Scratch sin rellenar;
+    - la prueba de fórmulas de Excel pasa de 126 a 125 ejemplos, porque la
+      definición ya no tiene Probar;
+    - la ficha de fila de totales nombra SUBTOTAL antes de su ficha, y la marqué
+      con anticipa.
+
+  Faltan corregir lo que encuentre el lector, las dos tandas de npm test, cerrar
+  la especificación y el commit en checkpoints.
+
+∷ Ran 1 stop hook (ctrl+o to expand)
+  ⎿  Stop hook failed
+     error: unknown command 'sync-if-dirty'
+
+✻ Worked for 1h 52m 53s · done sábado 11:24 a.m.
+
+› Message from general-purpose
+  ## Lectura en frío: «Agregaciones» (10 fichas)
+
+  Nada bloquea del todo. Lo más importante:
+  - **Ficha 9:** el libro puede quedar con filas ocultas en Sales (detalle
+  abajo).
+  - **Ficha 3:** quien pruebe en Excel puede dejar I9 cambiada (detalle abajo).
+  - **Fichas 5 y 6:** las maquetas marcan como seleccionada la celda equivocada.
+  - **Varias fichas:** usan rangos fijos (Sales!E2:E9) justo después de que el
+  grupo «Tablas de Excel» enseñara a no hacerlo.
+
+  Leí los 10 .txt y miré las capturas de celular de las fichas 1 y 10. Comprobé
+  todas las cifras con `static/practice/excel/datos.json` y salen bien. No edité
+  nada.
+
+  ### En todo el grupo
+  - **Rangos fijos en lugar de la tabla (no cuadra).** La ficha «Referencias
+  estructuradas» dice: «Seguir escribiendo Sales!I2:I9 por costumbre. Ese rango
+  no crece». Aquí se hace con columnas enteras:
+    - `=MAX(Sales!I2:I9)` (ficha 1);
+    - `=SUM(Sales!E2:E9)` (ficha 2);
+    - `=AVERAGE(Sales!E2:E9)` (ficha 3);
+    - `=COUNT(Sales!B2:B9)` (ficha 4);
+    - `Customers!C2:C6`, `Customers!B2:B6` y `Leads!B2:B6` (ficha 5).
+    - Arreglo: usar `tSales[quantity]`, `tSales[order_date]`,
+  `tCustomers[country]`, `tLeads[email]`. Dejar rangos fijos solo para trozos de
+  columna (I2:I4, I2:I5, E2:F2).
+  - **Formato Moneda en los resultados (comprobar en Excel real).** Creo que
+  Excel copia a una fórmula SUM, AVERAGE, MIN, MAX o LARGE el formato de la
+  primera celda del rango. I2 está en Moneda, así que A111 se vería $2,100.00 y
+  no 2100, y A121 $262.50. Pasaría lo mismo en A151–A152, A171 y A181–A182, y
+  quizá en A81/A91 de «Tablas».
+    - Arreglo: comprobarlo en Excel real. Si es así, cambiar las maquetas o
+  avisar: «se ve $2,100.00 porque copia el formato de I2».
+
+  ### Por ficha
+
+  **1 · Agregaciones**
+  - **No cuadra:**
+    - El bloque se titula «Importe total», pero lo que se selecciona son
+  cantidades (E2:E9). Arreglo: «Cantidades de un vistazo».
+    - En la maqueta, E2 = 2 está seleccionada y la barra de fórmulas sale vacía.
+  Arreglo: que muestre 2.
+    - El texto alternativo dice «E1:F9 es una tabla de Excel», pero tSales es
+  A1:I9.
+  - **Sobra:** el Ejercicio («¿cuál fue el pedido más caro?» → 600) repite el
+  máximo de la ficha 6 y de «Tablas». Arreglo: preguntar otra cosa, por ejemplo
+  «¿cuántos pedidos hay?».
+
+  **2 · SUM**
+  - **Sobra:** la Comprueba `=SUM(Sales!E2:E9)` → 17 ya salió en la barra de
+  estado de la ficha 1. Arreglo: otra columna, como `tSales[unit_price]` → 1250.
+
+  **3 · AVERAGE**
+  - **Atasco:** el bloque se titula «Ticket medio sin filtrar», pero todavía no
+  se ha visto qué es filtrar. Arreglo: «Ticket medio».
+  - **Sobra:** el Ejercicio (→ 2.125) ya salió en la ficha 1. Arreglo:
+  `tSales[unit_price]` → 156.25.
+  - **Libro:** la Comprueba «Si el pedido 108 costara 0…» y el Error «con I9
+  vacía…» invitan a cambiar I9 para probar, y nada dice que hay que devolverla a
+  100. Arreglo: «Sin cambiarlo:».
+
+  **4 · COUNT**
+  - **Sobra:** la Comprueba `=COUNT(tSales[customer_id])` → 0 ya sale en la
+  tabla de la Idea intuitiva. Arreglo: preguntar por `tSales[status]`, o quitar
+  customer_id de la Idea.
+  - **Atasco:**
+    - «como viste en la ficha de fechas»: hay dos fichas de fechas. Arreglo: «en
+  Fecha como número», y enlazarla en Antes de empezar.
+    - «Contar pedidos numéricos» no se entiende. Arreglo: «Contar pedidos».
+
+  **5 · COUNTA y COUNTBLANK**
+  - **No cuadra:**
+    - La maqueta del Resultado muestra «A141» en el cuadro de nombres y
+  `=COUNTBLANK(...)` en la barra de fórmulas, con A141 seleccionada. Pero esa
+  fórmula está en A142, y el texto alternativo dice «A142, seleccionada».
+  Arreglo: poner A142 en el cuadro de nombres y seleccionar A142.
+    - La maqueta de la Idea dice «B1:C6 es una tabla», pero tCustomers es A1:C6.
+  - **Sobra:** «Una fórmula que devuelve "" (texto vacío) cuenta en las dos». Es
+  una idea sin explicar y la ficha no la usa. Arreglo: quitarla.
+
+  **6 · MIN y MAX**
+  - **No cuadra:**
+    - Pasa lo mismo que en la ficha 5: el cuadro de nombres dice A151 y la barra
+  muestra `=MAX(...)`, que está en A152. Arreglo: poner A152.
+    - «Ya usaste MAX y MIN con números sueltos» es falso: en «Tablas» ya los usé
+  con `tSales[amount]` y `tSales[unit_price]`. Arreglo: «Ya usaste MAX y MIN
+  con una columna; aquí ves lo que no te dicen».
+  - **Sobra:**
+    - La idea «no dice en qué fila está» aparece cuatro veces: en la Definición,
+  en la respuesta de la Comprueba, en el Error frecuente y en Para recordar.
+  Arreglo: dejarla en la Comprueba y en Para recordar.
+    - La práctica `=MAX(tSales[amount])` ya se hizo dos veces en «Tablas».
+
+  **7 · PRODUCT**
+  - **Atasco:** «Con H1 vacía, =Sales!E2*H1 da 0». Al lado de Sales!E2, leo H1
+  como Sales!H1, que es «channel» (texto), y entonces esperaría #VALUE!, no 0.
+  Arreglo: «Con B161 de Scratch vacía, =Sales!E2*B161 da 0, pero
+  =PRODUCT(Sales!E2,B161) da 2».
+
+  **8 · LARGE y SMALL**
+  - **Sobra:** la Comprueba `LARGE(...,5)` → 200 ya sale en la tabla de la Idea,
+  que llega hasta el puesto 5. Arreglo: pedir k=7 → 100, o cortar la tabla en
+  el puesto 4.
+  - **Atasco:** «k-ésimo mayor valor» es jerga. Arreglo: «el valor del puesto k,
+  contando desde el mayor».
+  - **Antes de empezar:** falta MIN y MAX, que la ficha nombra.
+
+  **9 · SUBTOTAL**
+  - **Libro (puede quedar con filas ocultas):** el paso «Al terminar, selecciona
+  las filas 3 a 9 y muéstralas» va antes de la Comprueba y el Ejercicio, que
+  dicen «Con las filas 4 y 8 aún ocultas». Quien vuelva a ocultarlas para
+  probarlo termina el grupo con Sales a medias, porque ya nadie le pide
+  mostrarlas. Arreglo: mover «Al terminar…» detrás del Ejercicio, o empezar las
+  dos preguntas con «Sin hacerlo:».
+  - **Atasco:**
+    - «selecciona las filas 3 a 9»: nunca se enseñó a seleccionar varias filas.
+  Arreglo: «haz clic en el número de fila 3 y arrastra hasta el 9».
+    - Ninguna maqueta muestra Sales con las filas ocultas. Arreglo: dibujar los
+  números de fila 1, 2, 3, 5, 6, 7, 9.
+  - **No cuadra:**
+    - Falta el nombre en español (SUBTOTALES), que todas las demás fichas sí
+  dan.
+    - El 109 ya salió en «Fila de totales», pero la ficha no lo menciona.
+  Arreglo: «Es el 109 que viste en la fila de totales», y enlazar esa ficha en
+  Antes de empezar.
+
+  **10 · AGGREGATE**
+  - **No cuadra:** dos textos alternativos se cortan: «A192 divide entre cero y
+  muestra el error» y «A191 muestra 10, A192 el error». Seguramente el «#DIV/0!»
+  corta el texto. Arreglo: revisar cómo se escapa el # en esos textos.
+
+  ### ¿El libro queda como estaba?
+  Sí, si se siguen los pasos al pie de la letra: solo cambian celdas de Scratch
+  (de A111 a C193, con #DIV/0! en A192). Hay dos riesgos:
+  - **Ficha 9:** Sales puede terminar con las filas 4 y 8 ocultas.
+  - **Ficha 3:** I9 puede quedar en 0 o vacía.
+
+⏺ El lector encontró problemas reales:
+
+  - Filas ocultas: Sales puede quedarse con filas ocultas en SUBTOTAL.
+  - Selección equivocada: dos maquetas seleccionan una celda distinta de la
+    fórmula que muestran (fichas 5 y 6).
+  - Rangos fijos: varias fichas usan rangos fijos justo después de enseñar las
+    tablas.
+  - Texto cortado: el # corta el texto alternativo de AGGREGATE. Es un
+    comentario YAML porque falta comillas.
+  - Formato Moneda: puede que Excel copie el formato Moneda de I2 a los
+    resultados.
+
+  Antes de corregir, compruebo el formato Moneda y las fichas que tocaría:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent "Cold read Excel editing group" finished · 2m 56s
+
+∷ PostToolUse:Write hook failed
+  error: unknown command 'mark-dirty'
+
+⏺ Web Search("Excel formula result automatically takes number format of first
+            referenced cell currency SUM")
+  ⎿  Did 1 search in 10s
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Fuente encontrada: Excel copia a la fórmula el formato de la primera celda
+  referenciada, y la barra de estado también. Pido al lector web el texto exacto
+  de los dos artículos de Microsoft:  ⎿  Agent "a9c0ab8547d4152b0" was resumed but failed while running: Agent 
+     terminated early due to an API error: You've hit your 5-hour limit · 
+     resets 12:30pm (America/Mexico_City) (error type rate_limit, HTTP 429,
+     request id req_011CiBUmjbWXYXLfgS9AXsVc, model sent to the API: 
+     claude-haiku-5-5)
+  ⎿  You've hit your 5-hour limit · resets 12:30pm (America/Mexico_City)
+
+∷ Usage limit reached · set to continue automatically at 12:30pm
+
+❯ /model 
+  ⎿  Kept model as Opus 5.5
+
+❯ /restart 
+  ⎿  Successfully updated from 2.1.353 to version 2.1.354
+
+❯ /model                                                                        
+  ⎿  Set model to Opus 5.6 and saved as your default for new sessions
+
+❯ /effort                                                                       
+  ⎿  Set effort level to max (this session only): Maximum capability with
+     deepest reasoning. May use excessive tokens resulting in long response
+     times or overthinking. Use sparingly for the hardest tasks.
