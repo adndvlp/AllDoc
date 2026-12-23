@@ -388,6 +388,34 @@
     "matrices-dinamicas/tocol-torow-y-transpose/1": {
       "codigo": "=TOCOL(Sales!E2:F3)\n=TRANSPOSE(Sales!E2:F3)",
       "salida": "2\n100\n1\n300\n2\t1\n100\t300"
+    },
+    "formulas-reutilizables-y-matrices/definicion/1": {
+      "codigo": "=LET(total,SUM(tSales[amount]),total-total*10%)",
+      "salida": "1890"
+    },
+    "formulas-reutilizables-y-matrices/let/1": {
+      "codigo": "=LET(total,SUM(tSales[amount]),pedidos,COUNT(tSales[order_id]),total/pedidos)",
+      "salida": "262.5"
+    },
+    "formulas-reutilizables-y-matrices/lambda/1": {
+      "codigo": "=LAMBDA(base,tasa,base*tasa)(200,16%)",
+      "salida": "32"
+    },
+    "formulas-reutilizables-y-matrices/map-y-byrow-bycol/1": {
+      "codigo": "=MAP(Sales!E2:E3,Sales!F2:F3,LAMBDA(cantidad,precio,cantidad*precio))",
+      "salida": "200\n300"
+    },
+    "formulas-reutilizables-y-matrices/reduce-y-scan/1": {
+      "codigo": "=SCAN(0,Sales!I2:I4,LAMBDA(acum,valor,acum+valor))",
+      "salida": "200\n500\n1100"
+    },
+    "formulas-reutilizables-y-matrices/formulas-matriciales-clasicas/1": {
+      "codigo": "=SUM(Sales!E2:E3*Sales!F2:F3)",
+      "salida": "500"
+    },
+    "formulas-reutilizables-y-matrices/offset-e-indirect/1": {
+      "codigo": "=OFFSET(Sales!I2,1,0)\n=INDIRECT(\"Sales!I3\")",
+      "salida": "300\n300"
     }
   }
 }

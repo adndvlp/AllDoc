@@ -1,47 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "formulas-reutilizables-y-matrices",
-    "label": "Fórmulas reutilizables y matrices",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/formulas-reutilizables-y-matrices/definicion",
-        "label": "Definición",
-        "description": "Las fórmulas pueden operar sobre conjuntos de valores, nombrar cálculos internos y encapsular lógica para reutilizarla."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-reutilizables-y-matrices/let",
-        "label": "LET",
-        "description": "Asigna nombres a valores o cálculos dentro de la misma fórmula."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-reutilizables-y-matrices/lambda",
-        "label": "LAMBDA",
-        "description": "Define una función personalizada mediante parámetros y una expresión, sin VBA."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-reutilizables-y-matrices/map-y-byrow-bycol",
-        "label": "MAP y BYROW/BYCOL",
-        "description": "Aplican una LAMBDA a elementos, filas o columnas de una matriz."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-reutilizables-y-matrices/reduce-y-scan",
-        "label": "REDUCE y SCAN",
-        "description": "REDUCE acumula y devuelve el valor final; SCAN devuelve cada estado intermedio."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-reutilizables-y-matrices/formulas-matriciales-clasicas",
-        "label": "Fórmulas matriciales clásicas",
-        "description": "En versiones antiguas ciertas operaciones de matriz requieren Ctrl+Shift+Enter en vez de Enter."
-      },
-      {
-        "id": "analisis-de-datos/excel/formulas-reutilizables-y-matrices/offset-e-indirect",
-        "label": "OFFSET e INDIRECT",
-        "description": "OFFSET construye una referencia desplazada; INDIRECT interpreta texto como referencia."
-      }
-    ]
-  },
-  {
     "key": "ordenar-y-filtrar",
     "label": "Ordenar y filtrar",
     "children": [

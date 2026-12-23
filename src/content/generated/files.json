@@ -3798,31 +3798,31 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/definicion.mdx",
-      "sha256": "1696d0087c4fa5b1b9e041c7fe7f38e8c0cbf483c4606eb44644200097709efc"
+      "sha256": "91298ae58fbc0dd4ecc76ecf2211baa1e8fb9973a39014fea1767bb1b0eef686"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/formulas-matriciales-clasicas.mdx",
-      "sha256": "f5eb89cec484753932a801b946c120375a3bd1f255693e5cf45362531585da44"
+      "sha256": "6a183da858a61fd0decb3261663ac8ab9c1f750098c5c3f44fa5fa17bf7f8f45"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/lambda.mdx",
-      "sha256": "64a6d3054124301a9cfece6ee53b49801eacc2bd101e051cc027a90895c99ab8"
+      "sha256": "c0d959437a5553097d68f9c18f60ed484712e7e6dcef1ab9f54c85e02f924a25"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/let.mdx",
-      "sha256": "e266adf63c5d78fc2de543774406bc70a54f8a6d1126209d6a8f1344fd7a7504"
+      "sha256": "ae050503efbee14cf9c255330652d04b21a610fadff1e20f818c67b0d5b64bef"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/map-y-byrow-bycol.mdx",
-      "sha256": "e94ab402373ae69d4cc71940f43ff9db3c064f1d26d482cb236673217ac0e288"
+      "sha256": "207873483bbfeca94a2837c203ea6f05b998ca00b5bbbda5d5d7873c27787828"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/offset-e-indirect.mdx",
-      "sha256": "5b51faeb01ef880e377ed5a6280def491ee59ce082f7689e1d86bc1a3d6b7a69"
+      "sha256": "0d3a3f450f4e5dffa73c041d1965834720db52df871f7b0466b19b0957f93618"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/reduce-y-scan.mdx",
-      "sha256": "2895ba22cf015dc9364597c0bb1206461b7e8fd8a8107982d3c59542274c69a0"
+      "sha256": "f17271795ff7a407078649ddd4828d60eb11f4323ea5a4a7e3bc5ef140649e7c"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "5f0f6ef216107b0dd0976b178eacdb3fbf266b76e5c39434e86c0486fe8d90d6"
+      "sha256": "43572ce246efac745928f881fe16dfa44d554748a2c74293124befbf170a591b"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "81de651f9e95f935da7c5e883af612309180c408a8ca9b24bd92b6d0eb52634d"
+      "sha256": "dcc94c2ef343dd84cc829341ed24e0baa527e2f4efdd5aa49d2c9b025a1ecbb7"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "a780ddd8110cca8f42ad80c5b41b11e8a9782bb92757f315c9846983495ce926"
+      "sha256": "a674c7eb90eb080f17b91ed49b97b4dff0c252fe6aac303a0c86e914d78ad249"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19839,10 +19839,6 @@
     {
       "path": "src/content/notes/excel/formato-condicional.ts",
       "sha256": "b6f885de75f89d5182c2b3e83b88a9119d871ac225f4e347a1ad52b6a91cda0f"
-    },
-    {
-      "path": "src/content/notes/excel/formulas-reutilizables-y-matrices.ts",
-      "sha256": "a6a3bcd30b60a4053ce4f56e0aa10490c3e8dfb737c966fddf0ab22f4ac7cd1e"
     },
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
@@ -22379,6 +22375,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/fechas-y-horas.ts",
       "sha256": "fd2f7828da0e393fcc3ce6c2f41efe71c186eb3cef27cc67f50bfa597ca9f4be"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-reutilizables-y-matrices.ts",
+      "sha256": "4012e2ae30a3b51791bf5a8df9fb3c77cb0982d7efd880a40cd5dc3f502d7a13"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",

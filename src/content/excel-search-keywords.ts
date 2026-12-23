@@ -1,37 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/formulas-reutilizables-y-matrices/definicion": [
-    "array formulas",
-    "LET",
-    "LAMBDA"
-  ],
-  "analisis-de-datos/excel/formulas-reutilizables-y-matrices/let": [
-    "LET",
-    "variables"
-  ],
-  "analisis-de-datos/excel/formulas-reutilizables-y-matrices/lambda": [
-    "LAMBDA",
-    "función propia"
-  ],
-  "analisis-de-datos/excel/formulas-reutilizables-y-matrices/map-y-byrow-bycol": [
-    "MAP",
-    "BYROW",
-    "BYCOL"
-  ],
-  "analisis-de-datos/excel/formulas-reutilizables-y-matrices/reduce-y-scan": [
-    "acumulador",
-    "reduce",
-    "scan"
-  ],
-  "analisis-de-datos/excel/formulas-reutilizables-y-matrices/formulas-matriciales-clasicas": [
-    "CSE",
-    "array formula clásica"
-  ],
-  "analisis-de-datos/excel/formulas-reutilizables-y-matrices/offset-e-indirect": [
-    "DESREF",
-    "INDIRECTO",
-    "rango dinámico"
-  ],
   "analisis-de-datos/excel/ordenar-y-filtrar/definicion": [
     "sort",
     "filter",

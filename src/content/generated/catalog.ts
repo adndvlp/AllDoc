@@ -1260,13 +1260,13 @@ group("analisis-de-datos/excel/matrices-dinamicas",[
   ["tocol-torow-y-transpose","TOCOL, TOROW y TRANSPOSE","Lee el bloque como lees un texto, de izquierda a derecha y luego la fila de abajo. Si anotas cada número debajo del anterior, obtienes una columna. También puedes escribir la primera fila en vertical y la segunda a su derecha. Así conservas un bloque, pero cada fila se ha convertido en columna.",110,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/formulas-reutilizables-y-matrices",[
-  ["definicion","Fórmulas reutilizables y matrices","Las fórmulas pueden operar sobre conjuntos de valores, nombrar cálculos internos y encapsular lógica para reutilizarla.",10,"excel-ironcalc"],
-  ["let","LET","Asigna nombres a valores o cálculos dentro de la misma fórmula.",20,"excel-ironcalc"],
-  ["lambda","LAMBDA","Define una función personalizada mediante parámetros y una expresión, sin VBA.",30,"excel-ironcalc"],
-  ["map-y-byrow-bycol","MAP y BYROW/BYCOL","Aplican una LAMBDA a elementos, filas o columnas de una matriz.",40,"excel-ironcalc"],
-  ["reduce-y-scan","REDUCE y SCAN","REDUCE acumula y devuelve el valor final; SCAN devuelve cada estado intermedio.",50,"excel-ironcalc"],
-  ["formulas-matriciales-clasicas","Fórmulas matriciales clásicas","En versiones antiguas ciertas operaciones de matriz requieren Ctrl+Shift+Enter en vez de Enter.",60,"excel-ironcalc"],
-  ["offset-e-indirect","OFFSET e INDIRECT","OFFSET construye una referencia desplazada; INDIRECT interpreta texto como referencia.",70,"excel-ironcalc"],
+  ["definicion","Fórmulas reutilizables y matrices","Una receta dice una vez «masa: harina, agua y sal». Más abajo solo pide «extiende la masa». Esa palabra sustituye a la lista entera.",10,"excel-ironcalc"],
+  ["let","LET","Para repartir la cuenta de un restaurante, anotas en una servilleta el total y el número de personas. Después divides mirando esas dos notas.",20,"excel-ironcalc"],
+  ["lambda","LAMBDA","Piensa en un impreso con dos huecos que dice «multiplica ___ por ___». La cuenta ya está impresa. Tú solo rellenas los huecos.",30,"excel-ironcalc"],
+  ["map-y-byrow-bycol","MAP y BYROW/BYCOL","En la caja de una tienda se repite la misma cuenta en cada línea, cantidad por precio. Cada línea aporta sus datos y recibe su importe.",40,"excel-ironcalc"],
+  ["reduce-y-scan","REDUCE y SCAN","Cada vez que metes dinero en una hucha o alcancía, apuntas cuánto hay dentro. Lo que apuntas parte siempre de lo que ya había.",50,"excel-ironcalc"],
+  ["formulas-matriciales-clasicas","Fórmulas matriciales clásicas","Para saber cuánto cuestan dos pedidos, calculas cada línea y después sumas. Esta fórmula hace las dos cosas en una sola celda. Las llaves son la señal de que un Excel antiguo entendió el encargo.",60,"excel-ironcalc"],
+  ["offset-e-indirect","OFFSET e INDIRECT","Puedes guiar a alguien hasta una casa de dos maneras. Una es decir «desde la farmacia, una puerta más abajo». La otra es darle la dirección escrita en un papel.",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/ordenar-y-filtrar",[
   ["definicion","Ordenar y filtrar","Ordenar reorganiza registros; filtrar oculta filas que no cumplen criterios sin borrarlas.",10,"excel-ironcalc"],
