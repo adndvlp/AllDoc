@@ -1,6 +1,6 @@
 # G8 · Excel · Matrices dinámicas
 
-Grupo reescrito, con la prueba visual en navegador pendiente · Node 22.24.0 · Base `d774b983` · [Registro de Excel](G8-excel.md) · [Criterios de revisión](../../contenido/07-didactica.md#8-revisión-de-cada-ficha)
+Grupo reescrito · Node 22.24.0 · Base `d774b983` · [Registro de Excel](G8-excel.md) · [Criterios de revisión](../../contenido/07-didactica.md#8-revisión-de-cada-ficha)
 
 ## Alcance
 
@@ -37,7 +37,7 @@ Una lectura independiente con §3, las 14 fichas previas y las once fichas publi
 - Pasaron 69 pruebas con `node --experimental-strip-types --test --test-concurrency=2 tests/excel-*.test.ts tests/content-{audit,flow,maquetas,sheet}.test.mjs tests/practice-examples.test.ts`.
 - 12 ejemplos ejecutables cotejados con `_salidas.json` en IronCalc 0.9.1. Se probaron además 37 casos de control.
 - Se dibujaron las 11 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni fórmula supera la anchura máxima estimada de los ocho grupos anteriores que pasaron la prueba en celular. Es una estimación y no sustituye la prueba visual.
-- **Pendiente:** la prueba visual en Chromium a 390 × 844 y 1280 × 800 y las 24 ejecuciones de práctica en el navegador. El entorno de esta entrega no permite instalar Chromium.
+- La revisión en Chromium se hizo después, en GitHub, con la [ejecución 51458611748](https://github.com/adndvlp/AllDoc/actions/runs/51458611748). Pasaron las 22 lecturas, 11 a 390 × 844 y 11 a 1280 × 800: sin texto cortado, elementos fuera de la pantalla ni errores de la página. Las 24 ejecuciones de práctica dieron el resultado de `_salidas.json`. La ejecución completa terminó con error por tres fichas de otros grupos, que se corrigieron aparte. Las capturas quedaron en su artefacto `fichas-celular-y-laptop`, sin repaso a la vista.
 
 La interacción en Excel de escritorio queda sin verificación en la herramienta. La comprobación de cálculo corresponde al motor de la práctica. La lectura con principiantes reales sigue a criterio del responsable.
 

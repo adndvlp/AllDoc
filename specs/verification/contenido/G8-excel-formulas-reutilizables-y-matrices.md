@@ -1,6 +1,6 @@
 # G8 · Excel · Fórmulas reutilizables y matrices
 
-Grupo reescrito, con la prueba visual en navegador pendiente · Node 22.24.0 · Base `36d0f1a9` · [Registro de Excel](G8-excel.md) · [Criterios de revisión](../../contenido/07-didactica.md#8-revisión-de-cada-ficha)
+Grupo reescrito · Node 22.24.0 · Base `36d0f1a9` · [Registro de Excel](G8-excel.md) · [Criterios de revisión](../../contenido/07-didactica.md#8-revisión-de-cada-ficha)
 
 ## Alcance
 
@@ -33,7 +33,7 @@ Una lectura independiente con §3, las 15 fichas previas y las siete fichas reca
 - Pasaron 69 pruebas con `node --experimental-strip-types --test --test-concurrency=2 tests/excel-*.test.ts tests/content-{audit,flow,maquetas,sheet}.test.mjs tests/practice-examples.test.ts`.
 - 7 ejemplos ejecutables cotejados con `_salidas.json` en IronCalc 0.9.1. Se probaron además 36 casos de control.
 - Se dibujaron las 7 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni fórmula supera la anchura máxima estimada de los ocho grupos anteriores que pasaron la prueba en celular. Es una estimación y no sustituye la prueba visual.
-- **Pendiente:** la prueba visual en Chromium a 390 × 844 y 1280 × 800 y las 14 ejecuciones de práctica en el navegador. El entorno de esta entrega no permite instalar Chromium.
+- La revisión en Chromium se hizo después, en GitHub, con la [ejecución 51458611748](https://github.com/adndvlp/AllDoc/actions/runs/51458611748). Pasaron las 14 lecturas, 7 a 390 × 844 y 7 a 1280 × 800: sin texto cortado, elementos fuera de la pantalla ni errores de la página. Las 14 ejecuciones de práctica dieron el resultado de `_salidas.json`. La ejecución completa terminó con error por tres fichas de otros grupos, que se corrigieron aparte. Las capturas quedaron en su artefacto `fichas-celular-y-laptop`, sin repaso a la vista.
 
 Quedan **sin verificación en la herramienta** estos gestos de Excel de escritorio, tomados de la documentación oficial: registrar IMPUESTO en el administrador de nombres y llamar a la función con él, confirmar con Ctrl + Mayús + Entrar en Excel 2019 o anterior, las llaves en la barra, el error de valor al pulsar solo Entrar y la fórmula que queda como texto si se teclean las llaves.
 
