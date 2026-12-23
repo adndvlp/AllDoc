@@ -56,6 +56,10 @@
     "agregaciones/min-y-max/1": {
       "codigo": "=MIN(tSales[quantity])\n=MAX(tSales[quantity])",
       "salida": "1\n4"
+    },
+    "agregaciones/product/1": {
+      "codigo": "=PRODUCT(Sales!E2:F2)",
+      "salida": "200"
     }
   }
 }

@@ -3067,6 +3067,496 @@ export const notes: Record<string, Note> = {
     ],
     "titulo": "MIN y MAX"
   },
+  "analisis-de-datos/excel/agregaciones/product": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "¿Qué da "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=PRODUCT(Sales!E3:F3)"
+          },
+          {
+            "type": "text",
+            "value": "?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La función PRODUCT multiplica los números que recibe. Admite números sueltos, celdas y rangos. Dentro de un rango omite las celdas vacías, el texto y los valores lógicos. En español se llama PRODUCTO."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, selecciona A161. Escribe la fórmula para el pedido 101. El rango E2:F2 toma de Sales solo la cantidad y el precio de ese pedido."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": {
+              "code": "=PRODUCT(Sales!E2:F2)",
+              "exampleId": "analisis-de-datos/excel/agregaciones/product/1",
+              "exampleTitle": "Calcular importe",
+              "language": "excel",
+              "probar": true
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Pulsa Entrar y vuelve a seleccionar A161. Observa que B161, a la derecha, está vacía."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 2
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/product/1",
+        "resultado": [
+          {
+            "datos": {
+              "code": "200",
+              "language": "text",
+              "probar": false
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Excel en la hoja Scratch después de pulsar Entrar. A161, seleccionada, muestra 200 y B161 está vacía. La barra de fórmulas resaltada muestra =PRODUCT(Sales!E2:F2).",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A161",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "200"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B161",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 161
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A162",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B162",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 162
+                  }
+                ],
+                "selection": "A161",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A161"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=PRODUCT(Sales!E2:F2)"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "2 por 100 da 200, el importe del pedido 101."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Calcular importe"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "¿Qué fórmula da el importe del pedido 104 con un 10% de descuento?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ensena": "funcion-product",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Suponer que una celda vacía siempre anula el producto. Desde Scratch, con B161 de esa hoja vacía, "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=Sales!E2*B161"
+          },
+          {
+            "type": "text",
+            "value": " da 0. En cambio, "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=PRODUCT(Sales!E2,B161)"
+          },
+          {
+            "type": "text",
+            "value": " omite B161 y devuelve el 2 de Sales."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/product",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "SUM suma los números de un rango. PRODUCT los multiplica. Para dos unidades de 50, el cálculo es 2 por 50."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "En el pedido 105, E6 contiene 2 unidades y F6 un precio de 50. La fórmula =PRODUCT(Sales!E6:F6) multiplica ambos números y da 100.",
+          "operacion": "multiplicar cantidad y precio",
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "quantity",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "unit_price",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "2"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "50"
+                  }
+                ]
+              ],
+              "nombre": "pedido 105"
+            },
+            {
+              "columnas": [
+                {
+                  "nombre": "fórmula",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "resultado",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "=PRODUCT(Sales!E6:F6)"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "100"
+                  }
+                ]
+              ],
+              "nombre": "PRODUCT"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A multiplicar todos los números de un rango con PRODUCT."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "En cada pedido, la cantidad y el precio unitario están uno junto al otro. ¿Cómo calculas el importe con un solo rango?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "En PRODUCT, un cero escrito sí hace que el producto sea cero. Una celda vacía se queda fuera del cálculo."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/product-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Da 300 porque el pedido 102 lleva una unidad de 300."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "inlineCode",
+            "value": "=PRODUCT(Sales!E5:F5,90%)"
+          },
+          {
+            "type": "text",
+            "value": " da 270. Son 3 unidades de 100 y, tras descontar el 10%, pagas el 90% de 300."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "PRODUCT",
+      "PRODUCTO"
+    ],
+    "titulo": "PRODUCT"
+  },
   "analisis-de-datos/excel/agregaciones/sum": {
     "anticipa": [],
     "comprueba": [

@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/product",
-    "remember": "Sirve cuando hay varios factores.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/product/1",
-        "title": "Calcular importe",
-        "language": "excel",
-        "code": "=PRODUCT(Sales!E2:F2)",
-        "hint": "Sirve cuando hay varios factores.",
-        "textOutput": "200.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/large-y-small",
     "remember": "k=1 equivale al máximo o mínimo.",
     "examples": [
