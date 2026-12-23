@@ -1196,17 +1196,17 @@ group("analisis-de-datos/excel/agregaciones-condicionales",[
   ["sumproduct","SUMPRODUCT","Como en un recibo, resuelve cada línea antes de sumar. Dos artículos de 100 y uno de 300 cuestan juntos 500.",90,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-de-texto",[
-  ["definicion","Funciones de texto","Transforman cadenas para limpiar, separar, combinar y comparar identificadores o etiquetas.",10,"excel-ironcalc"],
-  ["upper-lower-y-proper","UPPER, LOWER y PROPER","Cambian mayúsculas, minúsculas o iniciales de palabras.",20,"excel-ironcalc"],
-  ["left-right-y-mid","LEFT, RIGHT y MID","Extraen caracteres desde el inicio, final o posición indicada.",30,"excel-ironcalc"],
-  ["len","LEN","Cuenta caracteres, incluidos espacios.",40,"excel-ironcalc"],
-  ["trim-y-clean","TRIM y CLEAN","TRIM elimina espacios ASCII sobrantes; CLEAN elimina ciertos caracteres de control.",50,"excel-ironcalc"],
-  ["substitute-y-replace","SUBSTITUTE y REPLACE","SUBSTITUTE reemplaza coincidencias de texto; REPLACE modifica una posición y longitud.",60,"excel-ironcalc"],
-  ["find-y-search","FIND y SEARCH","Devuelven la posición de una subcadena; FIND distingue mayúsculas y SEARCH no.",70,"excel-ironcalc"],
-  ["concat-y-textjoin","CONCAT y TEXTJOIN","CONCAT une textos; TEXTJOIN incorpora un delimitador y permite omitir vacíos.",80,"excel-ironcalc"],
-  ["exact","EXACT","Compara textos distinguiendo mayúsculas de minúsculas.",90,"excel-ironcalc"],
-  ["textbefore-y-textafter","TEXTBEFORE y TEXTAFTER","Extraen lo anterior o posterior a un delimitador.",100,"excel-ironcalc"],
-  ["textsplit","TEXTSPLIT","Divide texto en una matriz por delimitadores.",110,"excel-ironcalc"],
+  ["definicion","Funciones de texto","Imagina dos tarjetas. En la primera lees el nombre que te dieron. En la otra imprimes ese mismo nombre con letras mayúsculas.",10,"excel-ironcalc"],
+  ["upper-lower-y-proper","UPPER, LOWER y PROPER","En un letrero puedes destacar con mayúsculas todas las letras, ninguna o solo el comienzo de cada palabra.",20,"excel-ironcalc"],
+  ["left-right-y-mid","LEFT, RIGHT y MID","Escribe una posición sobre cada carácter. Si quieres dos caracteres empezando en el segundo, toma el segundo y el tercero.",30,"excel-ironcalc"],
+  ["len","LEN","Reparte los caracteres en casillas. Un espacio también necesita una casilla, aunque no veas tinta en ella.",40,"excel-ironcalc"],
+  ["trim-y-clean","TRIM y CLEAN","Piensa en dos clases de separación. Unos huecos se hacen con la barra espaciadora. La tecla de tabulación permite saltar hasta la siguiente columna al escribir.",50,"excel-ironcalc"],
+  ["substitute-y-replace","SUBSTITUTE y REPLACE","Al corregir una etiqueta puedes señalar un signo concreto o pedir que se cambien las tres primeras casillas.",60,"excel-ironcalc"],
+  ["find-y-search","FIND y SEARCH","Pon un número debajo de cada carácter. Si buscas un grupo de letras, anota dónde empieza la primera.",70,"excel-ironcalc"],
+  ["concat-y-textjoin","CONCAT y TEXTJOIN","Imagina que ordenas tarjetas. Puedes insertar un guion entre dos tarjetas o acordar una misma separación para toda la lista.",80,"excel-ironcalc"],
+  ["exact","EXACT","Compara dos tiras de letras, posición por posición. Una sola diferencia basta para rechazar la copia.",90,"excel-ironcalc"],
+  ["textbefore-y-textafter","TEXTBEFORE y TEXTAFTER","Imagina que cortas la dirección por la arroba y retiras ese signo. Quedan dos fragmentos útiles.",100,"excel-ironcalc"],
+  ["textsplit","TEXTSPLIT","Piensa en una tira de etiquetas unidas por guiones. Separa la tira por cada guion y coloca las etiquetas una al lado de otra.",110,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-numericas",[
   ["definicion","Funciones numéricas","Ajustan, redondean o transforman valores numéricos para cálculos y reportes.",10,"excel-ironcalc"],

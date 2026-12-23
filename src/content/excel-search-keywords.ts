@@ -1,54 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/funciones-de-texto/definicion": [
-    "texto",
-    "strings",
-    "limpiar"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/upper-lower-y-proper": [
-    "MAYUSC",
-    "MINUSC",
-    "NOMPROPIO"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/left-right-y-mid": [
-    "IZQUIERDA",
-    "DERECHA",
-    "EXTRAE"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/len": [
-    "LARGO",
-    "longitud"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/trim-y-clean": [
-    "ESPACIOS",
-    "LIMPIAR"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/substitute-y-replace": [
-    "SUSTITUIR",
-    "REEMPLAZAR"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/find-y-search": [
-    "ENCONTRAR",
-    "HALLAR"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/concat-y-textjoin": [
-    "CONCAT",
-    "UNIRCADENAS",
-    "concatenar"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/exact": [
-    "IGUAL",
-    "case sensitive"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/textbefore-y-textafter": [
-    "TEXTOANTES",
-    "TEXTODESPUES",
-    "separar correo"
-  ],
-  "analisis-de-datos/excel/funciones-de-texto/textsplit": [
-    "DIVIDIRTEXTO",
-    "split"
-  ],
   "analisis-de-datos/excel/funciones-numericas/definicion": [
     "round",
     "math",

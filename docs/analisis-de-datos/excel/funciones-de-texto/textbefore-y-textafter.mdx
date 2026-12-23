@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/funciones-de-texto';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/funciones-de-texto';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/funciones-de-texto/textbefore-y-textafter")} />
+<ContentNote note={notes["analisis-de-datos/excel/funciones-de-texto/textbefore-y-textafter"]} ruta={{"antes":[{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"Argumentos y funciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones"},{"titulo":"IFNA, ISNA e ISERROR","href":"/apuntes/analisis-de-datos/excel/nulos-tipos-y-errores/ifna-isna-e-iserror"},{"titulo":"LEFT, RIGHT y MID","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/left-right-y-mid"},{"titulo":"LEN","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/len"},{"titulo":"FIND y SEARCH","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/find-y-search"},{"titulo":"CONCAT y TEXTJOIN","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/concat-y-textjoin"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

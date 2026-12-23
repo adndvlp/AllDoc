@@ -3850,47 +3850,47 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/concat-y-textjoin.mdx",
-      "sha256": "24a660b42eaab8da99f90f7d4ae708b5239d96ee3d0321a099861aa5a36baae5"
+      "sha256": "4f5dae9f92bacf5be452482289929e3d8043285edb9938d9fff0cc2c906f87f8"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/definicion.mdx",
-      "sha256": "db527018d96f96bf5859f715e7225eaf919356a516d88e2a7715c97ceceb447e"
+      "sha256": "da0fa097f20a0222940bec8888490e8c986b876cfb3751b014fafe34e6ec9661"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/exact.mdx",
-      "sha256": "853795fd76520681eb3ba1eeb20c340edbad6d8ddbdedaf7dcbd8e3308978353"
+      "sha256": "7e8fe4020eab5a3d0ce17dd9a5603b4fa0a4668455c31a1b89d1b85c7b77ec4c"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/find-y-search.mdx",
-      "sha256": "03c6a773e3ff479cf90fe96a71be30e8b8cb246d5e83d401318ab316b2812927"
+      "sha256": "19c083d1b113bf352411b944464efb5e414f2dd18ca904e2dc077c0afb21c31d"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/left-right-y-mid.mdx",
-      "sha256": "d8aa76e43f513cfdcaed73dbe88b6209eec8be6553526dd8c26afb9217ceb09c"
+      "sha256": "d9a5d2f5032ccd4647c5f142d5752f6eab3b727368e6a5689de22366b5701937"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/len.mdx",
-      "sha256": "941a33a0258af73ba3dbb474151f0f51f50eb137f6636ccfcdae11d7a8d8e4e6"
+      "sha256": "348ace42a3f410f161d1459ff14eaed06736d017f7ff85f77fc2a114248db32c"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/substitute-y-replace.mdx",
-      "sha256": "2cd5e510e338fa8e563c7fb4db43e93e28d971c173660e9ea65355d938b308a3"
+      "sha256": "419167c098036fdd62e56162a683842425196fb486e80795e58832d876cae628"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/textbefore-y-textafter.mdx",
-      "sha256": "664f21d04a1823a5ceabbfe30a8b66df096ecad9101325376699d82315ecd50c"
+      "sha256": "1825d35ccc471ccf21797dbc683069a74951f7ef0bdc95924de38875b3d0fc04"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/textsplit.mdx",
-      "sha256": "faedda6c4454d42dfa19ac5fae4ad3a0df4861430e9885eeb699d5238a532275"
+      "sha256": "2deb502eefb4a44947c11632a5fcc98e4ea643ce4cbd0c6ab3206dfbd055895b"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/trim-y-clean.mdx",
-      "sha256": "d54f1912968e2519a3ffbf31cacbf2ec7ee94f8e438dade8c803039e3c16cbed"
+      "sha256": "70a860f824e3f01b35f7de3651c15d56276f2d256e02f1572adb24d295a3592d"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/upper-lower-y-proper.mdx",
-      "sha256": "05eab183ec29f6a4ea4688974720c815efc74a290955f60a1862545aead981e9"
+      "sha256": "05f61b46c27d04b93f5135e21c8ab7753cad4b35dca25184bdc279d850d8fb39"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/definicion.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "4aeff8282cdae7484ea6a7c8086f5481ec81d9729a8d7a9058688693dd84058a"
+      "sha256": "7fdc0760a4da2d1777d8624e4494a5202b52d6b510786883633b24ff0c27a899"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "139f8f410c241e8ff36cd2babe2319b591870063645e8351880288ea67bb3f97"
+      "sha256": "6a9fa1f0616ed8ac5bf3e8814dc557dc94c33cecd6f752707eabd931760aa4ef"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "fe649b5efd04c758a21fb872164317bb989015c965c173801cf36848c8097128"
+      "sha256": "35aed4111cc03db157ab77fe659b590f56c1bf45236d537aa07a393fdfbe2eaf"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19851,10 +19851,6 @@
     {
       "path": "src/content/notes/excel/formulas-reutilizables-y-matrices.ts",
       "sha256": "a6a3bcd30b60a4053ce4f56e0aa10490c3e8dfb737c966fddf0ab22f4ac7cd1e"
-    },
-    {
-      "path": "src/content/notes/excel/funciones-de-texto.ts",
-      "sha256": "e82b8f801177812a77bdcb5ad9ccc96bd4a20d5407b775f62673a3959a47b445"
     },
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
@@ -22399,6 +22395,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",
       "sha256": "f7d4bd9995eedf1e80398a36cb8e68f9058aa7069426603615676d1ca9f986b6"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-de-texto.ts",
+      "sha256": "7644ca8f4be6335cf73c972549ff6b34829ab6731c9024597b4a30782779158e"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-logicas.ts",

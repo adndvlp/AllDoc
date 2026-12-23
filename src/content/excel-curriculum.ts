@@ -1,67 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "funciones-de-texto",
-    "label": "Funciones de texto",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/definicion",
-        "label": "Definición",
-        "description": "Transforman cadenas para limpiar, separar, combinar y comparar identificadores o etiquetas."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/upper-lower-y-proper",
-        "label": "UPPER, LOWER y PROPER",
-        "description": "Cambian mayúsculas, minúsculas o iniciales de palabras."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/left-right-y-mid",
-        "label": "LEFT, RIGHT y MID",
-        "description": "Extraen caracteres desde el inicio, final o posición indicada."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/len",
-        "label": "LEN",
-        "description": "Cuenta caracteres, incluidos espacios."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/trim-y-clean",
-        "label": "TRIM y CLEAN",
-        "description": "TRIM elimina espacios ASCII sobrantes; CLEAN elimina ciertos caracteres de control."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/substitute-y-replace",
-        "label": "SUBSTITUTE y REPLACE",
-        "description": "SUBSTITUTE reemplaza coincidencias de texto; REPLACE modifica una posición y longitud."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/find-y-search",
-        "label": "FIND y SEARCH",
-        "description": "Devuelven la posición de una subcadena; FIND distingue mayúsculas y SEARCH no."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/concat-y-textjoin",
-        "label": "CONCAT y TEXTJOIN",
-        "description": "CONCAT une textos; TEXTJOIN incorpora un delimitador y permite omitir vacíos."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/exact",
-        "label": "EXACT",
-        "description": "Compara textos distinguiendo mayúsculas de minúsculas."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/textbefore-y-textafter",
-        "label": "TEXTBEFORE y TEXTAFTER",
-        "description": "Extraen lo anterior o posterior a un delimitador."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-de-texto/textsplit",
-        "label": "TEXTSPLIT",
-        "description": "Divide texto en una matriz por delimitadores."
-      }
-    ]
-  },
-  {
     "key": "funciones-numericas",
     "label": "Funciones numéricas",
     "children": [

@@ -164,6 +164,58 @@
     "agregaciones-condicionales/sumproduct/1": {
       "codigo": "=SUMPRODUCT(tSales[quantity],tSales[unit_price])",
       "salida": "2100"
+    },
+    "funciones-de-texto/definicion/1": {
+      "codigo": "=UPPER(Customers!B2)",
+      "salida": "ANA"
+    },
+    "funciones-de-texto/upper-lower-y-proper/1": {
+      "codigo": "=LOWER(\"ANA@EXAMPLE.COM\")",
+      "salida": "ana@example.com"
+    },
+    "funciones-de-texto/left-right-y-mid/1": {
+      "codigo": "=LEFT(\"P123\",1)\n=RIGHT(\"P123\",3)\n=MID(\"P123\",2,2)",
+      "salida": "P\n123\n12"
+    },
+    "funciones-de-texto/len/1": {
+      "codigo": "=LEN(\"C001\")",
+      "salida": "4"
+    },
+    "funciones-de-texto/trim-y-clean/1": {
+      "codigo": "=TRIM(\"  Ana   Ruiz  \")",
+      "salida": "Ana Ruiz"
+    },
+    "funciones-de-texto/trim-y-clean/2": {
+      "codigo": "=CLEAN(\"Ana\"&CHAR(9)&\"Ruiz\")",
+      "salida": "AnaRuiz"
+    },
+    "funciones-de-texto/substitute-y-replace/1": {
+      "codigo": "=SUBSTITUTE(\"C-001\",\"-\",\"\")",
+      "salida": "C001"
+    },
+    "funciones-de-texto/substitute-y-replace/2": {
+      "codigo": "=REPLACE(\"OLD001\",1,3,\"NEW\")",
+      "salida": "NEW001"
+    },
+    "funciones-de-texto/find-y-search/1": {
+      "codigo": "=FIND(\"@\",Leads!B2)\n=SEARCH(\"ANA\",Leads!B2)",
+      "salida": "4\n1"
+    },
+    "funciones-de-texto/concat-y-textjoin/1": {
+      "codigo": "=CONCAT(Customers!A2,\"-\",Customers!B2)\n=TEXTJOIN(\", \",TRUE,Customers!B2:B4)",
+      "salida": "C1-Ana\nAna, Luis, Marta"
+    },
+    "funciones-de-texto/exact/1": {
+      "codigo": "=EXACT(\"ABC\",\"abc\")",
+      "salida": "FALSE"
+    },
+    "funciones-de-texto/textbefore-y-textafter/1": {
+      "codigo": "=TEXTBEFORE(Leads!B2,\"@\")\n=TEXTAFTER(Leads!B2,\"@\")",
+      "salida": "ana\nexample.com"
+    },
+    "funciones-de-texto/textsplit/1": {
+      "codigo": "=TEXTSPLIT(\"C1-MX-Online\",\"-\")",
+      "salida": "C1\tMX\tOnline"
     }
   }
 }
