@@ -35,7 +35,7 @@ COUNTIFS (CONTAR.SI.CONJUNTO) toma parejas de rango y criterio. Los rangos deben
 
 ## Ejemplo [1] · Contar pedidos completados por internet
 
-1. En la tabla tSales, status es el estado y channel es el canal. Busca completed (completado) y Online (por internet) en la misma fila.
+1. En la hoja Sales, la referencia estructurada `tSales[status]` abarca los estados de la tabla tSales. La columna channel indica el canal. Busca completed (completado) y Online (por internet) en la misma fila.
 
 2. Escribe en A441 de Scratch cada columna seguida de su criterio entre comillas. Pulsa Entrar y selecciona A441.
 

@@ -1217,16 +1217,16 @@ group("analisis-de-datos/excel/funciones-numericas",[
   ["mod-y-quotient","MOD y QUOTIENT","Quita un grupo de cinco cada vez hasta que queden menos de cinco piezas. Cuenta cuántos grupos formaste y qué quedó en la mesa.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/fechas-y-horas",[
-  ["definicion","Fechas y horas","Las fechas reales permiten extraer componentes, calcular intervalos y agrupar periodos.",10,"excel-ironcalc"],
-  ["today-y-now","TODAY y NOW","Devuelven la fecha actual y la fecha con hora actual respectivamente.",20,"excel-ironcalc"],
-  ["year-month-y-day","YEAR, MONTH y DAY","Extraen año, mes y día de una fecha.",30,"excel-ironcalc"],
-  ["date-y-datevalue","DATE y DATEVALUE","DATE crea una fecha a partir de componentes; DATEVALUE interpreta una fecha escrita como texto.",40,"excel-ironcalc"],
-  ["edate-y-eomonth","EDATE y EOMONTH","Desplazan una fecha por meses o devuelven el último día del mes indicado.",50,"excel-ironcalc"],
-  ["days-y-datedif","DAYS y DATEDIF","DAYS calcula días entre fechas; DATEDIF calcula intervalos completos en unidades como años, meses o días.",60,"excel-ironcalc"],
-  ["networkdays-y-workday","NETWORKDAYS y WORKDAY","Calculan días laborables o una fecha desplazada por días laborables, excluyendo fines de semana y festivos opcionales.",70,"excel-ironcalc"],
-  ["weekday-y-weeknum","WEEKDAY y WEEKNUM","Identifican día de semana y número de semana con una convención explícita.",80,"excel-ironcalc"],
-  ["time-hour-y-minute","TIME, HOUR y MINUTE","Construyen horas y extraen componentes.",90,"excel-ironcalc"],
-  ["rangos-de-fechas","Rangos de fechas","Filtran periodos con un límite inferior y un límite superior exclusivo.",100,"excel-ironcalc"],
+  ["definicion","Fechas y horas","Piensa en una tira de hojas de calendario. Avanzar una posición siempre suma un día, aunque termine enero y empiece febrero.",10,"excel-ironcalc"],
+  ["today-y-now","TODAY y NOW","Imagina un calendario con un reloj al lado. El calendario conserva el mismo día mientras la manecilla avanza.",20,"excel-ironcalc"],
+  ["year-month-y-day","YEAR, MONTH y DAY","Piensa en una fecha estampada en un sobre. Puedes leer solo el año, el mes o el día sin cambiar el sello.",30,"excel-ironcalc"],
+  ["date-y-datevalue","DATE y DATEVALUE","Piensa en dos formas de pedir una cita. Puedes indicar el año, el mes y el día uno a uno o presentar una tarjeta que alguien debe interpretar.",40,"excel-ironcalc"],
+  ["edate-y-eomonth","EDATE y EOMONTH","Imagina dos marcas en un calendario. Una intenta conservar el número de día al pasar la página. La otra se coloca siempre en la última casilla del mes.",50,"excel-ironcalc"],
+  ["days-y-datedif","DAYS y DATEDIF","Si empiezas el día 5, cada día 5 del mes siguiente completas otro mes. El día 4 aún te falta un día, aunque haya cambiado el nombre del mes.",60,"excel-ironcalc"],
+  ["networkdays-y-workday","NETWORKDAYS y WORKDAY","Marca solo los días en que abre el taller. Para medir la semana sí cuentas el lunes. Para avanzar desde el lunes, el primer paso te lleva al martes.",70,"excel-ironcalc"],
+  ["weekday-y-weeknum","WEEKDAY y WEEKNUM","En un calendario de filas semanales, un día tiene dos direcciones. La columna indica si es lunes, martes u otro día. La fila indica la semana.",80,"excel-ironcalc"],
+  ["time-hour-y-minute","TIME, HOUR y MINUTE","Piensa en un día dividido en 24 partes iguales. De las nueve a las diez consumes una parte y hasta las diez y media consumes media parte más.",90,"excel-ironcalc"],
+  ["rangos-de-fechas","Rangos de fechas","Imagina una puerta que se abre al empezar enero y se cierra justo cuando comienza febrero.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/busquedas-clasicas",[
   ["definicion","Búsquedas clásicas","Las búsquedas recuperan información de otra tabla usando una clave compartida.",10,"excel-ironcalc"],

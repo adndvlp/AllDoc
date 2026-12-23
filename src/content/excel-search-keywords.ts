@@ -1,51 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/fechas-y-horas/definicion": [
-    "date",
-    "tiempo",
-    "calendario"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/today-y-now": [
-    "HOY",
-    "AHORA",
-    "fecha sistema"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/year-month-y-day": [
-    "AÑO",
-    "MES",
-    "DIA"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/date-y-datevalue": [
-    "FECHA",
-    "FECHANUMERO"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/edate-y-eomonth": [
-    "FECHA.MES",
-    "FIN.MES"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/days-y-datedif": [
-    "DIAS",
-    "SIFECHA",
-    "diferencia fechas"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/networkdays-y-workday": [
-    "DIAS.LAB",
-    "DIA.LAB",
-    "SLA"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/weekday-y-weeknum": [
-    "DIASEM",
-    "NUM.DE.SEMANA"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/time-hour-y-minute": [
-    "TIEMPO",
-    "HORA",
-    "MINUTO"
-  ],
-  "analisis-de-datos/excel/fechas-y-horas/rangos-de-fechas": [
-    "ventas por mes",
-    "intervalo fechas"
-  ],
   "analisis-de-datos/excel/busquedas-clasicas/definicion": [
     "lookup",
     "cruzar tablas",

@@ -37,7 +37,7 @@ Para incluir todos los pedidos de tienda, `=AVERAGEIF(tSales[channel],"Store",tS
 
 ## Ejemplo [1] · Calcular la compra media en tienda
 
-1. En tSales, mira los importes (amount) donde el canal (channel) sea Store y el estado (status) sea completed.
+1. En la hoja Sales, la referencia estructurada `tSales[amount]` recoge los importes de la tabla tSales. Mira solo los que tengan Store (tienda) en el canal (channel) y completed (completado) en el estado (status).
 
 2. En A451 de Scratch, escribe primero la referencia de importes. Añade el canal y el estado, cada uno seguido de su criterio entre comillas. Pulsa Entrar y selecciona A451.
 

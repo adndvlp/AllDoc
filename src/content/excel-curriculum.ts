@@ -1,62 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "fechas-y-horas",
-    "label": "Fechas y horas",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/definicion",
-        "label": "Definición",
-        "description": "Las fechas reales permiten extraer componentes, calcular intervalos y agrupar periodos."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/today-y-now",
-        "label": "TODAY y NOW",
-        "description": "Devuelven la fecha actual y la fecha con hora actual respectivamente."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/year-month-y-day",
-        "label": "YEAR, MONTH y DAY",
-        "description": "Extraen año, mes y día de una fecha."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/date-y-datevalue",
-        "label": "DATE y DATEVALUE",
-        "description": "DATE crea una fecha a partir de componentes; DATEVALUE interpreta una fecha escrita como texto."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/edate-y-eomonth",
-        "label": "EDATE y EOMONTH",
-        "description": "Desplazan una fecha por meses o devuelven el último día del mes indicado."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/days-y-datedif",
-        "label": "DAYS y DATEDIF",
-        "description": "DAYS calcula días entre fechas; DATEDIF calcula intervalos completos en unidades como años, meses o días."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/networkdays-y-workday",
-        "label": "NETWORKDAYS y WORKDAY",
-        "description": "Calculan días laborables o una fecha desplazada por días laborables, excluyendo fines de semana y festivos opcionales."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/weekday-y-weeknum",
-        "label": "WEEKDAY y WEEKNUM",
-        "description": "Identifican día de semana y número de semana con una convención explícita."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/time-hour-y-minute",
-        "label": "TIME, HOUR y MINUTE",
-        "description": "Construyen horas y extraen componentes."
-      },
-      {
-        "id": "analisis-de-datos/excel/fechas-y-horas/rangos-de-fechas",
-        "label": "Rangos de fechas",
-        "description": "Filtran periodos con un límite inferior y un límite superior exclusivo."
-      }
-    ]
-  },
-  {
     "key": "busquedas-clasicas",
     "label": "Búsquedas clásicas",
     "children": [

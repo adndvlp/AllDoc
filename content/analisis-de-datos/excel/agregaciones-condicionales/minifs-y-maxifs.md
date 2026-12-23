@@ -35,7 +35,7 @@ MINIFS (MIN.SI.CONJUNTO) busca el menor valor y MAXIFS (MAX.SI.CONJUNTO) el mayo
 
 ## Ejemplo [1] · Localizar el menor y el mayor importe completado
 
-1. Localiza en tSales los importes (amount) con estado (status) igual a completed (completado).
+1. En la hoja Sales, localiza la tabla tSales. La referencia estructurada `tSales[amount]` señala la columna de importes. Busca las filas con estado (status) igual a completed (completado).
 
 2. En A461 y A462 de Scratch, escribe una fórmula por celda. Usa los mismos argumentos en ambas y cambia la función para pasar del mínimo al máximo. Pulsa Entrar tras cada línea y selecciona A462.
 

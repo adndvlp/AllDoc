@@ -3422,7 +3422,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/averageif-y-averageifs.mdx",
-      "sha256": "957300258013a6416b97a260c63c6d9c319cef3edd0aa431a5e094063e83dcb0"
+      "sha256": "dcc7d102530818d4808e926e86463d5107fb7098c4c0e63ded877ea23fb3cb5b"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/countif.mdx",
@@ -3430,11 +3430,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/countifs.mdx",
-      "sha256": "572e169ffe63b7a7323df6bdcf04dc6b0411f32ecb0b8ad9e5cbd31eb93e1f49"
+      "sha256": "0f87ef4ac8038018f89bec666d02d997aa6d96113ffc32a5a99816174439b427"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/criterios-operadores-y-comodines.mdx",
-      "sha256": "321da6a2d1128407a15a5424bc44b7d7d9cea8c28b92541e649379941ffcf4fb"
+      "sha256": "6ea602d97b80f8ea79e565c64d69515b0542bcfafc74096305b7a6e8ef0dee5f"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/definicion.mdx",
@@ -3442,7 +3442,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/minifs-y-maxifs.mdx",
-      "sha256": "9bca4216b67c14ce21fcd4cf7b3234b1ff011b374ac0eaf8ae9cb38c663d23de"
+      "sha256": "e9d24da34cfcf0390f6760248b253952aba315c97f9fde8c2074ae9819eb2ac4"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/sumif.mdx",
@@ -3450,7 +3450,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/sumifs.mdx",
-      "sha256": "bef4f631f0b92a10438457ea0f966b3b0157df8d8c0ad0453caaec2a22c138a7"
+      "sha256": "5ff5dcabb9b9d03d061de2842e50c360f878a1dbe9cd0f1f838d5301bb92e77b"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/sumproduct.mdx",
@@ -3738,43 +3738,43 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/date-y-datevalue.mdx",
-      "sha256": "5a5a130be55722aeaa71899e5458da9d1fac7d66ae26beeb115d3949d956c0d6"
+      "sha256": "c12efd395127372b1f1fd3616e6f32d8f19588e2680fa834cedd912b82756e0c"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/days-y-datedif.mdx",
-      "sha256": "d7114698e68c20115e7abb8ddd426a7464b08c5773e58293da5220b17ae8fc65"
+      "sha256": "b7b09872f02e922b6cb4da54eddafbb8f5d86aa11fa36e786373c6195c9cde18"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/definicion.mdx",
-      "sha256": "45082c009e4c585d09fc506952d04d9ce3351d76d85ee1b65de3221581ebb574"
+      "sha256": "6aa4b64fefbba62bf770e7ee87aa4d6022a7caa06c93799ce885cf99a8c96693"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/edate-y-eomonth.mdx",
-      "sha256": "691df5efa3736a5696e63b33e9d3a82075f2a1b50c664bf8d9e5aac386a2e1a5"
+      "sha256": "f8f7560028639c079c3ea04865d1912c0c1846a0d837c58eb38b3cf9660dc594"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/networkdays-y-workday.mdx",
-      "sha256": "8d6676813140658b971c4d052d79a9b4e209c8c9ff51fc1514d8d3df6d434153"
+      "sha256": "b0d855fa87f828b3978d9d4cc3ad421d9c5ea8d12572459a0b06fb059c0bad30"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/rangos-de-fechas.mdx",
-      "sha256": "8c4846b95e3d8d5b161e6d0a636ad2e1375d2bb6ff5acf80a8daf8c547002acd"
+      "sha256": "3d310123d3cf85fdfc4ab28cacffef0318f3599593fa9b09a0cf2ea2a745689c"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/time-hour-y-minute.mdx",
-      "sha256": "95856a246ff6c23a877bd71d3399e20707e7f52c6854c95e299ce708e21431c6"
+      "sha256": "523ad3be77fc78a5d872d5d814b63b9e65a844192842aefbdf0f79676d885d22"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/today-y-now.mdx",
-      "sha256": "49e476257fe4e94cc771cfa85dbc23cf91d53423f7308f301770a5b859535041"
+      "sha256": "dcb120b752987d886929965b1490e39a060bd8fa57c6e41ae1cc53f291d1159a"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/weekday-y-weeknum.mdx",
-      "sha256": "c4f8c8c2ad232cf118e9c93d705a59cba0d49e060c1f423e4cd9d1d868283628"
+      "sha256": "4930a81aa96cf31895e9da66330bc0b71ceafffd4c9367b1ace671c19cf7594d"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/year-month-y-day.mdx",
-      "sha256": "79d00d96389e050a445ecceed6a352ae2e6a714246bcb44ec0106d3a7e0ce315"
+      "sha256": "236cfabd2781824ce6c727f7bce10665d1654cd4cccf162e16eb0a8564dcef7b"
     },
     {
       "path": "docs/analisis-de-datos/excel/formato-condicional/administrar-reglas.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "a9cdd7cd76eda257ac412d541b3712e5017ffc17f7a358dec8c87ff3b9811377"
+      "sha256": "cef1c2aa842e705e36a0da1be814baab8eab75b026923a9c5f641d3b3d3a50c9"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "d857665ef1f7cfa147f90dc390e8d666325d958f4685a17f04e46149942bb2d5"
+      "sha256": "7a0f9939872a8b8cbc11b7ef85d3fea8ddc98d6dd02acbe04648c0358647d033"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "c3a822a2cdb69ea9c52f13fe58dbf061710d711070cc7e43c60c9a44342319b1"
+      "sha256": "a53e06ab2e2b334b0e7032b7020a5a0bf92f71703c61d2eff2dbab5619f0eb7b"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19839,10 +19839,6 @@
     {
       "path": "src/content/notes/excel/estadistica-descriptiva.ts",
       "sha256": "9024b27aeda18c022cbdeec84d639a9eb118eb973eb14a3276d76b425e6a2fea"
-    },
-    {
-      "path": "src/content/notes/excel/fechas-y-horas.ts",
-      "sha256": "573b6ef432cda40851b204e1fe8bba6db8de06ea50ea0e765fdd8328ed8a9adc"
     },
     {
       "path": "src/content/notes/excel/formato-condicional.ts",
@@ -22378,7 +22374,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones-condicionales.ts",
-      "sha256": "cf57ee87536f23a0ac789609f6ceea18528ac853f93e05da593c4ea40b1ba90f"
+      "sha256": "ba7301ccec8d15c7406eb5bcf963d2bcf67ca694075e6ff7d39429525d7d80b3"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
@@ -22387,6 +22383,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
       "sha256": "0bbfffa6213e0497c40c8088f9034e07fa0d012508dda372073d85477312e5e0"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/fechas-y-horas.ts",
+      "sha256": "fd2f7828da0e393fcc3ce6c2f41efe71c186eb3cef27cc67f50bfa597ca9f4be"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",

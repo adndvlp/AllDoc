@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/fechas-y-horas';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/fechas-y-horas';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/fechas-y-horas/year-month-y-day")} />
+<ContentNote note={notes["analisis-de-datos/excel/fechas-y-horas/year-month-y-day"]} ruta={{"antes":[{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Fecha como número","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/fecha-como-numero"},{"titulo":"Autorrelleno y series","href":"/apuntes/analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"Argumentos y funciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

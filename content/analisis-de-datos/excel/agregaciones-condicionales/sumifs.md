@@ -35,7 +35,7 @@ SUMIFS (SUMAR.SI.CONJUNTO) recibe primero el rango que se sumará. Después reci
 
 ## Ejemplo [1] · Sumar ventas completadas por internet
 
-1. En tSales, localiza los importes (amount), el canal (channel) y el estado (status).
+1. En la hoja Sales, busca la tabla tSales. La referencia estructurada `tSales[amount]` abarca los importes. Localiza también el canal (channel) y el estado (status).
 
 2. En A421 de Scratch empieza por los importes. Escribe después la pareja de canal con Online y la de estado con completed. Pon los textos entre comillas. Pulsa Entrar y selecciona A421.
 

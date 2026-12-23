@@ -44,7 +44,7 @@ tablas:
 descripcion: Se resaltan los pedidos 102, 103, 104 y 107. Sus importes son 300, 600, 300 y 300.
 ```
 
-1. En tSales busca en la columna de importes (amount) las cantidades que lleguen a 300.
+1. En la hoja Sales, la referencia estructurada `tSales[amount]` indica la columna de importes de la tabla tSales. Busca los que lleguen a 300.
 
 2. En A471 de Scratch escribe COUNTIF y une `">="` con 300 mediante `&`. Pulsa Entrar y selecciona A471.
 

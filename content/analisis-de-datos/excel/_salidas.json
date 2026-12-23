@@ -240,6 +240,50 @@
     "funciones-numericas/mod-y-quotient/1": {
       "codigo": "=QUOTIENT(17,5)\n=MOD(17,5)",
       "salida": "3\n2"
+    },
+    "fechas-y-horas/definicion/1": {
+      "codigo": "=DATE(2026,2,5)",
+      "salida": "2/5/2026"
+    },
+    "fechas-y-horas/today-y-now/1": {
+      "codigo": "=TODAY()=INT(NOW())",
+      "salida": "TRUE"
+    },
+    "fechas-y-horas/year-month-y-day/1": {
+      "codigo": "=YEAR(Sales!B2)\n=MONTH(Sales!B2)\n=DAY(Sales!B2)",
+      "salida": "2026\n1\n5"
+    },
+    "fechas-y-horas/date-y-datevalue/1": {
+      "codigo": "=DATE(2026,2,1)",
+      "salida": "2/1/2026"
+    },
+    "fechas-y-horas/date-y-datevalue/2": {
+      "codigo": "=DATEVALUE(\"2026-02-01\")",
+      "salida": "46054"
+    },
+    "fechas-y-horas/edate-y-eomonth/1": {
+      "codigo": "=EDATE(DATE(2026,1,5),1)\n=EOMONTH(DATE(2026,2,5),0)",
+      "salida": "46058\n46081"
+    },
+    "fechas-y-horas/days-y-datedif/1": {
+      "codigo": "=DAYS(DATE(2026,2,5),DATE(2026,1,5))\n=DATEDIF(DATE(2025,1,5),DATE(2026,2,5),\"m\")",
+      "salida": "31\n13"
+    },
+    "fechas-y-horas/networkdays-y-workday/1": {
+      "codigo": "=NETWORKDAYS(DATE(2026,1,5),DATE(2026,1,9))\n=WORKDAY(DATE(2026,1,5),5)",
+      "salida": "5\n46034"
+    },
+    "fechas-y-horas/weekday-y-weeknum/1": {
+      "codigo": "=WEEKDAY(DATE(2026,1,5),2)\n=WEEKNUM(DATE(2026,1,5),2)",
+      "salida": "1\n2"
+    },
+    "fechas-y-horas/time-hour-y-minute/1": {
+      "codigo": "=(TIME(10,30,0)-TIME(9,0,0))*24",
+      "salida": "1.5"
+    },
+    "fechas-y-horas/rangos-de-fechas/1": {
+      "codigo": "=SUMIFS(tSales[amount],tSales[status],\"completed\",tSales[order_date],\">=\"&DATE(2026,1,1),tSales[order_date],\"<\"&DATE(2026,2,1))",
+      "salida": "500"
     }
   }
 }

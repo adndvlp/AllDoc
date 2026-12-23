@@ -53,7 +53,15 @@ export const notes: Record<string, Note> = {
                     "datos": [
                       {
                         "type": "text",
-                        "value": "En tSales, mira los importes (amount) donde el canal (channel) sea Store y el estado (status) sea completed."
+                        "value": "En la hoja Sales, la referencia estructurada "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "tSales[amount]"
+                      },
+                      {
+                        "type": "text",
+                        "value": " recoge los importes de la tabla tSales. Mira solo los que tengan Store (tienda) en el canal (channel) y completed (completado) en el estado (status)."
                       }
                     ],
                     "tipo": "texto"
@@ -1183,7 +1191,15 @@ export const notes: Record<string, Note> = {
                     "datos": [
                       {
                         "type": "text",
-                        "value": "En la tabla tSales, status es el estado y channel es el canal. Busca completed (completado) y Online (por internet) en la misma fila."
+                        "value": "En la hoja Sales, la referencia estructurada "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "tSales[status]"
+                      },
+                      {
+                        "type": "text",
+                        "value": " abarca los estados de la tabla tSales. La columna channel indica el canal. Busca completed (completado) y Online (por internet) en la misma fila."
                       }
                     ],
                     "tipo": "texto"
@@ -1891,7 +1907,15 @@ export const notes: Record<string, Note> = {
                     "datos": [
                       {
                         "type": "text",
-                        "value": "En tSales busca en la columna de importes (amount) las cantidades que lleguen a 300."
+                        "value": "En la hoja Sales, la referencia estructurada "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "tSales[amount]"
+                      },
+                      {
+                        "type": "text",
+                        "value": " indica la columna de importes de la tabla tSales. Busca los que lleguen a 300."
                       }
                     ],
                     "tipo": "texto"
@@ -3387,7 +3411,15 @@ export const notes: Record<string, Note> = {
                     "datos": [
                       {
                         "type": "text",
-                        "value": "Localiza en tSales los importes (amount) con estado (status) igual a completed (completado)."
+                        "value": "En la hoja Sales, localiza la tabla tSales. La referencia estructurada "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "tSales[amount]"
+                      },
+                      {
+                        "type": "text",
+                        "value": " señala la columna de importes. Busca las filas con estado (status) igual a completed (completado)."
                       }
                     ],
                     "tipo": "texto"
@@ -4447,7 +4479,15 @@ export const notes: Record<string, Note> = {
                     "datos": [
                       {
                         "type": "text",
-                        "value": "En tSales, localiza los importes (amount), el canal (channel) y el estado (status)."
+                        "value": "En la hoja Sales, busca la tabla tSales. La referencia estructurada "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "tSales[amount]"
+                      },
+                      {
+                        "type": "text",
+                        "value": " abarca los importes. Localiza también el canal (channel) y el estado (status)."
                       }
                     ],
                     "tipo": "texto"
