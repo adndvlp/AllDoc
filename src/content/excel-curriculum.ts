@@ -5,11 +5,6 @@ export const excelCurriculum = [
     "label": "Agregaciones",
     "children": [
       {
-        "id": "analisis-de-datos/excel/agregaciones/definicion",
-        "label": "Definición",
-        "description": "Las funciones de agregación resumen varios valores en un solo resultado."
-      },
-      {
         "id": "analisis-de-datos/excel/agregaciones/sum",
         "label": "SUM",
         "description": "Suma números de un rango o argumentos individuales."

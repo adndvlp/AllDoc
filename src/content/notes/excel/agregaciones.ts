@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/definicion",
-    "remember": "Elige la función según la pregunta, no según el tipo de gráfico.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/definicion/1",
-        "title": "Importe total",
-        "language": "excel",
-        "code": "=SUM(Sales!I2:I9)",
-        "hint": "Elige la función según la pregunta, no según el tipo de gráfico.",
-        "textOutput": "2100.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/sum",
     "remember": "El texto de un rango no se suma.",
     "examples": [

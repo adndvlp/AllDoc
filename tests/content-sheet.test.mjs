@@ -63,3 +63,20 @@ test('el curso muestra la selección del libro de esta ejecución y conserva el 
   if (!definition.common) assert.deepEqual(definition.examples[0],previous);
   assert.deepEqual(previous,parseExcelSource(text.replace(/```hoja[\s\S]*?```/,'')).groups[0].children[0].body.examples[0]);
 });
+
+import {notes as agregaciones} from '../src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts';
+
+const ficha = slug => agregaciones['analisis-de-datos/excel/agregaciones/'+slug];
+const zona = (vista, id) => vista.zonas.find(item => item.id === id).valor;
+
+test('Agregaciones · la barra de estado resume la selección y la barra de fórmulas muestra su primera celda', () => {
+  const vista = ficha('definicion').ejemplos[0].resultado.find(block => block.tipo === 'interfaz').datos;
+  const cells = vista.hoja.rows.flatMap(row => row.cells).filter(cell => cell.selected);
+  assert.equal(vista.hoja.tabla, 'A1:I9');
+  assert.equal(vista.hoja.selection, 'E2:E9');
+  assert.equal(zona(vista, 'cuadro-de-nombres'), cells[0].ref);
+  assert.equal(zona(vista, 'barra-de-formulas'), cells[0].value);
+  const total = cells.reduce((sum, cell) => sum + Number(cell.value), 0);
+  assert.equal(zona(vista, 'barra-de-estado').replace(/\s+/g, ' '),
+    'Promedio: '+total/cells.length+' Recuento: '+cells.length+' Suma: '+total);
+});

@@ -46,7 +46,7 @@ test('las referencias estructuradas respetan cadenas y el borrador rechaza direc
   }
 });
 
-test('las 126 variantes de fórmula marcadas para la web calculan en IronCalc', async () => {
+test('las 125 variantes de fórmula marcadas para la web calculan en IronCalc', async () => {
   let count = 0;
   for await (const notes of courseGroups('excel')) {
     for (const example of notes.flatMap(item => item.examples).filter(example => !example.external)) {
@@ -61,5 +61,5 @@ test('las 126 variantes de fórmula marcadas para la web calculan en IronCalc', 
       count++;
     }
   }
-  assert.equal(count, 126);
+  assert.equal(count, 125);
 });

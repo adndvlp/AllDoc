@@ -1154,7 +1154,7 @@ group("analisis-de-datos/excel/tablas-de-excel",[
   ["expansion-y-redimensionamiento","Expansión y redimensionamiento","La tabla es una lista con elástico: crece sola si escribes justo debajo o justo al lado.",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/agregaciones",[
-  ["definicion","Agregaciones","Las funciones de agregación resumen varios valores en un solo resultado.",10,"excel-ironcalc"],
+  ["definicion","Agregaciones","Al pesar una bolsa de fruta lees un solo peso para todas las piezas. Con los pedidos también puedes obtener un resumen de toda la lista.",10,"excel-ironcalc"],
   ["sum","SUM","Suma números de un rango o argumentos individuales.",20,"excel-ironcalc"],
   ["average","AVERAGE","Calcula la media aritmética de valores numéricos.",30,"excel-ironcalc"],
   ["count","COUNT","Cuenta celdas con valores numéricos, incluidas fechas reales.",40,"excel-ironcalc"],

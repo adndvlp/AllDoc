@@ -3474,7 +3474,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/definicion.mdx",
-      "sha256": "b23c04814011d263d0387ae91ca9c1d5423149b499f83981e04baebafa813cf7"
+      "sha256": "b130a80608070adf84190eda7aef384793f013d14fb9feea0cd484d5bd0dc6f8"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/large-y-small.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "fe8ce0ee440fcc273b11d252c2ed47f029ac50da63518b215a6ddc31bcd64e3c"
+      "sha256": "5446681c53679ee7e909d69315c4b0646c348ced56eae627b5b01af1fd65a54e"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "6345b255b87dfff40f338b4feef94109201cb415cf44bcd4f9d3e1265b973e3c"
+      "sha256": "9d489068580092098edbfde772d469587777b17a36c03a81b487e182258825ce"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,11 +19262,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "ca86ca1e827faf9d07c11810ec9a007c45c6bb77d85c70d34a2f59ef2efc9896"
+      "sha256": "d34b37da2081434edb0d6ce77c83528bec0364122bf928297c10ebb4af296a71"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "4e30ffa0654d687509e8cab2ba73345176a85221af9485c01f34a9fc6fe7dae6"
+      "sha256": "d7a0c72261e15d8ac51cfb444e3ca4ae71f4747b2d72586ae51e592d7b77f9f8"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19814,7 +19814,7 @@
     },
     {
       "path": "src/content/notes/excel/agregaciones.ts",
-      "sha256": "553cffdb704d40615fb4da9a8accb0fda61fb092ecf4f103cdf76e9342e168c9"
+      "sha256": "b4a46ca828eeed2e41550b8be37d9da2b04615877293de674914e35306be948c"
     },
     {
       "path": "src/content/notes/excel/analisis-de-escenarios.ts",
@@ -22399,6 +22399,10 @@
     {
       "path": "src/content/notes/tableau/validacion-de-datos.ts",
       "sha256": "10f33f6cbb24d2e19e5afbedde1c68e89b6254ac1200a7dd7af73fbd0c24ff01"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
+      "sha256": "8877b5b56b74197e16a355c611e04069462b7d616f155abe1345958efc7b4cae"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
