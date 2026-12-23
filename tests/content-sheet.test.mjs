@@ -104,3 +104,14 @@ test('Agregaciones · la tabla de clientes incluye los identificadores aunque so
   assert.deepEqual(hoja.rows[4].cells.map(cell => cell.value), ['Leo', '']);
   assert.equal(hoja.selection, 'C5');
 });
+
+test('Agregaciones · SUBTOTAL deja a la vista los seis pedidos completados, con su número de fila original', () => {
+  const example = ficha('subtotal').ejemplos[0];
+  const grid = example.contenido.find(block => block.tipo === 'interfaz')?.datos.hoja;
+  assert.ok(grid, 'Falta la vista de Sales con las filas ocultas');
+  assert.equal(grid.pestana, 'Sales');
+  assert.deepEqual(grid.ocultas, [4, 8]);
+  const sales = excelSheets.find(sheet => sheet.name === 'Sales');
+  const expected = sales.rows.flatMap((row, i) => row[6] === 'completed' ? [[i+1, row[0]]] : []);
+  assert.deepEqual(grid.rows.slice(1).map(row => [row.number, row.cells[0].value]), expected);
+});

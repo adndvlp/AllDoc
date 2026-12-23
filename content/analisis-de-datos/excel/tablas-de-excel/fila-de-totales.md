@@ -3,6 +3,7 @@ titulo: Fila de totales
 orden: 40
 ensena: fila-de-totales
 terminos: [fila de totales, filas de totales]
+anticipa: [funcion-subtotal]
 referencia: https://support.microsoft.com/es-es/office/sumar-los-datos-de-una-tabla-de-excel-6944378f-a222-4449-93d8-474386b11f20
 busqueda: [total row, total visible]
 ---

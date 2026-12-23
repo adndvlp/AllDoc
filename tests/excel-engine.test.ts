@@ -63,3 +63,22 @@ test('las 125 variantes de fórmula marcadas para la web calculan en IronCalc', 
   }
   assert.equal(count, 125);
 });
+
+test('SUBTOTAL incluye u omite las filas ocultas de Sales según el código y vuelve a calcular al mostrarlas', () => {
+  const model = applyExcelEdits(baseline, '{}');
+  const formulas = ['=SUBTOTAL(109,tSales[amount])', '=SUM(tSales[amount])',
+    '=SUBTOTAL(9,tSales[amount])', '=SUBTOTAL(104,tSales[amount])'];
+  const results = () => {
+    model.evaluate();
+    return formulas.map((_, index) => model.getFormattedCellValue(5, 181 + index, 1));
+  };
+  try {
+    formulas.forEach((formula, index) => model.setUserInput(5, 181 + index, 1, toEngineInput(formula)));
+    const initial = results();
+    assert.deepEqual(initial, ['2100', '2100', '2100', '600']);
+    for (const row of [4, 8]) model.setRowsHidden(0, row, row, true);
+    assert.deepEqual(results(), ['1200', '2100', '2100', '300']);
+    model.setRowsHidden(0, 3, 9, false);
+    assert.deepEqual(results(), initial);
+  } finally {model.free();}
+});

@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/agregaciones';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/agregaciones';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/agregaciones/subtotal")} />
+<ContentNote note={notes["analisis-de-datos/excel/agregaciones/subtotal"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Formatos de número","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos"},{"titulo":"Argumentos y funciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones"},{"titulo":"Referencias estructuradas","href":"/apuntes/analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas"},{"titulo":"Fila de totales","href":"/apuntes/analisis-de-datos/excel/tablas-de-excel/fila-de-totales"},{"titulo":"SUM","href":"/apuntes/analisis-de-datos/excel/agregaciones/sum"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

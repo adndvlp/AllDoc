@@ -5,11 +5,6 @@ export const excelCurriculum = [
     "label": "Agregaciones",
     "children": [
       {
-        "id": "analisis-de-datos/excel/agregaciones/subtotal",
-        "label": "SUBTOTAL",
-        "description": "Resume filas visibles según el código de operación."
-      },
-      {
         "id": "analisis-de-datos/excel/agregaciones/aggregate",
         "label": "AGGREGATE",
         "description": "Resume un rango con opciones para ignorar errores u otras filas según la función."

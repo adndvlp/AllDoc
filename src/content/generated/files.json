@@ -3490,7 +3490,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/subtotal.mdx",
-      "sha256": "1dcbc4939927f0a03568ef4cdf8ed02295c075050bffe0d5854e221d4a84ed72"
+      "sha256": "50b2b0b3187995dbe7e3b557f66b951081165dd0bd72c74a9b1a3ccfbed2f927"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/sum.mdx",
@@ -4394,7 +4394,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/fila-de-totales.mdx",
-      "sha256": "b955ec73a3c1438bf70279b76dc6924f7f2d9f14b2ae9174092d9398650d14e6"
+      "sha256": "8c26e1dde3448afa1b9be1fd8ca3e6fd320b5ed432bdd81e823b44745a76f9fe"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "3e45c79e598a988067accff457ad6995c73640b90e00f4bef3a908b57e683a5e"
+      "sha256": "64fbd5aa1daa594909262c2710bd8141c43f18cca915656fdc9635e9f3126d64"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "0860d06d1b854232eb84fe8bc12c6351c0811b71e99480b977d40c5b1161535f"
+      "sha256": "20e983cdcf0b8de61b11a9b7e8c92af480d1b987bacdcc67010d0a7cadc6beea"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "c2723f6f3360480050e5d51f6dec29a068f60da5f466e896e738b783949454ff"
+      "sha256": "3d5989fc3d5a55a99a1e57d265487799a43d11f232dfe9b81aca82c19f85a115"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19814,7 +19814,7 @@
     },
     {
       "path": "src/content/notes/excel/agregaciones.ts",
-      "sha256": "19d41571b2875d83f2df941e2a3d446a468764532f851c59af9e90fa22591976"
+      "sha256": "27e4d73a6cdd8bfa65dddaf769dd7523f443c83bc0b28f7f40c838ed1f718707"
     },
     {
       "path": "src/content/notes/excel/analisis-de-escenarios.ts",
@@ -22402,7 +22402,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
-      "sha256": "23f9ad5a3621c89ba0896bf3ee81afc28013e19640c2767b706931950b42cc04"
+      "sha256": "7ea1f2774fdc7a8b9b8ef6ea371206650c488ea4ea1dbc43755c0a3711912402"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
@@ -22422,7 +22422,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-de-excel.ts",
-      "sha256": "8514c1edeaf6c12ecbf5cb9457765d333b0718234cdc1f0a55c7245da87c79cb"
+      "sha256": "f487c99c36a28ce6e68302c3192b79798565098c4b781b3684e0b7951e07cdf9"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

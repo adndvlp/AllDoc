@@ -4080,6 +4080,854 @@ export const notes: Record<string, Note> = {
     ],
     "titulo": "PRODUCT"
   },
+  "analisis-de-datos/excel/agregaciones/subtotal": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Sin volver a ocultar filas, mira la imagen anterior. ¿Cuánto habría dado "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=SUBTOTAL(9,tSales[amount])"
+          },
+          {
+            "type": "text",
+            "value": " con las filas 4 y 8 ocultas?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La función SUBTOTAL se llama SUBTOTALES en español. Su primer argumento elige el cálculo. Tanto 9 como 109 suman. El 109 es el que viste en la fila de totales."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Los códigos del 1 al 11 incluyen las filas ocultas a mano. Del 101 al 111 las omiten. Así, 4 y 104 buscan el máximo, pero solo 104 deja fuera esas filas. Los dos grupos excluyen las filas que aparta un filtro, que aprenderás a usar más adelante."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Sales, haz clic derecho en el número de fila 4, a la izquierda, y elige Ocultar. Repite con el número 8. Las demás filas conservan su número."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Selecciona A2. Comprueba que la numeración salta del 3 al 5 y del 7 al 9."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "En Sales, tras elegir Ocultar en las filas 4 y 8, la columna A muestra el encabezado order_id y los pedidos 101, 102, 104, 105, 106 y 108. Faltan los pedidos 103 y 107. A2 está seleccionada y la barra de fórmulas muestra 101.",
+              "hoja": {
+                "columns": [
+                  "A"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "ocultas": [
+                  4,
+                  8
+                ],
+                "pestana": "Sales",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A1",
+                        "selected": false,
+                        "tabla": "encabezado",
+                        "value": "order_id"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 1
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A2",
+                        "selected": true,
+                        "tabla": "banda",
+                        "value": "101"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 2
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A3",
+                        "selected": false,
+                        "tabla": "fila",
+                        "value": "102"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 3
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A5",
+                        "selected": false,
+                        "tabla": "fila",
+                        "value": "104"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 5
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A6",
+                        "selected": false,
+                        "tabla": "banda",
+                        "value": "105"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 6
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A7",
+                        "selected": false,
+                        "tabla": "fila",
+                        "value": "106"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 7
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A9",
+                        "selected": false,
+                        "tabla": "fila",
+                        "value": "108"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 9
+                  }
+                ],
+                "selection": "A2",
+                "tabla": "A1:I9"
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A2"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "101"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Sales",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, escribe "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "=SUBTOTAL(109,tSales[amount])"
+                      },
+                      {
+                        "type": "text",
+                        "value": " en A181. La referencia estructurada abarca todos los importes y el 109 indica que solo se sumen los visibles."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En A182 escribe "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "=SUM(tSales[amount])"
+                      },
+                      {
+                        "type": "text",
+                        "value": ". Pulsa Entrar y vuelve a seleccionar A181."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 3
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/subtotal/1",
+        "resultado": [
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Excel en la hoja Scratch después de pulsar Entrar. A181, seleccionada de nuevo, muestra 1200, y la barra de fórmulas, resaltada, muestra =SUBTOTAL(109,tSales[amount]). A182 muestra 2100. Al elegir Mostrar en Sales, A181 también volverá a 2100.",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A181",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "1200"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B181",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 181
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A182",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "2100"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B182",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 182
+                  }
+                ],
+                "selection": "A181",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A181"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=SUBTOTAL(109,tSales[amount])"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "SUBTOTAL deja fuera los 600 del pedido 103 y los 300 del 107. Quedan 1200. SUM conserva los 2100. Según el formato de número, puedes ver $1,200.00 y $2,100.00."
+              }
+            ],
+            "tipo": "texto"
+          },
+          {
+            "datos": [
+              {
+                "children": [
+                  {
+                    "type": "text",
+                    "value": "Vuelve a mostrar las filas ahora."
+                  }
+                ],
+                "type": "strong"
+              },
+              {
+                "type": "text",
+                "value": " En Sales, haz clic en el número de fila 3 y arrastra hasta el 9. Haz clic derecho en uno de los números seleccionados y elige Mostrar. Comprueba que vuelven el 4 y el 8 y que en Scratch tanto A181 como A182 dan 2100."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Sumar completados visibles"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Sin cambiar la hoja, imagina de nuevo las filas 4 y 8 ocultas. ¿Qué devolvería "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=SUBTOTAL(104,tSales[amount])"
+          },
+          {
+            "type": "text",
+            "value": "?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ensena": "funcion-subtotal",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Pensar que 109 reconoce qué pedidos están completados. Solo comprueba qué filas se ven. Al mostrar las dos filas, vuelve a incluirlas."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/subtotal",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Imagina que tapas con una hoja de papel los dos pedidos sin completar. Con el código 109, SUBTOTAL suma lo que queda a la vista."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "Con los pedidos 103 y 107 ocultos, se ven seis pedidos completados que suman 1200. SUBTOTAL con 109 da 1200, resaltado; SUM sigue dando 2100.",
+          "operacion": null,
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "order_id",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "amount",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "101"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "200"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "102"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "104"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "300"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "105"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "100"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "106"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "200"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "108"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "100"
+                  }
+                ]
+              ],
+              "nombre": "pedidos completados de tSales"
+            },
+            {
+              "columnas": [
+                {
+                  "nombre": "función",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "resultado",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": true,
+                    "valor": "SUBTOTAL con 109"
+                  },
+                  {
+                    "resaltada": true,
+                    "valor": "1200"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "SUM"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "2100"
+                  }
+                ]
+              ],
+              "nombre": "totales de amount"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A sumar solo los importes de las filas visibles y a recuperar el total de todos los pedidos."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "El pedido 103 se canceló y el 107 sigue pendiente. Quieres sumar los pedidos completados sin borrar los otros dos de Sales."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Para excluir las filas que ocultaste a mano, suma 100 al código del cálculo. Para sumar, pasa de 9 a 109."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/subtotal-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Habría dado 2100. El 9 incluye las filas ocultas a mano."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Devolvería 300. El código 104 busca el máximo visible. El único 600 pertenece al pedido 103, que estaba oculto."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "SUBTOTAL",
+      "SUBTOTALES"
+    ],
+    "titulo": "SUBTOTAL"
+  },
   "analisis-de-datos/excel/agregaciones/sum": {
     "anticipa": [],
     "comprueba": [

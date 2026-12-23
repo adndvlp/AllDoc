@@ -1,22 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/subtotal",
-    "remember": "109 suma omitiendo filas filtradas y ocultas manualmente.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/subtotal/1",
-        "title": "Sumar completados visibles",
-        "language": "text",
-        "code": "",
-        "hint": "Filtra tSales[status] por completed y en Scratch escribe =SUBTOTAL(109,tSales[amount]). Practica este ejemplo en Excel con las funciones indicadas en la ficha.",
-        "textOutput": "1200.",
-        "resultLabel": "Ver resultado esperado",
-        "external": true
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/aggregate",
     "remember": "El primer argumento elige la operación; el segundo la opción.",
     "examples": [

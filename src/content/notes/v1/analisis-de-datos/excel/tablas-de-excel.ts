@@ -2641,7 +2641,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Expansión y redimensionamiento"
   },
   "analisis-de-datos/excel/tablas-de-excel/fila-de-totales": {
-    "anticipa": [],
+    "anticipa": [
+      "funcion-subtotal"
+    ],
     "comprueba": [
       {
         "datos": [
