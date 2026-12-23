@@ -1,29 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/xlookup-y-xmatch/definicion": [
-    "BUSCARX",
-    "COINCIDIRX",
-    "lookup moderno"
-  ],
-  "analisis-de-datos/excel/xlookup-y-xmatch/busqueda-en-cualquier-direccion": [
-    "buscar izquierda",
-    "lookup inverso"
-  ],
-  "analisis-de-datos/excel/xlookup-y-xmatch/valor-si-no-se-encuentra": [
-    "if_not_found",
-    "faltantes"
-  ],
-  "analisis-de-datos/excel/xlookup-y-xmatch/primera-o-ultima-coincidencia": [
-    "search_mode",
-    "último pedido"
-  ],
-  "analisis-de-datos/excel/xlookup-y-xmatch/multiples-criterios": [
-    "XLOOKUP multiple criteria"
-  ],
-  "analisis-de-datos/excel/xlookup-y-xmatch/xmatch": [
-    "COINCIDIRX",
-    "posición"
-  ],
   "analisis-de-datos/excel/matrices-dinamicas/definicion": [
     "dynamic array",
     "spill",

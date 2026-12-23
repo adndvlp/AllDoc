@@ -316,6 +316,30 @@
     "busquedas-clasicas/busqueda-bidimensional/1": {
       "codigo": "=INDEX(Products!A2:D4,MATCH(\"P2\",Products!A2:A4,0),MATCH(\"price\",Products!A1:D1,0))",
       "salida": "300"
+    },
+    "xlookup-y-xmatch/definicion/1": {
+      "codigo": "=XLOOKUP(\"C2\",tCustomers[customer_id],tCustomers[name])",
+      "salida": "Luis"
+    },
+    "xlookup-y-xmatch/busqueda-en-cualquier-direccion/1": {
+      "codigo": "=XLOOKUP(\"Cable\",tProducts[product_name],tProducts[product_id])",
+      "salida": "P3"
+    },
+    "xlookup-y-xmatch/valor-si-no-se-encuentra/1": {
+      "codigo": "=XLOOKUP(\"P9\",tProducts[product_id],tProducts[price],\"No existe\")",
+      "salida": "No existe"
+    },
+    "xlookup-y-xmatch/primera-o-ultima-coincidencia/1": {
+      "codigo": "=XLOOKUP(\"C1\",tSales[customer_id],tSales[order_id],\"\",0,-1)",
+      "salida": "106"
+    },
+    "xlookup-y-xmatch/multiples-criterios/1": {
+      "codigo": "=(tSales[customer_id]=\"C2\")*(tSales[product_id]=\"P3\")\n=XLOOKUP(1,A1:A8,tSales[order_id],\"No existe\")",
+      "salida": "0\n0\n0\n0\n1\n0\n0\n0\n105"
+    },
+    "xlookup-y-xmatch/xmatch/1": {
+      "codigo": "=XMATCH(\"C3\",tCustomers[customer_id])",
+      "salida": "3"
     }
   }
 }

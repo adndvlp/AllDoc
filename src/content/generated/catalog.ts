@@ -1239,12 +1239,12 @@ group("analisis-de-datos/excel/busquedas-clasicas",[
   ["busqueda-bidimensional","Búsqueda bidimensional","Como al buscar un asiento, localiza primero la fila y después el lugar dentro de ella.",80,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/xlookup-y-xmatch",[
-  ["definicion","XLOOKUP y XMATCH","XLOOKUP recupera valores mediante rangos de búsqueda y retorno separados; XMATCH devuelve posiciones.",10,"excel-ironcalc"],
-  ["busqueda-en-cualquier-direccion","Búsqueda en cualquier dirección","Los rangos de búsqueda y retorno no dependen de su posición relativa.",20,"excel-ironcalc"],
-  ["valor-si-no-se-encuentra","Valor si no se encuentra","El cuarto argumento de XLOOKUP permite indicar una salida cuando no existe la clave.",30,"excel-ironcalc"],
-  ["primera-o-ultima-coincidencia","Primera o última coincidencia","El modo de búsqueda controla el sentido del recorrido.",40,"excel-ironcalc"],
-  ["multiples-criterios","Múltiples criterios","Una matriz de condiciones permite exigir varias coincidencias simultáneas.",50,"excel-ironcalc"],
-  ["xmatch","XMATCH","Devuelve la posición de la coincidencia, con modos de búsqueda configurables.",60,"excel-ironcalc"],
+  ["definicion","XLOOKUP y XMATCH","Imagina dos listas alineadas, una de códigos y otra de nombres. Encuentra el código en la primera y lee el mismo lugar de la segunda.",10,"excel-ironcalc"],
+  ["busqueda-en-cualquier-direccion","Búsqueda en cualquier dirección","Piensa en el índice de un libro. Si reconoces el título, puedes mirar hacia el margen izquierdo y leer su número.",20,"excel-ironcalc"],
+  ["valor-si-no-se-encuentra","Valor si no se encuentra","Piensa en un mostrador de información. Si el producto figura en la lista, anotas su precio. Si falta, escribes un aviso claro.",30,"excel-ironcalc"],
+  ["primera-o-ultima-coincidencia","Primera o última coincidencia","Pasa el dedo desde el final hasta encontrar al cliente. Si empiezas arriba y te detienes al verlo, podrías acabar en otra fila.",40,"excel-ironcalc"],
+  ["multiples-criterios","Múltiples criterios","Asigna dos marcas a cada fila. Escribe un 1 por cada acierto y un 0 por cada fallo. Al multiplicarlas, solo queda 1 cuando se cumplen las dos condiciones.",50,"excel-ironcalc"],
+  ["xmatch","XMATCH","Cuenta los códigos desde el primer cliente, sin incluir el título. En cuanto leas C3, anota cuántos lugares llevas.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/matrices-dinamicas",[
   ["definicion","Matrices dinámicas","Una fórmula de matriz dinámica devuelve varios valores desde una sola celda y se expande por la cuadrícula.",10,"excel-ironcalc"],

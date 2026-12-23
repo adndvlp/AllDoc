@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "xlookup-y-xmatch",
-    "label": "XLOOKUP y XMATCH",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/xlookup-y-xmatch/definicion",
-        "label": "Definición",
-        "description": "XLOOKUP recupera valores mediante rangos de búsqueda y retorno separados; XMATCH devuelve posiciones."
-      },
-      {
-        "id": "analisis-de-datos/excel/xlookup-y-xmatch/busqueda-en-cualquier-direccion",
-        "label": "Búsqueda en cualquier dirección",
-        "description": "Los rangos de búsqueda y retorno no dependen de su posición relativa."
-      },
-      {
-        "id": "analisis-de-datos/excel/xlookup-y-xmatch/valor-si-no-se-encuentra",
-        "label": "Valor si no se encuentra",
-        "description": "El cuarto argumento de XLOOKUP permite indicar una salida cuando no existe la clave."
-      },
-      {
-        "id": "analisis-de-datos/excel/xlookup-y-xmatch/primera-o-ultima-coincidencia",
-        "label": "Primera o última coincidencia",
-        "description": "El modo de búsqueda controla el sentido del recorrido."
-      },
-      {
-        "id": "analisis-de-datos/excel/xlookup-y-xmatch/multiples-criterios",
-        "label": "Múltiples criterios",
-        "description": "Una matriz de condiciones permite exigir varias coincidencias simultáneas."
-      },
-      {
-        "id": "analisis-de-datos/excel/xlookup-y-xmatch/xmatch",
-        "label": "XMATCH",
-        "description": "Devuelve la posición de la coincidencia, con modos de búsqueda configurables."
-      }
-    ]
-  },
-  {
     "key": "matrices-dinamicas",
     "label": "Matrices dinámicas",
     "children": [

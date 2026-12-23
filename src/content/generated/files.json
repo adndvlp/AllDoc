@@ -4454,27 +4454,27 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/xlookup-y-xmatch/busqueda-en-cualquier-direccion.mdx",
-      "sha256": "88932f68b484c2e0244faec72e9f371ed4415a869dcfb15673c7df53a3d33a7f"
+      "sha256": "1476f096b17f48f4895f58373d20f76383b6de196a7d3653730c5e3551d7daf7"
     },
     {
       "path": "docs/analisis-de-datos/excel/xlookup-y-xmatch/definicion.mdx",
-      "sha256": "f21b386842ff5065ac88d2c783bdef00b1f07fe4c2d7ad04087948e4f46c21eb"
+      "sha256": "c174368e0d9760974c472a5bf9af4dbf978aeeaffd8be6aaf1f48d7ec6f9d565"
     },
     {
       "path": "docs/analisis-de-datos/excel/xlookup-y-xmatch/multiples-criterios.mdx",
-      "sha256": "9d81786e18080838cdc07fd51c9bf6e7f0912a09139744ab8ca8044263590b45"
+      "sha256": "36e3334a7f9548277611503ccda55aad0b4776249bc47dac62677bb26f281687"
     },
     {
       "path": "docs/analisis-de-datos/excel/xlookup-y-xmatch/primera-o-ultima-coincidencia.mdx",
-      "sha256": "4a1ede324a5a3e5a07561c7f7f2beedc246857020ef835396ad91e5dacff6362"
+      "sha256": "5144792cb2b634b1265607e4c20f85026852ec2c23db9f7776820986e4e8f47f"
     },
     {
       "path": "docs/analisis-de-datos/excel/xlookup-y-xmatch/valor-si-no-se-encuentra.mdx",
-      "sha256": "054fdd8d777ba78a0d64ca1b1901e575f300e1a1b76a50500d5d9a1bf74f9cf6"
+      "sha256": "0d7ad86e82eebe2ee325593c746bd52d85ce915db157cdbb6d47521af4bfa382"
     },
     {
       "path": "docs/analisis-de-datos/excel/xlookup-y-xmatch/xmatch.mdx",
-      "sha256": "282109596e1d2533e60fcb8aa4d1ea4bbaea0d05a821c6278549cd22dd70255f"
+      "sha256": "034fc3446c1484d367639e08c44f7b320d7998fc084cc078583358aea5ca54a3"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/agregacion/average-weighted.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "f8cbc9550702c2a8bf7cacf752de98385225532527ec1e3829d8b74f694fbc49"
+      "sha256": "6e409b48e93656a3a6a411f585ad796aac848789a85b8efa5f790974802cc6c4"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "572424829931761f276ade8638bbb59787cbe469df3fde8a122d0db8b8fb2db8"
+      "sha256": "3f97368fd2e56248aecbd3a665013364b1320c8c9733c298afd7b09e096ee55a"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "aa504d4fe30ca83e5ba5bb462ffe866235745a6cfec7bddb9b5483ea37af1c4f"
+      "sha256": "6240c4f88163f2f2e6ce6bb18f2c9ed9d12a26ad53864df1c6e450dd621a1495"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19899,10 +19899,6 @@
     {
       "path": "src/content/notes/excel/validacion-de-datos.ts",
       "sha256": "282830a01d64c13e7ff5d3df56dd755e3d3edacfce6b0107452b6ade82c88e1a"
-    },
-    {
-      "path": "src/content/notes/excel/xlookup-y-xmatch.ts",
-      "sha256": "49883e8c782cbc2c4f8d9605dba45d726837e7f78251085b4f85d97112754421"
     },
     {
       "path": "src/content/notes/google-sheets/agregacion.ts",
@@ -22419,6 +22415,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-de-excel.ts",
       "sha256": "f487c99c36a28ce6e68302c3192b79798565098c4b781b3684e0b7951e07cdf9"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/xlookup-y-xmatch.ts",
+      "sha256": "d94261dd4c7bb76705bcadad7bdbef5258741d87b6f2bcc2fcad746ee824e592"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",
