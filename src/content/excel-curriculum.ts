@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "ordenar-y-filtrar",
-    "label": "Ordenar y filtrar",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/ordenar-y-filtrar/definicion",
-        "label": "Definición",
-        "description": "Ordenar reorganiza registros; filtrar oculta filas que no cumplen criterios sin borrarlas."
-      },
-      {
-        "id": "analisis-de-datos/excel/ordenar-y-filtrar/orden-ascendente-y-descendente",
-        "label": "Orden ascendente y descendente",
-        "description": "Organiza números, fechas o texto según el criterio elegido."
-      },
-      {
-        "id": "analisis-de-datos/excel/ordenar-y-filtrar/orden-por-varias-columnas",
-        "label": "Orden por varias columnas",
-        "description": "Usa niveles de ordenamiento; los secundarios resuelven empates."
-      },
-      {
-        "id": "analisis-de-datos/excel/ordenar-y-filtrar/filtros-por-valor-y-condicion",
-        "label": "Filtros por valor y condición",
-        "description": "Los filtros permiten seleccionar valores, intervalos, patrones y condiciones de fechas."
-      },
-      {
-        "id": "analisis-de-datos/excel/ordenar-y-filtrar/top-n-y-filtro-avanzado",
-        "label": "Top N y filtro avanzado",
-        "description": "Top N selecciona valores extremos; Filtro avanzado usa un rango de criterios."
-      }
-    ]
-  },
-  {
     "key": "limpieza-y-transformacion-de-datos",
     "label": "Limpieza y transformación de datos",
     "children": [

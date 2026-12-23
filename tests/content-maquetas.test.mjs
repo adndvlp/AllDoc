@@ -414,6 +414,46 @@ test('interfaz · los cuadros Pegado especial y Buscar y reemplazar muestran sus
   assert.match(render('interfaz', design), /Opciones de estilo de tabla \(Table Style Options\), a la derecha: ☑ Fila de encabezado, ☐ Fila de totales/);
 });
 
+test('interfaz · ordenar y filtrar: el embudo, el menú del encabezado y los cuadros de Excel', () => {
+  const datos = [['status', 'amount'], ['completed', '200'], ['cancelled', '600'], ['pending', '300']];
+  const hoja = {datos, mostrar: 'A1:B4', seleccionar: 'A1', tabla: 'A1:B4', ocultas: [3, 4]};
+  const filtered = render('interfaz', interfaz({app: 'excel', hoja: {...hoja, filtro: 'A1'}, descripcion: 'Un filtro.'}, context));
+  // Solo la columna filtrada cambia su botón ▾ por un embudo, y se dice en el texto alternativo.
+  assert.match(filtered, /data-table="encabezado">status<span[^>]*data-filtered="true"[^>]*><svg/);
+  assert.match(filtered, /data-table="encabezado">amount<span[^>]*>▾</);
+  assert.match(filtered, /el botón de A1 muestra un embudo porque esa columna tiene un filtro/);
+  assert.match(filtered, /Filas ocultas: 3, 4\./);
+  // Los dos tonos alternan entre las filas visibles.
+  const bands = interfaz({app: 'excel', hoja: {...hoja, datos: [...datos, ['completed', '300']], mostrar: 'A1:B5', tabla: 'A1:B5'}, descripcion: 'Dos filas visibles.'}, context);
+  assert.deepEqual(bands.hoja.rows.map(row => [row.number, row.cells[0].tabla]), [[1, 'encabezado'], [2, 'banda'], [5, 'fila']]);
+  const both = render('interfaz', interfaz({app: 'excel', hoja: {...hoja, filtro: ['A1', 'B1']}, descripcion: 'Dos filtros.'}, context));
+  assert.match(both, /los botones de A1 y B1 muestran un embudo porque esas columnas tienen un filtro/);
+  for (const filtro of ['A2', 'C1', 'status']) {
+    assert.throws(() => interfaz({app: 'excel', hoja: {...hoja, filtro}, descripcion: 'x'}, context), /encabezado visible de una columna de hoja\.tabla/);
+  }
+  // El menú solo dibuja Borrar filtro y las condiciones abiertas si la ficha los escribe.
+  const menu = {app: 'excel-filtro', resaltar: 'valores', valores: {valores: ['☐ (Seleccionar todo)', '☐ cancelled', '☑ completed', '☐ pending']}, descripcion: 'Menú.'};
+  const closed = render('interfaz', interfaz(menu, context));
+  assert.match(closed, /Lista de valores \(List of values\), debajo, con una casilla por valor: ☐ \(Seleccionar todo\), ☐ cancelled, ☑ completed, ☐ pending\./);
+  assert.doesNotMatch(closed, /Borrar filtro|Mayor o igual/);
+  const submenu = render('interfaz', interfaz({...menu, valores: {condiciones: 'Filtros de número ▸', submenu: ['Es igual a…', 'Mayor o igual que…']}, elegir: {submenu: 'Mayor o igual que…'}}, context));
+  assert.match(submenu, /Mayor o igual que… \(elegida\)/);
+  // Los cuadros que abren esas opciones.
+  const custom = {app: 'excel-autofiltro-personalizado', valores: {columna: 'amount', 'primera-condicion': ['es mayor o igual a', '200']}, descripcion: 'Condición.'};
+  const one = render('interfaz', interfaz(custom, context));
+  assert.match(one, /Mostrar las filas en las cuales:<\/span><span[^>]*>amount</);
+  assert.doesNotMatch(one, /data-zone="segunda-condicion"/);
+  assert.match(render('interfaz', interfaz({app: 'excel-diez-mejores', valores: {mostrar: ['superiores', '2', 'elementos']}, descripcion: 'Dos mejores.'}, context)),
+    /Mostrar \(Show\), en el centro del cuadro: superiores, 2, elementos\./);
+  const levels = {app: 'excel-ordenar', valores: {'primer-nivel': ['order_date', 'Valores de celda', 'De más antiguos a más recientes']}, descripcion: 'Un nivel.'};
+  assert.doesNotMatch(render('interfaz', interfaz(levels, context)), /Luego por/);
+  assert.match(render('interfaz', interfaz({...levels, valores: {...levels.valores, 'segundo-nivel': ['order_id', 'Valores de celda', 'De menor a mayor']}}, context)), /Luego por/);
+  assert.match(render('interfaz', interfaz({app: 'excel-filtro-avanzado', valores: {'rango-de-la-lista': '$A$1:$A$5', 'registros-unicos': '☑ Solo registros únicos'}, descripcion: 'Únicos.'}, context)),
+    /Rango de la lista:<\/span><span[^>]*>\$A\$1:\$A\$5<[\s\S]*☑ Solo registros únicos/);
+  assert.match(render('interfaz', interfaz({app: 'excel-advertencia-al-ordenar', valores: {accion: ['○ Ampliar la selección', '◉ Continuar con la selección actual']}, descripcion: 'Aviso.'}, context)),
+    /¿Qué desea hacer\? \(What do you want to do\?\), en el centro del aviso: ○ Ampliar la selección, ◉ Continuar con la selección actual\./);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

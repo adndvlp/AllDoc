@@ -295,6 +295,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1261",
@@ -303,6 +304,7 @@ export const notes: Record<string, Note> = {
                         "value": "1890"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1261",
@@ -317,6 +319,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1262",
@@ -325,6 +328,7 @@ export const notes: Record<string, Note> = {
                         "value": ""
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1262",
@@ -939,6 +943,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1311",
@@ -947,6 +952,7 @@ export const notes: Record<string, Note> = {
                         "value": "500"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1311",
@@ -961,6 +967,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1312",
@@ -969,6 +976,7 @@ export const notes: Record<string, Note> = {
                         "value": ""
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1312",
@@ -1270,6 +1278,7 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "filtrada": false,
                     "lista": false,
                     "propuesta": false,
                     "ref": "A1311",
@@ -1278,6 +1287,7 @@ export const notes: Record<string, Note> = {
                     "value": "500"
                   },
                   {
+                    "filtrada": false,
                     "lista": false,
                     "propuesta": false,
                     "ref": "B1311",
@@ -1292,6 +1302,7 @@ export const notes: Record<string, Note> = {
               {
                 "cells": [
                   {
+                    "filtrada": false,
                     "lista": false,
                     "propuesta": false,
                     "ref": "A1312",
@@ -1300,6 +1311,7 @@ export const notes: Record<string, Note> = {
                     "value": ""
                   },
                   {
+                    "filtrada": false,
                     "lista": false,
                     "propuesta": false,
                     "ref": "B1312",
@@ -1726,6 +1738,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1281",
@@ -1734,6 +1747,7 @@ export const notes: Record<string, Note> = {
                         "value": "32"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1281",
@@ -1748,6 +1762,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1282",
@@ -1756,6 +1771,7 @@ export const notes: Record<string, Note> = {
                         "value": ""
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1282",
@@ -2557,6 +2573,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1271",
@@ -2565,6 +2582,7 @@ export const notes: Record<string, Note> = {
                         "value": "262.5"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1271",
@@ -2579,6 +2597,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1272",
@@ -2587,6 +2606,7 @@ export const notes: Record<string, Note> = {
                         "value": ""
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1272",
@@ -3400,6 +3420,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1291",
@@ -3408,6 +3429,7 @@ export const notes: Record<string, Note> = {
                         "value": "200"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1291",
@@ -3422,6 +3444,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1292",
@@ -3430,6 +3453,7 @@ export const notes: Record<string, Note> = {
                         "value": "300"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1292",
@@ -4046,6 +4070,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1321",
@@ -4054,6 +4079,7 @@ export const notes: Record<string, Note> = {
                         "value": "300"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1321",
@@ -4068,6 +4094,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1322",
@@ -4076,6 +4103,7 @@ export const notes: Record<string, Note> = {
                         "value": "300"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1322",
@@ -4745,6 +4773,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1301",
@@ -4753,6 +4782,7 @@ export const notes: Record<string, Note> = {
                         "value": "200"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1301",
@@ -4767,6 +4797,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1302",
@@ -4775,6 +4806,7 @@ export const notes: Record<string, Note> = {
                         "value": "500"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1302",
@@ -4789,6 +4821,7 @@ export const notes: Record<string, Note> = {
                   {
                     "cells": [
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "A1303",
@@ -4797,6 +4830,7 @@ export const notes: Record<string, Note> = {
                         "value": "1100"
                       },
                       {
+                        "filtrada": false,
                         "lista": false,
                         "propuesta": false,
                         "ref": "B1303",

@@ -13,6 +13,8 @@ function describe(zone: Zona, hoja: Datos['hoja']) {
       + (hoja.relleno ? `; el controlador de relleno, un cuadrito, está en la esquina inferior derecha de ${hoja.relleno}` : '')
       + (hoja.propuesta ? `; ${hoja.propuesta} se ve en gris: es lo que Excel propone y aún no está escrito` : '')
       + (hoja.tabla ? `; ${hoja.tabla} es una tabla de Excel: su primera fila lleva los encabezados, cada uno con un botón de filtro (▾), y las filas alternan dos tonos` : '')
+      + (hoja.filtro ? '; ' + (hoja.filtro.length === 1 ? `el botón de ${hoja.filtro[0]} muestra un embudo porque esa columna tiene un filtro`
+        : `los botones de ${new Intl.ListFormat('es').format(hoja.filtro)} muestran un embudo porque esas columnas tienen un filtro`) : '')
       + (hoja.lista ? `; ${hoja.lista} lleva a su derecha el botón de su lista (▾)` : '')
     : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
@@ -30,7 +32,8 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
       {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}
         data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-table={cell.tabla ?? undefined}>
-        {cell.value}{(cell.tabla === 'encabezado' || cell.lista) && <span className={styles.filter}>▾</span>}</td>)}
+        {cell.value}{(cell.tabla === 'encabezado' || cell.lista) && <span className={styles.filter} data-filtered={cell.filtrada || undefined}>
+          {cell.filtrada ? <svg viewBox="0 0 12 12" width="1em" height="1em" fill="currentColor"><path d="M1 1h10L7.5 6v5L4.5 9V6z" /></svg> : '▾'}</span>}</td>)}
     </tr>)}</tbody>
   </table></div>;
 }

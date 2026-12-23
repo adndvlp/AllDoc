@@ -1269,11 +1269,11 @@ group("analisis-de-datos/excel/formulas-reutilizables-y-matrices",[
   ["offset-e-indirect","OFFSET e INDIRECT","Puedes guiar a alguien hasta una casa de dos maneras. Una es decir «desde la farmacia, una puerta más abajo». La otra es darle la dirección escrita en un papel.",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/ordenar-y-filtrar",[
-  ["definicion","Ordenar y filtrar","Ordenar reorganiza registros; filtrar oculta filas que no cumplen criterios sin borrarlas.",10,"excel-ironcalc"],
-  ["orden-ascendente-y-descendente","Orden ascendente y descendente","Organiza números, fechas o texto según el criterio elegido.",20,"excel-ironcalc"],
-  ["orden-por-varias-columnas","Orden por varias columnas","Usa niveles de ordenamiento; los secundarios resuelven empates.",30,"excel-ironcalc"],
-  ["filtros-por-valor-y-condicion","Filtros por valor y condición","Los filtros permiten seleccionar valores, intervalos, patrones y condiciones de fechas.",40,"excel-ironcalc"],
-  ["top-n-y-filtro-avanzado","Top N y filtro avanzado","Top N selecciona valores extremos; Filtro avanzado usa un rango de criterios.",50,"excel-ironcalc"],
+  ["definicion","Ordenar y filtrar","Imagina un montón de tarjetas, una por pedido. Ordenar es cambiarlas de sitio: siguen todas, en otro orden. Filtrar es apartar un momento las que no te interesan: las demás se quedan como estaban.",10,"excel-ironcalc"],
+  ["orden-ascendente-y-descendente","Orden ascendente y descendente","Puedes colocar a varias personas por estatura empezando por la más baja o por la más alta. Las personas son las mismas; cambia el sentido.",20,"excel-ironcalc"],
+  ["orden-por-varias-columnas","Orden por varias columnas","Una lista de clase va por apellido. Cuando dos personas comparten apellido, decide el nombre.",30,"excel-ironcalc"],
+  ["filtros-por-valor-y-condicion","Filtros por valor y condición","Piensa en dos coladores, uno debajo del otro. Al final solo queda lo que pasa por los dos.",40,"excel-ironcalc"],
+  ["top-n-y-filtro-avanzado","Top N y filtro avanzado","Piensa en un concurso con dos premios. La segunda persona y las dos siguientes tienen los mismos puntos. Dejar fuera a dos sería injusto, así que se premia a las cuatro. Si pides los dos importes más altos, pasa igual:",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/limpieza-y-transformacion-de-datos",[
   ["definicion","Limpieza y transformación de datos","Limpiar datos consiste en corregir inconsistencias, tipos y duplicados sin perder información legítima.",10,"excel-ironcalc"],

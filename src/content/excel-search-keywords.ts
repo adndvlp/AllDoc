@@ -1,28 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/ordenar-y-filtrar/definicion": [
-    "sort",
-    "filter",
-    "ordenar datos"
-  ],
-  "analisis-de-datos/excel/ordenar-y-filtrar/orden-ascendente-y-descendente": [
-    "A-Z",
-    "Z-A",
-    "menor mayor"
-  ],
-  "analisis-de-datos/excel/ordenar-y-filtrar/orden-por-varias-columnas": [
-    "custom sort",
-    "múltiples columnas"
-  ],
-  "analisis-de-datos/excel/ordenar-y-filtrar/filtros-por-valor-y-condicion": [
-    "autofilter",
-    "number filters",
-    "date filters"
-  ],
-  "analisis-de-datos/excel/ordenar-y-filtrar/top-n-y-filtro-avanzado": [
-    "top 10",
-    "advanced filter"
-  ],
   "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion": [
     "data cleaning",
     "calidad",

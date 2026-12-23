@@ -86,8 +86,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla y lista.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro y lista.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -119,7 +119,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     // Una tabla de Excel: la primera fila del rango lleva los encabezados con su botón de filtro y las demás alternan dos tonos.
     let tabla: string | null = null;
     const rows = result.rows.filter(row => !ocultas.includes(row.number)).map(row => ({
-      ...row, cells: row.cells.map(cell => ({...cell, propuesta: false, tabla: null as null | 'encabezado' | 'banda' | 'fila', lista: false})),
+      ...row, cells: row.cells.map(cell => ({...cell, propuesta: false, tabla: null as null | 'encabezado' | 'banda' | 'fila', lista: false, filtrada: false})),
     }));
     if (input.propuesta !== undefined) {
       const range = area(input.propuesta, 'En hoja.propuesta escribe la celda o el rango que Excel propone en gris, por ejemplo P4:P6.');
@@ -134,11 +134,20 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       for (const row of rows) for (const cell of row.cells) {
         const number = range.at(cell.ref);
         if (!number) continue;
-        cell.tabla = number === range.top ? 'encabezado' : (number - range.top) % 2 ? 'banda' : 'fila';
+        // Los dos tonos alternan entre las filas que se ven, como al filtrar en Excel.
+        const skipped = ocultas.filter(row => row > range.top && row < number).length;
+        cell.tabla = number === range.top ? 'encabezado' : (number - range.top - skipped) % 2 ? 'banda' : 'fila';
         count++;
       }
       if (!count) throw Error('Muestra en la maqueta alguna celda de hoja.tabla.');
       tabla = input.tabla as string;
+    }
+    // El encabezado de una columna filtrada cambia su botón ▾ por un embudo.
+    const filtro = input.filtro === undefined ? [] : [input.filtro].flat();
+    for (const ref of filtro) {
+      const cell = rows.flatMap(row => row.cells).find(item => item.ref === ref);
+      if (!cell || cell.tabla !== 'encabezado') throw Error('En hoja.filtro escribe el encabezado visible de una columna de hoja.tabla, por ejemplo G1.');
+      cell.filtrada = true;
     }
     // Una celda con su botón de lista (▾), como la de una fila de totales al seleccionarla.
     let lista: string | null = null;
@@ -150,7 +159,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       lista = input.lista as string;
     }
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
-      relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {})};
+      relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {})};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);

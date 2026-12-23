@@ -4266,23 +4266,23 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/ordenar-y-filtrar/definicion.mdx",
-      "sha256": "3870073ee978f6dde7aa06a7cbf604d5bbe481133ad1af86d2c3d0a104e4ce95"
+      "sha256": "7557ba7d232472f3aa5126302ba942be87895b7e74164c230e5f17ab8975cb36"
     },
     {
       "path": "docs/analisis-de-datos/excel/ordenar-y-filtrar/filtros-por-valor-y-condicion.mdx",
-      "sha256": "05634123c37036ec79bd4733111c5d0d157e3af389ac65b7674ab512a3379d49"
+      "sha256": "e9a28aa2c0451c7fa1accd03362872b41ae363f0f0ef5d316dc04ecd935862e6"
     },
     {
       "path": "docs/analisis-de-datos/excel/ordenar-y-filtrar/orden-ascendente-y-descendente.mdx",
-      "sha256": "1ceeae11ad1048a6d829c947a8a9a547da60e474a3c45fbe9327a8eb5034fab2"
+      "sha256": "967f13c87d6ec0d906585744919048ca324df5b4224cd996295236449ad31782"
     },
     {
       "path": "docs/analisis-de-datos/excel/ordenar-y-filtrar/orden-por-varias-columnas.mdx",
-      "sha256": "40d3c74a6d022fbe89944e43627c241dd2445913ec71e61805c7d0e81d378cf9"
+      "sha256": "fecd3c8103ec1e50483ac45a8c0fe73c30ba19aeab3ff3a0a4d91c61ef52ea12"
     },
     {
       "path": "docs/analisis-de-datos/excel/ordenar-y-filtrar/top-n-y-filtro-avanzado.mdx",
-      "sha256": "1e442c6c5ddf2b1eb09a6be74cb5c41ce539b3a3dc2349167e458da77f582ab7"
+      "sha256": "8ffa4bfc44c7da83927e057797bdc503b0962954bf4b694533acbf68c713b744"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/append.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "43572ce246efac745928f881fe16dfa44d554748a2c74293124befbf170a591b"
+      "sha256": "b833a414901ef0f4dace0137aab3d2ef18f1cc81464fc83efb7bcc97d5fca8d5"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "dcc94c2ef343dd84cc829341ed24e0baa527e2f4efdd5aa49d2c9b025a1ecbb7"
+      "sha256": "de0a491c15839bb8a1628820ebc5a43096f2c79f7fe994bd578aa4097fc30453"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "a674c7eb90eb080f17b91ed49b97b4dff0c252fe6aac303a0c86e914d78ad249"
+      "sha256": "660d8f473deb2d8a3d5eb1c80f60a85af6f3354cd90590a16fbd74063bf21709"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19871,10 +19871,6 @@
     {
       "path": "src/content/notes/excel/office-scripts-y-automatizacion-de-flujos.ts",
       "sha256": "4917f78aa94c68e49c463fb17a6de775cf945b766cb9dae0a2f9dbc791cb560d"
-    },
-    {
-      "path": "src/content/notes/excel/ordenar-y-filtrar.ts",
-      "sha256": "e377d622ef61f0a7e4051871545d3bba37f2fa8d011574400614b6b86a8b59cd"
     },
     {
       "path": "src/content/notes/excel/power-query.ts",
@@ -22358,67 +22354,71 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones-condicionales.ts",
-      "sha256": "4a5b37916f7a1144b0aeb5bd0abdea2d4f4ac560d484d530067a7d3afc485491"
+      "sha256": "19dfddc578b83021f09bf1785ab9eb0769a90c6f55769e2e70572bda698dd665"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
-      "sha256": "a288971e5544a896976a2f3e8f572dd2a3af8e6abfa103635c6c916294dd7949"
+      "sha256": "36efe4a1a639222b0b134ce4bdf8412db1289c50c48c1b779c1d579a9bdca483"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas.ts",
-      "sha256": "43f10f4157deb4312e479ba108b3cd3a8ee0e8cf1466746fe5304d6e3f67eac0"
+      "sha256": "c44c5b365718a5498c4940a7b7e220adbfab5856d45d04e7ee97d9af945ea6c2"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
-      "sha256": "0bbfffa6213e0497c40c8088f9034e07fa0d012508dda372073d85477312e5e0"
+      "sha256": "68ddc8be5016394493e6155ff05a698eb5a8eef56003ebfe02e283bfb78dee6d"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/fechas-y-horas.ts",
-      "sha256": "130ce6edf911d9f3082c448d67355a4f155556affa085fc0b209ee3ed9a1fb99"
+      "sha256": "40112e07d00308774e4c3d7ece48b65297ac3759006918b7654232dbc88bd8b7"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-reutilizables-y-matrices.ts",
-      "sha256": "4012e2ae30a3b51791bf5a8df9fb3c77cb0982d7efd880a40cd5dc3f502d7a13"
+      "sha256": "a53a2bc533c2fc5b6d673caa2175ef356d36b91a6445a5eb7a11cff67634e5c6"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",
-      "sha256": "f7d4bd9995eedf1e80398a36cb8e68f9058aa7069426603615676d1ca9f986b6"
+      "sha256": "da2d562001e0f7e0235a20a8b4200433b5fac5146af75323e70ef371f44fd39f"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-de-texto.ts",
-      "sha256": "7644ca8f4be6335cf73c972549ff6b34829ab6731c9024597b4a30782779158e"
+      "sha256": "f189cb66b852a65a2519e1ef8df7314e3ef1dd22799baa22e7dd11098a344b7b"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-logicas.ts",
-      "sha256": "d0c92a41e9ab149258809251f90161608040ae0b49f3c91d3df3c462728b7fc2"
+      "sha256": "9f95034adcf053076bf845735dd18eff1da2cf4c900b683c1bd399cd7695c579"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-numericas.ts",
-      "sha256": "df1ffe33f5d1b729cf68b462e6bd33c8a96702fb18267556c2ab313bcc572548"
+      "sha256": "ee7d01b7678589d9dc6c20dbd4baed147100fc47c3a38651c2f4ccb874f4f70c"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "a8d56419a8d344286a9721da66c85206a0ee29664cf9af3c06b8f7a92cf85a4a"
+      "sha256": "ed7591e64765a6f475146d0a6f8db603a3024b8bbbd1b5a7dddfafa0c9ec737b"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/matrices-dinamicas.ts",
-      "sha256": "6d491dff0736ce74343f4ff21efb8934bb71e39e480fdc16876fc8572a27737d"
+      "sha256": "72e37ddfb3c869d72ca931a644174c65c7c02b00ea8a73bab602e3bd5418c3a9"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",
-      "sha256": "0bcdaba6e4af1f3230c14805b70303d2e0345a9b0507034e46bb47e2108fd97e"
+      "sha256": "9623ea1b63f368139830fb66bf4d9e2c990fb1b4b9ede1f80f8e14f325731384"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/ordenar-y-filtrar.ts",
+      "sha256": "c8568495be1a60213bd18ebaac222a0e5820bf47746a4ff31b6e841cd2edff5b"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",
-      "sha256": "c74255efc3875f9c35cc2e9d9906c0cd3571d493ffe568a3edacc7080e371de5"
+      "sha256": "fc717b428dffb586ebacd1b7fc779b70027f7e7ae1a6a92ccbb6810051888b1d"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-de-excel.ts",
-      "sha256": "f487c99c36a28ce6e68302c3192b79798565098c4b781b3684e0b7951e07cdf9"
+      "sha256": "d54ac73626b2843b3e610f9ed722ae73124c87aa1501725be7a66049670b3aa9"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/xlookup-y-xmatch.ts",
-      "sha256": "c0e9540f21fef960135a9ea22ab53c5432e2118f5cf68513bfa46182cd0fa07e"
+      "sha256": "4b253138d6444617710fab6712a1402d461ec98d7c6375152e1976ffe9e6989a"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",
