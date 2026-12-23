@@ -1,9 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/agregaciones/aggregate": [
-    "AGREGAR",
-    "ignorar errores"
-  ],
   "analisis-de-datos/excel/funciones-logicas/definicion": [
     "IF",
     "booleanos",

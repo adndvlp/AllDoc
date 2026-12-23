@@ -1,6 +1,640 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 import type {Note} from '../../../../authoring/contracts.ts';
 export const notes: Record<string, Note> = {
+  "analisis-de-datos/excel/agregaciones/aggregate": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "¿Qué da "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=AGGREGATE(4,6,A191:A193)"
+          },
+          {
+            "type": "text",
+            "value": "?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La función AGGREGATE se llama AGREGAR en español. En este ejemplo recibe tres argumentos."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "items": [
+            [
+              {
+                "datos": [
+                  {
+                    "type": "text",
+                    "value": "El primero elige el cálculo, como en SUBTOTAL. El 9 suma, el 1 calcula la media y el 4 busca el máximo."
+                  }
+                ],
+                "tipo": "texto"
+              }
+            ],
+            [
+              {
+                "datos": [
+                  {
+                    "type": "text",
+                    "value": "El segundo indica qué omitir. El 6 excluye los errores, como #DIV/0! (#¡DIV/0! en español), que aparece al dividir entre cero."
+                  }
+                ],
+                "tipo": "texto"
+              }
+            ],
+            [
+              {
+                "datos": [
+                  {
+                    "type": "text",
+                    "value": "El tercero señala el rango donde se encuentran los datos."
+                  }
+                ],
+                "tipo": "texto"
+              }
+            ]
+          ],
+          "start": null
+        },
+        "tipo": "lista"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Haz este ejemplo en Excel. El motor de la práctica web aún no admite AGGREGATE."
+              }
+            ],
+            "tipo": "texto"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, escribe 10 en A191, "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "=1/0"
+                      },
+                      {
+                        "type": "text",
+                        "value": " en A192 y 20 en A193. El error de A192 es intencional."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En B191, escribe "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "=AGGREGATE(9,6,A191:A193)"
+                      },
+                      {
+                        "type": "text",
+                        "value": " y pulsa Entrar."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En C191, escribe "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "=SUM(A191:A193)"
+                      },
+                      {
+                        "type": "text",
+                        "value": " y pulsa Entrar. Vuelve a seleccionar B191 para comparar los dos resultados."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/aggregate/1",
+        "resultado": [
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "En Scratch, después de pulsar Entrar, A191 muestra 10, A192 muestra el error #DIV/0! y A193 muestra 20. B191, seleccionada, muestra 30. C191 muestra #DIV/0!. La barra de fórmulas resaltada contiene =AGGREGATE(9,6,A191:A193).",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B",
+                  "C"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A191",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "10"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B191",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "30"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "C191",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "#DIV/0!"
+                      }
+                    ],
+                    "fija": false,
+                    "number": 191
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A192",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "#DIV/0!"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B192",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "C192",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 192
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A193",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "20"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B193",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "C193",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 193
+                  }
+                ],
+                "selection": "B191",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "B191"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=AGGREGATE(9,6,A191:A193)"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "B191 da 30 porque AGGREGATE suma 10 y 20. C191 muestra el mismo error que A192 porque SUM lo incluye en el cálculo."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Sumar los dos importes válidos"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "¿Qué fórmula da la media de A191:A193 sin el error, y cuánto es?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ensena": "funcion-aggregate",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Elegir la opción 0 para ignorar errores. Esa opción los incluye, así que "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=AGGREGATE(9,0,A191:A193)"
+          },
+          {
+            "type": "text",
+            "value": " devuelve #DIV/0!."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/aggregate",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "En una lista con 10, un error y 20, puedes sumar los dos números y dejar el error a la vista para revisarlo después."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "A191 contiene 10 y A193 contiene 20. A192 divide entre cero y muestra el error #DIV/0!. SUM sobre A191:A193 también da #DIV/0!. AGGREGATE con 9 y 6 omite el error y da 30, resaltado.",
+          "operacion": null,
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "celda",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "guarda",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "se ve",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "A191"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "10"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "10"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "A192"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "=1/0"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "#DIV/0!"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "A193"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "20"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "20"
+                  }
+                ]
+              ],
+              "nombre": "A191:A193"
+            },
+            {
+              "columnas": [
+                {
+                  "nombre": "cálculo",
+                  "resaltada": false
+                },
+                {
+                  "nombre": "resultado",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "SUM"
+                  },
+                  {
+                    "resaltada": false,
+                    "valor": "#DIV/0!"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": true,
+                    "valor": "AGGREGATE con 9 y 6"
+                  },
+                  {
+                    "resaltada": true,
+                    "valor": "30"
+                  }
+                ]
+              ],
+              "nombre": "resultados"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A sumar un rango aunque tenga un error, con AGGREGATE."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Tienes dos importes válidos y una división entre cero. SUM devuelve el error. ¿Cómo obtienes la suma de los dos importes sin borrar la fórmula que falló?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Omitir un error permite calcular con los datos disponibles. La celda que falló sigue necesitando revisión."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/aggregate-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Da 20. El 4 pide el máximo y el 6 deja fuera el error. Solo se comparan 10 y 20."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "inlineCode",
+            "value": "=AGGREGATE(1,6,A191:A193)"
+          },
+          {
+            "type": "text",
+            "value": " da 15. El 1 pide la media y el 6 excluye A192. La suma de 10 y 20 se divide entre 2."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "AGGREGATE",
+      "AGREGAR"
+    ],
+    "titulo": "AGGREGATE"
+  },
   "analisis-de-datos/excel/agregaciones/average": {
     "anticipa": [],
     "comprueba": [

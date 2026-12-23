@@ -1163,7 +1163,7 @@ group("analisis-de-datos/excel/agregaciones",[
   ["product","PRODUCT","SUM suma los números de un rango. PRODUCT los multiplica. Para dos unidades de 50, el cálculo es 2 por 50.",70,"excel-ironcalc"],
   ["large-y-small","LARGE y SMALL","Imagina los importes ordenados de mayor a menor. Para encontrar el segundo, recorre la lista desde arriba y detente en la segunda fila.",80,"excel-ironcalc"],
   ["subtotal","SUBTOTAL","Imagina que tapas con una hoja de papel los dos pedidos sin completar. Con el código 109, SUBTOTAL suma lo que queda a la vista.",90,"excel-ironcalc"],
-  ["aggregate","AGGREGATE","Resume un rango con opciones para ignorar errores u otras filas según la función.",100,"excel-ironcalc"],
+  ["aggregate","AGGREGATE","En una lista con 10, un error y 20, puedes sumar los dos números y dejar el error a la vista para revisarlo después.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-logicas",[
   ["definicion","Funciones lógicas","Las funciones lógicas permiten decidir un resultado según condiciones.",10,"excel-ironcalc"],

@@ -1,17 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "agregaciones",
-    "label": "Agregaciones",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/agregaciones/aggregate",
-        "label": "AGGREGATE",
-        "description": "Resume un rango con opciones para ignorar errores u otras filas según la función."
-      }
-    ]
-  },
-  {
     "key": "funciones-logicas",
     "label": "Funciones lógicas",
     "children": [

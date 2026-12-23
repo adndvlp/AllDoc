@@ -3458,7 +3458,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/aggregate.mdx",
-      "sha256": "3b86d122f2d1f79838611ef1b15ecc90ad4fb84b7a0e803ad603e558316095be"
+      "sha256": "224d55ad5ebb248128bb685d620c34298ca140904745d43e9d4e4d1ff3af8455"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/average.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "64fbd5aa1daa594909262c2710bd8141c43f18cca915656fdc9635e9f3126d64"
+      "sha256": "0faa4e4af7ef37ebb4420f2de78597ddc5dfa110e85115933f5183d21363625f"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "20e983cdcf0b8de61b11a9b7e8c92af480d1b987bacdcc67010d0a7cadc6beea"
+      "sha256": "51d15430ac4f0222a3701d303d08c0a0a507d3412a14828432b2ce83b24d566e"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "3d5989fc3d5a55a99a1e57d265487799a43d11f232dfe9b81aca82c19f85a115"
+      "sha256": "5ae5cb9a3a7f57c040269153af0e82742a277bc7e4a4853e0aa04fb5263d1097"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19811,10 +19811,6 @@
     {
       "path": "src/content/notes/excel/agregaciones-condicionales.ts",
       "sha256": "69c4a8d7c9d8d7c5b38cb052febd6717bf293081826956de7d46b21c202ee124"
-    },
-    {
-      "path": "src/content/notes/excel/agregaciones.ts",
-      "sha256": "27e4d73a6cdd8bfa65dddaf769dd7523f443c83bc0b28f7f40c838ed1f718707"
     },
     {
       "path": "src/content/notes/excel/analisis-de-escenarios.ts",
@@ -22402,7 +22398,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
-      "sha256": "7ea1f2774fdc7a8b9b8ef6ea371206650c488ea4ea1dbc43755c0a3711912402"
+      "sha256": "38b3a84f52bfdb49bf1703f6f76fa2aab390aa00f442821ae0c5e4afaa072eab"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",

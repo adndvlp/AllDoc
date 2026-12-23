@@ -115,3 +115,13 @@ test('Agregaciones · SUBTOTAL deja a la vista los seis pedidos completados, con
   const expected = sales.rows.flatMap((row, i) => row[6] === 'completed' ? [[i+1, row[0]]] : []);
   assert.deepEqual(grid.rows.slice(1).map(row => [row.number, row.cells[0].value]), expected);
 });
+
+test('Agregaciones · las dos alternativas de AGGREGATE conservan los errores y el texto después de #', () => {
+  const note = ficha('aggregate');
+  const idea = note.idea.find(block => block.tipo === 'datos').datos;
+  const view = note.ejemplos[0].resultado.find(block => block.tipo === 'interfaz').datos;
+  assert.match(idea.descripcion, /#DIV\/0!.*SUM.*#DIV\/0!.*AGGREGATE.*30/);
+  assert.match(view.descripcion, /A192.*#DIV\/0!.*B191.*30.*C191.*#DIV\/0!.*AGGREGATE/);
+  assert.equal(zona(view, 'cuadro-de-nombres'), 'B191');
+  assert.equal(zona(view, 'barra-de-formulas'), '=AGGREGATE(9,6,A191:A193)');
+});
