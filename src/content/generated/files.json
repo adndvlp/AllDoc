@@ -3942,27 +3942,27 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-numericas/abs-y-sign.mdx",
-      "sha256": "b9c7f3bc7523b670ccff2077ca73a4990230788fc8100fd4842d16d4f9296a50"
+      "sha256": "c8b131d512d496d14e2c7c833cd8d5b51a4f0cb040aeef8488faa5478c3e2724"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-numericas/ceiling-math-y-floor-math.mdx",
-      "sha256": "bb151177a334490ad37340deba6d0d2e1550564f6e00b1426063165bd81fd6bc"
+      "sha256": "50a9a56e36f46fc2b874a471e977c0d4f16416630f723545b7748b969a29fe30"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-numericas/definicion.mdx",
-      "sha256": "9ecf5884df7d0e1158b319cedf9dbece8d0940d292cbb2f61689853549adb957"
+      "sha256": "571fd1a9025b4271bce3a9c0f2067e24d6b832c52cf1b49bf8662c1303dd3535"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-numericas/int-y-trunc.mdx",
-      "sha256": "2e9ff161ef9e9f54cfb7d161ee9b31fe4d2aee475f78682c8c8205f4ab3b3e1f"
+      "sha256": "239bcadd29af9f28b85e4ea0bbd95e782e1bf029834637efd0523a2d8ff25406"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-numericas/mod-y-quotient.mdx",
-      "sha256": "af7508b954f4c6eb45a91b7c006da2257fbac65cf0861b7305a62007f5f9dcc8"
+      "sha256": "a8f9a798b73f1985e23fc6074ed56e94f4e11400c183c1653f61172558bf4198"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-numericas/round-roundup-y-rounddown.mdx",
-      "sha256": "db184b5808e3ff21ef71c5722fb0677e2dec27bf85dfd6f9a0855f5724b40b00"
+      "sha256": "05b46619315c5c77ab115ef67425885468072afb19240ae5bcafcdb3695f23b1"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/barras-y-columnas.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "7fdc0760a4da2d1777d8624e4494a5202b52d6b510786883633b24ff0c27a899"
+      "sha256": "a9cdd7cd76eda257ac412d541b3712e5017ffc17f7a358dec8c87ff3b9811377"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "6a9fa1f0616ed8ac5bf3e8814dc557dc94c33cecd6f752707eabd931760aa4ef"
+      "sha256": "d857665ef1f7cfa147f90dc390e8d666325d958f4685a17f04e46149942bb2d5"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "35aed4111cc03db157ab77fe659b590f56c1bf45236d537aa07a393fdfbe2eaf"
+      "sha256": "c3a822a2cdb69ea9c52f13fe58dbf061710d711070cc7e43c60c9a44342319b1"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19855,10 +19855,6 @@
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
       "sha256": "ab71f3079021fdfcfbe3317c4b9f3846867a90c5779bd616f59da92636c8c370"
-    },
-    {
-      "path": "src/content/notes/excel/funciones-numericas.ts",
-      "sha256": "f42a6e73d6469ffb1291a82867c15962ab9230a0b27615872f7ba6ba2dc25587"
     },
     {
       "path": "src/content/notes/excel/graficos.ts",
@@ -22405,8 +22401,12 @@
       "sha256": "d0c92a41e9ab149258809251f90161608040ae0b49f3c91d3df3c462728b7fc2"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-numericas.ts",
+      "sha256": "df1ffe33f5d1b729cf68b462e6bd33c8a96702fb18267556c2ab313bcc572548"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "12f692f6aca5bd3e6b48017a361e9ba949790632e8dd303cd8b17c0482dcd0a5"
+      "sha256": "a8d56419a8d344286a9721da66c85206a0ee29664cf9af3c06b8f7a92cf85a4a"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",

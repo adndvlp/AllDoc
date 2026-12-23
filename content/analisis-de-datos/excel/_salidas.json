@@ -216,6 +216,30 @@
     "funciones-de-texto/textsplit/1": {
       "codigo": "=TEXTSPLIT(\"C1-MX-Online\",\"-\")",
       "salida": "C1\tMX\tOnline"
+    },
+    "funciones-numericas/definicion/1": {
+      "codigo": "=ROUND(100/3,2)",
+      "salida": "33.33"
+    },
+    "funciones-numericas/round-roundup-y-rounddown/1": {
+      "codigo": "=ROUND(12.346,2)\n=ROUNDUP(12.341,2)\n=ROUNDDOWN(12.349,2)",
+      "salida": "12.35\n12.35\n12.34"
+    },
+    "funciones-numericas/int-y-trunc/1": {
+      "codigo": "=INT(-2.7)\n=TRUNC(-2.7)",
+      "salida": "-3\n-2"
+    },
+    "funciones-numericas/abs-y-sign/1": {
+      "codigo": "=ABS(Targets!C2-Targets!B2)\n=SIGN(Targets!C2-Targets!B2)",
+      "salida": "100\n-1"
+    },
+    "funciones-numericas/ceiling-math-y-floor-math/1": {
+      "codigo": "=CEILING.MATH(12,5)\n=FLOOR.MATH(12,5)",
+      "salida": "15\n10"
+    },
+    "funciones-numericas/mod-y-quotient/1": {
+      "codigo": "=QUOTIENT(17,5)\n=MOD(17,5)",
+      "salida": "3\n2"
     }
   }
 }

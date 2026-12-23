@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "funciones-numericas",
-    "label": "Funciones numéricas",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/funciones-numericas/definicion",
-        "label": "Definición",
-        "description": "Ajustan, redondean o transforman valores numéricos para cálculos y reportes."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-numericas/round-roundup-y-rounddown",
-        "label": "ROUND, ROUNDUP y ROUNDDOWN",
-        "description": "Redondean a una precisión; UP aleja de cero y DOWN acerca a cero."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-numericas/int-y-trunc",
-        "label": "INT y TRUNC",
-        "description": "INT baja al entero inferior; TRUNC elimina decimales hacia cero."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-numericas/abs-y-sign",
-        "label": "ABS y SIGN",
-        "description": "ABS devuelve magnitud sin signo; SIGN indica -1, 0 o 1."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-numericas/ceiling-math-y-floor-math",
-        "label": "CEILING.MATH y FLOOR.MATH",
-        "description": "Ajustan un valor al múltiplo superior o inferior."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-numericas/mod-y-quotient",
-        "label": "MOD y QUOTIENT",
-        "description": "MOD devuelve el residuo de una división; QUOTIENT su parte entera truncada."
-      }
-    ]
-  },
-  {
     "key": "fechas-y-horas",
     "label": "Fechas y horas",
     "children": [

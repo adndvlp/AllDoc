@@ -1209,12 +1209,12 @@ group("analisis-de-datos/excel/funciones-de-texto",[
   ["textsplit","TEXTSPLIT","Piensa en una tira de etiquetas unidas por guiones. Separa la tira por cada guion y coloca las etiquetas una al lado de otra.",110,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-numericas",[
-  ["definicion","Funciones numéricas","Ajustan, redondean o transforman valores numéricos para cálculos y reportes.",10,"excel-ironcalc"],
-  ["round-roundup-y-rounddown","ROUND, ROUNDUP y ROUNDDOWN","Redondean a una precisión; UP aleja de cero y DOWN acerca a cero.",20,"excel-ironcalc"],
-  ["int-y-trunc","INT y TRUNC","INT baja al entero inferior; TRUNC elimina decimales hacia cero.",30,"excel-ironcalc"],
-  ["abs-y-sign","ABS y SIGN","ABS devuelve magnitud sin signo; SIGN indica -1, 0 o 1.",40,"excel-ironcalc"],
-  ["ceiling-math-y-floor-math","CEILING.MATH y FLOOR.MATH","Ajustan un valor al múltiplo superior o inferior.",50,"excel-ironcalc"],
-  ["mod-y-quotient","MOD y QUOTIENT","MOD devuelve el residuo de una división; QUOTIENT su parte entera truncada.",60,"excel-ironcalc"],
+  ["definicion","Funciones numéricas","Imagina las dos cantidades posibles más cercanas. Entre 33.33 y 33.34, el reparto exacto queda más cerca de la primera.",10,"excel-ironcalc"],
+  ["round-roundup-y-rounddown","ROUND, ROUNDUP y ROUNDDOWN","Marca dos medidas vecinas. Para 12.341 metros, elegir la más cercana da 12.34. Si hay que cubrir todo el pedido tendrás que cortar 12.35.",20,"excel-ironcalc"],
+  ["int-y-trunc","INT y TRUNC","Imagina una regla de temperaturas. De izquierda a derecha aparecen -3, luego -2.7 y luego -2. Bajar hasta el entero de la izquierda y borrar la parte decimal te llevan a dos puntos distintos.",30,"excel-ironcalc"],
+  ["abs-y-sign","ABS y SIGN","Piensa en una línea con el cero en el centro. Dos puntos a cien pasos del centro pueden estar en lados opuestos.",40,"excel-ironcalc"],
+  ["ceiling-math-y-floor-math","CEILING.MATH y FLOOR.MATH","Cuenta de cinco en cinco. La cantidad 12 queda entre dos opciones de compra.",50,"excel-ironcalc"],
+  ["mod-y-quotient","MOD y QUOTIENT","Quita un grupo de cinco cada vez hasta que queden menos de cinco piezas. Cuenta cuántos grupos formaste y qué quedó en la mesa.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/fechas-y-horas",[
   ["definicion","Fechas y horas","Las fechas reales permiten extraer componentes, calcular intervalos y agrupar periodos.",10,"excel-ironcalc"],

@@ -8515,7 +8515,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Creer que mostrar menos decimales redondea el número. Si dos celdas guardan 0.4 y se ven sin decimales, cada una muestra 0, pero su suma, 0.8, se ve 1. Parece que 0 + 0 = 1. Para redondear de verdad hace falta una fórmula, que verás más adelante."
+            "value": "Si dos celdas guardan 0.4 y se muestran sin decimales, ambas parecen contener cero. Su suma es 0.8 y aparece como 1. Para entender de dónde sale ese 1, vuelve a mostrar un decimal. Más adelante usarás una fórmula para cambiar también la cantidad que entra en el cálculo."
           }
         ],
         "tipo": "texto"

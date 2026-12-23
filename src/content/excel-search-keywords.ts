@@ -1,31 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/funciones-numericas/definicion": [
-    "round",
-    "math",
-    "redondear"
-  ],
-  "analisis-de-datos/excel/funciones-numericas/round-roundup-y-rounddown": [
-    "REDONDEAR",
-    "redondear arriba abajo"
-  ],
-  "analisis-de-datos/excel/funciones-numericas/int-y-trunc": [
-    "ENTERO",
-    "TRUNCAR"
-  ],
-  "analisis-de-datos/excel/funciones-numericas/abs-y-sign": [
-    "valor absoluto",
-    "signo"
-  ],
-  "analisis-de-datos/excel/funciones-numericas/ceiling-math-y-floor-math": [
-    "techo",
-    "piso",
-    "múltiplos"
-  ],
-  "analisis-de-datos/excel/funciones-numericas/mod-y-quotient": [
-    "RESIDUO",
-    "COCIENTE"
-  ],
   "analisis-de-datos/excel/fechas-y-horas/definicion": [
     "date",
     "tiempo",
