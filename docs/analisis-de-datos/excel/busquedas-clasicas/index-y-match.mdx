@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/busquedas-clasicas';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/busquedas-clasicas/index-y-match")} />
+<ContentNote note={notes["analisis-de-datos/excel/busquedas-clasicas/index-y-match"]} ruta={{"antes":[{"titulo":"Argumentos y funciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones"},{"titulo":"Referencias","href":"/apuntes/analisis-de-datos/excel/referencias/definicion"},{"titulo":"Búsquedas clásicas","href":"/apuntes/analisis-de-datos/excel/busquedas-clasicas/definicion"},{"titulo":"MATCH","href":"/apuntes/analisis-de-datos/excel/busquedas-clasicas/match"},{"titulo":"INDEX","href":"/apuntes/analisis-de-datos/excel/busquedas-clasicas/index"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

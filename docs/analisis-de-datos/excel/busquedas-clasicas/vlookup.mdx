@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/busquedas-clasicas';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/busquedas-clasicas/vlookup")} />
+<ContentNote note={notes["analisis-de-datos/excel/busquedas-clasicas/vlookup"]} ruta={{"antes":[{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"Comparaciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/comparaciones"},{"titulo":"Búsquedas clásicas","href":"/apuntes/analisis-de-datos/excel/busquedas-clasicas/definicion"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

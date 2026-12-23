@@ -585,7 +585,7 @@ export const notes: Record<string, Note> = {
           },
           {
             "type": "text",
-            "value": " puede aparecer si se borra una columna que usaba una referencia. Los rótulos pueden cambiar con el idioma de Excel."
+            "value": " es un error de referencia. Puede aparecer si se borra una columna que la fórmula necesitaba. Los rótulos pueden cambiar con el idioma de Excel."
           }
         ],
         "tipo": "texto"
@@ -1132,7 +1132,7 @@ export const notes: Record<string, Note> = {
         "tipo": "texto"
       }
     ],
-    "referencia": "https://support.microsoft.com/es-es/excel/functions/detect-formula-errors-in-excel-function",
+    "referencia": "https://support.microsoft.com/es-es/excel/detect-formula-errors-in-excel",
     "requiere": [],
     "respuesta": [
       {
@@ -1182,7 +1182,9 @@ export const notes: Record<string, Note> = {
     ],
     "terminos": [
       "error de fórmula",
-      "errores de fórmula"
+      "errores de fórmula",
+      "error de referencia",
+      "#REF!"
     ],
     "titulo": "Errores frecuentes"
   },

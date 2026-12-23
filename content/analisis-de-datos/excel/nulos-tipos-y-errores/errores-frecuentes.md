@@ -3,8 +3,8 @@ titulo: Errores frecuentes
 orden: 60
 busqueda: ['#REF', '#VALUE', '#NAME', '#NUM']
 ensena: diagnostico-de-formulas
-terminos: [error de fórmula, errores de fórmula]
-referencia: https://support.microsoft.com/es-es/excel/functions/detect-formula-errors-in-excel-function
+terminos: [error de fórmula, errores de fórmula, error de referencia, '#REF!']
+referencia: https://support.microsoft.com/es-es/excel/detect-formula-errors-in-excel
 ---
 
 ## Qué aprenderás
@@ -30,7 +30,7 @@ descripcion: La primera señal, resaltada, apunta al divisor. Las demás orienta
 
 ## Definición precisa
 
-Un **error de fórmula** indica que el cálculo no pudo obtener el valor pedido. El código de la tabla identifica el tipo de problema. Por ejemplo, `#REF!` puede aparecer si se borra una columna que usaba una referencia. Los rótulos pueden cambiar con el idioma de Excel.
+Un **error de fórmula** indica que el cálculo no pudo obtener el valor pedido. El código de la tabla identifica el tipo de problema. Por ejemplo, `#REF!` es un error de referencia. Puede aparecer si se borra una columna que la fórmula necesitaba. Los rótulos pueden cambiar con el idioma de Excel.
 
 ```datos
 tablas:

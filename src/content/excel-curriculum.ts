@@ -1,52 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "busquedas-clasicas",
-    "label": "Búsquedas clásicas",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/definicion",
-        "label": "Definición",
-        "description": "Las búsquedas recuperan información de otra tabla usando una clave compartida."
-      },
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/vlookup",
-        "label": "VLOOKUP",
-        "description": "Busca en la primera columna de un rango y devuelve una columna a su derecha."
-      },
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/hlookup",
-        "label": "HLOOKUP",
-        "description": "Busca en la primera fila y devuelve una fila inferior."
-      },
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/coincidencia-aproximada",
-        "label": "Coincidencia aproximada",
-        "description": "Encuentra un umbral cuando no se necesita igualdad exacta."
-      },
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/match",
-        "label": "MATCH",
-        "description": "Devuelve la posición relativa de una coincidencia."
-      },
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/index",
-        "label": "INDEX",
-        "description": "Recupera un valor por posición de fila y columna."
-      },
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/index-y-match",
-        "label": "INDEX y MATCH",
-        "description": "Combina búsqueda de posición y extracción de valor, sin exigir que la columna de retorno esté a la derecha."
-      },
-      {
-        "id": "analisis-de-datos/excel/busquedas-clasicas/busqueda-bidimensional",
-        "label": "Búsqueda bidimensional",
-        "description": "Localiza una fila y una columna por sus encabezados."
-      }
-    ]
-  },
-  {
     "key": "xlookup-y-xmatch",
     "label": "XLOOKUP y XMATCH",
     "children": [

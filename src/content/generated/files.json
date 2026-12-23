@@ -3562,35 +3562,35 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/busqueda-bidimensional.mdx",
-      "sha256": "d9578b4bf4300e1d33134815a07096d4399c4acd9b05c3d949b12d163e1c10fa"
+      "sha256": "5b99f1f57b4bf7c27339543910e7994192755e389e0a48dceda06966fd099020"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/coincidencia-aproximada.mdx",
-      "sha256": "6adda04e348fa79cd62397c89b90995611dcf88f7752282a2ff1fbeb800553f4"
+      "sha256": "873c48b54887c2de4949013f8cabe7fafb3ef869807837b89835f19e4e8c647e"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/definicion.mdx",
-      "sha256": "bf033042e76267b8a718a1ef4e15ab17a7680851844cfc58d89e1c0c9c464409"
+      "sha256": "9ff6224388e944a0cd5929fb933110b7cc85dafb914b7366ddd7c3b61bf584db"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/hlookup.mdx",
-      "sha256": "8e2534e3902b26efcc9f61e9cc0bf5ed7ec9c310c771d9590468099b76b3a10b"
+      "sha256": "156c1f6cad0e1821327f64f437144e3830fc48340947a89b0f623383b7eaaff2"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/index-y-match.mdx",
-      "sha256": "b77a3fc969588346cdae7cc69a86e0d32d091150eec64427755bdd7e6c92e1d9"
+      "sha256": "7616f4475ea8a01b3275c0b1b966bceea80c7635087c8d480a2e688745caba2e"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/index.mdx",
-      "sha256": "f89f8f43768c92f51e6e0789b2496be0e94053a7499f3a8bf8bd26a99adc0712"
+      "sha256": "d788647710c79f867f7d855571c7490a535bdd1098b717f4d8c2f8b4a53678e1"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/match.mdx",
-      "sha256": "c795df360df469029f3d620925b3045d12ac455bb5372ba4adc347de0f9d8def"
+      "sha256": "dbce2b8e67bd6b0b1d16e0f0f8a3e46eda135b71bbf7dd9ead4ef2bac3af86e8"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/vlookup.mdx",
-      "sha256": "5d9e45a4421192419c17317d56a78e8180dfd0225718d60d1a925f8112ed1ed6"
+      "sha256": "c36ec05cb2443482c4b61d274cb554e2dff7a24c72c03e0bb934361228537cd8"
     },
     {
       "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/completitud-y-rangos.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "cef1c2aa842e705e36a0da1be814baab8eab75b026923a9c5f641d3b3d3a50c9"
+      "sha256": "f8cbc9550702c2a8bf7cacf752de98385225532527ec1e3829d8b74f694fbc49"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "7a0f9939872a8b8cbc11b7ef85d3fea8ddc98d6dd02acbe04648c0358647d033"
+      "sha256": "572424829931761f276ade8638bbb59787cbe469df3fde8a122d0db8b8fb2db8"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "a53e06ab2e2b334b0e7032b7020a5a0bf92f71703c61d2eff2dbab5619f0eb7b"
+      "sha256": "aa504d4fe30ca83e5ba5bb462ffe866235745a6cfec7bddb9b5483ea37af1c4f"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19819,10 +19819,6 @@
     {
       "path": "src/content/notes/excel/auditoria-y-rendimiento.ts",
       "sha256": "a8b661a9d39a8fd087f6ba741654abf8ad86317d7eba86896c1386cb24b4f580"
-    },
-    {
-      "path": "src/content/notes/excel/busquedas-clasicas.ts",
-      "sha256": "3cdcfb9f49a146cef814b09f0d97d5a423773421012256a3674b98c374525882"
     },
     {
       "path": "src/content/notes/excel/control-de-calidad-y-conciliacion.ts",
@@ -22381,6 +22377,10 @@
       "sha256": "a288971e5544a896976a2f3e8f572dd2a3af8e6abfa103635c6c916294dd7949"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas.ts",
+      "sha256": "fe656a127054c9657d1ac299e40523e96e1466a8b2ed10cb81d7749a33c876b1"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
       "sha256": "0bbfffa6213e0497c40c8088f9034e07fa0d012508dda372073d85477312e5e0"
     },
@@ -22410,7 +22410,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",
-      "sha256": "c674063a70c352a94cc1e5d31ae62c92aa8f417eb67700c782e3dc0f101c0d15"
+      "sha256": "0bcdaba6e4af1f3230c14805b70303d2e0345a9b0507034e46bb47e2108fd97e"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",

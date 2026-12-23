@@ -1,39 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/busquedas-clasicas/definicion": [
-    "lookup",
-    "cruzar tablas",
-    "buscar id"
-  ],
-  "analisis-de-datos/excel/busquedas-clasicas/vlookup": [
-    "BUSCARV",
-    "búsqueda vertical"
-  ],
-  "analisis-de-datos/excel/busquedas-clasicas/hlookup": [
-    "BUSCARH",
-    "horizontal"
-  ],
-  "analisis-de-datos/excel/busquedas-clasicas/coincidencia-aproximada": [
-    "VLOOKUP TRUE",
-    "bandas",
-    "tramos"
-  ],
-  "analisis-de-datos/excel/busquedas-clasicas/match": [
-    "COINCIDIR",
-    "índice"
-  ],
-  "analisis-de-datos/excel/busquedas-clasicas/index": [
-    "INDICE",
-    "index"
-  ],
-  "analisis-de-datos/excel/busquedas-clasicas/index-y-match": [
-    "INDICE COINCIDIR",
-    "buscar izquierda"
-  ],
-  "analisis-de-datos/excel/busquedas-clasicas/busqueda-bidimensional": [
-    "INDEX MATCH MATCH",
-    "doble búsqueda"
-  ],
   "analisis-de-datos/excel/xlookup-y-xmatch/definicion": [
     "BUSCARX",
     "COINCIDIRX",

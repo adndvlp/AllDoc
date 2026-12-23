@@ -1229,14 +1229,14 @@ group("analisis-de-datos/excel/fechas-y-horas",[
   ["rangos-de-fechas","Rangos de fechas","Imagina una puerta que se abre al empezar enero y se cierra justo cuando comienza febrero.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/busquedas-clasicas",[
-  ["definicion","Búsquedas clásicas","Las búsquedas recuperan información de otra tabla usando una clave compartida.",10,"excel-ironcalc"],
-  ["vlookup","VLOOKUP","Busca en la primera columna de un rango y devuelve una columna a su derecha.",20,"excel-ironcalc"],
-  ["hlookup","HLOOKUP","Busca en la primera fila y devuelve una fila inferior.",30,"excel-ironcalc"],
-  ["coincidencia-aproximada","Coincidencia aproximada","Encuentra un umbral cuando no se necesita igualdad exacta.",40,"excel-ironcalc"],
-  ["match","MATCH","Devuelve la posición relativa de una coincidencia.",50,"excel-ironcalc"],
-  ["index","INDEX","Recupera un valor por posición de fila y columna.",60,"excel-ironcalc"],
-  ["index-y-match","INDEX y MATCH","Combina búsqueda de posición y extracción de valor, sin exigir que la columna de retorno esté a la derecha.",70,"excel-ironcalc"],
-  ["busqueda-bidimensional","Búsqueda bidimensional","Localiza una fila y una columna por sus encabezados.",80,"excel-ironcalc"],
+  ["definicion","Búsquedas clásicas","Piensa en un menú numerado. Primero localizas el número del plato y después lees el precio en esa misma línea.",10,"excel-ironcalc"],
+  ["vlookup","VLOOKUP","Baja por la columna de códigos. Al llegar a C3, avanza por la misma fila hasta el nombre. Si avanzas un lugar más, llegas al país.",20,"excel-ironcalc"],
+  ["hlookup","HLOOKUP","Recorre los meses como los títulos de las columnas de un calendario. Cuando encuentres el correcto, baja hasta la fila que contiene la meta.",30,"excel-ironcalc"],
+  ["coincidencia-aproximada","Coincidencia aproximada","Imagina una escalera de precios. Avanza mientras la venta alcance el siguiente escalón y detente en el último que alcanzaste.",40,"excel-ironcalc"],
+  ["match","MATCH","Numera a partir del primer producto, como al contar personas en una fila. El cartel de la entrada queda fuera.",50,"excel-ironcalc"],
+  ["index","INDEX","Imagina tres cajones numerados. Eliges el número y lees lo que hay dentro.",60,"excel-ironcalc"],
+  ["index-y-match","INDEX y MATCH","Imagina dos listas que mantienen el mismo orden. Si el monitor es el segundo nombre, busca el segundo elemento de la lista de códigos.",70,"excel-ironcalc"],
+  ["busqueda-bidimensional","Búsqueda bidimensional","Como al buscar un asiento, localiza primero la fila y después el lugar dentro de ella.",80,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/xlookup-y-xmatch",[
   ["definicion","XLOOKUP y XMATCH","XLOOKUP recupera valores mediante rangos de búsqueda y retorno separados; XMATCH devuelve posiciones.",10,"excel-ironcalc"],

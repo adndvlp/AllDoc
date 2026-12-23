@@ -284,6 +284,38 @@
     "fechas-y-horas/rangos-de-fechas/1": {
       "codigo": "=SUMIFS(tSales[amount],tSales[status],\"completed\",tSales[order_date],\">=\"&DATE(2026,1,1),tSales[order_date],\"<\"&DATE(2026,2,1))",
       "salida": "500"
+    },
+    "busquedas-clasicas/definicion/1": {
+      "codigo": "=VLOOKUP(\"P2\",Products!A2:D4,4,FALSE)",
+      "salida": "300"
+    },
+    "busquedas-clasicas/vlookup/1": {
+      "codigo": "=VLOOKUP(\"C3\",Customers!A2:C6,2,FALSE)",
+      "salida": "Marta"
+    },
+    "busquedas-clasicas/hlookup/1": {
+      "codigo": "=HLOOKUP(\"Feb\",{\"Jan\",\"Feb\";600,650},2,FALSE)",
+      "salida": "650"
+    },
+    "busquedas-clasicas/coincidencia-aproximada/1": {
+      "codigo": "=VLOOKUP(300,{0,0;100,0.05;500,0.1},2,TRUE)",
+      "salida": "0.05"
+    },
+    "busquedas-clasicas/match/1": {
+      "codigo": "=MATCH(\"P3\",Products!A2:A4,0)",
+      "salida": "3"
+    },
+    "busquedas-clasicas/index/1": {
+      "codigo": "=INDEX(Products!B2:B4,2)",
+      "salida": "Monitor"
+    },
+    "busquedas-clasicas/index-y-match/1": {
+      "codigo": "=INDEX(Products!A2:A4,MATCH(\"Monitor\",Products!B2:B4,0))",
+      "salida": "P2"
+    },
+    "busquedas-clasicas/busqueda-bidimensional/1": {
+      "codigo": "=INDEX(Products!A2:D4,MATCH(\"P2\",Products!A2:A4,0),MATCH(\"price\",Products!A1:D1,0))",
+      "salida": "300"
     }
   }
 }
