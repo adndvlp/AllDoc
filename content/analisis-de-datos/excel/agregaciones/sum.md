@@ -60,7 +60,6 @@ app: excel
 resaltar: [barra-de-formulas, cuadricula]
 valores:
   barra-de-titulo: ventas.xlsx - Excel
-  cinta: [Archivo, Inicio, Insertar, Fórmulas, Datos]
   barra-de-formulas: '=SUM(tSales[amount])'
   pestanas: [Sales, SalesCopy, Customers, Products, Targets, Leads, Scratch, Jan, Feb]
 hoja:

@@ -5,6 +5,7 @@ ensena: funcion-count
 terminos: [COUNT, CONTAR]
 referencia: https://support.microsoft.com/es-es/excel/functions/count-function
 busqueda: [CONTAR, contar números]
+requiere: [analisis-de-datos/excel/libro-hojas-y-celdas/fecha-como-numero]
 ---
 
 ## Qué aprenderás
@@ -103,4 +104,4 @@ La columna order_date contiene ocho fechas. El 5 de febrero se repite. ¿Qué da
 
 ### Solución
 
-Da 8. «Fecha como número» explica que Excel guarda cada fecha como un número de serie. Las dos celdas con el 5 de febrero cuentan por separado.
+Da 8. «Fecha como número» explica cómo almacena Excel las fechas para hacer cálculos con ellas. Cada fecha cuenta como un número, incluso cuando aparece dos veces.

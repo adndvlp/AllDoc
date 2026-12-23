@@ -1785,7 +1785,9 @@ export const notes: Record<string, Note> = {
       }
     ],
     "referencia": "https://support.microsoft.com/es-es/excel/functions/count-function",
-    "requiere": [],
+    "requiere": [
+      "analisis-de-datos/excel/libro-hojas-y-celdas/fecha-como-numero"
+    ],
     "respuesta": [
       {
         "datos": [
@@ -1802,7 +1804,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Da 8. «Fecha como número» explica que Excel guarda cada fecha como un número de serie. Las dos celdas con el 5 de febrero cuentan por separado."
+            "value": "Da 8. «Fecha como número» explica cómo almacena Excel las fechas para hacer cálculos con ellas. Cada fecha cuenta como un número, incluso cuando aparece dos veces."
           }
         ],
         "tipo": "texto"
@@ -5771,7 +5773,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
-                  "propio": true,
+                  "propio": false,
                   "resaltada": false,
                   "valor": [
                     "Archivo",

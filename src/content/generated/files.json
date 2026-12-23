@@ -3466,7 +3466,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/count.mdx",
-      "sha256": "989583b7fd3a35c7718dc54e133f61a76d392e2ebadb7a8b63d0df657789f516"
+      "sha256": "9dd816785947484fc4bcde5fc1927ad0f42a9f2a549c507c92c55793e985b42d"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/counta-y-countblank.mdx",
@@ -3494,7 +3494,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/sum.mdx",
-      "sha256": "2750c47e67e06027ee5f78a924d0ca64614e1613069b2ed74f8d38720a895457"
+      "sha256": "0a6fac7fa5c958521fb7dbdbc0f0259120fc6f3ddaa9037e583c60b28fa40a3b"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/data-tables.mdx",
@@ -22398,7 +22398,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
-      "sha256": "38b3a84f52bfdb49bf1703f6f76fa2aab390aa00f442821ae0c5e4afaa072eab"
+      "sha256": "31b31eaf1bd5d51eb3fcbee0f9083fe412e71ec3ed90112e7342b40fbc84f344"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
