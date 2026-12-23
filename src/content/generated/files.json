@@ -3422,39 +3422,39 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/averageif-y-averageifs.mdx",
-      "sha256": "239819ffc38d69a09fad145fb0e505cb6a8afc01787c48bfb8203bf27fa6362d"
+      "sha256": "957300258013a6416b97a260c63c6d9c319cef3edd0aa431a5e094063e83dcb0"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/countif.mdx",
-      "sha256": "3fca1f77a6bc6dfd37a523eb61305b3c9d11df32bc582f82f23ee29c4d496792"
+      "sha256": "60c1a2cedcb115a057eddfe24828a80a227de579a4b2996e7bb5aa948037fb81"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/countifs.mdx",
-      "sha256": "5fe09ccdd9b6340a95db47a664796af915da6395585d96c357baec22ddfa8e86"
+      "sha256": "572e169ffe63b7a7323df6bdcf04dc6b0411f32ecb0b8ad9e5cbd31eb93e1f49"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/criterios-operadores-y-comodines.mdx",
-      "sha256": "6eaa755a510a1526849a14d4b744d5bdd11013d370ab833396f276cac4a84946"
+      "sha256": "321da6a2d1128407a15a5424bc44b7d7d9cea8c28b92541e649379941ffcf4fb"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/definicion.mdx",
-      "sha256": "92ce2871a69ad0aa2321de4a4f9f5d494d81e5a80de78bcff2f378db353c4345"
+      "sha256": "e47b37f37ec67daef6f53597c4de9861468aade0037db724bc885760ed82dca2"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/minifs-y-maxifs.mdx",
-      "sha256": "9797f762345b4da72f1f5074681e7df376c1f6bdd04a801189d8893ef08d5197"
+      "sha256": "9bca4216b67c14ce21fcd4cf7b3234b1ff011b374ac0eaf8ae9cb38c663d23de"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/sumif.mdx",
-      "sha256": "980effd6506c0bf58c5726c461b7e443ce8ba3488972f8565ff13c629b843316"
+      "sha256": "94e4bd85be144886f87c7b47f2ad5e3e7354e58328d8e61c6140733c28bc6071"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/sumifs.mdx",
-      "sha256": "96ecb285476ce4ab1dd4db29e429e426a35630867fe268081a1ee1d48c79ca8c"
+      "sha256": "bef4f631f0b92a10438457ea0f966b3b0157df8d8c0ad0453caaec2a22c138a7"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones-condicionales/sumproduct.mdx",
-      "sha256": "0b0156a3e3a734183c6e89ec85e2a883c00e09b119ce851b0dbe2ef3ffcb18d4"
+      "sha256": "cdb737138e4ba62a8e86f93f5caa4994b6cbf9fa97f58c72ff5c432a80000e4c"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/aggregate.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "bd2a189b23a8a41654d897f2a1fd817e818756904635a41a9b102b386fadcee2"
+      "sha256": "4aeff8282cdae7484ea6a7c8086f5481ec81d9729a8d7a9058688693dd84058a"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "216ffa4c3febeae9ce43b6f1bf570173df947f6cce89763026f0618b8bc6baac"
+      "sha256": "139f8f410c241e8ff36cd2babe2319b591870063645e8351880288ea67bb3f97"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "262e9b1c4f3835930a061f7fd6fb83a58e5c28f60c7835de5b49c6d0cda8bca1"
+      "sha256": "fe649b5efd04c758a21fb872164317bb989015c965c173801cf36848c8097128"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19807,10 +19807,6 @@
     {
       "path": "src/content/notes/dbt/unit-tests-y-contratos.ts",
       "sha256": "2cdf1923ec9168134465b7c5b73f6061ae9e2858d22084d1d41ffdd940ea7e92"
-    },
-    {
-      "path": "src/content/notes/excel/agregaciones-condicionales.ts",
-      "sha256": "69c4a8d7c9d8d7c5b38cb052febd6717bf293081826956de7d46b21c202ee124"
     },
     {
       "path": "src/content/notes/excel/analisis-de-escenarios.ts",
@@ -22389,6 +22385,10 @@
       "sha256": "10f33f6cbb24d2e19e5afbedde1c68e89b6254ac1200a7dd7af73fbd0c24ff01"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones-condicionales.ts",
+      "sha256": "cf57ee87536f23a0ac789609f6ceea18528ac853f93e05da593c4ea40b1ba90f"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
       "sha256": "a288971e5544a896976a2f3e8f572dd2a3af8e6abfa103635c6c916294dd7949"
     },
@@ -22410,7 +22410,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",
-      "sha256": "74c317134e12295d27ad4086210e2ebfd1b25590dd369407e52fdde68547f003"
+      "sha256": "c674063a70c352a94cc1e5d31ae62c92aa8f417eb67700c782e3dc0f101c0d15"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",

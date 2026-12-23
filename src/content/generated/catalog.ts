@@ -1185,15 +1185,15 @@ group("analisis-de-datos/excel/nulos-tipos-y-errores",[
   ["text","TEXT","Imagina una plantilla con cuatro huecos para el año, un guion y dos huecos para el mes.",80,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/agregaciones-condicionales",[
-  ["definicion","Agregaciones condicionales","Las funciones terminadas en IF o IFS resumen datos que satisfacen criterios.",10,"excel-ironcalc"],
-  ["sumif","SUMIF","Suma un rango cuando un criterio se cumple en otro.",20,"excel-ironcalc"],
-  ["sumifs","SUMIFS","Suma valores cuando se cumplen todos los criterios.",30,"excel-ironcalc"],
-  ["countif","COUNTIF","Cuenta celdas que coinciden con un criterio.",40,"excel-ironcalc"],
-  ["countifs","COUNTIFS","Cuenta filas que cumplen varios criterios.",50,"excel-ironcalc"],
-  ["averageif-y-averageifs","AVERAGEIF y AVERAGEIFS","Promedian valores seleccionados por uno o varios criterios.",60,"excel-ironcalc"],
-  ["minifs-y-maxifs","MINIFS y MAXIFS","Obtienen extremos numéricos entre filas que cumplen criterios.",70,"excel-ironcalc"],
-  ["criterios-operadores-y-comodines","Criterios, operadores y comodines","Los criterios pueden contener comparaciones y patrones de texto.",80,"excel-ironcalc"],
-  ["sumproduct","SUMPRODUCT","Multiplica elementos de rangos correspondientes y suma los productos; permite máscaras lógicas.",90,"excel-ironcalc"],
+  ["definicion","Agregaciones condicionales","Imagínate marcando las líneas pagadas de una cuenta. Al final sumas las cantidades de esas líneas y dejas las otras a la vista.",10,"excel-ironcalc"],
+  ["sumif","SUMIF","Recorre el canal de venta con un dedo y sigue la misma fila hasta su importe. Si el canal coincide, suma ese importe.",20,"excel-ironcalc"],
+  ["sumifs","SUMIFS","Imagina dos puertas seguidas. Primero pasan los pedidos por internet y después solo los completados.",30,"excel-ironcalc"],
+  ["countif","COUNTIF","Cada vez que el estado coincide haz una marca. Al terminar, cuenta las marcas aunque los importes sean distintos.",40,"excel-ironcalc"],
+  ["countifs","COUNTIFS","Recorre cada fila de izquierda a derecha. Marca la fila una sola vez si encuentras las dos respuestas que buscas.",50,"excel-ironcalc"],
+  ["averageif-y-averageifs","AVERAGEIF y AVERAGEIFS","Para calcular la media o promedio, suma los importes de los recibos válidos y divide el total entre el número de esos recibos.",60,"excel-ironcalc"],
+  ["minifs-y-maxifs","MINIFS y MAXIFS","Aparta las filas que no cumplen el requisito y compara solo las cifras que quedan.",70,"excel-ironcalc"],
+  ["criterios-operadores-y-comodines","Criterios, operadores y comodines","Un criterio puede funcionar como una barrera de altura o como una palabra a la que le faltan letras.",80,"excel-ironcalc"],
+  ["sumproduct","SUMPRODUCT","Como en un recibo, resuelve cada línea antes de sumar. Dos artículos de 100 y uno de 300 cuestan juntos 500.",90,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-de-texto",[
   ["definicion","Funciones de texto","Transforman cadenas para limpiar, separar, combinar y comparar identificadores o etiquetas.",10,"excel-ironcalc"],

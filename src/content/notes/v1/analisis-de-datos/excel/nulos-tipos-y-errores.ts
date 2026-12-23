@@ -2722,7 +2722,7 @@ export const notes: Record<string, Note> = {
           },
           {
             "type": "text",
-            "value": " da FALSE. La comparación se cumple, así que IF devuelve un texto sin caracteres."
+            "value": " da FALSE. La comparación se cumple, así que IF devuelve el texto vacío indicado por las dos comillas seguidas."
           }
         ],
         "tipo": "texto"

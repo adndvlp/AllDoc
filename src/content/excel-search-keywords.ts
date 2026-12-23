@@ -1,46 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/agregaciones-condicionales/definicion": [
-    "SUMIF",
-    "COUNTIFS",
-    "filtrar y agregar"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/sumif": [
-    "SUMAR.SI",
-    "suma condicional"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/sumifs": [
-    "SUMAR.SI.CONJUNTO",
-    "múltiples filtros"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/countif": [
-    "CONTAR.SI",
-    "frecuencia"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/countifs": [
-    "CONTAR.SI.CONJUNTO",
-    "contar filtros"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/averageif-y-averageifs": [
-    "PROMEDIO.SI",
-    "PROMEDIO.SI.CONJUNTO"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/minifs-y-maxifs": [
-    "MIN.SI.CONJUNTO",
-    "MAX.SI.CONJUNTO"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/criterios-operadores-y-comodines": [
-    ">=",
-    "*",
-    "?",
-    "tilde",
-    "criterio variable"
-  ],
-  "analisis-de-datos/excel/agregaciones-condicionales/sumproduct": [
-    "SUMAPRODUCTO",
-    "media ponderada",
-    "varios criterios"
-  ],
   "analisis-de-datos/excel/funciones-de-texto/definicion": [
     "texto",
     "strings",

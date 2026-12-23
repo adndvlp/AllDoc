@@ -103,4 +103,4 @@ Si una revisión usa `=IF(2>1,"","revisar")`, ¿cómo averiguas con ISBLANK si e
 
 ### Solución
 
-`=ISBLANK(IF(2>1,"","revisar"))` da FALSE. La comparación se cumple, así que IF devuelve un texto sin caracteres.
+`=ISBLANK(IF(2>1,"","revisar"))` da FALSE. La comparación se cumple, así que IF devuelve el texto vacío indicado por las dos comillas seguidas.

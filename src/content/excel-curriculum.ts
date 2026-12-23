@@ -1,57 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "agregaciones-condicionales",
-    "label": "Agregaciones condicionales",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/definicion",
-        "label": "Definición",
-        "description": "Las funciones terminadas en IF o IFS resumen datos que satisfacen criterios."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/sumif",
-        "label": "SUMIF",
-        "description": "Suma un rango cuando un criterio se cumple en otro."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/sumifs",
-        "label": "SUMIFS",
-        "description": "Suma valores cuando se cumplen todos los criterios."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/countif",
-        "label": "COUNTIF",
-        "description": "Cuenta celdas que coinciden con un criterio."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/countifs",
-        "label": "COUNTIFS",
-        "description": "Cuenta filas que cumplen varios criterios."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/averageif-y-averageifs",
-        "label": "AVERAGEIF y AVERAGEIFS",
-        "description": "Promedian valores seleccionados por uno o varios criterios."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/minifs-y-maxifs",
-        "label": "MINIFS y MAXIFS",
-        "description": "Obtienen extremos numéricos entre filas que cumplen criterios."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/criterios-operadores-y-comodines",
-        "label": "Criterios, operadores y comodines",
-        "description": "Los criterios pueden contener comparaciones y patrones de texto."
-      },
-      {
-        "id": "analisis-de-datos/excel/agregaciones-condicionales/sumproduct",
-        "label": "SUMPRODUCT",
-        "description": "Multiplica elementos de rangos correspondientes y suma los productos; permite máscaras lógicas."
-      }
-    ]
-  },
-  {
     "key": "funciones-de-texto",
     "label": "Funciones de texto",
     "children": [

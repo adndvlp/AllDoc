@@ -124,6 +124,46 @@
     "nulos-tipos-y-errores/text/1": {
       "codigo": "=TEXT(Sales!B2,\"yyyy-mm\")",
       "salida": "2026-01"
+    },
+    "agregaciones-condicionales/definicion/1": {
+      "codigo": "=SUMIF(tSales[status],\"completed\",tSales[amount])",
+      "salida": "1200"
+    },
+    "agregaciones-condicionales/sumif/1": {
+      "codigo": "=SUMIF(tSales[channel],\"Online\",tSales[amount])",
+      "salida": "1400"
+    },
+    "agregaciones-condicionales/sumifs/1": {
+      "codigo": "=SUMIFS(tSales[amount],tSales[channel],\"Online\",tSales[status],\"completed\")",
+      "salida": "800"
+    },
+    "agregaciones-condicionales/countif/1": {
+      "codigo": "=COUNTIF(tSales[status],\"cancelled\")",
+      "salida": "1"
+    },
+    "agregaciones-condicionales/countifs/1": {
+      "codigo": "=COUNTIFS(tSales[status],\"completed\",tSales[channel],\"Online\")",
+      "salida": "4"
+    },
+    "agregaciones-condicionales/averageif-y-averageifs/1": {
+      "codigo": "=AVERAGEIFS(tSales[amount],tSales[channel],\"Store\",tSales[status],\"completed\")",
+      "salida": "200"
+    },
+    "agregaciones-condicionales/minifs-y-maxifs/1": {
+      "codigo": "=MINIFS(tSales[amount],tSales[status],\"completed\")\n=MAXIFS(tSales[amount],tSales[status],\"completed\")",
+      "salida": "100\n300"
+    },
+    "agregaciones-condicionales/criterios-operadores-y-comodines/1": {
+      "codigo": "=COUNTIF(tSales[amount],\">=\"&300)",
+      "salida": "4"
+    },
+    "agregaciones-condicionales/criterios-operadores-y-comodines/2": {
+      "codigo": "=COUNTIF(tLeads[email],\"ana*\")",
+      "salida": "3"
+    },
+    "agregaciones-condicionales/sumproduct/1": {
+      "codigo": "=SUMPRODUCT(tSales[quantity],tSales[unit_price])",
+      "salida": "2100"
     }
   }
 }
