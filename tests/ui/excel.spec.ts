@@ -18,6 +18,23 @@ test('excel: las tablas breves se leen completas en pantalla estrecha', async ({
   }
 });
 
+test('excel: SUBTOTAL muestra los saltos de fila y permite avanzar a AGGREGATE', async ({page}) => {
+  await page.goto(prefix + '/agregaciones/subtotal');
+  const sales = page.locator('[data-content-interface="excel"]').first();
+  await expect(sales.locator('tbody th')).toHaveText(['1', '2', '3', '5', '6', '7', '9']);
+  await expect(sales.locator('[data-hidden-before] th')).toHaveText(['5', '9']);
+  const trigger = page.locator('[data-practice-trigger]');
+  await expect(trigger).toBeVisible();
+  const next = page.locator('.pagination-nav__link--next');
+  await page.locator('[data-scroll-panel="content"]').evaluate(el => el.scrollTop = el.scrollHeight);
+  const button = (await trigger.boundingBox())!;
+  const link = (await next.boundingBox())!;
+  expect(link.x + link.width <= button.x || link.y + link.height <= button.y).toBe(true);
+  await next.click();
+  await expect(page).toHaveURL(prefix + '/agregaciones/aggregate');
+  await expect(page.locator('[data-content-note] figcaption')).toHaveText([/#DIV\/0!.*30/, /#DIV\/0!.*30/]);
+});
+
 test('excel: catálogo, referencias entre hojas, recálculo y persistencia', async ({page}) => {
   test.setTimeout(55_000);
   let requests = 0;
