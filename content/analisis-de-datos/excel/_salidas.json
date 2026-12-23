@@ -48,6 +48,10 @@
     "agregaciones/count/1": {
       "codigo": "=COUNT(tSales[order_id])",
       "salida": "8"
+    },
+    "agregaciones/counta-y-countblank/1": {
+      "codigo": "=COUNTA(tCustomers[country])\n=COUNTBLANK(tCustomers[country])",
+      "salida": "4\n1"
     }
   }
 }

@@ -80,3 +80,27 @@ test('Agregaciones · la barra de estado resume la selección y la barra de fór
   assert.equal(zona(vista, 'barra-de-estado').replace(/\s+/g, ' '),
     'Promedio: '+total/cells.length+' Recuento: '+cells.length+' Suma: '+total);
 });
+
+test('Agregaciones · la barra de fórmulas, la celda activa y el resultado de cada ejemplo ejecutable coinciden', () => {
+  for (const note of Object.values(agregaciones)) for (const example of note.ejemplos) {
+    const block = example.contenido.find(item => item.tipo === 'codigo' && item.datos.probar);
+    if (!block) continue;
+    const formulas = block.datos.code.split('\n');
+    const outputs = example.resultado.find(item => item.tipo === 'codigo').datos.code.split('\n');
+    const view = example.resultado.find(item => item.tipo === 'interfaz').datos;
+    const cells = view.hoja.rows.map(row => row.cells[0]).slice(0, formulas.length);
+    assert.deepEqual(cells.map(cell => cell.value), outputs, example.id);
+    const active = cells.findIndex(cell => cell.selected);
+    assert.notEqual(active, -1, example.id);
+    assert.equal(zona(view, 'cuadro-de-nombres'), cells[active].ref, example.id);
+    assert.equal(zona(view, 'barra-de-formulas'), formulas[active], example.id);
+  }
+});
+
+test('Agregaciones · la tabla de clientes incluye los identificadores aunque solo se muestren el nombre y el país', () => {
+  const {hoja} = ficha('counta-y-countblank').idea.find(block => block.tipo === 'interfaz').datos;
+  assert.equal(hoja.tabla, 'A1:C6');
+  assert.deepEqual(hoja.columns, ['B', 'C']);
+  assert.deepEqual(hoja.rows[4].cells.map(cell => cell.value), ['Leo', '']);
+  assert.equal(hoja.selection, 'C5');
+});

@@ -5,11 +5,6 @@ export const excelCurriculum = [
     "label": "Agregaciones",
     "children": [
       {
-        "id": "analisis-de-datos/excel/agregaciones/counta-y-countblank",
-        "label": "COUNTA y COUNTBLANK",
-        "description": "COUNTA cuenta celdas no vacías; COUNTBLANK cuenta vacías y resultados de fórmula de texto vacío."
-      },
-      {
         "id": "analisis-de-datos/excel/agregaciones/min-y-max",
         "label": "MIN y MAX",
         "description": "Encuentran el menor y mayor valor numérico."

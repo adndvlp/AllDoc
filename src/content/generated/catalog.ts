@@ -1158,7 +1158,7 @@ group("analisis-de-datos/excel/agregaciones",[
   ["sum","SUM","En vez de escribir 200 + 300 + 600, puedes indicar a SUM dónde están esos tres importes.",20,"excel-ironcalc"],
   ["average","AVERAGE","La media reparte el total a partes iguales: es lo que tocaría a cada pedido si todos costaran lo mismo.",30,"excel-ironcalc"],
   ["count","COUNT","Fíjate en la primera fila de datos. Excel puede hacer cuentas con 101. En cambio, trata C1 como texto, aunque lleve una cifra.",40,"excel-ironcalc"],
-  ["counta-y-countblank","COUNTA y COUNTBLANK","COUNTA cuenta celdas no vacías; COUNTBLANK cuenta vacías y resultados de fórmula de texto vacío.",50,"excel-ironcalc"],
+  ["counta-y-countblank","COUNTA y COUNTBLANK","Recorre la columna country de la tabla tCustomers. Por cada cliente marca una de dos casillas, «tiene país» o «falta el país».",50,"excel-ironcalc"],
   ["min-y-max","MIN y MAX","Encuentran el menor y mayor valor numérico.",60,"excel-ironcalc"],
   ["product","PRODUCT","Multiplica varios números.",70,"excel-ironcalc"],
   ["large-y-small","LARGE y SMALL","Devuelven el k-ésimo mayor o menor valor, contando repeticiones.",80,"excel-ironcalc"],

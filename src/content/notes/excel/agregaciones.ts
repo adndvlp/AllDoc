@@ -1,21 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const notes = [
   {
-    "id": "analisis-de-datos/excel/agregaciones/counta-y-countblank",
-    "remember": "Una fórmula que devuelve \"\" puede contarse en ambas.",
-    "examples": [
-      {
-        "id": "excel/agregaciones/counta-y-countblank/1",
-        "title": "Contar países registrados",
-        "language": "excel",
-        "code": "=COUNTA(Customers!C2:C6)\n=COUNTBLANK(Customers!C2:C6)",
-        "hint": "Una fórmula que devuelve \"\" puede contarse en ambas.",
-        "textOutput": "4 y 1.",
-        "resultLabel": "Ver resultado esperado"
-      }
-    ]
-  },
-  {
     "id": "analisis-de-datos/excel/agregaciones/min-y-max",
     "remember": "No indican por sí mismos la fila que contiene el extremo.",
     "examples": [

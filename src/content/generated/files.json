@@ -3470,7 +3470,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/counta-y-countblank.mdx",
-      "sha256": "3679c8313d18e4b04a371827f46ef95d30edd7eb8183ec6af6c6fb62958cd03b"
+      "sha256": "8a031885a0c0a4c3d7e03c3f0b0a6e619a0f394b3204f7893141a7cfc44a7844"
     },
     {
       "path": "docs/analisis-de-datos/excel/agregaciones/definicion.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "def55b058a7114cd8284d5cc3b788950daad9bb0e5e67aa90f6f37d3c9d81902"
+      "sha256": "c79e2e62d2cdc9ed3f40f894f3e2320c83d757ca874448f5bb6c4de121aa9080"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "ba117482e7c83ca605d872babcf026324e9460bb13be1961284054a4b1bbabae"
+      "sha256": "f5b6d51626ea5db110653b9f395be6d5bb19b512b7c2efa0e1a672cf3f240cf7"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "126f800f88ef679e15dfacbee5a8ea1962f86af19edf48a953ca242ca46f45b7"
+      "sha256": "e5488ec3b5391ce7d9c72ce93728e429ae80762134a7638ade1f89c8d452b7f0"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19814,7 +19814,7 @@
     },
     {
       "path": "src/content/notes/excel/agregaciones.ts",
-      "sha256": "55f1af3fef3e7173b286c4ce525e3207b431ded473a9ccd20274f01aa01c7f23"
+      "sha256": "a0c0911b0ccdd2ac23c2d5fcdfcc3a6b1266e3ac7d968a4fbd9d7938688528c1"
     },
     {
       "path": "src/content/notes/excel/analisis-de-escenarios.ts",
@@ -22402,7 +22402,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/agregaciones.ts",
-      "sha256": "17ccb2ea5d51e9c7104304e42951fce2398d5e834bbd1f5af8ee2e7690b08b28"
+      "sha256": "a875018adc1ef28b4146c8d6c9a55bd222ee1c86e5a24f9ea56b994329ca3f09"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",

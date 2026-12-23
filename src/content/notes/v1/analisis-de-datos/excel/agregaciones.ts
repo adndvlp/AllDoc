@@ -1180,6 +1180,775 @@ export const notes: Record<string, Note> = {
     ],
     "titulo": "COUNT"
   },
+  "analisis-de-datos/excel/agregaciones/counta-y-countblank": {
+    "anticipa": [],
+    "comprueba": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "¿Qué da "
+          },
+          {
+            "type": "inlineCode",
+            "value": "=COUNTA(tCustomers[name])"
+          },
+          {
+            "type": "text",
+            "value": " en la columna de nombres?"
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "definicion": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "La función COUNTA cuenta las celdas con datos, incluido el texto. En español se llama CONTARA. COUNTBLANK cuenta las celdas vacías y en español se llama CONTAR.BLANCO."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "ejemplos": [
+      {
+        "contenido": [
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "En Scratch, usa la referencia estructurada "
+                      },
+                      {
+                        "type": "inlineCode",
+                        "value": "tCustomers[country]"
+                      },
+                      {
+                        "type": "text",
+                        "value": " para revisar la columna de países. Escribe la primera fórmula en A141 y la segunda en A142."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 1
+            },
+            "tipo": "lista"
+          },
+          {
+            "datos": {
+              "code": "=COUNTA(tCustomers[country])\n=COUNTBLANK(tCustomers[country])",
+              "exampleId": "analisis-de-datos/excel/agregaciones/counta-y-countblank/1",
+              "exampleTitle": "Contar países registrados",
+              "language": "excel",
+              "probar": true
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Pulsa Entrar y vuelve a seleccionar A142. En la práctica de la web verás los dos resultados en A1 y A11."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ]
+              ],
+              "start": 2
+            },
+            "tipo": "lista"
+          }
+        ],
+        "id": "analisis-de-datos/excel/agregaciones/counta-y-countblank/1",
+        "resultado": [
+          {
+            "datos": {
+              "code": "4\n1",
+              "language": "text",
+              "probar": false
+            },
+            "tipo": "codigo"
+          },
+          {
+            "datos": {
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Excel en la hoja Scratch después de pulsar Entrar. A141 muestra 4 y A142, seleccionada, 1. La barra de fórmulas, resaltada, muestra =COUNTBLANK(tCustomers[country]).",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Scratch",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A141",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "4"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B141",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 141
+                  },
+                  {
+                    "cells": [
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A142",
+                        "selected": true,
+                        "tabla": null,
+                        "value": "1"
+                      },
+                      {
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B142",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 142
+                  }
+                ],
+                "selection": "A142",
+                "tabla": null
+              },
+              "zonas": [
+                {
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
+                },
+                {
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "A142"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": true,
+                  "valor": "=COUNTBLANK(tCustomers[country])"
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Scratch",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Sales",
+                    "SalesCopy",
+                    "Customers",
+                    "Products",
+                    "Targets",
+                    "Leads",
+                    "Scratch",
+                    "Jan",
+                    "Feb"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
+                }
+              ]
+            },
+            "tipo": "interfaz"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Cuatro clientes tienen el país registrado. Solo falta el de Leo, en C5."
+              }
+            ],
+            "tipo": "texto"
+          }
+        ],
+        "titulo": "Contar países registrados"
+      }
+    ],
+    "ejercicio": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "En Leads hay correos repetidos. ¿Qué fórmula cuenta todas las celdas con correo y qué resultado da?"
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "descripcion": "La columna email de tLeads contiene los correos de Ana, Luis, Ana, Eva y Ana en ese orden. Las tres apariciones del correo de Ana son idénticas.",
+          "operacion": null,
+          "tablas": [
+            {
+              "columnas": [
+                {
+                  "nombre": "email",
+                  "resaltada": false
+                }
+              ],
+              "filas": [
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "ana@example.com"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "luis@example.com"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "ana@example.com"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "eva@example.com"
+                  }
+                ],
+                [
+                  {
+                    "resaltada": false,
+                    "valor": "ana@example.com"
+                  }
+                ]
+              ],
+              "nombre": "correos de tLeads"
+            }
+          ]
+        },
+        "tipo": "datos"
+      }
+    ],
+    "ensena": "funcion-counta",
+    "error": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Dejar un espacio donde falta el país. La celda parece vacía, pero contiene texto. En ese caso COUNTA daría 5 y COUNTBLANK daría 0."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "id": "analisis-de-datos/excel/agregaciones/counta-y-countblank",
+    "idea": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Recorre la columna country de la tabla tCustomers. Por cada cliente marca una de dos casillas, «tiene país» o «falta el país»."
+          }
+        ],
+        "tipo": "texto"
+      },
+      {
+        "datos": {
+          "app": {
+            "acento": "#107c41",
+            "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+            "id": "excel",
+            "nombre": "Excel",
+            "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+          },
+          "descripcion": "La tabla tCustomers ocupa A1:C6 de Customers. Se ven name y country. Ana, Luis y Eva tienen Mexico y Marta tiene Spain. La celda C5, junto a Leo, está seleccionada y vacía.",
+          "hoja": {
+            "columns": [
+              "B",
+              "C"
+            ],
+            "inmovilizadas": 0,
+            "lista": null,
+            "pestana": "Customers",
+            "propuesta": null,
+            "relleno": null,
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "B1",
+                    "selected": false,
+                    "tabla": "encabezado",
+                    "value": "name"
+                  },
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "C1",
+                    "selected": false,
+                    "tabla": "encabezado",
+                    "value": "country"
+                  }
+                ],
+                "fija": false,
+                "number": 1
+              },
+              {
+                "cells": [
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "B2",
+                    "selected": false,
+                    "tabla": "banda",
+                    "value": "Ana"
+                  },
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "C2",
+                    "selected": false,
+                    "tabla": "banda",
+                    "value": "Mexico"
+                  }
+                ],
+                "fija": false,
+                "number": 2
+              },
+              {
+                "cells": [
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "B3",
+                    "selected": false,
+                    "tabla": "fila",
+                    "value": "Luis"
+                  },
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "C3",
+                    "selected": false,
+                    "tabla": "fila",
+                    "value": "Mexico"
+                  }
+                ],
+                "fija": false,
+                "number": 3
+              },
+              {
+                "cells": [
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "B4",
+                    "selected": false,
+                    "tabla": "banda",
+                    "value": "Marta"
+                  },
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "C4",
+                    "selected": false,
+                    "tabla": "banda",
+                    "value": "Spain"
+                  }
+                ],
+                "fija": false,
+                "number": 4
+              },
+              {
+                "cells": [
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "B5",
+                    "selected": false,
+                    "tabla": "fila",
+                    "value": "Leo"
+                  },
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "C5",
+                    "selected": true,
+                    "tabla": "fila",
+                    "value": ""
+                  }
+                ],
+                "fija": false,
+                "number": 5
+              },
+              {
+                "cells": [
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "B6",
+                    "selected": false,
+                    "tabla": "banda",
+                    "value": "Eva"
+                  },
+                  {
+                    "lista": false,
+                    "propuesta": false,
+                    "ref": "C6",
+                    "selected": false,
+                    "tabla": "banda",
+                    "value": "Mexico"
+                  }
+                ],
+                "fija": false,
+                "number": 6
+              }
+            ],
+            "selection": "C5",
+            "tabla": "A1:C6"
+          },
+          "zonas": [
+            {
+              "activa": null,
+              "area": "titulo",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "donde": "arriba del todo",
+              "elegido": null,
+              "en": "Title Bar",
+              "es": "Barra de título",
+              "id": "barra-de-titulo",
+              "prefijo": null,
+              "propio": true,
+              "resaltada": false,
+              "valor": "ventas.xlsx - Excel"
+            },
+            {
+              "activa": null,
+              "area": "cinta",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "donde": "debajo de la barra de título",
+              "elegido": null,
+              "en": "Ribbon",
+              "es": "Cinta de opciones",
+              "id": "cinta",
+              "prefijo": null,
+              "propio": false,
+              "resaltada": false,
+              "valor": [
+                "Archivo",
+                "Inicio",
+                "Insertar",
+                "Fórmulas",
+                "Datos"
+              ]
+            },
+            {
+              "activa": null,
+              "area": "nombre",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "donde": "a la izquierda de la barra de fórmulas",
+              "elegido": null,
+              "en": "Name Box",
+              "es": "Cuadro de nombres",
+              "id": "cuadro-de-nombres",
+              "prefijo": null,
+              "propio": false,
+              "resaltada": false,
+              "valor": "C5"
+            },
+            {
+              "activa": null,
+              "area": "formula",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+              "elegido": null,
+              "en": "Formula Bar",
+              "es": "Barra de fórmulas",
+              "id": "barra-de-formulas",
+              "prefijo": "fx",
+              "propio": false,
+              "resaltada": false,
+              "valor": ""
+            },
+            {
+              "activa": null,
+              "area": "cuadricula",
+              "boton": null,
+              "columna": false,
+              "cuadricula": true,
+              "donde": "en el centro",
+              "elegido": null,
+              "en": "Grid",
+              "es": "Cuadrícula",
+              "id": "cuadricula",
+              "prefijo": null,
+              "propio": false,
+              "resaltada": true,
+              "valor": null
+            },
+            {
+              "activa": "Customers",
+              "area": "pestanas",
+              "boton": {
+                "en": "New Sheet",
+                "es": "Nueva hoja",
+                "texto": "+"
+              },
+              "columna": false,
+              "cuadricula": false,
+              "donde": "debajo de la cuadrícula, a la izquierda",
+              "elegido": null,
+              "en": "Sheet Tabs",
+              "es": "Pestañas de hoja",
+              "id": "pestanas",
+              "prefijo": null,
+              "propio": true,
+              "resaltada": false,
+              "valor": [
+                "Sales",
+                "SalesCopy",
+                "Customers",
+                "Products",
+                "Targets",
+                "Leads",
+                "Scratch",
+                "Jan",
+                "Feb"
+              ]
+            },
+            {
+              "activa": null,
+              "area": "estado",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "donde": "abajo del todo",
+              "elegido": null,
+              "en": "Status Bar",
+              "es": "Barra de estado",
+              "id": "barra-de-estado",
+              "prefijo": null,
+              "propio": false,
+              "resaltada": false,
+              "valor": "Listo"
+            }
+          ]
+        },
+        "tipo": "interfaz"
+      }
+    ],
+    "objetivo": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "A contar cuántas celdas tienen datos y cuántas están vacías."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "proposito": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Quieres saber a cuántos clientes les falta el país. COUNT no sirve, porque los países son texto."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "recordar": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Usa COUNTA para saber cuántas respuestas llegaron y COUNTBLANK para saber cuántas faltan."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "referencia": "https://support.microsoft.com/es-es/excel/functions/counta-function",
+    "requiere": [],
+    "respuesta": [
+      {
+        "datos": [
+          {
+            "type": "text",
+            "value": "Da 5 porque todos los clientes tienen nombre, incluido Leo."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "solucion": [
+      {
+        "datos": [
+          {
+            "type": "inlineCode",
+            "value": "=COUNTA(tLeads[email])"
+          },
+          {
+            "type": "text",
+            "value": " da 5. Cada aparición ocupa una celda, así que el correo de Ana cuenta tres veces."
+          }
+        ],
+        "tipo": "texto"
+      }
+    ],
+    "terminos": [
+      "COUNTA",
+      "CONTARA",
+      "COUNTBLANK",
+      "CONTAR.BLANCO"
+    ],
+    "titulo": "COUNTA y COUNTBLANK"
+  },
   "analisis-de-datos/excel/agregaciones/definicion": {
     "anticipa": [],
     "comprueba": [
