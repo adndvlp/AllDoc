@@ -49,9 +49,13 @@ for (const ficha of fichas) {
       items.map(item => item.getAttribute('data-practice-example'))), 'Ejemplos con práctica').toEqual(ficha.practica.map(({id}) => id));
 
     // La respuesta y la solución se abren antes de medir: también forman parte de la lectura.
-    await expect(note.locator('details')).toHaveCount(2);
-    for (const label of ['Ver respuesta', 'Ver solución']) await note.locator('summary', {hasText: label}).click();
-    await expect(note.locator('details[open]')).toHaveCount(2);
+    // «Ejecutar en tu entorno», que añade la receta de un lenguaje, queda cerrado: lo revisan las pruebas de su curso.
+    for (const label of ['Ver respuesta', 'Ver solución']) {
+      const answer = note.locator('details', {has: page.locator('summary', {hasText: label})});
+      await expect(answer).toHaveCount(1);
+      await answer.locator('summary').click();
+      await expect(answer).toHaveAttribute('open');
+    }
     const layout = await note.evaluate(async element => {
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
       const root = document.documentElement;

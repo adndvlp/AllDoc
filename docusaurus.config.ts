@@ -37,6 +37,7 @@ const config: Config = {
   baseUrl: '/',
   trailingSlash: false,
   onBrokenLinks: 'throw',
+  clientModules: ['./src/lib/index-address.ts'],
   headTags: [
     {tagName: 'meta', attributes: {name: 'alldoc-practice-origin', content: practiceOrigin}},
     {tagName: 'meta', attributes: {'http-equiv': 'Content-Security-Policy', content: `frame-src ${practiceOrigin || "'none'"}`}},

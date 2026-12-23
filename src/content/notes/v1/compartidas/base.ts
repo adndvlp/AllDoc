@@ -39,7 +39,7 @@ export const notes: Record<string, Note> = {
           },
           {
             "datos": {
-              "descripcion": "Tres nombres de archivo. Al cortarlos por el punto queda la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos de Excel o solo texto.",
+              "descripcion": "Tres nombres de archivo. Al cortarlos por el punto queda la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos o texto.",
               "operacion": "separar cada nombre por el punto",
               "tablas": [
                 {
@@ -112,7 +112,7 @@ export const notes: Record<string, Note> = {
                       },
                       {
                         "resaltada": false,
-                        "valor": "datos de Excel"
+                        "valor": "datos"
                       }
                     ],
                     [
@@ -126,7 +126,7 @@ export const notes: Record<string, Note> = {
                       },
                       {
                         "resaltada": false,
-                        "valor": "solo texto"
+                        "valor": "texto"
                       }
                     ]
                   ],

@@ -51,11 +51,11 @@ tablas:
     columnas: [parte elegida, extensión, anuncia]
     filas:
       - [vacaciones, jpg, una foto]
-      - [gastos, xlsx, datos de Excel]
-      - [receta, txt, solo texto]
+      - [gastos, xlsx, datos]
+      - [receta, txt, texto]
     resaltar: {columnas: [extensión]}
 operacion: separar cada nombre por el punto
-descripcion: Tres nombres de archivo. Al cortarlos por el punto queda la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos de Excel o solo texto.
+descripcion: Tres nombres de archivo. Al cortarlos por el punto queda la parte elegida y, resaltada, la extensión. La última columna dice qué anuncia cada extensión, que es una foto, datos o texto.
 ```
 
 ### Resultado
