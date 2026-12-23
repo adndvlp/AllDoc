@@ -79,7 +79,7 @@ En tSales, status guarda el estado de cada pedido. Hay seis completados, uno can
 
 ```datos
 tablas:
-  - nombre: fecha y estado de los tres primeros pedidos
+  - nombre: fechas y estados de tSales
     fuente: excel-ventas@1/Sales
     columnas: [order_date, status]
     filas: [['2026-01-05', completed], ['2026-01-10', completed], ['2026-01-20', cancelled]]

@@ -2,6 +2,22 @@ import {expect, test} from '@playwright/test';
 
 const prefix = '/apuntes/analisis-de-datos/excel';
 
+test('excel: las tablas breves se leen completas en pantalla estrecha', async ({page}) => {
+  for (const path of ['agregaciones/count', 'agregaciones/product',
+    'formulas-y-operadores/operadores-aritmeticos', 'libro-hojas-y-celdas/tipos-de-datos-y-formatos']) {
+    await page.goto(prefix + '/' + path);
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    await page.evaluate(() => document.fonts.ready);
+    const tables = page.locator('[data-content-note] figure table');
+    await expect(tables.first()).toBeVisible();
+    const clipped = await tables.evaluateAll(nodes => nodes.flatMap(table => {
+      const region = table.parentElement!;
+      return region.scrollWidth > region.clientWidth + 1 ? [table.textContent] : [];
+    }));
+    expect.soft(clipped, path).toEqual([]);
+  }
+});
+
 test('excel: catálogo, referencias entre hojas, recálculo y persistencia', async ({page}) => {
   test.setTimeout(55_000);
   let requests = 0;

@@ -1,4 +1,5 @@
 .sheet {
+  container-type: inline-size;
   --grid: color-mix(in srgb, var(--text-secondary) 24%, transparent);
   --head: color-mix(in srgb, var(--text-primary) 8%, #000);
   margin: .875rem 0;
@@ -48,6 +49,9 @@
   border: solid var(--grid);
   border-width: 0 1px 1px 0;
   font-size: inherit;
+}
+@container (max-width: 20rem) {
+  .sheet table :is(td, th) { padding-inline: .75rem; }
 }
 .sheet table tbody th, .sheet table thead :is(th,td) {
   text-align: center;

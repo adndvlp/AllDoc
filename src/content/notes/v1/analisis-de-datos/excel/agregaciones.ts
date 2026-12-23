@@ -1320,7 +1320,7 @@ export const notes: Record<string, Note> = {
                   }
                 ]
               ],
-              "nombre": "fecha y estado de los tres primeros pedidos"
+              "nombre": "fechas y estados de tSales"
             }
           ]
         },
