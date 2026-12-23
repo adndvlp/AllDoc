@@ -86,16 +86,24 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, relleno, propuesta, tabla y lista.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla y lista.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
       descripcion: raw.descripcion, ...(input.inmovilizar === undefined ? {} : {inmovilizar: input.inmovilizar}),
       ...(input.desde === undefined ? {} : {desde: input.desde})} as Parameters<typeof sheet>[0], context, {columns:8, rows:12});
+    // Las filas ocultas conservan su número en el libro. Los controles solo pueden apuntar a celdas visibles.
+    const ocultas: number[] = [];
+    if (input.ocultas !== undefined) {
+      if (!Array.isArray(input.ocultas)) throw Error('En hoja.ocultas escribe una lista de números de fila, por ejemplo [4, 8].');
+      for (const row of result.rows) {
+        if (input.ocultas.includes(row.number) && !row.fija && !row.cells.some(cell => cell.selected)) ocultas.push(row.number);
+      }
+      if (ocultas.length !== input.ocultas.length) throw Error('En hoja.ocultas usa filas distintas de la ventana, sin seleccionar ni inmovilizar.');
+    }
     // El controlador de relleno es el cuadrito de la esquina inferior derecha de la selección.
     const relleno = input.relleno ? result.selection.split(':').at(-1)! : null;
-    // La propuesta es lo que Excel ofrece en gris antes de aceptarlo, como la vista previa de Relleno rápido.
     const column = (name: string) => [...name].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
     const area = (text: unknown, error: string) => {
       const match = typeof text === 'string' && /^([A-Z]+)([1-9]\d*)(?::([A-Z]+)([1-9]\d*))?$/.exec(text);
@@ -110,7 +118,9 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     let propuesta: string | null = null;
     // Una tabla de Excel: la primera fila del rango lleva los encabezados con su botón de filtro y las demás alternan dos tonos.
     let tabla: string | null = null;
-    const rows = result.rows.map(row => ({...row, cells: row.cells.map(cell => ({...cell, propuesta: false, tabla: null as null | 'encabezado' | 'banda' | 'fila', lista: false}))}));
+    const rows = result.rows.filter(row => !ocultas.includes(row.number)).map(row => ({
+      ...row, cells: row.cells.map(cell => ({...cell, propuesta: false, tabla: null as null | 'encabezado' | 'banda' | 'fila', lista: false})),
+    }));
     if (input.propuesta !== undefined) {
       const range = area(input.propuesta, 'En hoja.propuesta escribe la celda o el rango que Excel propone en gris, por ejemplo P4:P6.');
       let count = 0;
@@ -139,7 +149,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       cell.lista = true;
       lista = input.lista as string;
     }
-    hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen, relleno, propuesta, tabla, lista};
+    hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
+      relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {})};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);

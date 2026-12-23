@@ -16,14 +16,16 @@ function describe(zone: Zona, hoja: Datos['hoja']) {
       + (hoja.lista ? `; ${hoja.lista} lleva a su derecha el botón de su lista (▾)` : '')
     : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
-  return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${button}${zone.resaltada ? ' Resaltada.' : ''}`;
+  const hidden = zone.cuadricula && hoja?.ocultas ? ` Filas ocultas: ${hoja.ocultas.join(', ')}.` : '';
+  return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${hidden}${button}${zone.resaltada ? ' Resaltada.' : ''}`;
 }
 
 function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
   // Como en Excel, el texto de una celda no se parte: si no cabe, la cuadrícula se desplaza.
   return <div className={styles.scroll}><table className={styles.grid} data-fill={hoja.relleno ? true : undefined}>
     <thead><tr><td />{hoja.columns.map(name => <th key={name}>{name}</th>)}</tr></thead>
-    <tbody>{hoja.rows.map((row, i) => <tr key={row.number} data-frozen-edge={row.fija && !hoja.rows[i + 1]?.fija || undefined}>
+    <tbody>{hoja.rows.map((row, i) => <tr key={row.number} data-frozen-edge={row.fija && !hoja.rows[i + 1]?.fija || undefined}
+      data-hidden-before={hoja.ocultas?.includes(row.number - 1) || undefined}>
       <th>{row.number}</th>
       {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}

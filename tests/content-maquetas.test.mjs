@@ -320,6 +320,29 @@ test('hoja · las filas inmovilizadas se dibujan encima de la parte desplazada',
   assert.match(render('interfaz', excel), /A1 Pedido, A5 104, A6 105 \(seleccionada\); la fila 1 queda inmovilizada/);
 });
 
+test('interfaz · ocultar filas deja saltos en los encabezados y en la alternativa de la cuadrícula', () => {
+  const base = {datos: [['importe'], [200], [300], [600], [300], [100], [200], [300], [100]],
+    desde: 'I1', mostrar: 'I1:I9', seleccionar: 'I5', tabla: 'A1:I9'};
+  const vista = options => interfaz({app: 'excel', hoja: {...base, ...options}, descripcion: 'Importes visibles.'}, context);
+  const result = vista({ocultas: [4, 8]});
+  assert.deepEqual(result.hoja.rows.map(row => row.number), [1, 2, 3, 5, 6, 7, 9]);
+  assert.equal(result.hoja.rows[3].cells[0].ref, 'I5');
+  assert.equal(result.hoja.rows[3].cells[0].selected, true);
+  const html = render('interfaz', result);
+  assert.match(html, /Filas ocultas: 4, 8\./);
+  assert.match(html, /data-hidden-before="true"><th>5<\/th>/);
+  assert.match(html, /data-hidden-before="true"><th>9<\/th>/);
+  assert.doesNotMatch(html, /600|I4 |I8 |<th>[48]<\/th>/);
+  assert.doesNotMatch(render('interfaz', vista({})), /Filas ocultas|data-hidden-before/);
+  for (const ocultas of [null, 4, '4', [0], [4.5], [4, 4], [10], ['4'], [5]]) {
+    assert.throws(() => vista({ocultas}), /hoja\.ocultas/);
+  }
+  assert.throws(() => vista({ocultas: [4], lista: 'I4'}), /hoja\.lista/);
+  assert.throws(() => vista({ocultas: [4], propuesta: 'I4'}), /hoja\.propuesta/);
+  assert.throws(() => vista({mostrar: 'I3:I9', inmovilizar: 1, ocultas: [1]}), /hoja\.ocultas/);
+  assert.throws(() => vista({ocultas: [4], seleccionar: 'I3:I5'}), /hoja\.ocultas/);
+});
+
 test('interfaz · el cuadro Mover o copiar muestra la lista, la casilla y los botones', () => {
   const dialog = interfaz({app: 'excel-mover-o-copiar', resaltar: ['antes-de-la-hoja', 'crear-una-copia'],
     valores: {'antes-de-la-hoja': ['Sales', 'Customers', '(mover al final)'], 'crear-una-copia': '☑ Crear una copia'},
