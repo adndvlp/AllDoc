@@ -455,7 +455,7 @@ Una entrega corresponde a **un grupo**.
 2. Asignar un concepto a cada ficha. Dividir si hace falta.
 3. Montar las fichas compartidas que falten, o escribirlas si aún no existen.
 4. Redactar las fichas y verificar los hechos según el punto 12 de §8. Los pasos de interfaz que no puedan ejecutarse se apoyan en `referencia` y se marcan «sin verificación en la herramienta».
-5. Pasar la auditoría, `content:validate`, `content:generate`, `content:check`, las pruebas del curso y la prueba visual del grupo en celular y laptop.
+5. Pasar la auditoría, `content:validate`, `content:generate`, `content:check`, las pruebas del curso y la prueba visual del grupo en celular y laptop. Esta última corre en GitHub con cada push a `checkpoints` ([content-review.yml](../../.github/workflows/content-review.yml)); el registro anota la ejecución y su resultado, y un fallo se corrige antes de empezar otro grupo.
 6. Hacer la revisión de §8 y, cuando corresponda, la lectura en frío.
 7. Añadir una fila a `specs/verification/contenido/G8-<tecnología>.md` con el grupo, las fichas, los conceptos nuevos, los resultados y los pendientes.
 

@@ -231,6 +231,17 @@ La salida de terminal usa puntos. Una comprobación global detecta si falta Chro
 antes de iniciar las pruebas; si es necesario, ejecuta `npx playwright install chromium`.
 En local se detiene tras el primer fallo; el detalle queda en los informes HTML/JSON.
 
+Cada push a `checkpoints` revisa en GitHub las fichas reescritas que cambiaron, en celular
+(390×844) y laptop (1280×800): estructura, figuras, ejemplos, texto cortado, errores y la
+práctica de cada ejemplo de Excel. Si cambia la presentación, revisa todas las reescritas.
+Las capturas quedan en el artefacto `fichas-celular-y-laptop` de
+[content-review.yml](.github/workflows/content-review.yml). Para repetirlo en local:
+
+~~~sh
+npm run content:visual-scope -- tmp/fichas.json
+ALLDOC_FICHAS=tmp/fichas.json npm run test:ui -- tests/ui/content-review.spec.ts --project=celular --project=laptop
+~~~
+
 La verificación final ejecuta las pruebas y los tipos, compara la UI contra las
 referencias ya revisadas y mide producción frente al baseline del punto 1:
 

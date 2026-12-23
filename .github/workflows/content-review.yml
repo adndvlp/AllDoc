@@ -1,0 +1,67 @@
+name: Revisar fichas en celular y laptop
+
+on:
+  push:
+    branches: [checkpoints]
+
+# Una revisión por vez. Si llegan varias publicaciones seguidas, la última incluye las fichas de las anteriores.
+concurrency:
+  group: content-review-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      DOCUSAURUS_NO_PERSISTENT_CACHE: '1'
+      ALLDOC_FICHAS: ${{ github.workspace }}/test-results/fichas.json
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - name: Elegir las fichas que cambiaron desde la última revisión aprobada
+        id: scope
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/content-review.yml/runs?branch=$GITHUB_REF_NAME&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || base=''
+          if [ -n "$base" ]; then git fetch --depth=1 origin "$base" || base=''; fi
+          mkdir -p test-results
+          npm run -s content:visual-scope -- "$ALLDOC_FICHAS" $base | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "total=$(jq '.fichas | length' "$ALLDOC_FICHAS")" >> "$GITHUB_OUTPUT"
+      - name: Preparar los recursos de la práctica
+        if: steps.scope.outputs.total != '0'
+        run: |
+          npm run prepare:python
+          npm run prepare:r
+          npm run prepare:rust:runtime
+          npm run prepare:c:browser
+      - name: Instalar Chromium
+        if: steps.scope.outputs.total != '0'
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Generar el sitio
+        if: steps.scope.outputs.total != '0'
+        run: npm run build:ui
+      - name: Leer las fichas y probar sus ejemplos en celular y laptop
+        if: steps.scope.outputs.total != '0'
+        env:
+          PLAYWRIGHT_SKIP_BUILD: '1'
+        run: npm run test:ui -- tests/ui/content-review.spec.ts --project=celular --project=laptop --workers=4 --reporter=list
+      - uses: actions/upload-artifact@v7.0.2
+        if: always() && steps.scope.outputs.total != '0'
+        with:
+          name: fichas-celular-y-laptop
+          if-no-files-found: ignore
+          retention-days: 30
+          path: test-results/

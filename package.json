@@ -10,6 +10,7 @@
     "content:validate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs validate",
     "content:generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs generate",
     "content:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs check",
+    "content:visual-scope": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/visual-scope.mjs",
     "content:preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/content/cli.mjs preview",
     "start": "node --experimental-strip-types scripts/serve-with-runtime.mjs dev",
     "build": "docusaurus build",
