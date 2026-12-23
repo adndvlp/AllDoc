@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/matrices-dinamicas';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/matrices-dinamicas';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/matrices-dinamicas/filter-con-varias-condiciones")} />
+<ContentNote note={notes["analisis-de-datos/excel/matrices-dinamicas/filter-con-varias-condiciones"]} ruta={{"antes":[{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"Comparaciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/comparaciones"},{"titulo":"Precedencia y paréntesis","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/precedencia-y-parentesis"},{"titulo":"Referencias estructuradas","href":"/apuntes/analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas"},{"titulo":"TEXTSPLIT","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/textsplit"},{"titulo":"FILTER","href":"/apuntes/analisis-de-datos/excel/matrices-dinamicas/filter"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

@@ -340,6 +340,54 @@
     "xlookup-y-xmatch/xmatch/1": {
       "codigo": "=XMATCH(\"C3\",tCustomers[customer_id])",
       "salida": "3"
+    },
+    "matrices-dinamicas/definicion/1": {
+      "codigo": "=UNIQUE(tSales[status])",
+      "salida": "completed\ncancelled\npending"
+    },
+    "matrices-dinamicas/derrame-y-operador/1": {
+      "codigo": "=UNIQUE(tSales[status])\n=ROWS(A1#)",
+      "salida": "completed\ncancelled\npending\n3"
+    },
+    "matrices-dinamicas/unique/1": {
+      "codigo": "=UNIQUE(tSales[customer_id])",
+      "salida": "C1\nC2\nC3\nC4"
+    },
+    "matrices-dinamicas/filter/1": {
+      "codigo": "=FILTER(tSales[order_id],tSales[status]=\"cancelled\",\"Sin pedidos\")",
+      "salida": "103"
+    },
+    "matrices-dinamicas/filter-con-varias-condiciones/1": {
+      "codigo": "=FILTER(tSales[order_id],(tSales[status]=\"completed\")*(tSales[amount]>=300),\"Sin pedidos\")",
+      "salida": "102\n104"
+    },
+    "matrices-dinamicas/sort-y-sortby/1": {
+      "codigo": "=SORTBY(tSales[order_id],tSales[amount],-1,tSales[order_id],1)",
+      "salida": "103\n102\n104\n107\n101\n106\n105\n108"
+    },
+    "matrices-dinamicas/sequence-y-randarray/1": {
+      "codigo": "=SEQUENCE(4,1,10,2)",
+      "salida": "10\n12\n14\n16"
+    },
+    "matrices-dinamicas/take-y-drop/1": {
+      "codigo": "=TAKE(SORTBY(tSales[order_id],tSales[amount],-1,tSales[order_id],1),2)",
+      "salida": "103\n102"
+    },
+    "matrices-dinamicas/choosecols-y-chooserows/1": {
+      "codigo": "=CHOOSECOLS(Sales!A2:I3,1,9)",
+      "salida": "101\t200\n102\t300"
+    },
+    "matrices-dinamicas/vstack-y-hstack/1": {
+      "codigo": "=VSTACK(Customers!B2:B3,Customers!B4:B5)",
+      "salida": "Ana\nLuis\nMarta\nLeo"
+    },
+    "matrices-dinamicas/vstack-y-hstack/2": {
+      "codigo": "=HSTACK(Customers!A2:A3,Customers!B2:B3)",
+      "salida": "C1\tAna\nC2\tLuis"
+    },
+    "matrices-dinamicas/tocol-torow-y-transpose/1": {
+      "codigo": "=TOCOL(Sales!E2:F3)\n=TRANSPOSE(Sales!E2:F3)",
+      "salida": "2\n100\n1\n300\n2\t1\n100\t300"
     }
   }
 }

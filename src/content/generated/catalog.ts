@@ -1247,17 +1247,17 @@ group("analisis-de-datos/excel/xlookup-y-xmatch",[
   ["xmatch","XMATCH","Cuenta los códigos desde el primer cliente, sin incluir el título. En cuanto leas C3, anota cuántos lugares llevas.",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/matrices-dinamicas",[
-  ["definicion","Matrices dinámicas","Una fórmula de matriz dinámica devuelve varios valores desde una sola celda y se expande por la cuadrícula.",10,"excel-ironcalc"],
-  ["derrame-y-operador","Derrame y operador #","# después de una referencia apunta a todo el rango derramado.",20,"excel-ironcalc"],
-  ["unique","UNIQUE","Devuelve valores o filas distintos; permite obtener los que aparecen exactamente una vez.",30,"excel-ironcalc"],
-  ["filter","FILTER","Devuelve filas o columnas que cumplen una condición.",40,"excel-ironcalc"],
-  ["filter-con-varias-condiciones","FILTER con varias condiciones","Combina máscaras booleanas: multiplicación para AND, suma mayor que cero para OR.",50,"excel-ironcalc"],
-  ["sort-y-sortby","SORT y SORTBY","SORT ordena una matriz por índice de columna; SORTBY usa una matriz de claves de orden separada.",60,"excel-ironcalc"],
-  ["sequence-y-randarray","SEQUENCE y RANDARRAY","SEQUENCE genera una progresión; RANDARRAY genera valores aleatorios.",70,"excel-ironcalc"],
-  ["take-y-drop","TAKE y DROP","Extraen o descartan filas o columnas desde el inicio o final de una matriz.",80,"excel-ironcalc"],
-  ["choosecols-y-chooserows","CHOOSECOLS y CHOOSEROWS","Seleccionan columnas o filas por posiciones dentro de una matriz.",90,"excel-ironcalc"],
-  ["vstack-y-hstack","VSTACK y HSTACK","Apilan matrices vertical u horizontalmente.",100,"excel-ironcalc"],
-  ["tocol-torow-y-transpose","TOCOL, TOROW y TRANSPOSE","Convierten una matriz en columna, fila o transponen sus ejes.",110,"excel-ironcalc"],
+  ["definicion","Matrices dinámicas","Toma unas tarjetas en blanco. Lee los pedidos en orden y escribe una cada vez que encuentres un estado nuevo. Si ese estado ya tiene la suya, pasa al pedido siguiente.",10,"excel-ironcalc"],
+  ["derrame-y-operador","Derrame y operador #","Imagina un marco que rodea la lista. Cuando aparece otra fila, el marco se estira con ella.",20,"excel-ironcalc"],
+  ["unique","UNIQUE","Prepara una invitación por nombre. Los clientes que hicieron tres compras siguen recibiendo una invitación. Para premiar la primera compra interesan únicamente quienes hicieron una.",30,"excel-ironcalc"],
+  ["filter","FILTER","Pon una marca junto a cada pedido cancelado. Lee los números marcados de arriba abajo y anótalos en otra hoja. La lista original se conserva.",40,"excel-ironcalc"],
+  ["filter-con-varias-condiciones","FILTER con varias condiciones","Imagina dos casillas junto a cada pedido. Marca una al terminar la compra y la otra al llegar a 300. Para obtener el envío gratuito hacen falta las dos marcas.",50,"excel-ironcalc"],
+  ["sort-y-sortby","SORT y SORTBY","Imagina una tarjeta por pedido con el importe en el reverso. Agrúpalas por importe, empieza por la pila más alta en dinero y ordena los números de cada pila de menor a mayor.",60,"excel-ironcalc"],
+  ["sequence-y-randarray","SEQUENCE y RANDARRAY","Dibuja cuatro casillas. Escribe el primer número en la de arriba. Para llenar cada casilla nueva, parte del número anterior y súmale dos.",70,"excel-ironcalc"],
+  ["take-y-drop","TAKE y DROP","Ordena las tarjetas por importe y toma las dos de arriba. Si en cambio retiras las dos primeras, te quedas con el resto del montón.",80,"excel-ironcalc"],
+  ["choosecols-y-chooserows","CHOOSECOLS y CHOOSEROWS","Nueve personas forman una fila y las numeras de izquierda a derecha. Si llamas a la novena y después a la primera, se presentan en ese orden.",90,"excel-ironcalc"],
+  ["vstack-y-hstack","VSTACK y HSTACK","Piensa en tiras de papel con nombres escritos. Si pegas la segunda debajo de la primera, la tira se alarga. Si pegas otra tira a la derecha, cada nombre queda junto a un dato más.",100,"excel-ironcalc"],
+  ["tocol-torow-y-transpose","TOCOL, TOROW y TRANSPOSE","Lee el bloque como lees un texto, de izquierda a derecha y luego la fila de abajo. Si anotas cada número debajo del anterior, obtienes una columna. También puedes escribir la primera fila en vertical y la segunda a su derecha. Así conservas un bloque, pero cada fila se ha convertido en columna.",110,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/formulas-reutilizables-y-matrices",[
   ["definicion","Fórmulas reutilizables y matrices","Las fórmulas pueden operar sobre conjuntos de valores, nombrar cálculos internos y encapsular lógica para reutilizarla.",10,"excel-ironcalc"],

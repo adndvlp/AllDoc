@@ -1,67 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "matrices-dinamicas",
-    "label": "Matrices dinámicas",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/definicion",
-        "label": "Definición",
-        "description": "Una fórmula de matriz dinámica devuelve varios valores desde una sola celda y se expande por la cuadrícula."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/derrame-y-operador",
-        "label": "Derrame y operador #",
-        "description": "# después de una referencia apunta a todo el rango derramado."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/unique",
-        "label": "UNIQUE",
-        "description": "Devuelve valores o filas distintos; permite obtener los que aparecen exactamente una vez."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/filter",
-        "label": "FILTER",
-        "description": "Devuelve filas o columnas que cumplen una condición."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/filter-con-varias-condiciones",
-        "label": "FILTER con varias condiciones",
-        "description": "Combina máscaras booleanas: multiplicación para AND, suma mayor que cero para OR."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/sort-y-sortby",
-        "label": "SORT y SORTBY",
-        "description": "SORT ordena una matriz por índice de columna; SORTBY usa una matriz de claves de orden separada."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/sequence-y-randarray",
-        "label": "SEQUENCE y RANDARRAY",
-        "description": "SEQUENCE genera una progresión; RANDARRAY genera valores aleatorios."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/take-y-drop",
-        "label": "TAKE y DROP",
-        "description": "Extraen o descartan filas o columnas desde el inicio o final de una matriz."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/choosecols-y-chooserows",
-        "label": "CHOOSECOLS y CHOOSEROWS",
-        "description": "Seleccionan columnas o filas por posiciones dentro de una matriz."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/vstack-y-hstack",
-        "label": "VSTACK y HSTACK",
-        "description": "Apilan matrices vertical u horizontalmente."
-      },
-      {
-        "id": "analisis-de-datos/excel/matrices-dinamicas/tocol-torow-y-transpose",
-        "label": "TOCOL, TOROW y TRANSPOSE",
-        "description": "Convierten una matriz en columna, fila o transponen sus ejes."
-      }
-    ]
-  },
-  {
     "key": "formulas-reutilizables-y-matrices",
     "label": "Fórmulas reutilizables y matrices",
     "children": [

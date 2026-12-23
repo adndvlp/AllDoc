@@ -4118,47 +4118,47 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/choosecols-y-chooserows.mdx",
-      "sha256": "16a9f081e25e23a02009f4979d00bab7cb0ddcc7c2e1295e7c4e143ae53a9b4a"
+      "sha256": "b527c6ab86f2cf657826960ffa0bbd99a759aec7c6cf60cbf349c3c5f1bf3809"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/definicion.mdx",
-      "sha256": "7dfd319cc42ee2803f7611ca67f61f3b825df9e6922ae29e8efb8d0f3a587840"
+      "sha256": "fb0d8c9550a2425ef79a9ad64a543995e32b222aa5b7b2c111185300fb62d394"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/derrame-y-operador.mdx",
-      "sha256": "a9a87c14ae78a1577a026d99a7403aa816270fc761e38ff06663fa0191a35efd"
+      "sha256": "7216868291c4e7fd8d01c7d2807aa6112d2d8a9077e125068e6c051ad27737c6"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/filter-con-varias-condiciones.mdx",
-      "sha256": "f3d218f65f95af0c2e67e53ddf4ae809e2bea0edd548ffa41b180294f613cf4c"
+      "sha256": "b7c29d5e5de2d2405f795269559232e4fb3543c18fa22a740f35ef1411acf78e"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/filter.mdx",
-      "sha256": "2f356e805549e1b32c072f5cc03d29609d6dba4949db6235074ee1e6f510cf92"
+      "sha256": "fb22c2814684e25ca41a27e7a27cb4a93be3383a7fea80afbb7138f28dfb4220"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/sequence-y-randarray.mdx",
-      "sha256": "8c7c0d9f244db9bb5e6a8d16b742cb622bb3b283c01e4cc25ef692d715534bb3"
+      "sha256": "929546d8731d0248e7bf3ac01deabd1cbc793f7e65aef36075dcfefcf6c1912e"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/sort-y-sortby.mdx",
-      "sha256": "04d4c7dad9a2d8851a0b5bc9d3f38c2bd5109ad8944053faaaa269190295aae2"
+      "sha256": "0063e574ae1c8e71639f2874916fe88284ed7a743335fe99e36d2586e71cfd49"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/take-y-drop.mdx",
-      "sha256": "9faf5bd8c8aca9ce12998b5c722d318bcc8b54828d76fbcfc7744fada693368a"
+      "sha256": "eed4b7bdd6fcde900263d1449da05f013019f47a75e58ee237948b40a2ddd674"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/tocol-torow-y-transpose.mdx",
-      "sha256": "cbead4340c1f900874737be1f4dcfa192239a679aa8e0760cfaeb4fb20d2ca53"
+      "sha256": "2cef6779dbf4061b2baf6609cf4f8a6cbb29c37f548e084021f1c72a1100f04a"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/unique.mdx",
-      "sha256": "6b255e0668645935fb43ee17f07639f740b24015dac75f9be6bb90cca39c7d6c"
+      "sha256": "133f47e751fab46145c550886276346444e3839c77416346101522c97d1d3ae7"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/vstack-y-hstack.mdx",
-      "sha256": "afeacb5928fa5c77d6844cc277597506619188dce22984c5869e97d903e6a03e"
+      "sha256": "f7b0388bc73ab007ca6b0777b9add7530b7dc9a16470075830c7b2e0ea9e874f"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/acumulado-y-comparacion-con-anterior.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "6e409b48e93656a3a6a411f585ad796aac848789a85b8efa5f790974802cc6c4"
+      "sha256": "5f0f6ef216107b0dd0976b178eacdb3fbf266b76e5c39434e86c0486fe8d90d6"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "3f97368fd2e56248aecbd3a665013364b1320c8c9733c298afd7b09e096ee55a"
+      "sha256": "81de651f9e95f935da7c5e883af612309180c408a8ca9b24bd92b6d0eb52634d"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "6240c4f88163f2f2e6ce6bb18f2c9ed9d12a26ad53864df1c6e450dd621a1495"
+      "sha256": "a780ddd8110cca8f42ad80c5b41b11e8a9782bb92757f315c9846983495ce926"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19863,10 +19863,6 @@
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
       "sha256": "b6d598c5fb70d4bb4b19480f13d25c44eec1dc1ee3c3c2dcae286b636b40d1fe"
-    },
-    {
-      "path": "src/content/notes/excel/matrices-dinamicas.ts",
-      "sha256": "91c7834a49078eb0081cbfa6720b66a168e7a7713447c6457df15600db1a46f1"
     },
     {
       "path": "src/content/notes/excel/metricas-de-negocio.ts",
@@ -22403,6 +22399,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
       "sha256": "a8d56419a8d344286a9721da66c85206a0ee29664cf9af3c06b8f7a92cf85a4a"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/matrices-dinamicas.ts",
+      "sha256": "6d491dff0736ce74343f4ff21efb8934bb71e39e480fdc16876fc8572a27737d"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",

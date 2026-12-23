@@ -1,54 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/matrices-dinamicas/definicion": [
-    "dynamic array",
-    "spill",
-    "derrame"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/derrame-y-operador": [
-    "spill range",
-    "A1#",
-    "#SPILL!"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/unique": [
-    "UNICOS",
-    "distinct"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/filter": [
-    "FILTRAR",
-    "filtro fórmula"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/filter-con-varias-condiciones": [
-    "filter and or",
-    "condiciones múltiples"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/sort-y-sortby": [
-    "ORDENAR",
-    "ORDENARPOR"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/sequence-y-randarray": [
-    "SECUENCIA",
-    "MATRIZALEAT",
-    "generar filas"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/take-y-drop": [
-    "top n",
-    "take",
-    "drop"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/choosecols-y-chooserows": [
-    "elegir columnas",
-    "elegir filas"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/vstack-y-hstack": [
-    "apilarv",
-    "apilarh",
-    "unir matrices"
-  ],
-  "analisis-de-datos/excel/matrices-dinamicas/tocol-torow-y-transpose": [
-    "reshape",
-    "transponer fórmula"
-  ],
   "analisis-de-datos/excel/formulas-reutilizables-y-matrices/definicion": [
     "array formulas",
     "LET",
