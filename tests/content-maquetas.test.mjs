@@ -454,6 +454,20 @@ test('interfaz · ordenar y filtrar: el embudo, el menú del encabezado y los cu
     /¿Qué desea hacer\? \(What do you want to do\?\), en el centro del aviso: ○ Ampliar la selección, ◉ Continuar con la selección actual\./);
 });
 
+test('interfaz · limpiar datos: Quitar duplicados y cada paso de Texto en columnas', () => {
+  const duplicados = render('interfaz', interfaz({app: 'excel-quitar-duplicados', valores: {columnas: ['☐ lead_id', '☑ email', '☐ source']}, descripcion: 'Solo email.'}, context));
+  assert.match(duplicados, /Columnas \(Columns\), en el centro, con una casilla por columna: ☐ lead_id, ☑ email, ☐ source\./);
+  // El asistente dibuja solo las zonas del paso que escribe la ficha.
+  const paso = {app: 'excel-texto-en-columnas', descripcion: 'Un paso.'};
+  const segundo = render('interfaz', interfaz({...paso, valores: {separadores: ['☐ Coma', '☑ Otro: -'], 'vista-previa': ['C1', 'MX', 'Online']}}, context));
+  assert.match(segundo, /Separadores \(Delimiters\), en el centro del paso 2: ☐ Coma, ☑ Otro: -\./);
+  assert.match(segundo, /Vista previa de los datos \(Data preview\), encima de los botones: C1, MX, Online\./);
+  assert.doesNotMatch(segundo, /data-zone="(tipo|formato|destino)"/);
+  const tercero = render('interfaz', interfaz({...paso, valores: {formato: ['◉ General', '○ Texto'], destino: '$A$1'}}, context));
+  assert.match(tercero, /Destino:<\/span><span[^>]*>\$A\$1</);
+  assert.doesNotMatch(tercero, /data-zone="(tipo|separadores|vista-previa)"/);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

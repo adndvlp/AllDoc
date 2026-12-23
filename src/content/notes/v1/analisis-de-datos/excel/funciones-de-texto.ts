@@ -2633,7 +2633,7 @@ export const notes: Record<string, Note> = {
             "datos": {
               "code": "=LEN(\"C001\")",
               "exampleId": "analisis-de-datos/excel/funciones-de-texto/len/1",
-              "exampleTitle": "Revisar la longitud de un identificador",
+              "exampleTitle": "Revisar la longitud de un código",
               "language": "excel",
               "probar": true
             },
@@ -2870,7 +2870,7 @@ export const notes: Record<string, Note> = {
             "tipo": "texto"
           }
         ],
-        "titulo": "Revisar la longitud de un identificador"
+        "titulo": "Revisar la longitud de un código"
       }
     ],
     "ejercicio": [
@@ -4352,7 +4352,9 @@ export const notes: Record<string, Note> = {
     "titulo": "TEXTBEFORE y TEXTAFTER"
   },
   "analisis-de-datos/excel/funciones-de-texto/textsplit": {
-    "anticipa": [],
+    "anticipa": [
+      "texto-en-columnas"
+    ],
     "comprueba": [
       {
         "datos": [

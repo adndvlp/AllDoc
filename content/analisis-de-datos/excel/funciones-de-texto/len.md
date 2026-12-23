@@ -32,7 +32,7 @@ descripcion: Cada cero ocupa su propio lugar. La cifra 1 ocupa la última casill
 
 LEN (LARGO) devuelve el número de caracteres de un texto. Incluye los espacios al principio, entre palabras y al final. Las comillas que rodean el texto en la fórmula sirven para escribirlo y quedan fuera de la cuenta.
 
-## Ejemplo [1] · Revisar la longitud de un identificador
+## Ejemplo [1] · Revisar la longitud de un código
 
 1. Escribe la fórmula en A531 de Scratch con el código C001 entre comillas.
 

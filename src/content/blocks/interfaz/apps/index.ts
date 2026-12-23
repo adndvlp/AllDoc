@@ -12,10 +12,13 @@ import {excelDiezMejores} from './excel-diez-mejores.ts';
 import {excelOrdenar} from './excel-ordenar.ts';
 import {excelFiltroAvanzado} from './excel-filtro-avanzado.ts';
 import {excelAdvertenciaAlOrdenar} from './excel-advertencia-al-ordenar.ts';
+import {excelQuitarDuplicados} from './excel-quitar-duplicados.ts';
+import {excelTextoEnColumnas} from './excel-texto-en-columnas.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
   [excelPegadoEspecial.id, excelPegadoEspecial], [excelBuscarYReemplazar.id, excelBuscarYReemplazar],
   [excelCrearTabla.id, excelCrearTabla], [excelDisenoDeTabla.id, excelDisenoDeTabla],
   [excelFiltro.id, excelFiltro], [excelAutofiltroPersonalizado.id, excelAutofiltroPersonalizado], [excelDiezMejores.id, excelDiezMejores],
-  [excelOrdenar.id, excelOrdenar], [excelFiltroAvanzado.id, excelFiltroAvanzado], [excelAdvertenciaAlOrdenar.id, excelAdvertenciaAlOrdenar]]);
+  [excelOrdenar.id, excelOrdenar], [excelFiltroAvanzado.id, excelFiltroAvanzado], [excelAdvertenciaAlOrdenar.id, excelAdvertenciaAlOrdenar],
+  [excelQuitarDuplicados.id, excelQuitarDuplicados], [excelTextoEnColumnas.id, excelTextoEnColumnas]]);

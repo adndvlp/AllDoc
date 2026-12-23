@@ -1,47 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "limpieza-y-transformacion-de-datos",
-    "label": "Limpieza y transformación de datos",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion",
-        "label": "Definición",
-        "description": "Limpiar datos consiste en corregir inconsistencias, tipos y duplicados sin perder información legítima."
-      },
-      {
-        "id": "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/detectar-duplicados",
-        "label": "Detectar duplicados",
-        "description": "Identifica valores de una clave que aparecen más de una vez."
-      },
-      {
-        "id": "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/quitar-duplicados",
-        "label": "Quitar duplicados",
-        "description": "Elimina filas repetidas según las columnas elegidas."
-      },
-      {
-        "id": "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/texto-en-columnas",
-        "label": "Texto en columnas",
-        "description": "Separa una columna usando delimitadores o posiciones fijas."
-      },
-      {
-        "id": "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/espacios-invisibles",
-        "label": "Espacios invisibles",
-        "description": "Algunos caracteres requieren sustitución adicional a TRIM y CLEAN."
-      },
-      {
-        "id": "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/valores-vacios-e-imputacion",
-        "label": "Valores vacíos e imputación",
-        "description": "Los faltantes deben distinguirse de ceros y completarse solo con una regla justificada."
-      },
-      {
-        "id": "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/tipos-e-identificadores",
-        "label": "Tipos e identificadores",
-        "description": "Convierte importes y fechas a tipos utilizables; conserva códigos como texto."
-      }
-    ]
-  },
-  {
     "key": "validacion-de-datos",
     "label": "Validación de datos",
     "children": [

@@ -3882,7 +3882,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/textsplit.mdx",
-      "sha256": "2deb502eefb4a44947c11632a5fcc98e4ea643ce4cbd0c6ab3206dfbd055895b"
+      "sha256": "5a6cda94dd579397351cbb361281d576aaf2c16ce5cbf00c8615aa35bb6369db"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-de-texto/trim-y-clean.mdx",
@@ -4070,31 +4070,31 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion.mdx",
-      "sha256": "b2317d4fa67d1ef9e2b90f23ad7f067eb42c503b42e99cef09d0f3ba0b757ce9"
+      "sha256": "383a0880d626b1e0e79c54035a84cee0f33d4fc37712fd526a48b4db996bc58d"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/detectar-duplicados.mdx",
-      "sha256": "f036cce30d8a49080ff3deb6c6c7e398fe0f60816db8361aa5c1d66bbdb612e5"
+      "sha256": "28a64fe45bea3a91446f7d63e5c0069ccb06120c656520816d532facdc71fb34"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/espacios-invisibles.mdx",
-      "sha256": "e5143301b8230ca7e44ace202088331cc0ce4a81b769ed4ebd0f08464a83b195"
+      "sha256": "a402ec46608dbd0d7b692fe5ca337d42b777ed06c14b70047d5859ebef4990ec"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/quitar-duplicados.mdx",
-      "sha256": "b2f2eb6234bae9dce8029de09a7f64ecb7fe7ecd9fe0e39f1749b40bdc5a8c18"
+      "sha256": "1bbb503eadd0dd40109fd723567abac12e3f361b4f130687e6169083843fd734"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/texto-en-columnas.mdx",
-      "sha256": "bb5314395c06fca94f572ed21686b49ad7671e6a74211e1964abc980a0d51e9d"
+      "sha256": "6af0b4662acbb574b63e2c9142d8535da716dc4dd66e084845254284d3622f2d"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/tipos-e-identificadores.mdx",
-      "sha256": "0754f6aa1cf69eeac0e41233b80eb3c50bb7aa962b988acab22ea2d46061e993"
+      "sha256": "9c208a02e5e51dbdfcfe579413802648464806646391136cf7c9a74b768dad3d"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/valores-vacios-e-imputacion.mdx",
-      "sha256": "d9fb3494f94bdae3fbaa3b2932797754e0658d333e47657763adba4ee539dabe"
+      "sha256": "df554492a697bd1c1400ec9bf721661c82a2374652aa6e24d5995df58cff0570"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/condiciones-y-bucles.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "b833a414901ef0f4dace0137aab3d2ef18f1cc81464fc83efb7bcc97d5fca8d5"
+      "sha256": "d580903c036c401076e57ddb3af79815ab805830fc607b14d3ac5f883b1de3a8"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "de0a491c15839bb8a1628820ebc5a43096f2c79f7fe994bd578aa4097fc30453"
+      "sha256": "2dccb05a8694d4366df4215be0e5cf8c60a1edae29de2eca183af259c1354401"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "660d8f473deb2d8a3d5eb1c80f60a85af6f3354cd90590a16fbd74063bf21709"
+      "sha256": "4ef76bf02f0f5ef71836a98d3885c0c57a213b61a6a7deb419eba321c7f3fe18"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19851,10 +19851,6 @@
     {
       "path": "src/content/notes/excel/importacion-y-conexiones.ts",
       "sha256": "e7cc3728ecccd94186d696b4b971db176122692469481b7d02d6cd1199ce9083"
-    },
-    {
-      "path": "src/content/notes/excel/limpieza-y-transformacion-de-datos.ts",
-      "sha256": "67a596e2b24a419133dc4765d4273c1a5ddb6906180d79dde0b5b6431567d78e"
     },
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
@@ -22382,7 +22378,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-de-texto.ts",
-      "sha256": "f189cb66b852a65a2519e1ef8df7314e3ef1dd22799baa22e7dd11098a344b7b"
+      "sha256": "aadbce5c8b9064d3e4ff0f7d67fbfe4d7cf8a57907c60424530426c65bd5e616"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-logicas.ts",
@@ -22395,6 +22391,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
       "sha256": "ed7591e64765a6f475146d0a6f8db603a3024b8bbbd1b5a7dddfafa0c9ec737b"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/limpieza-y-transformacion-de-datos.ts",
+      "sha256": "c40e3acc58f973e6daa4c5b372e87120e84283b5b575b2c843a2f902b61f09a1"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/matrices-dinamicas.ts",

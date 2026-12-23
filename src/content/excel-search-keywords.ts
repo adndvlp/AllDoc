@@ -1,36 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion": [
-    "data cleaning",
-    "calidad",
-    "normalizar"
-  ],
-  "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/detectar-duplicados": [
-    "duplicate",
-    "COUNTIF",
-    "clave repetida"
-  ],
-  "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/quitar-duplicados": [
-    "remove duplicates",
-    "deduplicar"
-  ],
-  "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/texto-en-columnas": [
-    "text to columns",
-    "split"
-  ],
-  "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/espacios-invisibles": [
-    "espacio no separable",
-    "CHAR(160)"
-  ],
-  "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/valores-vacios-e-imputacion": [
-    "missing values",
-    "NA",
-    "rellenar"
-  ],
-  "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/tipos-e-identificadores": [
-    "data type",
-    "leading zeros"
-  ],
   "analisis-de-datos/excel/validacion-de-datos/definicion": [
     "data validation",
     "dropdown"

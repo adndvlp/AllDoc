@@ -416,6 +416,18 @@
     "formulas-reutilizables-y-matrices/offset-e-indirect/1": {
       "codigo": "=OFFSET(Sales!I2,1,0)\n=INDIRECT(\"Sales!I3\")",
       "salida": "300\n300"
+    },
+    "limpieza-y-transformacion-de-datos/definicion/1": {
+      "codigo": "=\"  Mexico  \"=\"Mexico\"\n=TRIM(\"  Mexico  \")=\"Mexico\"",
+      "salida": "FALSE\nTRUE"
+    },
+    "limpieza-y-transformacion-de-datos/espacios-invisibles/1": {
+      "codigo": "=LEN(TRIM(\"Ana\"&CHAR(160)))\n=TRIM(SUBSTITUTE(\"Ana\"&CHAR(160),CHAR(160),\" \"))",
+      "salida": "4\nAna"
+    },
+    "limpieza-y-transformacion-de-datos/valores-vacios-e-imputacion/1": {
+      "codigo": "=IF(Customers!C5=\"\",\"Unknown\",Customers!C5)",
+      "salida": "Unknown"
     }
   }
 }

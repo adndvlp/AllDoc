@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/limpieza-y-transformacion-de-datos';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/limpieza-y-transformacion-de-datos';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/limpieza-y-transformacion-de-datos/espacios-invisibles")} />
+<ContentNote note={notes["analisis-de-datos/excel/limpieza-y-transformacion-de-datos/espacios-invisibles"]} ruta={{"antes":[{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"Argumentos y funciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones"},{"titulo":"Criterios, operadores y comodines","href":"/apuntes/analisis-de-datos/excel/agregaciones-condicionales/criterios-operadores-y-comodines"},{"titulo":"LEN","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/len"},{"titulo":"TRIM y CLEAN","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/trim-y-clean"},{"titulo":"SUBSTITUTE y REPLACE","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/substitute-y-replace"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

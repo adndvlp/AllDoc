@@ -1276,13 +1276,13 @@ group("analisis-de-datos/excel/ordenar-y-filtrar",[
   ["top-n-y-filtro-avanzado","Top N y filtro avanzado","Piensa en un concurso con dos premios. La segunda persona y las dos siguientes tienen los mismos puntos. Dejar fuera a dos sería injusto, así que se premia a las cuatro. Si pides los dos importes más altos, pasa igual:",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/limpieza-y-transformacion-de-datos",[
-  ["definicion","Limpieza y transformación de datos","Limpiar datos consiste en corregir inconsistencias, tipos y duplicados sin perder información legítima.",10,"excel-ironcalc"],
-  ["detectar-duplicados","Detectar duplicados","Identifica valores de una clave que aparecen más de una vez.",20,"excel-ironcalc"],
-  ["quitar-duplicados","Quitar duplicados","Elimina filas repetidas según las columnas elegidas.",30,"excel-ironcalc"],
-  ["texto-en-columnas","Texto en columnas","Separa una columna usando delimitadores o posiciones fijas.",40,"excel-ironcalc"],
-  ["espacios-invisibles","Espacios invisibles","Algunos caracteres requieren sustitución adicional a TRIM y CLEAN.",50,"excel-ironcalc"],
-  ["valores-vacios-e-imputacion","Valores vacíos e imputación","Los faltantes deben distinguirse de ceros y completarse solo con una regla justificada.",60,"excel-ironcalc"],
-  ["tipos-e-identificadores","Tipos e identificadores","Convierte importes y fechas a tipos utilizables; conserva códigos como texto.",70,"excel-ironcalc"],
+  ["definicion","Limpieza y transformación de datos","Dos llaves te parecen idénticas, pero una no abre: tiene una mota de suciedad que no habías visto. La limpias y abre. La llave es la misma; solo le quitaste lo que estorbaba. Con los datos, quien nota la mota es Excel.",10,"excel-ironcalc"],
+  ["detectar-duplicados","Detectar duplicados","Alguien lee en voz alta los nombres de unas papeletas y tú haces una marca junto a cada nombre. Si uno acaba con más de una marca, está repetido.",20,"excel-ironcalc"],
+  ["quitar-duplicados","Quitar duplicados","Repasas un montón de tarjetas de arriba abajo. La primera de cada correo se queda. Si ese correo vuelve a salir, tiras la tarjeta entera, con todo lo que lleva escrito.",30,"excel-ironcalc"],
+  ["texto-en-columnas","Texto en columnas","Una tableta de chocolate se parte por sus líneas marcadas. En el código, esas líneas son los guiones.",40,"excel-ironcalc"],
+  ["espacios-invisibles","Espacios invisibles","La sal y el azúcar se ven iguales en la cuchara; la etiqueta del bote dice cuál es cuál. En Excel, la etiqueta de cada carácter es un número.",50,"excel-ironcalc"],
+  ["valores-vacios-e-imputacion","Valores vacíos e imputación","En un álbum falta un cromo. Puedes escribir «falta» en su hueco. También puedes dibujar cómo crees que era, si al lado pones que es un dibujo tuyo. Lo que no vale es hacerlo pasar por el original.",60,"excel-ironcalc"],
+  ["tipos-e-identificadores","Tipos e identificadores","En un equipo, la camiseta 10 no vale el doble que la 5. El número no mide nada: solo dice quién es cada jugador.",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/validacion-de-datos",[
   ["definicion","Validación de datos","Controla qué valores puede introducir el usuario en celdas de captura.",10,"excel-ironcalc"],

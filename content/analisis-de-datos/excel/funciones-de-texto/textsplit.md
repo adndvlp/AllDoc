@@ -4,6 +4,7 @@ orden: 110
 busqueda: [DIVIDIRTEXTO, split]
 ensena: funcion-textsplit
 terminos: [TEXTSPLIT, DIVIDIRTEXTO, derrame, error SPILL]
+anticipa: [texto-en-columnas]
 referencia: https://support.microsoft.com/es-es/excel/functions/textsplit-function
 ---
 
