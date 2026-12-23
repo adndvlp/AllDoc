@@ -148,7 +148,7 @@ hoja:
 descripcion: Excel en la hoja Scratch después de pulsar Entrar. A81, seleccionada, muestra 600, y la barra de fórmulas, resaltada, muestra =MAX(tSales[amount]).
 ```
 
-Da lo mismo que `=MAX(Sales!I2:I9)`, pero se lee solo.
+El mayor importe es 600, igual que con `=MAX(Sales!I2:I9)`. Si en A81 ves $600.00, es el mismo valor con el formato de número de I2.
 
 ## Comprueba
 

@@ -2374,7 +2374,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "El 90% de 200 es 180."
+                "value": "El 90% de 200 es 180. Según el formato de número de V1, puedes ver 180 o $180.00."
               }
             ],
             "tipo": "texto"

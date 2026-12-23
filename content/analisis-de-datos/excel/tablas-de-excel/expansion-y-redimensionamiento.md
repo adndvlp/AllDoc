@@ -186,7 +186,7 @@ hoja:
 descripcion: Excel en la hoja Scratch. A91, seleccionada, muestra 900, y la barra de fórmulas, resaltada, muestra =MAX(tSales[amount]). A92 muestra 600.
 ```
 
-La tabla creció y `tSales[amount]` ve el 900. `Sales!I2:I9` sigue acabando en la fila 9.
+A91 toma el 900 de la fila nueva. A92 sigue dando 600 porque `Sales!I2:I9` acaba en la fila 9. Con el formato de número de I2 verás $900.00 y $600.00.
 
 Al terminar, borra el pedido 109: haz clic derecho en el número de fila 10, a la izquierda, y elimina la fila (Eliminar).
 

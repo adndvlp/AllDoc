@@ -87,7 +87,7 @@ hoja:
 descripcion: Excel en la hoja Scratch después de pulsar Entrar. A21, seleccionada, muestra 200, y la barra de fórmulas, resaltada, muestra =Sales!I2.
 ```
 
-A21 muestra 200, el importe de I2.
+A21 toma el 200 de I2. Si ves $200.00, el formato de número es el mismo que el de I2.
 
 ## Comprueba
 

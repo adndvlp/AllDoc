@@ -49,3 +49,5 @@ descripcion: Excel con el importe del pedido 101 seleccionado. En la cuadrícula
 ### Resultado
 
 I2 se ve $200.00. Con Moneda, la barra de fórmulas (Formula Bar), a la derecha de fx, sigue mostrando 200: el valor no cambió.
+
+Cuando una fórmula use ese importe, su resultado también puede aparecer en Moneda. Si quieres verlo sin el símbolo, selecciona la celda del resultado y elige General en Inicio. Deja I2 en Moneda.

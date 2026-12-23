@@ -906,7 +906,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "A21 muestra 200, el importe de I2."
+                "value": "A21 toma el 200 de I2. Si ves $200.00, el formato de número es el mismo que el de I2."
               }
             ],
             "tipo": "texto"
@@ -3141,7 +3141,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "importes vale lo mismo que "
+                "value": "El rango importes abarca "
               },
               {
                 "type": "inlineCode",
@@ -3149,7 +3149,7 @@ export const notes: Record<string, Note> = {
               },
               {
                 "type": "text",
-                "value": ", y el mayor es 600."
+                "value": ". El mayor importe es 600. Según el formato de número, puede verse como $600.00."
               }
             ],
             "tipo": "texto"

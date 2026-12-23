@@ -8404,6 +8404,15 @@ export const notes: Record<string, Note> = {
               }
             ],
             "tipo": "texto"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "Cuando una fórmula use ese importe, su resultado también puede aparecer en Moneda. Si quieres verlo sin el símbolo, selecciona la celda del resultado y elige General en Inicio. Deja I2 en Moneda."
+              }
+            ],
+            "tipo": "texto"
           }
         ],
         "titulo": "Mostrar moneda"

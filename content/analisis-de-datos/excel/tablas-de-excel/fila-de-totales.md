@@ -84,7 +84,7 @@ hoja:
 descripcion: Excel en la hoja Sales. La tabla ocupa A1:I10, y su última fila es la de totales, con Total en A10. Se ven las columnas H e I. I10, seleccionada, muestra 2100 y, a su derecha, el botón de su lista. La barra de fórmulas, resaltada, muestra =SUBTOTAL(109,[amount]).
 ```
 
-2100 es la suma de los ocho importes. La barra de fórmulas muestra lo que escribió Excel.
+Los ocho importes suman 2100. Con el formato de número de I2 puedes ver $2,100.00. La barra de fórmulas muestra la fórmula que escribió Excel.
 
 ## Comprueba
 

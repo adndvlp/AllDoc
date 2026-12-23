@@ -71,7 +71,7 @@ hoja:
 descripcion: Excel en la hoja Scratch después de pulsar Entrar. V1, seleccionada, muestra 180, y la barra de fórmulas, resaltada, muestra =Sales!I2*90%.
 ```
 
-El 90% de 200 es 180.
+El 90% de 200 es 180. Según el formato de número de V1, puedes ver 180 o $180.00.
 
 ## Comprueba
 

@@ -156,7 +156,7 @@ hoja:
 descripcion: Excel en la hoja Scratch después de pulsar Entrar. A71, seleccionada, muestra 600, y la barra de fórmulas, resaltada, muestra =MAX(importes).
 ```
 
-importes vale lo mismo que `Sales!I2:I9`, y el mayor es 600.
+El rango importes abarca `Sales!I2:I9`. El mayor importe es 600. Según el formato de número, puede verse como $600.00.
 
 ## Comprueba
 

@@ -2400,15 +2400,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "La tabla creció y "
-              },
-              {
-                "type": "inlineCode",
-                "value": "tSales[amount]"
-              },
-              {
-                "type": "text",
-                "value": " ve el 900. "
+                "value": "A91 toma el 900 de la fila nueva. A92 sigue dando 600 porque "
               },
               {
                 "type": "inlineCode",
@@ -2416,7 +2408,7 @@ export const notes: Record<string, Note> = {
               },
               {
                 "type": "text",
-                "value": " sigue acabando en la fila 9."
+                "value": " acaba en la fila 9. Con el formato de número de I2 verás $900.00 y $600.00."
               }
             ],
             "tipo": "texto"
@@ -3229,7 +3221,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "2100 es la suma de los ocho importes. La barra de fórmulas muestra lo que escribió Excel."
+                "value": "Los ocho importes suman 2100. Con el formato de número de I2 puedes ver $2,100.00. La barra de fórmulas muestra la fórmula que escribió Excel."
               }
             ],
             "tipo": "texto"
@@ -3962,7 +3954,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Da lo mismo que "
+                "value": "El mayor importe es 600, igual que con "
               },
               {
                 "type": "inlineCode",
@@ -3970,7 +3962,7 @@ export const notes: Record<string, Note> = {
               },
               {
                 "type": "text",
-                "value": ", pero se lee solo."
+                "value": ". Si en A81 ves $600.00, es el mismo valor con el formato de número de I2."
               }
             ],
             "tipo": "texto"

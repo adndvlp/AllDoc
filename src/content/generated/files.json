@@ -3842,7 +3842,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/operadores-aritmeticos.mdx",
-      "sha256": "b523c6021e968871d8d0299b4dc612ea919119fe130acf4b74c51c7a243d18d8"
+      "sha256": "515de87d6148dafba17bde818838b551d1a57d850105228a799ae87779ae8cef"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-y-operadores/precedencia-y-parentesis.mdx",
@@ -4358,7 +4358,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/definicion.mdx",
-      "sha256": "84001a5132e23883800dae4c4f7d76797d8c2d0746ab2bb437165d8192122a14"
+      "sha256": "33699757d8a629eb9b3009d5bb09395ecf1dc6a0dbf71347a299387454451581"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/entre-hojas-y-libros.mdx",
@@ -4370,7 +4370,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/rangos-con-nombre.mdx",
-      "sha256": "3a587a8426fa61d545e097e454ce79ef87bb9f3137938cf99fff21b754550f94"
+      "sha256": "80a2ad83e057a8514b4c4bd66794a384015acf6e93b978b50038b12a4dfe2418"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/referencias-3d.mdx",
@@ -4390,15 +4390,15 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/expansion-y-redimensionamiento.mdx",
-      "sha256": "bf15b917e0bceb1091128cc188bf42d45b0ce0e0d28f590dec0365f996172c73"
+      "sha256": "832391b80fd4ab8ac36d1aa2582ed3896d094f905795c6af15945fa111890e1f"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/fila-de-totales.mdx",
-      "sha256": "bd0c935ce165c3a23df57738fbc3ec3d0e29e67e529d29dbd067876dadb4568b"
+      "sha256": "b955ec73a3c1438bf70279b76dc6924f7f2d9f14b2ae9174092d9398650d14e6"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas.mdx",
-      "sha256": "f61df30cc2c5373d102268fe74fed91f8f9f6c17a58aded860b24663138e98bf"
+      "sha256": "bfa1d90f4b38db9148c05900917c5f34494a0357335eb4689c4472eb19a31006"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen.mdx",
@@ -22406,19 +22406,19 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/formulas-y-operadores.ts",
-      "sha256": "b3c4465a63f97adaf5ca2045eab89a31e1279cc4463b2d3346492d75eeb2f509"
+      "sha256": "f7d4bd9995eedf1e80398a36cb8e68f9058aa7069426603615676d1ca9f986b6"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "f0c7563f8f4d98baff5f1eae0692be828c23be2cf8dfb1ee5a7e1435d45cbeb1"
+      "sha256": "12f692f6aca5bd3e6b48017a361e9ba949790632e8dd303cd8b17c0482dcd0a5"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",
-      "sha256": "074e9e2943d8ef01eabd22b47a4bb88f493e8a620eb4ee3d2d19cbef8844fcba"
+      "sha256": "c74255efc3875f9c35cc2e9d9906c0cd3571d493ffe568a3edacc7080e371de5"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-de-excel.ts",
-      "sha256": "f4ca0aa189928010eb8c7204fcce0b68f4c30652303ebe569e04a27c759335a2"
+      "sha256": "8514c1edeaf6c12ecbf5cb9457765d333b0718234cdc1f0a55c7245da87c79cb"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",
