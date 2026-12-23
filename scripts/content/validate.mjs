@@ -478,6 +478,8 @@ export function validate(tree, legacy, defs) {
             continue;
           }
           body = mount(source.body,partial,id,meta,file);
+          // Con redefiniciones, el montaje tiene ID propio y puede ser requisito de otra ficha.
+          ids.add(id);
         } else body = parseNote(file,context);
         place(id);
         if (source) mounted.add(id);

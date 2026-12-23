@@ -108,6 +108,19 @@ test('un montaje que redefine un ejemplo tiene identidad propia y hereda las dem
   assert.match(errors(missing), /columna\.md:\d+:\d+.*base\/fila/);
 });
 
+test('requiere admite el ID local solo si el montaje tiene identidad propia', async () => {
+  const path = hojas + 'total.md';
+  const local = hojas + 'columna';
+  const total = edit(path, 'ensena: total', 'requiere: [' + local + ']\nensena: total');
+  const reference = await build({[path]: total});
+  assert.match(errors(reference), /Falta la ficha «matematicas\/hojas\/tablas\/columna»/);
+  const canonical = await build({[path]: total.replace(local, id)});
+  assert.deepEqual(canonical.errors, []);
+  const custom = await build({[path]: total, [local + '.md']: header({monta: 'base/columna', orden: 20, titulo: 'Columna de una tabla'})});
+  assert.deepEqual(custom.errors, []);
+  assert.deepEqual(custom.bodies.get(hojas + 'total').requiere, [local]);
+});
+
 test('un concepto sin ficha anterior en la ruta falla y sugiere qué montar y dónde', async () => {
   const content = await build({[hojas + 'columna.md']: null});
   assert.match(errors(content), /total\.md:\d+:\d+.*«columna».*monta: base\/columna.*tablas.*orden menor que 30/);
