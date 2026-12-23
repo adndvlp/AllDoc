@@ -37,7 +37,7 @@ descripcion: Los pedidos 101, 102 y 103 tienen precios unitarios de 100, 300 y 3
 
 La función SUM suma números, referencias a celdas o rangos. Si das varios argumentos, sepáralos con comas. Dentro de un rango ignora el texto y las celdas vacías. En Excel en español se llama SUMA.
 
-## Ejemplo [1] · Sumar los importes de todos los pedidos
+## Ejemplo [1] · Sumar pedidos
 
 1. En la hoja Scratch de Excel, selecciona A111 y escribe esta fórmula. La referencia estructurada `tSales[amount]` toma los importes de toda la tabla.
 
@@ -46,6 +46,8 @@ La función SUM suma números, referencias a celdas o rangos. Si das varios argu
 ```
 
 2. Pulsa Entrar y vuelve a seleccionar A111 para ver la fórmula en la barra.
+
+En la práctica de la web, la misma fórmula se abre en A1 de Scratch.
 
 ### Resultado
 

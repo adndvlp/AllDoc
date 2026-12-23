@@ -1840,7 +1840,7 @@ export const notes: Record<string, Note> = {
             "datos": {
               "code": "=SUM(tSales[amount])",
               "exampleId": "analisis-de-datos/excel/agregaciones/sum/1",
-              "exampleTitle": "Sumar los importes de todos los pedidos",
+              "exampleTitle": "Sumar pedidos",
               "language": "excel",
               "probar": true
             },
@@ -1864,6 +1864,15 @@ export const notes: Record<string, Note> = {
               "start": 2
             },
             "tipo": "lista"
+          },
+          {
+            "datos": [
+              {
+                "type": "text",
+                "value": "En la práctica de la web, la misma fórmula se abre en A1 de Scratch."
+              }
+            ],
+            "tipo": "texto"
           }
         ],
         "id": "analisis-de-datos/excel/agregaciones/sum/1",
@@ -2092,7 +2101,7 @@ export const notes: Record<string, Note> = {
             "tipo": "texto"
           }
         ],
-        "titulo": "Sumar los importes de todos los pedidos"
+        "titulo": "Sumar pedidos"
       }
     ],
     "ejercicio": [
