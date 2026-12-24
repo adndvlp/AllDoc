@@ -1285,10 +1285,10 @@ group("analisis-de-datos/excel/limpieza-y-transformacion-de-datos",[
   ["tipos-e-identificadores","Tipos e identificadores","En un equipo, la camiseta 10 no vale el doble que la 5. El número no mide nada: solo dice quién es cada jugador.",70,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/validacion-de-datos",[
-  ["definicion","Validación de datos","Controla qué valores puede introducir el usuario en celdas de captura.",10,"excel-ironcalc"],
-  ["listas-desde-rangos","Listas desde rangos","Una validación puede tomar sus opciones de un rango o nombre definido.",20,"excel-ironcalc"],
-  ["restricciones-numericas-y-fechas","Restricciones numéricas y fechas","Limitan valores según intervalos o condiciones.",30,"excel-ironcalc"],
-  ["validacion-personalizada","Validación personalizada","Una fórmula TRUE/FALSE decide si se permite una entrada.",40,"excel-ironcalc"],
+  ["definicion","Validación de datos","En la puerta de un cine miran cada entrada: si es válida, pasas; si no, te quedas fuera. La regla hace lo mismo con cada valor, justo cuando lo escribes.",10,"excel-ironcalc"],
+  ["listas-desde-rangos","Listas desde rangos","En un restaurante, los camareros leen el menú del día en una pizarra. Cuando cambia un plato, se corrige la pizarra y no hay que avisar a cada camarero. Aquí la pizarra son unas celdas.",20,"excel-ironcalc"],
+  ["restricciones-numericas-y-fechas","Restricciones numéricas y fechas","En algunas atracciones de feria solo subes si mides entre dos marcas de la pared. Medir justo lo que dice una marca también vale. Una regla de 1 a 100 unidades funciona igual:",30,"excel-ironcalc"],
+  ["validacion-personalizada","Validación personalizada","En una carrera, cada corredor lleva un número en la camiseta, y antes de dar uno miras que nadie lo tenga ya. La regla hace algo parecido: cuenta cuántas veces está el número en la columna, incluido el que acabas de escribir. Si está una sola vez, nadie más lo tiene:",40,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/formato-condicional",[
   ["definicion","Formato condicional","Aplica estilos automáticamente según valores o fórmulas sin modificar los datos.",10,"excel-ironcalc"],

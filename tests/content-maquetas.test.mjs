@@ -468,6 +468,26 @@ test('interfaz · limpiar datos: Quitar duplicados y cada paso de Texto en colum
   assert.doesNotMatch(tercero, /data-zone="(tipo|separadores|vista-previa)"/);
 });
 
+test('interfaz · validar datos: el cuadro, el aviso y la lista de una celda', () => {
+  // El cuadro dibuja solo las zonas de la regla y de la pestaña que escribe la ficha.
+  const cuadro = {app: 'excel-validacion-de-datos', descripcion: 'Una regla.'};
+  const pestanas = ['Configuración', 'Mensaje de entrada', 'Mensaje de error'];
+  const lista = render('interfaz', interfaz({...cuadro, valores: {pestanas, permitir: 'Lista', origen: 'completed,cancelled,pending'}, elegir: {pestanas: 'Configuración'}}, context));
+  assert.match(lista, /Pestañas del cuadro \(Dialog tabs\), debajo de la barra de título: Configuración \(elegida\), Mensaje de entrada, Mensaje de error\./);
+  assert.match(lista, /Origen:<\/span><span[^>]*>completed,cancelled,pending</);
+  assert.doesNotMatch(lista, /data-zone="(minimo|maximo|fecha-inicial|formula|estilo)"/);
+  const limites = render('interfaz', interfaz({...cuadro, valores: {permitir: 'Número entero', datos: 'entre', minimo: '1', maximo: '100'}}, context));
+  assert.match(limites, /Mínimo \(Minimum\), debajo de Datos: 1\./);
+  assert.match(limites, /Máximo \(Maximum\), debajo de Mínimo: 100\./);
+  const error = render('interfaz', interfaz({...cuadro, valores: {pestanas, estilo: 'Detener', titulo: 'Cantidad no válida', 'mensaje-de-error': 'De 1 a 100.'}, elegir: {pestanas: 'Mensaje de error'}}, context));
+  assert.match(error, /Estilo:<\/span><span[^>]*>Detener</);
+  assert.doesNotMatch(error, /data-zone="(permitir|origen)"/);
+  const aviso = render('interfaz', interfaz({app: 'excel-aviso-de-validacion', valores: {mensaje: 'De 1 a 100.'}, descripcion: 'Aviso.'}, context));
+  assert.match(aviso, /Botones \(Buttons\), abajo del aviso: Reintentar, Cancelar, Ayuda\./);
+  const abierta = render('interfaz', interfaz({app: 'excel-lista-en-celda', valores: {celda: 'pending ▾', lista: ['completed', 'cancelled', 'pending']}, descripcion: 'Lista.'}, context));
+  assert.match(abierta, /Lista desplegable \(Drop-down list\), debajo de la celda, al pulsar ▾: completed, cancelled, pending\./);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

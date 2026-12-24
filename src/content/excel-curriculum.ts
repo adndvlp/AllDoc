@@ -1,32 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "validacion-de-datos",
-    "label": "Validación de datos",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/validacion-de-datos/definicion",
-        "label": "Definición",
-        "description": "Controla qué valores puede introducir el usuario en celdas de captura."
-      },
-      {
-        "id": "analisis-de-datos/excel/validacion-de-datos/listas-desde-rangos",
-        "label": "Listas desde rangos",
-        "description": "Una validación puede tomar sus opciones de un rango o nombre definido."
-      },
-      {
-        "id": "analisis-de-datos/excel/validacion-de-datos/restricciones-numericas-y-fechas",
-        "label": "Restricciones numéricas y fechas",
-        "description": "Limitan valores según intervalos o condiciones."
-      },
-      {
-        "id": "analisis-de-datos/excel/validacion-de-datos/validacion-personalizada",
-        "label": "Validación personalizada",
-        "description": "Una fórmula TRUE/FALSE decide si se permite una entrada."
-      }
-    ]
-  },
-  {
     "key": "formato-condicional",
     "label": "Formato condicional",
     "children": [

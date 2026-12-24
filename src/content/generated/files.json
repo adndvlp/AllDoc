@@ -4438,19 +4438,19 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/validacion-de-datos/definicion.mdx",
-      "sha256": "21ac9752e975c5b338304608000d020498158e0fd448142f7722874e4fe185eb"
+      "sha256": "37fd389741e81c4d96ff297f508c7343fc2818d69266a420f7a5d5bad5e656f8"
     },
     {
       "path": "docs/analisis-de-datos/excel/validacion-de-datos/listas-desde-rangos.mdx",
-      "sha256": "48ed2cc9b97466dab750d7420a8579fa7754c222dad4959945ad6fee3fc04f87"
+      "sha256": "2e8761ec94bac570f5e6272f4040ab0c09edd936bee83cc383748a3dcdbd9242"
     },
     {
       "path": "docs/analisis-de-datos/excel/validacion-de-datos/restricciones-numericas-y-fechas.mdx",
-      "sha256": "09dcbfa8771d11fb8a543ca182d53adcf8210eaf6f04407857fda14c0c80eb35"
+      "sha256": "2d0dfb126cb9cfe9777bd8e1e3a6bbb727232d646b3077c8e6b2d005c741df4e"
     },
     {
       "path": "docs/analisis-de-datos/excel/validacion-de-datos/validacion-personalizada.mdx",
-      "sha256": "e6f4962715b6d5448753723e9a05e7a69a9590e8ed3976984c0d2c4745e6c226"
+      "sha256": "fbdaa3c227ed4e8bd699bc37ad28b2def58beb0dced39686b2effb7c76aa928a"
     },
     {
       "path": "docs/analisis-de-datos/excel/xlookup-y-xmatch/busqueda-en-cualquier-direccion.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "d580903c036c401076e57ddb3af79815ab805830fc607b14d3ac5f883b1de3a8"
+      "sha256": "6897cd9a4ccc06fae697bebb9977f1a10fef5a88cc53733316f3f9cc329b5201"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "2dccb05a8694d4366df4215be0e5cf8c60a1edae29de2eca183af259c1354401"
+      "sha256": "10deb310bf1fdcfe8cca82e9a9ff81c69bdb71ebf4a2ccf88bdef2b41b5696b5"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,7 +19262,7 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "4ef76bf02f0f5ef71836a98d3885c0c57a213b61a6a7deb419eba321c7f3fe18"
+      "sha256": "71ef7083710a89b382ade6be8a7d748eeb770badfa49680001440b3eb220c710"
     },
     {
       "path": "src/content/generated/keywords.ts",
@@ -19879,10 +19879,6 @@
     {
       "path": "src/content/notes/excel/tablas-dinamicas.ts",
       "sha256": "7304efd6e2d6c2a244475e3cb99945edf3bd46f05765dc84bf8d715ed0c19cc9"
-    },
-    {
-      "path": "src/content/notes/excel/validacion-de-datos.ts",
-      "sha256": "282830a01d64c13e7ff5d3df56dd755e3d3edacfce6b0107452b6ade82c88e1a"
     },
     {
       "path": "src/content/notes/google-sheets/agregacion.ts",
@@ -22415,6 +22411,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-de-excel.ts",
       "sha256": "d54ac73626b2843b3e610f9ed722ae73124c87aa1501725be7a66049670b3aa9"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/validacion-de-datos.ts",
+      "sha256": "befb956e7b758b86ef74959ca878e791dd3c132257d0ba2d94fbd22c190a5a82"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/xlookup-y-xmatch.ts",

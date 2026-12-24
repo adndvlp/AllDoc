@@ -1,21 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/validacion-de-datos/definicion": [
-    "data validation",
-    "dropdown"
-  ],
-  "analisis-de-datos/excel/validacion-de-datos/listas-desde-rangos": [
-    "dropdown dinámico",
-    "lista catálogo"
-  ],
-  "analisis-de-datos/excel/validacion-de-datos/restricciones-numericas-y-fechas": [
-    "whole number",
-    "fecha válida"
-  ],
-  "analisis-de-datos/excel/validacion-de-datos/validacion-personalizada": [
-    "custom validation",
-    "id único"
-  ],
   "analisis-de-datos/excel/formato-condicional/definicion": [
     "conditional formatting",
     "alertas"
