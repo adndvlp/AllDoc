@@ -528,6 +528,22 @@
     "modelo-de-datos-y-power-pivot/clave-principal-y-clave-externa/1": {
       "codigo": "=ROWS(tProducts[product_id])\n=ROWS(UNIQUE(tProducts[product_id]))\n=COUNTBLANK(tProducts[product_id])",
       "salida": "3\n3\n0"
+    },
+    "funciones-financieras-y-presupuestos/tasa-de-interes/1": {
+      "codigo": "=12%/12\n=1200*12%/12",
+      "salida": "0.01\n12"
+    },
+    "funciones-financieras-y-presupuestos/valor-presente/1": {
+      "codigo": "=100/(1+10%)\n=100/(1+10%)^2",
+      "salida": "90.909090909\n82.644628099"
+    },
+    "funciones-financieras-y-presupuestos/pmt/1": {
+      "codigo": "=PMT(12%/12,12,1200)",
+      "salida": "-$106.62"
+    },
+    "funciones-financieras-y-presupuestos/proyeccion-de-cierre/1": {
+      "codigo": "=SUM(Targets!B2:B3)+700\n=SUM(Targets!C2:C3)+AVERAGE(Targets!C2:C3)",
+      "salida": "1950\n1800"
     }
   }
 }

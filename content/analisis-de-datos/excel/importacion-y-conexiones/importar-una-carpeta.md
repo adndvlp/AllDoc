@@ -122,7 +122,7 @@ Imagina que en la carpeta hubiera también un marzo.csv, con los mismos encabeza
 
 ## Error frecuente
 
-Guardar en esa carpeta cualquier otra cosa, como un presupuesto o una foto. Excel intenta leer todos los archivos, también los de las carpetas que haya dentro, y el que tiene otra forma da error o llena la tabla de filas que no son ventas. Deja la carpeta solo para archivos iguales.
+Guardar en esa carpeta cualquier otra cosa, como una lista de precios o una foto. Excel intenta leer todos los archivos, también los de las carpetas que haya dentro, y el que tiene otra forma da error o llena la tabla de filas que no son ventas. Deja la carpeta solo para archivos iguales.
 
 ## Para recordar
 

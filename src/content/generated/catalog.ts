@@ -1440,11 +1440,16 @@ group("analisis-de-datos/excel/analisis-de-escenarios",[
   ["solver","Solver","Preparas la maleta para un viaje en avión. Hay un límite de peso y otro de espacio. No metes solo lo que más te gusta: buscas la mezcla que más te sirve sin pasarte de ninguno de los dos.",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-financieras-y-presupuestos",[
-  ["definicion","Funciones financieras y presupuestos","Excel permite comparar flujos de caja, préstamos y presupuestos usando tasas y periodos consistentes.",10,"excel-ironcalc"],
-  ["pmt","PMT","Calcula el pago periódico de un préstamo con tasa y pagos constantes.",20,"excel-ironcalc"],
-  ["npv-e-irr","NPV e IRR","NPV descuenta flujos periódicos futuros; IRR encuentra la tasa que hace cero el valor presente neto.",30,"excel-ironcalc"],
-  ["xnpv-y-xirr","XNPV y XIRR","Calculan valor presente neto y tasa interna para flujos con fechas reales.",40,"excel-ironcalc"],
-  ["presupuesto-y-forecast","Presupuesto y forecast","Un presupuesto fija un plan; un forecast actualiza una estimación según la información disponible.",50,"excel-ironcalc"],
+  ["definicion","Funciones financieras y presupuestos","Mira los movimientos de una cuenta del banco. Cada línea dice cuándo pasó y cuánto dinero fue. El signo dice hacia dónde: con + entró en la cuenta y con − salió.",10,"excel-ironcalc"],
+  ["tasa-de-interes","Tasa de interés","El dinero prestado se alquila, como una bici. Nadie dice «la bici cuesta 5». Dice «5 la hora», porque el precio de un alquiler no se entiende sin su tiempo.",15,"excel-ironcalc"],
+  ["valor-presente","Valor presente","Pones 100 en una cuenta que paga el 10 % al año. Al cabo de un año hay 110. Al segundo año el 10 % se calcula sobre 110, y hay 121.",18,"excel-ironcalc"],
+  ["pmt","PMT","Imagina que cada mes devuelves 100 más el interés de lo que aún debes. El primer mes debes 1200: pagas 100 + 12 = 112. El último mes solo debes 100: pagas 100 + 1 = 101. Son doce pagos distintos.",20,"excel-ironcalc"],
+  ["npv-e-irr","NPV","Tienes 10 dólares y 10 euros. No dices «tengo 20»: primero pasas todo a una sola moneda y después sumas.",30,"excel-ironcalc"],
+  ["irr","IRR","En el salto de altura se sube el listón poco a poco. Lo pasas a 1.10, lo pasas a 1.15 y lo tiras a 1.20. Lo más alto que puedes saltar, tu límite, está entre 1.15 y 1.20.",35,"excel-ironcalc"],
+  ["xnpv-y-xirr","XNPV","Alquilas un auto dos veces, a 20 por día. La primera vez lo tienes 3 días y la segunda, 30. Son dos alquileres, pero nadie te cobraría lo mismo por los dos.",40,"excel-ironcalc"],
+  ["xirr","XIRR","Dos autos recorren 60 kilómetros. Uno tarda 30 minutos y el otro, 90. Para compararlos no hace falta que los dos viajen justo una hora: se dice cuánto harían en una hora.",45,"excel-ironcalc"],
+  ["presupuesto-y-forecast","Presupuesto","Vas al mercado con una lista y lo que piensas gastar en cada cosa. Al volver, pones al lado lo que dice el ticket:",50,"excel-ironcalc"],
+  ["proyeccion-de-cierre","Proyección de cierre","Pensabas tardar 60 minutos en auto. A mitad de camino, el mapa del celular dice que llegarás más tarde. Ha juntado lo que ya has tardado con lo que calcula que falta.",55,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/control-de-calidad-y-conciliacion",[
   ["definicion","Control de calidad y conciliación","La validación analítica verifica que los datos y cálculos sean completos, coherentes y reconciliables.",10,"excel-ironcalc"],

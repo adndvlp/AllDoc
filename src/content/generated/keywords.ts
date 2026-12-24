@@ -5039,27 +5039,78 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/funciones-financieras-y-presupuestos/definicion": [
     "finance",
     "presupuesto",
-    "rentabilidad"
+    "rentabilidad",
+    "cash flow",
+    "flujo de efectivo"
+  ],
+  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/irr": [
+    "TIR",
+    "tasa interna de retorno",
+    "rentabilidad",
+    "rendimiento",
+    "internal rate of return"
   ],
   "analisis-de-datos/excel/funciones-financieras-y-presupuestos/npv-e-irr": [
     "VNA",
     "TIR",
-    "inversión"
+    "inversión",
+    "valor presente neto",
+    "valor actual neto",
+    "VAN",
+    "VPN"
   ],
   "analisis-de-datos/excel/funciones-financieras-y-presupuestos/pmt": [
     "PAGO",
     "cuota",
-    "amortización"
+    "amortización",
+    "préstamo",
+    "hipoteca",
+    "mensualidad"
   ],
   "analisis-de-datos/excel/funciones-financieras-y-presupuestos/presupuesto-y-forecast": [
     "budget",
     "forecast",
-    "desviación"
+    "desviación",
+    "plan de gastos",
+    "ingresos y gastos",
+    "real contra presupuesto"
+  ],
+  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/proyeccion-de-cierre": [
+    "forecast",
+    "previsión",
+    "proyección",
+    "estimación de cierre",
+    "rolling forecast"
+  ],
+  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/tasa-de-interes": [
+    "interest rate",
+    "tasa anual",
+    "tasa mensual",
+    "tipo de interés",
+    "tasa efectiva",
+    "TNA",
+    "TEA"
+  ],
+  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/valor-presente": [
+    "present value",
+    "valor actual",
+    "descontar",
+    "tasa de descuento",
+    "PV",
+    "VA"
+  ],
+  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/xirr": [
+    "TIR.NO.PER",
+    "tasa interna de retorno con fechas",
+    "rentabilidad anual",
+    "flujos irregulares"
   ],
   "analisis-de-datos/excel/funciones-financieras-y-presupuestos/xnpv-y-xirr": [
     "VNA.NO.PER",
     "TIR.NO.PER",
-    "flujos irregulares"
+    "flujos irregulares",
+    "fechas",
+    "valor presente neto con fechas"
   ],
   "analisis-de-datos/excel/funciones-logicas/and": [
     "Y",

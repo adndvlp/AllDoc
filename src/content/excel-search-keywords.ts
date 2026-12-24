@@ -1,30 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/definicion": [
-    "finance",
-    "presupuesto",
-    "rentabilidad"
-  ],
-  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/pmt": [
-    "PAGO",
-    "cuota",
-    "amortización"
-  ],
-  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/npv-e-irr": [
-    "VNA",
-    "TIR",
-    "inversión"
-  ],
-  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/xnpv-y-xirr": [
-    "VNA.NO.PER",
-    "TIR.NO.PER",
-    "flujos irregulares"
-  ],
-  "analisis-de-datos/excel/funciones-financieras-y-presupuestos/presupuesto-y-forecast": [
-    "budget",
-    "forecast",
-    "desviación"
-  ],
   "analisis-de-datos/excel/control-de-calidad-y-conciliacion/definicion": [
     "data quality",
     "control totals",

@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "funciones-financieras-y-presupuestos",
-    "label": "Funciones financieras y presupuestos",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/funciones-financieras-y-presupuestos/definicion",
-        "label": "Definición",
-        "description": "Excel permite comparar flujos de caja, préstamos y presupuestos usando tasas y periodos consistentes."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-financieras-y-presupuestos/pmt",
-        "label": "PMT",
-        "description": "Calcula el pago periódico de un préstamo con tasa y pagos constantes."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-financieras-y-presupuestos/npv-e-irr",
-        "label": "NPV e IRR",
-        "description": "NPV descuenta flujos periódicos futuros; IRR encuentra la tasa que hace cero el valor presente neto."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-financieras-y-presupuestos/xnpv-y-xirr",
-        "label": "XNPV y XIRR",
-        "description": "Calculan valor presente neto y tasa interna para flujos con fechas reales."
-      },
-      {
-        "id": "analisis-de-datos/excel/funciones-financieras-y-presupuestos/presupuesto-y-forecast",
-        "label": "Presupuesto y forecast",
-        "description": "Un presupuesto fija un plan; un forecast actualiza una estimación según la información disponible."
-      }
-    ]
-  },
-  {
     "key": "control-de-calidad-y-conciliacion",
     "label": "Control de calidad y conciliación",
     "children": [

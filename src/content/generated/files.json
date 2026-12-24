@@ -3930,23 +3930,43 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/definicion.mdx",
-      "sha256": "4f80bd958aa3fbb8ac3a28ebc91e059ffddfd956ef9c7124d7c7f70175e85c91"
+      "sha256": "13419413c3e4e516295db5f1ddcdb24d6991bbd04176a23fafaa621bf5ac6fb0"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/irr.mdx",
+      "sha256": "f23f84a3760db8e6ff91536cf4afa2e8b346d295948fe5c12744b50a1ef709eb"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/npv-e-irr.mdx",
-      "sha256": "6daa8f552abf8f5dd3d3d69c9988ccfe5835cd46bad5b5ae58c1e3ab2d5b0ef7"
+      "sha256": "9eb6a84297472924e979c74cdf5b557683983fcd2354eaa4964722ba99f9f7d9"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/pmt.mdx",
-      "sha256": "29b2a64fcd1c6a4f43432eb1b88954da7a8f339c20f4d8ae9c32732f2bca98b7"
+      "sha256": "f7d5750f686a43e255493081696f6619349a47b3667c254adef120832e23af1e"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/presupuesto-y-forecast.mdx",
-      "sha256": "e75e4c33d99bcdcea57b140c08573d7e9bab2c394bff6bbcf5d9a975daea83b3"
+      "sha256": "52c79d48223fe949fa52df42b23c451b7b18c1b5a6e4a45d6cf5dd69619ee661"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/proyeccion-de-cierre.mdx",
+      "sha256": "a35040e2901d05fa937a72a8ab880589cbcd7242e7198283f467297e75b571e9"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/tasa-de-interes.mdx",
+      "sha256": "73595a30ccec51092972e187c356ab6d7e187d926723543d3a16adc31cf467a0"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/valor-presente.mdx",
+      "sha256": "7fbe19d469dc696793abb2b9fe6a3cb74f20545069e173759ae33a4ff0357acb"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/xirr.mdx",
+      "sha256": "26701a4407405ccf2a7cc8aa09652e90e28f843f9a24308db59fd3647cc941e3"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-financieras-y-presupuestos/xnpv-y-xirr.mdx",
-      "sha256": "d9dc3b848522fe4d44528e5e6de919f7f9f0186f8ed38901817551dfdc26c102"
+      "sha256": "87fdcd8911a85a49236232ee81aa73dc12a4da3a3e36ef7c5c6fa900b81fd35e"
     },
     {
       "path": "docs/analisis-de-datos/excel/funciones-logicas/and.mdx",
@@ -19390,11 +19410,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "b410840e81f737b6fd7488e4e6cbd34e41d2f596dbe45cbcb779760acd4491c9"
+      "sha256": "9c10839a3001bd84cf5a0a581e9c9845062141331dbbea9dd2dba30f4eaf702a"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "be450811f7b162758f9e1dd144a11ae5a2c9d2e8da5d84a75b604aa8eaabba6a"
+      "sha256": "b098047e014cd694ff82a19de07cfe7598d226752f551606755e9e3a0dfa59fd"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19402,11 +19422,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "0130ec2df88017da627a81f32c95794e610d69f256f795a2ffd73fbc41a2c161"
+      "sha256": "21c980a217b5892efd9f6a0ffdae264a2dcb61b3c901a9046cd3da4a1489fa0b"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "c096ff02b796d9ce6bef6375e5bf89709537cda6ae67425ef684fb7321591e03"
+      "sha256": "7db5c666c4e2b0b52103d334afeaab57d7a6856222eb07a28ebe58be93a5100d"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19959,10 +19979,6 @@
     {
       "path": "src/content/notes/excel/control-de-calidad-y-conciliacion.ts",
       "sha256": "0c519042cc29bc93bc7d6af299268a8d6e9404a97d2dac8a3b58e8e5fa693766"
-    },
-    {
-      "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
-      "sha256": "ab71f3079021fdfcfbe3317c4b9f3846867a90c5779bd616f59da92636c8c370"
     },
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
@@ -22489,6 +22505,10 @@
       "sha256": "d9476a4f30fc4b7fcff8617da53546ff4aab8faa969b613b0ef11aaa94f6896e"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-financieras-y-presupuestos.ts",
+      "sha256": "fbb7fedb110d836b42c1dd40efea601fef3f85f418fd268a46e10649471de297"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-logicas.ts",
       "sha256": "4851e1ddbb46f37cd78bf31aabe57120f42a24c468a46773feb5d59e845914ca"
     },
@@ -22502,7 +22522,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/importacion-y-conexiones.ts",
-      "sha256": "13ddd66e186d4219a41e3a4f54cc93937e12b418b6599ab8c745640d5ae4cc80"
+      "sha256": "9af9095613021b9ca5abc93bc30437519a4a47adf0814c21706e3d2ff8162cfb"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
