@@ -5,6 +5,18 @@ import styles from './styles.module.css';
 type Datos = ReturnType<typeof validate>;
 type Zona = Datos['zonas'][number];
 
+const flechas = {'↑': 'hacia arriba', '→': 'de lado', '↓': 'hacia abajo'};
+const lista = new Intl.ListFormat('es');
+
+// Lo que pinta el formato condicional, en palabras: el color de cada celda, sus barras, su escala y sus iconos.
+function painted(hoja: NonNullable<Datos['hoja']>) {
+  const icons = hoja.rows.flatMap(row => row.cells.flatMap(cell => cell.dibujo?.icono ? [`${cell.ref} ${flechas[cell.dibujo.icono]}`] : []));
+  return Object.entries(hoja.formato ?? {}).map(([name, refs]) => `; con formato ${name}: ${lista.format(refs)}`).join('')
+    + (hoja.barras ? `; ${hoja.barras} lleva barras de datos, más largas cuanto mayor es el número` : '')
+    + (hoja.escala ? `; ${hoja.escala} lleva una escala de color, del rojo del menor al verde del mayor` : '')
+    + (icons.length ? `; flechas: ${icons.join(', ')}` : '');
+}
+
 // Texto de cada zona para quien no ve la maqueta: nombre, nombre en inglés, dónde está y qué muestra.
 function describe(zone: Zona, hoja: Datos['hoja']) {
   const shown = zone.cuadricula && hoja
@@ -14,8 +26,9 @@ function describe(zone: Zona, hoja: Datos['hoja']) {
       + (hoja.propuesta ? `; ${hoja.propuesta} se ve en gris: es lo que Excel propone y aún no está escrito` : '')
       + (hoja.tabla ? `; ${hoja.tabla} es una tabla de Excel: su primera fila lleva los encabezados, cada uno con un botón de filtro (▾), y las filas alternan dos tonos` : '')
       + (hoja.filtro ? '; ' + (hoja.filtro.length === 1 ? `el botón de ${hoja.filtro[0]} muestra un embudo porque esa columna tiene un filtro`
-        : `los botones de ${new Intl.ListFormat('es').format(hoja.filtro)} muestran un embudo porque esas columnas tienen un filtro`) : '')
+        : `los botones de ${lista.format(hoja.filtro)} muestran un embudo porque esas columnas tienen un filtro`) : '')
       + (hoja.lista ? `; ${hoja.lista} lleva a su derecha el botón de su lista (▾)` : '')
+      + painted(hoja)
     : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
   const hidden = zone.cuadricula && hoja?.ocultas ? ` Filas ocultas: ${hoja.ocultas.join(', ')}.` : '';
@@ -31,7 +44,11 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
       <th>{row.number}</th>
       {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}
-        data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-table={cell.tabla ?? undefined}>
+        data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-table={cell.tabla ?? undefined}
+        data-format={cell.formato} data-scale={cell.dibujo?.escala ? true : undefined}
+        style={cell.dibujo?.escala ? {backgroundColor: cell.dibujo.escala} : undefined}>
+        {cell.dibujo?.barra !== undefined && <span className={styles.bar} style={{width: `${cell.dibujo.barra}%`}} />}
+        {cell.dibujo?.icono && <span className={styles.icon} data-icon={cell.dibujo.icono}>{cell.dibujo.icono}</span>}
         {cell.value}{(cell.tabla === 'encabezado' || cell.lista) && <span className={styles.filter} data-filtered={cell.filtrada || undefined}>
           {cell.filtrada ? <svg viewBox="0 0 12 12" width="1em" height="1em" fill="currentColor"><path d="M1 1h10L7.5 6v5L4.5 9V6z" /></svg> : '▾'}</span>}</td>)}
     </tr>)}</tbody>

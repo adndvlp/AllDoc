@@ -22,6 +22,14 @@ type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unkno
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const cells = (row: string) => row.trim().split(/\s+/);
+// Formatos de las reglas para resaltar celdas de Excel: relleno claro con texto oscuro del mismo tono.
+const formatos = ['rojo', 'amarillo', 'verde'] as const;
+type Formato = (typeof formatos)[number];
+/** Dibujo de barras de datos, escala de color o conjunto de iconos dentro de una celda. */
+type Dibujo = {barra?: number; escala?: string; icono?: '↑' | '→' | '↓'};
+/** Lo que Excel dibuja en una celda, además de su valor. El formato condicional solo se guarda en las celdas que lo llevan. */
+type Marcas = {propuesta: boolean; tabla: null | 'encabezado' | 'banda' | 'fila'; lista: boolean; filtrada: boolean; formato?: Formato; dibujo?: Dibujo};
+const mix = (from: readonly number[], to: readonly number[], share: number) => '#' + from.map((n, i) => Math.round(n + (to[i] - n) * share).toString(16).padStart(2, '0')).join('');
 
 export function checkApp(app: App): App {
   if (!segment.test(app.id) || !isText(app.nombre)) throw Error('La apariencia necesita un id en minúsculas y un nombre.');
@@ -86,8 +94,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro y lista.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'formato', 'barras', 'escala', 'iconos'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, formato, barras, escala e iconos.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -119,7 +127,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     // Una tabla de Excel: la primera fila del rango lleva los encabezados con su botón de filtro y las demás alternan dos tonos.
     let tabla: string | null = null;
     const rows = result.rows.filter(row => !ocultas.includes(row.number)).map(row => ({
-      ...row, cells: row.cells.map(cell => ({...cell, propuesta: false, tabla: null as null | 'encabezado' | 'banda' | 'fila', lista: false, filtrada: false})),
+      ...row, cells: row.cells.map((cell): typeof cell & Marcas => ({...cell, propuesta: false, tabla: null, lista: false, filtrada: false})),
     }));
     if (input.propuesta !== undefined) {
       const range = area(input.propuesta, 'En hoja.propuesta escribe la celda o el rango que Excel propone en gris, por ejemplo P4:P6.');
@@ -158,8 +166,54 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       cell.lista = true;
       lista = input.lista as string;
     }
+    // Las celdas que pinta una regla de formato condicional, por color: {rojo: [I4], amarillo: I2:I3}.
+    const formato: Partial<Record<Formato, string[]>> = {};
+    if (input.formato !== undefined) {
+      const entries = input.formato && typeof input.formato === 'object' && !Array.isArray(input.formato) ? Object.entries(input.formato) : [];
+      if (!entries.length || entries.some(([name]) => !formatos.includes(name as Formato))) {
+        throw Error(`En hoja.formato escribe las celdas de cada color, por ejemplo {rojo: [I4]}. Los colores son ${formatos.join(', ')}.`);
+      }
+      for (const [name, refs] of entries) {
+        const list = [refs].flat();
+        for (const ref of list) {
+          const range = area(ref, `En hoja.formato.${name} escribe celdas o rangos, por ejemplo [I4, I6:I7].`);
+          let count = 0;
+          for (const row of rows) for (const cell of row.cells) if (range.at(cell.ref)) {
+            if (cell.formato) throw Error(`La celda ${cell.ref} está dos veces en hoja.formato. Escribe solo el color que se ve.`);
+            cell.formato = name as Formato;
+            count++;
+          }
+          if (count !== range.size) throw Error(`Muestra en la maqueta todas las celdas de hoja.formato.${name}.`);
+        }
+        formato[name as Formato] = list as string[];
+      }
+    }
+    // Barras, escala e iconos comparan cada número con los demás de su rango, con los límites que Excel usa si no se cambian.
+    const dibujos: Partial<Record<'barras' | 'escala' | 'iconos', string>> = {};
+    for (const kind of ['barras', 'escala', 'iconos'] as const) {
+      if (input[kind] === undefined) continue;
+      const range = area(input[kind], `En hoja.${kind} escribe el rango de los números, por ejemplo I2:I9.`);
+      const found = rows.flatMap(row => row.cells).filter(cell => range.at(cell.ref));
+      const numbers = found.map(cell => Number(cell.value));
+      if (found.length !== range.size || found.some((cell, i) => !cell.value || !(numbers[i] >= 0))) {
+        throw Error(`En hoja.${kind} usa un rango visible con números de 0 en adelante.`);
+      }
+      const [min, max] = [Math.min(...numbers), Math.max(...numbers)];
+      if (min === max) throw Error(`En hoja.${kind} escribe números distintos, para que se puedan comparar.`);
+      const sorted = [...numbers].sort((a, b) => a - b);
+      const middle = (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2;
+      const [low, mid, high] = [[0xf8, 0x69, 0x6b], [0xff, 0xeb, 0x84], [0x63, 0xbe, 0x7b]];
+      found.forEach((cell, i) => {
+        const n = numbers[i], share = (n - min) / (max - min);
+        cell.dibujo = {...cell.dibujo, ...(kind === 'barras' ? {barra: Math.round(n / max * 1000) / 10}
+          : kind === 'iconos' ? {icono: share >= .67 ? '↑' as const : share >= .33 ? '→' as const : '↓' as const}
+          : {escala: n < middle ? mix(low, mid, (n - min) / (middle - min)) : mix(mid, high, max === middle ? 1 : (n - middle) / (max - middle))})};
+      });
+      dibujos[kind] = input[kind] as string;
+    }
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
-      relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {})};
+      relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {}),
+      ...(input.formato === undefined ? {} : {formato}), ...dibujos};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);

@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "formato-condicional",
-    "label": "Formato condicional",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/formato-condicional/definicion",
-        "label": "Definición",
-        "description": "Aplica estilos automáticamente según valores o fórmulas sin modificar los datos."
-      },
-      {
-        "id": "analisis-de-datos/excel/formato-condicional/reglas-con-formulas",
-        "label": "Reglas con fórmulas",
-        "description": "Una fórmula lógica determina qué celdas reciben formato."
-      },
-      {
-        "id": "analisis-de-datos/excel/formato-condicional/duplicados",
-        "label": "Duplicados",
-        "description": "Una regla de valores duplicados resalta coincidencias sin eliminarlas."
-      },
-      {
-        "id": "analisis-de-datos/excel/formato-condicional/barras-escalas-e-iconos",
-        "label": "Barras, escalas e iconos",
-        "description": "Representan magnitud, posición relativa o categorías mediante formato visual."
-      },
-      {
-        "id": "analisis-de-datos/excel/formato-condicional/administrar-reglas",
-        "label": "Administrar reglas",
-        "description": "Permite cambiar alcance, prioridad y condiciones de formato."
-      }
-    ]
-  },
-  {
     "key": "tablas-dinamicas",
     "label": "Tablas dinámicas",
     "children": [

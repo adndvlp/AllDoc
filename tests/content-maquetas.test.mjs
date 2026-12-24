@@ -488,6 +488,41 @@ test('interfaz · validar datos: el cuadro, el aviso y la lista de una celda', (
   assert.match(abierta, /Lista desplegable \(Drop-down list\), debajo de la celda, al pulsar ▾: completed, cancelled, pending\./);
 });
 
+test('interfaz · formato condicional: colores, barras, escala, iconos y los cuadros de las reglas', () => {
+  const hoja = {datos: [['amount'], ['100'], ['300'], ['600'], ['200']], mostrar: 'A1:A5', seleccionar: 'A1'};
+  const draw = extra => interfaz({app: 'excel', hoja: {...hoja, ...extra}, descripcion: 'Importes.'}, context);
+  // Cada celda pintada lleva su color y se nombra en el texto alternativo.
+  const colores = render('interfaz', draw({formato: {rojo: ['A4'], amarillo: ['A3']}}));
+  assert.match(colores, /data-format="rojo"[^>]*>600</);
+  assert.match(colores, /data-format="amarillo"[^>]*>300</);
+  assert.match(colores, /; con formato rojo: A4; con formato amarillo: A3\./);
+  assert.throws(() => draw({formato: {azul: ['A4']}}), /Los colores son rojo, amarillo, verde/);
+  assert.throws(() => draw({formato: {rojo: ['A9']}}), /todas las celdas de hoja\.formato\.rojo/);
+  assert.throws(() => draw({formato: {rojo: ['A3:A4'], verde: ['A4']}}), /A4 está dos veces/);
+  // La barra guarda la proporción con el mayor; los iconos cortan en el 33 % y el 67 % del camino del menor al mayor.
+  const barras = draw({barras: 'A2:A5'}), iconos = draw({iconos: 'A2:A5'}), escala = draw({escala: 'A2:A5'});
+  const cell = (result, field) => result.hoja.rows.slice(1).map(row => row.cells[0].dibujo[field]);
+  assert.deepEqual(cell(barras, 'barra'), [16.7, 50, 100, 33.3]);
+  assert.deepEqual(cell(iconos, 'icono'), ['↓', '→', '↑', '↓']);
+  // La mediana de 100, 200, 300 y 600 es 250: el amarillo queda entre 200 y 300.
+  assert.deepEqual(cell(escala, 'escala'), ['#f8696b', '#e9e583', '#63be7b', '#fdc07c']);
+  assert.match(render('interfaz', barras), /width:16\.7%[^>]*><\/span>100[\s\S]*A2:A5 lleva barras de datos, más largas cuanto mayor es el número/);
+  assert.match(render('interfaz', iconos), /flechas: A2 hacia abajo, A3 de lado, A4 hacia arriba, A5 hacia abajo/);
+  assert.match(render('interfaz', escala), /background-color:#63be7b[^>]*>600[\s\S]*una escala de color, del rojo del menor al verde del mayor/);
+  assert.throws(() => draw({barras: 'A1:A5'}), /rango visible con números/);
+  assert.throws(() => draw({iconos: 'A2:A2'}), /números distintos/);
+  // Los cuadros que crean y administran las reglas.
+  const resaltar = render('interfaz', interfaz({app: 'excel-regla-para-resaltar', valores: {valor: '300'}, descripcion: 'Mayor que 300.'}, context));
+  assert.match(resaltar, /Valor \(Value\), a la izquierda: 300\./);
+  assert.match(resaltar, /con<\/span><span[^>]*>Relleno rojo claro con texto rojo oscuro</);
+  const nueva = render('interfaz', interfaz({app: 'excel-nueva-regla-de-formato', valores: {formula: '=$G2="cancelled"'}, descripcion: 'Una fórmula.'}, context));
+  assert.match(nueva, /Dar formato a los valores donde esta fórmula sea verdadera:<\/span><span[^>]*>=\$G2=&quot;cancelled&quot;</);
+  const una = {app: 'excel-administrador-de-reglas', valores: {'regla-1': ['Valor de celda > 250', 'relleno amarillo'], 'rango-1': '=$I$2:$I$9'}, descripcion: 'Una regla.'};
+  assert.match(render('interfaz', interfaz(una, context)), /Se aplica a \(Applies to\), a la derecha de la primera regla: =\$I\$2:\$I\$9\./);
+  assert.doesNotMatch(render('interfaz', interfaz(una, context)), /data-zone="(regla-2|rango-2)"/);
+  assert.match(render('interfaz', interfaz({...una, valores: {...una.valores, 'regla-2': 'Valor de celda > 500'}}, context)), /Segunda regla \(Second rule\), debajo de la primera regla: Valor de celda &gt; 500\./);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

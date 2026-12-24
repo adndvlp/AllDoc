@@ -17,6 +17,9 @@ import {excelTextoEnColumnas} from './excel-texto-en-columnas.ts';
 import {excelValidacionDeDatos} from './excel-validacion-de-datos.ts';
 import {excelAvisoDeValidacion} from './excel-aviso-de-validacion.ts';
 import {excelListaEnCelda} from './excel-lista-en-celda.ts';
+import {excelReglaParaResaltar} from './excel-regla-para-resaltar.ts';
+import {excelNuevaReglaDeFormato} from './excel-nueva-regla-de-formato.ts';
+import {excelAdministradorDeReglas} from './excel-administrador-de-reglas.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
@@ -25,4 +28,5 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelFiltro.id, excelFiltro], [excelAutofiltroPersonalizado.id, excelAutofiltroPersonalizado], [excelDiezMejores.id, excelDiezMejores],
   [excelOrdenar.id, excelOrdenar], [excelFiltroAvanzado.id, excelFiltroAvanzado], [excelAdvertenciaAlOrdenar.id, excelAdvertenciaAlOrdenar],
   [excelQuitarDuplicados.id, excelQuitarDuplicados], [excelTextoEnColumnas.id, excelTextoEnColumnas],
-  [excelValidacionDeDatos.id, excelValidacionDeDatos], [excelAvisoDeValidacion.id, excelAvisoDeValidacion], [excelListaEnCelda.id, excelListaEnCelda]]);
+  [excelValidacionDeDatos.id, excelValidacionDeDatos], [excelAvisoDeValidacion.id, excelAvisoDeValidacion], [excelListaEnCelda.id, excelListaEnCelda],
+  [excelReglaParaResaltar.id, excelReglaParaResaltar], [excelNuevaReglaDeFormato.id, excelNuevaReglaDeFormato], [excelAdministradorDeReglas.id, excelAdministradorDeReglas]]);

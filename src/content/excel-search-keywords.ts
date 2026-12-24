@@ -1,26 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/formato-condicional/definicion": [
-    "conditional formatting",
-    "alertas"
-  ],
-  "analisis-de-datos/excel/formato-condicional/reglas-con-formulas": [
-    "custom conditional formatting",
-    "fila completa"
-  ],
-  "analisis-de-datos/excel/formato-condicional/duplicados": [
-    "duplicate values",
-    "resaltar repetidos"
-  ],
-  "analisis-de-datos/excel/formato-condicional/barras-escalas-e-iconos": [
-    "data bars",
-    "color scales",
-    "icon sets"
-  ],
-  "analisis-de-datos/excel/formato-condicional/administrar-reglas": [
-    "manage rules",
-    "stop if true"
-  ],
   "analisis-de-datos/excel/tablas-dinamicas/definicion": [
     "PivotTable",
     "pivot",

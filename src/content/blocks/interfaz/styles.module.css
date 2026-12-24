@@ -50,6 +50,19 @@
 /* Como en Excel, el rango se ve como un bloque sombreado y la celda activa lleva el marco. */
 .grid td[data-selected] { background: color-mix(in srgb, var(--app-accent) 35%, #000); color: var(--text-primary); font-weight: 600; }
 .grid td[data-active-cell] { outline: 2px solid var(--app-accent); outline-offset: -2px; }
+/* Formato condicional: los rellenos claros con texto oscuro de Excel. El borde, distinto en cada color, los separa también sin color. */
+.grid td[data-format] { font-weight: 700; outline: 2px solid currentColor; outline-offset: -3px; }
+.grid td[data-format='rojo'] { background: #ffc7ce; color: #9c0006; }
+.grid td[data-format='amarillo'] { background: #ffeb9c; color: #7a4100; outline-style: dashed; }
+.grid td[data-format='verde'] { background: #c6efce; color: #006100; outline-style: dotted; }
+.grid td[data-scale] { color: #000; font-weight: 600; }
+/* La barra va detrás del número: ocupa de la celda la misma parte que su valor del mayor. */
+.grid td:has(> .bar) { position: relative; isolation: isolate; color: var(--text-primary); }
+.bar { position: absolute; z-index: -1; inset-block: 3px; left: 0; background: #2f6db5; border: 1px solid #a8cbf0; }
+.icon { float: left; margin-inline-end: .5rem; font-weight: 700; }
+.icon[data-icon='↑'] { color: #7ad694; }
+.icon[data-icon='→'] { color: #ffd966; }
+.icon[data-icon='↓'] { color: #ff9a9c; }
 /* Propuesta de Excel aún sin aceptar, como la vista previa de Relleno rápido: texto gris. */
 .grid td[data-suggested] { color: #767676; font-style: italic; }
 /* Controlador de relleno: el cuadrito de la esquina inferior derecha de la selección, como en Excel. */
@@ -66,4 +79,5 @@
   .grid td[data-suggested] { color: GrayText; }
   .grid td[data-table='encabezado'] { border-bottom: 3px solid CanvasText; }
   .grid td[data-selected] { background: Highlight; color: HighlightText; }
+  .grid td[data-scale] { forced-color-adjust: none; }
 }

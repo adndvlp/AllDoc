@@ -1291,11 +1291,11 @@ group("analisis-de-datos/excel/validacion-de-datos",[
   ["validacion-personalizada","Validación personalizada","En una carrera, cada corredor lleva un número en la camiseta, y antes de dar uno miras que nadie lo tenga ya. La regla hace algo parecido: cuenta cuántas veces está el número en la columna, incluido el que acabas de escribir. Si está una sola vez, nadie más lo tiene:",40,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/formato-condicional",[
-  ["definicion","Formato condicional","Aplica estilos automáticamente según valores o fórmulas sin modificar los datos.",10,"excel-ironcalc"],
-  ["reglas-con-formulas","Reglas con fórmulas","Una fórmula lógica determina qué celdas reciben formato.",20,"excel-ironcalc"],
-  ["duplicados","Duplicados","Una regla de valores duplicados resalta coincidencias sin eliminarlas.",30,"excel-ironcalc"],
-  ["barras-escalas-e-iconos","Barras, escalas e iconos","Representan magnitud, posición relativa o categorías mediante formato visual.",40,"excel-ironcalc"],
-  ["administrar-reglas","Administrar reglas","Permite cambiar alcance, prioridad y condiciones de formato.",50,"excel-ironcalc"],
+  ["definicion","Formato condicional","En un coche, la luz de la gasolina se enciende cuando queda poca. Nadie la pulsa: depende del nivel. Aquí el color de una celda depende de su valor.",10,"excel-ironcalc"],
+  ["reglas-con-formulas","Reglas con fórmulas","En un restaurante, un cartel de «reservada» sobre una mesa vale para todas sus sillas. Aquí la mesa es la fila y las sillas, sus celdas. El cartel es el estado del pedido, que está en la columna G: por ejemplo, cancelled (cancelado).",20,"excel-ironcalc"],
+  ["duplicados","Duplicados","Dos personas apuntaron cosas en la misma lista de la compra. Antes de salir, la repasas y rodeas con un círculo lo que está más de una vez.",30,"excel-ironcalc"],
+  ["barras-escalas-e-iconos","Barras, escalas e iconos","Pones varios lápices juntos y ves enseguida cuál es el más largo, sin medirlos. Una barra dentro de la celda hace lo mismo con un número. También sirven un color o una flecha:",40,"excel-ironcalc"],
+  ["administrar-reglas","Administrar reglas","En un almacén hay una hoja con dos instrucciones. La primera: «si pesa más de 20 kilos, al suelo». La segunda: «si pesa más de 5 kilos, a la mesa». Un paquete de 30 kilos cumple las dos. Lees de arriba abajo, haces caso a la primera que sirve y lo dejas en el suelo. Excel hace lo mismo con sus reglas.",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/tablas-dinamicas",[
   ["definicion","Tablas dinámicas","Una tabla dinámica resume datos por dimensiones y métricas sin modificar la fuente.",10,"excel-ironcalc"],
