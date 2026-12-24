@@ -1,4 +1,4 @@
-.mockup { margin: 1rem 0; min-width: 0; max-width: 100%; color: var(--text-secondary); font-size: .8125rem; line-height: 1.4; }
+.mockup { container-type: inline-size; margin: 1rem 0; min-width: 0; max-width: 100%; color: var(--text-secondary); font-size: .8125rem; line-height: 1.4; }
 .frame {
   --line: color-mix(in srgb, var(--text-secondary) 26%, transparent);
   display: grid;
@@ -115,7 +115,8 @@
 /* Con controlador, las celdas dejan sitio a la derecha para que el cuadrito no tape el valor. */
 .grid[data-fill] td { padding-inline-end: 12px; }
 .grid td[data-fill-handle]::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; background: var(--app-accent); border: 1px solid #000; }
-@container (max-width: 24rem) { .zone { padding: .25rem .375rem; } }
+/* En un celular, las cuadrículas juntan sus columnas para que quepa una más. */
+@container (max-width: 24rem) { .zone { padding: .25rem .375rem; } .grid :is(th, td) { padding-inline: .25rem; } }
 @media (forced-colors: active) {
   .frame { border-top-color: CanvasText; }
   .zone[data-highlight] { outline-color: Highlight; }
