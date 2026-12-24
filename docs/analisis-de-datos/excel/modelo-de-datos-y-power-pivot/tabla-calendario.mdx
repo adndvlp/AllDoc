@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/modelo-de-datos-y-power-pivot';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/modelo-de-datos-y-power-pivot';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tabla-calendario")} />
+<ContentNote note={notes["analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tabla-calendario"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Ir al final de los datos","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/ir-al-final-de-los-datos"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"INT y TRUNC","href":"/apuntes/analisis-de-datos/excel/funciones-numericas/int-y-trunc"},{"titulo":"Fechas y horas","href":"/apuntes/analisis-de-datos/excel/fechas-y-horas/definicion"},{"titulo":"YEAR, MONTH y DAY","href":"/apuntes/analisis-de-datos/excel/fechas-y-horas/year-month-y-day"},{"titulo":"Ventana de Power Pivot","href":"/apuntes/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/ventana-de-power-pivot"},{"titulo":"Clave principal y clave externa","href":"/apuntes/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/clave-principal-y-clave-externa"},{"titulo":"Tablas de hechos y de dimensiones","href":"/apuntes/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tablas-de-hechos-y-de-dimensiones"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

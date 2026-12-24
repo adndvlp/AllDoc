@@ -178,6 +178,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -187,6 +188,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -195,6 +197,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -204,6 +207,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -218,6 +222,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -227,6 +232,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "A2"
                 },
                 {
@@ -235,6 +241,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -244,6 +251,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -252,6 +260,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -261,6 +270,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -273,6 +283,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -282,6 +293,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -297,6 +309,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -306,6 +319,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -415,6 +429,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -424,6 +439,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -432,6 +448,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -441,6 +458,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -455,6 +473,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -464,6 +483,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "A2"
                 },
                 {
@@ -472,6 +492,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -481,6 +502,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -489,6 +511,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -498,6 +521,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -510,6 +534,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -519,6 +544,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -534,6 +560,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -543,6 +570,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -728,6 +756,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -737,6 +766,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -745,6 +775,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -754,6 +785,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -768,6 +800,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -777,6 +810,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "D4"
                 },
                 {
@@ -785,6 +819,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -794,6 +829,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -802,6 +838,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -811,6 +848,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -823,6 +861,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -832,6 +871,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -847,6 +887,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -856,6 +897,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -1064,6 +1106,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "arriba del todo",
               "elegido": null,
               "en": "Title Bar",
@@ -1073,6 +1116,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "ventas.xlsx - Excel"
             },
             {
@@ -1081,6 +1125,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la barra de título",
               "elegido": null,
               "en": "Ribbon",
@@ -1090,6 +1135,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Archivo",
                 "Inicio",
@@ -1104,6 +1150,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la izquierda de la barra de fórmulas",
               "elegido": null,
               "en": "Name Box",
@@ -1113,6 +1160,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "B1"
             },
             {
@@ -1121,6 +1169,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
               "elegido": null,
               "en": "Formula Bar",
@@ -1130,6 +1179,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": ""
             },
             {
@@ -1138,6 +1188,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": true,
+              "diagrama": false,
               "donde": "en el centro",
               "elegido": null,
               "en": "Grid",
@@ -1147,6 +1198,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": null
             },
             {
@@ -1159,6 +1211,7 @@ export const notes: Record<string, Note> = {
               },
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la cuadrícula, a la izquierda",
               "elegido": null,
               "en": "Sheet Tabs",
@@ -1168,6 +1221,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Sales",
                 "Customers",
@@ -1183,6 +1237,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "abajo del todo",
               "elegido": null,
               "en": "Status Bar",
@@ -1192,6 +1247,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "Listo"
             }
           ]
@@ -1581,6 +1637,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -1590,6 +1647,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -1598,6 +1656,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -1607,6 +1666,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -1621,6 +1681,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -1630,6 +1691,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "A1"
                 },
                 {
@@ -1638,6 +1700,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -1647,6 +1710,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -1655,6 +1719,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -1664,6 +1729,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -1676,6 +1742,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -1685,6 +1752,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -1700,6 +1768,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -1709,6 +1778,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -1845,6 +1915,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "arriba del todo",
               "elegido": null,
               "en": "Title Bar",
@@ -1854,6 +1925,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "tienda.xlsx - Excel"
             },
             {
@@ -1862,6 +1934,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la barra de título",
               "elegido": null,
               "en": "Ribbon",
@@ -1871,6 +1944,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Archivo",
                 "Inicio",
@@ -1885,6 +1959,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la izquierda de la barra de fórmulas",
               "elegido": null,
               "en": "Name Box",
@@ -1894,6 +1969,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "A1"
             },
             {
@@ -1902,6 +1978,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
               "elegido": null,
               "en": "Formula Bar",
@@ -1911,6 +1988,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": ""
             },
             {
@@ -1919,6 +1997,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": true,
+              "diagrama": false,
               "donde": "en el centro",
               "elegido": null,
               "en": "Grid",
@@ -1928,6 +2007,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": null
             },
             {
@@ -1940,6 +2020,7 @@ export const notes: Record<string, Note> = {
               },
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la cuadrícula, a la izquierda",
               "elegido": null,
               "en": "Sheet Tabs",
@@ -1949,6 +2030,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": true,
+              "sinTipos": false,
               "valor": [
                 "Enero",
                 "Febrero",
@@ -1962,6 +2044,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "abajo del todo",
               "elegido": null,
               "en": "Status Bar",
@@ -1971,6 +2054,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "Listo"
             }
           ]
@@ -2080,6 +2164,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "arriba del todo",
               "elegido": null,
               "en": "Title Bar",
@@ -2089,6 +2174,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "ventas.xlsx - Excel"
             },
             {
@@ -2097,6 +2183,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la barra de título",
               "elegido": null,
               "en": "Ribbon",
@@ -2106,6 +2193,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": true,
+              "sinTipos": false,
               "valor": [
                 "Archivo",
                 "Inicio",
@@ -2120,6 +2208,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la izquierda de la barra de fórmulas",
               "elegido": null,
               "en": "Name Box",
@@ -2129,6 +2218,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "A1"
             },
             {
@@ -2137,6 +2227,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
               "elegido": null,
               "en": "Formula Bar",
@@ -2146,6 +2237,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": ""
             },
             {
@@ -2154,6 +2246,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": true,
+              "diagrama": false,
               "donde": "en el centro",
               "elegido": null,
               "en": "Grid",
@@ -2163,6 +2256,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": null
             },
             {
@@ -2175,6 +2269,7 @@ export const notes: Record<string, Note> = {
               },
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la cuadrícula, a la izquierda",
               "elegido": null,
               "en": "Sheet Tabs",
@@ -2184,6 +2279,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": true,
+              "sinTipos": false,
               "valor": [
                 "Sales",
                 "Customers",
@@ -2199,6 +2295,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "abajo del todo",
               "elegido": null,
               "en": "Status Bar",
@@ -2208,6 +2305,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "Listo"
             }
           ]
@@ -2518,6 +2616,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -2527,6 +2626,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -2535,6 +2635,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": "Inicio",
                   "en": "Ribbon",
@@ -2544,6 +2645,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -2558,6 +2660,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -2567,6 +2670,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "B2"
                 },
                 {
@@ -2575,6 +2679,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -2584,6 +2689,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "46027"
                 },
                 {
@@ -2592,6 +2698,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -2601,6 +2708,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -2613,6 +2721,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -2622,6 +2731,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -2637,6 +2747,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -2646,6 +2757,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -2950,6 +3062,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": "Inicio",
                   "en": "Ribbon",
@@ -2959,6 +3072,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -2973,6 +3087,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "en la cinta, debajo de la pestaña elegida",
                   "elegido": null,
                   "en": "Ribbon button",
@@ -2982,6 +3097,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "General ▾"
                 },
                 {
@@ -2990,6 +3106,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": true,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo del botón, al pulsarlo",
                   "elegido": "Porcentaje",
                   "en": "Drop-down list",
@@ -2999,6 +3116,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "General",
                     "Número",
@@ -3060,6 +3178,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -3069,6 +3188,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -3077,6 +3197,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -3086,6 +3207,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -3100,6 +3222,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -3109,6 +3232,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "A1"
                 },
                 {
@@ -3117,6 +3241,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -3126,6 +3251,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "25%"
                 },
                 {
@@ -3134,6 +3260,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -3143,6 +3270,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -3155,6 +3283,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -3164,6 +3293,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -3179,6 +3309,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -3188,6 +3319,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -3458,6 +3590,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del cuadro",
                   "elegido": null,
                   "en": "Title Bar",
@@ -3467,6 +3600,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Mover o copiar"
                 },
                 {
@@ -3475,6 +3609,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": true,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "en el centro del cuadro",
                   "elegido": "Customers",
                   "en": "Before sheet",
@@ -3484,6 +3619,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -3500,6 +3636,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la lista",
                   "elegido": null,
                   "en": "Create a copy",
@@ -3509,6 +3646,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "☑ Crear una copia"
                 },
                 {
@@ -3517,6 +3655,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del cuadro",
                   "elegido": null,
                   "en": "Buttons",
@@ -3526,6 +3665,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Aceptar",
                     "Cancelar"
@@ -3645,6 +3785,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -3654,6 +3795,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -3662,6 +3804,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -3671,6 +3814,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -3685,6 +3829,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -3694,6 +3839,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "A1"
                 },
                 {
@@ -3702,6 +3848,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -3711,6 +3858,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -3719,6 +3867,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -3728,6 +3877,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -3740,6 +3890,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -3749,6 +3900,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "SalesCopy",
@@ -3765,6 +3917,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -3774,6 +3927,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -3852,6 +4006,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -3861,6 +4016,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -3869,6 +4025,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -3878,6 +4035,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -3892,6 +4050,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -3901,6 +4060,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "A1"
                 },
                 {
@@ -3909,6 +4069,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -3918,6 +4079,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -3926,6 +4088,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -3935,6 +4098,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -3947,6 +4111,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -3956,6 +4121,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Scratch",
                     "Sales",
@@ -3972,6 +4138,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -3981,6 +4148,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -4031,6 +4199,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "arriba del todo",
               "elegido": null,
               "en": "Title Bar",
@@ -4040,6 +4209,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "meses.xlsx - Excel"
             },
             {
@@ -4048,6 +4218,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la barra de título",
               "elegido": null,
               "en": "Ribbon",
@@ -4057,6 +4228,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Archivo",
                 "Inicio",
@@ -4071,6 +4243,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la izquierda de la barra de fórmulas",
               "elegido": null,
               "en": "Name Box",
@@ -4080,6 +4253,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "A1"
             },
             {
@@ -4088,6 +4262,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
               "elegido": null,
               "en": "Formula Bar",
@@ -4097,6 +4272,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": ""
             },
             {
@@ -4105,6 +4281,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": true,
+              "diagrama": false,
               "donde": "en el centro",
               "elegido": null,
               "en": "Grid",
@@ -4114,6 +4291,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": null
             },
             {
@@ -4126,6 +4304,7 @@ export const notes: Record<string, Note> = {
               },
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la cuadrícula, a la izquierda",
               "elegido": null,
               "en": "Sheet Tabs",
@@ -4135,6 +4314,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": true,
+              "sinTipos": false,
               "valor": [
                 "Enero",
                 "Febrero",
@@ -4147,6 +4327,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "abajo del todo",
               "elegido": null,
               "en": "Status Bar",
@@ -4156,6 +4337,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "Listo"
             }
           ]
@@ -4536,6 +4718,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -4545,6 +4728,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -4553,6 +4737,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -4562,6 +4747,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -4576,6 +4762,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -4585,6 +4772,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "D3"
                 },
                 {
@@ -4593,6 +4781,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -4602,6 +4791,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -4610,6 +4800,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -4619,6 +4810,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -4631,6 +4823,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -4640,6 +4833,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -4655,6 +4849,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -4664,6 +4859,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -4787,6 +4983,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -4796,6 +4993,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -4804,6 +5002,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -4813,6 +5012,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -4827,6 +5027,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -4836,6 +5037,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "A1"
                 },
                 {
@@ -4844,6 +5046,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -4853,6 +5056,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -4861,6 +5065,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -4870,6 +5075,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -4882,6 +5088,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -4891,6 +5098,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -4906,6 +5114,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -4915,6 +5124,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -5061,6 +5271,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -5070,6 +5281,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -5078,6 +5290,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -5087,6 +5300,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -5101,6 +5315,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -5110,6 +5325,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "B1"
                 },
                 {
@@ -5118,6 +5334,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -5127,6 +5344,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -5135,6 +5353,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -5144,6 +5363,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -5156,6 +5376,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -5165,6 +5386,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -5180,6 +5402,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -5189,6 +5412,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -5385,6 +5609,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "arriba del todo",
               "elegido": null,
               "en": "Title Bar",
@@ -5394,6 +5619,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "ventas.xlsx - Excel"
             },
             {
@@ -5402,6 +5628,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la barra de título",
               "elegido": null,
               "en": "Ribbon",
@@ -5411,6 +5638,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Archivo",
                 "Inicio",
@@ -5425,6 +5653,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la izquierda de la barra de fórmulas",
               "elegido": null,
               "en": "Name Box",
@@ -5434,6 +5663,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "B1"
             },
             {
@@ -5442,6 +5672,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
               "elegido": null,
               "en": "Formula Bar",
@@ -5451,6 +5682,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": ""
             },
             {
@@ -5459,6 +5691,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": true,
+              "diagrama": false,
               "donde": "en el centro",
               "elegido": null,
               "en": "Grid",
@@ -5468,6 +5701,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": true,
+              "sinTipos": false,
               "valor": null
             },
             {
@@ -5480,6 +5714,7 @@ export const notes: Record<string, Note> = {
               },
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la cuadrícula, a la izquierda",
               "elegido": null,
               "en": "Sheet Tabs",
@@ -5489,6 +5724,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Sales",
                 "Customers",
@@ -5504,6 +5740,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "abajo del todo",
               "elegido": null,
               "en": "Status Bar",
@@ -5513,6 +5750,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "Listo"
             }
           ]
@@ -5954,6 +6192,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -5963,6 +6202,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -5971,6 +6211,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -5980,6 +6221,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -5994,6 +6236,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -6003,6 +6246,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "A9"
                 },
                 {
@@ -6011,6 +6255,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -6020,6 +6265,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -6028,6 +6274,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -6037,6 +6284,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -6049,6 +6297,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -6058,6 +6307,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -6073,6 +6323,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -6082,6 +6333,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -6205,6 +6457,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -6214,6 +6467,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -6222,6 +6476,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -6231,6 +6486,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -6245,6 +6501,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -6254,6 +6511,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "A1"
                 },
                 {
@@ -6262,6 +6520,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -6271,6 +6530,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -6279,6 +6539,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -6288,6 +6549,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -6300,6 +6562,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -6309,6 +6572,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -6324,6 +6588,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -6333,6 +6598,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -6567,6 +6833,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "arriba del todo",
               "elegido": null,
               "en": "Title Bar",
@@ -6576,6 +6843,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "ventas.xlsx - Excel"
             },
             {
@@ -6584,6 +6852,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la barra de título",
               "elegido": null,
               "en": "Ribbon",
@@ -6593,6 +6862,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Archivo",
                 "Inicio",
@@ -6607,6 +6877,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la izquierda de la barra de fórmulas",
               "elegido": null,
               "en": "Name Box",
@@ -6616,6 +6887,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "A1"
             },
             {
@@ -6624,6 +6896,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
               "elegido": null,
               "en": "Formula Bar",
@@ -6633,6 +6906,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": ""
             },
             {
@@ -6641,6 +6915,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": true,
+              "diagrama": false,
               "donde": "en el centro",
               "elegido": null,
               "en": "Grid",
@@ -6650,6 +6925,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": true,
+              "sinTipos": false,
               "valor": null
             },
             {
@@ -6662,6 +6938,7 @@ export const notes: Record<string, Note> = {
               },
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "debajo de la cuadrícula, a la izquierda",
               "elegido": null,
               "en": "Sheet Tabs",
@@ -6671,6 +6948,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": true,
               "resaltada": false,
+              "sinTipos": false,
               "valor": [
                 "Sales",
                 "Customers",
@@ -6686,6 +6964,7 @@ export const notes: Record<string, Note> = {
               "boton": null,
               "columna": false,
               "cuadricula": false,
+              "diagrama": false,
               "donde": "abajo del todo",
               "elegido": null,
               "en": "Status Bar",
@@ -6695,6 +6974,7 @@ export const notes: Record<string, Note> = {
               "previa": false,
               "propio": false,
               "resaltada": false,
+              "sinTipos": false,
               "valor": "Listo"
             }
           ]
@@ -6931,6 +7211,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": "Vista",
                   "en": "Ribbon",
@@ -6940,6 +7221,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -6955,6 +7237,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "en la cinta, debajo de la pestaña elegida",
                   "elegido": null,
                   "en": "Ribbon button",
@@ -6964,6 +7247,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "Inmovilizar paneles ▾"
                 },
                 {
@@ -6972,6 +7256,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": true,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo del botón, al pulsarlo",
                   "elegido": "Inmovilizar paneles",
                   "en": "Drop-down list",
@@ -6981,6 +7266,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "Inmovilizar paneles",
                     "Inmovilizar fila superior",
@@ -7162,6 +7448,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -7171,6 +7458,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -7179,6 +7467,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -7188,6 +7477,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -7203,6 +7493,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -7212,6 +7503,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "A9"
                 },
                 {
@@ -7220,6 +7512,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -7229,6 +7522,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -7237,6 +7531,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -7246,6 +7541,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -7258,6 +7554,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -7267,6 +7564,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -7282,6 +7580,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -7291,6 +7590,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -7732,6 +8032,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -7741,6 +8042,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -7749,6 +8051,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -7758,6 +8061,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -7772,6 +8076,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -7781,6 +8086,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "I2"
                 },
                 {
@@ -7789,6 +8095,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -7798,6 +8105,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": ""
                 },
                 {
@@ -7806,6 +8114,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -7815,6 +8124,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -7827,6 +8137,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -7836,6 +8147,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -7851,6 +8163,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -7860,6 +8173,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]
@@ -8415,6 +8729,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": "Inicio",
                   "en": "Ribbon",
@@ -8424,6 +8739,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -8438,6 +8754,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "en la cinta, debajo de la pestaña elegida",
                   "elegido": null,
                   "en": "Ribbon button",
@@ -8447,6 +8764,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "General ▾"
                 },
                 {
@@ -8455,6 +8773,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": true,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo del botón, al pulsarlo",
                   "elegido": "Moneda",
                   "en": "Drop-down list",
@@ -8464,6 +8783,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": [
                     "General",
                     "Número",
@@ -8570,6 +8890,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "arriba del todo",
                   "elegido": null,
                   "en": "Title Bar",
@@ -8579,6 +8900,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "ventas.xlsx - Excel"
                 },
                 {
@@ -8587,6 +8909,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la barra de título",
                   "elegido": null,
                   "en": "Ribbon",
@@ -8596,6 +8919,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Archivo",
                     "Inicio",
@@ -8610,6 +8934,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la izquierda de la barra de fórmulas",
                   "elegido": null,
                   "en": "Name Box",
@@ -8619,6 +8944,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "I2"
                 },
                 {
@@ -8627,6 +8953,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
                   "elegido": null,
                   "en": "Formula Bar",
@@ -8636,6 +8963,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": "200"
                 },
                 {
@@ -8644,6 +8972,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": true,
+                  "diagrama": false,
                   "donde": "en el centro",
                   "elegido": null,
                   "en": "Grid",
@@ -8653,6 +8982,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": true,
+                  "sinTipos": false,
                   "valor": null
                 },
                 {
@@ -8665,6 +8995,7 @@ export const notes: Record<string, Note> = {
                   },
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "debajo de la cuadrícula, a la izquierda",
                   "elegido": null,
                   "en": "Sheet Tabs",
@@ -8674,6 +9005,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": true,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": [
                     "Sales",
                     "Customers",
@@ -8689,6 +9021,7 @@ export const notes: Record<string, Note> = {
                   "boton": null,
                   "columna": false,
                   "cuadricula": false,
+                  "diagrama": false,
                   "donde": "abajo del todo",
                   "elegido": null,
                   "en": "Status Bar",
@@ -8698,6 +9031,7 @@ export const notes: Record<string, Note> = {
                   "previa": false,
                   "propio": false,
                   "resaltada": false,
+                  "sinTipos": false,
                   "valor": "Listo"
                 }
               ]

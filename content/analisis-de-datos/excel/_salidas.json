@@ -524,6 +524,10 @@
     "pronosticos-y-analisis-estadistico/t-test/1": {
       "codigo": "=T.TEST({10,12,14,11,13},{16,14,13,17,15},2,3)",
       "salida": "0.017071681"
+    },
+    "modelo-de-datos-y-power-pivot/clave-principal-y-clave-externa/1": {
+      "codigo": "=ROWS(tProducts[product_id])\n=ROWS(UNIQUE(tProducts[product_id]))\n=COUNTBLANK(tProducts[product_id])",
+      "salida": "3\n3\n0"
     }
   }
 }

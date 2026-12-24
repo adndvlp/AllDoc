@@ -1,28 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/definicion": [
-    "data model",
-    "power pivot",
-    "modelo relacional"
-  ],
-  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/claves-relaciones-y-cardinalidad": [
-    "primary key",
-    "foreign key",
-    "1:N"
-  ],
-  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/esquema-estrella": [
-    "star schema",
-    "fact",
-    "dimension"
-  ],
-  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tabla-calendario": [
-    "calendar table",
-    "date dimension"
-  ],
-  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/pivot-desde-el-modelo": [
-    "pivot model",
-    "distinct count"
-  ],
   "analisis-de-datos/excel/dax-en-excel/definicion": [
     "DAX",
     "medida",

@@ -5,7 +5,8 @@ import {join} from 'node:path';
 import {discoverBlocks} from '../scripts/content/parse.mjs';
 import {noteText} from '../scripts/content/route.mjs';
 import {render, visibleText} from './fixtures/content/view.ts';
-import {checkApp, validate as interfaz} from '../src/content/blocks/interfaz/validate.ts';
+import {checkApp, lectura, validate as interfaz} from '../src/content/blocks/interfaz/validate.ts';
+import {trazar} from '../src/content/blocks/interfaz/modelo.ts';
 import {apps} from '../src/content/blocks/interfaz/apps/index.ts';
 import {validate as diagrama} from '../src/content/blocks/diagrama/validate.ts';
 import {validate as memoria} from '../src/content/blocks/memoria/validate.ts';
@@ -695,4 +696,66 @@ test('texto · una fórmula corta en código no se parte en dos líneas', () => 
   assert.deepEqual(pieces('Main-Class: x'), [{text: 'Main-Class:', keep: true}, {text: ' ', keep: false}, {text: 'x', keep: false}]);
   // Lo que no es fórmula ni lleva guion sigue partiéndose donde haga falta.
   assert.deepEqual(pieces('Sales!I2:I5'), [{text: 'Sales!I2:I5', keep: false}]);
+});
+
+test('interfaz · la ventana de Power Pivot dibuja las tablas del modelo y las líneas que las relacionan', () => {
+  const dibuja = (modelo, extra = {}) => render('interfaz', interfaz({app: 'excel-power-pivot', modelo, descripcion: 'El diagrama.', ...extra}, context));
+  const tablas = {tCustomers: ['customer_id', 'country'], tSales: ['order_id', 'customer_id', 'product_id'], tProducts: ['product_id', 'category']};
+  const relaciones = [['tSales.product_id', 'tProducts.product_id'], ['tSales.customer_id', 'tCustomers.customer_id']];
+  const html = dibuja({tablas, relaciones}, {resaltar: 'diagrama', valores: {boton: 'Vista de diagrama'}});
+  // La tabla central es la de las relaciones, y las demás siguen el orden de sus columnas para que las líneas no se crucen.
+  assert.deepEqual([...html.matchAll(/class="name"[^>]*>(\w+)</g)].map(match => match[1]), ['tSales', 'tCustomers', 'tProducts']);
+  assert.equal(html.match(/class="link"/g).length, 2);
+  assert.equal(html.match(/class="pointer"/g).length, 2);
+  assert.deepEqual([...html.matchAll(/data-key="true"[^>]*>(\w+)</g)].map(match => match[1]), ['customer_id', 'product_id', 'customer_id', 'product_id']);
+  assert.match(html, /Vista de diagrama \(Diagram View\), en el centro de la ventana: tabla tCustomers, con customer_id y country; .*; una línea une product_id de tSales, con un asterisco \(\*\), y product_id de tProducts, con un 1; .*\. Resaltada\./);
+  assert.doesNotMatch(html, /data-zone="(datos|lista|tablas)"/);
+  // Sin relaciones, las tablas quedan separadas.
+  assert.doesNotMatch(dibuja({tablas}), /class="link"/);
+  // La ruta lee los nombres que escribió el autor.
+  assert.ok(lectura(interfaz({app: 'excel-power-pivot', modelo: {tablas}, descripcion: 'x'}, context)).includes('country'));
+  assert.throws(() => dibuja({tablas, relaciones: [['tSales.id', 'tProducts.product_id']]}), /«tSales\.id» no es una columna de modelo\.tablas/);
+  assert.throws(() => dibuja({tablas, relaciones: [relaciones[0], ['tCustomers.country', 'tSales.order_id']]}), /salen de la misma tabla/);
+  assert.throws(() => dibuja({tablas, relaciones: [relaciones[0], relaciones[0]]}), /una sola vez/);
+  assert.throws(() => dibuja({tablas: {a: []}}), /de una a seis columnas para «a»/);
+  assert.throws(() => interfaz({app: 'excel', modelo: {tablas}, descripcion: 'x'}, context), /no tiene diagrama/);
+});
+
+test('interfaz · en el diagrama ninguna caja se sale ni tapa a otra, y cada línea acaba en su columna o en el borde de su tabla', () => {
+  const columnas = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+  for (const n of [0, 1, 2, 3, 4]) {
+    const otras = Array.from({length: n}, (_, i) => ({nombre: `d${i}`, columnas: ['id', 'x', 'y'].slice(0, 1 + i % 3)}));
+    const dibujo = trazar({tablas: [{nombre: 'h', columnas}, ...otras], relaciones: otras.map((item, i) => ({de: {tabla: 'h', columna: columnas[4 - i]}, a: {tabla: item.nombre, columna: 'id'}}))});
+    assert.equal(dibujo.lineas.length, n);
+    for (const [i, box] of dibujo.cajas.entries()) {
+      assert.ok(box.x >= 0 && box.x + dibujo.caja <= dibujo.ancho && box.y >= 0 && box.y + box.alto <= dibujo.alto, `${n}: ${box.nombre}`);
+      for (const other of dibujo.cajas.slice(i + 1)) {
+        assert.ok(box.x + dibujo.caja <= other.x || other.x + dibujo.caja <= box.x || box.y + box.alto <= other.y || other.y + other.alto <= box.y, `${n}: ${box.nombre} y ${other.nombre}`);
+      }
+    }
+    for (const line of dibujo.lineas) {
+      const [, x, y] = /^M([\d.]+) ([\d.]+)H/.exec(line.trazo);
+      const central = dibujo.cajas[0];
+      assert.ok([central.x, central.x + dibujo.caja].includes(Number(x)) && central.columnas.some(column => column.clave && column.y + dibujo.fila / 2 === Number(y)), line.trazo);
+    }
+  }
+});
+
+test('interfaz · Power Pivot en vista de datos no lleva iconos de tipo, y sus cuadros usan los rótulos de Excel', () => {
+  const html = render('interfaz', interfaz({app: 'excel-power-pivot', vista: {columnas: {customer_id: 'texto', orders: 'entero'}, filas: [['C1', 3], ['C2', 2]]},
+    valores: {tablas: ['tSales', 'tCustomers']}, elegir: {tablas: 'tCustomers'}, descripcion: 'Los datos.'}, context));
+  assert.doesNotMatch(html, /class="type"|de tipo/);
+  assert.match(html, /Vista de datos \(Data View\), en el centro de la ventana: columnas customer_id; orders; fila 1: C1, 3; fila 2: C2, 2\./);
+  assert.match(html, /Pestañas de las tablas \(Table tabs\), debajo de los datos: tSales, tCustomers \(elegida\)\./);
+  const dibuja = (app, valores, elegir) => render('interfaz', interfaz({app, valores, ...(elegir ? {elegir} : {}), descripcion: 'Un cuadro.'}, context));
+  assert.match(dibuja('excel-crear-relacion', {tabla: 'tSales', columna: 'customer_id', 'tabla-relacionada': 'tCustomers', 'columna-relacionada': 'customer_id'}),
+    /Columna relacionada \(principal\) \(Related Column \(Primary\)\), a la derecha de la tabla relacionada: customer_id\./);
+  assert.match(dibuja('excel-administrar-relaciones', {estado: ['Activo'], tabla: ['tSales (customer_id)'], 'tabla-relacionada': ['tCustomers (customer_id)']}),
+    /Tabla de búsqueda relacionada \(Related Lookup Table\), en la tercera columna de la lista: tCustomers \(customer_id\)\./);
+  assert.match(dibuja('excel-configuracion-de-campo-de-valor', {resumir: ['Suma', 'Recuento distinto']}, {resumir: 'Recuento distinto'}),
+    /Resumir campo de valor por \(Summarize value field by\), en el centro del cuadro: Suma, Recuento distinto \(elegida\)\./);
+  // Las pestañas del panel de campos solo salen con un modelo de datos.
+  assert.doesNotMatch(dibuja('excel-campos-de-tabla-dinamica', {campos: ['☐ status']}), /data-zone="pestanas-del-panel"/);
+  assert.match(dibuja('excel-campos-de-tabla-dinamica', {'pestanas-del-panel': ['Activo', 'Todos'], campos: ['☐ status']}, {'pestanas-del-panel': 'Todos'}), /Pestañas del panel \(Pane tabs\)[^<]*: Activo, Todos \(elegida\)\./);
+  assert.doesNotMatch(dibuja('excel-crear-tabla-dinamica', {destino: ['◉ Nueva hoja de cálculo']}), /data-zone="rango"/);
 });

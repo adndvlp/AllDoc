@@ -1,6 +1,8 @@
 import {Fragment} from 'react';
 import type {CSSProperties} from 'react';
 import type {Mini, validate} from './validate';
+import {trazar} from './modelo';
+import type {Modelo} from './modelo';
 import {tiposDeColumna} from './vista';
 import type {TipoDeColumna, Vista} from './vista';
 import styles from './styles.module.css';
@@ -36,9 +38,12 @@ function Sparkline({mini: {tipo, valores, min, max, marcadores}}: {mini: Mini}) 
 }
 
 // Texto de cada zona para quien no ve la maqueta: nombre, nombre en inglés, dónde está y qué muestra.
-function describe(zone: Zona, hoja: Datos['hoja'], vista?: Vista) {
-  const shown = zone.previa && vista
-    ? `columnas ${vista.columnas.map(column => `${column.nombre}, de tipo ${tiposDeColumna[column.tipo].nombre}${column.elegida ? ' (elegida)' : ''}`).join('; ')}`
+function describe(zone: Zona, hoja: Datos['hoja'], vista?: Vista, modelo?: Modelo) {
+  const shown = zone.diagrama && modelo
+    ? modelo.tablas.map(table => `tabla ${table.nombre}, con ${lista.format(table.columnas)}`).join('; ')
+      + modelo.relaciones.map(({de, a}) => `; una línea une ${de.columna} de ${de.tabla}, con un asterisco (*), y ${a.columna} de ${a.tabla}, con un 1`).join('')
+    : zone.previa && vista
+    ? `columnas ${vista.columnas.map(column => `${column.nombre}${zone.sinTipos ? '' : `, de tipo ${tiposDeColumna[column.tipo].nombre}`}${column.elegida ? ' (elegida)' : ''}`).join('; ')}`
       + vista.filas.map((row, i) => `; fila ${i + 1}: ${row.map(cell => cell.valor || 'vacía').join(', ')}`).join('')
     : zone.cuadricula && hoja
     ? hoja.rows.flatMap(row => row.cells.map(cell => `${cell.ref} ${cell.value || 'vacía'}${cell.selected ? ' (seleccionada)' : ''}`)).join(', ')
@@ -88,10 +93,10 @@ function TypeIcon({tipo}: {tipo: TipoDeColumna}) {
 }
 
 // La vista previa del Editor de Power Query no tiene letras de columna: cada encabezado lleva el icono de su tipo, el nombre y su botón.
-function Preview({vista}: {vista: Vista}) {
+function Preview({vista, sinTipos}: {vista: Vista; sinTipos: boolean}) {
   return <div className={styles.scroll}><table className={styles.grid} data-preview="true">
     <thead><tr><td />{vista.columnas.map(column => <th key={column.nombre} data-chosen={column.elegida || undefined}>
-      <TypeIcon tipo={column.tipo} />{' '}{column.nombre.split(/(?<=_)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}
+      {!sinTipos && <><TypeIcon tipo={column.tipo} />{' '}</>}{column.nombre.split(/(?<=_)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}
       {'\u00a0'}{column.tipo === 'tabla' ? <svg className={styles.expand} viewBox="0 0 16 12" width="16" height="12" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M7 11V3H2M4.5.5 2 3l2.5 2.5M9 11V3h5M11.5.5 14 3l-2.5 2.5" /></svg> : <span className={styles.arrow}>▾</span>}</th>)}</tr></thead>
     <tbody>{vista.filas.map((row, i) => <tr key={i}><th>{i + 1}</th>{row.map((cell, j) =>
@@ -99,17 +104,38 @@ function Preview({vista}: {vista: Vista}) {
   </table></div>;
 }
 
+// Vista de diagrama: una caja por tabla y una línea por relación, con un asterisco en el lado que repite valores y un 1 en el que no.
+// La flecha apunta a la tabla central: hacia allí pasa lo que se elige en las demás.
+function Model({modelo}: {modelo: Modelo}) {
+  const {ancho, alto, caja, titulo, fila, cajas, lineas} = trazar(modelo);
+  return <svg className={styles.model} viewBox={`0 0 ${ancho} ${alto}`}>
+    {lineas.map((line, i) => <g key={i}>
+      <path className={styles.link} d={line.trazo} /><path className={styles.pointer} d={line.flecha} />
+      <text className={styles.end} x={line.varios[0]} y={line.varios[1] + 4}>*</text><text className={styles.end} x={line.uno[0]} y={line.uno[1]}>1</text>
+    </g>)}
+    {cajas.map(box => <g key={box.nombre}>
+      <rect className={styles.table} x={box.x} y={box.y} width={caja} height={box.alto} />
+      <rect className={styles.tableName} x={box.x} y={box.y} width={caja} height={titulo - 2} />
+      <text className={styles.name} x={box.x + 6} y={box.y + 14}>{box.nombre}</text>
+      {box.columnas.map(column => <g key={column.nombre}>
+        {column.clave && <rect className={styles.key} x={box.x + 2} y={column.y} width={caja - 4} height={fila - 1} />}
+        <text className={styles.field} data-key={column.clave || undefined} x={box.x + 6} y={column.y + 12}>{column.nombre}</text>
+      </g>)}
+    </g>)}
+  </svg>;
+}
+
 /** Maqueta común a todas las aplicaciones. La apariencia llega en los datos validados. */
 export default function InterfaceView({datos}: {datos: Datos}) {
   // Una zona sin nada que mostrar, como la lista de un botón que no la abre, no se dibuja ni se describe.
-  const zonas = datos.zonas.filter(zone => zone.cuadricula || zone.previa || zone.valor !== null);
+  const zonas = datos.zonas.filter(zone => zone.cuadricula || zone.previa || zone.diagrama || zone.valor !== null);
   const frame = {'--app-accent': datos.app.acento, gridTemplateAreas: datos.app.plantilla, gridTemplateColumns: datos.app.columnas} as CSSProperties;
   return <figure className={styles.mockup} data-content-interface={datos.app.id}>
     <div className={styles.frame} style={frame} aria-hidden="true">
       {zonas.map(zone => <div key={zone.id} className={styles.zone} style={{gridArea: zone.area}}
         data-zone={zone.id} data-highlight={zone.resaltada || undefined}>
         {zone.resaltada && <span className={styles.callout}>{`${zone.es} (${zone.en})`}</span>}
-        {zone.previa && datos.vista ? <Preview vista={datos.vista} /> : zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || undefined}>
+        {zone.diagrama && datos.modelo ? <Model modelo={datos.modelo} /> : zone.previa && datos.vista ? <Preview vista={datos.vista} sinTipos={zone.sinTipos} /> : zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || undefined}>
           {zone.prefijo && <span className={styles.prefix}>{zone.prefijo}</span>}
           {Array.isArray(zone.valor)
             ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || item === zone.elegido || undefined}>{item}</span>)
@@ -120,7 +146,7 @@ export default function InterfaceView({datos}: {datos: Datos}) {
     </div>
     <ul className="sr-only">
       <li>{`Maqueta de ${datos.app.nombre}.`}</li>
-      {zonas.map(zone => <li key={zone.id}>{describe(zone, datos.hoja, datos.vista)}</li>)}
+      {zonas.map(zone => <li key={zone.id}>{describe(zone, datos.hoja, datos.vista, datos.modelo)}</li>)}
     </ul>
     {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
     <figcaption className="sr-only">{datos.descripcion}</figcaption>

@@ -1396,11 +1396,15 @@ group("analisis-de-datos/excel/power-query",[
   ["carga-y-actualizacion","Elegir dónde se carga una consulta","Para la sopa haces antes un caldo. El caldo hace falta, pero no lo llevas a la mesa. A la mesa va la sopa.",110,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/modelo-de-datos-y-power-pivot",[
-  ["definicion","Modelo de datos y Power Pivot","El Modelo de datos relaciona tablas para analizarlas juntas; Power Pivot permite administrarlas y crear cálculos DAX.",10,"excel-ironcalc"],
-  ["claves-relaciones-y-cardinalidad","Claves, relaciones y cardinalidad","Una relación conecta una clave de dimensión única con valores repetibles de hechos.",20,"excel-ironcalc"],
-  ["esquema-estrella","Esquema estrella","Organiza una tabla de hechos central y dimensiones de análisis alrededor.",30,"excel-ironcalc"],
-  ["tabla-calendario","Tabla calendario","Una dimensión de fechas contiene un registro por fecha y atributos de periodo.",40,"excel-ironcalc"],
-  ["pivot-desde-el-modelo","Pivot desde el modelo","Una tabla dinámica basada en el modelo puede utilizar campos de distintas tablas y medidas.",50,"excel-ironcalc"],
+  ["definicion","Modelo de datos y Power Pivot","En una biblioteca, cada préstamo se anota solo con el número de socio. El barrio no se copia en cada préstamo: está una vez, en la lista de socios. ¿En qué barrio vive quien se llevó «Mapas»? Sigues el 12 hasta esa lista.",10,"excel-ironcalc"],
+  ["ventana-de-power-pivot","Ventana de Power Pivot","En una casa ves las habitaciones, pero no los tubos que van por dentro de las paredes. El plano enseña las dos cosas. Si algo se rompe, lo arreglas en la casa, no en el plano.",15,"excel-ironcalc"],
+  ["clave-principal-y-clave-externa","Clave principal y clave externa","En una clase hay dos personas que se llaman Ana López. Si un examen dice «Ana López», no sabes de quién es. Si dice «alumno 15», no hay duda.",18,"excel-ironcalc"],
+  ["claves-relaciones-y-cardinalidad","Relación de uno a varios","Un autobús lleva a varias personas. Cada persona va en un solo autobús. Por eso el número del autobús se escribe junto a cada persona, y no al revés.",20,"excel-ironcalc"],
+  ["tablas-de-hechos-y-de-dimensiones","Tablas de hechos y de dimensiones","Una peluquería tiene una agenda y una libreta de contactos. En la agenda hay una línea por cada cita, y crece todos los días. En la libreta hay una línea por persona, y casi no cambia.",25,"excel-ironcalc"],
+  ["esquema-estrella","Esquema en estrella","En un pueblo, todas las calles llegan a la plaza. Para ir de la escuela al mercado, pasas por la plaza. No hay más caminos, así que nadie se pierde.",30,"excel-ironcalc"],
+  ["tabla-calendario","Tabla de calendario","Una agenda solo tiene los días en que anotaste algo. El calendario de la pared los tiene todos. Con los dos juntos ves también los días libres.",40,"excel-ironcalc"],
+  ["pivot-desde-el-modelo","Tabla dinámica del modelo","En un restaurante, cada silla tiene un número. En la caja queda desde qué silla se pagó y cuánto. En el plano de la sala está en qué mesa va cada silla. Para saber cuánto dejó cada mesa hacen falta las dos listas.",50,"excel-ironcalc"],
+  ["recuento-distinto","Recuento distinto","El vigilante de un estacionamiento anota la placa de cada auto que entra. Al final de la semana hay cuatro líneas, pero solo dos autos.",55,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/dax-en-excel",[
   ["definicion","DAX en Excel","DAX es el lenguaje de cálculo del Modelo de datos; crea columnas calculadas y medidas que responden al contexto.",10,"excel-ironcalc"],

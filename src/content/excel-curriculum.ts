@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "modelo-de-datos-y-power-pivot",
-    "label": "Modelo de datos y Power Pivot",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/definicion",
-        "label": "Definición",
-        "description": "El Modelo de datos relaciona tablas para analizarlas juntas; Power Pivot permite administrarlas y crear cálculos DAX."
-      },
-      {
-        "id": "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/claves-relaciones-y-cardinalidad",
-        "label": "Claves, relaciones y cardinalidad",
-        "description": "Una relación conecta una clave de dimensión única con valores repetibles de hechos."
-      },
-      {
-        "id": "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/esquema-estrella",
-        "label": "Esquema estrella",
-        "description": "Organiza una tabla de hechos central y dimensiones de análisis alrededor."
-      },
-      {
-        "id": "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tabla-calendario",
-        "label": "Tabla calendario",
-        "description": "Una dimensión de fechas contiene un registro por fecha y atributos de periodo."
-      },
-      {
-        "id": "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/pivot-desde-el-modelo",
-        "label": "Pivot desde el modelo",
-        "description": "Una tabla dinámica basada en el modelo puede utilizar campos de distintas tablas y medidas."
-      }
-    ]
-  },
-  {
     "key": "dax-en-excel",
     "label": "DAX en Excel",
     "children": [

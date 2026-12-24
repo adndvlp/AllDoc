@@ -5396,28 +5396,73 @@ export const keywords: Record<string, readonly string[]> = {
     "volumen",
     "ticket medio"
   ],
+  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/clave-principal-y-clave-externa": [
+    "primary key",
+    "foreign key",
+    "clave primaria",
+    "clave foránea",
+    "clave única",
+    "columna identificadora"
+  ],
   "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/claves-relaciones-y-cardinalidad": [
     "primary key",
     "foreign key",
-    "1:N"
+    "1:N",
+    "one-to-many",
+    "uno a muchos",
+    "cardinality",
+    "varios a varios",
+    "uno a uno"
   ],
   "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/definicion": [
     "data model",
     "power pivot",
-    "modelo relacional"
+    "modelo relacional",
+    "relacionar tablas",
+    "relaciones entre tablas"
   ],
   "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/esquema-estrella": [
     "star schema",
     "fact",
-    "dimension"
+    "dimension",
+    "copo de nieve",
+    "snowflake",
+    "modelo en estrella"
   ],
   "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/pivot-desde-el-modelo": [
     "pivot model",
-    "distinct count"
+    "distinct count",
+    "pivot desde el modelo",
+    "varias tablas en una tabla dinámica",
+    "resumir con varias tablas"
+  ],
+  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/recuento-distinto": [
+    "distinct count",
+    "count distinct",
+    "contar valores únicos en una tabla dinámica",
+    "contar sin repetir"
   ],
   "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tabla-calendario": [
     "calendar table",
-    "date dimension"
+    "date dimension",
+    "tabla de fechas",
+    "tabla calendario",
+    "marcar como tabla de fechas"
+  ],
+  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tablas-de-hechos-y-de-dimensiones": [
+    "fact table",
+    "dimension table",
+    "hechos",
+    "dimensiones",
+    "qué tabla se suma"
+  ],
+  "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/ventana-de-power-pivot": [
+    "manage data model",
+    "diagram view",
+    "vista de diagrama",
+    "complemento COM",
+    "activar Power Pivot",
+    "pestaña Power Pivot"
   ],
   "analisis-de-datos/excel/nulos-tipos-y-errores/definicion": [
     "blanks",

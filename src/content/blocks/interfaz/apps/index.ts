@@ -54,6 +54,10 @@ import {excelColumnaDinamica} from './excel-columna-dinamica.ts';
 import {excelEditorAvanzado} from './excel-editor-avanzado.ts';
 import {excelAdministrarParametros} from './excel-administrar-parametros.ts';
 import {excelImportarDatos} from './excel-importar-datos.ts';
+import {excelPowerPivot} from './excel-power-pivot.ts';
+import {excelCrearRelacion} from './excel-crear-relacion.ts';
+import {excelAdministrarRelaciones} from './excel-administrar-relaciones.ts';
+import {excelConfiguracionDeCampoDeValor} from './excel-configuracion-de-campo-de-valor.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
@@ -76,4 +80,6 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelColumnaPersonalizada.id, excelColumnaPersonalizada], [excelColumnaCondicional.id, excelColumnaCondicional],
   [excelReemplazarValores.id, excelReemplazarValores], [excelAgruparPor.id, excelAgruparPor], [excelCombinarConsultas.id, excelCombinarConsultas],
   [excelAnexar.id, excelAnexar], [excelColumnaDinamica.id, excelColumnaDinamica], [excelEditorAvanzado.id, excelEditorAvanzado],
-  [excelAdministrarParametros.id, excelAdministrarParametros], [excelImportarDatos.id, excelImportarDatos]]);
+  [excelAdministrarParametros.id, excelAdministrarParametros], [excelImportarDatos.id, excelImportarDatos],
+  [excelPowerPivot.id, excelPowerPivot], [excelCrearRelacion.id, excelCrearRelacion], [excelAdministrarRelaciones.id, excelAdministrarRelaciones],
+  [excelConfiguracionDeCampoDeValor.id, excelConfiguracionDeCampoDeValor]]);

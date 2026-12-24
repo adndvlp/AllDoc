@@ -93,6 +93,18 @@
 .grid td[data-kind='error'] { color: #ff9a9c; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .grid :is(th, td)[data-chosen] { background: color-mix(in srgb, var(--app-accent) 35%, #000); color: var(--text-primary); }
 .grid thead th[data-chosen] { border-bottom: 3px solid currentColor; }
+/* Diagrama de un modelo de datos: las columnas que unen dos tablas llevan fondo y negrita, no solo color. */
+.model { display: block; width: 100%; max-width: 26rem; height: auto; margin-inline: auto; }
+.model text { fill: var(--text-primary); font-size: 11px; }
+.table { fill: #000; stroke: var(--text-secondary); }
+.tableName { fill: color-mix(in srgb, var(--app-accent) 45%, #000); stroke: var(--text-secondary); }
+.model .name { font-weight: 700; }
+.model .field { font-family: var(--ifm-font-family-monospace); }
+.model .field[data-key] { font-weight: 700; }
+.key { fill: color-mix(in srgb, var(--app-accent) 35%, #000); }
+.link { fill: none; stroke: var(--text-primary); stroke-width: 1.5; }
+.pointer { fill: var(--text-primary); }
+.model .end { font-size: 15px; font-weight: 700; text-anchor: middle; }
 /* Propuesta de Excel aún sin aceptar, como la vista previa de Relleno rápido: texto gris. */
 .grid td[data-suggested] { color: #767676; font-style: italic; }
 /* Controlador de relleno: el cuadrito de la esquina inferior derecha de la selección, como en Excel. */
@@ -110,6 +122,9 @@
   .grid td[data-table='encabezado'] { border-bottom: 3px solid CanvasText; }
   .grid td[data-selected] { background: Highlight; color: HighlightText; }
   .grid td[data-scale] { forced-color-adjust: none; }
+  .table, .tableName, .key { fill: Canvas; stroke: CanvasText; }
+  .link { stroke: CanvasText; }
+  .pointer { fill: CanvasText; }
   .sparkline path { stroke: CanvasText; }
   .sparkline :is(rect, circle) { fill: CanvasText; }
 }
