@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/dax-en-excel';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/dax-en-excel';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/dax-en-excel/inteligencia-de-tiempo")} />
+<ContentNote note={notes["analisis-de-datos/excel/dax-en-excel/inteligencia-de-tiempo"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Argumentos y funciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/argumentos-y-funciones"},{"titulo":"Tablas dinámicas","href":"/apuntes/analisis-de-datos/excel/tablas-dinamicas/definicion"},{"titulo":"Ventana de Power Pivot","href":"/apuntes/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/ventana-de-power-pivot"},{"titulo":"Tabla de calendario","href":"/apuntes/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tabla-calendario"},{"titulo":"Tabla dinámica del modelo","href":"/apuntes/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/pivot-desde-el-modelo"},{"titulo":"DAX en Excel","href":"/apuntes/analisis-de-datos/excel/dax-en-excel/definicion"},{"titulo":"Medida de DAX","href":"/apuntes/analisis-de-datos/excel/dax-en-excel/medida"},{"titulo":"Contexto de filtro","href":"/apuntes/analisis-de-datos/excel/dax-en-excel/medidas-y-contexto-de-filtro"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

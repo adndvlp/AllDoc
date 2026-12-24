@@ -759,3 +759,19 @@ test('interfaz · Power Pivot en vista de datos no lleva iconos de tipo, y sus c
   assert.match(dibuja('excel-campos-de-tabla-dinamica', {'pestanas-del-panel': ['Activo', 'Todos'], campos: ['☐ status']}, {'pestanas-del-panel': 'Todos'}), /Pestañas del panel \(Pane tabs\)[^<]*: Activo, Todos \(elegida\)\./);
   assert.doesNotMatch(dibuja('excel-crear-tabla-dinamica', {destino: ['◉ Nueva hoja de cálculo']}), /data-zone="rango"/);
 });
+
+test('interfaz · las medidas de DAX se escriben en el área de cálculo de Power Pivot o en el cuadro Medida', () => {
+  const vista = {columnas: {order_id: 'entero', amount: 'entero'}, filas: [[101, 200], [102, 300]]};
+  const html = render('interfaz', interfaz({app: 'excel-power-pivot', vista, resaltar: ['barra-de-formulas', 'area-de-calculo'],
+    valores: {'barra-de-formulas': 'ImporteTotal := SUM(tSales[amount])', 'area-de-calculo': ['ImporteTotal: 500', 'Unidades: 3'], tablas: ['tSales']},
+    elegir: {'area-de-calculo': 'ImporteTotal: 500'}, descripcion: 'Una medida.'}, context));
+  // De arriba abajo, como en Excel: la barra, los datos, las medidas y las pestañas de las tablas.
+  assert.deepEqual([...html.matchAll(/data-zone="([\w-]+)"/g)].map(match => match[1]), ['barra-de-titulo', 'cinta', 'barra-de-formulas', 'datos', 'area-de-calculo', 'tablas']);
+  assert.match(html, /Barra de fórmulas \(Formula Bar\), debajo de la cinta, encima de los datos: ImporteTotal := SUM\(tSales\[amount\]\)\. Resaltada\./);
+  assert.match(html, /Área de cálculo \(Calculation Area\), debajo de los datos: ImporteTotal: 500 \(elegida\), Unidades: 3\. Resaltada\./);
+  const cuadro = valores => render('interfaz', interfaz({app: 'excel-medida', valores, resaltar: 'formula', descripcion: 'El cuadro.'}, context));
+  const medida = cuadro({tabla: 'tSales', nombre: 'Unidades', formula: '=SUM(tSales[quantity])', mensaje: 'No hay errores en la fórmula.'});
+  assert.match(medida, /Nombre de medida \(Measure name\), debajo de Nombre de tabla: Unidades\./);
+  assert.match(medida, /Mensaje \(Message\), debajo de la fórmula, al comprobarla: No hay errores en la fórmula\./);
+  assert.doesNotMatch(cuadro({tabla: 'tSales'}), /data-zone="(mensaje|categoria|descripcion)"/);
+});

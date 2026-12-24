@@ -1,58 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/dax-en-excel/definicion": [
-    "DAX",
-    "medida",
-    "contexto de filtro"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/columnas-calculadas": [
-    "calculated column",
-    "row context"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/medidas-y-contexto-de-filtro": [
-    "measure",
-    "filter context"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/sumx": [
-    "iterador",
-    "SUMX"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/distinctcount-y-countrows": [
-    "clientes únicos",
-    "count rows"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/calculate": [
-    "calculate",
-    "filter context"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/divide": [
-    "divide",
-    "ratio",
-    "cero"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/related": [
-    "related",
-    "buscar dimensión"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/filter": [
-    "filter table",
-    "condiciones DAX"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/all-y-removefilters": [
-    "all",
-    "removefilters",
-    "participación"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/rankx": [
-    "ranking DAX",
-    "dense",
-    "skip"
-  ],
-  "analisis-de-datos/excel/dax-en-excel/inteligencia-de-tiempo": [
-    "time intelligence",
-    "DATEADD",
-    "YTD"
-  ],
   "analisis-de-datos/excel/dashboards-y-reportes/definicion": [
     "dashboard",
     "reporte",

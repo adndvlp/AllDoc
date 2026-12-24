@@ -3634,51 +3634,67 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/all-y-removefilters.mdx",
-      "sha256": "b3201c43adce3c8607edb4f13be22c52c9660c65be3de7df032490a4b32e4d30"
+      "sha256": "12dfecb2ed37f2f23dcbc6a58a66bdce8c4350bb928c88ef09f4d37a0e7191a3"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/calculate.mdx",
-      "sha256": "3ccceda27511e678e0e62370c3fff4053e14b467435b98d9377a9ab3e85e4281"
+      "sha256": "3d7753755ebcf4c9f9afbdbad2b9884a394e084f5d4b7a873e6f08a6f98bcff0"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/columnas-calculadas.mdx",
-      "sha256": "49de0d252ca525a95676aa97c3ee84bb40f8b54cc031d177b252e02ca9ba8be2"
+      "sha256": "6c47ae07f0d844a672efd7b680b8a681c9d1de9f1a0eff151debc40043c7f9eb"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/dax-en-excel/contexto-de-fila.mdx",
+      "sha256": "e37c91004ead5bc72fc6bd11cf7c070407c6bbb2df7afe956cfeb51ec467010b"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/dax-en-excel/countrows.mdx",
+      "sha256": "340bbbe887cfa681882170280e9d95246d4b073d05dfb8622f6e8fd1a7291277"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/dax-en-excel/dateadd.mdx",
+      "sha256": "885c2dad6a2304d229167c61ebfffce9634e1f94ffdcd330c758216bff40bdb6"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/definicion.mdx",
-      "sha256": "e9b99ba5027bbf96229595694b4ef0c5180f7e53c9c5148f997a7d26f33fd9a0"
+      "sha256": "c90778a5435b5d6c0d491d661c284b7b59af1ab3b5d6884b5aea912694981f96"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/distinctcount-y-countrows.mdx",
-      "sha256": "6591a26093035c5ceec1d2a680c317b84de7b6a81e0592ba8d2ca3dbce34a77a"
+      "sha256": "2d520c3539bb0f67126e64709fceb325cf1ce728c9c5b192b94fed3930123467"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/divide.mdx",
-      "sha256": "0cb50c2bff9c8eb9dd6076566fe7f39f93af2ecfc244c10040be4da2176dcc3f"
+      "sha256": "0492c15662c9603e748771d59ffa228f1b4c9617b82de9f0373e85ee4986822a"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/filter.mdx",
-      "sha256": "914e8a3839150c628e7be56510a2cde6f493e1d2293b10705e08833697af211e"
+      "sha256": "eb346a214f1eec599a33ba52ea2618a8193e58517f92a9fc8160b2be02c2d8a4"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/inteligencia-de-tiempo.mdx",
-      "sha256": "cea946756468c08fb6e4971aeeba15060139f01eb1eab114dc2093df0b8e0a01"
+      "sha256": "8f07f5764c418bfa4cd08867aa5fc385a33e48db41960b62246abddeb79fb0ea"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/dax-en-excel/medida.mdx",
+      "sha256": "132be5a58525d5241f8dc3da0c829bf56175c50af673c8060953d3062a4f605e"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/medidas-y-contexto-de-filtro.mdx",
-      "sha256": "bbf44f623ce5738a0365d5a24f6a4a8dc643c3e5fff48e4dbc2e92ec7ace62da"
+      "sha256": "532abf3eea063831318dab68ded152aba9ec24cddfe0d66d05a950b048f848e0"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/rankx.mdx",
-      "sha256": "af6ef65c5f5aeea988d3cd53808fa507693558ea122ec3792ae22ed59b53cc39"
+      "sha256": "885adfb88a82c006d9789400af6793d8e4863dd6c6b2816167663264a1c7db5c"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/related.mdx",
-      "sha256": "bbbdc482f0c698a877e6faf9efa8570c9a5130d1413fd660aafb3b3fda344980"
+      "sha256": "e7ca41c0361d4e60ea919613752d0cb0bc54dd96e146abfd853894380fa4ae8c"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/sumx.mdx",
-      "sha256": "5736aa382ef7220684d5cbc2fde29d83611e051ad54da8f8c0884610d4cef90a"
+      "sha256": "5604cd163fa8c1969f6207a420596fc3fecab068ec3f07f274c1f4d15936b928"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series.mdx",
@@ -19366,11 +19382,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "f3c5dcc9166e42d8ece42ab200cf231da6860a83df856557f43a58fc854ad144"
+      "sha256": "da9731ec63f82b9a49e67177f79dec27ee4881c334db52ba1c9c13f9202e794c"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "e705afbba2dd8323619f8054423b28686a67f609c942bbbc5a2dd22c817f6dd8"
+      "sha256": "5f5a1715b75a9604f5a7803878e0676de41ad8eff0df06efd2b2d5a00594ef99"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19378,11 +19394,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "8b6a713a8da09dfe16bc982d16445165bcb8bd79310897e9eb1a21823077154a"
+      "sha256": "5a5715bf408507ad9533d2d87b63c9f7be99a9f754759c25564fa0d1346fda2d"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "75b82adece0014beb4ec206380d7d6a46bea614edfeac8a0cff7af4237f5095b"
+      "sha256": "b01ed2097c0e1b6932961a1da0722b84e5d21ce650d67638abb8dc3ffad71c1f"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19943,10 +19959,6 @@
     {
       "path": "src/content/notes/excel/dashboards-y-reportes.ts",
       "sha256": "a6142ec16e7eaca7353dc662c3b074ad240adba7fdad531b19b85462d8eb9b1a"
-    },
-    {
-      "path": "src/content/notes/excel/dax-en-excel.ts",
-      "sha256": "2ea5d13e2536ed6765418bdedf7dccb7922cddede5e0d0bb83c3b91c314141a7"
     },
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
@@ -22437,6 +22449,10 @@
       "sha256": "01644258344ffdd6351e61aed1a19c7dd65b30ce2bc015d964ccb4a2a6e0d518"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/dax-en-excel.ts",
+      "sha256": "e6c9b908a171599b6a572ac8d6d42a977dd16681125ebb23d6d78a47186f0af4"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
       "sha256": "c6f41452c177f0ecd67ed97332af9cb381c8712c46b2296ee578f9f33a31d13e"
     },
@@ -22498,7 +22514,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/modelo-de-datos-y-power-pivot.ts",
-      "sha256": "4a9cf1e817696a9286609ed8194fdd99240aa2d05abbc1d28a546b30dd4dcd6e"
+      "sha256": "e1bfab767e841ce2926311208a2bd59d8700e00a51940481d5023778987bea58"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",

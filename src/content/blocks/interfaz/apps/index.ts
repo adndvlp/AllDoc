@@ -58,6 +58,7 @@ import {excelPowerPivot} from './excel-power-pivot.ts';
 import {excelCrearRelacion} from './excel-crear-relacion.ts';
 import {excelAdministrarRelaciones} from './excel-administrar-relaciones.ts';
 import {excelConfiguracionDeCampoDeValor} from './excel-configuracion-de-campo-de-valor.ts';
+import {excelMedida} from './excel-medida.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
@@ -82,4 +83,4 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelAnexar.id, excelAnexar], [excelColumnaDinamica.id, excelColumnaDinamica], [excelEditorAvanzado.id, excelEditorAvanzado],
   [excelAdministrarParametros.id, excelAdministrarParametros], [excelImportarDatos.id, excelImportarDatos],
   [excelPowerPivot.id, excelPowerPivot], [excelCrearRelacion.id, excelCrearRelacion], [excelAdministrarRelaciones.id, excelAdministrarRelaciones],
-  [excelConfiguracionDeCampoDeValor.id, excelConfiguracionDeCampoDeValor]]);
+  [excelConfiguracionDeCampoDeValor.id, excelConfiguracionDeCampoDeValor], [excelMedida.id, excelMedida]]);

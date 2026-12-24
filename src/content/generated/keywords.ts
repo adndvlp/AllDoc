@@ -4600,55 +4600,112 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/dax-en-excel/all-y-removefilters": [
     "all",
     "removefilters",
-    "participación"
+    "participación",
+    "porcentaje del total en DAX",
+    "quitar un filtro"
   ],
   "analisis-de-datos/excel/dax-en-excel/calculate": [
     "calculate",
-    "filter context"
+    "filter context",
+    "cambiar el filtro de una medida",
+    "medida con condición",
+    "sumar solo completados"
   ],
   "analisis-de-datos/excel/dax-en-excel/columnas-calculadas": [
     "calculated column",
-    "row context"
+    "row context",
+    "columnas calculadas",
+    "agregar columna",
+    "columna nueva en Power Pivot"
+  ],
+  "analisis-de-datos/excel/dax-en-excel/contexto-de-fila": [
+    "row context",
+    "fila actual",
+    "valor único en una medida",
+    "no se puede determinar un valor"
+  ],
+  "analisis-de-datos/excel/dax-en-excel/countrows": [
+    "count rows",
+    "contar filas",
+    "contar pedidos en DAX",
+    "número de filas"
+  ],
+  "analisis-de-datos/excel/dax-en-excel/dateadd": [
+    "mes anterior",
+    "comparar con el mes pasado",
+    "previous month",
+    "año anterior",
+    "desplazar fechas"
   ],
   "analisis-de-datos/excel/dax-en-excel/definicion": [
     "DAX",
     "medida",
-    "contexto de filtro"
+    "contexto de filtro",
+    "fórmulas de Power Pivot",
+    "área de cálculo",
+    "data analysis expressions"
   ],
   "analisis-de-datos/excel/dax-en-excel/distinctcount-y-countrows": [
     "clientes únicos",
-    "count rows"
+    "count rows",
+    "contar sin repetir en DAX",
+    "distinct count",
+    "compradores"
   ],
   "analisis-de-datos/excel/dax-en-excel/divide": [
     "divide",
     "ratio",
-    "cero"
+    "cero",
+    "dividir entre cero en DAX",
+    "ticket promedio en DAX"
   ],
   "analisis-de-datos/excel/dax-en-excel/filter": [
     "filter table",
-    "condiciones DAX"
+    "condiciones DAX",
+    "FILTER",
+    "filtrar una tabla en una medida",
+    "dos condiciones en DAX"
   ],
   "analisis-de-datos/excel/dax-en-excel/inteligencia-de-tiempo": [
     "time intelligence",
     "DATEADD",
-    "YTD"
+    "YTD",
+    "TOTALYTD",
+    "acumulado del año",
+    "marcar como tabla de fechas"
+  ],
+  "analisis-de-datos/excel/dax-en-excel/medida": [
+    "medida explícita",
+    "medida implícita",
+    "explicit measure",
+    "nueva medida",
+    "administrar medidas"
   ],
   "analisis-de-datos/excel/dax-en-excel/medidas-y-contexto-de-filtro": [
     "measure",
-    "filter context"
+    "filter context",
+    "medidas y contexto de filtro",
+    "por qué cambia una medida"
   ],
   "analisis-de-datos/excel/dax-en-excel/rankx": [
     "ranking DAX",
     "dense",
-    "skip"
+    "skip",
+    "puesto en una tabla dinámica",
+    "clasificación con empates"
   ],
   "analisis-de-datos/excel/dax-en-excel/related": [
     "related",
-    "buscar dimensión"
+    "buscar dimensión",
+    "traer una columna de otra tabla en DAX",
+    "RELATEDTABLE"
   ],
   "analisis-de-datos/excel/dax-en-excel/sumx": [
     "iterador",
-    "SUMX"
+    "SUMX",
+    "sumar un producto fila por fila",
+    "sumar una multiplicación",
+    "AVERAGEX"
   ],
   "analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series": [
     "fill handle",
