@@ -96,7 +96,7 @@ Siete de los ocho pedidos valen menos de 390.
 
 ### Respuesta
 
-250. La mitad de 7 es 3.5, y 3.5 pasos te dejan a medio camino entre 200 y 300. Es la mediana: con 0.5, PERCENTILE.INC y MEDIAN dan lo mismo.
+Es 250. La mitad de 7 es 3.5, y 3.5 pasos te dejan a medio camino entre 200 y 300. Es la mediana: con 0.5, PERCENTILE.INC y MEDIAN dan lo mismo.
 
 ## Error frecuente
 

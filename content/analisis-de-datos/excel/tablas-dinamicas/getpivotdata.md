@@ -116,7 +116,7 @@ descripcion: La tabla dinámica con el filtro Online en B1. Cancelled suma 600 y
 
 ### Respuesta
 
-800. La fórmula pide el total de completed que se ve en la tabla dinámica, y ahora solo cuenta los pedidos de Online.
+Da 800. La fórmula pide el total de completed que se ve en la tabla dinámica, y ahora solo cuenta los pedidos de Online.
 
 ## Error frecuente
 

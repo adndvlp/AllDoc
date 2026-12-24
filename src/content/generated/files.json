@@ -22390,7 +22390,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/estadistica-descriptiva.ts",
-      "sha256": "7844840f306517c04c7d6b15c828bd64e20bcc56f23432e61d0b2c42cf91dae2"
+      "sha256": "7605338153c8c23a9a96fdd455ca54f15a6febaa440df8078b63f8923f2df4ac"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/fechas-y-horas.ts",
@@ -22466,7 +22466,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-dinamicas.ts",
-      "sha256": "47886b595ab8f8a686bf193357457f1c70d7b75b2c6d21fd9c32806ac4a3b6ae"
+      "sha256": "47e75aa6216a565386f6531e703881379e60cf8701d09284093c55f475e9632e"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/validacion-de-datos.ts",

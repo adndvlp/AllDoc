@@ -7853,23 +7853,13 @@ export const notes: Record<string, Note> = {
     ],
     "respuesta": [
       {
-        "datos": {
-          "items": [
-            [
-              {
-                "datos": [
-                  {
-                    "type": "text",
-                    "value": "La fórmula pide el total de completed que se ve en la tabla dinámica, y ahora solo cuenta los pedidos de Online."
-                  }
-                ],
-                "tipo": "texto"
-              }
-            ]
-          ],
-          "start": 800
-        },
-        "tipo": "lista"
+        "datos": [
+          {
+            "type": "text",
+            "value": "Da 800. La fórmula pide el total de completed que se ve en la tabla dinámica, y ahora solo cuenta los pedidos de Online."
+          }
+        ],
+        "tipo": "texto"
       }
     ],
     "solucion": [
