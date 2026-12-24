@@ -74,6 +74,15 @@ import {excelSolver} from './excel-solver.ts';
 import {excelAgregarRestriccion} from './excel-agregar-restriccion.ts';
 import {excelResultadosDeSolver} from './excel-resultados-de-solver.ts';
 import {excelEvaluarFormula} from './excel-evaluar-formula.ts';
+import {excelFormatoDeCeldas} from './excel-formato-de-celdas.ts';
+import {excelProtegerHoja} from './excel-proteger-hoja.ts';
+import {excelProtegerEstructura} from './excel-proteger-estructura.ts';
+import {excelContrasena} from './excel-contrasena.ts';
+import {excelInformacion} from './excel-informacion.ts';
+import {excelCompartir} from './excel-compartir.ts';
+import {excelComentario} from './excel-comentario.ts';
+import {excelHistorialDeVersiones} from './excel-historial-de-versiones.ts';
+import {excelVinculosDeLibro} from './excel-vinculos-de-libro.ts';
 import {excelComprobacionDeErrores} from './excel-comprobacion-de-errores.ts';
 import {excelAviso} from './excel-aviso.ts';
 
@@ -105,4 +114,7 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelBuscarObjetivo.id, excelBuscarObjetivo], [excelEstadoDeLaBusqueda.id, excelEstadoDeLaBusqueda], [excelAdministradorDeEscenarios.id, excelAdministradorDeEscenarios],
   [excelAgregarEscenario.id, excelAgregarEscenario], [excelValoresDelEscenario.id, excelValoresDelEscenario], [excelResumenDelEscenario.id, excelResumenDelEscenario], [excelTablaDeDatos.id, excelTablaDeDatos],
   [excelSolver.id, excelSolver], [excelAgregarRestriccion.id, excelAgregarRestriccion], [excelResultadosDeSolver.id, excelResultadosDeSolver],
-  [excelEvaluarFormula.id, excelEvaluarFormula], [excelComprobacionDeErrores.id, excelComprobacionDeErrores], [excelAviso.id, excelAviso]]);
+  [excelEvaluarFormula.id, excelEvaluarFormula], [excelComprobacionDeErrores.id, excelComprobacionDeErrores], [excelAviso.id, excelAviso],
+  [excelFormatoDeCeldas.id, excelFormatoDeCeldas], [excelProtegerHoja.id, excelProtegerHoja], [excelProtegerEstructura.id, excelProtegerEstructura], [excelContrasena.id, excelContrasena],
+  [excelInformacion.id, excelInformacion], [excelCompartir.id, excelCompartir], [excelComentario.id, excelComentario],
+  [excelHistorialDeVersiones.id, excelHistorialDeVersiones], [excelVinculosDeLibro.id, excelVinculosDeLibro]]);

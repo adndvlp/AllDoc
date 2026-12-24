@@ -61,7 +61,9 @@ function describe(zone: Zona, {hoja, vista, modelo, grafica}: Datos) {
       + painted(hoja)
       + (hoja.avisos ? `; ${lista.format(hoja.avisos)} ${hoja.avisos.length === 1 ? 'lleva' : 'llevan'} un triángulo verde en la esquina superior izquierda` : '')
       + (hoja.flechas ?? []).map(([from, to]) => `; una flecha azul va de ${from.includes(':') ? `${from}, dentro de un marco,` : from} a ${to}`).join('')
-    : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
+      + (hoja.comentarios ? `; ${lista.format(hoja.comentarios)} ${hoja.comentarios.length === 1 ? 'lleva' : 'llevan'} en la esquina superior derecha la marca de un comentario` : '')
+      + Object.entries(hoja.personas ?? {}).map(([name, ref]) => `; ${name} tiene seleccionada ${ref} en su pantalla`).join('')
+    : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : zone.apagados?.includes(item) ? item + ' (en gris)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
   const hidden = zone.cuadricula && hoja?.ocultas ? ` Filas ocultas: ${hoja.ocultas.join(', ')}.` : '';
   return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${hidden}${button}${zone.resaltada ? ' Resaltada.' : ''}`;
@@ -76,13 +78,15 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
       <th>{row.number}</th>
       {row.cells.map(cell => <td key={cell.ref} colSpan={cell.ocupa} data-pivot={cell.dinamica} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}
-        data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-table={cell.tabla ?? undefined}
+        data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-person={cell.persona ? true : undefined} data-table={cell.tabla ?? undefined}
         data-format={cell.formato} data-scale={cell.dibujo?.escala ? true : undefined}
         style={cell.dibujo?.escala ? {backgroundColor: cell.dibujo.escala} : undefined}>
         {cell.dibujo?.barra !== undefined && <span className={styles.bar} style={{width: `${cell.dibujo.barra}%`}} />}
         {cell.dibujo?.icono && <span className={styles.icon} data-icon={cell.dibujo.icono}>{cell.dibujo.icono}</span>}
         {cell.dibujo?.mini && <Sparkline mini={cell.dibujo.mini} />}
         {cell.aviso && <span className={styles.flag} />}
+        {cell.comentario && <span className={styles.comment} />}
+        {cell.persona && <span className={styles.person}>{cell.persona}</span>}
         {cell.marco && <span className={styles.region} data-sides={cell.marco.join(' ')} />}
         {cell.trazos?.map(({eje, tramo}) => <span key={eje + tramo} className={styles.trace} data-axis={eje} data-part={tramo} />)}
         {cell.value}{(cell.tabla === 'encabezado' || cell.lista) && <span className={styles.filter} data-filtered={cell.filtrada || undefined}>
@@ -146,7 +150,8 @@ export default function InterfaceView({datos}: {datos: Datos}) {
         {zone.grafico && datos.grafica ? <ChartView datos={datos.grafica} /> : zone.diagrama && datos.modelo ? <Model modelo={datos.modelo} /> : zone.previa && datos.vista ? <Preview vista={datos.vista} sinTipos={zone.sinTipos} /> : zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || zone.tarjeta || undefined} data-card={zone.tarjeta}>
           {zone.prefijo && <span className={styles.prefix}>{zone.prefijo}</span>}
           {Array.isArray(zone.valor)
-            ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || item === zone.elegido || undefined}>{item}</span>)
+            ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || item === zone.elegido || undefined}
+              data-off={zone.apagados?.includes(item) || undefined}>{item}</span>)
             : <span className={styles.value}>{zone.valor}</span>}
           {zone.boton && <span className={styles.button} title={`${zone.boton.es} (${zone.boton.en})`}>{zone.boton.texto}</span>}
         </span>}

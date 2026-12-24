@@ -1474,11 +1474,16 @@ group("analisis-de-datos/excel/auditoria-y-rendimiento",[
   ["calculos-repetidos","Cálculos repetidos","En una fiesta hay 8 personas y todas quieren saber cuántas son.",65,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/archivos-colaboracion-y-proteccion",[
-  ["definicion","Archivos, colaboración y protección","Los formatos y opciones de colaboración determinan qué puede conservarse y quién puede modificar un libro.",10,"excel-ironcalc"],
-  ["xlsx-xlsm-y-csv","XLSX, XLSM y CSV","XLSX conserva contenido de libro sin VBA; XLSM permite macros; CSV exporta datos de una sola hoja sin fórmulas ni formatos de libro.",20,"excel-ironcalc"],
-  ["proteccion-de-hoja-y-libro","Protección de hoja y libro","Restringe cambios en celdas o estructura del libro.",30,"excel-ironcalc"],
-  ["coautoria-comentarios-e-historial","Coautoría, comentarios e historial","Permiten trabajar con otras personas y recuperar versiones en ubicaciones compatibles.",40,"excel-ironcalc"],
-  ["vinculos-externos","Vínculos externos","Son referencias o conexiones a otros archivos o fuentes.",50,"excel-ironcalc"],
+  ["definicion","Archivos, colaboración y protección","La lista de compras está pegada en el refrigerador. Todos escriben en la misma, así que siempre está completa. Si cada quien se lleva una fotocopia, lo que uno escribe en la suya no aparece en las demás.",10,"excel-ironcalc"],
+  ["xlsx-xlsm-y-csv","XLSX, XLSM y CSV","Una amiga te pide tu receta de pan. Puedes prestarle el cuaderno entero o mandarle una foto de esa página. En la foto se lee la receta, pero no están las demás páginas, ni el reverso, donde hiciste las cuentas.",20,"excel-ironcalc"],
+  ["proteccion-de-hoja-y-libro","Proteger una hoja","Un mueble tiene varios cajones y una palanca. Cada cajón trae un gancho. Con la palanca arriba, los ganchos no hacen nada. Al bajarla, sujeta por el gancho todos los cajones que lo tengan. Si quieres seguir abriendo el de los lápices, le quitas antes el gancho.",30,"excel-ironcalc"],
+  ["proteger-la-estructura-del-libro","Proteger la estructura del libro","Un cuaderno de argollas guarda hojas de papel. Si les pones un candado a las argollas, nadie puede sacar una hoja, meter otra ni cambiarlas de orden. Pero el cuaderno se abre, y se puede escribir en cada página.",35,"excel-ironcalc"],
+  ["contrasena-de-apertura","Contraseña para abrir un libro","Una postal la lee cualquiera que la tenga en la mano. Una carta dentro de una caja con llave, no: antes hay que abrir la caja.",37,"excel-ironcalc"],
+  ["compartir-un-libro","Compartir un libro","A tu hermana le das una llave de tu casa: entra, riega las plantas y mueve lo que haga falta. A un amigo lo recibes de visita: mira, pero no toca nada. La casa es la misma para los dos.",38,"excel-ironcalc"],
+  ["coautoria-comentarios-e-historial","Coautoría","Dos personas escriben en el mismo pizarrón. Si cada una usa su parte, quedan las dos cosas. Si escriben en el mismo lugar, se lee lo último, porque para escribirlo hubo que borrar lo de antes.",40,"excel-ironcalc"],
+  ["comentarios","Comentarios","En la receta de un pastel, Marta pega una nota adhesiva junto al azúcar: «¿No es mucha?». Luis contesta debajo: «No, es para el grande». La receta sigue igual, y la duda queda al lado de lo que pregunta.",43,"excel-ironcalc"],
+  ["historial-de-versiones","Historial de versiones","Una familia construye su casa y toma una foto cada semana. Si un día alguien derriba una pared, en la foto de la semana anterior se ve cómo era.",46,"excel-ironcalc"],
+  ["vinculos-externos","Vínculos externos","En tu cuaderno tienes: «La hora del autobús está en el cartel de la calle Sol». El cartel se muda a la calle Luna. Tú vas a la calle Sol, no lo encuentras y te quedas con la última hora que habías copiado.",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/macros-y-vba",[
   ["definicion","Macros y VBA","Una macro automatiza acciones repetitivas; VBA permite programar Excel de escritorio.",10,"excel-ironcalc"],

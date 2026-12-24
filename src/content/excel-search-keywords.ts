@@ -1,29 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion": [
-    "xlsx",
-    "xlsm",
-    "compartir",
-    "proteger"
-  ],
-  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/xlsx-xlsm-y-csv": [
-    "formatos Excel",
-    "exportar CSV"
-  ],
-  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteccion-de-hoja-y-libro": [
-    "protect sheet",
-    "protect workbook",
-    "locked cells"
-  ],
-  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/coautoria-comentarios-e-historial": [
-    "coauthoring",
-    "comments",
-    "version history"
-  ],
-  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/vinculos-externos": [
-    "workbook links",
-    "external links"
-  ],
   "analisis-de-datos/excel/macros-y-vba/definicion": [
     "macro",
     "VBA",

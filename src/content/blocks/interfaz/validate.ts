@@ -28,7 +28,7 @@ export type Zone = {
 };
 /** Apariencia de una aplicación: sus zonas y cómo se colocan en una cuadrícula CSS. */
 export type App = {id: string; nombre: string; acento: string; columnas: string; plantilla: readonly string[]; zonas: readonly Zone[]};
-type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unknown; hoja?: unknown; vista?: unknown; modelo?: unknown; grafica?: unknown; descripcion?: unknown};
+type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unknown; apagar?: unknown; hoja?: unknown; vista?: unknown; modelo?: unknown; grafica?: unknown; descripcion?: unknown};
 
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -48,7 +48,9 @@ type Dinamica = 'encabezado' | 'grupo' | 'rotulo' | 'valor' | 'total';
 type Marcas = {propuesta: boolean; tabla: null | 'encabezado' | 'banda' | 'fila'; lista: boolean; filtrada: boolean; formato?: Formato; dibujo?: Dibujo;
   dinamica?: Dinamica; ocupa?: number;
   /** Triángulo verde de la comprobación de errores, flechas de rastreo que cruzan la celda y lados del marco azul de un rango rastreado. */
-  aviso?: true; trazos?: Trazo[]; marco?: ('arriba' | 'abajo' | 'izquierda' | 'derecha')[]};
+  aviso?: true; trazos?: Trazo[]; marco?: ('arriba' | 'abajo' | 'izquierda' | 'derecha')[];
+  /** Marca de un comentario y nombre de otra persona que tiene la celda seleccionada en el mismo libro. */
+  comentario?: true; persona?: string};
 /** Encabezados que Excel escribe en una tabla dinámica, con su botón ▾. */
 const etiquetas = ['Etiquetas de fila', 'Etiquetas de columna'];
 const mix = (from: readonly number[], to: readonly number[], share: number) => '#' + from.map((n, i) => Math.round(n + (to[i] - n) * share).toString(16).padStart(2, '0')).join('');
@@ -88,7 +90,7 @@ function value(item: unknown, id: string): string | string[] {
 }
 
 export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<string, App> = apps) {
-  const fields = ['app', 'resaltar', 'valores', 'elegir', 'hoja', 'vista', 'modelo', 'grafica', 'descripcion'];
+  const fields = ['app', 'resaltar', 'valores', 'elegir', 'apagar', 'hoja', 'vista', 'modelo', 'grafica', 'descripcion'];
   const extra = Object.keys(raw).find(key => !fields.includes(key));
   if (extra) throw Error(`El campo «${extra}» no existe. Usa ${fields.join(', ')}.`);
   const app = typeof raw.app === 'string' ? registry.get(raw.app) : undefined;
@@ -114,6 +116,14 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     if (!Array.isArray(list) || !list.includes(String(item))) throw Error(`En elegir, «${String(item)}» no está en la lista de valores.${id}.`);
     return [id, String(item)];
   }));
+  // apagar pone en gris los elementos de una lista que no se pueden usar, como Eliminar en el menú de un libro protegido.
+  const off = raw.apagar ?? {};
+  if (typeof off !== 'object' || Array.isArray(off)) throw Error('Escribe en apagar un mapa de zona a los elementos en gris.');
+  const apagados = new Map(Object.entries(off).map(([id, items]) => {
+    const list = values.get(zone(id, 'apagar')), own = [items].flat().map(String), loose = own.find(item => !Array.isArray(list) || !list.includes(item) || chosen.get(id) === item);
+    if (loose !== undefined || !own.length) throw Error(`En apagar, «${loose ?? ''}» no está en la lista de valores.${id} o es el elemento elegido.`);
+    return [id, own];
+  }));
   const vista = raw.vista === undefined ? null : readVista(raw.vista, app);
   const modelo = raw.modelo === undefined ? null : readModelo(raw.modelo, app);
   if (raw.grafica !== undefined && !app.zonas.some(item => item.grafico)) throw Error(`${app.nombre} no tiene gráfico. Quita grafica.`);
@@ -125,8 +135,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos', 'avisos', 'flechas'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos y flechas.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos', 'avisos', 'flechas', 'comentarios', 'personas'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos, flechas, comentarios y personas.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -322,10 +332,30 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
         flechas.push([String(pair[0]), String(pair[1])]);
       }
     }
+    // La marca de la esquina superior derecha de una celda con un comentario.
+    const comentarios = input.comentarios === undefined ? [] : [input.comentarios].flat();
+    for (const ref of comentarios) {
+      const cell = rows.flatMap(row => row.cells).find(item => item.ref === ref);
+      if (!cell || cell.comentario) throw Error('En hoja.comentarios escribe las celdas visibles que llevan un comentario, sin repetir, por ejemplo [C2].');
+      cell.comentario = true;
+    }
+    // Cuando varias personas editan a la vez, la celda que tiene seleccionada cada una lleva su nombre.
+    const personas: Record<string, string> = {};
+    if (input.personas !== undefined) {
+      const entries = input.personas && typeof input.personas === 'object' && !Array.isArray(input.personas) ? Object.entries(input.personas) : [];
+      if (!entries.length) throw Error('En hoja.personas escribe la celda que tiene seleccionada cada persona, por ejemplo {Leo: C3}.');
+      for (const [name, ref] of entries) {
+        const cell = rows.flatMap(row => row.cells).find(item => item.ref === ref);
+        if (!name.trim() || !cell || cell.persona) throw Error(`En hoja.personas.${name} escribe una celda visible que no tenga otra persona, por ejemplo {Leo: C3}.`);
+        cell.persona = name;
+        personas[name] = cell.ref;
+      }
+    }
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
       relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {}),
       ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...dibujos, ...(minigraficos ? {minigraficos} : {}),
-      ...(avisos.length ? {avisos: avisos as string[]} : {}), ...(flechas.length ? {flechas} : {})};
+      ...(avisos.length ? {avisos: avisos as string[]} : {}), ...(flechas.length ? {flechas} : {}),
+      ...(comentarios.length ? {comentarios: comentarios as string[]} : {}), ...(input.personas === undefined ? {} : {personas})};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);
@@ -338,7 +368,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     }
     return {id: item.id, es: item.es, en: item.en, donde: item.donde, area: item.area, prefijo: item.prefijo ?? null,
       valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja), previa: Boolean(item.vista && vista), sinTipos: item.vista === 'sin-tipos', diagrama: Boolean(item.modelo && modelo), ...(item.grafico && grafica ? {grafico: true} : {}), ...(item.tarjeta ? {tarjeta: true} : {}), activa: tab,
-      elegido: chosen.get(item.id) ?? null, columna: Boolean(item.columna),
+      elegido: chosen.get(item.id) ?? null, ...(apagados.has(item.id) ? {apagados: apagados.get(item.id)} : {}), columna: Boolean(item.columna),
       boton: item.boton ?? null};
   });
   return {

@@ -4492,26 +4492,79 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/coautoria-comentarios-e-historial": [
     "coauthoring",
     "comments",
-    "version history"
+    "version history",
+    "editar a la vez",
+    "autoguardado",
+    "archivo bloqueado para edición"
+  ],
+  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/comentarios": [
+    "comments",
+    "notes",
+    "threaded comments",
+    "nuevo comentario",
+    "resolver comentario",
+    "responder un comentario",
+    "nota en una celda"
+  ],
+  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/compartir-un-libro": [
+    "share workbook",
+    "compartir Excel",
+    "puede editar",
+    "puede ver",
+    "copiar vínculo",
+    "quitar acceso",
+    "guardar en OneDrive"
+  ],
+  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/contrasena-de-apertura": [
+    "encrypt with password",
+    "cifrar con contraseña",
+    "poner contraseña a un Excel",
+    "quitar contraseña de un Excel",
+    "olvidé la contraseña"
   ],
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion": [
     "xlsx",
     "xlsm",
     "compartir",
-    "proteger"
+    "proteger",
+    "copia de un libro",
+    "trabajar varios en un libro"
+  ],
+  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/historial-de-versiones": [
+    "version history",
+    "restore previous version",
+    "recuperar versión anterior",
+    "volver atrás en Excel",
+    "quién cambió el libro"
   ],
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteccion-de-hoja-y-libro": [
     "protect sheet",
     "protect workbook",
-    "locked cells"
+    "locked cells",
+    "bloquear celdas",
+    "desbloquear celdas",
+    "la celda está protegida"
+  ],
+  "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteger-la-estructura-del-libro": [
+    "protect workbook structure",
+    "proteger estructura y ventanas",
+    "que no borren una hoja",
+    "bloquear pestañas"
   ],
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/vinculos-externos": [
     "workbook links",
-    "external links"
+    "external links",
+    "vínculos rotos",
+    "romper vínculos",
+    "no se actualiza el otro libro",
+    "editar vínculos"
   ],
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/xlsx-xlsm-y-csv": [
     "formatos Excel",
-    "exportar CSV"
+    "exportar CSV",
+    "formato de archivo",
+    "guardar como CSV",
+    "se borraron mis fórmulas al guardar"
   ],
   "analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual": [
     "calculation options",

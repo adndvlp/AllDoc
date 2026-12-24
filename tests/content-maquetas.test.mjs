@@ -867,3 +867,49 @@ test('interfaz · revisar fórmulas: Evaluar fórmula, Comprobación de errores 
   assert.match(errores, /Anterior, Siguiente\./);
   assert.match(dibuja('excel-aviso', {mensaje: 'Hay una referencia circular.'}), /Mensaje \(Message\), en el centro del aviso: Hay una referencia circular\.[\s\S]*Aceptar, Ayuda\./);
 });
+
+test('interfaz · la hoja marca los comentarios y la celda que otra persona tiene seleccionada', () => {
+  const datos = [['gasto', 'importe'], ['cabaña', 180], ['gasolina', 60]];
+  const maqueta = extra => interfaz({app: 'excel', hoja: {datos, mostrar: 'A1:B3', seleccionar: 'B2', ...extra}, descripcion: 'Una hoja.'}, context);
+  const html = render('interfaz', maqueta({comentarios: ['B2'], personas: {Leo: 'B3', Eva: 'A3'}}));
+  assert.equal(html.match(/<span class="comment">/g).length, 1);
+  assert.match(html, /<td[^>]*data-person="true"[^>]*>[^]*?<span class="person">Leo<\/span>/);
+  assert.match(html, /B2 lleva en la esquina superior derecha la marca de un comentario; Leo tiene seleccionada B3 en su pantalla; Eva tiene seleccionada A3 en su pantalla\./);
+  assert.match(render('interfaz', maqueta({comentarios: ['B2', 'B3']})), /B2 y B3 llevan en la esquina superior derecha la marca de un comentario\./);
+  assert.doesNotMatch(render('interfaz', maqueta({})), /class="(comment|person)"|data-person|comentario|en su pantalla/);
+  for (const comentarios of [['D9'], ['B2', 'B2']]) assert.throws(() => maqueta({comentarios}), /En hoja\.comentarios escribe las celdas visibles/);
+  for (const personas of [{}, ['Leo'], 'Leo']) assert.throws(() => maqueta({personas}), /En hoja\.personas escribe la celda que tiene seleccionada cada persona/);
+  for (const personas of [{Leo: 'D9'}, {Ana: 'B3', Leo: 'B3'}]) assert.throws(() => maqueta({personas}), /En hoja\.personas\.Leo escribe una celda visible que no tenga otra persona/);
+});
+
+test('interfaz · apagar pone en gris las opciones que no se pueden usar', () => {
+  const menu = ['Insertar…', 'Eliminar', 'Seleccionar todas las hojas'];
+  const maqueta = (apagar, extra = {}) => interfaz({app: 'excel-menu-contextual', valores: {elemento: 'la pestaña Gastos', menu}, apagar, descripcion: 'Un menú.', ...extra}, context);
+  const html = render('interfaz', maqueta({menu: ['Insertar…', 'Eliminar']}));
+  assert.equal(html.match(/data-off="true"/g).length, 2);
+  assert.match(html, /Insertar… \(en gris\), Eliminar \(en gris\), Seleccionar todas las hojas\./);
+  assert.throws(() => maqueta(['menu']), /Escribe en apagar un mapa de zona/);
+  assert.throws(() => maqueta({menu: []}), /En apagar/);
+  assert.throws(() => maqueta({menu: ['Cambiar color']}), /En apagar, «Cambiar color» no está en la lista de valores\.menu/);
+  assert.throws(() => maqueta({menu: ['Eliminar']}, {elegir: {menu: 'Eliminar'}}), /«Eliminar» no está en la lista de valores\.menu o es el elemento elegido/);
+});
+
+test('interfaz · proteger, compartir y vincular: cada cuadro nombra sus partes', () => {
+  const dibuja = (app, valores, extra = {}) => render('interfaz', interfaz({app, valores, descripcion: 'Un cuadro.', ...extra}, context));
+  assert.match(dibuja('excel-formato-de-celdas', {opciones: ['☐ Bloqueada', '☐ Oculta']}), /Número, Alineación, Fuente, Borde, Relleno, Proteger\.[^]*☐ Bloqueada, ☐ Oculta\./);
+  const hoja = dibuja('excel-proteger-hoja', {permisos: ['☑ Seleccionar celdas bloqueadas']});
+  assert.match(hoja, /Contraseña para desproteger la hoja:/);
+  assert.match(hoja, /☑ Proteger hoja y contenido de celdas bloqueadas/);
+  assert.match(hoja, /☑ Seleccionar celdas bloqueadas/);
+  assert.match(dibuja('excel-proteger-estructura', {}), /Proteger estructura y ventanas[^]*☑ Estructura, ☐ Ventanas\./);
+  assert.match(dibuja('excel-contrasena', {}), /Cifrar documento[^]*Contraseña:/);
+  assert.match(dibuja('excel-contrasena', {'barra-de-titulo': 'Contraseña', mensaje: 'El libro está protegido.'}), /Mensaje \(Message\), debajo de la barra de título: El libro está protegido\./);
+  assert.match(dibuja('excel-informacion', {libro: 'viaje', boton: 'Proteger libro', lista: ['Cifrar con contraseña']}, {elegir: {'menu-archivo': 'Información'}, valores: {'menu-archivo': ['Abrir', 'Información'], libro: 'viaje', boton: 'Proteger libro', lista: ['Cifrar con contraseña']}}),
+    /Lista del botón \(Button list\), debajo del botón, al pulsarlo: Cifrar con contraseña\./);
+  assert.match(dibuja('excel-compartir', {personas: 'Leo', permiso: ['Puede editar', 'Puede ver']}, {elegir: {permiso: 'Puede ver'}}), /Puede editar, Puede ver \(elegida\)\.[^]*Copiar vínculo, Enviar\./);
+  const comentario = dibuja('excel-comentario', {celda: 'C4', conversacion: ['Ana: ¿Son 84?', 'Eva: Sí']});
+  assert.match(comentario, /Conversación \(Conversation\), en el centro de la tarjeta: Ana: ¿Son 84\?, Eva: Sí\./);
+  assert.doesNotMatch(comentario, /Más acciones|Cuadro de respuesta/);
+  assert.match(dibuja('excel-historial-de-versiones', {versiones: ['18:40 · Eva', '18:05 · Leo'], acciones: ['Abrir versión']}), /Lista de versiones \(Versions list\)[^<]*: 18:40 · Eva, 18:05 · Leo\./);
+  assert.match(dibuja('excel-vinculos-de-libro', {libros: ['viaje.xlsx'], menu: ['Cambiar origen', 'Romper vínculos']}), /Libros de origen \(Source workbooks\), en la lista del panel: viaje\.xlsx\.[^]*Cambiar origen, Romper vínculos\./);
+});

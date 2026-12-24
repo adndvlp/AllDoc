@@ -3522,23 +3522,43 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/coautoria-comentarios-e-historial.mdx",
-      "sha256": "2174b5d55d690ed5f2ebced29cde692ec2d57fc98e55146b9c631e2b3390f803"
+      "sha256": "e2cbed6d6f6ac20cb9f68d943c10f7b4a6c2f231f7fb5729bf9cb1b85141ad5b"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/comentarios.mdx",
+      "sha256": "dc95abc3b7ad3a73bb4566a601f05628d09187c29265fa1db2930e04e0b22d36"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/compartir-un-libro.mdx",
+      "sha256": "b4a1eb65b595e79a89a1e80a136efbb26078535c12006b3b84d6b96044d4b42d"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/contrasena-de-apertura.mdx",
+      "sha256": "4e44aa258e96b070796553a9a23e09fe2c36455f56910a3b578fe05ee8206b07"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion.mdx",
-      "sha256": "457a9951c806209e75449a3686d6b9bf4b14961b225779e9cd67f79cd4db3c4d"
+      "sha256": "1562d23dd13cf52254b17f79928d6f13b8bf4375fc4028b5d299f8a87020d4d3"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/historial-de-versiones.mdx",
+      "sha256": "6c1750402fd0f431e21ea55e9c069f82810ee0a0e3c8c96e7823893b6c3e2883"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteccion-de-hoja-y-libro.mdx",
-      "sha256": "273c39bdb38291fdfc655836fab2ce5ccb326af0ff6846402d380f7f68a50b67"
+      "sha256": "313dc98652e0952403023cb5f26e33cec559a260e70378da8fceb34cac6be423"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteger-la-estructura-del-libro.mdx",
+      "sha256": "e1cd61d02a133efc2e0dfc26d3db29f4c109ac3f8341df8fffeafa0ca9119650"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/vinculos-externos.mdx",
-      "sha256": "a2cb9d9522d3ec8b30f027bca5493497a28924acc94df64494eeb46d3f1769d5"
+      "sha256": "032936a2e4cc185796895793abb44b0b8a3ec75e05f92b225ea8032dbbe42c1f"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/xlsx-xlsm-y-csv.mdx",
-      "sha256": "08dd2757620ba22878b7e98a10f1efa926d7bccdef423f0bd12c7a5b85b3d0b0"
+      "sha256": "a31065a0cc8b54cb6ccefddadc49327807523b0c132410cc7d44fea527aac1a5"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual.mdx",
@@ -19434,11 +19454,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "78d1be6b89abad8ecc25174fb5bc34ac0dc672534d81ae1fa096f3c204d8c06b"
+      "sha256": "3c5704336df9f7eece3b01063dd974f40f0b8d79332d2485231b47b667079a05"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "fc4d29945f03df1c10ac251cf1ad6631ad69a44f9620e1221e949df3e8a7c93d"
+      "sha256": "f42f703063189b7291e78012d7fb5edd677de2ae6319b4225325090684e625de"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19446,11 +19466,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "41e95d6d6943a7cfbfde123bfded8f38d7b8231999747fb2e7f1b516b187c617"
+      "sha256": "9520276cc3753ed14522c07196d0a7fa6c0e2afa04bbdc99aeccc1b1f936c602"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "cf177982057a7b2129f560d2501e4eda05fe1d9d34f359bf347b1686537aeb55"
+      "sha256": "42bad23b267e84d9df4694f5e69e5526ebad5a5d156141e09e7cd59c5fb880e9"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19991,10 +20011,6 @@
     {
       "path": "src/content/notes/dbt/unit-tests-y-contratos.ts",
       "sha256": "2cdf1923ec9168134465b7c5b73f6061ae9e2858d22084d1d41ffdd940ea7e92"
-    },
-    {
-      "path": "src/content/notes/excel/archivos-colaboracion-y-proteccion.ts",
-      "sha256": "7305381752ecbf6af71cae64d5a479bc58d07ca312b3415e13c8162554034273"
     },
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
@@ -22479,6 +22495,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/analisis-de-escenarios.ts",
       "sha256": "e9c091406d043ef3942374140c1b659bca13a86af7ed7707cca2fb5bcf91603b"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/archivos-colaboracion-y-proteccion.ts",
+      "sha256": "116b6d11685d1c4e04ce3e7fe48d0bae648eb4e0c28b7a2efee5cf48ff50e686"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/auditoria-y-rendimiento.ts",

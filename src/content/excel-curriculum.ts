@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "archivos-colaboracion-y-proteccion",
-    "label": "Archivos, colaboración y protección",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion",
-        "label": "Definición",
-        "description": "Los formatos y opciones de colaboración determinan qué puede conservarse y quién puede modificar un libro."
-      },
-      {
-        "id": "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/xlsx-xlsm-y-csv",
-        "label": "XLSX, XLSM y CSV",
-        "description": "XLSX conserva contenido de libro sin VBA; XLSM permite macros; CSV exporta datos de una sola hoja sin fórmulas ni formatos de libro."
-      },
-      {
-        "id": "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteccion-de-hoja-y-libro",
-        "label": "Protección de hoja y libro",
-        "description": "Restringe cambios en celdas o estructura del libro."
-      },
-      {
-        "id": "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/coautoria-comentarios-e-historial",
-        "label": "Coautoría, comentarios e historial",
-        "description": "Permiten trabajar con otras personas y recuperar versiones en ubicaciones compatibles."
-      },
-      {
-        "id": "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/vinculos-externos",
-        "label": "Vínculos externos",
-        "description": "Son referencias o conexiones a otros archivos o fuentes."
-      }
-    ]
-  },
-  {
     "key": "macros-y-vba",
     "label": "Macros y VBA",
     "children": [

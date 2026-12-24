@@ -34,6 +34,8 @@
   border: 1px solid currentColor; border-radius: 50%; font-weight: 700; line-height: 1;
 }
 .item[data-active] { font-weight: 600; color: var(--text-primary); text-decoration: underline; text-underline-offset: .2em; }
+/* Una opción que no se puede usar va en gris y en cursiva. */
+.item[data-off] { color: #8c8c8c; font-style: italic; }
 /* Una tarjeta: el nombre, la cifra en grande y, debajo, lo que la acompaña. */
 .content[data-card] .item:nth-child(2), .zone[data-zone='cifra'] .value { font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .zone > figure { margin: 0; }
@@ -76,8 +78,13 @@
 .icon[data-icon='→'] { color: #ffd966; }
 .icon[data-icon='↓'] { color: #ff9a9c; }
 /* Triángulo verde de la comprobación de errores, en la esquina superior izquierda. */
-.grid td:has(> :is(.flag, .trace, .region)) { position: relative; }
+.grid td:has(> :is(.flag, .comment, .trace, .region)) { position: relative; }
 .flag { position: absolute; top: 0; left: 0; border-top: 9px solid #5fd884; border-inline-end: 9px solid transparent; }
+/* Marca de un comentario, en la esquina superior derecha. */
+.comment { position: absolute; top: 0; right: 0; width: 9px; height: 9px; background: #b690e8; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 60%, 0 60%); }
+/* La celda que otra persona tiene seleccionada lleva un marco de otro color y su nombre. */
+.grid td[data-person] { outline: 2px dashed #ffb27a; outline-offset: -2px; }
+.person { float: left; margin-inline-end: .375rem; padding: 0 .1875rem; border-radius: .1875rem; background: #ffb27a; color: #000; font-family: var(--ifm-font-family-base); font-size: .6875rem; font-weight: 700; line-height: 1.5; }
 /* Flechas de rastreo: van por el borde de la celda para no tapar su número. La sombra cubre la línea entre dos celdas. */
 .trace, .region { position: absolute; pointer-events: none; color: #7fb8f5; }
 .trace { background: currentColor; }
@@ -154,7 +161,8 @@
   .table, .tableName, .key { fill: Canvas; stroke: CanvasText; }
   .link { stroke: CanvasText; }
   .pointer { fill: CanvasText; }
-  .flag { forced-color-adjust: none; }
+  .flag, .comment, .person { forced-color-adjust: none; }
+  .item[data-off] { color: GrayText; }
   .trace, .region { forced-color-adjust: none; color: CanvasText; }
   .sparkline path { stroke: CanvasText; }
   .sparkline :is(rect, circle) { fill: CanvasText; }
