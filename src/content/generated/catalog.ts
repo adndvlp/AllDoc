@@ -1323,16 +1323,18 @@ group("analisis-de-datos/excel/graficos",[
   ["graficos-dinamicos","Gráficos dinámicos","Ana y Luis comparten en el teléfono la lista de la compra: leche, pan y huevos. Luis quita el pan en su teléfono y desaparece también en el de Ana. Si lo hubiera quitado Ana, habría pasado lo mismo. No son dos listas, es una sola vista en dos sitios.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/metricas-de-negocio",[
-  ["definicion","Métricas de negocio","Una métrica cuantifica un resultado de negocio con población, periodo y unidades definidos.",10,"excel-ironcalc"],
-  ["volumen-y-ticket-promedio","Volumen y ticket promedio","El volumen cuenta eventos; el ticket divide ingresos entre pedidos válidos.",20,"excel-ironcalc"],
-  ["porcentaje-y-ratio","Porcentaje y ratio","Una proporción divide una parte entre un total; el formato porcentaje multiplica visualmente por 100.",30,"excel-ironcalc"],
-  ["crecimiento-y-variacion","Crecimiento y variación","La variación absoluta resta periodos; la relativa divide el cambio por el periodo base.",40,"excel-ironcalc"],
-  ["cumplimiento-de-meta","Cumplimiento de meta","Compara el valor real con su objetivo y cuantifica desviación.",50,"excel-ironcalc"],
-  ["clientes-unicos","Clientes únicos","Cuenta entidades distintas, no filas repetidas.",60,"excel-ironcalc"],
-  ["media-ponderada","Media ponderada","Pondera cada valor por su peso antes de dividir por la suma de pesos.",70,"excel-ironcalc"],
-  ["acumulado-y-comparacion-con-anterior","Acumulado y comparación con anterior","Resume hasta la fila actual o compara con una fila anterior en una serie ordenada.",80,"excel-ironcalc"],
-  ["conversion-y-retencion","Conversión y retención","Conversión mide una transición entre etapas; retención mide la continuidad de una cohorte entre periodos.",90,"excel-ironcalc"],
-  ["margen-y-rentabilidad","Margen y rentabilidad","El beneficio bruto resta coste directo a ingresos; el margen divide beneficio entre ingresos.",100,"excel-ironcalc"],
+  ["definicion","Métricas de negocio","¿Cuánto mide Iván? Con zapatos, 173 centímetros. Descalzo, 170. Los dos números están bien medidos, pero contestan a preguntas distintas. Si quieres comparar a dos personas, mídelas igual: las dos descalzas.",10,"excel-ironcalc"],
+  ["volumen-y-ticket-promedio","Ticket promedio","En un puesto de fruta, tres personas pagan 10, 20 y 60. En total son 90. Si las tres hubieran pagado lo mismo, serían 30 cada una.",20,"excel-ironcalc"],
+  ["porcentaje-y-ratio","Porcentaje y ratio","Juegas 4 partidos y ganas 3. Con 3 limones haces 6 vasos de limonada. Las dos cosas se comparan dividiendo, pero no se leen igual:",30,"excel-ironcalc"],
+  ["crecimiento-y-variacion","Crecimiento y variación","Dos plantas crecen 5 centímetros. La pequeña medía 10: ha crecido la mitad de su altura. La grande medía 100, y casi no se nota.",40,"excel-ironcalc"],
+  ["comparar-con-la-fila-anterior","Comparar con la fila anterior","Una familia marca en la pared la altura de su hija cada vez que cumple años. Para saber cuánto creció, miden desde la marca anterior.",45,"excel-ironcalc"],
+  ["cumplimiento-de-meta","Cumplimiento de meta","Quieres ahorrar 200 para una bici y ya tienes 150. Llevas 150 de 200, el 75 %. Te faltan 50.",50,"excel-ironcalc"],
+  ["clientes-unicos","Clientes únicos","Un gimnasio apunta a cada persona que entra. Al final del día la lista tiene cuatro entradas. Pero son dos personas.",60,"excel-ironcalc"],
+  ["media-ponderada","Media ponderada","Escribe el precio de cada cuaderno en su propia fila. Ahora la media sale bien: 4 + 2 + 2 + 2 = 10, y 10 ÷ 4 = 2.50.",70,"excel-ironcalc"],
+  ["acumulado-y-comparacion-con-anterior","Acumulado","Un coche nuevo tiene un contador de kilómetros. No dice cuántos hiciste hoy: dice todos los que llevas.",80,"excel-ironcalc"],
+  ["tasa-de-conversion","Conversión","Organizas un partido. Avisas a 20 amigos, contestan 10 y vienen 5. En cada paso se queda la mitad.",85,"excel-ironcalc"],
+  ["conversion-y-retencion","Retención","Una clase de baile empieza con 10 alumnos. Un mes después tiene 12. Siguen 7 de los primeros y han entrado 5 nuevos.",90,"excel-ironcalc"],
+  ["margen-y-rentabilidad","Margen bruto","Vendes un sándwich a 5. El pan y el relleno te costaron 3. Te quedan 2.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/estadistica-descriptiva",[
   ["definicion","Estadística descriptiva","Resume distribución, dispersión y relaciones entre variables para interpretar datos.",10,"excel-ironcalc"],

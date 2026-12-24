@@ -4170,43 +4170,51 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/acumulado-y-comparacion-con-anterior.mdx",
-      "sha256": "a894c8fb63bece7032fdf1153b68e41abec0d248f10f1ab832eb92fd0fa0c745"
+      "sha256": "d34af9b1bcf44d081c334758aefe3e59c8385378ff690d375925a5d944f24e90"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/clientes-unicos.mdx",
-      "sha256": "a56d2d05fa83c2320140eaec7e7d0bcd342af8643f7a395047c1492e518dedf0"
+      "sha256": "3c6b71f99729d0e82da93a32f5ae1e59d565b79ee33dcc8efed0d94f2668512e"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/metricas-de-negocio/comparar-con-la-fila-anterior.mdx",
+      "sha256": "3ea9cc53f9ad33a8f4c584f06c2411650a416e683ceb403ff4525e1f62142c31"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/conversion-y-retencion.mdx",
-      "sha256": "c3cb7b69a3e5ad40697fc36e0a73ba8e67ed02042ffac226569fa254b5d6ac80"
+      "sha256": "aa32de1e2b9aced6bb08e36fe5e41f6880077c6ebfab40a4398dfcbc9d4d7060"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/crecimiento-y-variacion.mdx",
-      "sha256": "b2856035071c52b910f6967510e8b058cb101dc35af4c87ca68926706e99b529"
+      "sha256": "da8071a011eb21a450c1ccea2e7d45805a9bc89e88b87bf7b6ee5489a8eddad9"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/cumplimiento-de-meta.mdx",
-      "sha256": "dcb69129fe00a7616dcd0689e7399d3036e33bddc9e410ba1f22c2f862a7387e"
+      "sha256": "ac81b9e038addd163e95040a4cfef751d7dd5fd7071b52aaecdd7f6fd234dc9d"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/definicion.mdx",
-      "sha256": "2d7edb0fa5c3ad2590af9c00457289e49010c2730dbca628acc202acee3d4356"
+      "sha256": "9cca232fda8fb733054e81765d5b62c00288492d9ad88811322857e1f144598e"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/margen-y-rentabilidad.mdx",
-      "sha256": "d5200270a916b4b937731fca636d6a6af73209dec658eac7982bc889aa3a431f"
+      "sha256": "f040d5474ef53aab29ad63568bdf0e71b47f6293db3522171b0c9efc5169515c"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/media-ponderada.mdx",
-      "sha256": "359326af788893770216e46081088af4a1294e6852af2536dafbd76d388367b0"
+      "sha256": "6060b5ff9a63f1ccd3df8cb86534c8db276c43a043cf6b22a60d1c6b68cc9993"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/porcentaje-y-ratio.mdx",
-      "sha256": "0ab6c5b50cdc4154fde755a0239e5dfcda408d6091b8ff4bdecd38f8c010c531"
+      "sha256": "b6771db95f1370224599483211bd61ee66eb7ae6caae03f9e5b0a85f1755a4ec"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/metricas-de-negocio/tasa-de-conversion.mdx",
+      "sha256": "e88bcb8fea069b79f486a9f0b5ca3327a626b58dd69b09cb2c9e67fffacadac6"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/volumen-y-ticket-promedio.mdx",
-      "sha256": "de1d232ce586118be2ad2dd913f0015579cb7fde6eccaf43ec8abd00067f943b"
+      "sha256": "9a2e8edf60ec55070c85e88922d1641f8ea9327819daad01dedb7b324292665e"
     },
     {
       "path": "docs/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/claves-relaciones-y-cardinalidad.mdx",
@@ -19258,11 +19266,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "9b4094536fa4fc3ef6f904bc16095b92a3cab52c6895c3a959841a67bf8c5ba2"
+      "sha256": "fd309e9268e41d3122af989c80e5498d35816c944f0e6ee7a287de4630ff9957"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "3a4f435bc94d070b42779eb9ee6147667073225bfebd79ed264c3356a3a64e49"
+      "sha256": "3d85461217ae9fc579845ae8105faa2a7e387cf2fdd99839c619bd74e2b38dea"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19270,11 +19278,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "921676aa7c1bdacf8a07844a0c54641994a1f1899ef3f9a2e52a9c92a7414ccb"
+      "sha256": "802ea98e7b8e1059c844ff5992fd0e47ef44c8b6b7d15d5cdf9a2349459c2a28"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "915ad254a5df44f0b10829fe8e211e839cf9ebf1a310fc0bd979f4496390a60f"
+      "sha256": "6b3f8bd45c0002c87c071869f17d548444aac460fefc9cb2eea1033010fa5a92"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19855,10 +19863,6 @@
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
       "sha256": "b6d598c5fb70d4bb4b19480f13d25c44eec1dc1ee3c3c2dcae286b636b40d1fe"
-    },
-    {
-      "path": "src/content/notes/excel/metricas-de-negocio.ts",
-      "sha256": "8fd9603cb1574c4a48cac2a4344867d9a0a63a33e0a40a7b5aded12779bcbe51"
     },
     {
       "path": "src/content/notes/excel/modelo-de-datos-y-power-pivot.ts",
@@ -22399,6 +22403,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/matrices-dinamicas.ts",
       "sha256": "72e37ddfb3c869d72ca931a644174c65c7c02b00ea8a73bab602e3bd5418c3a9"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/metricas-de-negocio.ts",
+      "sha256": "92b8060760023f31b1c6dcea9ff0a4fcb818816bdf44905d4ef4a2f132d2c3a1"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",

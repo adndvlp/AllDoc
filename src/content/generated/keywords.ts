@@ -5229,25 +5229,39 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/metricas-de-negocio/acumulado-y-comparacion-con-anterior": [
     "running total",
     "delta",
-    "acumulado"
+    "acumulado",
+    "total acumulado",
+    "suma acumulada"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/clientes-unicos": [
     "distinct count",
-    "unique customers"
+    "unique customers",
+    "contar distintos"
+  ],
+  "analisis-de-datos/excel/metricas-de-negocio/comparar-con-la-fila-anterior": [
+    "delta",
+    "mes anterior",
+    "periodo anterior",
+    "diferencia entre filas"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/conversion-y-retencion": [
     "conversion",
     "retention",
-    "cohort"
+    "cohort",
+    "cohorte",
+    "clientes que vuelven"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/crecimiento-y-variacion": [
     "MoM",
     "crecimiento",
-    "variación"
+    "variación",
+    "growth"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/cumplimiento-de-meta": [
     "actual vs target",
-    "attainment"
+    "attainment",
+    "desviación",
+    "objetivo"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/definicion": [
     "KPI",
@@ -5256,21 +5270,34 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/excel/metricas-de-negocio/margen-y-rentabilidad": [
     "gross margin",
-    "profit"
+    "profit",
+    "margen",
+    "rentabilidad",
+    "beneficio"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/media-ponderada": [
     "weighted average",
-    "precio medio unidad"
+    "precio medio unidad",
+    "promedio ponderado"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/porcentaje-y-ratio": [
     "percentage",
     "ratio",
-    "tasa cancelación"
+    "tasa cancelación",
+    "proporción"
+  ],
+  "analisis-de-datos/excel/metricas-de-negocio/tasa-de-conversion": [
+    "conversion rate",
+    "tasa de conversión",
+    "embudo de ventas",
+    "funnel"
   ],
   "analisis-de-datos/excel/metricas-de-negocio/volumen-y-ticket-promedio": [
     "average order value",
     "AOV",
-    "pedidos"
+    "pedidos",
+    "volumen",
+    "ticket medio"
   ],
   "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/claves-relaciones-y-cardinalidad": [
     "primary key",

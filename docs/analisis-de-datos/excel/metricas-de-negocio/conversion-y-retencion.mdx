@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/metricas-de-negocio';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/metricas-de-negocio';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/metricas-de-negocio/conversion-y-retencion")} />
+<ContentNote note={notes["analisis-de-datos/excel/metricas-de-negocio/conversion-y-retencion"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Autorrelleno y series","href":"/apuntes/analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series"},{"titulo":"Comparaciones","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/comparaciones"},{"titulo":"COUNT","href":"/apuntes/analisis-de-datos/excel/agregaciones/count"},{"titulo":"COUNTA y COUNTBLANK","href":"/apuntes/analisis-de-datos/excel/agregaciones/counta-y-countblank"},{"titulo":"IF","href":"/apuntes/analisis-de-datos/excel/funciones-logicas/if"},{"titulo":"COUNTIF","href":"/apuntes/analisis-de-datos/excel/agregaciones-condicionales/countif"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

@@ -428,6 +428,38 @@
     "limpieza-y-transformacion-de-datos/valores-vacios-e-imputacion/1": {
       "codigo": "=IF(Customers!C5=\"\",\"Unknown\",Customers!C5)",
       "salida": "Unknown"
+    },
+    "metricas-de-negocio/definicion/1": {
+      "codigo": "=SUMIFS(tSales[amount],tSales[status],\"completed\")",
+      "salida": "1200"
+    },
+    "metricas-de-negocio/volumen-y-ticket-promedio/1": {
+      "codigo": "=SUMIFS(tSales[amount],tSales[status],\"completed\")/COUNTIFS(tSales[status],\"completed\")",
+      "salida": "200"
+    },
+    "metricas-de-negocio/porcentaje-y-ratio/1": {
+      "codigo": "=COUNTIFS(tSales[status],\"cancelled\")/COUNT(tSales[order_id])",
+      "salida": "0.125"
+    },
+    "metricas-de-negocio/crecimiento-y-variacion/1": {
+      "codigo": "=Targets!C3-Targets!C2\n=Targets!C3/Targets!C2-1",
+      "salida": "200\n0.4"
+    },
+    "metricas-de-negocio/cumplimiento-de-meta/1": {
+      "codigo": "=Targets!C3/Targets!B3\n=Targets!C3-Targets!B3",
+      "salida": "1.076923077\n50"
+    },
+    "metricas-de-negocio/clientes-unicos/1": {
+      "codigo": "=ROWS(UNIQUE(FILTER(tSales[customer_id],tSales[status]=\"completed\")))",
+      "salida": "3"
+    },
+    "metricas-de-negocio/media-ponderada/1": {
+      "codigo": "=SUMPRODUCT(tSales[quantity],tSales[unit_price])/SUM(tSales[quantity])",
+      "salida": "123.529411765"
+    },
+    "metricas-de-negocio/margen-y-rentabilidad/1": {
+      "codigo": "=LET(ingreso,Targets!C2,coste,350,(ingreso-coste)/ingreso)",
+      "salida": "0.3"
     }
   }
 }

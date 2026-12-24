@@ -1,62 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "metricas-de-negocio",
-    "label": "Métricas de negocio",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/definicion",
-        "label": "Definición",
-        "description": "Una métrica cuantifica un resultado de negocio con población, periodo y unidades definidos."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/volumen-y-ticket-promedio",
-        "label": "Volumen y ticket promedio",
-        "description": "El volumen cuenta eventos; el ticket divide ingresos entre pedidos válidos."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/porcentaje-y-ratio",
-        "label": "Porcentaje y ratio",
-        "description": "Una proporción divide una parte entre un total; el formato porcentaje multiplica visualmente por 100."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/crecimiento-y-variacion",
-        "label": "Crecimiento y variación",
-        "description": "La variación absoluta resta periodos; la relativa divide el cambio por el periodo base."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/cumplimiento-de-meta",
-        "label": "Cumplimiento de meta",
-        "description": "Compara el valor real con su objetivo y cuantifica desviación."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/clientes-unicos",
-        "label": "Clientes únicos",
-        "description": "Cuenta entidades distintas, no filas repetidas."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/media-ponderada",
-        "label": "Media ponderada",
-        "description": "Pondera cada valor por su peso antes de dividir por la suma de pesos."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/acumulado-y-comparacion-con-anterior",
-        "label": "Acumulado y comparación con anterior",
-        "description": "Resume hasta la fila actual o compara con una fila anterior en una serie ordenada."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/conversion-y-retencion",
-        "label": "Conversión y retención",
-        "description": "Conversión mide una transición entre etapas; retención mide la continuidad de una cohorte entre periodos."
-      },
-      {
-        "id": "analisis-de-datos/excel/metricas-de-negocio/margen-y-rentabilidad",
-        "label": "Margen y rentabilidad",
-        "description": "El beneficio bruto resta coste directo a ingresos; el margen divide beneficio entre ingresos."
-      }
-    ]
-  },
-  {
     "key": "estadistica-descriptiva",
     "label": "Estadística descriptiva",
     "children": [

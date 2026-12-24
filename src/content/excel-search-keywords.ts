@@ -1,51 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/metricas-de-negocio/definicion": [
-    "KPI",
-    "indicador",
-    "métricas ventas"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/volumen-y-ticket-promedio": [
-    "average order value",
-    "AOV",
-    "pedidos"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/porcentaje-y-ratio": [
-    "percentage",
-    "ratio",
-    "tasa cancelación"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/crecimiento-y-variacion": [
-    "MoM",
-    "crecimiento",
-    "variación"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/cumplimiento-de-meta": [
-    "actual vs target",
-    "attainment"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/clientes-unicos": [
-    "distinct count",
-    "unique customers"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/media-ponderada": [
-    "weighted average",
-    "precio medio unidad"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/acumulado-y-comparacion-con-anterior": [
-    "running total",
-    "delta",
-    "acumulado"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/conversion-y-retencion": [
-    "conversion",
-    "retention",
-    "cohort"
-  ],
-  "analisis-de-datos/excel/metricas-de-negocio/margen-y-rentabilidad": [
-    "gross margin",
-    "profit"
-  ],
   "analisis-de-datos/excel/estadistica-descriptiva/definicion": [
     "estadística",
     "descriptive statistics"
