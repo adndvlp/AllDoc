@@ -73,6 +73,9 @@ import {excelTablaDeDatos} from './excel-tabla-de-datos.ts';
 import {excelSolver} from './excel-solver.ts';
 import {excelAgregarRestriccion} from './excel-agregar-restriccion.ts';
 import {excelResultadosDeSolver} from './excel-resultados-de-solver.ts';
+import {excelEvaluarFormula} from './excel-evaluar-formula.ts';
+import {excelComprobacionDeErrores} from './excel-comprobacion-de-errores.ts';
+import {excelAviso} from './excel-aviso.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMoverGrafico.id, excelMoverGrafico], [excelMenu.id, excelMenu],
@@ -101,4 +104,5 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelTarjeta.id, excelTarjeta], [excelTablero.id, excelTablero], [excelConexionesDeInforme.id, excelConexionesDeInforme],
   [excelBuscarObjetivo.id, excelBuscarObjetivo], [excelEstadoDeLaBusqueda.id, excelEstadoDeLaBusqueda], [excelAdministradorDeEscenarios.id, excelAdministradorDeEscenarios],
   [excelAgregarEscenario.id, excelAgregarEscenario], [excelValoresDelEscenario.id, excelValoresDelEscenario], [excelResumenDelEscenario.id, excelResumenDelEscenario], [excelTablaDeDatos.id, excelTablaDeDatos],
-  [excelSolver.id, excelSolver], [excelAgregarRestriccion.id, excelAgregarRestriccion], [excelResultadosDeSolver.id, excelResultadosDeSolver]]);
+  [excelSolver.id, excelSolver], [excelAgregarRestriccion.id, excelAgregarRestriccion], [excelResultadosDeSolver.id, excelResultadosDeSolver],
+  [excelEvaluarFormula.id, excelEvaluarFormula], [excelComprobacionDeErrores.id, excelComprobacionDeErrores], [excelAviso.id, excelAviso]]);

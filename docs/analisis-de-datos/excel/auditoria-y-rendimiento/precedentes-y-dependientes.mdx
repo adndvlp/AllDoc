@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/auditoria-y-rendimiento';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/auditoria-y-rendimiento';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/auditoria-y-rendimiento/precedentes-y-dependientes")} />
+<ContentNote note={notes["analisis-de-datos/excel/auditoria-y-rendimiento/precedentes-y-dependientes"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"SUM","href":"/apuntes/analisis-de-datos/excel/agregaciones/sum"},{"titulo":"Errores frecuentes","href":"/apuntes/analisis-de-datos/excel/nulos-tipos-y-errores/errores-frecuentes"},{"titulo":"Auditoría y rendimiento","href":"/apuntes/analisis-de-datos/excel/auditoria-y-rendimiento/definicion"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

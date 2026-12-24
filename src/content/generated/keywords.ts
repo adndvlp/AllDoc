@@ -4516,28 +4516,77 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual": [
     "calculation options",
     "recalcular",
-    "F9"
+    "F9",
+    "Calcular ahora",
+    "Calculate Now",
+    "no se actualiza"
+  ],
+  "analisis-de-datos/excel/auditoria-y-rendimiento/calculos-repetidos": [
+    "repeated calculations",
+    "helper cell",
+    "celda auxiliar",
+    "LET",
+    "acelerar un libro",
+    "libro lento"
+  ],
+  "analisis-de-datos/excel/auditoria-y-rendimiento/comprobacion-de-errores": [
+    "error checking",
+    "triángulo verde",
+    "fórmula incoherente",
+    "inconsistent formula",
+    "celdas adyacentes",
+    "omitir error"
   ],
   "analisis-de-datos/excel/auditoria-y-rendimiento/definicion": [
     "formula auditing",
-    "performance"
+    "performance",
+    "auditar",
+    "revisar una hoja",
+    "número escrito a mano"
   ],
   "analisis-de-datos/excel/auditoria-y-rendimiento/evaluar-formula-y-errores": [
     "evaluate formula",
-    "error checking"
+    "error checking",
+    "paso a paso",
+    "depurar una fórmula"
+  ],
+  "analisis-de-datos/excel/auditoria-y-rendimiento/funciones-volatiles": [
+    "volatile functions",
+    "RANDBETWEEN",
+    "ALEATORIO.ENTRE",
+    "RAND",
+    "ALEATORIO",
+    "sorteo",
+    "cambia solo"
+  ],
+  "analisis-de-datos/excel/auditoria-y-rendimiento/mostrar-formulas": [
+    "show formulas",
+    "FORMULATEXT",
+    "FORMULATEXTO",
+    "ver las fórmulas",
+    "salen las fórmulas en vez de los resultados"
   ],
   "analisis-de-datos/excel/auditoria-y-rendimiento/precedentes-y-dependientes": [
     "trace precedents",
-    "trace dependents"
+    "trace dependents",
+    "rastrear",
+    "flechas",
+    "de dónde sale un número"
   ],
   "analisis-de-datos/excel/auditoria-y-rendimiento/rangos-acotados-y-funciones-volatiles": [
     "volatile functions",
     "full column",
-    "LET"
+    "LET",
+    "columna entera",
+    "E:E",
+    "fórmula lenta",
+    "SUMPRODUCT lento"
   ],
   "analisis-de-datos/excel/auditoria-y-rendimiento/referencias-circulares": [
     "circular reference",
-    "iterative calculation"
+    "iterative calculation",
+    "cálculo iterativo",
+    "la suma da 0"
   ],
   "analisis-de-datos/excel/busquedas-clasicas/busqueda-bidimensional": [
     "INDEX MATCH MATCH",

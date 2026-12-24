@@ -560,6 +560,10 @@
     "control-de-calidad-y-conciliacion/cruces-y-conciliacion/1": {
       "codigo": "=SUM(Targets!C2:C3)-SUMIF(tSales[status],\"completed\",tSales[amount])",
       "salida": "0"
+    },
+    "auditoria-y-rendimiento/rangos-acotados-y-funciones-volatiles/1": {
+      "codigo": "=ROWS(Sales!E:E)\n=ROWS(tSales[quantity])",
+      "salida": "1048576\n8"
     }
   }
 }

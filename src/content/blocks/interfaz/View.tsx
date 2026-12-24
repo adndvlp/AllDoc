@@ -59,6 +59,8 @@ function describe(zone: Zona, {hoja, vista, modelo, grafica}: Datos) {
       + (hoja.lista ? `; ${hoja.lista} lleva a su derecha el botón de su lista (▾)` : '')
       + (hoja.dinamica ? `; ${hoja.dinamica} es una tabla dinámica: sus encabezados y su total general van en negrita sobre un fondo azul` : '')
       + painted(hoja)
+      + (hoja.avisos ? `; ${lista.format(hoja.avisos)} ${hoja.avisos.length === 1 ? 'lleva' : 'llevan'} un triángulo verde en la esquina superior izquierda` : '')
+      + (hoja.flechas ?? []).map(([from, to]) => `; una flecha azul va de ${from.includes(':') ? `${from}, dentro de un marco,` : from} a ${to}`).join('')
     : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
   const hidden = zone.cuadricula && hoja?.ocultas ? ` Filas ocultas: ${hoja.ocultas.join(', ')}.` : '';
@@ -80,6 +82,9 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
         {cell.dibujo?.barra !== undefined && <span className={styles.bar} style={{width: `${cell.dibujo.barra}%`}} />}
         {cell.dibujo?.icono && <span className={styles.icon} data-icon={cell.dibujo.icono}>{cell.dibujo.icono}</span>}
         {cell.dibujo?.mini && <Sparkline mini={cell.dibujo.mini} />}
+        {cell.aviso && <span className={styles.flag} />}
+        {cell.marco && <span className={styles.region} data-sides={cell.marco.join(' ')} />}
+        {cell.trazos?.map(({eje, tramo}) => <span key={eje + tramo} className={styles.trace} data-axis={eje} data-part={tramo} />)}
         {cell.value}{(cell.tabla === 'encabezado' || cell.lista) && <span className={styles.filter} data-filtered={cell.filtrada || undefined}>
           {cell.filtrada ? <svg viewBox="0 0 12 12" width="1em" height="1em" fill="currentColor"><path d="M1 1h10L7.5 6v5L4.5 9V6z" /></svg> : '▾'}</span>}</td>)}
     </tr>)}</tbody>

@@ -1462,12 +1462,16 @@ group("analisis-de-datos/excel/control-de-calidad-y-conciliacion",[
   ["control-de-errores-y-excepciones","Lista de excepciones","En el control del aeropuerto, todas las maletas pasan por una máquina. Solo algunas se apartan:",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/auditoria-y-rendimiento",[
-  ["definicion","Auditoría y rendimiento","La auditoría ayuda a rastrear cálculos y el rendimiento reduce trabajo innecesario de recálculo.",10,"excel-ironcalc"],
-  ["precedentes-y-dependientes","Precedentes y dependientes","Muestran qué celdas alimentan o utilizan una fórmula.",20,"excel-ironcalc"],
-  ["evaluar-formula-y-errores","Evaluar fórmula y errores","La evaluación paso a paso permite inspeccionar partes de una fórmula.",30,"excel-ironcalc"],
-  ["referencias-circulares","Referencias circulares","Se producen cuando una fórmula depende directa o indirectamente de sí misma.",40,"excel-ironcalc"],
-  ["calculo-automatico-y-manual","Cálculo automático y manual","El modo automático recalcula dependencias; el manual exige una orden de cálculo.",50,"excel-ironcalc"],
-  ["rangos-acotados-y-funciones-volatiles","Rangos acotados y funciones volátiles","Limitar rangos y evitar cálculos repetidos reduce costo en libros grandes.",60,"excel-ironcalc"],
+  ["definicion","Auditoría y rendimiento","En la cafetería te traen la cuenta. Dice que el total es 31, y repasas cada línea:",10,"excel-ironcalc"],
+  ["mostrar-formulas","Mostrar fórmulas","Tres personas traen un flan a una fiesta. Los tres se ven iguales. Pides que cada una ponga su receta al lado:",15,"excel-ironcalc"],
+  ["precedentes-y-dependientes","Precedentes y dependientes","El agua de un pueblo sale de un manantial, llega a un depósito y de ahí va a la fuente de la plaza.",20,"excel-ironcalc"],
+  ["evaluar-formula-y-errores","Evaluar fórmula","En un video, un mago hace desaparecer una moneda. A velocidad normal no ves cómo. Lo pasas imagen por imagen:",30,"excel-ironcalc"],
+  ["comprobacion-de-errores","Comprobación de errores","El corrector del celular subraya las palabras que no conoce:",35,"excel-ironcalc"],
+  ["referencias-circulares","Referencias circulares","Buscas una palabra en un diccionario mal hecho:",40,"excel-ironcalc"],
+  ["calculo-automatico-y-manual","Cálculo automático y manual","En la cancha del barrio, el marcador lo cambia una persona a mano:",50,"excel-ironcalc"],
+  ["funciones-volatiles","Funciones volátiles","Hay un dado sobre una mesa que tiembla con cualquier toque:",55,"excel-ironcalc"],
+  ["rangos-acotados-y-funciones-volatiles","Rangos acotados","Perdiste las llaves en tu habitación. Puedes buscarlas allí o en todo el edificio:",60,"excel-ironcalc"],
+  ["calculos-repetidos","Cálculos repetidos","En una fiesta hay 8 personas y todas quieren saber cuántas son.",65,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/archivos-colaboracion-y-proteccion",[
   ["definicion","Archivos, colaboración y protección","Los formatos y opciones de colaboración determinan qué puede conservarse y quién puede modificar un libro.",10,"excel-ironcalc"],

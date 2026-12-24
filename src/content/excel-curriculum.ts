@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "auditoria-y-rendimiento",
-    "label": "Auditoría y rendimiento",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/auditoria-y-rendimiento/definicion",
-        "label": "Definición",
-        "description": "La auditoría ayuda a rastrear cálculos y el rendimiento reduce trabajo innecesario de recálculo."
-      },
-      {
-        "id": "analisis-de-datos/excel/auditoria-y-rendimiento/precedentes-y-dependientes",
-        "label": "Precedentes y dependientes",
-        "description": "Muestran qué celdas alimentan o utilizan una fórmula."
-      },
-      {
-        "id": "analisis-de-datos/excel/auditoria-y-rendimiento/evaluar-formula-y-errores",
-        "label": "Evaluar fórmula y errores",
-        "description": "La evaluación paso a paso permite inspeccionar partes de una fórmula."
-      },
-      {
-        "id": "analisis-de-datos/excel/auditoria-y-rendimiento/referencias-circulares",
-        "label": "Referencias circulares",
-        "description": "Se producen cuando una fórmula depende directa o indirectamente de sí misma."
-      },
-      {
-        "id": "analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual",
-        "label": "Cálculo automático y manual",
-        "description": "El modo automático recalcula dependencias; el manual exige una orden de cálculo."
-      },
-      {
-        "id": "analisis-de-datos/excel/auditoria-y-rendimiento/rangos-acotados-y-funciones-volatiles",
-        "label": "Rangos acotados y funciones volátiles",
-        "description": "Limitar rangos y evitar cálculos repetidos reduce costo en libros grandes."
-      }
-    ]
-  },
-  {
     "key": "archivos-colaboracion-y-proteccion",
     "label": "Archivos, colaboración y protección",
     "children": [

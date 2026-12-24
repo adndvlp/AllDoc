@@ -831,3 +831,39 @@ test('interfaz · la tarjeta de KPI nombra sus partes y Conexiones de informe li
     /Nombre \(Name\), en la primera columna de la lista, con un cuadrito por tabla dinámica: ☑ Por estado, ☐ Por producto\./);
   assert.match(dibuja('excel-mover-grafico', {hoja: 'Resumen ▾'}), /Lista de hojas \(Sheet list\), a la derecha de Objeto en: Resumen ▾\./);
 });
+
+test('interfaz · la hoja dibuja triángulos verdes de aviso y flechas de rastreo por tramos', () => {
+  const datos = [['horas', 'precio', 'importe'], [2, 20, 40], [1, 20, 20], ['', '', 60]];
+  const maqueta = extra => interfaz({app: 'excel', hoja: {datos, mostrar: 'A1:C4', seleccionar: 'C4', ...extra}, descripcion: 'Una hoja.'}, context);
+  const html = render('interfaz', maqueta({avisos: ['C3'], flechas: [['A2', 'C2'], ['B2', 'C2'], ['C2:C3', 'C4']]}));
+  assert.equal(html.match(/<span class="flag">/g).length, 1);
+  const celda = (fila, columna) => [...[...html.matchAll(/<tr[^>]*><th>\d+<\/th>(.*?)<\/tr>/g)][fila - 1][1].matchAll(/<td[^>]*>(.*?)<\/td>/g)][columna - 1][1];
+  const tramos = texto => [...texto.matchAll(/data-axis="(\w+)" data-part="(\w+)"/g)].map(match => match[1] + ' ' + match[2]);
+  // A2 empieza la flecha, B2 la deja pasar y empieza la suya, y C2 recibe la punta una sola vez y empieza la que baja al total.
+  assert.deepEqual(tramos(celda(2, 1)), ['fila inicio']);
+  assert.deepEqual(tramos(celda(2, 2)), ['fila paso', 'fila inicio']);
+  assert.deepEqual(tramos(celda(2, 3)), ['fila punta', 'columna inicio']);
+  assert.deepEqual(tramos(celda(3, 3)), ['columna paso']);
+  assert.deepEqual(tramos(celda(4, 3)), ['columna punta']);
+  // El rango lleva un marco abierto entre sus celdas.
+  assert.match(celda(2, 3), /data-sides="arriba izquierda derecha"/);
+  assert.match(celda(3, 3), /data-sides="abajo izquierda derecha"/);
+  assert.match(html, /C3 lleva un triángulo verde en la esquina superior izquierda; una flecha azul va de A2 a C2; una flecha azul va de B2 a C2; una flecha azul va de C2:C3, dentro de un marco, a C4\./);
+  assert.doesNotMatch(render('interfaz', maqueta({})), /class="(flag|trace|region)"|triángulo|flecha/);
+  for (const flechas of [[], [['A2']], [['A2', 'B3']], [['C2', 'A2']], [['C4', 'C2']], [['A2', 'D2']], [['C2:C5', 'C4']], [['C2:C4', 'C4']], 'A2']) {
+    assert.throws(() => maqueta({flechas}), /En hoja\.flechas escribe pares/);
+  }
+  assert.throws(() => maqueta({avisos: ['D9']}), /En hoja\.avisos escribe las celdas visibles/);
+  assert.throws(() => maqueta({avisos: ['C3', 'C3']}), /sin repetir/);
+});
+
+test('interfaz · revisar fórmulas: Evaluar fórmula, Comprobación de errores y un aviso', () => {
+  const dibuja = (app, valores, elegir) => render('interfaz', interfaz({app, valores, ...(elegir ? {elegir} : {}), descripcion: 'Un cuadro.'}, context));
+  const evaluar = dibuja('excel-evaluar-formula', {referencia: 'Factura!$D$9', evaluacion: ['=140+', '14/2']}, {evaluacion: '14/2'});
+  assert.match(evaluar, /Evaluación:<\/span><span class="item">=140\+<\/span><span class="item" data-active="true">14\/2<\/span>/);
+  assert.match(evaluar, /Botones \(Buttons\), abajo del cuadro: Evaluar, Paso a paso para entrar, Paso a paso para salir, Cerrar\./);
+  const errores = dibuja('excel-comprobacion-de-errores', {celda: ['Error en la celda D4', '=B4*C3'], explicacion: 'Fórmula incoherente.', acciones: ['Copiar fórmula de arriba', 'Omitir error']});
+  assert.match(errores, /Celda marcada \(Error in cell\), a la izquierda, con su fórmula debajo: Error en la celda D4, =B4\*C3\./);
+  assert.match(errores, /Anterior, Siguiente\./);
+  assert.match(dibuja('excel-aviso', {mensaje: 'Hay una referencia circular.'}), /Mensaje \(Message\), en el centro del aviso: Hay una referencia circular\.[\s\S]*Aceptar, Ayuda\./);
+});

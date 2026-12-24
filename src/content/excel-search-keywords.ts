@@ -1,31 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/auditoria-y-rendimiento/definicion": [
-    "formula auditing",
-    "performance"
-  ],
-  "analisis-de-datos/excel/auditoria-y-rendimiento/precedentes-y-dependientes": [
-    "trace precedents",
-    "trace dependents"
-  ],
-  "analisis-de-datos/excel/auditoria-y-rendimiento/evaluar-formula-y-errores": [
-    "evaluate formula",
-    "error checking"
-  ],
-  "analisis-de-datos/excel/auditoria-y-rendimiento/referencias-circulares": [
-    "circular reference",
-    "iterative calculation"
-  ],
-  "analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual": [
-    "calculation options",
-    "recalcular",
-    "F9"
-  ],
-  "analisis-de-datos/excel/auditoria-y-rendimiento/rangos-acotados-y-funciones-volatiles": [
-    "volatile functions",
-    "full column",
-    "LET"
-  ],
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion": [
     "xlsx",
     "xlsm",

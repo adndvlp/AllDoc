@@ -75,6 +75,31 @@
 .icon[data-icon='↑'] { color: #7ad694; }
 .icon[data-icon='→'] { color: #ffd966; }
 .icon[data-icon='↓'] { color: #ff9a9c; }
+/* Triángulo verde de la comprobación de errores, en la esquina superior izquierda. */
+.grid td:has(> :is(.flag, .trace, .region)) { position: relative; }
+.flag { position: absolute; top: 0; left: 0; border-top: 9px solid #5fd884; border-inline-end: 9px solid transparent; }
+/* Flechas de rastreo: van por el borde de la celda para no tapar su número. La sombra cubre la línea entre dos celdas. */
+.trace, .region { position: absolute; pointer-events: none; color: #7fb8f5; }
+.trace { background: currentColor; }
+.trace[data-axis='fila'] { left: 0; right: 0; bottom: 3px; height: 2px; box-shadow: 1px 0 currentColor; }
+.trace[data-axis='columna'] { top: 0; bottom: 0; left: 8px; width: 2px; box-shadow: 0 1px currentColor; }
+.trace[data-axis='fila'][data-part='inicio'] { left: 40%; }
+.trace[data-axis='columna'][data-part='inicio'] { top: 50%; }
+.trace[data-axis='fila'][data-part='punta'] { right: auto; width: 5px; box-shadow: none; }
+.trace[data-axis='columna'][data-part='punta'] { bottom: auto; height: 5px; box-shadow: none; }
+.trace[data-part='inicio']::before { content: ''; position: absolute; top: -2px; left: -2px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.trace[data-part='punta']::before { content: ''; position: absolute; border: 4px solid transparent; }
+.trace[data-axis='fila'][data-part='punta']::before { top: -3px; left: 4px; border-inline-start: 7px solid currentColor; border-inline-end: 0; }
+.trace[data-axis='columna'][data-part='punta']::before { left: -3px; top: 4px; border-top: 7px solid currentColor; border-bottom: 0; }
+.region { inset: 0; border: 0 solid currentColor; }
+.region[data-sides~='arriba'] { border-top-width: 2px; }
+.region[data-sides~='abajo'] { border-bottom-width: 2px; }
+.region[data-sides~='izquierda'] { border-left-width: 2px; }
+.region[data-sides~='derecha'] { border-right-width: 2px; }
+/* Evaluar fórmula: las partes de la fórmula van seguidas y la que se calcula después lleva el subrayado. */
+.zone[data-zone='evaluacion'] .content { gap: 0; }
+.zone[data-zone='evaluacion'] .prefix { margin-inline-end: .5rem; }
+.zone[data-zone='evaluacion'] .item { font-family: var(--ifm-font-family-monospace); color: var(--text-primary); }
 /* Minigráfico: un dibujo sin ejes que cabe en la celda. Las pérdidas llevan además otro color y otra altura. */
 .sparkline { display: block; margin-inline: auto; }
 .sparkline path { fill: none; stroke: #7fb8f5; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -129,6 +154,8 @@
   .table, .tableName, .key { fill: Canvas; stroke: CanvasText; }
   .link { stroke: CanvasText; }
   .pointer { fill: CanvasText; }
+  .flag { forced-color-adjust: none; }
+  .trace, .region { forced-color-adjust: none; color: CanvasText; }
   .sparkline path { stroke: CanvasText; }
   .sparkline :is(rect, circle) { fill: CanvasText; }
 }

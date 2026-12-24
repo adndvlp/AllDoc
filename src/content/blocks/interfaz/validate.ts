@@ -40,11 +40,15 @@ type Formato = (typeof formatos)[number];
 export type Mini = {tipo: 'linea' | 'columna' | 'ganancias'; valores: number[]; min: number; max: number; marcadores: boolean};
 /** Dibujo de barras de datos, escala de color, conjunto de iconos o minigráfico dentro de una celda. */
 type Dibujo = {barra?: number; escala?: string; icono?: '↑' | '→' | '↓'; mini?: Mini};
+/** Tramo de una flecha de rastreo dentro de una celda: el punto donde empieza, el paso o la punta. */
+export type Trazo = {eje: 'fila' | 'columna'; tramo: 'inicio' | 'paso' | 'punta'};
 /** Parte de una tabla dinámica: encabezado, grupo abierto (⊟), rótulo de una fila, valor o total general. */
 type Dinamica = 'encabezado' | 'grupo' | 'rotulo' | 'valor' | 'total';
 /** Lo que Excel dibuja en una celda, además de su valor. El formato condicional y las tablas dinámicas solo se guardan en las celdas que los llevan. */
 type Marcas = {propuesta: boolean; tabla: null | 'encabezado' | 'banda' | 'fila'; lista: boolean; filtrada: boolean; formato?: Formato; dibujo?: Dibujo;
-  dinamica?: Dinamica; ocupa?: number};
+  dinamica?: Dinamica; ocupa?: number;
+  /** Triángulo verde de la comprobación de errores, flechas de rastreo que cruzan la celda y lados del marco azul de un rango rastreado. */
+  aviso?: true; trazos?: Trazo[]; marco?: ('arriba' | 'abajo' | 'izquierda' | 'derecha')[]};
 /** Encabezados que Excel escribe en una tabla dinámica, con su botón ▾. */
 const etiquetas = ['Etiquetas de fila', 'Etiquetas de columna'];
 const mix = (from: readonly number[], to: readonly number[], share: number) => '#' + from.map((n, i) => Math.round(n + (to[i] - n) * share).toString(16).padStart(2, '0')).join('');
@@ -121,8 +125,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos y minigraficos.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos', 'avisos', 'flechas'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos y flechas.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -284,9 +288,44 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       }
       minigraficos = {celdas: group.celdas as string, datos: group.datos as string, tipo: group.tipo as Mini['tipo'], igual: group.igual === true};
     }
+    // El triángulo verde con el que Excel marca una celda que no pasa su comprobación de errores.
+    const avisos = input.avisos === undefined ? [] : [input.avisos].flat();
+    for (const ref of avisos) {
+      const cell = rows.flatMap(row => row.cells).find(item => item.ref === ref);
+      if (!cell || cell.aviso) throw Error('En hoja.avisos escribe las celdas visibles que llevan el triángulo verde, sin repetir, por ejemplo [D4, D6].');
+      cell.aviso = true;
+    }
+    // Las flechas de Rastrear precedentes y Rastrear dependientes van de la celda usada a la fórmula que la usa. Se dibujan por tramos, uno por celda.
+    const flechas: [string, string][] = [];
+    if (input.flechas !== undefined) {
+      const help = 'En hoja.flechas escribe pares como [B2, D2] o [D2:D5, D6]: la celda o el rango que se usa y la fórmula que lo usa, a su derecha en la misma fila o debajo en la misma columna.';
+      if (!Array.isArray(input.flechas) || !input.flechas.length) throw Error(help);
+      for (const pair of input.flechas as unknown[]) {
+        if (!Array.isArray(pair) || pair.length !== 2) throw Error(help);
+        const range = area(pair[0], help), grid = rows.map(row => row.cells), size = grid.flat().filter(cell => range.at(cell.ref)).length;
+        const start = String(pair[0]).split(':')[0], top = grid.findIndex(row => row.some(cell => cell.ref === start)), end = grid.findIndex(row => row.some(cell => cell.ref === pair[1]));
+        const [left, right] = [grid[top]?.findIndex(cell => cell.ref === start) ?? -1, grid[end]?.findIndex(cell => cell.ref === pair[1]) ?? -1];
+        const eje = top === end && left < right ? 'fila' as const : left === right && top < end ? 'columna' as const : null;
+        if (size !== range.size || left < 0 || right < 0 || !eje || range.at(pair[1] as string)) throw Error(help);
+        const steps = eje === 'fila' ? right - left : end - top;
+        for (let i = 0; i <= steps; i++) {
+          const cell = eje === 'fila' ? grid[top][left + i] : grid[top + i][left], tramo = !i ? 'inicio' as const : i === steps ? 'punta' as const : 'paso' as const;
+          if (!cell.trazos?.some(item => item.eje === eje && item.tramo === tramo)) cell.trazos = [...cell.trazos ?? [], {eje, tramo}];
+        }
+        // Un rango lleva además un marco alrededor, como en Excel.
+        if (range.size > 1) grid.forEach((row, i) => row.forEach((cell, j) => {
+          if (!range.at(cell.ref)) return;
+          const inside = (other?: {ref: string}) => Boolean(other && range.at(other.ref));
+          cell.marco = [...cell.marco ?? [], ...(!inside(grid[i - 1]?.[j]) ? ['arriba' as const] : []), ...(!inside(grid[i + 1]?.[j]) ? ['abajo' as const] : []),
+            ...(!inside(row[j - 1]) ? ['izquierda' as const] : []), ...(!inside(row[j + 1]) ? ['derecha' as const] : [])];
+        }));
+        flechas.push([String(pair[0]), String(pair[1])]);
+      }
+    }
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
       relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {}),
-      ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...dibujos, ...(minigraficos ? {minigraficos} : {})};
+      ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...dibujos, ...(minigraficos ? {minigraficos} : {}),
+      ...(avisos.length ? {avisos: avisos as string[]} : {}), ...(flechas.length ? {flechas} : {})};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);

@@ -3542,27 +3542,43 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual.mdx",
-      "sha256": "a6faf19b82b736cfb306e97a0c5a80ce3ef75e1ee6906d2b6afd8106abeed48b"
+      "sha256": "5416bece27fe0a7e3ce7db559412d9ac8a6361827db88fff57e4587790cdb0b2"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/calculos-repetidos.mdx",
+      "sha256": "1a4b0ae1e2df0437857cf55e81370bb903083e053e203ac050becd25ddfb3376"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/comprobacion-de-errores.mdx",
+      "sha256": "258882eb7bbd02c39fadebc1582485785298826097528a314c51c7a4540a46d5"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/definicion.mdx",
-      "sha256": "b637fb3bd324beb116e11058460d7606c7e3da4eddf9126ed482c751c96ed682"
+      "sha256": "e57d35aaa384f428d3a863102c93f14e419aed45603540466572f328908741ca"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/evaluar-formula-y-errores.mdx",
-      "sha256": "6d2d73f9eb5d07f2010e240c634a760916dbe3f3de10af0bb4c470e62b7e5070"
+      "sha256": "8d89e309a631a28c269355451180e447ed303b5a1df9f29ce16f2a80982cc91e"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/funciones-volatiles.mdx",
+      "sha256": "1575bccc4058a50ffa4aa6f91d84c8dc0483b6f090853b67c42ce391955c361b"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/mostrar-formulas.mdx",
+      "sha256": "3a103f166d30ed1e1b81c95274cba0fd094be66fa2a4cc0145f0dbe1e34041aa"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/precedentes-y-dependientes.mdx",
-      "sha256": "cec5cf6983c18dcf78a607fd07cd5466502e6f0daee2e37e0552b5b84caf5f23"
+      "sha256": "0e985d97c973e1a1e37683e1c112615193e480b0cf5fc8faa21e9737b5a1f15e"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/rangos-acotados-y-funciones-volatiles.mdx",
-      "sha256": "922342aed47bf2b0a599011d0e817622df7b0131314438a1ee365e0df8af40f4"
+      "sha256": "8c6e42266861c05e17e77ef880094b5adf58c127599fd4a84acd8d7a50d63972"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/referencias-circulares.mdx",
-      "sha256": "6c7cc3cb99939df4dbc924776c29c3ac05aa98e61a71fb9dd6c0cd111b00a34e"
+      "sha256": "4cde802557303e53c782e15d41aaf5d46b21c9023465cc6305596ff37fd706ec"
     },
     {
       "path": "docs/analisis-de-datos/excel/busquedas-clasicas/busqueda-bidimensional.mdx",
@@ -19418,11 +19434,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "11a042c0d3be2ac177d60c82790fcaca95c5829e08018f82a4e0385735d2f785"
+      "sha256": "78d1be6b89abad8ecc25174fb5bc34ac0dc672534d81ae1fa096f3c204d8c06b"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "11c484900901bc636d58c278e19219bb49e77641135b2512096cfcf22415c85b"
+      "sha256": "fc4d29945f03df1c10ac251cf1ad6631ad69a44f9620e1221e949df3e8a7c93d"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19430,11 +19446,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "f314e14a86b3c2a7bbea6107d5f8f81d23a2ef659eab0c45c34232353e451bcc"
+      "sha256": "41e95d6d6943a7cfbfde123bfded8f38d7b8231999747fb2e7f1b516b187c617"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "9e271fdd26246664c61892fa08ee754a3f41172e859ba9a083906c2d1b06a249"
+      "sha256": "cf177982057a7b2129f560d2501e4eda05fe1d9d34f359bf347b1686537aeb55"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19979,10 +19995,6 @@
     {
       "path": "src/content/notes/excel/archivos-colaboracion-y-proteccion.ts",
       "sha256": "7305381752ecbf6af71cae64d5a479bc58d07ca312b3415e13c8162554034273"
-    },
-    {
-      "path": "src/content/notes/excel/auditoria-y-rendimiento.ts",
-      "sha256": "a8b661a9d39a8fd087f6ba741654abf8ad86317d7eba86896c1386cb24b4f580"
     },
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
@@ -22467,6 +22479,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/analisis-de-escenarios.ts",
       "sha256": "e9c091406d043ef3942374140c1b659bca13a86af7ed7707cca2fb5bcf91603b"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/auditoria-y-rendimiento.ts",
+      "sha256": "ea63da4662998f27536ef8fcd4c353eb8e11d4a81407fe8058472a712dee8fcb"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas.ts",
