@@ -48,7 +48,7 @@
 /* Tabla de Excel: encabezados oscuros con su botón de filtro y filas en dos tonos, antes de la selección para que esta se vea encima. */
 .grid td[data-table='encabezado'] { background: color-mix(in srgb, #4472c4 55%, #000); font-weight: 600; text-align: start; }
 .grid td[data-table='banda'] { background: color-mix(in srgb, #4472c4 38%, #000); }
-.filter { display: inline-block; margin-inline-start: .375rem; padding: 0 .125rem; border: 1px solid currentColor; font-size: .75em; line-height: 1.1; }
+.filter { display: inline-block; margin-inline-start: .125rem; padding: 0 .125rem; border: 1px solid currentColor; font-size: .75em; line-height: 1.1; }
 /* Tabla dinámica: encabezados y total en negrita sobre azul, y rótulos a la izquierda. Un encabezado largo se parte para que el cruce quepa en un celular. */
 .grid[data-pivot-table] { font-size: .75rem; }
 .grid[data-pivot-table] td { padding-inline: .25rem; }
