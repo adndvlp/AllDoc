@@ -1298,15 +1298,15 @@ group("analisis-de-datos/excel/formato-condicional",[
   ["administrar-reglas","Administrar reglas","En un almacén hay una hoja con dos instrucciones. La primera: «si pesa más de 20 kilos, al suelo». La segunda: «si pesa más de 5 kilos, a la mesa». Un paquete de 30 kilos cumple las dos. Lees de arriba abajo, haces caso a la primera que sirve y lo dejas en el suelo. Excel hace lo mismo con sus reglas.",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/tablas-dinamicas",[
-  ["definicion","Tablas dinámicas","Una tabla dinámica resume datos por dimensiones y métricas sin modificar la fuente.",10,"excel-ironcalc"],
-  ["filas-columnas-y-filtros","Filas, columnas y filtros","Ubican categorías en ejes y limitan los datos del resumen.",20,"excel-ironcalc"],
-  ["suma-recuento-y-promedio","Suma, recuento y promedio","La configuración de campo de valor cambia la agregación.",30,"excel-ironcalc"],
-  ["agrupar-fechas","Agrupar fechas","Agrupa fechas reales en meses, trimestres o años.",40,"excel-ironcalc"],
-  ["mostrar-valores-como","Mostrar valores como","Presenta una métrica como porcentaje, diferencia, acumulado o ranking sin cambiar la agregación base.",50,"excel-ironcalc"],
-  ["campos-y-elementos-calculados","Campos y elementos calculados","Añaden cálculos en pivots clásicas; su semántica puede diferir de cálculos por fila.",60,"excel-ironcalc"],
-  ["segmentadores-y-escala-de-tiempo","Segmentadores y escala de tiempo","Controles visuales para filtrar campos y fechas de pivots compatibles.",70,"excel-ironcalc"],
-  ["actualizar-y-cambiar-origen","Actualizar y cambiar origen","Actualizar relee el origen y recalcula el resumen.",80,"excel-ironcalc"],
-  ["getpivotdata","GETPIVOTDATA","Recupera un valor de una tabla dinámica identificando campos y elementos.",90,"excel-ironcalc"],
+  ["definicion","Tablas dinámicas","Tienes tickets de compra mezclados. Los separas en montones, uno por tienda, y apuntas cuánto suma cada montón. Los tickets siguen iguales; lo nuevo es la hoja con las sumas.",10,"excel-ironcalc"],
+  ["filas-columnas-y-filtros","Filas, columnas y filtros","Un horario de clases tiene las horas a un lado y los días arriba. Para saber qué toca, miras donde se cruzan. Con las ventas pasa igual: aquí las frutas están a un lado y los días arriba.",20,"excel-ironcalc"],
+  ["suma-recuento-y-promedio","Suma, recuento y promedio","Con las mismas tres compras puedes contestar tres preguntas distintas. Cambia la cuenta, no las compras.",30,"excel-ironcalc"],
+  ["agrupar-fechas","Agrupar fechas","Guardas los recibos en carpetas, una por mes. Para saber en qué carpeta va cada uno, solo miras el mes de su fecha.",40,"excel-ironcalc"],
+  ["mostrar-valores-como","Mostrar valores como","Una pizza tiene 8 porciones. Ana come 6 y Luis, 2. Puedes decir «6 porciones» o «el 75 % de la pizza». Es la misma cantidad contada de otra forma.",50,"excel-ironcalc"],
+  ["campos-y-elementos-calculados","Campos y elementos calculados","Tienes la hoja con el total de cada tienda. Quieres el 10 %, que es 10 de cada 100: 10 ÷ 100 = 0.10. Tomas la calculadora, multiplicas cada total por 0.10 y apuntas el resultado al lado. No vuelves a los tickets: trabajas con los totales.",60,"excel-ironcalc"],
+  ["segmentadores-y-escala-de-tiempo","Segmentadores y escala de tiempo","En un ascensor pulsas el botón de un piso y queda encendido: cualquiera ve adónde vas. Aquí los botones son los valores de un campo, y solo se cuentan los datos del botón encendido.",70,"excel-ironcalc"],
+  ["actualizar-y-cambiar-origen","Actualizar y cambiar origen","Una tabla dinámica es como una foto de los datos. Si después entra alguien en la sala, en la foto no aparece. Tienes que hacer otra.",80,"excel-ironcalc"],
+  ["getpivotdata","GETPIVOTDATA","En la biblioteca puedes pedir «el tercer libro del estante» o pedirlo por su título. Si alguien añade un libro, el tercero pasa a ser otro; el título sigue llevando al mismo.",90,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/graficos",[
   ["definicion","Gráficos","Un gráfico representa datos para comparar categorías, tendencias, distribuciones o relaciones.",10,"excel-ironcalc"],

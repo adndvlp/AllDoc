@@ -27,8 +27,13 @@ const formatos = ['rojo', 'amarillo', 'verde'] as const;
 type Formato = (typeof formatos)[number];
 /** Dibujo de barras de datos, escala de color o conjunto de iconos dentro de una celda. */
 type Dibujo = {barra?: number; escala?: string; icono?: '↑' | '→' | '↓'};
-/** Lo que Excel dibuja en una celda, además de su valor. El formato condicional solo se guarda en las celdas que lo llevan. */
-type Marcas = {propuesta: boolean; tabla: null | 'encabezado' | 'banda' | 'fila'; lista: boolean; filtrada: boolean; formato?: Formato; dibujo?: Dibujo};
+/** Parte de una tabla dinámica: encabezado, grupo abierto (⊟), rótulo de una fila, valor o total general. */
+type Dinamica = 'encabezado' | 'grupo' | 'rotulo' | 'valor' | 'total';
+/** Lo que Excel dibuja en una celda, además de su valor. El formato condicional y las tablas dinámicas solo se guardan en las celdas que los llevan. */
+type Marcas = {propuesta: boolean; tabla: null | 'encabezado' | 'banda' | 'fila'; lista: boolean; filtrada: boolean; formato?: Formato; dibujo?: Dibujo;
+  dinamica?: Dinamica; ocupa?: number};
+/** Encabezados que Excel escribe en una tabla dinámica, con su botón ▾. */
+const etiquetas = ['Etiquetas de fila', 'Etiquetas de columna'];
 const mix = (from: readonly number[], to: readonly number[], share: number) => '#' + from.map((n, i) => Math.round(n + (to[i] - n) * share).toString(16).padStart(2, '0')).join('');
 
 export function checkApp(app: App): App {
@@ -94,8 +99,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'formato', 'barras', 'escala', 'iconos'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, formato, barras, escala e iconos.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala e iconos.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -166,6 +171,31 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       cell.lista = true;
       lista = input.lista as string;
     }
+    // Una tabla dinámica: los encabezados llegan hasta «Etiquetas de fila» y la última fila puede ser «Total general».
+    let dinamica: string | null = null;
+    if (input.dinamica !== undefined) {
+      const range = area(input.dinamica, 'En hoja.dinamica escribe el rango de la tabla dinámica, con sus encabezados, por ejemplo A3:B7.');
+      const own = rows.map(row => ({row, cells: row.cells.filter(cell => range.at(cell.ref))})).filter(item => item.cells.length);
+      if (own.flatMap(item => item.cells).length !== range.size) throw Error('Muestra en la maqueta todas las celdas de hoja.dinamica.');
+      const labels = own.findIndex(item => item.cells[0].value === etiquetas[0]);
+      if (labels < 0) throw Error(`En la primera columna de hoja.dinamica escribe «${etiquetas[0]}», el encabezado que pone Excel.`);
+      own.forEach(({row, cells}, i) => {
+        const first = cells[0].value;
+        cells.forEach((cell, j) => {
+          cell.dinamica = i <= labels ? 'encabezado' : first === 'Total general' ? 'total' : first.startsWith('⊟') ? 'grupo' : j ? 'valor' : 'rotulo';
+          if (i <= labels && etiquetas.includes(cell.value)) cell.lista = true;
+        });
+        // «Etiquetas de columna» ocupa también las celdas vacías de su derecha, como se ve en Excel.
+        const start = i <= labels ? cells.findIndex(cell => cell.value === etiquetas[1]) : -1;
+        if (start >= 0) {
+          const next = cells.findIndex((cell, j) => j > start && cell.value);
+          const size = (next < 0 ? cells.length : next) - start;
+          cells[start].ocupa = size;
+          row.cells.splice(row.cells.indexOf(cells[start]) + 1, size - 1);
+        }
+      });
+      dinamica = input.dinamica as string;
+    }
     // Las celdas que pinta una regla de formato condicional, por color: {rojo: [I4], amarillo: I2:I3}.
     const formato: Partial<Record<Formato, string[]>> = {};
     if (input.formato !== undefined) {
@@ -213,7 +243,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     }
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
       relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {}),
-      ...(input.formato === undefined ? {} : {formato}), ...dibujos};
+      ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...dibujos};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);

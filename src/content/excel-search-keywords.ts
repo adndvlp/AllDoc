@@ -1,42 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/tablas-dinamicas/definicion": [
-    "PivotTable",
-    "pivot",
-    "agrupar"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/filas-columnas-y-filtros": [
-    "pivot rows columns filters"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/suma-recuento-y-promedio": [
-    "value field settings",
-    "count",
-    "average"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/agrupar-fechas": [
-    "pivot group dates",
-    "por mes"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/mostrar-valores-como": [
-    "show values as",
-    "porcentaje total"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/campos-y-elementos-calculados": [
-    "calculated field",
-    "calculated item"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/segmentadores-y-escala-de-tiempo": [
-    "slicer",
-    "timeline"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen": [
-    "refresh pivot",
-    "change source"
-  ],
-  "analisis-de-datos/excel/tablas-dinamicas/getpivotdata": [
-    "IMPORTARDATOSDINAMICOS",
-    "pivot fórmula"
-  ],
   "analisis-de-datos/excel/graficos/definicion": [
     "charts",
     "visualización"

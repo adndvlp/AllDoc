@@ -4402,39 +4402,39 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen.mdx",
-      "sha256": "1de7d7e82e78868bd6298f8e29bd4ced182209556c9fc01f7656cd0bcf754a5b"
+      "sha256": "d30b692a33e4c08869419718f4afe09e2e4c7c97736b0604d3389fc652562c87"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/agrupar-fechas.mdx",
-      "sha256": "d42ae5d5d5cc77f2bdd5028d8ca393023907d6137cc4bc4cd66e0ad3fbd50d57"
+      "sha256": "af6afcb47c9d489ddc2f955ccf500c3b093e80f203b66f26613486f29e7f5bd0"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/campos-y-elementos-calculados.mdx",
-      "sha256": "90df0ae48a97bcaa7ab8c6030b955c7cc3f374f8316df2577a39126330bb9a39"
+      "sha256": "67730a7a5122c1fc5365c6418bd9db1f3e664206846b1407d860779f18719fe4"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/definicion.mdx",
-      "sha256": "8552004272f20644101de7a3e1f8959f111ad4cb7d09655069a7eb2f7f7ea425"
+      "sha256": "523db9c7d00ce2c77e8568ddbc92d80d7a2d66407c1a940fbeb06cea1ecb67ec"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/filas-columnas-y-filtros.mdx",
-      "sha256": "c0254b982cc9c10ca7accac825d6587999fd558a70312010ad952fe9e7917e61"
+      "sha256": "a5ecb00b5b47e5243990335bbc6741cced69bbce0f4dd1101dfd6ffcf63fc476"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/getpivotdata.mdx",
-      "sha256": "fe512ca7ef77734728d861e1f7b7a4c3d5fbceec1bcfca94b9018d7bcb035de7"
+      "sha256": "69c6822827468df74d88e769c35ad50ad45c7429ba0d4d7f707e1115e0667b63"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/mostrar-valores-como.mdx",
-      "sha256": "d092a17b6c9fdd1f357ad94723f099c7f0a7d0e2a0bdc59c6e7d02835fa80d53"
+      "sha256": "e1cf64b5a28deece6a9ae6be035bf700385b46e42c3cda152f8c4eec881effb6"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/segmentadores-y-escala-de-tiempo.mdx",
-      "sha256": "78301bef8e82883cafdfae03607b1c3b7bc853fe75babe5bd8af4a40ff5a25a6"
+      "sha256": "87ff0aa48636dde82f1e9864404771be5c300ca29256da8a2689913a4615acaf"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/suma-recuento-y-promedio.mdx",
-      "sha256": "f355091e2e3a82b2328f33d88d029840c5432b20e85a66d25af4306c04feb186"
+      "sha256": "0b6eb0fb613b244855e20f01b49a1cce10dfd600a32f750bd009f7b0c7b383c8"
     },
     {
       "path": "docs/analisis-de-datos/excel/validacion-de-datos/definicion.mdx",
@@ -19250,11 +19250,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "ec77e3de662fe19d81b6f4fe9dfb550b523f308ddf55e145d7e1e4dc5785055f"
+      "sha256": "b8e67fdbe356ce0c280ab2679dffe9af2b72706c8f65a7b779f6f636b02af711"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "8337166814abf5690d015c849cb6b22b1c6f69960fc9f366aa818387bfc66c9e"
+      "sha256": "141a37b19e678d9576ed2262787bbd7b50d8aa8b3d967ff522a1b6069cdd06d0"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,11 +19262,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "74f33238377ba9d123ad7a8e3e145550affdbfce6c99ab5d569ff10cdb548a71"
+      "sha256": "a237f75ad5d64d88858b018afe1f3f8f981d5c6b33096d5242e6286936642417"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "d84303b1c5ea6847b66912ea7ddb57a67c905e529bade01668fe6c17bb6a6e7d"
+      "sha256": "bacc9cb3097afe25d3ef90877fb17e39f4b9b61209986dd1651eb0f2d4362f93"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19871,10 +19871,6 @@
     {
       "path": "src/content/notes/excel/pronosticos-y-analisis-estadistico.ts",
       "sha256": "02d2cf06669bdfa7ce3949660555e82b4b44576178a3eecc5a6d1eb1017a99e3"
-    },
-    {
-      "path": "src/content/notes/excel/tablas-dinamicas.ts",
-      "sha256": "7304efd6e2d6c2a244475e3cb99945edf3bd46f05765dc84bf8d715ed0c19cc9"
     },
     {
       "path": "src/content/notes/google-sheets/agregacion.ts",
@@ -22411,6 +22407,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-de-excel.ts",
       "sha256": "d54ac73626b2843b3e610f9ed722ae73124c87aa1501725be7a66049670b3aa9"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-dinamicas.ts",
+      "sha256": "93c2b18cbc60298cba6649dbfe1ae9777b82527c58f576cad80a7a882df029eb"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/validacion-de-datos.ts",

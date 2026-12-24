@@ -28,6 +28,7 @@ function describe(zone: Zona, hoja: Datos['hoja']) {
       + (hoja.filtro ? '; ' + (hoja.filtro.length === 1 ? `el botón de ${hoja.filtro[0]} muestra un embudo porque esa columna tiene un filtro`
         : `los botones de ${lista.format(hoja.filtro)} muestran un embudo porque esas columnas tienen un filtro`) : '')
       + (hoja.lista ? `; ${hoja.lista} lleva a su derecha el botón de su lista (▾)` : '')
+      + (hoja.dinamica ? `; ${hoja.dinamica} es una tabla dinámica: sus encabezados y su total general van en negrita sobre un fondo azul` : '')
       + painted(hoja)
     : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : item).join(', ');
   const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
@@ -36,13 +37,13 @@ function describe(zone: Zona, hoja: Datos['hoja']) {
 }
 
 function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
-  // Como en Excel, el texto de una celda no se parte: si no cabe, la cuadrícula se desplaza.
-  return <div className={styles.scroll}><table className={styles.grid} data-fill={hoja.relleno ? true : undefined}>
+  // Como en Excel, el texto de una celda no se parte: si no cabe, la cuadrícula se desplaza. Solo se parten los encabezados de una tabla dinámica.
+  return <div className={styles.scroll}><table className={styles.grid} data-fill={hoja.relleno ? true : undefined} data-pivot-table={hoja.dinamica ? true : undefined}>
     <thead><tr><td />{hoja.columns.map(name => <th key={name}>{name}</th>)}</tr></thead>
     <tbody>{hoja.rows.map((row, i) => <tr key={row.number} data-frozen-edge={row.fija && !hoja.rows[i + 1]?.fija || undefined}
       data-hidden-before={hoja.ocultas?.includes(row.number - 1) || undefined}>
       <th>{row.number}</th>
-      {row.cells.map(cell => <td key={cell.ref} data-selected={cell.selected || undefined}
+      {row.cells.map(cell => <td key={cell.ref} colSpan={cell.ocupa} data-pivot={cell.dinamica} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}
         data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-table={cell.tabla ?? undefined}
         data-format={cell.formato} data-scale={cell.dibujo?.escala ? true : undefined}

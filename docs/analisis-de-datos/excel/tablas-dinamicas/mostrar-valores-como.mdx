@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/tablas-dinamicas';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/tablas-dinamicas';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/tablas-dinamicas/mostrar-valores-como")} />
+<ContentNote note={notes["analisis-de-datos/excel/tablas-dinamicas/mostrar-valores-como"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Tablas dinámicas","href":"/apuntes/analisis-de-datos/excel/tablas-dinamicas/definicion"},{"titulo":"Suma, recuento y promedio","href":"/apuntes/analisis-de-datos/excel/tablas-dinamicas/suma-recuento-y-promedio"}],"supone":[],"anticipa":[{"titulo":"Actualizar y cambiar origen","href":"/apuntes/analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen"}]}}>
+  <CourseSetup />
+</ContentNote>

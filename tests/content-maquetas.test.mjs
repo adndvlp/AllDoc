@@ -523,6 +523,46 @@ test('interfaz · formato condicional: colores, barras, escala, iconos y los cua
   assert.match(render('interfaz', interfaz({...una, valores: {...una.valores, 'regla-2': 'Valor de celda > 500'}}, context)), /Segunda regla \(Second rule\), debajo de la primera regla: Valor de celda &gt; 500\./);
 });
 
+test('interfaz · tablas dinámicas: la cuadrícula, el panel de campos, los menús y los cuadros', () => {
+  const datos = [['channel', 'Online'], ['', ''], ['Etiquetas de fila', 'Suma de amount'], ['⊟ 2026', ''], ['  ene', '600'], ['Total general', '600']];
+  const draw = (rows, extra) => interfaz({app: 'excel', hoja: {datos: rows, mostrar: 'A1:B6', seleccionar: 'B1', ...extra}, descripcion: 'Un resumen.'}, context);
+  const resumen = draw(datos, {dinamica: 'A3:B6', lista: 'B1'});
+  // Cada celda guarda su papel, y las de fuera ninguno: los archivos generados de las demás hojas no cambian.
+  assert.deepEqual(resumen.hoja.rows.map(row => row.cells.map(cell => cell.dinamica)),
+    [[undefined, undefined], [undefined, undefined], ['encabezado', 'encabezado'], ['grupo', 'grupo'], ['rotulo', 'valor'], ['total', 'total']]);
+  assert.deepEqual(resumen.hoja.rows.map(row => row.cells.map(cell => cell.lista)), [[false, true], [false, false], [true, false], [false, false], [false, false], [false, false]]);
+  assert.equal('dinamica' in draw(datos, {}).hoja, false);
+  assert.equal('dinamica' in draw(datos, {}).hoja.rows[2].cells[0], false);
+  assert.match(render('interfaz', resumen), /A3:B6 es una tabla dinámica: sus encabezados y su total general van en negrita sobre un fondo azul/);
+  // «Etiquetas de columna» ocupa las celdas vacías de su derecha.
+  const cruce = [['Suma de amount', 'Etiquetas de columna', ''], ['Etiquetas de fila', 'Online', 'Total general'], ['completed', '800', '800'], ['Total general', '800', '800']];
+  const cruzada = draw(cruce, {mostrar: 'A1:C4', seleccionar: 'A1', dinamica: 'A1:C4'});
+  assert.deepEqual(cruzada.hoja.rows[0].cells.map(cell => [cell.ref, cell.ocupa]), [['A1', undefined], ['B1', 2]]);
+  assert.match(render('interfaz', cruzada), /<td colSpan="2" data-pivot="encabezado"/);
+  assert.throws(() => draw(datos, {dinamica: 'A3:B9'}), /todas las celdas de hoja\.dinamica/);
+  assert.throws(() => draw(datos, {dinamica: 'A4:B6'}), /escribe «Etiquetas de fila»/);
+  // El panel dibuja siempre las cuatro áreas, también vacías; la lista de campos, solo si se escribe.
+  const panel = {app: 'excel-campos-de-tabla-dinamica', valores: {filas: 'status', valores: 'Suma de amount'}, descripcion: 'El panel de campos.'};
+  const areas = render('interfaz', interfaz(panel, context));
+  for (const id of ['filtros', 'columnas', 'filas', 'valores']) assert.match(areas, new RegExp(`data-zone="${id}"`));
+  assert.doesNotMatch(areas, /data-zone="campos"/);
+  assert.match(areas, /Filas \(Rows\), debajo de Filtros: status\./);
+  // Crear una tabla dinámica y cambiar su origen comparten el cuadro: el segundo no pregunta dónde colocarla.
+  const crear = render('interfaz', interfaz({app: 'excel-crear-tabla-dinamica', valores: {rango: 'tSales', destino: ['◉ Nueva hoja de cálculo', '○ Hoja de cálculo existente']}, descripcion: 'Crear.'}, context));
+  assert.match(crear, /Tabla o rango \(Table\/Range\), debajo de la barra de título: tSales\./);
+  assert.match(crear, /data-zone="destino"/);
+  assert.doesNotMatch(render('interfaz', interfaz({app: 'excel-crear-tabla-dinamica', valores: {rango: 'tSales'}, descripcion: 'Cambiar origen.'}, context)), /data-zone="(destino|ubicacion)"/);
+  const menu = render('interfaz', interfaz({app: 'excel-menu-contextual', valores: {celda: 'B4', menu: ['Copiar', 'Resumir valores por ▸'], submenu: ['Suma', 'Promedio']},
+    elegir: {menu: 'Resumir valores por ▸', submenu: 'Promedio'}, descripcion: 'El menú.'}, context));
+  assert.match(menu, /Segundo menú \(Submenu\), a la derecha del primero, al elegir una opción con ▸: Suma, Promedio \(elegida\)\./);
+  assert.doesNotMatch(render('interfaz', interfaz({app: 'excel-menu-contextual', valores: {celda: 'B4', menu: ['Actualizar']}, descripcion: 'El menú.'}, context)), /data-zone="submenu"/);
+  assert.match(render('interfaz', interfaz({app: 'excel-agrupar', valores: {por: ['✓ Meses', 'Trimestres']}, descripcion: 'Agrupar.'}, context)), /Comenzar en \(Starting at\), debajo de la barra de título: \(lo rellena Excel\)\./);
+  assert.match(render('interfaz', interfaz({app: 'excel-campo-calculado', valores: {nombre: 'Commission', formula: '=amount*0.10'}, descripcion: 'Un campo.'}, context)), /Fórmula:<\/span><span[^>]*>=amount\*0\.10</);
+  assert.match(render('interfaz', interfaz({app: 'excel-insertar-segmentacion', valores: {campos: ['☐ status', '☑ channel']}, descripcion: 'Campos.'}, context)), /Campos \(Fields\), en el centro, con un cuadrito por campo: ☐ status, ☑ channel\./);
+  assert.match(render('interfaz', interfaz({app: 'excel-segmentacion', valores: {campo: 'channel', botones: ['Online', 'Store']}, elegir: {botones: 'Online'}, descripcion: 'Botones.'}, context)), /uno por valor: Online \(elegida\), Store\./);
+  assert.match(render('interfaz', interfaz({app: 'excel-escala-de-tiempo', valores: {campo: 'order_date', periodos: ['ENE', 'FEB']}, elegir: {periodos: 'FEB'}, descripcion: 'Meses.'}, context)), /Nivel de tiempo \(Time Level\), debajo del campo: MESES ▾\.[\s\S]*ENE, FEB \(elegida\)\./);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

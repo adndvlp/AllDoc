@@ -5495,40 +5495,52 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen": [
     "refresh pivot",
-    "change source"
+    "change source",
+    "origen de datos"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/agrupar-fechas": [
     "pivot group dates",
-    "por mes"
+    "por mes",
+    "trimestre",
+    "desagrupar"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/campos-y-elementos-calculados": [
     "calculated field",
-    "calculated item"
+    "calculated item",
+    "fórmula en tabla dinámica"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/definicion": [
     "PivotTable",
     "pivot",
-    "agrupar"
+    "agrupar",
+    "resumen por grupos"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/filas-columnas-y-filtros": [
-    "pivot rows columns filters"
+    "pivot rows columns filters",
+    "cruzar dos campos",
+    "tabla de doble entrada"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/getpivotdata": [
     "IMPORTARDATOSDINAMICOS",
-    "pivot fórmula"
+    "pivot fórmula",
+    "traer un valor de una tabla dinámica"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/mostrar-valores-como": [
     "show values as",
-    "porcentaje total"
+    "porcentaje total",
+    "acumulado",
+    "diferencia"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/segmentadores-y-escala-de-tiempo": [
     "slicer",
-    "timeline"
+    "timeline",
+    "botones de filtro"
   ],
   "analisis-de-datos/excel/tablas-dinamicas/suma-recuento-y-promedio": [
     "value field settings",
     "count",
-    "average"
+    "average",
+    "resumir valores por"
   ],
   "analisis-de-datos/excel/validacion-de-datos/definicion": [
     "data validation",

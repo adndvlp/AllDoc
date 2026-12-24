@@ -1,57 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "tablas-dinamicas",
-    "label": "Tablas dinámicas",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/definicion",
-        "label": "Definición",
-        "description": "Una tabla dinámica resume datos por dimensiones y métricas sin modificar la fuente."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/filas-columnas-y-filtros",
-        "label": "Filas, columnas y filtros",
-        "description": "Ubican categorías en ejes y limitan los datos del resumen."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/suma-recuento-y-promedio",
-        "label": "Suma, recuento y promedio",
-        "description": "La configuración de campo de valor cambia la agregación."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/agrupar-fechas",
-        "label": "Agrupar fechas",
-        "description": "Agrupa fechas reales en meses, trimestres o años."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/mostrar-valores-como",
-        "label": "Mostrar valores como",
-        "description": "Presenta una métrica como porcentaje, diferencia, acumulado o ranking sin cambiar la agregación base."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/campos-y-elementos-calculados",
-        "label": "Campos y elementos calculados",
-        "description": "Añaden cálculos en pivots clásicas; su semántica puede diferir de cálculos por fila."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/segmentadores-y-escala-de-tiempo",
-        "label": "Segmentadores y escala de tiempo",
-        "description": "Controles visuales para filtrar campos y fechas de pivots compatibles."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen",
-        "label": "Actualizar y cambiar origen",
-        "description": "Actualizar relee el origen y recalcula el resumen."
-      },
-      {
-        "id": "analisis-de-datos/excel/tablas-dinamicas/getpivotdata",
-        "label": "GETPIVOTDATA",
-        "description": "Recupera un valor de una tabla dinámica identificando campos y elementos."
-      }
-    ]
-  },
-  {
     "key": "graficos",
     "label": "Gráficos",
     "children": [

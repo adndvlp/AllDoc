@@ -47,6 +47,13 @@
 .grid td[data-table='encabezado'] { background: color-mix(in srgb, #4472c4 55%, #000); font-weight: 600; text-align: start; }
 .grid td[data-table='banda'] { background: color-mix(in srgb, #4472c4 38%, #000); }
 .filter { display: inline-block; margin-inline-start: .375rem; padding: 0 .125rem; border: 1px solid currentColor; font-size: .75em; line-height: 1.1; }
+/* Tabla dinámica: encabezados y total en negrita sobre azul, y rótulos a la izquierda. Un encabezado largo se parte para que el cruce quepa en un celular. */
+.grid[data-pivot-table] { font-size: .75rem; }
+.grid[data-pivot-table] td { padding-inline: .25rem; }
+.grid td:is([data-pivot='encabezado'], [data-pivot='total']) { background: color-mix(in srgb, #4472c4 38%, #000); }
+.grid td:is([data-pivot='encabezado'], [data-pivot='grupo'], [data-pivot='total']) { font-weight: 700; }
+.grid td[data-pivot='encabezado'] { white-space: normal; overflow-wrap: normal; text-align: start; vertical-align: bottom; }
+.grid td[data-pivot='rotulo'], .grid th + td:is([data-pivot='grupo'], [data-pivot='total']) { text-align: start; white-space: pre; }
 /* Como en Excel, el rango se ve como un bloque sombreado y la celda activa lleva el marco. */
 .grid td[data-selected] { background: color-mix(in srgb, var(--app-accent) 35%, #000); color: var(--text-primary); font-weight: 600; }
 .grid td[data-active-cell] { outline: 2px solid var(--app-accent); outline-offset: -2px; }

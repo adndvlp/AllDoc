@@ -20,6 +20,14 @@ import {excelListaEnCelda} from './excel-lista-en-celda.ts';
 import {excelReglaParaResaltar} from './excel-regla-para-resaltar.ts';
 import {excelNuevaReglaDeFormato} from './excel-nueva-regla-de-formato.ts';
 import {excelAdministradorDeReglas} from './excel-administrador-de-reglas.ts';
+import {excelCrearTablaDinamica} from './excel-crear-tabla-dinamica.ts';
+import {excelCamposDeTablaDinamica} from './excel-campos-de-tabla-dinamica.ts';
+import {excelMenuContextual} from './excel-menu-contextual.ts';
+import {excelAgrupar} from './excel-agrupar.ts';
+import {excelCampoCalculado} from './excel-campo-calculado.ts';
+import {excelInsertarSegmentacion} from './excel-insertar-segmentacion.ts';
+import {excelSegmentacion} from './excel-segmentacion.ts';
+import {excelEscalaDeTiempo} from './excel-escala-de-tiempo.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
@@ -29,4 +37,7 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelOrdenar.id, excelOrdenar], [excelFiltroAvanzado.id, excelFiltroAvanzado], [excelAdvertenciaAlOrdenar.id, excelAdvertenciaAlOrdenar],
   [excelQuitarDuplicados.id, excelQuitarDuplicados], [excelTextoEnColumnas.id, excelTextoEnColumnas],
   [excelValidacionDeDatos.id, excelValidacionDeDatos], [excelAvisoDeValidacion.id, excelAvisoDeValidacion], [excelListaEnCelda.id, excelListaEnCelda],
-  [excelReglaParaResaltar.id, excelReglaParaResaltar], [excelNuevaReglaDeFormato.id, excelNuevaReglaDeFormato], [excelAdministradorDeReglas.id, excelAdministradorDeReglas]]);
+  [excelReglaParaResaltar.id, excelReglaParaResaltar], [excelNuevaReglaDeFormato.id, excelNuevaReglaDeFormato], [excelAdministradorDeReglas.id, excelAdministradorDeReglas],
+  [excelCrearTablaDinamica.id, excelCrearTablaDinamica], [excelCamposDeTablaDinamica.id, excelCamposDeTablaDinamica], [excelMenuContextual.id, excelMenuContextual],
+  [excelAgrupar.id, excelAgrupar], [excelCampoCalculado.id, excelCampoCalculado],
+  [excelInsertarSegmentacion.id, excelInsertarSegmentacion], [excelSegmentacion.id, excelSegmentacion], [excelEscalaDeTiempo.id, excelEscalaDeTiempo]]);
