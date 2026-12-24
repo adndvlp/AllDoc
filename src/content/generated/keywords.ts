@@ -5076,28 +5076,85 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/excel/importacion-y-conexiones/actualizar-y-administrar-conexiones": [
     "refresh all",
-    "consultas y conexiones"
+    "consultas y conexiones",
+    "actualizar todo",
+    "actualizar datos",
+    "Ctrl+Alt+F5"
   ],
   "analisis-de-datos/excel/importacion-y-conexiones/bases-de-datos-y-odbc": [
     "SQL",
     "ODBC",
-    "conexión externa"
+    "conexión externa",
+    "SQL Server",
+    "servidor",
+    "From Database",
+    "credenciales"
+  ],
+  "analisis-de-datos/excel/importacion-y-conexiones/cambiar-origen": [
+    "data source settings",
+    "change source",
+    "no se encontró el archivo",
+    "archivo movido",
+    "ruta",
+    "configuración de origen de datos"
+  ],
+  "analisis-de-datos/excel/importacion-y-conexiones/codificacion-utf-8": [
+    "UTF-8",
+    "encoding",
+    "codificación",
+    "tildes mal",
+    "caracteres raros",
+    "origen de archivo",
+    "Windows-1252"
   ],
   "analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores": [
     "CSV",
     "TSV",
+    "TXT",
     "separador",
-    "encoding"
+    "encoding",
+    "delimitador",
+    "comma-separated values",
+    "punto y coma"
   ],
   "analisis-de-datos/excel/importacion-y-conexiones/definicion": [
     "importar",
     "CSV",
-    "obtener datos"
+    "obtener datos",
+    "Desde texto/CSV",
+    "conexión"
+  ],
+  "analisis-de-datos/excel/importacion-y-conexiones/deteccion-de-tipos": [
+    "ceros a la izquierda",
+    "detectar tipos",
+    "data type detection",
+    "transformar datos",
+    "código postal",
+    "conservar ceros"
+  ],
+  "analisis-de-datos/excel/importacion-y-conexiones/importar-una-carpeta": [
+    "folder",
+    "combinar archivos",
+    "combine files",
+    "varios CSV",
+    "juntar archivos",
+    "From Folder"
+  ],
+  "analisis-de-datos/excel/importacion-y-conexiones/odbc": [
+    "DSN",
+    "driver",
+    "controlador ODBC",
+    "From ODBC",
+    "Open Database Connectivity",
+    "origen de datos ODBC"
   ],
   "analisis-de-datos/excel/importacion-y-conexiones/otros-libros-y-carpetas": [
     "import xlsx",
     "folder",
-    "combinar archivos"
+    "combinar archivos",
+    "navegador",
+    "Navigator",
+    "importar libro de Excel"
   ],
   "analisis-de-datos/excel/libro-hojas-y-celdas/celda": [
     "celda",

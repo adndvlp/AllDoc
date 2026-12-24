@@ -1360,11 +1360,16 @@ group("analisis-de-datos/excel/pronosticos-y-analisis-estadistico",[
   ["t-test","T.TEST","Dos panaderías, Norte y Sur, pesan cuatro panecillos cada una. En los dos dibujos las medias son 20 y 30 gramos. En este, el más ligero de Sur pesa más que cualquiera de Norte:",65,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/importacion-y-conexiones",[
-  ["definicion","Importación y conexiones","Excel puede leer archivos y fuentes externas para incorporar datos a una hoja, consulta o modelo.",10,"excel-ironcalc"],
-  ["csv-txt-y-delimitadores","CSV, TXT y delimitadores","Los archivos de texto necesitan una regla para separar columnas.",20,"excel-ironcalc"],
-  ["otros-libros-y-carpetas","Otros libros y carpetas","Obtiene datos de hojas, tablas y múltiples archivos con estructura común.",30,"excel-ironcalc"],
-  ["bases-de-datos-y-odbc","Bases de datos y ODBC","Una conexión permite recuperar datos mediante un conector y credenciales autorizadas.",40,"excel-ironcalc"],
-  ["actualizar-y-administrar-conexiones","Actualizar y administrar conexiones","Una conexión guarda información de origen; actualizar recupera cambios.",50,"excel-ironcalc"],
+  ["definicion","Importación y conexiones","Copias a mano una receta en tu cuaderno. Si además anotas al lado el título del libro y la página, siempre podrás volver a mirarla. Pegar es copiar la receta. Importar es copiarla y anotar de dónde salió.",10,"excel-ironcalc"],
+  ["csv-txt-y-delimitadores","Archivos CSV y delimitadores","Dictas una lista por teléfono y dices también los signos: «nombre coma edad, línea nueva, Ana coma treinta y cuatro». Quien escucha sabe que cada coma cambia de columna y cada línea nueva cambia de fila. Un CSV es ese dictado, escrito.",20,"excel-ironcalc"],
+  ["codificacion-utf-8","Codificación UTF-8","Dos amigos se escriben con números en lugar de letras. Funciona mientras los dos usen la misma tabla. Si uno lee el mensaje 1 2 3 con otra, sale otra palabra.",22,"excel-ironcalc"],
+  ["deteccion-de-tipos","Detección del tipo de datos","Alguien ordena tus papeles mirándolos por encima. Todo lo que solo lleva cifras va al cajón de los números, y en ese cajón se borran los ceros de delante, porque 00123 y 123 valen lo mismo. Un código debía ir al cajón de los textos.",25,"excel-ironcalc"],
+  ["otros-libros-y-carpetas","Importar de otro libro","Un libro es como un mueble con cajones. Lees los rótulos, eliges uno y te llevas una copia de lo que hay dentro. El mueble se queda como estaba.",30,"excel-ironcalc"],
+  ["importar-una-carpeta","Importar una carpeta","Tienes un sobre de recibos por cada día. Los vacías todos en una sola pila y, para no perder el rastro, escribes en cada recibo de qué sobre salió.",35,"excel-ironcalc"],
+  ["bases-de-datos-y-odbc","Importar de una base de datos","Es como la sala de revistas de una biblioteca. Las revistas no se prestan: vas a la dirección, muestras tu carnet, pides una y te llevas una fotocopia.",40,"excel-ironcalc"],
+  ["odbc","ODBC","Hablas español y necesitas algo de alguien que solo habla japonés. No aprendes japonés: hablas con un traductor, siempre en español, y él se encarga del resto.",45,"excel-ironcalc"],
+  ["actualizar-y-administrar-conexiones","Actualizar una conexión","Copiaste en un papel el menú que cuelga en la pared del comedor. Cuando lo cambian, tu papel no se entera. Vuelves a la pared, lo copias entero y tiras el papel viejo, con las líneas que hubieras añadido en él.",50,"excel-ironcalc"],
+  ["cambiar-origen","Cambiar el origen de una conexión","Tu vecina cambia de número de teléfono. No borras su contacto con todas sus notas. Lo abres y corriges el número.",55,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/power-query",[
   ["definicion","Power Query","Power Query importa y transforma datos mediante pasos que pueden ejecutarse nuevamente al actualizar.",10,"excel-ironcalc"],

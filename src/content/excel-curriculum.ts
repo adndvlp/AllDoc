@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "importacion-y-conexiones",
-    "label": "Importación y conexiones",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/importacion-y-conexiones/definicion",
-        "label": "Definición",
-        "description": "Excel puede leer archivos y fuentes externas para incorporar datos a una hoja, consulta o modelo."
-      },
-      {
-        "id": "analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores",
-        "label": "CSV, TXT y delimitadores",
-        "description": "Los archivos de texto necesitan una regla para separar columnas."
-      },
-      {
-        "id": "analisis-de-datos/excel/importacion-y-conexiones/otros-libros-y-carpetas",
-        "label": "Otros libros y carpetas",
-        "description": "Obtiene datos de hojas, tablas y múltiples archivos con estructura común."
-      },
-      {
-        "id": "analisis-de-datos/excel/importacion-y-conexiones/bases-de-datos-y-odbc",
-        "label": "Bases de datos y ODBC",
-        "description": "Una conexión permite recuperar datos mediante un conector y credenciales autorizadas."
-      },
-      {
-        "id": "analisis-de-datos/excel/importacion-y-conexiones/actualizar-y-administrar-conexiones",
-        "label": "Actualizar y administrar conexiones",
-        "description": "Una conexión guarda información de origen; actualizar recupera cambios."
-      }
-    ]
-  },
-  {
     "key": "power-query",
     "label": "Power Query",
     "children": [

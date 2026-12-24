@@ -4026,23 +4026,43 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/actualizar-y-administrar-conexiones.mdx",
-      "sha256": "ed499f542ca5c15e372f37069ae18898cf3dfc7e3eaa619e13a2017b63b1f4eb"
+      "sha256": "371e5802a5db1430b6a558b4595b1bf82878d949b545a4671abb7fa83a50bfee"
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/bases-de-datos-y-odbc.mdx",
-      "sha256": "50e09909879c9ca796fa7d2623a627df263083db8e47b63b8c1ddff99f0a64ed"
+      "sha256": "74c2dac86c0ea4ed3f15881157e6649e0c6bab57b9b3823ef0c762038982ca5b"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/cambiar-origen.mdx",
+      "sha256": "e0d052f35d52bee7ea6e0b92c93718133c2e8a0aa4edbf389fb181059cf6c79a"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/codificacion-utf-8.mdx",
+      "sha256": "6f8196f09268003231c2e4405c05b4a458ef6c915ee5582dbce81742bde149c7"
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores.mdx",
-      "sha256": "21fdac40b89e6165d71bed6e44638f00bfc079fb0b4527817e6db0697eda6fd8"
+      "sha256": "6e514ebb7771d832150a46970ece28fca3830f8253d0b51ab35a39e3cc8b6463"
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/definicion.mdx",
-      "sha256": "896007cfb727274b0143c02aa81a4c71c92a1a89a18421ac2ee147c7e1d9135a"
+      "sha256": "6bc3b6b5315b483890fb9e98807100591cd954713db9e9e0051b49bb7cbb120a"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/deteccion-de-tipos.mdx",
+      "sha256": "33d72624336b4cf2f2615f2e0e1bbc70a7acd34e3d92ec9db0ad02b164a6e624"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/importar-una-carpeta.mdx",
+      "sha256": "339dd19921b034e60723f78b9697f2075a3a5edc7e2c5a2eebafd2ae3c6083fb"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/odbc.mdx",
+      "sha256": "efdf82e8a883242d5502fbaf8a534220a8ecd42a52a6dc52baa0694f1905264b"
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/otros-libros-y-carpetas.mdx",
-      "sha256": "5f2caddfe953aada0250b3721c6c329d9c9545b346d0e7da54cdf04d71d1dfc8"
+      "sha256": "f7bd0deee6dc4594fbcf7b0b97a1443a580baa7a793273425a72efb3ea5577a8"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/archivo.mdx",
@@ -19286,11 +19306,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "4fcbca582789c6b9aeca0c85940ea4584308bfa6a5a1c5507f72a7e62bed74c7"
+      "sha256": "af1095c74b49f5c5c7493280171d795bb48996ad3d02da9c8322f2b511059235"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "e4b712b4af4de81afd025f6001a111f2cfa674d7fcbd6438e983ae7d6f35f551"
+      "sha256": "9c1ccb397b03c26504a2940593370c9eb6cee368f698ea4c3aa0f031e971bc19"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19298,11 +19318,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "d291f450e92605f3fe60a63b06cd6ccc2efc22911e1d87bad2422adf0c7dae8a"
+      "sha256": "54aa09f5d20452d77a77653756cae3fd3b4302d83c37fb2b8d1c6d4ea099e6c3"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "4f39a30562309ad2e84776a3b000b45ebd9a4ad0519d898dc5c29d61d7f12c4a"
+      "sha256": "dd8351ef5fb3d91b9a21ee1108f725a4adc5b63784fd1a748d2d1c15ab0302d4"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19871,10 +19891,6 @@
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
       "sha256": "ab71f3079021fdfcfbe3317c4b9f3846867a90c5779bd616f59da92636c8c370"
-    },
-    {
-      "path": "src/content/notes/excel/importacion-y-conexiones.ts",
-      "sha256": "e7cc3728ecccd94186d696b4b971db176122692469481b7d02d6cd1199ce9083"
     },
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
@@ -22407,6 +22423,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/graficos.ts",
       "sha256": "932c33756bddbc2001f61e01bdf9d5dc1c674c8c5461638443c0fd212bb18045"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/importacion-y-conexiones.ts",
+      "sha256": "8060765633944e32c19b7aaa5daea84f950755d54a6e1b627b876a92d21e92c4"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",

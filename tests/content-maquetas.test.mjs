@@ -604,6 +604,30 @@ test('interfaz · Herramientas para análisis: activar el complemento, elegir la
   assert.match(render('interfaz', interfaz({...cuadro, valores: {...cuadro.valores, salida: ['○ Rango de salida', '◉ En una hoja nueva']}}, context)), /data-zone="salida"/);
 });
 
+test('interfaz · importar: Guardar como, vista previa, Navegador, panel, origen, base de datos y Editor de Power Query', () => {
+  const dibuja = (app, valores, elegir) => render('interfaz', interfaz({app, valores, ...(elegir && {elegir}), descripcion: 'Una maqueta de prueba.'}, context));
+  const guardar = dibuja('excel-guardar-como', {carpeta: 'Documentos', 'nombre-de-archivo': 'products', tipo: 'CSV UTF-8 (delimitado por comas)'});
+  assert.match(guardar, /Tipo \(Save as type\), debajo del nombre de archivo: CSV UTF-8 \(delimitado por comas\)\.[\s\S]*Guardar, Cancelar\./);
+  assert.doesNotMatch(guardar, /data-zone="nueva-carpeta"/);
+  const previa = {'barra-de-titulo': 'products.csv', origen: '65001: Unicode (UTF-8)', delimitador: 'Coma', 'vista-previa': ['id │ precio', 'P1 │ 100']};
+  const html = dibuja('excel-importar-texto', previa);
+  assert.match(html, /Delimitador \(Delimiter\), junto a Origen de archivo: Coma\./);
+  assert.match(html, /Botones \(Buttons\), abajo de la ventana: Cargar, Transformar datos, Cancelar\./);
+  assert.doesNotMatch(html, /data-zone="archivo-de-ejemplo"/);
+  assert.match(dibuja('excel-importar-texto', {...previa, 'archivo-de-ejemplo': 'Primer archivo'}), /data-zone="archivo-de-ejemplo"/);
+  assert.match(dibuja('excel-navegador', {objetos: ['tProducts', 'Products'], 'vista-previa': ['P1 …']}, {objetos: 'tProducts'}),
+    /Lista de objetos \(Display Options list\), a la izquierda: tProducts \(elegida\), Products\./);
+  assert.match(dibuja('excel-consultas-y-conexiones', {'pestanas-del-panel': ['Consultas', 'Conexiones'], lista: ['products · 3 filas cargadas.']}, {'pestanas-del-panel': 'Consultas'}),
+    /Consultas \(elegida\), Conexiones\.[\s\S]*Lista de consultas \(Queries list\), debajo de las pestañas: products · 3 filas cargadas\./);
+  assert.match(dibuja('excel-origen-de-datos', {origenes: ['products.csv'], botones: ['Cambiar origen…', 'Editar permisos…', 'Cerrar']}, {botones: 'Cambiar origen…'}), /Cambiar origen… \(elegida\), Editar permisos…, Cerrar\./);
+  const sql = dibuja('excel-conectar-base-de-datos', {servidor: 'tienda-srv', 'base-de-datos': 'comercio'});
+  assert.match(sql, /Servidor:<\/span><span[^>]*>tienda-srv</);
+  assert.doesNotMatch(sql, /data-zone="(dsn|usuario|contrasena)"/);
+  assert.match(dibuja('excel-conectar-base-de-datos', {dsn: 'tienda'}), /Nombre del origen de datos \(DSN\) \(Data source name \(DSN\)\), en el cuadro Desde ODBC: tienda\./);
+  const editor = {encabezados: ['123 code', '123 amount'], menu: ['Número entero', 'Texto'], filas: ['123 │ 200'], pasos: ['Origen', 'Tipo cambiado']};
+  assert.match(dibuja('excel-editor-de-power-query', editor, {menu: 'Texto'}), /Menú de tipos \(Data type menu\), debajo del icono del tipo, al pulsarlo: Número entero, Texto \(elegida\)\./);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

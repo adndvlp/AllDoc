@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/importacion-y-conexiones';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/importacion-y-conexiones';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/importacion-y-conexiones/definicion")} />
+<ContentNote note={notes["analisis-de-datos/excel/importacion-y-conexiones/definicion"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Ir al final de los datos","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/ir-al-final-de-los-datos"},{"titulo":"Edición y pegado","href":"/apuntes/analisis-de-datos/excel/edicion-y-pegado/definicion"},{"titulo":"CONCAT y TEXTJOIN","href":"/apuntes/analisis-de-datos/excel/funciones-de-texto/concat-y-textjoin"}],"supone":[],"anticipa":[{"titulo":"Archivos CSV y delimitadores","href":"/apuntes/analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores"},{"titulo":"Codificación UTF-8","href":"/apuntes/analisis-de-datos/excel/importacion-y-conexiones/codificacion-utf-8"}]}}>
+  <CourseSetup />
+</ContentNote>

@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/importacion-y-conexiones';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/importacion-y-conexiones';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/importacion-y-conexiones/bases-de-datos-y-odbc")} />
+<ContentNote note={notes["analisis-de-datos/excel/importacion-y-conexiones/bases-de-datos-y-odbc"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Importación y conexiones","href":"/apuntes/analisis-de-datos/excel/importacion-y-conexiones/definicion"},{"titulo":"Importar de otro libro","href":"/apuntes/analisis-de-datos/excel/importacion-y-conexiones/otros-libros-y-carpetas"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

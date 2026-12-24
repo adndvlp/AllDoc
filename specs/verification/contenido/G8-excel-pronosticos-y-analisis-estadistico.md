@@ -55,7 +55,7 @@ Estas correcciones se comprobaron de nuevo con la auditoría y las pruebas, sin 
 - Pasaron 93 pruebas con `node --experimental-strip-types --test --test-concurrency=2 tests/excel-*.test.ts tests/content-{audit,chart,flow,maquetas,sheet}.test.mjs tests/practice-examples.test.ts`.
 - 5 ejemplos ejecutables cotejados con `_salidas.json` en IronCalc 0.9.1. Se hicieron además 111 comprobaciones: 80 fórmulas sueltas y 20 celdas de hojas montadas en el motor, y 11 cuentas aparte.
 - Se dibujaron las 8 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla, hoja ni fórmula supera la anchura estimada que cabe en un celular de 390 px, ajustada con las fichas que ya pasaron o fallaron esa prueba. Es una estimación y no sustituye la prueba visual.
-- La revisión en Chromium a 390 × 844 y 1280 × 800, con las 10 ejecuciones de práctica, se hace en GitHub al publicar este commit. **Su resultado se anota aquí en la entrega siguiente.**
+- La revisión en Chromium se hizo después, en GitHub, con la [ejecución 51615713738](https://github.com/adndvlp/AllDoc/actions/runs/51615713738). Terminó bien, con 668 pruebas superadas y ninguna fallida. Pasaron las 16 lecturas del grupo y sus 10 ejecuciones de práctica, a 390 × 844 y a 1280 × 800: sin texto cortado, elementos fuera de la pantalla ni errores de la página. Las capturas quedan en la ejecución.
 
 **Sin verificación en la herramienta**, porque aquí no hay Excel de escritorio:
 

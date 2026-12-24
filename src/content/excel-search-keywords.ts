@@ -1,30 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/importacion-y-conexiones/definicion": [
-    "importar",
-    "CSV",
-    "obtener datos"
-  ],
-  "analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores": [
-    "CSV",
-    "TSV",
-    "separador",
-    "encoding"
-  ],
-  "analisis-de-datos/excel/importacion-y-conexiones/otros-libros-y-carpetas": [
-    "import xlsx",
-    "folder",
-    "combinar archivos"
-  ],
-  "analisis-de-datos/excel/importacion-y-conexiones/bases-de-datos-y-odbc": [
-    "SQL",
-    "ODBC",
-    "conexión externa"
-  ],
-  "analisis-de-datos/excel/importacion-y-conexiones/actualizar-y-administrar-conexiones": [
-    "refresh all",
-    "consultas y conexiones"
-  ],
   "analisis-de-datos/excel/power-query/definicion": [
     "get and transform",
     "ETL",
