@@ -1,4 +1,5 @@
 import type {BlockContext} from '../../authoring/contracts.ts';
+import {lectura as leerGrafica, validate as chart} from '../grafica/validate.ts';
 import {validate as sheet} from '../hoja/validate.ts';
 import {apps} from './apps/index.ts';
 import {readModelo} from './modelo.ts';
@@ -20,10 +21,14 @@ export type Zone = {
   vista?: boolean | 'sin-tipos';
   /** Dibuja las tablas de un modelo de datos y las líneas que las relacionan. */
   modelo?: boolean;
+  /** Dibuja un gráfico, escrito en grafica como el bloque del mismo nombre. */
+  grafico?: boolean;
+  /** Muestra su lista como una tarjeta: el segundo elemento es la cifra y va en grande. */
+  tarjeta?: boolean;
 };
 /** Apariencia de una aplicación: sus zonas y cómo se colocan en una cuadrícula CSS. */
 export type App = {id: string; nombre: string; acento: string; columnas: string; plantilla: readonly string[]; zonas: readonly Zone[]};
-type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unknown; hoja?: unknown; vista?: unknown; modelo?: unknown; descripcion?: unknown};
+type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unknown; hoja?: unknown; vista?: unknown; modelo?: unknown; grafica?: unknown; descripcion?: unknown};
 
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -67,6 +72,7 @@ export function checkApp(app: App): App {
   if (app.zonas.filter(zone => zone.hoja).length > 1) throw Error(`${app.id} admite una sola zona con cuadrícula.`);
   if (app.zonas.filter(zone => zone.vista).length > 1) throw Error(`${app.id} admite una sola zona con vista previa.`);
   if (app.zonas.filter(zone => zone.modelo).length > 1) throw Error(`${app.id} admite una sola zona con diagrama.`);
+  if (app.zonas.filter(zone => zone.grafico).length > 1) throw Error(`${app.id} admite una sola zona con gráfico.`);
   if (app.zonas.filter(zone => zone.pestanas).length > 1) throw Error(`${app.id} admite una sola zona de pestañas.`);
   return app;
 }
@@ -78,7 +84,7 @@ function value(item: unknown, id: string): string | string[] {
 }
 
 export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<string, App> = apps) {
-  const fields = ['app', 'resaltar', 'valores', 'elegir', 'hoja', 'vista', 'modelo', 'descripcion'];
+  const fields = ['app', 'resaltar', 'valores', 'elegir', 'hoja', 'vista', 'modelo', 'grafica', 'descripcion'];
   const extra = Object.keys(raw).find(key => !fields.includes(key));
   if (extra) throw Error(`El campo «${extra}» no existe. Usa ${fields.join(', ')}.`);
   const app = typeof raw.app === 'string' ? registry.get(raw.app) : undefined;
@@ -106,6 +112,10 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   }));
   const vista = raw.vista === undefined ? null : readVista(raw.vista, app);
   const modelo = raw.modelo === undefined ? null : readModelo(raw.modelo, app);
+  if (raw.grafica !== undefined && !app.zonas.some(item => item.grafico)) throw Error(`${app.nombre} no tiene gráfico. Quita grafica.`);
+  const grafica = raw.grafica === undefined ? null : chart(raw.grafica as Parameters<typeof chart>[0], context);
+  const loose = app.zonas.find(item => item.tarjeta && values.has(item.id) && [values.get(item.id)!].flat().length < 2);
+  if (loose) throw Error(`En valores.${loose.id} escribe una lista: el nombre de la cifra, la cifra y, si quieres, lo que la acompaña.`);
   const grid = app.zonas.find(item => item.hoja);
   let hoja = null;
   if (raw.hoja !== undefined) {
@@ -288,13 +298,13 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       throw Error(`La hoja dibujada es «${tab}», pero no está en ${item.es}. Añádela a valores.${item.id}.`);
     }
     return {id: item.id, es: item.es, en: item.en, donde: item.donde, area: item.area, prefijo: item.prefijo ?? null,
-      valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja), previa: Boolean(item.vista && vista), sinTipos: item.vista === 'sin-tipos', diagrama: Boolean(item.modelo && modelo), activa: tab,
+      valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja), previa: Boolean(item.vista && vista), sinTipos: item.vista === 'sin-tipos', diagrama: Boolean(item.modelo && modelo), ...(item.grafico && grafica ? {grafico: true} : {}), ...(item.tarjeta ? {tarjeta: true} : {}), activa: tab,
       elegido: chosen.get(item.id) ?? null, columna: Boolean(item.columna),
       boton: item.boton ?? null};
   });
   return {
     app: {id: app.id, nombre: app.nombre, acento: app.acento, columnas: app.columnas, plantilla: app.plantilla.map(row => `"${row.trim()}"`).join(' ')},
-    zonas, hoja, ...(vista ? {vista} : {}), ...(modelo ? {modelo} : {}), descripcion: raw.descripcion.trim(),
+    zonas, hoja, ...(vista ? {vista} : {}), ...(modelo ? {modelo} : {}), ...(grafica ? {grafica} : {}), descripcion: raw.descripcion.trim(),
   };
 }
 
@@ -304,7 +314,7 @@ export function lectura(datos: ReturnType<typeof validate>): string[] {
     ...(zone.resaltada ? [zone.es, zone.en, ...(zone.boton ? [zone.boton.es, zone.boton.en] : [])] : []), ...(zone.propio ? [zone.valor ?? ''].flat() : []),
   ]), ...(datos.hoja ? [datos.hoja.pestana, datos.hoja.selection, ...datos.hoja.rows.flatMap(row => row.cells.map(cell => cell.value))] : []),
   ...(datos.vista ? [...datos.vista.columnas.map(column => column.nombre), ...datos.vista.filas.flatMap(row => row.map(cell => cell.valor))] : []),
-  ...(datos.modelo ? datos.modelo.tablas.flatMap(table => [table.nombre, ...table.columnas]) : [])];
+  ...(datos.modelo ? datos.modelo.tablas.flatMap(table => [table.nombre, ...table.columnas]) : []), ...(datos.grafica ? leerGrafica(datos.grafica) : [])];
 }
 
 export const visual = true;

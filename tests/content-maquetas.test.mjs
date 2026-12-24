@@ -775,3 +775,35 @@ test('interfaz · las medidas de DAX se escriben en el área de cálculo de Powe
   assert.match(medida, /Mensaje \(Message\), debajo de la fórmula, al comprobarla: No hay errores en la fórmula\./);
   assert.doesNotMatch(cuadro({tabla: 'tSales'}), /data-zone="(mensaje|categoria|descripcion)"/);
 });
+
+test('interfaz · un dashboard junta tarjetas con la cifra en grande, botones y un gráfico de verdad', () => {
+  const grafica = {tipo: 'columnas', titulo: 'Vendido cada día', categorias: ['lunes', 'martes'], series: {vendido: [40, 60]}, descripcion: 'Dos columnas. Lunes 40 y martes 60.'};
+  const dibuja = extra => render('interfaz', interfaz({app: 'excel-tablero', descripcion: 'Un dashboard.', ...extra}, context));
+  const html = dibuja({valores: {titulo: 'Panadería', 'tarjeta-1': ['Vendido', '100', 'Meta: 80'], segmentacion: ['Norte', 'Sur']}, elegir: {segmentacion: 'Norte'}, grafica, resaltar: 'tarjeta-1'});
+  // De arriba abajo, y solo las piezas que escribe el autor.
+  assert.deepEqual([...html.matchAll(/data-zone="([\w-]+)"/g)].map(match => match[1]), ['titulo', 'tarjeta-1', 'segmentacion', 'grafico']);
+  assert.match(html, /<span class="content" data-column="true" data-card="true"><span class="item">Vendido<\/span><span class="item">100<\/span>/);
+  assert.match(html, /<figure class="figure" data-content-chart="columnas">/);
+  // Quien no ve la maqueta recibe las cifras de la tarjeta y la descripción del gráfico.
+  assert.match(html, /Primera tarjeta \(First card\), debajo del título, a la izquierda: Vendido, 100, Meta: 80\. Resaltada\./);
+  assert.match(html, /Gráfico \(Chart\), debajo de las tarjetas: Vendido cada día\. Dos columnas\. Lunes 40 y martes 60\.<\/li>/);
+  const barras = interfaz({app: 'excel-tablero', grafica: {tipo: 'barras', titulo: 'Ventas', valores: [['Norte', 700], ['Sur', 1050]]}, descripcion: 'x'}, context);
+  assert.match(render('interfaz', barras), /Gráfico \(Chart\)[^<]*: Ventas, con Norte 700 y Sur 1050\./);
+  // La ruta lee los nombres que se ven en el gráfico.
+  assert.ok(lectura(interfaz({app: 'excel-tablero', grafica, descripcion: 'x'}, context)).includes('Vendido cada día'));
+  assert.throws(() => dibuja({valores: {'tarjeta-1': 'Vendido'}}), /En valores\.tarjeta-1 escribe una lista: el nombre de la cifra, la cifra/);
+  assert.throws(() => dibuja({grafica: {...grafica, descripcion: undefined}}), /descripcion/);
+  assert.throws(() => interfaz({app: 'excel', grafica, descripcion: 'x'}, context), /no tiene gráfico/);
+  assert.throws(() => interfaz({app: 'dos', descripcion: 'x'}, context, new Map([['dos', {id: 'dos', nombre: 'Dos', acento: '#000000', columnas: '1fr', plantilla: ['a', 'b'],
+    zonas: ['a', 'b'].map(id => ({id, es: id, en: id, donde: 'arriba', area: id, grafico: true}))}]])), /una sola zona con gráfico/);
+});
+
+test('interfaz · la tarjeta de KPI nombra sus partes y Conexiones de informe lista las tablas dinámicas', () => {
+  const dibuja = (app, valores, extra = {}) => render('interfaz', interfaz({app, valores, descripcion: 'Un cuadro.', ...extra}, context));
+  const tarjeta = dibuja('excel-tarjeta', {nombre: 'Pasos de hoy', cifra: '8800', meta: 'Meta: 8000', diferencia: '+10 %'}, {resaltar: ['cifra', 'meta']});
+  assert.match(tarjeta, /Cifra \(Value\), en el centro, en grande: 8800\. Resaltada\./);
+  assert.match(tarjeta, /Diferencia \(Variance\), abajo a la derecha: \+10 %\./);
+  assert.match(dibuja('excel-conexiones-de-informe', {nombre: ['☑ Por estado', '☐ Por producto'], hoja: ['Resumen', 'Resumen']}),
+    /Nombre \(Name\), en la primera columna de la lista, con un cuadrito por tabla dinámica: ☑ Por estado, ☐ Por producto\./);
+  assert.match(dibuja('excel-mover-grafico', {hoja: 'Resumen ▾'}), /Lista de hojas \(Sheet list\), a la derecha de Objeto en: Resumen ▾\./);
+});

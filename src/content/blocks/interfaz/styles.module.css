@@ -34,6 +34,9 @@
   border: 1px solid currentColor; border-radius: 50%; font-weight: 700; line-height: 1;
 }
 .item[data-active] { font-weight: 600; color: var(--text-primary); text-decoration: underline; text-underline-offset: .2em; }
+/* Una tarjeta: el nombre, la cifra en grande y, debajo, lo que la acompaña. */
+.content[data-card] .item:nth-child(2), .zone[data-zone='cifra'] .value { font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.zone > figure { margin: 0; }
 /* El código del Editor avanzado conserva sus espacios y se parte en lugar de salirse. */
 .zone[data-zone='codigo'] .item { font-family: var(--ifm-font-family-monospace); font-size: .75rem; color: var(--text-primary); white-space: pre-wrap; }
 .scroll { overflow-x: auto; overscroll-behavior-inline: contain; }

@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/dashboards-y-reportes';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/dashboards-y-reportes';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/dashboards-y-reportes/tarjetas-kpi-y-metas")} />
+<ContentNote note={notes["analisis-de-datos/excel/dashboards-y-reportes/tarjetas-kpi-y-metas"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"SUM","href":"/apuntes/analisis-de-datos/excel/agregaciones/sum"},{"titulo":"Funciones numéricas","href":"/apuntes/analisis-de-datos/excel/funciones-numericas/definicion"},{"titulo":"Métricas de negocio","href":"/apuntes/analisis-de-datos/excel/metricas-de-negocio/definicion"},{"titulo":"Ticket promedio","href":"/apuntes/analisis-de-datos/excel/metricas-de-negocio/volumen-y-ticket-promedio"},{"titulo":"Cumplimiento de meta","href":"/apuntes/analisis-de-datos/excel/metricas-de-negocio/cumplimiento-de-meta"},{"titulo":"Dashboards y reportes","href":"/apuntes/analisis-de-datos/excel/dashboards-y-reportes/definicion"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

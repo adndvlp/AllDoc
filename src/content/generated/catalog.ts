@@ -1425,10 +1425,11 @@ group("analisis-de-datos/excel/dax-en-excel",[
   ["dateadd","DATEADD","DATEADD toma las fechas de una celda y las mueve en el calendario.",125,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/dashboards-y-reportes",[
-  ["definicion","Dashboards y reportes","Un dashboard reúne métricas y visualizaciones para responder preguntas de seguimiento de negocio.",10,"excel-ironcalc"],
-  ["tarjetas-kpi-y-metas","Tarjetas KPI y metas","Muestran un indicador junto a meta, variación y periodo cuando aporta contexto.",20,"excel-ironcalc"],
-  ["interactividad","Interactividad","Segmentadores, filtros y controles permiten explorar subconjuntos.",30,"excel-ironcalc"],
-  ["diseno-y-actualizacion","Diseño y actualización","Organiza indicadores y detalles de forma consistente, con fecha de actualización visible.",40,"excel-ironcalc"],
+  ["definicion","Dashboards y reportes","Al manejar un auto miras el tablero un segundo: la velocidad, la gasolina y poco más. No puedes pararte a leer. En el taller te dan otra cosa: una hoja con cada pieza y su precio, para leerla con calma.",10,"excel-ironcalc"],
+  ["tarjetas-kpi-y-metas","Tarjetas KPI y metas","El contador de pasos del celular no enseña solo 8800. Dice también que querías llegar a 8000 y que te pasaste un 10 %.",20,"excel-ironcalc"],
+  ["interactividad","Interactividad","Un interruptor puede encender varias lámparas, pero solo las que tienen el cable conectado a él. Las demás se quedan como estaban.",30,"excel-ironcalc"],
+  ["diseno-de-un-dashboard","Diseño de un dashboard","En la portada de un periódico, la noticia más importante va arriba y con letras enormes. Debajo hay una foto que la acompaña. Los detalles están en las páginas de dentro.",35,"excel-ironcalc"],
+  ["diseno-y-actualizacion","Actualizar un dashboard","En el estadio, el marcador cambia solo con cada gol. En la calle, un bar tiene el resultado en una pizarra, y alguien lo escribe con tiza. Por eso pone también hasta qué minuto llega.",40,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/analisis-de-escenarios",[
   ["definicion","Análisis de escenarios","El análisis de hipótesis modifica supuestos para explorar resultados posibles.",10,"excel-ironcalc"],

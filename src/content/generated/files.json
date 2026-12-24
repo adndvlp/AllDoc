@@ -3618,19 +3618,23 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/definicion.mdx",
-      "sha256": "c6fcf38008d35861fb6e65ce76b901d52368f8b2b159160d465ecfc042436132"
+      "sha256": "5cd131a3aa8d0f6100dfecbfe7c90a3f2084dd8fbb68dac536fac815af300ba6"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/diseno-de-un-dashboard.mdx",
+      "sha256": "afe1566fb3a47183102e280f7367ecb4666ca9449f584a200b80d1d0e94c15ed"
     },
     {
       "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/diseno-y-actualizacion.mdx",
-      "sha256": "da99610bf2c836adbe8304205e8137037b5f90f70c27cb1134fefd5ff8f452c6"
+      "sha256": "314f527af7b79ef2e80c9b7b2701f7aa34246a4ad890deee6f39d367a1db71e5"
     },
     {
       "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/interactividad.mdx",
-      "sha256": "3d42e8e852f01ffa22dcf7cfa5518f879c981e7bfd1c2c73b52a6e10358d0af9"
+      "sha256": "5b905463287400c699297ffc850974048c2c4c45080dfb768ccadd87a1940131"
     },
     {
       "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/tarjetas-kpi-y-metas.mdx",
-      "sha256": "84788cae182508e5c180160a5b69b6a32c5ba8d5425dc398d28bab05fcc844c6"
+      "sha256": "63fc7a46deccf1335fbadbd5c5c1df189ff3e272d5748d3620fd495f6d812403"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/all-y-removefilters.mdx",
@@ -19382,11 +19386,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "da9731ec63f82b9a49e67177f79dec27ee4881c334db52ba1c9c13f9202e794c"
+      "sha256": "64e1bb7e9f881815622e26b512be78f90ae89f9877bd1ada502cf856f64561ba"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "5f5a1715b75a9604f5a7803878e0676de41ad8eff0df06efd2b2d5a00594ef99"
+      "sha256": "5c76a6d7fb885002803ac285152fe0df9ff6cb8cb0c022cd4915cfc13b71f46b"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19394,11 +19398,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "5a5715bf408507ad9533d2d87b63c9f7be99a9f754759c25564fa0d1346fda2d"
+      "sha256": "ef99b903811aca825421140f0c69c3f09f9a528a044e9659313f68198d4d7cd7"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "b01ed2097c0e1b6932961a1da0722b84e5d21ce650d67638abb8dc3ffad71c1f"
+      "sha256": "1b9a86d7b2e59ec8b413855a553ca476ae07f8b1a71ab3a0f5eca297c75e40ee"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19955,10 +19959,6 @@
     {
       "path": "src/content/notes/excel/control-de-calidad-y-conciliacion.ts",
       "sha256": "0c519042cc29bc93bc7d6af299268a8d6e9404a97d2dac8a3b58e8e5fa693766"
-    },
-    {
-      "path": "src/content/notes/excel/dashboards-y-reportes.ts",
-      "sha256": "a6142ec16e7eaca7353dc662c3b074ad240adba7fdad531b19b85462d8eb9b1a"
     },
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
@@ -22447,6 +22447,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas.ts",
       "sha256": "01644258344ffdd6351e61aed1a19c7dd65b30ce2bc015d964ccb4a2a6e0d518"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/dashboards-y-reportes.ts",
+      "sha256": "41ad7cfb97b09084454c8238cfae3b45a2cd1383c36577ebcaa6936b800f9f10"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/dax-en-excel.ts",

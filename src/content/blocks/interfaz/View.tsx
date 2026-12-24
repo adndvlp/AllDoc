@@ -1,5 +1,6 @@
 import {Fragment} from 'react';
 import type {CSSProperties} from 'react';
+import ChartView from '../grafica/View';
 import type {Mini, validate} from './validate';
 import {trazar} from './modelo';
 import type {Modelo} from './modelo';
@@ -38,8 +39,10 @@ function Sparkline({mini: {tipo, valores, min, max, marcadores}}: {mini: Mini}) 
 }
 
 // Texto de cada zona para quien no ve la maqueta: nombre, nombre en inglés, dónde está y qué muestra.
-function describe(zone: Zona, hoja: Datos['hoja'], vista?: Vista, modelo?: Modelo) {
-  const shown = zone.diagrama && modelo
+function describe(zone: Zona, {hoja, vista, modelo, grafica}: Datos) {
+  const shown = zone.grafico && grafica
+    ? 'bars' in grafica ? `${grafica.title}, con ${lista.format(grafica.bars.map(bar => `${bar.label} ${bar.value}`))}` : `${grafica.titulo}. ${grafica.descripcion.replace(/\.$/, '')}`
+    : zone.diagrama && modelo
     ? modelo.tablas.map(table => `tabla ${table.nombre}, con ${lista.format(table.columnas)}`).join('; ')
       + modelo.relaciones.map(({de, a}) => `; una línea une ${de.columna} de ${de.tabla}, con un asterisco (*), y ${a.columna} de ${a.tabla}, con un 1`).join('')
     : zone.previa && vista
@@ -128,14 +131,14 @@ function Model({modelo}: {modelo: Modelo}) {
 /** Maqueta común a todas las aplicaciones. La apariencia llega en los datos validados. */
 export default function InterfaceView({datos}: {datos: Datos}) {
   // Una zona sin nada que mostrar, como la lista de un botón que no la abre, no se dibuja ni se describe.
-  const zonas = datos.zonas.filter(zone => zone.cuadricula || zone.previa || zone.diagrama || zone.valor !== null);
+  const zonas = datos.zonas.filter(zone => zone.cuadricula || zone.previa || zone.diagrama || zone.grafico || zone.valor !== null);
   const frame = {'--app-accent': datos.app.acento, gridTemplateAreas: datos.app.plantilla, gridTemplateColumns: datos.app.columnas} as CSSProperties;
   return <figure className={styles.mockup} data-content-interface={datos.app.id}>
     <div className={styles.frame} style={frame} aria-hidden="true">
       {zonas.map(zone => <div key={zone.id} className={styles.zone} style={{gridArea: zone.area}}
         data-zone={zone.id} data-highlight={zone.resaltada || undefined}>
         {zone.resaltada && <span className={styles.callout}>{`${zone.es} (${zone.en})`}</span>}
-        {zone.diagrama && datos.modelo ? <Model modelo={datos.modelo} /> : zone.previa && datos.vista ? <Preview vista={datos.vista} sinTipos={zone.sinTipos} /> : zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || undefined}>
+        {zone.grafico && datos.grafica ? <ChartView datos={datos.grafica} /> : zone.diagrama && datos.modelo ? <Model modelo={datos.modelo} /> : zone.previa && datos.vista ? <Preview vista={datos.vista} sinTipos={zone.sinTipos} /> : zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || zone.tarjeta || undefined} data-card={zone.tarjeta}>
           {zone.prefijo && <span className={styles.prefix}>{zone.prefijo}</span>}
           {Array.isArray(zone.valor)
             ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || item === zone.elegido || undefined}>{item}</span>)
@@ -146,7 +149,7 @@ export default function InterfaceView({datos}: {datos: Datos}) {
     </div>
     <ul className="sr-only">
       <li>{`Maqueta de ${datos.app.nombre}.`}</li>
-      {zonas.map(zone => <li key={zone.id}>{describe(zone, datos.hoja, datos.vista, datos.modelo)}</li>)}
+      {zonas.map(zone => <li key={zone.id}>{describe(zone, datos)}</li>)}
     </ul>
     {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
     <figcaption className="sr-only">{datos.descripcion}</figcaption>

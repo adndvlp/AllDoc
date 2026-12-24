@@ -1,6 +1,7 @@
 import type {App} from '../validate.ts';
 import {excel} from './excel.ts';
 import {excelMenu} from './excel-menu.ts';
+import {excelMoverGrafico} from './excel-mover-grafico.ts';
 import {excelMoverOCopiar} from './excel-mover-o-copiar.ts';
 import {excelPegadoEspecial} from './excel-pegado-especial.ts';
 import {excelBuscarYReemplazar} from './excel-buscar-y-reemplazar.ts';
@@ -59,9 +60,12 @@ import {excelCrearRelacion} from './excel-crear-relacion.ts';
 import {excelAdministrarRelaciones} from './excel-administrar-relaciones.ts';
 import {excelConfiguracionDeCampoDeValor} from './excel-configuracion-de-campo-de-valor.ts';
 import {excelMedida} from './excel-medida.ts';
+import {excelTarjeta} from './excel-tarjeta.ts';
+import {excelTablero} from './excel-tablero.ts';
+import {excelConexionesDeInforme} from './excel-conexiones-de-informe.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
-export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
+export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMoverGrafico.id, excelMoverGrafico], [excelMenu.id, excelMenu],
   [excelPegadoEspecial.id, excelPegadoEspecial], [excelBuscarYReemplazar.id, excelBuscarYReemplazar],
   [excelCrearTabla.id, excelCrearTabla], [excelDisenoDeTabla.id, excelDisenoDeTabla],
   [excelFiltro.id, excelFiltro], [excelAutofiltroPersonalizado.id, excelAutofiltroPersonalizado], [excelDiezMejores.id, excelDiezMejores],
@@ -83,4 +87,5 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelAnexar.id, excelAnexar], [excelColumnaDinamica.id, excelColumnaDinamica], [excelEditorAvanzado.id, excelEditorAvanzado],
   [excelAdministrarParametros.id, excelAdministrarParametros], [excelImportarDatos.id, excelImportarDatos],
   [excelPowerPivot.id, excelPowerPivot], [excelCrearRelacion.id, excelCrearRelacion], [excelAdministrarRelaciones.id, excelAdministrarRelaciones],
-  [excelConfiguracionDeCampoDeValor.id, excelConfiguracionDeCampoDeValor], [excelMedida.id, excelMedida]]);
+  [excelConfiguracionDeCampoDeValor.id, excelConfiguracionDeCampoDeValor], [excelMedida.id, excelMedida],
+  [excelTarjeta.id, excelTarjeta], [excelTablero.id, excelTablero], [excelConexionesDeInforme.id, excelConexionesDeInforme]]);

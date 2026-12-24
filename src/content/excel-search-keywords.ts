@@ -1,23 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/dashboards-y-reportes/definicion": [
-    "dashboard",
-    "reporte",
-    "KPI"
-  ],
-  "analisis-de-datos/excel/dashboards-y-reportes/tarjetas-kpi-y-metas": [
-    "KPI card",
-    "actual target"
-  ],
-  "analisis-de-datos/excel/dashboards-y-reportes/interactividad": [
-    "dashboard slicer",
-    "report connections"
-  ],
-  "analisis-de-datos/excel/dashboards-y-reportes/diseno-y-actualizacion": [
-    "report layout",
-    "refresh",
-    "dashboard maintenance"
-  ],
   "analisis-de-datos/excel/analisis-de-escenarios/definicion": [
     "what-if analysis",
     "sensibilidad"

@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/dashboards-y-reportes';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/dashboards-y-reportes';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/dashboards-y-reportes/definicion")} />
+<ContentNote note={notes["analisis-de-datos/excel/dashboards-y-reportes/definicion"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Mover y copiar hojas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"COUNT","href":"/apuntes/analisis-de-datos/excel/agregaciones/count"},{"titulo":"COUNTA y COUNTBLANK","href":"/apuntes/analisis-de-datos/excel/agregaciones/counta-y-countblank"},{"titulo":"IF","href":"/apuntes/analisis-de-datos/excel/funciones-logicas/if"},{"titulo":"SUMIF","href":"/apuntes/analisis-de-datos/excel/agregaciones-condicionales/sumif"},{"titulo":"COUNTIF","href":"/apuntes/analisis-de-datos/excel/agregaciones-condicionales/countif"},{"titulo":"Tablas dinámicas","href":"/apuntes/analisis-de-datos/excel/tablas-dinamicas/definicion"},{"titulo":"Gráficos","href":"/apuntes/analisis-de-datos/excel/graficos/definicion"},{"titulo":"Métricas de negocio","href":"/apuntes/analisis-de-datos/excel/metricas-de-negocio/definicion"},{"titulo":"Ticket promedio","href":"/apuntes/analisis-de-datos/excel/metricas-de-negocio/volumen-y-ticket-promedio"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

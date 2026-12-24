@@ -4582,20 +4582,36 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/dashboards-y-reportes/definicion": [
     "dashboard",
     "reporte",
-    "KPI"
+    "KPI",
+    "tablero",
+    "cuadro de mando",
+    "panel de control"
+  ],
+  "analisis-de-datos/excel/dashboards-y-reportes/diseno-de-un-dashboard": [
+    "dashboard layout",
+    "diseño",
+    "gridlines",
+    "mover gráfico",
+    "tamaño de letra"
   ],
   "analisis-de-datos/excel/dashboards-y-reportes/diseno-y-actualizacion": [
     "report layout",
     "refresh",
-    "dashboard maintenance"
+    "dashboard maintenance",
+    "actualización",
+    "fecha de actualización"
   ],
   "analisis-de-datos/excel/dashboards-y-reportes/interactividad": [
     "dashboard slicer",
-    "report connections"
+    "report connections",
+    "conexiones de informe",
+    "botones"
   ],
   "analisis-de-datos/excel/dashboards-y-reportes/tarjetas-kpi-y-metas": [
     "KPI card",
-    "actual target"
+    "actual target",
+    "indicador clave",
+    "objetivo"
   ],
   "analisis-de-datos/excel/dax-en-excel/all-y-removefilters": [
     "all",

@@ -1,32 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "dashboards-y-reportes",
-    "label": "Dashboards y reportes",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/dashboards-y-reportes/definicion",
-        "label": "Definición",
-        "description": "Un dashboard reúne métricas y visualizaciones para responder preguntas de seguimiento de negocio."
-      },
-      {
-        "id": "analisis-de-datos/excel/dashboards-y-reportes/tarjetas-kpi-y-metas",
-        "label": "Tarjetas KPI y metas",
-        "description": "Muestran un indicador junto a meta, variación y periodo cuando aporta contexto."
-      },
-      {
-        "id": "analisis-de-datos/excel/dashboards-y-reportes/interactividad",
-        "label": "Interactividad",
-        "description": "Segmentadores, filtros y controles permiten explorar subconjuntos."
-      },
-      {
-        "id": "analisis-de-datos/excel/dashboards-y-reportes/diseno-y-actualizacion",
-        "label": "Diseño y actualización",
-        "description": "Organiza indicadores y detalles de forma consistente, con fecha de actualización visible."
-      }
-    ]
-  },
-  {
     "key": "analisis-de-escenarios",
     "label": "Análisis de escenarios",
     "children": [
