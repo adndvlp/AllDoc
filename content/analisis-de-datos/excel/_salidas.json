@@ -460,6 +460,50 @@
     "metricas-de-negocio/margen-y-rentabilidad/1": {
       "codigo": "=LET(ingreso,Targets!C2,coste,350,(ingreso-coste)/ingreso)",
       "salida": "0.3"
+    },
+    "estadistica-descriptiva/definicion/1": {
+      "codigo": "=AVERAGE(tSales[amount])\n=MIN(tSales[amount])\n=MAX(tSales[amount])",
+      "salida": "262.5\n100\n600"
+    },
+    "estadistica-descriptiva/median-y-mode-sngl/1": {
+      "codigo": "=MEDIAN(tSales[amount])",
+      "salida": "250"
+    },
+    "estadistica-descriptiva/moda/1": {
+      "codigo": "=MODE.SNGL(tSales[amount])",
+      "salida": "300"
+    },
+    "estadistica-descriptiva/stdev-s-y-stdev-p/1": {
+      "codigo": "=STDEV.P(tSales[amount])",
+      "salida": "149.478259289"
+    },
+    "estadistica-descriptiva/muestra-y-poblacion/1": {
+      "codigo": "=STDEV.S(10,20,30)\n=STDEV.P(10,20,30)",
+      "salida": "10\n8.164965809"
+    },
+    "estadistica-descriptiva/var-s-y-var-p/1": {
+      "codigo": "=VAR.S(10,20,30)\n=SQRT(VAR.S(10,20,30))\n=STDEV.S(10,20,30)",
+      "salida": "100\n10\n10"
+    },
+    "estadistica-descriptiva/percentile-inc-y-quartile-inc/1": {
+      "codigo": "=PERCENTILE.INC(tSales[amount],0.9)",
+      "salida": "390"
+    },
+    "estadistica-descriptiva/cuartiles/1": {
+      "codigo": "=QUARTILE.INC(tSales[amount],1)\n=QUARTILE.INC(tSales[amount],2)\n=QUARTILE.INC(tSales[amount],3)",
+      "salida": "175\n250\n300"
+    },
+    "estadistica-descriptiva/correl/1": {
+      "codigo": "=CORREL(tSales[unit_price],tSales[quantity])",
+      "salida": "-0.663643409"
+    },
+    "estadistica-descriptiva/rank-eq-y-rank-avg/1": {
+      "codigo": "=RANK.EQ(300,tSales[amount],0)\n=RANK.AVG(300,tSales[amount],0)",
+      "salida": "2\n3"
+    },
+    "estadistica-descriptiva/deteccion-de-valores-atipicos/1": {
+      "codigo": "=QUARTILE.INC(tSales[amount],1)\n=QUARTILE.INC(tSales[amount],3)\n=FILTER(tSales[order_id],tSales[amount]>487.5,\"Ninguno\")",
+      "salida": "175\n300\n103"
     }
   }
 }

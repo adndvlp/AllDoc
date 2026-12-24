@@ -1337,14 +1337,17 @@ group("analisis-de-datos/excel/metricas-de-negocio",[
   ["margen-y-rentabilidad","Margen bruto","Vendes un sándwich a 5. El pan y el relleno te costaron 3. Te quedan 2.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/estadistica-descriptiva",[
-  ["definicion","Estadística descriptiva","Resume distribución, dispersión y relaciones entre variables para interpretar datos.",10,"excel-ironcalc"],
-  ["median-y-mode-sngl","MEDIAN y MODE.SNGL","MEDIAN encuentra el centro ordenado; MODE.SNGL devuelve un valor de máxima frecuencia.",20,"excel-ironcalc"],
-  ["stdev-s-y-stdev-p","STDEV.S y STDEV.P","Miden dispersión con fórmulas de muestra o población.",30,"excel-ironcalc"],
-  ["var-s-y-var-p","VAR.S y VAR.P","Calculan varianza de muestra o población.",40,"excel-ironcalc"],
-  ["percentile-inc-y-quartile-inc","PERCENTILE.INC y QUARTILE.INC","Estiman posiciones de distribución usando extremos inclusivos.",50,"excel-ironcalc"],
-  ["correl","CORREL","Mide la relación lineal entre dos series numéricas.",60,"excel-ironcalc"],
-  ["rank-eq-y-rank-avg","RANK.EQ y RANK.AVG","Asignan posiciones en un conjunto; EQ comparte puesto y AVG promedia los puestos empatados.",70,"excel-ironcalc"],
-  ["deteccion-de-valores-atipicos","Detección de valores atípicos","Una regla estadística marca observaciones inusuales para investigar.",80,"excel-ironcalc"],
+  ["definicion","Estadística descriptiva","Describe esta fila de personas a alguien que no la ve. Puedes decir: «Son cinco. De media miden 170 centímetros. La más baja mide 150 y la más alta, 190». Con cuatro números, quien escucha ya se la imagina.",10,"excel-ironcalc"],
+  ["median-y-mode-sngl","MEDIAN","Pon a los amigos en fila, del que menos lleva al que más. El del medio lleva 30. Dos llevan menos que él y dos, más.",20,"excel-ironcalc"],
+  ["moda","MODE.SNGL","Apila las cajas vendidas, cada número en su montón. El montón más alto es el del 38.",25,"excel-ironcalc"],
+  ["stdev-s-y-stdev-p","Desviación estándar","Mira cuatro viajes de cada uno. El azul se aparta siempre 2 minutos de los 20. El rojo se aparta 10.",30,"excel-ironcalc"],
+  ["muestra-y-poblacion","Muestra y población","Imagina que pudieras ver las ocho. Las resaltadas son las que cronometraste:",35,"excel-ironcalc"],
+  ["var-s-y-var-p","Varianza","Una habitación cuadrada mide 10 metros de lado. Su suelo tiene 100 metros cuadrados, porque 10 × 10 = 100. El 10 y el 100 hablan de la misma habitación. La varianza es como el suelo, y la desviación estándar, como el lado.",40,"excel-ironcalc"],
+  ["percentile-inc-y-quartile-inc","PERCENTILE.INC","Pon tus once entregas en fila, de la más rápida a la más lenta. De la primera a la última hay 10 pasos. Camina 9 de los 10 y mira dónde estás:",50,"excel-ironcalc"],
+  ["cuartiles","QUARTILE.INC","Escribe los datos ordenados en una tira de papel, con la misma distancia entre ellos. El primero va en un extremo y el último, en el otro. Dóblala por la mitad y vuelve a doblarla por la mitad. Al abrirla hay tres pliegues y cuatro partes iguales.",55,"excel-ironcalc"],
+  ["correl","CORREL","Pon una regla sobre los puntos. Aquí todos la tocan, y la relación es total, 1:",60,"excel-ironcalc"],
+  ["rank-eq-y-rank-avg","RANK.EQ y RANK.AVG","En un concurso, Ana saca 90 puntos, Luis y Eva sacan 80, y Leo, 70. Luis y Eva comparten la medalla de plata, y no hay bronce. Leo es el cuarto, porque tres personas van delante de él.",70,"excel-ironcalc"],
+  ["deteccion-de-valores-atipicos","Detección de valores atípicos","La caja del gráfico es una casa, y a cada lado tiene un jardín que mide una casa y media. Donde acaba el jardín hay una valla. Quien está fuera de la valla está demasiado lejos.",80,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/pronosticos-y-analisis-estadistico",[
   ["definicion","Pronósticos y análisis estadístico","Excel permite estimar tendencias y realizar análisis estadísticos con funciones o complementos.",10,"excel-ironcalc"],

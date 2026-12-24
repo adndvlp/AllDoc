@@ -1,40 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/estadistica-descriptiva/definicion": [
-    "estadística",
-    "descriptive statistics"
-  ],
-  "analisis-de-datos/excel/estadistica-descriptiva/median-y-mode-sngl": [
-    "mediana",
-    "moda"
-  ],
-  "analisis-de-datos/excel/estadistica-descriptiva/stdev-s-y-stdev-p": [
-    "desviación estándar",
-    "sample population"
-  ],
-  "analisis-de-datos/excel/estadistica-descriptiva/var-s-y-var-p": [
-    "varianza"
-  ],
-  "analisis-de-datos/excel/estadistica-descriptiva/percentile-inc-y-quartile-inc": [
-    "percentiles",
-    "quartiles",
-    "p90",
-    "p25"
-  ],
-  "analisis-de-datos/excel/estadistica-descriptiva/correl": [
-    "correlación",
-    "Pearson"
-  ],
-  "analisis-de-datos/excel/estadistica-descriptiva/rank-eq-y-rank-avg": [
-    "jerarquía",
-    "ranking",
-    "empate"
-  ],
-  "analisis-de-datos/excel/estadistica-descriptiva/deteccion-de-valores-atipicos": [
-    "outlier",
-    "IQR",
-    "atípicos"
-  ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion": [
     "forecast",
     "regresión",

@@ -3706,35 +3706,47 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/correl.mdx",
-      "sha256": "13b0e30636cc7076410b5afae46d7a953ef6bfb49c411aec8ce454e668b47851"
+      "sha256": "85554d0884221c5cb24e46586c70ed0bdcf30c44dfea1c54baade93f6a071817"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/cuartiles.mdx",
+      "sha256": "2ded6069719a1453cf6cce5188faf6e25b01360ceba755199699a2dff5bd113c"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/definicion.mdx",
-      "sha256": "148a7c367841fc0977df8be782d5f3ba4deb0657e24d90024e698f7d448c7a2f"
+      "sha256": "088a98d2a42ae4cf9da4638ac2e6803762ef2cd3f7c66fb4c0b4e9f7a306ae43"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/deteccion-de-valores-atipicos.mdx",
-      "sha256": "deffa1c2bdb0788750f7781c65814e58089e810646ab83dea493f1e771f8de55"
+      "sha256": "a751d7aefb25681b0cb569966f39d78e9c51e56c3a609f1c77935c650167cda5"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/median-y-mode-sngl.mdx",
-      "sha256": "8fd77a8ab17f4aa4b91ff3991b32fdfea4c4f97710e0e774532fcc39d43a2b05"
+      "sha256": "0de192579e4931512168516a32010fc570e79fa05bae4f577a2e4b85dcf2858e"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/moda.mdx",
+      "sha256": "0aef39f2e654c287a1812777055b8ef95bf8079cc01826084ef06e3b04f36db2"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/muestra-y-poblacion.mdx",
+      "sha256": "92141a30951d019f6ba7b5f249b7d771ee9f4b9be2048545629725625a1ddda0"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/percentile-inc-y-quartile-inc.mdx",
-      "sha256": "342fe28abc2e0a422c9aa0b5af2aab3479772f6e0b4e172b2c921762ecc8052f"
+      "sha256": "de7a667abe5e62570eddb3f88e7e3d7cea87c632ef9b78253d036343e63f12d4"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/rank-eq-y-rank-avg.mdx",
-      "sha256": "0d963b6c99c337174d0eb7eb3113338d35d0d5562918760ac9aa5c2f026d9c50"
+      "sha256": "ed45f3b9d7b3491d0472edb7dc9a9e9f849e77a5441f6202e8ebbb303558abb0"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/stdev-s-y-stdev-p.mdx",
-      "sha256": "6cfcdecf125af3e44e36b4dca8daa71156caaee5efc3950b35c5de480bc3b4a5"
+      "sha256": "35242002fb5806bf411c030758446e4b8ec0a919ab9102e5c34d003ddc68a20a"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/var-s-y-var-p.mdx",
-      "sha256": "a9ab10efe1b8dbd0fc373ab366514472ab4a70f74e3b21f5b0b600374c35d938"
+      "sha256": "cfbd0234ff67cf73511242007d5ebf2204a7cf2e219d22c95fe274d566baf227"
     },
     {
       "path": "docs/analisis-de-datos/excel/fechas-y-horas/date-y-datevalue.mdx",
@@ -19266,11 +19278,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "fd309e9268e41d3122af989c80e5498d35816c944f0e6ee7a287de4630ff9957"
+      "sha256": "340aa2ffabeaa008750de04e6a129d61aa970993c0aa91d718fe88ebe1fab02e"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "3d85461217ae9fc579845ae8105faa2a7e387cf2fdd99839c619bd74e2b38dea"
+      "sha256": "f399129d7f6f222d6a388412d2cc2fcff78c9d323645f7985e11aa8e4a3987a7"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19278,11 +19290,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "802ea98e7b8e1059c844ff5992fd0e47ef44c8b6b7d15d5cdf9a2349459c2a28"
+      "sha256": "ac6b9a242098008393ac444ff79669e992064684b7a310a0e9acc636990ad8e4"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "6b3f8bd45c0002c87c071869f17d548444aac460fefc9cb2eea1033010fa5a92"
+      "sha256": "a2eedbf78e6d03f468ffbbc078c6ed99701fb5103e4beb5fb5548508c04dd2e3"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19847,10 +19859,6 @@
     {
       "path": "src/content/notes/excel/dax-en-excel.ts",
       "sha256": "2ea5d13e2536ed6765418bdedf7dccb7922cddede5e0d0bb83c3b91c314141a7"
-    },
-    {
-      "path": "src/content/notes/excel/estadistica-descriptiva.ts",
-      "sha256": "9024b27aeda18c022cbdeec84d639a9eb118eb973eb14a3276d76b425e6a2fea"
     },
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
@@ -22359,6 +22367,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
       "sha256": "68ddc8be5016394493e6155ff05a698eb5a8eef56003ebfe02e283bfb78dee6d"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/estadistica-descriptiva.ts",
+      "sha256": "7844840f306517c04c7d6b15c828bd64e20bcc56f23432e61d0b2c42cf91dae2"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/fechas-y-horas.ts",

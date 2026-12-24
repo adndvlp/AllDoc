@@ -4689,38 +4689,78 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/correl": [
     "correlación",
-    "Pearson"
+    "Pearson",
+    "COEF.DE.CORREL",
+    "correlation"
+  ],
+  "analisis-de-datos/excel/estadistica-descriptiva/cuartiles": [
+    "cuartil",
+    "cuartiles",
+    "CUARTIL.INC",
+    "quartile",
+    "Q1",
+    "Q3"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/definicion": [
     "estadística",
-    "descriptive statistics"
+    "descriptive statistics",
+    "resumir datos"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/deteccion-de-valores-atipicos": [
     "outlier",
     "IQR",
-    "atípicos"
+    "atípicos",
+    "valores extremos"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/median-y-mode-sngl": [
     "mediana",
-    "moda"
+    "moda",
+    "MEDIANA"
+  ],
+  "analisis-de-datos/excel/estadistica-descriptiva/moda": [
+    "moda",
+    "MODA.UNO",
+    "mode",
+    "más frecuente",
+    "más repetido"
+  ],
+  "analisis-de-datos/excel/estadistica-descriptiva/muestra-y-poblacion": [
+    "muestra",
+    "población",
+    "sample",
+    "population",
+    "STDEV.S",
+    "DESVEST.M"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/percentile-inc-y-quartile-inc": [
     "percentiles",
     "quartiles",
     "p90",
-    "p25"
+    "p25",
+    "PERCENTIL.INC",
+    "percentil"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/rank-eq-y-rank-avg": [
     "jerarquía",
     "ranking",
-    "empate"
+    "empate",
+    "JERARQUIA.EQV",
+    "JERARQUIA.MEDIA",
+    "puesto"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/stdev-s-y-stdev-p": [
     "desviación estándar",
-    "sample population"
+    "sample population",
+    "STDEV.P",
+    "DESVEST.P",
+    "desviación típica",
+    "standard deviation"
   ],
   "analisis-de-datos/excel/estadistica-descriptiva/var-s-y-var-p": [
-    "varianza"
+    "varianza",
+    "variance",
+    "VAR.S",
+    "VAR.P"
   ],
   "analisis-de-datos/excel/fechas-y-horas/date-y-datevalue": [
     "FECHA",

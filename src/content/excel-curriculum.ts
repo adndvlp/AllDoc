@@ -1,52 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "estadistica-descriptiva",
-    "label": "Estadística descriptiva",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/definicion",
-        "label": "Definición",
-        "description": "Resume distribución, dispersión y relaciones entre variables para interpretar datos."
-      },
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/median-y-mode-sngl",
-        "label": "MEDIAN y MODE.SNGL",
-        "description": "MEDIAN encuentra el centro ordenado; MODE.SNGL devuelve un valor de máxima frecuencia."
-      },
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/stdev-s-y-stdev-p",
-        "label": "STDEV.S y STDEV.P",
-        "description": "Miden dispersión con fórmulas de muestra o población."
-      },
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/var-s-y-var-p",
-        "label": "VAR.S y VAR.P",
-        "description": "Calculan varianza de muestra o población."
-      },
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/percentile-inc-y-quartile-inc",
-        "label": "PERCENTILE.INC y QUARTILE.INC",
-        "description": "Estiman posiciones de distribución usando extremos inclusivos."
-      },
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/correl",
-        "label": "CORREL",
-        "description": "Mide la relación lineal entre dos series numéricas."
-      },
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/rank-eq-y-rank-avg",
-        "label": "RANK.EQ y RANK.AVG",
-        "description": "Asignan posiciones en un conjunto; EQ comparte puesto y AVG promedia los puestos empatados."
-      },
-      {
-        "id": "analisis-de-datos/excel/estadistica-descriptiva/deteccion-de-valores-atipicos",
-        "label": "Detección de valores atípicos",
-        "description": "Una regla estadística marca observaciones inusuales para investigar."
-      }
-    ]
-  },
-  {
     "key": "pronosticos-y-analisis-estadistico",
     "label": "Pronósticos y análisis estadístico",
     "children": [
