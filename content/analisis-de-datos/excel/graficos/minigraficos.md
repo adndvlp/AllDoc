@@ -46,11 +46,18 @@ No lleva título, ejes ni números. Enseña la forma, no las cantidades. Hay de 
 
 1. Pulsa el botón + (Nueva hoja), a la derecha de las pestañas. En la hoja nueva, escribe esta tabla:
 
-```hoja
-datos: [[zona, ene, feb, mar, abr, ''], [Sur, 10, 12, 15, 19, ''], [Este, 40, 38, 41, 39, '']]
-pestana: Hoja1
-mostrar: A1:F3
-seleccionar: F2:F3
+```interfaz
+app: excel
+resaltar: cuadricula
+valores:
+  barra-de-titulo: ventas.xlsx - Excel
+  barra-de-formulas: ' '
+  pestanas: [Hoja1]
+hoja:
+  datos: [[zona, ene, feb, mar, abr, ''], [Sur, 10, 12, 15, 19, ''], [Este, 40, 38, 41, 39, '']]
+  mostrar: A1:F3
+  seleccionar: F2:F3
+  pestana: Hoja1
 descripcion: Una hoja con las ventas de dos zonas en cuatro meses. Sur 10, 12, 15 y 19. Este 40, 38, 41 y 39. Está seleccionado F2:F3, dos celdas vacías a la derecha.
 ```
 

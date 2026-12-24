@@ -9421,131 +9421,341 @@ export const notes: Record<string, Note> = {
           },
           {
             "datos": {
-              "columns": [
-                "A",
-                "B",
-                "C",
-                "D",
-                "E",
-                "F"
-              ],
-              "count": 2,
-              "description": "Una hoja con las ventas de dos zonas en cuatro meses. Sur 10, 12, 15 y 19. Este 40, 38, 41 y 39. Está seleccionado F2:F3, dos celdas vacías a la derecha.",
-              "frozen": 0,
-              "rows": [
+              "app": {
+                "acento": "#107c41",
+                "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+                "id": "excel",
+                "nombre": "Excel",
+                "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+              },
+              "descripcion": "Una hoja con las ventas de dos zonas en cuatro meses. Sur 10, 12, 15 y 19. Este 40, 38, 41 y 39. Está seleccionado F2:F3, dos celdas vacías a la derecha.",
+              "hoja": {
+                "columns": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F"
+                ],
+                "inmovilizadas": 0,
+                "lista": null,
+                "pestana": "Hoja1",
+                "propuesta": null,
+                "relleno": null,
+                "rows": [
+                  {
+                    "cells": [
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A1",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "zona"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B1",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "ene"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "C1",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "feb"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "D1",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "mar"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "E1",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "abr"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "F1",
+                        "selected": false,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 1
+                  },
+                  {
+                    "cells": [
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A2",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "Sur"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B2",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "10"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "C2",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "12"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "D2",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "15"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "E2",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "19"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "F2",
+                        "selected": true,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 2
+                  },
+                  {
+                    "cells": [
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "A3",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "Este"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "B3",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "40"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "C3",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "38"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "D3",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "41"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "E3",
+                        "selected": false,
+                        "tabla": null,
+                        "value": "39"
+                      },
+                      {
+                        "filtrada": false,
+                        "lista": false,
+                        "propuesta": false,
+                        "ref": "F3",
+                        "selected": true,
+                        "tabla": null,
+                        "value": ""
+                      }
+                    ],
+                    "fija": false,
+                    "number": 3
+                  }
+                ],
+                "selection": "F2:F3",
+                "tabla": null
+              },
+              "zonas": [
                 {
-                  "cells": [
-                    {
-                      "ref": "A1",
-                      "selected": false,
-                      "value": "zona"
-                    },
-                    {
-                      "ref": "B1",
-                      "selected": false,
-                      "value": "ene"
-                    },
-                    {
-                      "ref": "C1",
-                      "selected": false,
-                      "value": "feb"
-                    },
-                    {
-                      "ref": "D1",
-                      "selected": false,
-                      "value": "mar"
-                    },
-                    {
-                      "ref": "E1",
-                      "selected": false,
-                      "value": "abr"
-                    },
-                    {
-                      "ref": "F1",
-                      "selected": false,
-                      "value": ""
-                    }
-                  ],
-                  "fija": false,
-                  "number": 1
+                  "activa": null,
+                  "area": "titulo",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "arriba del todo",
+                  "elegido": null,
+                  "en": "Title Bar",
+                  "es": "Barra de título",
+                  "id": "barra-de-titulo",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": "ventas.xlsx - Excel"
                 },
                 {
-                  "cells": [
-                    {
-                      "ref": "A2",
-                      "selected": false,
-                      "value": "Sur"
-                    },
-                    {
-                      "ref": "B2",
-                      "selected": false,
-                      "value": "10"
-                    },
-                    {
-                      "ref": "C2",
-                      "selected": false,
-                      "value": "12"
-                    },
-                    {
-                      "ref": "D2",
-                      "selected": false,
-                      "value": "15"
-                    },
-                    {
-                      "ref": "E2",
-                      "selected": false,
-                      "value": "19"
-                    },
-                    {
-                      "ref": "F2",
-                      "selected": true,
-                      "value": ""
-                    }
-                  ],
-                  "fija": false,
-                  "number": 2
+                  "activa": null,
+                  "area": "cinta",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la barra de título",
+                  "elegido": null,
+                  "en": "Ribbon",
+                  "es": "Cinta de opciones",
+                  "id": "cinta",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": [
+                    "Archivo",
+                    "Inicio",
+                    "Insertar",
+                    "Fórmulas",
+                    "Datos"
+                  ]
                 },
                 {
-                  "cells": [
-                    {
-                      "ref": "A3",
-                      "selected": false,
-                      "value": "Este"
-                    },
-                    {
-                      "ref": "B3",
-                      "selected": false,
-                      "value": "40"
-                    },
-                    {
-                      "ref": "C3",
-                      "selected": false,
-                      "value": "38"
-                    },
-                    {
-                      "ref": "D3",
-                      "selected": false,
-                      "value": "41"
-                    },
-                    {
-                      "ref": "E3",
-                      "selected": false,
-                      "value": "39"
-                    },
-                    {
-                      "ref": "F3",
-                      "selected": true,
-                      "value": ""
-                    }
-                  ],
-                  "fija": false,
-                  "number": 3
+                  "activa": null,
+                  "area": "nombre",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la izquierda de la barra de fórmulas",
+                  "elegido": null,
+                  "en": "Name Box",
+                  "es": "Cuadro de nombres",
+                  "id": "cuadro-de-nombres",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "F2"
+                },
+                {
+                  "activa": null,
+                  "area": "formula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+                  "elegido": null,
+                  "en": "Formula Bar",
+                  "es": "Barra de fórmulas",
+                  "id": "barra-de-formulas",
+                  "prefijo": "fx",
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": " "
+                },
+                {
+                  "activa": null,
+                  "area": "cuadricula",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": true,
+                  "donde": "en el centro",
+                  "elegido": null,
+                  "en": "Grid",
+                  "es": "Cuadrícula",
+                  "id": "cuadricula",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": true,
+                  "valor": null
+                },
+                {
+                  "activa": "Hoja1",
+                  "area": "pestanas",
+                  "boton": {
+                    "en": "New Sheet",
+                    "es": "Nueva hoja",
+                    "texto": "+"
+                  },
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "debajo de la cuadrícula, a la izquierda",
+                  "elegido": null,
+                  "en": "Sheet Tabs",
+                  "es": "Pestañas de hoja",
+                  "id": "pestanas",
+                  "prefijo": null,
+                  "propio": true,
+                  "resaltada": false,
+                  "valor": [
+                    "Hoja1"
+                  ]
+                },
+                {
+                  "activa": null,
+                  "area": "estado",
+                  "boton": null,
+                  "columna": false,
+                  "cuadricula": false,
+                  "donde": "abajo del todo",
+                  "elegido": null,
+                  "en": "Status Bar",
+                  "es": "Barra de estado",
+                  "id": "barra-de-estado",
+                  "prefijo": null,
+                  "propio": false,
+                  "resaltada": false,
+                  "valor": "Listo"
                 }
-              ],
-              "selection": "F2:F3",
-              "sheet": "Hoja1"
+              ]
             },
-            "tipo": "hoja"
+            "tipo": "interfaz"
           },
           {
             "datos": {
