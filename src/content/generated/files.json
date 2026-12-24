@@ -3598,27 +3598,35 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/completitud-y-rangos.mdx",
-      "sha256": "c2a9d748f9a0926025b85865c80f3bbf31a5cdb52965c71a635f2dbdc9c433e8"
+      "sha256": "d86e3da3f5abfe056238c971ddd81d64ed155c2a394d68b83b50807aec93acb0"
     },
     {
       "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/control-de-errores-y-excepciones.mdx",
-      "sha256": "9d026fb946ffe33ffb2ae1a25fd413cca18d01b9582f1e1baed72695cf16b214"
+      "sha256": "61120653b4b41da01c39357d70da2dda980365ed623f72dff68bb08ab7431585"
     },
     {
       "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/cruces-y-conciliacion.mdx",
-      "sha256": "bcd9b14343c6fd8b06cd1eee55462afc592b939d62a22a7bfc688de2bfd34d8d"
+      "sha256": "5be70dd14f8b687af92385152db9c409d2f40b1b7159eaac8a0a19980efdf287"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/cruzar-dos-listas.mdx",
+      "sha256": "01c216553b46598d4a0d9a7f21f5e805cadd545cbf956c271a83bfb48319ba04"
     },
     {
       "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/definicion.mdx",
-      "sha256": "baa075f79710ab39ea52b690a4832cfeec77db72f1ef43511540ff59e85f558e"
+      "sha256": "990245383dffabebed1ec8fd63184eb3bbdbbc474505d251353cfb066f17f39e"
     },
     {
       "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/integridad-referencial.mdx",
-      "sha256": "0f8cc1734ea80f828c29e33a5c2f1307a55d7f8a3234bb05d047e8b850566fd7"
+      "sha256": "af03030353f04d50f550ade37abcbd156ec57ec01c2d3e53d8c102181566899f"
     },
     {
       "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/unicidad-y-granularidad.mdx",
-      "sha256": "7920f81baf666a2c861a1571fa5a13539ac3ee0d0b444f6857af7e4d481a3163"
+      "sha256": "3c57ecfc738f2574971f4e6b17e5dcc3f990d1ce35d8e7f24a2db4c3dc9d3ca7"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/control-de-calidad-y-conciliacion/valores-validos.mdx",
+      "sha256": "a6f60bb7e14c882aa64e45edeea5fcb0c7334ee47fe6dbfd7b299ced287eb79d"
     },
     {
       "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/definicion.mdx",
@@ -19410,11 +19418,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "9c10839a3001bd84cf5a0a581e9c9845062141331dbbea9dd2dba30f4eaf702a"
+      "sha256": "11a042c0d3be2ac177d60c82790fcaca95c5829e08018f82a4e0385735d2f785"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "b098047e014cd694ff82a19de07cfe7598d226752f551606755e9e3a0dfa59fd"
+      "sha256": "11c484900901bc636d58c278e19219bb49e77641135b2512096cfcf22415c85b"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19422,11 +19430,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "21c980a217b5892efd9f6a0ffdae264a2dcb61b3c901a9046cd3da4a1489fa0b"
+      "sha256": "f314e14a86b3c2a7bbea6107d5f8f81d23a2ef659eab0c45c34232353e451bcc"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "7db5c666c4e2b0b52103d334afeaab57d7a6856222eb07a28ebe58be93a5100d"
+      "sha256": "9e271fdd26246664c61892fa08ee754a3f41172e859ba9a083906c2d1b06a249"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19975,10 +19983,6 @@
     {
       "path": "src/content/notes/excel/auditoria-y-rendimiento.ts",
       "sha256": "a8b661a9d39a8fd087f6ba741654abf8ad86317d7eba86896c1386cb24b4f580"
-    },
-    {
-      "path": "src/content/notes/excel/control-de-calidad-y-conciliacion.ts",
-      "sha256": "0c519042cc29bc93bc7d6af299268a8d6e9404a97d2dac8a3b58e8e5fa693766"
     },
     {
       "path": "src/content/notes/excel/macros-y-vba.ts",
@@ -22467,6 +22471,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas.ts",
       "sha256": "01644258344ffdd6351e61aed1a19c7dd65b30ce2bc015d964ccb4a2a6e0d518"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/control-de-calidad-y-conciliacion.ts",
+      "sha256": "e4621de7678498b35c00007157bb2af520b61448430e2f8d702bd71d149103ed"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/dashboards-y-reportes.ts",

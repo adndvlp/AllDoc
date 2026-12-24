@@ -61,7 +61,7 @@ Estas correcciones se comprobaron de nuevo con la auditoría, las cuentas y las 
 - 4 ejemplos ejecutables cotejados con `_salidas.json` en IronCalc 0.9.1. Se hicieron además 173 comprobaciones: 84 fórmulas en el motor, leídas de las fichas publicadas, y 89 cuentas aparte, en Python. Cubren cada cifra de los ejemplos, las figuras, «Comprueba», «Error frecuente» y los ejercicios.
 - Las funciones financieras se repitieron en LibreOffice 24.2.7, con las mismas hojas. Coincidieron todas. No es Excel: confirma las cifras, no los pasos.
 - Se dibujaron las 10 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni hoja supera la anchura estimada que cabe en un celular de 390 px, ajustada con las fichas que ya pasaron o fallaron esa prueba. Es una estimación y no sustituye la prueba visual.
-- La revisión en Chromium a 390 × 844 y 1280 × 800, con las 8 ejecuciones de práctica, se hace en GitHub al publicar este commit. **Su resultado se anota aquí en la entrega siguiente.**
+- La revisión en Chromium a 390 × 844 y 1280 × 800 se hizo después, en GitHub, con la [ejecución 51667518148](https://github.com/adndvlp/AllDoc/actions/runs/51667518148). Pasó completa, con 834 pruebas. Incluye las 20 lecturas de este grupo, 10 fichas en dos pantallas, y las 8 ejecuciones de práctica.
 
 **Sin verificación en la herramienta**, porque aquí no hay Excel de escritorio:
 

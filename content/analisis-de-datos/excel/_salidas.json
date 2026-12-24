@@ -544,6 +544,22 @@
     "funciones-financieras-y-presupuestos/proyeccion-de-cierre/1": {
       "codigo": "=SUM(Targets!B2:B3)+700\n=SUM(Targets!C2:C3)+AVERAGE(Targets!C2:C3)",
       "salida": "1950\n1800"
+    },
+    "control-de-calidad-y-conciliacion/definicion/1": {
+      "codigo": "=SUM(tSales[amount])-SUMPRODUCT(tSales[quantity],tSales[unit_price])",
+      "salida": "0"
+    },
+    "control-de-calidad-y-conciliacion/unicidad-y-granularidad/1": {
+      "codigo": "=ROWS(tSales[order_id])-ROWS(UNIQUE(tSales[order_id]))\n=ROWS(tSales[customer_id])-ROWS(UNIQUE(tSales[customer_id]))",
+      "salida": "0\n4"
+    },
+    "control-de-calidad-y-conciliacion/completitud-y-rangos/1": {
+      "codigo": "=COUNTBLANK(tCustomers[country])\n=COUNTA(tCustomers[country])/ROWS(tCustomers[country])",
+      "salida": "1\n0.8"
+    },
+    "control-de-calidad-y-conciliacion/cruces-y-conciliacion/1": {
+      "codigo": "=SUM(Targets!C2:C3)-SUMIF(tSales[status],\"completed\",tSales[amount])",
+      "salida": "0"
     }
   }
 }

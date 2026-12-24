@@ -4576,31 +4576,63 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/control-de-calidad-y-conciliacion/completitud-y-rangos": [
     "completeness",
     "valid range",
-    "missing"
+    "missing",
+    "faltantes",
+    "celdas vacías",
+    "porcentaje completo"
   ],
   "analisis-de-datos/excel/control-de-calidad-y-conciliacion/control-de-errores-y-excepciones": [
     "exception report",
-    "validar fórmulas"
+    "validar fórmulas",
+    "control de errores",
+    "filas con problemas",
+    "excepciones"
   ],
   "analisis-de-datos/excel/control-de-calidad-y-conciliacion/cruces-y-conciliacion": [
     "reconcile",
     "comparar archivos",
-    "cuadre"
+    "cuadre",
+    "cuadrar",
+    "conciliar",
+    "cruces"
+  ],
+  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/cruzar-dos-listas": [
+    "comparar listas",
+    "comparar dos hojas",
+    "faltantes",
+    "qué falta",
+    "cruce",
+    "diferencias entre listas"
   ],
   "analisis-de-datos/excel/control-de-calidad-y-conciliacion/definicion": [
     "data quality",
     "control totals",
-    "reconciliación"
+    "reconciliación",
+    "calidad de datos",
+    "comprobar datos"
   ],
   "analisis-de-datos/excel/control-de-calidad-y-conciliacion/integridad-referencial": [
     "foreign key",
     "orphan",
-    "missing lookup"
+    "missing lookup",
+    "códigos que no existen",
+    "registro huérfano"
   ],
   "analisis-de-datos/excel/control-de-calidad-y-conciliacion/unicidad-y-granularidad": [
     "primary key",
     "duplicate id",
-    "granularidad"
+    "granularidad",
+    "unicidad",
+    "grain",
+    "qué es una fila"
+  ],
+  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/valores-validos": [
+    "valid range",
+    "valores permitidos",
+    "límites",
+    "valor imposible",
+    "fuera de rango",
+    "conformidad"
   ],
   "analisis-de-datos/excel/dashboards-y-reportes/definicion": [
     "dashboard",

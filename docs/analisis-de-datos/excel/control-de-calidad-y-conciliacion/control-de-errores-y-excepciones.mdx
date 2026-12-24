@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/control-de-calidad-y-conciliacion';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/control-de-calidad-y-conciliacion';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/control-de-calidad-y-conciliacion/control-de-errores-y-excepciones")} />
+<ContentNote note={notes["analisis-de-datos/excel/control-de-calidad-y-conciliacion/control-de-errores-y-excepciones"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Ir al final de los datos","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/ir-al-final-de-los-datos"},{"titulo":"Edición y pegado","href":"/apuntes/analisis-de-datos/excel/edicion-y-pegado/definicion"},{"titulo":"Pegado especial","href":"/apuntes/analisis-de-datos/excel/edicion-y-pegado/pegado-especial"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"IF","href":"/apuntes/analisis-de-datos/excel/funciones-logicas/if"},{"titulo":"IFERROR","href":"/apuntes/analisis-de-datos/excel/nulos-tipos-y-errores/iferror"},{"titulo":"COUNTIF","href":"/apuntes/analisis-de-datos/excel/agregaciones-condicionales/countif"},{"titulo":"FILTER","href":"/apuntes/analisis-de-datos/excel/matrices-dinamicas/filter"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

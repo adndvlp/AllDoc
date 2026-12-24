@@ -1,34 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/definicion": [
-    "data quality",
-    "control totals",
-    "reconciliación"
-  ],
-  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/unicidad-y-granularidad": [
-    "primary key",
-    "duplicate id",
-    "granularidad"
-  ],
-  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/integridad-referencial": [
-    "foreign key",
-    "orphan",
-    "missing lookup"
-  ],
-  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/completitud-y-rangos": [
-    "completeness",
-    "valid range",
-    "missing"
-  ],
-  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/cruces-y-conciliacion": [
-    "reconcile",
-    "comparar archivos",
-    "cuadre"
-  ],
-  "analisis-de-datos/excel/control-de-calidad-y-conciliacion/control-de-errores-y-excepciones": [
-    "exception report",
-    "validar fórmulas"
-  ],
   "analisis-de-datos/excel/auditoria-y-rendimiento/definicion": [
     "formula auditing",
     "performance"

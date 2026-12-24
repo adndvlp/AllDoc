@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "control-de-calidad-y-conciliacion",
-    "label": "Control de calidad y conciliación",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/control-de-calidad-y-conciliacion/definicion",
-        "label": "Definición",
-        "description": "La validación analítica verifica que los datos y cálculos sean completos, coherentes y reconciliables."
-      },
-      {
-        "id": "analisis-de-datos/excel/control-de-calidad-y-conciliacion/unicidad-y-granularidad",
-        "label": "Unicidad y granularidad",
-        "description": "Una clave debe ser única en la tabla que representa una entidad o evento único."
-      },
-      {
-        "id": "analisis-de-datos/excel/control-de-calidad-y-conciliacion/integridad-referencial",
-        "label": "Integridad referencial",
-        "description": "Comprueba que los identificadores de una tabla tengan correspondencia en el catálogo."
-      },
-      {
-        "id": "analisis-de-datos/excel/control-de-calidad-y-conciliacion/completitud-y-rangos",
-        "label": "Completitud y rangos",
-        "description": "Verifica campos obligatorios, límites numéricos y valores permitidos."
-      },
-      {
-        "id": "analisis-de-datos/excel/control-de-calidad-y-conciliacion/cruces-y-conciliacion",
-        "label": "Cruces y conciliación",
-        "description": "Compara registros y totales entre orígenes independientes o niveles de detalle."
-      },
-      {
-        "id": "analisis-de-datos/excel/control-de-calidad-y-conciliacion/control-de-errores-y-excepciones",
-        "label": "Control de errores y excepciones",
-        "description": "Separa filas problemáticas para revisión antes de corregirlas."
-      }
-    ]
-  },
-  {
     "key": "auditoria-y-rendimiento",
     "label": "Auditoría y rendimiento",
     "children": [

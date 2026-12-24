@@ -1452,12 +1452,14 @@ group("analisis-de-datos/excel/funciones-financieras-y-presupuestos",[
   ["proyeccion-de-cierre","Proyección de cierre","Pensabas tardar 60 minutos en auto. A mitad de camino, el mapa del celular dice que llegarás más tarde. Ha juntado lo que ya has tardado con lo que calcula que falta.",55,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/control-de-calidad-y-conciliacion",[
-  ["definicion","Control de calidad y conciliación","La validación analítica verifica que los datos y cálculos sean completos, coherentes y reconciliables.",10,"excel-ironcalc"],
-  ["unicidad-y-granularidad","Unicidad y granularidad","Una clave debe ser única en la tabla que representa una entidad o evento único.",20,"excel-ironcalc"],
-  ["integridad-referencial","Integridad referencial","Comprueba que los identificadores de una tabla tengan correspondencia en el catálogo.",30,"excel-ironcalc"],
-  ["completitud-y-rangos","Completitud y rangos","Verifica campos obligatorios, límites numéricos y valores permitidos.",40,"excel-ironcalc"],
-  ["cruces-y-conciliacion","Cruces y conciliación","Compara registros y totales entre orígenes independientes o niveles de detalle.",50,"excel-ironcalc"],
-  ["control-de-errores-y-excepciones","Control de errores y excepciones","Separa filas problemáticas para revisión antes de corregirlas.",60,"excel-ironcalc"],
+  ["definicion","Control de calidad y conciliación","Por la mañana suben 30 personas al autobús de una excursión. Antes de volver, la guía cuenta los asientos ocupados.",10,"excel-ironcalc"],
+  ["unicidad-y-granularidad","Granularidad","En una boda hay esta lista de invitaciones:",20,"excel-ironcalc"],
+  ["integridad-referencial","Integridad referencial","En el guardarropa de un teatro cuelgan tu abrigo en una percha con número y te dan un papel con el mismo número.",30,"excel-ironcalc"],
+  ["completitud-y-rangos","Completitud","En la inscripción a una carrera, las casillas con asterisco hay que llenarlas:",40,"excel-ironcalc"],
+  ["valores-validos","Valores válidos","En una clínica anotan la temperatura de tres personas:",45,"excel-ironcalc"],
+  ["cruces-y-conciliacion","Conciliación","Ana y Leo viajan juntos y cada uno apunta lo que gastan entre los dos. Al volver comparan sus libretas:",50,"excel-ironcalc"],
+  ["cruzar-dos-listas","Cruzar dos listas","Invitas a tres personas a cenar y vienen tres. ¿Todo bien? Pones las dos listas en una sola:",55,"excel-ironcalc"],
+  ["control-de-errores-y-excepciones","Lista de excepciones","En el control del aeropuerto, todas las maletas pasan por una máquina. Solo algunas se apartan:",60,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/auditoria-y-rendimiento",[
   ["definicion","Auditoría y rendimiento","La auditoría ayuda a rastrear cálculos y el rendimiento reduce trabajo innecesario de recálculo.",10,"excel-ironcalc"],
