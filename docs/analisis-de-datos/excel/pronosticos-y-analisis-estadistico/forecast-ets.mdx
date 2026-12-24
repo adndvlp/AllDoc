@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/pronosticos-y-analisis-estadistico';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/pronosticos-y-analisis-estadistico';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-ets")} />
+<ContentNote note={notes["analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-ets"]} ruta={{"antes":[{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Autorrelleno y series","href":"/apuntes/analisis-de-datos/excel/edicion-y-pegado/autorrelleno-y-series"},{"titulo":"Fórmulas y operadores","href":"/apuntes/analisis-de-datos/excel/formulas-y-operadores/definicion"},{"titulo":"Gráficos","href":"/apuntes/analisis-de-datos/excel/graficos/definicion"},{"titulo":"Líneas","href":"/apuntes/analisis-de-datos/excel/graficos/lineas"},{"titulo":"Pronósticos y análisis estadístico","href":"/apuntes/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion"},{"titulo":"FORECAST.LINEAR","href":"/apuntes/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-linear-y-trend"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

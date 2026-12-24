@@ -591,6 +591,19 @@ test('interfaz · gráficos: los cuadros de Excel y los minigráficos dentro de 
   assert.throws(() => hoja({...grupo, tipo: 'barra'}), /Los tipos son linea, columna y ganancias/);
 });
 
+test('interfaz · Herramientas para análisis: activar el complemento, elegir la herramienta y rellenar Regresión', () => {
+  assert.match(render('interfaz', interfaz({app: 'excel-complementos', valores: {complementos: ['☑ Herramientas para análisis', '☐ Solver']}, descripcion: 'Activar.'}, context)),
+    /Complementos disponibles \(Add-ins available\), en el centro, con un cuadrito por complemento: ☑ Herramientas para análisis, ☐ Solver\./);
+  assert.match(render('interfaz', interfaz({app: 'excel-analisis-de-datos', valores: {funciones: ['Media móvil', 'Regresión']}, elegir: {funciones: 'Regresión'}, descripcion: 'Elegir.'}, context)),
+    /Funciones para análisis \(Analysis Tools\), en el centro, una lista: Media móvil, Regresión \(elegida\)\./);
+  const cuadro = {app: 'excel-regresion', valores: {'rango-y': '$B$1:$B$6', 'rango-x': '$A$1:$A$6', rotulos: '☑ Rótulos'}, descripcion: 'Los dos rangos.'};
+  const html = render('interfaz', interfaz(cuadro, context));
+  assert.match(html, /Rango Y de entrada:<\/span><span[^>]*>\$B\$1:\$B\$6<[\s\S]*Rango X de entrada:<\/span><span[^>]*>\$A\$1:\$A\$6</);
+  assert.match(html, /Rótulos \(Labels\), debajo de los rangos: ☑ Rótulos\./);
+  assert.doesNotMatch(html, /data-zone="salida"/);
+  assert.match(render('interfaz', interfaz({...cuadro, valores: {...cuadro.valores, salida: ['○ Rango de salida', '◉ En una hoja nueva']}}, context)), /data-zone="salida"/);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

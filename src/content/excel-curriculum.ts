@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "pronosticos-y-analisis-estadistico",
-    "label": "Pronósticos y análisis estadístico",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion",
-        "label": "Definición",
-        "description": "Excel permite estimar tendencias y realizar análisis estadísticos con funciones o complementos."
-      },
-      {
-        "id": "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-linear-y-trend",
-        "label": "FORECAST.LINEAR y TREND",
-        "description": "Estiman una relación lineal por mínimos cuadrados."
-      },
-      {
-        "id": "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/promedio-movil",
-        "label": "Promedio móvil",
-        "description": "Suaviza una serie usando una ventana de observaciones consecutivas."
-      },
-      {
-        "id": "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-ets",
-        "label": "FORECAST.ETS",
-        "description": "Estima valores en series temporales mediante suavizado exponencial."
-      },
-      {
-        "id": "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion",
-        "label": "Analysis ToolPak y regresión",
-        "description": "El complemento ofrece procedimientos estadísticos como regresión y estadísticas descriptivas."
-      },
-      {
-        "id": "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/pruebas-de-hipotesis",
-        "label": "Pruebas de hipótesis",
-        "description": "Comparan datos con una hipótesis usando un estadístico y un p-valor."
-      }
-    ]
-  },
-  {
     "key": "importacion-y-conexiones",
     "label": "Importación y conexiones",
     "children": [

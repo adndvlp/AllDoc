@@ -4358,27 +4358,35 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion.mdx",
-      "sha256": "5665867f6c08c8dd37db024cd34a0d83c52a45eee6c925a0268cf4734db89582"
+      "sha256": "9aebe7125f72fc43cb881cf13af133ef982a73bfad105ef8a85d4c97c3835675"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion.mdx",
-      "sha256": "6df9b41b1ca2a603449db8d15f9d0a4b29fd6ed1837e4f8edb8c86a497b2a193"
+      "sha256": "dd825c7276aa9fa9a992bb77089002a294b02c385bad2415c17b13c04707705b"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-ets.mdx",
-      "sha256": "c10dfa2320c1612259eeb10e4e1c2aec089651d2e8e9d5f4e5e9db09059eee56"
+      "sha256": "2b37e161d198ba200a49aa6df825841da0002700ab1b3dbf3f31b3189e4bc5ca"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-linear-y-trend.mdx",
-      "sha256": "c14c9c23da604809a333ec04a29155658f70fe3f3fe0dfe58c0cb735cba18508"
+      "sha256": "96fab79e4401e893047414ecb024993ddd5888eb1af525c1cdba5382742f791c"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/promedio-movil.mdx",
-      "sha256": "58b059d8b10d45846341d0a0ad19df548fb8d86aed82aa71e5e53cde77145e9a"
+      "sha256": "cb282d58a21259054a3dfdde6e3862b8a86cbe5e56bd537bd3b23809e2111e6a"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/pruebas-de-hipotesis.mdx",
-      "sha256": "ba51bf6f97371dd3e0b6e6ea6d3ac444c99c59a0b66b8504a1b8948761408260"
+      "sha256": "2a1c511158eaf563ca7765f66dd6bb0dc64b9d9fe49f23e798075da3a7878d38"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/regresion.mdx",
+      "sha256": "d4ed34ebe459b98fb72def56d338f2fb25fe7ee0d7de275f774cd7c0a93ae9f0"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/t-test.mdx",
+      "sha256": "7554442225301adfd92b5fb4c5e189beb429ee2215a1dd62dd9b143b07dd68da"
     },
     {
       "path": "docs/analisis-de-datos/excel/referencias/absolutas.mdx",
@@ -19278,11 +19286,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "340aa2ffabeaa008750de04e6a129d61aa970993c0aa91d718fe88ebe1fab02e"
+      "sha256": "4fcbca582789c6b9aeca0c85940ea4584308bfa6a5a1c5507f72a7e62bed74c7"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "f399129d7f6f222d6a388412d2cc2fcff78c9d323645f7985e11aa8e4a3987a7"
+      "sha256": "e4b712b4af4de81afd025f6001a111f2cfa674d7fcbd6438e983ae7d6f35f551"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19290,11 +19298,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "ac6b9a242098008393ac444ff79669e992064684b7a310a0e9acc636990ad8e4"
+      "sha256": "d291f450e92605f3fe60a63b06cd6ccc2efc22911e1d87bad2422adf0c7dae8a"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "a2eedbf78e6d03f468ffbbc078c6ed99701fb5103e4beb5fb5548508c04dd2e3"
+      "sha256": "4f39a30562309ad2e84776a3b000b45ebd9a4ad0519d898dc5c29d61d7f12c4a"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19883,10 +19891,6 @@
     {
       "path": "src/content/notes/excel/power-query.ts",
       "sha256": "b864517646e738329af35da4b62b22635ff417b7316b7430a5c783498f42c46c"
-    },
-    {
-      "path": "src/content/notes/excel/pronosticos-y-analisis-estadistico.ts",
-      "sha256": "02d2cf06669bdfa7ce3949660555e82b4b44576178a3eecc5a6d1eb1017a99e3"
     },
     {
       "path": "src/content/notes/google-sheets/agregacion.ts",
@@ -22427,6 +22431,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/ordenar-y-filtrar.ts",
       "sha256": "c8568495be1a60213bd18ebaac222a0e5820bf47746a4ff31b6e841cd2edff5b"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/pronosticos-y-analisis-estadistico.ts",
+      "sha256": "e6f294805289fc9672f91fa62d0cf865f0c331f06a32c5bf5d7f972e70bafc14"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",

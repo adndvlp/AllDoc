@@ -32,6 +32,9 @@ import {excelInsertarGrafico} from './excel-insertar-grafico.ts';
 import {excelElementosDeGrafico} from './excel-elementos-de-grafico.ts';
 import {excelPanelDeFormato} from './excel-panel-de-formato.ts';
 import {excelCrearMinigraficos} from './excel-crear-minigraficos.ts';
+import {excelComplementos} from './excel-complementos.ts';
+import {excelAnalisisDeDatos} from './excel-analisis-de-datos.ts';
+import {excelRegresion} from './excel-regresion.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
@@ -46,4 +49,5 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelAgrupar.id, excelAgrupar], [excelCampoCalculado.id, excelCampoCalculado],
   [excelInsertarSegmentacion.id, excelInsertarSegmentacion], [excelSegmentacion.id, excelSegmentacion], [excelEscalaDeTiempo.id, excelEscalaDeTiempo],
   [excelInsertarGrafico.id, excelInsertarGrafico], [excelElementosDeGrafico.id, excelElementosDeGrafico], [excelPanelDeFormato.id, excelPanelDeFormato],
-  [excelCrearMinigraficos.id, excelCrearMinigraficos]]);
+  [excelCrearMinigraficos.id, excelCrearMinigraficos], [excelComplementos.id, excelComplementos],
+  [excelAnalisisDeDatos.id, excelAnalisisDeDatos], [excelRegresion.id, excelRegresion]]);

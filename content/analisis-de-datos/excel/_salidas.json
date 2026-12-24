@@ -504,6 +504,26 @@
     "estadistica-descriptiva/deteccion-de-valores-atipicos/1": {
       "codigo": "=QUARTILE.INC(tSales[amount],1)\n=QUARTILE.INC(tSales[amount],3)\n=FILTER(tSales[order_id],tSales[amount]>487.5,\"Ninguno\")",
       "salida": "175\n300\n103"
+    },
+    "pronosticos-y-analisis-estadistico/definicion/1": {
+      "codigo": "=AVERAGE(100,120,140)\n=140+20",
+      "salida": "120\n160"
+    },
+    "pronosticos-y-analisis-estadistico/forecast-linear-y-trend/1": {
+      "codigo": "=FORECAST.LINEAR(6,{30,40,30,50,50},{1,2,3,4,5})",
+      "salida": "55"
+    },
+    "pronosticos-y-analisis-estadistico/regresion/1": {
+      "codigo": "=SLOPE({13,17,17,23,25},{1,2,3,4,5})\n=INTERCEPT({13,17,17,23,25},{1,2,3,4,5})\n=RSQ({13,17,17,23,25},{1,2,3,4,5})",
+      "salida": "3\n10\n0.9375"
+    },
+    "pronosticos-y-analisis-estadistico/pruebas-de-hipotesis/1": {
+      "codigo": "=0.5^8",
+      "salida": "0.00390625"
+    },
+    "pronosticos-y-analisis-estadistico/t-test/1": {
+      "codigo": "=T.TEST({10,12,14,11,13},{16,14,13,17,15},2,3)",
+      "salida": "0.017071681"
     }
   }
 }

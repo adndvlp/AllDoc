@@ -1,32 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion": [
-    "forecast",
-    "regresión",
-    "Analysis ToolPak"
-  ],
-  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-linear-y-trend": [
-    "previsión lineal",
-    "tendencia"
-  ],
-  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/promedio-movil": [
-    "moving average",
-    "rolling"
-  ],
-  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-ets": [
-    "ETS",
-    "estacionalidad"
-  ],
-  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion": [
-    "herramientas análisis",
-    "regression",
-    "toolpak"
-  ],
-  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/pruebas-de-hipotesis": [
-    "T.TEST",
-    "significancia",
-    "prueba t"
-  ],
   "analisis-de-datos/excel/importacion-y-conexiones/definicion": [
     "importar",
     "CSV",

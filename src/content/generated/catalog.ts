@@ -1350,12 +1350,14 @@ group("analisis-de-datos/excel/estadistica-descriptiva",[
   ["deteccion-de-valores-atipicos","Detección de valores atípicos","La caja del gráfico es una casa, y a cada lado tiene un jardín que mide una casa y media. Donde acaba el jardín hay una valla. Quien está fuera de la valla está demasiado lejos.",80,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/pronosticos-y-analisis-estadistico",[
-  ["definicion","Pronósticos y análisis estadístico","Excel permite estimar tendencias y realizar análisis estadísticos con funciones o complementos.",10,"excel-ironcalc"],
-  ["forecast-linear-y-trend","FORECAST.LINEAR y TREND","Estiman una relación lineal por mínimos cuadrados.",20,"excel-ironcalc"],
-  ["promedio-movil","Promedio móvil","Suaviza una serie usando una ventana de observaciones consecutivas.",30,"excel-ironcalc"],
-  ["forecast-ets","FORECAST.ETS","Estima valores en series temporales mediante suavizado exponencial.",40,"excel-ironcalc"],
-  ["analysis-toolpak-y-regresion","Analysis ToolPak y regresión","El complemento ofrece procedimientos estadísticos como regresión y estadísticas descriptivas.",50,"excel-ironcalc"],
-  ["pruebas-de-hipotesis","Pruebas de hipótesis","Comparan datos con una hipótesis usando un estadístico y un p-valor.",60,"excel-ironcalc"],
+  ["definicion","Pronósticos y análisis estadístico","Estás en la parada. Han pasado autobuses a las 8:00, a las 8:10 y a las 8:20. Nadie te lo ha dicho, pero esperas otro a las 8:30. Has mirado lo que ya pasó y has supuesto que seguirá igual.",10,"excel-ironcalc"],
+  ["forecast-linear-y-trend","FORECAST.LINEAR","Dibuja un punto por semana. Pon encima una regla, de modo que pase lo más cerca posible de los cinco. Alárgala hasta la semana 6 y mira a qué altura llega.",20,"excel-ironcalc"],
+  ["promedio-movil","Promedio móvil","Escribe las seis ventas una debajo de otra. Recorta en un cartón una ventana por la que se vean tres. Ponla sobre las tres primeras y calcula su media. Baja el cartón una semana: por abajo entra una nueva y por arriba sale la más antigua. Vuelve a calcular.",30,"excel-ironcalc"],
+  ["forecast-ets","FORECAST.ETS","Estos son tres años de la heladería. Cada cuatro trimestres hay una montaña, y cada montaña es 10 más alta que la anterior. Tapa el gráfico con la mano. ¿Cómo dibujarías el cuarto año?",40,"excel-ironcalc"],
+  ["regresion","Regresión lineal","Un bote tiene 10 monedas. Cada semana metes 5. Con esos dos números, 10 al empezar y 5 por semana, cualquiera puede calcular cuántas habrá en cualquier semana. La semana 4 habrá 10 + 5 × 4 = 30.",45,"excel-ironcalc"],
+  ["analysis-toolpak-y-regresion","Herramientas para análisis","Compras un taladro y en la caja hay una bolsa con más puntas. La bolsa es tuya desde el primer día. Solo tienes que abrirla una vez; después, cada trabajo consiste en elegir la punta y usarla.",50,"excel-ironcalc"],
+  ["pruebas-de-hipotesis","Prueba de hipótesis","Imagina que tu amiga no distingue nada y contesta al azar. En cada vaso acierta la mitad de las veces. Dos aciertos seguidos ya cuestan más: la mitad de la mitad. Y cada vaso nuevo vuelve a partir por dos.",60,"excel-ironcalc"],
+  ["t-test","T.TEST","Dos panaderías, Norte y Sur, pesan cuatro panecillos cada una. En los dos dibujos las medias son 20 y 30 gramos. En este, el más ligero de Sur pesa más que cualquiera de Norte:",65,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/importacion-y-conexiones",[
   ["definicion","Importación y conexiones","Excel puede leer archivos y fuentes externas para incorporar datos a una hoja, consulta o modelo.",10,"excel-ironcalc"],

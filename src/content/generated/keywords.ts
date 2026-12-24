@@ -5491,31 +5491,65 @@ export const keywords: Record<string, readonly string[]> = {
     "promote headers"
   ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion": [
+    "Analysis ToolPak",
     "herramientas análisis",
     "regression",
-    "toolpak"
+    "toolpak",
+    "complemento",
+    "Análisis de datos"
   ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion": [
     "forecast",
     "regresión",
-    "Analysis ToolPak"
+    "Analysis ToolPak",
+    "pronóstico",
+    "predecir"
   ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-ets": [
     "ETS",
-    "estacionalidad"
+    "estacionalidad",
+    "PRONOSTICO.ETS",
+    "seasonality",
+    "suavizado exponencial"
   ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/forecast-linear-y-trend": [
     "previsión lineal",
-    "tendencia"
+    "tendencia",
+    "TREND",
+    "PRONOSTICO",
+    "FORECAST"
   ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/promedio-movil": [
     "moving average",
-    "rolling"
+    "rolling",
+    "media móvil"
   ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/pruebas-de-hipotesis": [
     "T.TEST",
     "significancia",
-    "prueba t"
+    "prueba t",
+    "pruebas de hipótesis",
+    "hypothesis test",
+    "valor p",
+    "p-value"
+  ],
+  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/regresion": [
+    "regression",
+    "SLOPE",
+    "INTERCEPT",
+    "RSQ",
+    "PENDIENTE",
+    "INTERSECCION.EJE",
+    "COEFICIENTE.R2",
+    "R cuadrado"
+  ],
+  "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/t-test": [
+    "prueba t",
+    "PRUEBA.T.N",
+    "PRUEBA.T",
+    "comparar medias",
+    "significancia",
+    "student"
   ],
   "analisis-de-datos/excel/referencias/absolutas": [
     "absoluta",
