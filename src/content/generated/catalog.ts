@@ -1432,11 +1432,12 @@ group("analisis-de-datos/excel/dashboards-y-reportes",[
   ["diseno-y-actualizacion","Actualizar un dashboard","En el estadio, el marcador cambia solo con cada gol. En la calle, un bar tiene el resultado en una pizarra, y alguien lo escribe con tiza. Por eso pone también hasta qué minuto llega.",40,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/analisis-de-escenarios",[
-  ["definicion","Análisis de escenarios","El análisis de hipótesis modifica supuestos para explorar resultados posibles.",10,"excel-ironcalc"],
-  ["goal-seek","Goal Seek","Busca el valor de una entrada para que una fórmula alcance un objetivo.",20,"excel-ironcalc"],
-  ["scenario-manager","Scenario Manager","Guarda conjuntos de supuestos y permite alternar entre ellos.",30,"excel-ironcalc"],
-  ["data-tables","Data Tables","Una tabla de datos calcula el resultado para varias alternativas de una o dos entradas.",40,"excel-ironcalc"],
-  ["solver","Solver","Optimiza una fórmula objetivo variando una o más celdas bajo restricciones.",50,"excel-ironcalc"],
+  ["definicion","Análisis de escenarios","Antes de salir miras el mapa del celular. En auto tardas 20 minutos. Pulsas «a pie» y dice 90. No has salido de casa: cambiaste una sola cosa y viste la consecuencia.",10,"excel-ironcalc"],
+  ["goal-seek","Buscar objetivo","Abres la ducha. No sabes cuánto hay que girar la llave, pero sí qué temperatura quieres. Giras un poco, notas el agua y corriges, hasta que está bien.",20,"excel-ironcalc"],
+  ["scenario-manager","Administrador de escenarios","En algunos autos el asiento tiene memoria. El botón 1 guarda tu posición y el 2, la de otra persona. Pulsas uno y el asiento se coloca entero: altura, distancia y respaldo a la vez. La posición que tenía antes se pierde, salvo que esté guardada en otro botón.",30,"excel-ironcalc"],
+  ["data-tables","Tabla de datos","En la tienda de fotocopias hay un cartel. Alguien hizo la misma cuenta una vez por línea, y tú solo buscas la tuya.",40,"excel-ironcalc"],
+  ["tabla-de-datos-con-dos-entradas","Tabla de datos con dos entradas","En la agencia de envíos hay un cartel en la pared. A la izquierda está el peso y arriba, el destino. Pones un dedo en tu peso, otro en tu destino, y donde se cruzan está el precio.",45,"excel-ironcalc"],
+  ["solver","Solver","Preparas la maleta para un viaje en avión. Hay un límite de peso y otro de espacio. No metes solo lo que más te gusta: buscas la mezcla que más te sirve sin pasarte de ninguno de los dos.",50,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/funciones-financieras-y-presupuestos",[
   ["definicion","Funciones financieras y presupuestos","Excel permite comparar flujos de caja, préstamos y presupuestos usando tasas y periodos consistentes.",10,"excel-ironcalc"],

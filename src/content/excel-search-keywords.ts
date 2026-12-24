@@ -1,26 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/analisis-de-escenarios/definicion": [
-    "what-if analysis",
-    "sensibilidad"
-  ],
-  "analisis-de-datos/excel/analisis-de-escenarios/goal-seek": [
-    "buscar objetivo",
-    "goal seek"
-  ],
-  "analisis-de-datos/excel/analisis-de-escenarios/scenario-manager": [
-    "administrador de escenarios",
-    "base",
-    "pesimista"
-  ],
-  "analisis-de-datos/excel/analisis-de-escenarios/data-tables": [
-    "what-if data table",
-    "sensibilidad"
-  ],
-  "analisis-de-datos/excel/analisis-de-escenarios/solver": [
-    "solver",
-    "optimización lineal"
-  ],
   "analisis-de-datos/excel/funciones-financieras-y-presupuestos/definicion": [
     "finance",
     "presupuesto",

@@ -63,6 +63,16 @@ import {excelMedida} from './excel-medida.ts';
 import {excelTarjeta} from './excel-tarjeta.ts';
 import {excelTablero} from './excel-tablero.ts';
 import {excelConexionesDeInforme} from './excel-conexiones-de-informe.ts';
+import {excelBuscarObjetivo} from './excel-buscar-objetivo.ts';
+import {excelEstadoDeLaBusqueda} from './excel-estado-de-la-busqueda.ts';
+import {excelAdministradorDeEscenarios} from './excel-administrador-de-escenarios.ts';
+import {excelAgregarEscenario} from './excel-agregar-escenario.ts';
+import {excelValoresDelEscenario} from './excel-valores-del-escenario.ts';
+import {excelResumenDelEscenario} from './excel-resumen-del-escenario.ts';
+import {excelTablaDeDatos} from './excel-tabla-de-datos.ts';
+import {excelSolver} from './excel-solver.ts';
+import {excelAgregarRestriccion} from './excel-agregar-restriccion.ts';
+import {excelResultadosDeSolver} from './excel-resultados-de-solver.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMoverGrafico.id, excelMoverGrafico], [excelMenu.id, excelMenu],
@@ -88,4 +98,7 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelAdministrarParametros.id, excelAdministrarParametros], [excelImportarDatos.id, excelImportarDatos],
   [excelPowerPivot.id, excelPowerPivot], [excelCrearRelacion.id, excelCrearRelacion], [excelAdministrarRelaciones.id, excelAdministrarRelaciones],
   [excelConfiguracionDeCampoDeValor.id, excelConfiguracionDeCampoDeValor], [excelMedida.id, excelMedida],
-  [excelTarjeta.id, excelTarjeta], [excelTablero.id, excelTablero], [excelConexionesDeInforme.id, excelConexionesDeInforme]]);
+  [excelTarjeta.id, excelTarjeta], [excelTablero.id, excelTablero], [excelConexionesDeInforme.id, excelConexionesDeInforme],
+  [excelBuscarObjetivo.id, excelBuscarObjetivo], [excelEstadoDeLaBusqueda.id, excelEstadoDeLaBusqueda], [excelAdministradorDeEscenarios.id, excelAdministradorDeEscenarios],
+  [excelAgregarEscenario.id, excelAgregarEscenario], [excelValoresDelEscenario.id, excelValoresDelEscenario], [excelResumenDelEscenario.id, excelResumenDelEscenario], [excelTablaDeDatos.id, excelTablaDeDatos],
+  [excelSolver.id, excelSolver], [excelAgregarRestriccion.id, excelAgregarRestriccion], [excelResultadosDeSolver.id, excelResultadosDeSolver]]);

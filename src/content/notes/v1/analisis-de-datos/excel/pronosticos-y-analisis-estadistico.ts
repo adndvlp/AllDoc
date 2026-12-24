@@ -2,7 +2,9 @@
 import type {Note} from '../../../../authoring/contracts.ts';
 export const notes: Record<string, Note> = {
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion": {
-    "anticipa": [],
+    "anticipa": [
+      "solver"
+    ],
     "comprueba": [
       {
         "datos": [

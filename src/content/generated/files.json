@@ -3498,23 +3498,27 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/data-tables.mdx",
-      "sha256": "7cc9be2903a0e010bcdd3c0e203dc556bf7f2c92e426dc0603f7b7dac8b1e077"
+      "sha256": "307f94ba56300a49bbeb1cda46ec180ac81b6fc1ade018e7a6762500f62fc308"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/definicion.mdx",
-      "sha256": "fb32bb77d11d54dc4744b4832cffd161f0b3565321556914c2362f35f7c53f8f"
+      "sha256": "840350516e4bb2679b1219aa967b72ab82de70a0c98e8efcaaa109b206eb9805"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/goal-seek.mdx",
-      "sha256": "c58275215b78164e16328cf3036db1fa68afc4eecae07c5f44c4981f44d4e368"
+      "sha256": "c03b94e86632da3c87451d50d6cec75dc8f43498b2076219e1b9afda6b2b7012"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/scenario-manager.mdx",
-      "sha256": "9234f0120925ed53c0abbf6230f392c11c2053f80881df2f6619d54221207319"
+      "sha256": "b2f298e9f4677c393555d4909aaa221b030bddffd13e2a9cb17ec511f11679c4"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/solver.mdx",
-      "sha256": "282dcfbb73744a9dd2797ec20c6329b43bc4f99b7cafbf446b23b79d5ec792da"
+      "sha256": "f438b9032b29f8b4f3d086efc2168740fd937dec70b8e035ba5257df7fee0672"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/tabla-de-datos-con-dos-entradas.mdx",
+      "sha256": "a656517aeddf51913f1601d0136a3f159591e1fc7eff74a56ed5be73c9e6b7f9"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/coautoria-comentarios-e-historial.mdx",
@@ -4458,7 +4462,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion.mdx",
-      "sha256": "9aebe7125f72fc43cb881cf13af133ef982a73bfad105ef8a85d4c97c3835675"
+      "sha256": "4734e3339e3200a35c8ce9b98f0a6aa636994f6316e991bf48e19f8408c4d512"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion.mdx",
@@ -19386,11 +19390,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "64e1bb7e9f881815622e26b512be78f90ae89f9877bd1ada502cf856f64561ba"
+      "sha256": "b410840e81f737b6fd7488e4e6cbd34e41d2f596dbe45cbcb779760acd4491c9"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "5c76a6d7fb885002803ac285152fe0df9ff6cb8cb0c022cd4915cfc13b71f46b"
+      "sha256": "be450811f7b162758f9e1dd144a11ae5a2c9d2e8da5d84a75b604aa8eaabba6a"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19398,11 +19402,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "ef99b903811aca825421140f0c69c3f09f9a528a044e9659313f68198d4d7cd7"
+      "sha256": "0130ec2df88017da627a81f32c95794e610d69f256f795a2ffd73fbc41a2c161"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "1b9a86d7b2e59ec8b413855a553ca476ae07f8b1a71ab3a0f5eca297c75e40ee"
+      "sha256": "c096ff02b796d9ce6bef6375e5bf89709537cda6ae67425ef684fb7321591e03"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19943,10 +19947,6 @@
     {
       "path": "src/content/notes/dbt/unit-tests-y-contratos.ts",
       "sha256": "2cdf1923ec9168134465b7c5b73f6061ae9e2858d22084d1d41ffdd940ea7e92"
-    },
-    {
-      "path": "src/content/notes/excel/analisis-de-escenarios.ts",
-      "sha256": "596d631251467759ef6f4faa5777818aa97963a35a5fb5d1581328ba02ed6b31"
     },
     {
       "path": "src/content/notes/excel/archivos-colaboracion-y-proteccion.ts",
@@ -22445,6 +22445,10 @@
       "sha256": "33fef8c1cf280cdaf9e09ac5ed195c937e69c75ba1627fac7855654fc0e63b1c"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/analisis-de-escenarios.ts",
+      "sha256": "e9c091406d043ef3942374140c1b659bca13a86af7ed7707cca2fb5bcf91603b"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/busquedas-clasicas.ts",
       "sha256": "01644258344ffdd6351e61aed1a19c7dd65b30ce2bc015d964ccb4a2a6e0d518"
     },
@@ -22534,7 +22538,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/pronosticos-y-analisis-estadistico.ts",
-      "sha256": "b81e0a29eca7b5d75ae0b719b71fad2c38dcc13e11a920a03a5bf5206f5c135e"
+      "sha256": "23ef12fd7b370f37fe6d3876a08cffcdbe781ea29c15a046e670cd21f23c8eb6"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",
@@ -22546,7 +22550,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-dinamicas.ts",
-      "sha256": "073338fb0ae97ff42588f8934ab100510bd4b64455d364131957751148c849b3"
+      "sha256": "21918ce46bdd1f4948d5696090323c959dc13f958e9dd87a2d4bab13aec69983"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/validacion-de-datos.ts",

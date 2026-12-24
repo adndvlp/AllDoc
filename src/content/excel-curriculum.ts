@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "analisis-de-escenarios",
-    "label": "Análisis de escenarios",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/analisis-de-escenarios/definicion",
-        "label": "Definición",
-        "description": "El análisis de hipótesis modifica supuestos para explorar resultados posibles."
-      },
-      {
-        "id": "analisis-de-datos/excel/analisis-de-escenarios/goal-seek",
-        "label": "Goal Seek",
-        "description": "Busca el valor de una entrada para que una fórmula alcance un objetivo."
-      },
-      {
-        "id": "analisis-de-datos/excel/analisis-de-escenarios/scenario-manager",
-        "label": "Scenario Manager",
-        "description": "Guarda conjuntos de supuestos y permite alternar entre ellos."
-      },
-      {
-        "id": "analisis-de-datos/excel/analisis-de-escenarios/data-tables",
-        "label": "Data Tables",
-        "description": "Una tabla de datos calcula el resultado para varias alternativas de una o dos entradas."
-      },
-      {
-        "id": "analisis-de-datos/excel/analisis-de-escenarios/solver",
-        "label": "Solver",
-        "description": "Optimiza una fórmula objetivo variando una o más celdas bajo restricciones."
-      }
-    ]
-  },
-  {
     "key": "funciones-financieras-y-presupuestos",
     "label": "Funciones financieras y presupuestos",
     "children": [

@@ -3696,7 +3696,7 @@ export const notes: Record<string, Note> = {
           },
           {
             "type": "text",
-            "value": ". En completed, las cantidades suman 14 y los precios, 650. El campo calculado multiplica esas sumas y da 14 × 650 = 9100, cuando lo vendido son 1200. Haz esa multiplicación en la tabla de datos, pedido a pedido, y resume después el resultado. En tSales ya está hecha: es amount."
+            "value": ". En completed, las cantidades suman 14 y los precios, 650. El campo calculado multiplica esas sumas y da 14 × 650 = 9100, cuando lo vendido son 1200. Haz esa multiplicación en la propia tabla, pedido a pedido, y resume después el resultado. En tSales ya está hecha: es amount."
           }
         ],
         "tipo": "texto"

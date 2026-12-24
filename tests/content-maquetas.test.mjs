@@ -605,6 +605,30 @@ test('interfaz · Herramientas para análisis: activar el complemento, elegir la
   assert.match(render('interfaz', interfaz({...cuadro, valores: {...cuadro.valores, salida: ['○ Rango de salida', '◉ En una hoja nueva']}}, context)), /data-zone="salida"/);
 });
 
+test('interfaz · análisis de hipótesis: Buscar objetivo, escenarios, Tabla de datos y Solver', () => {
+  const dibuja = (app, valores, elegir) => render('interfaz', interfaz({app, ...(valores && {valores}), ...(elegir && {elegir}), descripcion: 'Un cuadro.'}, context));
+  const objetivo = dibuja('excel-buscar-objetivo', {'definir-la-celda': 'B7', 'con-el-valor': '300', 'cambiando-la-celda': 'B1'});
+  assert.match(objetivo, /Definir la celda:<\/span><span[^>]*>B7<[\s\S]*Con el valor:<\/span><span[^>]*>300<[\s\S]*Cambiando la celda:<\/span><span[^>]*>B1</);
+  // Un campo sin escribir se dibuja vacío, como al abrir el cuadro.
+  assert.match(dibuja('excel-buscar-objetivo'), /data-zone="con-el-valor"/);
+  assert.match(dibuja('excel-estado-de-la-busqueda', {mensaje: 'Ha encontrado una solución.', 'valor-del-objetivo': '300', 'valor-actual': '300'}), /Valor actual \(Current value\), debajo de Valor del objetivo: 300\./);
+  const administrador = dibuja('excel-administrador-de-escenarios', {escenarios: ['Base', 'Alto'], 'celdas-cambiantes': 'B1:B2'}, {escenarios: 'Alto'});
+  assert.match(administrador, /Escenarios \(Scenarios\), a la izquierda, una lista: Base, Alto \(elegida\)\./);
+  assert.match(administrador, /: Mostrar, Cerrar\./);
+  assert.doesNotMatch(administrador, /data-zone="comentario"/);
+  assert.match(dibuja('excel-agregar-escenario', {nombre: 'Base', 'celdas-cambiantes': 'B1:B2'}), /Nombre del escenario \(Scenario name\), debajo de la barra de título: Base\./);
+  assert.match(dibuja('excel-valores-del-escenario', {valores: ['$B$1: 10', '$B$2: 50']}), /\$B\$1: 10, \$B\$2: 50\.[\s\S]*Aceptar, Cancelar, Agregar\./);
+  assert.match(dibuja('excel-resumen-del-escenario', {'celdas-de-resultado': 'B7'}), /Tipo de informe \(Report type\)[^<]*: ◉ Resumen, ○ Informe de tabla dinámica de escenario\./);
+  const tabla = dibuja('excel-tabla-de-datos', {'celda-de-entrada-columna': '$B$1'});
+  assert.match(tabla, /Celda de entrada \(columna\):<\/span><span[^>]*>\$B\$1</);
+  assert.match(tabla, /data-zone="celda-de-entrada-fila"/);
+  const solver = dibuja('excel-solver', {objetivo: '$D$4', variables: '$B$2:$B$3', restricciones: ['$C$2 <= 40', '$B$2:$B$3 = entero'], metodo: 'Simplex LP ▾'});
+  assert.match(solver, /Establecer objetivo:<\/span><span[^>]*>\$D\$4<[\s\S]*◉ Máx/);
+  assert.match(solver, /Sujeto a las restricciones \(Subject to the Constraints\), en el centro, una lista: \$C\$2 (<=|&lt;=) 40, \$B\$2:\$B\$3 = entero\./);
+  assert.match(dibuja('excel-agregar-restriccion', {referencia: '$C$2', restriccion: '40'}), /Relación \(Relationship\), en el centro, una lista desplegable: (<=|&lt;=) ▾\./);
+  assert.match(dibuja('excel-resultados-de-solver', {mensaje: 'Solver encontró una solución.'}), /◉ Conservar solución de Solver, ○ Restaurar valores originales\./);
+});
+
 test('interfaz · importar: Guardar como, vista previa, Navegador, panel, origen, base de datos y Editor de Power Query', () => {
   const dibuja = (app, valores, elegir) => render('interfaz', interfaz({app, valores, ...(elegir && {elegir}), descripcion: 'Una maqueta de prueba.'}, context));
   const guardar = dibuja('excel-guardar-como', {carpeta: 'Documentos', 'nombre-de-archivo': 'products', tipo: 'CSV UTF-8 (delimitado por comas)'});

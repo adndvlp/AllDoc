@@ -4447,24 +4447,47 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/excel/analisis-de-escenarios/data-tables": [
     "what-if data table",
-    "sensibilidad"
+    "sensibilidad",
+    "data table",
+    "análisis de sensibilidad",
+    "tabla de una variable"
   ],
   "analisis-de-datos/excel/analisis-de-escenarios/definicion": [
     "what-if analysis",
-    "sensibilidad"
+    "sensibilidad",
+    "análisis de hipótesis",
+    "qué pasaría si",
+    "simular"
   ],
   "analisis-de-datos/excel/analisis-de-escenarios/goal-seek": [
     "buscar objetivo",
-    "goal seek"
+    "goal seek",
+    "búsqueda de objetivo",
+    "punto de equilibrio",
+    "calcular al revés"
   ],
   "analisis-de-datos/excel/analisis-de-escenarios/scenario-manager": [
     "administrador de escenarios",
     "base",
-    "pesimista"
+    "pesimista",
+    "optimista",
+    "scenario manager",
+    "resumen de escenarios"
   ],
   "analisis-de-datos/excel/analisis-de-escenarios/solver": [
     "solver",
-    "optimización lineal"
+    "optimización lineal",
+    "maximizar",
+    "minimizar",
+    "restricciones",
+    "programación lineal"
+  ],
+  "analisis-de-datos/excel/analisis-de-escenarios/tabla-de-datos-con-dos-entradas": [
+    "two-variable data table",
+    "tabla de dos variables",
+    "tabla de doble entrada",
+    "sensibilidad",
+    "cruzar dos supuestos"
   ],
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/coautoria-comentarios-e-historial": [
     "coauthoring",
