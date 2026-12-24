@@ -1,5 +1,8 @@
+import {Fragment} from 'react';
 import type {CSSProperties} from 'react';
 import type {Mini, validate} from './validate';
+import {tiposDeColumna} from './vista';
+import type {TipoDeColumna, Vista} from './vista';
 import styles from './styles.module.css';
 
 type Datos = ReturnType<typeof validate>;
@@ -33,8 +36,11 @@ function Sparkline({mini: {tipo, valores, min, max, marcadores}}: {mini: Mini}) 
 }
 
 // Texto de cada zona para quien no ve la maqueta: nombre, nombre en inglés, dónde está y qué muestra.
-function describe(zone: Zona, hoja: Datos['hoja']) {
-  const shown = zone.cuadricula && hoja
+function describe(zone: Zona, hoja: Datos['hoja'], vista?: Vista) {
+  const shown = zone.previa && vista
+    ? `columnas ${vista.columnas.map(column => `${column.nombre}, de tipo ${tiposDeColumna[column.tipo].nombre}${column.elegida ? ' (elegida)' : ''}`).join('; ')}`
+      + vista.filas.map((row, i) => `; fila ${i + 1}: ${row.map(cell => cell.valor || 'vacía').join(', ')}`).join('')
+    : zone.cuadricula && hoja
     ? hoja.rows.flatMap(row => row.cells.map(cell => `${cell.ref} ${cell.value || 'vacía'}${cell.selected ? ' (seleccionada)' : ''}`)).join(', ')
       + (hoja.inmovilizadas ? `; ${hoja.inmovilizadas === 1 ? 'la fila 1 queda inmovilizada' : `las filas 1 a ${hoja.inmovilizadas} quedan inmovilizadas`} encima de la parte desplazada` : '')
       + (hoja.relleno ? `; el controlador de relleno, un cuadrito, está en la esquina inferior derecha de ${hoja.relleno}` : '')
@@ -72,17 +78,38 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
   </table></div>;
 }
 
+// Los tipos con número o letras llevan su rótulo; la fecha, el reloj y la tabla se dibujan.
+function TypeIcon({tipo}: {tipo: TipoDeColumna}) {
+  const text = tiposDeColumna[tipo].icono;
+  return <span className={styles.type}>{text ?? <svg viewBox="0 0 16 14" width="16" height="14" fill="none" stroke="currentColor" strokeWidth="1.5">
+    {tipo === 'tabla' ? <path d="M1 1h14v12H1zM1 5h14M1 9h14M6 5v8" /> : <path d="M1 2.5h11V13H1zM1 6h11M4 0v4M9 0v4" />}
+    {tipo === 'fecha-hora' && <><circle cx="11.5" cy="9.5" r="3.7" fill="#000" /><path d="M11.5 7.5v2h1.7" /></>}
+  </svg>}</span>;
+}
+
+// La vista previa del Editor de Power Query no tiene letras de columna: cada encabezado lleva el icono de su tipo, el nombre y su botón.
+function Preview({vista}: {vista: Vista}) {
+  return <div className={styles.scroll}><table className={styles.grid} data-preview="true">
+    <thead><tr><td />{vista.columnas.map(column => <th key={column.nombre} data-chosen={column.elegida || undefined}>
+      <TypeIcon tipo={column.tipo} />{' '}{column.nombre.split(/(?<=_)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}
+      {'\u00a0'}{column.tipo === 'tabla' ? <svg className={styles.expand} viewBox="0 0 16 12" width="16" height="12" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M7 11V3H2M4.5.5 2 3l2.5 2.5M9 11V3h5M11.5.5 14 3l-2.5 2.5" /></svg> : <span className={styles.arrow}>▾</span>}</th>)}</tr></thead>
+    <tbody>{vista.filas.map((row, i) => <tr key={i}><th>{i + 1}</th>{row.map((cell, j) =>
+      <td key={j} data-type={vista.columnas[j].tipo} data-kind={cell.clase} data-chosen={vista.columnas[j].elegida || undefined}>{cell.valor}</td>)}</tr>)}</tbody>
+  </table></div>;
+}
+
 /** Maqueta común a todas las aplicaciones. La apariencia llega en los datos validados. */
 export default function InterfaceView({datos}: {datos: Datos}) {
   // Una zona sin nada que mostrar, como la lista de un botón que no la abre, no se dibuja ni se describe.
-  const zonas = datos.zonas.filter(zone => zone.cuadricula || zone.valor !== null);
+  const zonas = datos.zonas.filter(zone => zone.cuadricula || zone.previa || zone.valor !== null);
   const frame = {'--app-accent': datos.app.acento, gridTemplateAreas: datos.app.plantilla, gridTemplateColumns: datos.app.columnas} as CSSProperties;
   return <figure className={styles.mockup} data-content-interface={datos.app.id}>
     <div className={styles.frame} style={frame} aria-hidden="true">
       {zonas.map(zone => <div key={zone.id} className={styles.zone} style={{gridArea: zone.area}}
         data-zone={zone.id} data-highlight={zone.resaltada || undefined}>
         {zone.resaltada && <span className={styles.callout}>{`${zone.es} (${zone.en})`}</span>}
-        {zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || undefined}>
+        {zone.previa && datos.vista ? <Preview vista={datos.vista} /> : zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || undefined}>
           {zone.prefijo && <span className={styles.prefix}>{zone.prefijo}</span>}
           {Array.isArray(zone.valor)
             ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || item === zone.elegido || undefined}>{item}</span>)
@@ -93,7 +120,7 @@ export default function InterfaceView({datos}: {datos: Datos}) {
     </div>
     <ul className="sr-only">
       <li>{`Maqueta de ${datos.app.nombre}.`}</li>
-      {zonas.map(zone => <li key={zone.id}>{describe(zone, datos.hoja)}</li>)}
+      {zonas.map(zone => <li key={zone.id}>{describe(zone, datos.hoja, datos.vista)}</li>)}
     </ul>
     {/* La descripción es para quien no ve la maqueta: el texto de la ficha ya la explica a quien la ve. */}
     <figcaption className="sr-only">{datos.descripcion}</figcaption>

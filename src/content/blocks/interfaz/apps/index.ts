@@ -42,6 +42,18 @@ import {excelConsultasYConexiones} from './excel-consultas-y-conexiones.ts';
 import {excelOrigenDeDatos} from './excel-origen-de-datos.ts';
 import {excelConectarBaseDeDatos} from './excel-conectar-base-de-datos.ts';
 import {excelEditorDePowerQuery} from './excel-editor-de-power-query.ts';
+import {excelTipoConConfiguracionRegional} from './excel-tipo-con-configuracion-regional.ts';
+import {excelFiltrarFilas} from './excel-filtrar-filas.ts';
+import {excelColumnaPersonalizada} from './excel-columna-personalizada.ts';
+import {excelColumnaCondicional} from './excel-columna-condicional.ts';
+import {excelReemplazarValores} from './excel-reemplazar-valores.ts';
+import {excelAgruparPor} from './excel-agrupar-por.ts';
+import {excelCombinarConsultas} from './excel-combinar-consultas.ts';
+import {excelAnexar} from './excel-anexar.ts';
+import {excelColumnaDinamica} from './excel-columna-dinamica.ts';
+import {excelEditorAvanzado} from './excel-editor-avanzado.ts';
+import {excelAdministrarParametros} from './excel-administrar-parametros.ts';
+import {excelImportarDatos} from './excel-importar-datos.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
@@ -59,4 +71,9 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelCrearMinigraficos.id, excelCrearMinigraficos], [excelComplementos.id, excelComplementos],
   [excelAnalisisDeDatos.id, excelAnalisisDeDatos], [excelRegresion.id, excelRegresion],
   [excelGuardarComo.id, excelGuardarComo], [excelImportarTexto.id, excelImportarTexto], [excelNavegador.id, excelNavegador], [excelConsultasYConexiones.id, excelConsultasYConexiones],
-  [excelOrigenDeDatos.id, excelOrigenDeDatos], [excelConectarBaseDeDatos.id, excelConectarBaseDeDatos], [excelEditorDePowerQuery.id, excelEditorDePowerQuery]]);
+  [excelOrigenDeDatos.id, excelOrigenDeDatos], [excelConectarBaseDeDatos.id, excelConectarBaseDeDatos], [excelEditorDePowerQuery.id, excelEditorDePowerQuery],
+  [excelTipoConConfiguracionRegional.id, excelTipoConConfiguracionRegional], [excelFiltrarFilas.id, excelFiltrarFilas],
+  [excelColumnaPersonalizada.id, excelColumnaPersonalizada], [excelColumnaCondicional.id, excelColumnaCondicional],
+  [excelReemplazarValores.id, excelReemplazarValores], [excelAgruparPor.id, excelAgruparPor], [excelCombinarConsultas.id, excelCombinarConsultas],
+  [excelAnexar.id, excelAnexar], [excelColumnaDinamica.id, excelColumnaDinamica], [excelEditorAvanzado.id, excelEditorAvanzado],
+  [excelAdministrarParametros.id, excelAdministrarParametros], [excelImportarDatos.id, excelImportarDatos]]);

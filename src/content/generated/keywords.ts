@@ -5499,53 +5499,175 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/power-query/append": [
     "append",
     "anexar consultas",
-    "union all"
+    "union all",
+    "juntar meses",
+    "una tabla debajo de otra"
   ],
   "analisis-de-datos/excel/power-query/carga-y-actualizacion": [
     "close load",
     "only connection",
-    "refresh"
+    "refresh",
+    "cargar en",
+    "load to",
+    "solo conexión",
+    "importar datos",
+    "cerrar y cargar en"
+  ],
+  "analisis-de-datos/excel/power-query/columna-condicional": [
+    "conditional column",
+    "si entonces",
+    "clasificar filas",
+    "agregar cláusula",
+    "else if"
   ],
   "analisis-de-datos/excel/power-query/columna-personalizada-y-condicional": [
     "custom column",
-    "conditional column"
+    "conditional column",
+    "columna calculada en una consulta",
+    "fórmula en el editor",
+    "agregar columna"
+  ],
+  "analisis-de-datos/excel/power-query/configuracion-regional": [
+    "locale",
+    "fecha americana",
+    "día y mes cambiados",
+    "coma decimal",
+    "using locale",
+    "formato de fecha de otro país"
   ],
   "analisis-de-datos/excel/power-query/definicion": [
     "get and transform",
     "ETL",
-    "Power Query"
+    "Power Query",
+    "editor de Power Query",
+    "limpiar datos cada mes"
+  ],
+  "analisis-de-datos/excel/power-query/elegir-columnas": [
+    "remove other columns",
+    "choose columns",
+    "elegir columnas",
+    "seleccionar columnas",
+    "quitar columnas"
+  ],
+  "analisis-de-datos/excel/power-query/encabezados": [
+    "promote headers",
+    "usar la primera fila como encabezado",
+    "Columna1",
+    "encabezados de una consulta",
+    "Use First Row as Headers"
   ],
   "analisis-de-datos/excel/power-query/filtrar-y-seleccionar-columnas": [
     "remove columns",
-    "filter rows"
+    "filter rows",
+    "filtrar filas",
+    "solo completados",
+    "filas filtradas"
   ],
   "analisis-de-datos/excel/power-query/group-by": [
     "agrupar",
-    "group by"
+    "group by",
+    "total por estado",
+    "resumir filas",
+    "sumar por grupo"
   ],
   "analisis-de-datos/excel/power-query/limpiar-texto-null-y-duplicados": [
     "trim",
     "clean",
     "replace null",
-    "remove duplicates"
+    "remove duplicates",
+    "lista única",
+    "valores únicos",
+    "duplicados quitados"
   ],
   "analisis-de-datos/excel/power-query/merge": [
     "merge",
     "join",
-    "combinar consultas"
+    "combinar consultas",
+    "unir por una columna",
+    "traer un nombre",
+    "externa izquierda"
+  ],
+  "analisis-de-datos/excel/power-query/parametros": [
+    "query parameter",
+    "administrar parámetros",
+    "manage parameters",
+    "valor actual",
+    "consulta con parámetro",
+    "límite que cambia"
   ],
   "analisis-de-datos/excel/power-query/parametros-y-lenguaje-m": [
     "M language",
     "applied steps",
-    "parameter"
+    "parameter",
+    "editor avanzado",
+    "advanced editor",
+    "código de una consulta",
+    "let in"
+  ],
+  "analisis-de-datos/excel/power-query/pasos-aplicados": [
+    "applied steps",
+    "deshacer un paso",
+    "borrar un paso",
+    "editar una consulta",
+    "historial de cambios"
+  ],
+  "analisis-de-datos/excel/power-query/pivot": [
+    "pivot column",
+    "dinamizar columna",
+    "de largo a ancho",
+    "columna de valores",
+    "valores como encabezados"
   ],
   "analisis-de-datos/excel/power-query/pivot-y-unpivot": [
     "despivotar",
-    "normalizar columnas"
+    "normalizar columnas",
+    "unpivot",
+    "anular dinamización",
+    "de ancho a largo",
+    "atributo y valor"
+  ],
+  "analisis-de-datos/excel/power-query/recortar-y-limpiar-texto": [
+    "trim",
+    "clean",
+    "minúsculas",
+    "mayúsculas",
+    "formato de texto",
+    "espacios al final",
+    "text.trim"
+  ],
+  "analisis-de-datos/excel/power-query/referencia-de-una-consulta": [
+    "reference",
+    "duplicate",
+    "duplicar una consulta",
+    "consulta que depende de otra",
+    "reutilizar pasos"
+  ],
+  "analisis-de-datos/excel/power-query/tipos-de-combinacion": [
+    "join kind",
+    "inner join",
+    "left join",
+    "anti join",
+    "full outer",
+    "interna",
+    "anti izquierda",
+    "clientes sin pedidos"
   ],
   "analisis-de-datos/excel/power-query/tipos-y-encabezados": [
     "changed type",
-    "promote headers"
+    "promote headers",
+    "data type",
+    "tipo cambiado",
+    "cambiar el tipo",
+    "número entero",
+    "fecha y hora"
+  ],
+  "analisis-de-datos/excel/power-query/valor-null": [
+    "null",
+    "replace null",
+    "reemplazar los valores",
+    "replace values",
+    "celda vacía en una consulta",
+    "sin dato"
   ],
   "analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion": [
     "Analysis ToolPak",

@@ -624,8 +624,52 @@ test('interfaz · importar: Guardar como, vista previa, Navegador, panel, origen
   assert.match(sql, /Servidor:<\/span><span[^>]*>tienda-srv</);
   assert.doesNotMatch(sql, /data-zone="(dsn|usuario|contrasena)"/);
   assert.match(dibuja('excel-conectar-base-de-datos', {dsn: 'tienda'}), /Nombre del origen de datos \(DSN\) \(Data source name \(DSN\)\), en el cuadro Desde ODBC: tienda\./);
-  const editor = {encabezados: ['123 code', '123 amount'], menu: ['Número entero', 'Texto'], filas: ['123 │ 200'], pasos: ['Origen', 'Tipo cambiado']};
-  assert.match(dibuja('excel-editor-de-power-query', editor, {menu: 'Texto'}), /Menú de tipos \(Data type menu\), debajo del icono del tipo, al pulsarlo: Número entero, Texto \(elegida\)\./);
+});
+
+test('interfaz · la vista previa del Editor de Power Query lleva nombres, tipos y filas numeradas', () => {
+  const dibuja = (vista, extra = {}) => render('interfaz', interfaz({app: 'excel-editor-de-power-query', vista, descripcion: 'La vista previa.', ...extra}, context));
+  const html = dibuja({columnas: {order_id: 'entero', order_date: 'fecha', country: 'texto', tCustomers: 'tabla'}, filas: [[101, '05/01/2026', null, 'Table'], [102, 'Error', 'Spain', 'Table']], elegir: 'country'},
+    {valores: {menu: ['123 Número entero', 'ABC Texto'], pasos: ['Origen', 'Tipo cambiado'], estado: '4 columnas, 2 filas'}, elegir: {menu: 'ABC Texto'}});
+  // El icono del tipo acompaña al nombre, y el nombre puede partirse tras el guion bajo para caber en un celular.
+  assert.match(html, /<th><span class="type">123<\/span> order_<wbr\/>id/);
+  assert.equal(html.match(/<svg viewBox="0 0 16 14"/g).length, 2);
+  assert.match(html, /<th data-chosen="true"><span class="type">ABC<\/span> country/);
+  assert.match(html, /<td data-type="texto" data-kind="nulo" data-chosen="true">null<\/td>/);
+  assert.match(html, /<td data-type="fecha" data-kind="error">Error<\/td>/);
+  assert.match(html, /<td data-type="tabla" data-kind="enlace">Table<\/td>/);
+  assert.match(html, /Vista previa de los datos \(Data preview\), en el centro de la ventana: columnas order_id, de tipo Número entero; order_date, de tipo Fecha; country, de tipo Texto \(elegida\); tCustomers, de tipo Tabla; fila 1: 101, 05\/01\/2026, null, Table; fila 2: 102, Error, Spain, Table\./);
+  assert.match(html, /Menú de la columna \(Column menu\)[^<]*: 123 Número entero, ABC Texto \(elegida\)\./);
+  // Sin vista, la zona no se dibuja, y las zonas opcionales tampoco.
+  const solo = render('interfaz', interfaz({app: 'excel-editor-de-power-query', valores: {pasos: ['Origen']}, descripcion: 'Solo los pasos.'}, context));
+  assert.doesNotMatch(solo, /data-zone="(vista-previa|consultas|formula|estado|lista|menu)"/);
+  assert.throws(() => dibuja({columnas: {a: 'número'}, filas: []}), /El tipo «número» de «a» no existe/);
+  assert.throws(() => dibuja({columnas: {a: 'texto'}, filas: [[1, 2]]}), /La fila 1 de vista.filas necesita 1 valores/);
+  assert.throws(() => dibuja({columnas: {a: 'texto'}, filas: [], elegir: 'b'}), /«b» no está en vista.columnas/);
+  assert.throws(() => interfaz({app: 'excel', vista: {columnas: {a: 'texto'}, filas: []}, descripcion: 'x'}, context), /no tiene vista previa/);
+});
+
+test('interfaz · los cuadros del Editor de Power Query dibujan sus campos con el rótulo de Excel', () => {
+  const dibuja = (app, valores, elegir) => render('interfaz', interfaz({app, valores, ...(elegir ? {elegir} : {}), descripcion: 'Un cuadro.'}, context));
+  assert.match(dibuja('excel-tipo-con-configuracion-regional', {'tipo-de-datos': 'Fecha', 'configuracion-regional': 'Inglés (Estados Unidos)'}), /Configuración regional \(Locale\), debajo del tipo de datos: Inglés \(Estados Unidos\)\./);
+  const filas = dibuja('excel-filtrar-filas', {columna: 'amount', condicion: 'es mayor o igual que', 'clase-de-valor': 'Parámetro ▾', valor: 'minimo'});
+  assert.match(filas, /Conservar las filas donde:<\/span><span[^>]*>amount</);
+  assert.match(filas, /Valor \(Value\), a la derecha del botón: minimo\./);
+  assert.doesNotMatch(filas, /data-zone="lista"/);
+  assert.match(dibuja('excel-columna-personalizada', {nombre: 'neto', formula: '= [a] - [b]', 'columnas-disponibles': ['a', 'b']}), /Fórmula de columna personalizada \(Custom column formula\), debajo del nombre: = \[a\] - \[b\]\./);
+  const condicional = dibuja('excel-columna-condicional', {nombre: 'talla', 'clausula-1': ['kilos', 'es mayor que', '10', 'grande'], 'de-lo-contrario': 'normal'});
+  assert.match(condicional, /De lo contrario \(Else\), debajo de todas las cláusulas: normal\./);
+  assert.doesNotMatch(condicional, /data-zone="clausula-2"/);
+  assert.match(dibuja('excel-reemplazar-valores', {'valor-que-buscar': 'null', 'reemplazar-con': 'sin país'}), /Valor que buscar \(Value To Find\)[^<]*: null\./);
+  const grupo = dibuja('excel-agrupar-por', {agrupacion: 'status', nombre: 'ventas', operacion: 'Suma', columna: 'amount'});
+  assert.match(grupo, /Operación \(Operation\), a la derecha del nombre: Suma\./);
+  assert.doesNotMatch(grupo, /data-zone="(segunda-agregacion|agregar-agregacion)"/);
+  assert.match(dibuja('excel-combinar-consultas', {'primera-tabla': ['order_id', 'customer_id'], 'segunda-tabla': ['customer_id', 'name'], 'tipo-de-combinacion': 'Interna'},
+    {'primera-tabla': 'customer_id', 'segunda-tabla': 'customer_id'}), /Primera tabla \(First table\), debajo de la barra de título: order_id, customer_id \(elegida\)\./);
+  assert.match(dibuja('excel-anexar', {'primera-tabla': 'enero', 'segunda-tabla': 'febrero'}), /Cantidad de tablas \(Number of tables\)[^<]*: ◉ Dos tablas, ○ Tres o más tablas\./);
+  assert.doesNotMatch(dibuja('excel-columna-dinamica', {'columna-de-valores': 'amount'}), /data-zone="funcion"/);
+  assert.match(dibuja('excel-editor-avanzado', {consulta: 'ventas', codigo: ['let', '    Origen = 1', 'in', '    Origen']}), /<span class="item">    Origen = 1<\/span>/);
+  assert.match(dibuja('excel-administrar-parametros', {lista: ['minimo'], nombre: 'minimo', tipo: 'Número decimal', 'valor-actual': '200'}), /Valor actual \(Current Value\)[^<]*: 200\./);
+  assert.match(dibuja('excel-importar-datos', {como: ['◉ Tabla', '○ Crear solo conexión'], donde: ['◉ Nueva hoja de cálculo']}), /¿Dónde desea situar los datos\?/);
 });
 
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {

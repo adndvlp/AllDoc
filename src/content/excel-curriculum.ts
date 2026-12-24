@@ -1,67 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "power-query",
-    "label": "Power Query",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/power-query/definicion",
-        "label": "Definición",
-        "description": "Power Query importa y transforma datos mediante pasos que pueden ejecutarse nuevamente al actualizar."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/tipos-y-encabezados",
-        "label": "Tipos y encabezados",
-        "description": "Permite promover encabezados y asignar tipos para evitar comparaciones incorrectas."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/filtrar-y-seleccionar-columnas",
-        "label": "Filtrar y seleccionar columnas",
-        "description": "Los pasos limitan filas o columnas de la salida."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/columna-personalizada-y-condicional",
-        "label": "Columna personalizada y condicional",
-        "description": "Crea columnas calculadas mediante expresiones de M o reglas de interfaz."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/limpiar-texto-null-y-duplicados",
-        "label": "Limpiar texto, null y duplicados",
-        "description": "Transformaciones como Recortar, Limpiar y Quitar duplicados modifican la salida de forma repetible."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/group-by",
-        "label": "Group By",
-        "description": "Agrupa filas según claves y calcula agregados por grupo."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/merge",
-        "label": "Merge",
-        "description": "Combina consultas por claves mediante un tipo de unión y permite expandir columnas de la tabla relacionada."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/append",
-        "label": "Append",
-        "description": "Apila registros de consultas compatibles por nombre de columna."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/pivot-y-unpivot",
-        "label": "Pivot y Unpivot",
-        "description": "Pivot convierte valores en encabezados; Unpivot convierte encabezados en pares atributo/valor."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/parametros-y-lenguaje-m",
-        "label": "Parámetros y lenguaje M",
-        "description": "M expresa cada transformación; un parámetro permite reutilizar valores en consultas."
-      },
-      {
-        "id": "analisis-de-datos/excel/power-query/carga-y-actualizacion",
-        "label": "Carga y actualización",
-        "description": "Cerrar y cargar entrega el resultado a una hoja o conexión/modelo si está disponible."
-      }
-    ]
-  },
-  {
     "key": "modelo-de-datos-y-power-pivot",
     "label": "Modelo de datos y Power Pivot",
     "children": [

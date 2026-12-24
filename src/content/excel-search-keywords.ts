@@ -1,56 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/power-query/definicion": [
-    "get and transform",
-    "ETL",
-    "Power Query"
-  ],
-  "analisis-de-datos/excel/power-query/tipos-y-encabezados": [
-    "changed type",
-    "promote headers"
-  ],
-  "analisis-de-datos/excel/power-query/filtrar-y-seleccionar-columnas": [
-    "remove columns",
-    "filter rows"
-  ],
-  "analisis-de-datos/excel/power-query/columna-personalizada-y-condicional": [
-    "custom column",
-    "conditional column"
-  ],
-  "analisis-de-datos/excel/power-query/limpiar-texto-null-y-duplicados": [
-    "trim",
-    "clean",
-    "replace null",
-    "remove duplicates"
-  ],
-  "analisis-de-datos/excel/power-query/group-by": [
-    "agrupar",
-    "group by"
-  ],
-  "analisis-de-datos/excel/power-query/merge": [
-    "merge",
-    "join",
-    "combinar consultas"
-  ],
-  "analisis-de-datos/excel/power-query/append": [
-    "append",
-    "anexar consultas",
-    "union all"
-  ],
-  "analisis-de-datos/excel/power-query/pivot-y-unpivot": [
-    "despivotar",
-    "normalizar columnas"
-  ],
-  "analisis-de-datos/excel/power-query/parametros-y-lenguaje-m": [
-    "M language",
-    "applied steps",
-    "parameter"
-  ],
-  "analisis-de-datos/excel/power-query/carga-y-actualizacion": [
-    "close load",
-    "only connection",
-    "refresh"
-  ],
   "analisis-de-datos/excel/modelo-de-datos-y-power-pivot/definicion": [
     "data model",
     "power pivot",

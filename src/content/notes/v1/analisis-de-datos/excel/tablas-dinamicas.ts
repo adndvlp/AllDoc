@@ -703,6 +703,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -719,6 +720,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -741,6 +743,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "I10"
@@ -757,6 +760,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "50"
@@ -773,6 +777,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -793,6 +798,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -821,6 +827,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -1020,6 +1027,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -1036,6 +1044,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -1058,6 +1067,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "B4"
@@ -1074,6 +1084,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "600"
@@ -1090,6 +1101,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -1110,6 +1122,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -1138,6 +1151,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -1193,6 +1207,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "Cambiar origen de datos de tabla dinámica"
@@ -1209,6 +1224,7 @@ export const notes: Record<string, Note> = {
               "es": "Tabla o rango",
               "id": "rango",
               "prefijo": "Tabla o rango:",
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "Gastos!$A$1:$C$20"
@@ -1225,6 +1241,7 @@ export const notes: Record<string, Note> = {
               "es": "Dónde colocar la tabla dinámica",
               "id": "destino",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": null
@@ -1241,6 +1258,7 @@ export const notes: Record<string, Note> = {
               "es": "Ubicación",
               "id": "ubicacion",
               "prefijo": "Ubicación:",
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": null
@@ -1257,6 +1275,7 @@ export const notes: Record<string, Note> = {
               "es": "Botones",
               "id": "botones",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": [
@@ -1477,6 +1496,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "Cambiar origen de datos de tabla dinámica"
@@ -1493,6 +1513,7 @@ export const notes: Record<string, Note> = {
               "es": "Tabla o rango",
               "id": "rango",
               "prefijo": "Tabla o rango:",
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "tSales"
@@ -1509,6 +1530,7 @@ export const notes: Record<string, Note> = {
               "es": "Dónde colocar la tabla dinámica",
               "id": "destino",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": null
@@ -1525,6 +1547,7 @@ export const notes: Record<string, Note> = {
               "es": "Ubicación",
               "id": "ubicacion",
               "prefijo": "Ubicación:",
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": null
@@ -1541,6 +1564,7 @@ export const notes: Record<string, Note> = {
               "es": "Botones",
               "id": "botones",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": [
@@ -1772,6 +1796,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Agrupar"
@@ -1788,6 +1813,7 @@ export const notes: Record<string, Note> = {
                   "es": "Comenzar en",
                   "id": "comienzo",
                   "prefijo": "☑ Comenzar en:",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "(lo rellena Excel)"
@@ -1804,6 +1830,7 @@ export const notes: Record<string, Note> = {
                   "es": "Terminar en",
                   "id": "final",
                   "prefijo": "☑ Terminar en:",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "(lo rellena Excel)"
@@ -1820,6 +1847,7 @@ export const notes: Record<string, Note> = {
                   "es": "Por",
                   "id": "por",
                   "prefijo": "Por",
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": [
@@ -1844,6 +1872,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botones",
                   "id": "botones",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -2084,6 +2113,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -2100,6 +2130,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -2122,6 +2153,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "A4"
@@ -2138,6 +2170,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "2026"
@@ -2154,6 +2187,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -2174,6 +2208,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -2201,6 +2236,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -2648,6 +2684,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "ventas.xlsx - Excel"
@@ -2664,6 +2701,7 @@ export const notes: Record<string, Note> = {
               "es": "Cinta de opciones",
               "id": "cinta",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": [
@@ -2686,6 +2724,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadro de nombres",
               "id": "cuadro-de-nombres",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "B1"
@@ -2702,6 +2741,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de fórmulas",
               "id": "barra-de-formulas",
               "prefijo": "fx",
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "cancelled"
@@ -2718,6 +2758,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadrícula",
               "id": "cuadricula",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": null
@@ -2738,6 +2779,7 @@ export const notes: Record<string, Note> = {
               "es": "Pestañas de hoja",
               "id": "pestanas",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": [
@@ -2765,6 +2807,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de estado",
               "id": "barra-de-estado",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Listo"
@@ -2914,6 +2957,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -2937,6 +2981,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botón de la cinta",
                   "id": "boton",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "Campos, elementos y conjuntos ▾"
@@ -2953,6 +2998,7 @@ export const notes: Record<string, Note> = {
                   "es": "Lista desplegable",
                   "id": "lista",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": [
@@ -3023,6 +3069,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Insertar campo calculado"
@@ -3039,6 +3086,7 @@ export const notes: Record<string, Note> = {
                   "es": "Nombre",
                   "id": "nombre",
                   "prefijo": "Nombre:",
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "Commission"
@@ -3055,6 +3103,7 @@ export const notes: Record<string, Note> = {
                   "es": "Fórmula",
                   "id": "formula",
                   "prefijo": "Fórmula:",
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "=amount*0.10"
@@ -3071,6 +3120,7 @@ export const notes: Record<string, Note> = {
                   "es": "Campos",
                   "id": "campos",
                   "prefijo": "Campos:",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -3097,6 +3147,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botones",
                   "id": "botones",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -3350,6 +3401,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -3366,6 +3418,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -3388,6 +3441,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "C4"
@@ -3404,6 +3458,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "60"
@@ -3420,6 +3475,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -3440,6 +3496,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -3467,6 +3524,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -3724,6 +3782,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Insertar campo calculado"
@@ -3740,6 +3799,7 @@ export const notes: Record<string, Note> = {
               "es": "Nombre",
               "id": "nombre",
               "prefijo": "Nombre:",
+              "previa": false,
               "propio": true,
               "resaltada": true,
               "valor": "Tax"
@@ -3756,6 +3816,7 @@ export const notes: Record<string, Note> = {
               "es": "Fórmula",
               "id": "formula",
               "prefijo": "Fórmula:",
+              "previa": false,
               "propio": true,
               "resaltada": true,
               "valor": "=amount*0.16"
@@ -3772,6 +3833,7 @@ export const notes: Record<string, Note> = {
               "es": "Campos",
               "id": "campos",
               "prefijo": "Campos:",
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": [
@@ -3798,6 +3860,7 @@ export const notes: Record<string, Note> = {
               "es": "Botones",
               "id": "botones",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": [
@@ -4093,6 +4156,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -4115,6 +4179,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botón de la cinta",
                   "id": "boton",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "Tabla dinámica ▾"
@@ -4131,6 +4196,7 @@ export const notes: Record<string, Note> = {
                   "es": "Lista desplegable",
                   "id": "lista",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": [
@@ -4184,6 +4250,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Tabla dinámica desde una tabla o rango"
@@ -4200,6 +4267,7 @@ export const notes: Record<string, Note> = {
                   "es": "Tabla o rango",
                   "id": "rango",
                   "prefijo": "Tabla o rango:",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "tSales"
@@ -4216,6 +4284,7 @@ export const notes: Record<string, Note> = {
                   "es": "Dónde colocar la tabla dinámica",
                   "id": "destino",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -4235,6 +4304,7 @@ export const notes: Record<string, Note> = {
                   "es": "Ubicación",
                   "id": "ubicacion",
                   "prefijo": "Ubicación:",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": null
@@ -4251,6 +4321,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botones",
                   "id": "botones",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -4316,6 +4387,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Campos de tabla dinámica"
@@ -4332,6 +4404,7 @@ export const notes: Record<string, Note> = {
                   "es": "Lista de campos",
                   "id": "campos",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -4358,6 +4431,7 @@ export const notes: Record<string, Note> = {
                   "es": "Filtros",
                   "id": "filtros",
                   "prefijo": "Filtros",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": ""
@@ -4374,6 +4448,7 @@ export const notes: Record<string, Note> = {
                   "es": "Columnas",
                   "id": "columnas",
                   "prefijo": "Columnas",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": ""
@@ -4390,6 +4465,7 @@ export const notes: Record<string, Note> = {
                   "es": "Filas",
                   "id": "filas",
                   "prefijo": "Filas",
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "status"
@@ -4406,6 +4482,7 @@ export const notes: Record<string, Note> = {
                   "es": "Valores",
                   "id": "valores",
                   "prefijo": "Valores",
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "Suma de amount"
@@ -4595,6 +4672,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -4611,6 +4689,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -4633,6 +4712,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "A3"
@@ -4649,6 +4729,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "Etiquetas de fila"
@@ -4665,6 +4746,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -4685,6 +4767,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -4712,6 +4795,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -5265,6 +5349,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "ventas.xlsx - Excel"
@@ -5281,6 +5366,7 @@ export const notes: Record<string, Note> = {
               "es": "Cinta de opciones",
               "id": "cinta",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": [
@@ -5303,6 +5389,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadro de nombres",
               "id": "cuadro-de-nombres",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "A4"
@@ -5319,6 +5406,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de fórmulas",
               "id": "barra-de-formulas",
               "prefijo": "fx",
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "Online"
@@ -5335,6 +5423,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadrícula",
               "id": "cuadricula",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": null
@@ -5355,6 +5444,7 @@ export const notes: Record<string, Note> = {
               "es": "Pestañas de hoja",
               "id": "pestanas",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": [
@@ -5382,6 +5472,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de estado",
               "id": "barra-de-estado",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Listo"
@@ -5509,6 +5600,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Campos de tabla dinámica"
@@ -5525,6 +5617,7 @@ export const notes: Record<string, Note> = {
               "es": "Lista de campos",
               "id": "campos",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": null
@@ -5541,6 +5634,7 @@ export const notes: Record<string, Note> = {
               "es": "Filtros",
               "id": "filtros",
               "prefijo": "Filtros",
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": ""
@@ -5557,6 +5651,7 @@ export const notes: Record<string, Note> = {
               "es": "Columnas",
               "id": "columnas",
               "prefijo": "Columnas",
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": ""
@@ -5573,6 +5668,7 @@ export const notes: Record<string, Note> = {
               "es": "Filas",
               "id": "filas",
               "prefijo": "Filas",
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": ""
@@ -5589,6 +5685,7 @@ export const notes: Record<string, Note> = {
               "es": "Valores",
               "id": "valores",
               "prefijo": "Valores",
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": ""
@@ -5655,6 +5752,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Campos de tabla dinámica"
@@ -5671,6 +5769,7 @@ export const notes: Record<string, Note> = {
                   "es": "Lista de campos",
                   "id": "campos",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -5697,6 +5796,7 @@ export const notes: Record<string, Note> = {
                   "es": "Filtros",
                   "id": "filtros",
                   "prefijo": "Filtros",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": ""
@@ -5713,6 +5813,7 @@ export const notes: Record<string, Note> = {
                   "es": "Columnas",
                   "id": "columnas",
                   "prefijo": "Columnas",
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "channel"
@@ -5729,6 +5830,7 @@ export const notes: Record<string, Note> = {
                   "es": "Filas",
                   "id": "filas",
                   "prefijo": "Filas",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "status"
@@ -5745,6 +5847,7 @@ export const notes: Record<string, Note> = {
                   "es": "Valores",
                   "id": "valores",
                   "prefijo": "Valores",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "Suma de amount"
@@ -6054,6 +6157,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -6070,6 +6174,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -6092,6 +6197,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "A5"
@@ -6108,6 +6214,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "cancelled"
@@ -6124,6 +6231,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -6144,6 +6252,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -6171,6 +6280,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -6580,6 +6690,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "ventas.xlsx - Excel"
@@ -6596,6 +6707,7 @@ export const notes: Record<string, Note> = {
               "es": "Cinta de opciones",
               "id": "cinta",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": [
@@ -6618,6 +6730,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadro de nombres",
               "id": "cuadro-de-nombres",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "B1"
@@ -6634,6 +6747,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de fórmulas",
               "id": "barra-de-formulas",
               "prefijo": "fx",
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "Store"
@@ -6650,6 +6764,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadrícula",
               "id": "cuadricula",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": null
@@ -6670,6 +6785,7 @@ export const notes: Record<string, Note> = {
               "es": "Pestañas de hoja",
               "id": "pestanas",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": [
@@ -6697,6 +6813,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de estado",
               "id": "barra-de-estado",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Listo"
@@ -6924,6 +7041,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de título",
               "id": "barra-de-titulo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "ventas.xlsx - Excel"
@@ -6940,6 +7058,7 @@ export const notes: Record<string, Note> = {
               "es": "Cinta de opciones",
               "id": "cinta",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": [
@@ -6962,6 +7081,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadro de nombres",
               "id": "cuadro-de-nombres",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "B1"
@@ -6978,6 +7098,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de fórmulas",
               "id": "barra-de-formulas",
               "prefijo": "fx",
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "Online"
@@ -6994,6 +7115,7 @@ export const notes: Record<string, Note> = {
               "es": "Cuadrícula",
               "id": "cuadricula",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": true,
               "valor": null
@@ -7014,6 +7136,7 @@ export const notes: Record<string, Note> = {
               "es": "Pestañas de hoja",
               "id": "pestanas",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": [
@@ -7041,6 +7164,7 @@ export const notes: Record<string, Note> = {
               "es": "Barra de estado",
               "id": "barra-de-estado",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Listo"
@@ -7479,6 +7603,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -7495,6 +7620,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -7517,6 +7643,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "D4"
@@ -7533,6 +7660,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "=GETPIVOTDATA(\"amount\",$A$3,\"status\",\"completed\")"
@@ -7549,6 +7677,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -7569,6 +7698,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -7596,6 +7726,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -8039,6 +8170,7 @@ export const notes: Record<string, Note> = {
                   "es": "Celda",
                   "id": "celda",
                   "prefijo": "Clic derecho en",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "B4"
@@ -8055,6 +8187,7 @@ export const notes: Record<string, Note> = {
                   "es": "Elemento",
                   "id": "elemento",
                   "prefijo": "Clic derecho en",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": null
@@ -8071,6 +8204,7 @@ export const notes: Record<string, Note> = {
                   "es": "Menú contextual",
                   "id": "menu",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -8092,6 +8226,7 @@ export const notes: Record<string, Note> = {
                   "es": "Segundo menú",
                   "id": "submenu",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": [
@@ -8310,6 +8445,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -8326,6 +8462,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -8348,6 +8485,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "B4"
@@ -8364,6 +8502,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": ""
@@ -8380,6 +8519,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -8400,6 +8540,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -8427,6 +8568,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -8872,6 +9014,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -8894,6 +9037,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botón de la cinta",
                   "id": "boton",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": "Segmentación de datos"
@@ -8910,6 +9054,7 @@ export const notes: Record<string, Note> = {
                   "es": "Lista desplegable",
                   "id": "lista",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": null
@@ -8961,6 +9106,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Insertar segmentación de datos"
@@ -8977,6 +9123,7 @@ export const notes: Record<string, Note> = {
                   "es": "Campos",
                   "id": "campos",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": [
@@ -9003,6 +9150,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botones",
                   "id": "botones",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -9057,6 +9205,7 @@ export const notes: Record<string, Note> = {
                   "es": "Campo",
                   "id": "campo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "channel"
@@ -9073,6 +9222,7 @@ export const notes: Record<string, Note> = {
                   "es": "Borrar filtro",
                   "id": "borrar",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Borrar filtro ✕"
@@ -9089,6 +9239,7 @@ export const notes: Record<string, Note> = {
                   "es": "Botones de los valores",
                   "id": "botones",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": [
@@ -9246,6 +9397,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -9262,6 +9414,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -9284,6 +9437,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "A4"
@@ -9300,6 +9454,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": ""
@@ -9316,6 +9471,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -9336,6 +9492,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -9363,6 +9520,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"
@@ -9599,6 +9757,7 @@ export const notes: Record<string, Note> = {
               "es": "Campo",
               "id": "campo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "tienda"
@@ -9615,6 +9774,7 @@ export const notes: Record<string, Note> = {
               "es": "Borrar filtro",
               "id": "borrar",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Borrar filtro ✕"
@@ -9631,6 +9791,7 @@ export const notes: Record<string, Note> = {
               "es": "Botones de los valores",
               "id": "botones",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": true,
               "valor": [
@@ -9677,6 +9838,7 @@ export const notes: Record<string, Note> = {
               "es": "Campo de fecha",
               "id": "campo",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "order_date"
@@ -9693,6 +9855,7 @@ export const notes: Record<string, Note> = {
               "es": "Borrar filtro",
               "id": "borrar",
               "prefijo": null,
+              "previa": false,
               "propio": false,
               "resaltada": false,
               "valor": "Borrar filtro ✕"
@@ -9709,6 +9872,7 @@ export const notes: Record<string, Note> = {
               "es": "Nivel de tiempo",
               "id": "nivel",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": false,
               "valor": "MESES ▾"
@@ -9725,6 +9889,7 @@ export const notes: Record<string, Note> = {
               "es": "Periodos",
               "id": "periodos",
               "prefijo": null,
+              "previa": false,
               "propio": true,
               "resaltada": true,
               "valor": [
@@ -9960,6 +10125,7 @@ export const notes: Record<string, Note> = {
                   "es": "Celda",
                   "id": "celda",
                   "prefijo": "Clic derecho en",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "B4"
@@ -9976,6 +10142,7 @@ export const notes: Record<string, Note> = {
                   "es": "Elemento",
                   "id": "elemento",
                   "prefijo": "Clic derecho en",
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": null
@@ -9992,6 +10159,7 @@ export const notes: Record<string, Note> = {
                   "es": "Menú contextual",
                   "id": "menu",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -10013,6 +10181,7 @@ export const notes: Record<string, Note> = {
                   "es": "Segundo menú",
                   "id": "submenu",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": true,
                   "valor": [
@@ -10207,6 +10376,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de título",
                   "id": "barra-de-titulo",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "ventas.xlsx - Excel"
@@ -10223,6 +10393,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cinta de opciones",
                   "id": "cinta",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": [
@@ -10245,6 +10416,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadro de nombres",
                   "id": "cuadro-de-nombres",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "B4"
@@ -10261,6 +10433,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de fórmulas",
                   "id": "barra-de-formulas",
                   "prefijo": "fx",
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": "600"
@@ -10277,6 +10450,7 @@ export const notes: Record<string, Note> = {
                   "es": "Cuadrícula",
                   "id": "cuadricula",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": true,
                   "valor": null
@@ -10297,6 +10471,7 @@ export const notes: Record<string, Note> = {
                   "es": "Pestañas de hoja",
                   "id": "pestanas",
                   "prefijo": null,
+                  "previa": false,
                   "propio": true,
                   "resaltada": false,
                   "valor": [
@@ -10324,6 +10499,7 @@ export const notes: Record<string, Note> = {
                   "es": "Barra de estado",
                   "id": "barra-de-estado",
                   "prefijo": null,
+                  "previa": false,
                   "propio": false,
                   "resaltada": false,
                   "valor": "Listo"

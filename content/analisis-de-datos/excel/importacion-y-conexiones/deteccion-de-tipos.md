@@ -4,6 +4,7 @@ orden: 25
 busqueda: [ceros a la izquierda, detectar tipos, data type detection, transformar datos, código postal, conservar ceros]
 ensena: deteccion-de-tipo
 terminos: [detección del tipo de datos]
+anticipa: [pasos-aplicados]
 requiere: [analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores, analisis-de-datos/excel/nulos-tipos-y-errores/isnumber-istext-e-islogical]
 referencia: https://support.microsoft.com/es-es/Excel/add-or-change-data-types-power-query
 ---
@@ -80,16 +81,18 @@ descripcion: La vista previa de codes.csv. La detección del tipo de datos, resa
 
 ```interfaz
 app: excel-editor-de-power-query
-resaltar: [encabezados, menu]
+resaltar: [vista-previa, menu]
 valores:
   cinta: [Archivo, Inicio, Transformar, Agregar columna, Vista]
-  encabezados: ['123 code', '123 amount']
   boton: Cerrar y cargar
   menu: [1.2 Número decimal, 123 Número entero, Fecha, ABC Texto]
-  filas: ['123 │ 200', '45 │ 80']
   pasos: [Origen, Encabezados promovidos, Tipo cambiado]
-elegir: {cinta: Inicio, encabezados: '123 code', menu: ABC Texto}
-descripcion: El Editor de Power Query, con la pestaña Inicio elegida y su botón Cerrar y cargar. Las dos columnas, code y amount, llevan el icono 123, de número entero. Está abierto el menú de tipos de code, resaltado, con ABC Texto elegido. A la derecha, los pasos aplicados son Origen, Encabezados promovidos y Tipo cambiado.
+elegir: {cinta: Inicio, menu: ABC Texto}
+vista:
+  columnas: {code: entero, amount: entero}
+  filas: [[123, 200], [45, 80]]
+  elegir: code
+descripcion: El Editor de Power Query, con la pestaña Inicio elegida y su botón Cerrar y cargar. Las dos columnas, code y amount, llevan el icono 123, de número entero. Está abierto el menú de tipos de code, resaltado, con ABC Texto elegido. A la derecha, la lista de pasos tiene Origen, Encabezados promovidos y Tipo cambiado.
 ```
 
 A la derecha están los pasos que Excel ya había dado. Encabezados promovidos (Promoted Headers) tomó la primera línea como encabezados. Tipo cambiado (Changed Type) convirtió code en número.

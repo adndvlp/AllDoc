@@ -1,6 +1,7 @@
 import type {BlockContext} from '../../authoring/contracts.ts';
 import {validate as sheet} from '../hoja/validate.ts';
 import {apps} from './apps/index.ts';
+import {readVista} from './vista.ts';
 
 type Value = string | number | readonly (string | number)[];
 export type Zone = {
@@ -14,10 +15,12 @@ export type Zone = {
   boton?: {texto: string; es: string; en: string};
   /** Muestra la lista de la zona en columna, como la lista de un cuadro de diálogo. */
   columna?: boolean;
+  /** Dibuja la vista previa de una consulta: columnas con su nombre y su tipo en lugar de letras. */
+  vista?: boolean;
 };
 /** Apariencia de una aplicación: sus zonas y cómo se colocan en una cuadrícula CSS. */
 export type App = {id: string; nombre: string; acento: string; columnas: string; plantilla: readonly string[]; zonas: readonly Zone[]};
-type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unknown; hoja?: unknown; descripcion?: unknown};
+type Raw = {app?: unknown; resaltar?: unknown; valores?: unknown; elegir?: unknown; hoja?: unknown; vista?: unknown; descripcion?: unknown};
 
 const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -59,6 +62,7 @@ export function checkApp(app: App): App {
   for (const area of used) if (area !== '.' && !areas.has(area)) throw Error(`El área «${area}» de la plantilla de ${app.id} no es una zona.`);
   for (const area of areas) if (!used.has(area)) throw Error(`La zona con área «${area}» no aparece en la plantilla de ${app.id}.`);
   if (app.zonas.filter(zone => zone.hoja).length > 1) throw Error(`${app.id} admite una sola zona con cuadrícula.`);
+  if (app.zonas.filter(zone => zone.vista).length > 1) throw Error(`${app.id} admite una sola zona con vista previa.`);
   if (app.zonas.filter(zone => zone.pestanas).length > 1) throw Error(`${app.id} admite una sola zona de pestañas.`);
   return app;
 }
@@ -70,7 +74,7 @@ function value(item: unknown, id: string): string | string[] {
 }
 
 export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<string, App> = apps) {
-  const fields = ['app', 'resaltar', 'valores', 'elegir', 'hoja', 'descripcion'];
+  const fields = ['app', 'resaltar', 'valores', 'elegir', 'hoja', 'vista', 'descripcion'];
   const extra = Object.keys(raw).find(key => !fields.includes(key));
   if (extra) throw Error(`El campo «${extra}» no existe. Usa ${fields.join(', ')}.`);
   const app = typeof raw.app === 'string' ? registry.get(raw.app) : undefined;
@@ -96,6 +100,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     if (!Array.isArray(list) || !list.includes(String(item))) throw Error(`En elegir, «${String(item)}» no está en la lista de valores.${id}.`);
     return [id, String(item)];
   }));
+  const vista = raw.vista === undefined ? null : readVista(raw.vista, app);
   const grid = app.zonas.find(item => item.hoja);
   let hoja = null;
   if (raw.hoja !== undefined) {
@@ -278,13 +283,13 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       throw Error(`La hoja dibujada es «${tab}», pero no está en ${item.es}. Añádela a valores.${item.id}.`);
     }
     return {id: item.id, es: item.es, en: item.en, donde: item.donde, area: item.area, prefijo: item.prefijo ?? null,
-      valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja), activa: tab,
+      valor: own ?? fallback, propio: own !== undefined, resaltada: marked.has(item.id), cuadricula: Boolean(item.hoja), previa: Boolean(item.vista && vista), activa: tab,
       elegido: chosen.get(item.id) ?? null, columna: Boolean(item.columna),
       boton: item.boton ?? null};
   });
   return {
     app: {id: app.id, nombre: app.nombre, acento: app.acento, columnas: app.columnas, plantilla: app.plantilla.map(row => `"${row.trim()}"`).join(' ')},
-    zonas, hoja, descripcion: raw.descripcion.trim(),
+    zonas, hoja, ...(vista ? {vista} : {}), descripcion: raw.descripcion.trim(),
   };
 }
 
@@ -292,7 +297,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
 export function lectura(datos: ReturnType<typeof validate>): string[] {
   return [datos.descripcion, ...datos.zonas.flatMap(zone => [
     ...(zone.resaltada ? [zone.es, zone.en, ...(zone.boton ? [zone.boton.es, zone.boton.en] : [])] : []), ...(zone.propio ? [zone.valor ?? ''].flat() : []),
-  ]), ...(datos.hoja ? [datos.hoja.pestana, datos.hoja.selection, ...datos.hoja.rows.flatMap(row => row.cells.map(cell => cell.value))] : [])];
+  ]), ...(datos.hoja ? [datos.hoja.pestana, datos.hoja.selection, ...datos.hoja.rows.flatMap(row => row.cells.map(cell => cell.value))] : []),
+  ...(datos.vista ? [...datos.vista.columnas.map(column => column.nombre), ...datos.vista.filas.flatMap(row => row.map(cell => cell.valor))] : [])];
 }
 
 export const visual = true;

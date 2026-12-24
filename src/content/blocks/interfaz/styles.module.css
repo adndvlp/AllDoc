@@ -34,6 +34,8 @@
   border: 1px solid currentColor; border-radius: 50%; font-weight: 700; line-height: 1;
 }
 .item[data-active] { font-weight: 600; color: var(--text-primary); text-decoration: underline; text-underline-offset: .2em; }
+/* El código del Editor avanzado conserva sus espacios y se parte en lugar de salirse. */
+.zone[data-zone='codigo'] .item { font-family: var(--ifm-font-family-monospace); font-size: .75rem; color: var(--text-primary); white-space: pre-wrap; }
 .scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
 .grid { display: table; width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .grid :is(th, td) { padding: .2rem .375rem; border: 1px solid var(--line); font-size: inherit; }
@@ -76,6 +78,21 @@
 .sparkline circle { fill: #ffb27a; }
 .sparkline rect { fill: #7fb8f5; }
 .sparkline rect[data-loss] { fill: #ff9a9c; }
+/* Vista previa de una consulta: nombres y tipos en lugar de letras. El icono pasa encima del nombre cuando no caben juntos. */
+.grid[data-preview] { font-size: .75rem; }
+.grid[data-preview] :is(th, td) { padding-inline: .25rem; }
+.grid[data-preview] thead th { white-space: normal; overflow-wrap: normal; text-align: start; vertical-align: bottom; font-family: var(--ifm-font-family-monospace); }
+.grid[data-preview] :is(thead td, tbody th) { width: 1.5rem; }
+.type { display: inline-block; padding: 0 .1875rem; border: 1px solid currentColor; border-radius: .1875rem; font-size: .625rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.type svg { display: block; margin: 1px 0; }
+.arrow { font-size: .875em; }
+.expand { display: inline-block; vertical-align: -1px; }
+.grid td:is([data-type='texto'], [data-type='cualquiera'], [data-type='tabla'], [data-type='logico']) { text-align: start; }
+.grid td[data-kind='nulo'] { color: var(--text-secondary); font-style: italic; }
+.grid td[data-kind='enlace'] { color: #8fd19e; text-decoration: underline; text-underline-offset: .2em; }
+.grid td[data-kind='error'] { color: #ff9a9c; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.grid :is(th, td)[data-chosen] { background: color-mix(in srgb, var(--app-accent) 35%, #000); color: var(--text-primary); }
+.grid thead th[data-chosen] { border-bottom: 3px solid currentColor; }
 /* Propuesta de Excel aún sin aceptar, como la vista previa de Relleno rápido: texto gris. */
 .grid td[data-suggested] { color: #767676; font-style: italic; }
 /* Controlador de relleno: el cuadrito de la esquina inferior derecha de la selección, como en Excel. */
