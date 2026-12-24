@@ -563,6 +563,34 @@ test('interfaz · tablas dinámicas: la cuadrícula, el panel de campos, los men
   assert.match(render('interfaz', interfaz({app: 'excel-escala-de-tiempo', valores: {campo: 'order_date', periodos: ['ENE', 'FEB']}, elegir: {periodos: 'FEB'}, descripcion: 'Meses.'}, context)), /Nivel de tiempo \(Time Level\), debajo del campo: MESES ▾\.[\s\S]*ENE, FEB \(elegida\)\./);
 });
 
+test('interfaz · gráficos: los cuadros de Excel y los minigráficos dentro de las celdas', () => {
+  const insertar = {app: 'excel-insertar-grafico', valores: {tipos: ['Columna', 'Línea', 'Combinado']}, elegir: {tipos: 'Combinado'}, descripcion: 'Insertar un gráfico.'};
+  const cuadro = render('interfaz', interfaz(insertar, context));
+  assert.match(cuadro, /Tipos de gráfico \(Chart Types\), a la izquierda del cuadro: Columna, Línea, Combinado \(elegida\)\./);
+  assert.doesNotMatch(cuadro, /data-zone="(subtipo|series)"/);
+  assert.match(render('interfaz', interfaz({...insertar, valores: {series: ['actual: Columna agrupada', 'rate: Línea, ☑ Eje secundario']}, elegir: undefined}, context)), /data-zone="series"/);
+  const elementos = render('interfaz', interfaz({app: 'excel-elementos-de-grafico', valores: {elementos: ['☑ Ejes', '☐ Leyenda ▸'], submenu: ['Derecha', 'Inferior']}, descripcion: 'Elementos.'}, context));
+  assert.match(elementos, /Elementos de gráfico \(Chart Elements\), a la derecha del gráfico seleccionado/);
+  assert.match(elementos, /a la derecha de un elemento, al pulsar su flecha ▸: Derecha, Inferior\./);
+  assert.match(render('interfaz', interfaz({app: 'excel-panel-de-formato', valores: {opciones: ['◉ Ancho del rango: 200']}, descripcion: 'El panel.'}, context)), /Opciones \(Options\), dentro de la sección: ◉ Ancho del rango: 200\./);
+  assert.match(render('interfaz', interfaz({app: 'excel-crear-minigraficos', valores: {'rango-de-datos': 'B2:C3'}, descripcion: 'Crear.'}, context)), /Rango de datos:<\/span><span[^>]*>B2:C3</);
+  // Cada minigráfico usa su propia escala o, con igual: true, la de todo el grupo.
+  const datos = [['canal', 'ene', 'feb', ''], ['Online', '800', '600', ''], ['Store', '300', '400', '']];
+  const hoja = minigraficos => interfaz({app: 'excel', hoja: {datos, mostrar: 'A1:D3', seleccionar: 'D2', minigraficos}, descripcion: 'Dos canales.'}, context);
+  const grupo = {celdas: 'D2:D3', datos: 'B2:C3', tipo: 'linea'};
+  const minis = result => result.hoja.rows.slice(1).map(row => row.cells[3].dibujo.mini).map(({min, max}) => [min, max]);
+  assert.deepEqual(minis(hoja(grupo)), [[600, 800], [300, 400]]);
+  assert.deepEqual(minis(hoja({...grupo, igual: true})), [[300, 800], [300, 800]]);
+  const html = render('interfaz', hoja({...grupo, marcadores: true}));
+  assert.match(html, /D2:D3 lleva minigráficos de líneas con los números de B2:C3, cada uno con su propia escala/);
+  assert.equal(html.match(/<circle/g).length, 4);
+  assert.equal('minigraficos' in hoja(undefined).hoja, false);
+  assert.match(render('interfaz', hoja({...grupo, tipo: 'columna'})), /<rect/);
+  assert.throws(() => hoja({...grupo, celdas: 'A2:A3'}), /cada celda está vacía/);
+  assert.throws(() => hoja({...grupo, datos: 'A2:C3'}), /al menos dos números/);
+  assert.throws(() => hoja({...grupo, tipo: 'barra'}), /Los tipos son linea, columna y ganancias/);
+});
+
 test('interfaz · con un rango, el cuadro de nombres de Excel muestra la celda activa', () => {
   const excel = interfaz({app: 'excel', hoja: {datos: [['Importe'], [200], [300]], mostrar: 'A1:A3', seleccionar: 'A2:A3'}, descripcion: 'Dos importes.'}, context);
   assert.equal(excel.zonas.find(zone => zone.id === 'cuadro-de-nombres').valor, 'A2');

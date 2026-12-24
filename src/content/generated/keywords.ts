@@ -4987,6 +4987,11 @@ export const keywords: Record<string, readonly string[]> = {
     "column",
     "ranking"
   ],
+  "analisis-de-datos/excel/graficos/caja-y-bigotes": [
+    "box and whisker",
+    "box plot",
+    "valores alejados"
+  ],
   "analisis-de-datos/excel/graficos/cascada": [
     "waterfall",
     "bridge"
@@ -5003,6 +5008,10 @@ export const keywords: Record<string, readonly string[]> = {
   "analisis-de-datos/excel/graficos/definicion": [
     "charts",
     "visualización"
+  ],
+  "analisis-de-datos/excel/graficos/diagrama-de-pareto": [
+    "Pareto chart",
+    "causas principales"
   ],
   "analisis-de-datos/excel/graficos/dispersion": [
     "scatter",

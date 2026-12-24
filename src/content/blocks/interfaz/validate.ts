@@ -25,8 +25,10 @@ const cells = (row: string) => row.trim().split(/\s+/);
 // Formatos de las reglas para resaltar celdas de Excel: relleno claro con texto oscuro del mismo tono.
 const formatos = ['rojo', 'amarillo', 'verde'] as const;
 type Formato = (typeof formatos)[number];
-/** Dibujo de barras de datos, escala de color o conjunto de iconos dentro de una celda. */
-type Dibujo = {barra?: number; escala?: string; icono?: '↑' | '→' | '↓'};
+/** Un minigráfico y los límites que usa: los suyos o los de todo su grupo. */
+export type Mini = {tipo: 'linea' | 'columna' | 'ganancias'; valores: number[]; min: number; max: number; marcadores: boolean};
+/** Dibujo de barras de datos, escala de color, conjunto de iconos o minigráfico dentro de una celda. */
+type Dibujo = {barra?: number; escala?: string; icono?: '↑' | '→' | '↓'; mini?: Mini};
 /** Parte de una tabla dinámica: encabezado, grupo abierto (⊟), rótulo de una fila, valor o total general. */
 type Dinamica = 'encabezado' | 'grupo' | 'rotulo' | 'valor' | 'total';
 /** Lo que Excel dibuja en una celda, además de su valor. El formato condicional y las tablas dinámicas solo se guardan en las celdas que los llevan. */
@@ -99,8 +101,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala e iconos.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos y minigraficos.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -241,9 +243,30 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       });
       dibujos[kind] = input[kind] as string;
     }
+    // Un grupo de minigráficos: cada celda de una columna dibuja los números de su fila.
+    let minigraficos: {celdas: string; datos: string; tipo: Mini['tipo']; igual: boolean} | null = null;
+    if (input.minigraficos !== undefined) {
+      const group = input.minigraficos as Record<string, unknown>;
+      const help = 'En hoja.minigraficos escribe {celdas: D2:D3, datos: B2:C3, tipo: linea} y, si quieres, igual: true y marcadores: true. Los tipos son linea, columna y ganancias.';
+      if (!group || typeof group !== 'object' || Object.keys(group).some(key => !['celdas', 'datos', 'tipo', 'igual', 'marcadores'].includes(key))
+        || !['linea', 'columna', 'ganancias'].includes(group.tipo as string) || [group.igual, group.marcadores].some(item => item !== undefined && typeof item !== 'boolean')) throw Error(help);
+      const [own, source] = [area(group.celdas, help), area(group.datos, help)];
+      const lines = rows.map(row => ({cells: row.cells.filter(cell => own.at(cell.ref)), numbers: row.cells.filter(cell => source.at(cell.ref))}))
+        .filter(row => row.cells.length || row.numbers.length);
+      if (lines.reduce((sum, row) => sum + row.cells.length, 0) !== own.size || lines.reduce((sum, row) => sum + row.numbers.length, 0) !== source.size
+        || lines.some(row => row.cells.length !== 1 || row.cells[0].value || row.numbers.length < 2 || row.numbers.some(cell => !cell.value || !Number.isFinite(Number(cell.value))))) {
+        throw Error('En hoja.minigraficos cada celda está vacía y tiene en su misma fila, a la vista, al menos dos números de datos.');
+      }
+      const all = lines.flatMap(row => row.numbers.map(cell => Number(cell.value)));
+      for (const row of lines) {
+        const valores = row.numbers.map(cell => Number(cell.value)), scale = group.igual ? all : valores;
+        row.cells[0].dibujo = {...row.cells[0].dibujo, mini: {tipo: group.tipo as Mini['tipo'], valores, min: Math.min(...scale), max: Math.max(...scale), marcadores: group.marcadores === true}};
+      }
+      minigraficos = {celdas: group.celdas as string, datos: group.datos as string, tipo: group.tipo as Mini['tipo'], igual: group.igual === true};
+    }
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
       relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {}),
-      ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...dibujos};
+      ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...dibujos, ...(minigraficos ? {minigraficos} : {})};
   }
   const zonas = app.zonas.map(item => {
     const own = values.get(item.id);

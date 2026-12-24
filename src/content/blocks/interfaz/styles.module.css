@@ -70,6 +70,12 @@
 .icon[data-icon='↑'] { color: #7ad694; }
 .icon[data-icon='→'] { color: #ffd966; }
 .icon[data-icon='↓'] { color: #ff9a9c; }
+/* Minigráfico: un dibujo sin ejes que cabe en la celda. Las pérdidas llevan además otro color y otra altura. */
+.sparkline { display: block; margin-inline: auto; }
+.sparkline path { fill: none; stroke: #7fb8f5; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.sparkline circle { fill: #ffb27a; }
+.sparkline rect { fill: #7fb8f5; }
+.sparkline rect[data-loss] { fill: #ff9a9c; }
 /* Propuesta de Excel aún sin aceptar, como la vista previa de Relleno rápido: texto gris. */
 .grid td[data-suggested] { color: #767676; font-style: italic; }
 /* Controlador de relleno: el cuadrito de la esquina inferior derecha de la selección, como en Excel. */
@@ -87,4 +93,6 @@
   .grid td[data-table='encabezado'] { border-bottom: 3px solid CanvasText; }
   .grid td[data-selected] { background: Highlight; color: HighlightText; }
   .grid td[data-scale] { forced-color-adjust: none; }
+  .sparkline path { stroke: CanvasText; }
+  .sparkline :is(rect, circle) { fill: CanvasText; }
 }

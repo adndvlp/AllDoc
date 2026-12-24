@@ -1,48 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/excel/graficos/definicion": [
-    "charts",
-    "visualización"
-  ],
-  "analisis-de-datos/excel/graficos/barras-y-columnas": [
-    "bar",
-    "column",
-    "ranking"
-  ],
-  "analisis-de-datos/excel/graficos/lineas": [
-    "line chart",
-    "tendencia"
-  ],
-  "analisis-de-datos/excel/graficos/dispersion": [
-    "scatter",
-    "correlación"
-  ],
-  "analisis-de-datos/excel/graficos/circular-y-anillos": [
-    "pie",
-    "donut",
-    "share"
-  ],
-  "analisis-de-datos/excel/graficos/combinado-y-eje-secundario": [
-    "combo chart",
-    "secondary axis"
-  ],
-  "analisis-de-datos/excel/graficos/histograma-pareto-y-caja": [
-    "histogram",
-    "pareto",
-    "boxplot"
-  ],
-  "analisis-de-datos/excel/graficos/cascada": [
-    "waterfall",
-    "bridge"
-  ],
-  "analisis-de-datos/excel/graficos/minigraficos": [
-    "sparklines",
-    "tendencia celda"
-  ],
-  "analisis-de-datos/excel/graficos/graficos-dinamicos": [
-    "PivotChart",
-    "gráfico pivot"
-  ],
   "analisis-de-datos/excel/metricas-de-negocio/definicion": [
     "KPI",
     "indicador",

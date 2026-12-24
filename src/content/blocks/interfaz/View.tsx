@@ -1,5 +1,5 @@
 import type {CSSProperties} from 'react';
-import type {validate} from './validate';
+import type {Mini, validate} from './validate';
 import styles from './styles.module.css';
 
 type Datos = ReturnType<typeof validate>;
@@ -7,6 +7,7 @@ type Zona = Datos['zonas'][number];
 
 const flechas = {'↑': 'hacia arriba', '→': 'de lado', '↓': 'hacia abajo'};
 const lista = new Intl.ListFormat('es');
+const tipos = {linea: 'líneas', columna: 'columnas', ganancias: 'ganancias o pérdidas'};
 
 // Lo que pinta el formato condicional, en palabras: el color de cada celda, sus barras, su escala y sus iconos.
 function painted(hoja: NonNullable<Datos['hoja']>) {
@@ -14,7 +15,21 @@ function painted(hoja: NonNullable<Datos['hoja']>) {
   return Object.entries(hoja.formato ?? {}).map(([name, refs]) => `; con formato ${name}: ${lista.format(refs)}`).join('')
     + (hoja.barras ? `; ${hoja.barras} lleva barras de datos, más largas cuanto mayor es el número` : '')
     + (hoja.escala ? `; ${hoja.escala} lleva una escala de color, del rojo del menor al verde del mayor` : '')
-    + (icons.length ? `; flechas: ${icons.join(', ')}` : '');
+    + (icons.length ? `; flechas: ${icons.join(', ')}` : '')
+    + (hoja.minigraficos ? `; ${hoja.minigraficos.celdas} lleva minigráficos de ${tipos[hoja.minigraficos.tipo]} con los números de ${hoja.minigraficos.datos}, ${
+      hoja.minigraficos.igual ? 'todos con la misma escala' : 'cada uno con su propia escala'}` : '');
+}
+
+// Un minigráfico ocupa una celda: el número menor de su escala queda abajo y el mayor, arriba.
+function Sparkline({mini: {tipo, valores, min, max, marcadores}}: {mini: Mini}) {
+  const step = 48 / valores.length, y = (value: number) => max === min ? 12 : Math.round((20 - (value - min) / (max - min) * 16) * 100) / 100;
+  const x = (i: number) => 4 + (i + .5) * step;
+  return <svg className={styles.sparkline} viewBox="0 0 56 24" width="56" height="24">
+    {tipo === 'linea' ? <path d={valores.map((value, i) => `${i ? 'L' : 'M'}${x(i)} ${y(value)}`).join('')} />
+      : valores.map((value, i) => <rect key={i} x={x(i) - step * .35} width={step * .7} data-loss={value < 0 || undefined}
+        {...(tipo === 'columna' ? {y: y(value), height: 22 - y(value)} : {y: value < 0 ? 13 : 3, height: value ? 8 : 0})} />)}
+    {tipo === 'linea' && marcadores && valores.map((value, i) => <circle key={i} cx={x(i)} cy={y(value)} r="2.5" />)}
+  </svg>;
 }
 
 // Texto de cada zona para quien no ve la maqueta: nombre, nombre en inglés, dónde está y qué muestra.
@@ -50,6 +65,7 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
         style={cell.dibujo?.escala ? {backgroundColor: cell.dibujo.escala} : undefined}>
         {cell.dibujo?.barra !== undefined && <span className={styles.bar} style={{width: `${cell.dibujo.barra}%`}} />}
         {cell.dibujo?.icono && <span className={styles.icon} data-icon={cell.dibujo.icono}>{cell.dibujo.icono}</span>}
+        {cell.dibujo?.mini && <Sparkline mini={cell.dibujo.mini} />}
         {cell.value}{(cell.tabla === 'encabezado' || cell.lista) && <span className={styles.filter} data-filtered={cell.filtrada || undefined}>
           {cell.filtrada ? <svg viewBox="0 0 12 12" width="1em" height="1em" fill="currentColor"><path d="M1 1h10L7.5 6v5L4.5 9V6z" /></svg> : '▾'}</span>}</td>)}
     </tr>)}</tbody>

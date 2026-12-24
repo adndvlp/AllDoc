@@ -1,62 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const excelCurriculum = [
   {
-    "key": "graficos",
-    "label": "Gráficos",
-    "children": [
-      {
-        "id": "analisis-de-datos/excel/graficos/definicion",
-        "label": "Definición",
-        "description": "Un gráfico representa datos para comparar categorías, tendencias, distribuciones o relaciones."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/barras-y-columnas",
-        "label": "Barras y columnas",
-        "description": "Comparan magnitudes entre categorías."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/lineas",
-        "label": "Líneas",
-        "description": "Muestran tendencias en un eje ordenado, generalmente temporal."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/dispersion",
-        "label": "Dispersión",
-        "description": "Muestra pares numéricos X/Y para estudiar relaciones."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/circular-y-anillos",
-        "label": "Circular y anillos",
-        "description": "Muestran participación de categorías de un total positivo."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/combinado-y-eje-secundario",
-        "label": "Combinado y eje secundario",
-        "description": "Combina tipos de serie; un eje secundario sirve para escalas o unidades distintas."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/histograma-pareto-y-caja",
-        "label": "Histograma, Pareto y caja",
-        "description": "Muestran frecuencias, contribuciones ordenadas o distribución estadística."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/cascada",
-        "label": "Cascada",
-        "description": "Explica cómo incrementos y decrementos llevan de un valor inicial a uno final."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/minigraficos",
-        "label": "Minigráficos",
-        "description": "Muestran una serie pequeña dentro de una celda."
-      },
-      {
-        "id": "analisis-de-datos/excel/graficos/graficos-dinamicos",
-        "label": "Gráficos dinámicos",
-        "description": "Visualizan el resultado de una tabla dinámica y responden a sus filtros."
-      }
-    ]
-  },
-  {
     "key": "metricas-de-negocio",
     "label": "Métricas de negocio",
     "children": [

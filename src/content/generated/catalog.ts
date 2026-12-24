@@ -1309,16 +1309,18 @@ group("analisis-de-datos/excel/tablas-dinamicas",[
   ["getpivotdata","GETPIVOTDATA","En la biblioteca puedes pedir «el tercer libro del estante» o pedirlo por su título. Si alguien añade un libro, el tercero pasa a ser otro; el título sigue llevando al mismo.",90,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/graficos",[
-  ["definicion","Gráficos","Un gráfico representa datos para comparar categorías, tendencias, distribuciones o relaciones.",10,"excel-ironcalc"],
-  ["barras-y-columnas","Barras y columnas","Comparan magnitudes entre categorías.",20,"excel-ironcalc"],
-  ["lineas","Líneas","Muestran tendencias en un eje ordenado, generalmente temporal.",30,"excel-ironcalc"],
-  ["dispersion","Dispersión","Muestra pares numéricos X/Y para estudiar relaciones.",40,"excel-ironcalc"],
-  ["circular-y-anillos","Circular y anillos","Muestran participación de categorías de un total positivo.",50,"excel-ironcalc"],
-  ["combinado-y-eje-secundario","Combinado y eje secundario","Combina tipos de serie; un eje secundario sirve para escalas o unidades distintas.",60,"excel-ironcalc"],
-  ["histograma-pareto-y-caja","Histograma, Pareto y caja","Muestran frecuencias, contribuciones ordenadas o distribución estadística.",70,"excel-ironcalc"],
-  ["cascada","Cascada","Explica cómo incrementos y decrementos llevan de un valor inicial a uno final.",80,"excel-ironcalc"],
-  ["minigraficos","Minigráficos","Muestran una serie pequeña dentro de una celda.",90,"excel-ironcalc"],
-  ["graficos-dinamicos","Gráficos dinámicos","Visualizan el resultado de una tabla dinámica y responden a sus filtros.",100,"excel-ironcalc"],
+  ["definicion","Gráficos","Tres amigos apilan sus monedas, una pila al lado de otra. No hace falta contarlas para ver quién tiene más: es la pila más alta.",10,"excel-ironcalc"],
+  ["barras-y-columnas","Barras y columnas","Pones tres lápices sobre la mesa, todos con un extremo pegado al mismo borde. El que más sobresale es el más largo. Si uno no empezara en el borde, la comparación no valdría.",20,"excel-ironcalc"],
+  ["lineas","Líneas","En la pared marcas la altura de una niña en cada cumpleaños. Si unes las marcas con una raya, la raya cuenta cómo creció: donde sube mucho, creció mucho.",30,"excel-ironcalc"],
+  ["dispersion","Dispersión","En el suelo de una plaza hay baldosas. Todos salen de la misma esquina. Le dices a cada persona: camina hacia la derecha tantos pasos como años tienes y, después, hacia el fondo tantos como hermanos tienes. Desde un balcón, el fondo se ve arriba. Miras si los mayores acaban más arriba.",40,"excel-ironcalc"],
+  ["circular-y-anillos","Circular y anillos","Cortas una pizza en trozos. Quien pone más dinero se lleva un trozo más grande. Todos los trozos juntos forman la pizza entera, ni más ni menos.",50,"excel-ironcalc"],
+  ["combinado-y-eje-secundario","Combinado y eje secundario","En la página del tiempo, las columnas dicen cuánta lluvia cayó y la raya, la temperatura. A la izquierda hay una regla de litros. A la derecha, otra de grados.",60,"excel-ironcalc"],
+  ["histograma-pareto-y-caja","Histograma","En una fiesta hay tres mesas: hasta 10 años, de 11 a 20 y de 21 a 30. Cada invitado se sienta en la suya. Al final no miras los nombres; cuentas las sillas ocupadas de cada mesa.",70,"excel-ironcalc"],
+  ["diagrama-de-pareto","Diagrama de Pareto","Vas a vaciar un trastero. Empiezas por la caja más grande y sigues con la segunda. Con dos cajas fuera ya has liberado casi todo el sitio; las demás apenas se notan.",72,"excel-ironcalc"],
+  ["caja-y-bigotes","Caja y bigotes","Siete amigos hacen el mismo puzzle. Se ponen en fila, del que menos tardó al que más. El cuarto está justo en medio de los siete. A su izquierda quedan tres, y el segundo está en medio de ellos. A su derecha quedan otros tres, y el sexto está en medio. Entre el segundo y el sexto va el grupo central.",74,"excel-ironcalc"],
+  ["cascada","Cascada","Una hucha empieza con 10 monedas. Metes 5 y sacas 3. Al abrirla hay 12. Cada movimiento sale desde donde te dejó el anterior, como los peldaños de una escalera.",80,"excel-ironcalc"],
+  ["minigraficos","Minigráficos","En una libreta apuntas cada semana lo que mide cada planta. Al final del renglón haces un garabato que sube, baja o se queda plano. No sustituye a los números; te dice dónde mirar.",90,"excel-ironcalc"],
+  ["graficos-dinamicos","Gráficos dinámicos","Ana y Luis comparten en el teléfono la lista de la compra: leche, pan y huevos. Luis quita el pan en su teléfono y desaparece también en el de Ana. Si lo hubiera quitado Ana, habría pasado lo mismo. No son dos listas, es una sola vista en dos sitios.",100,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/metricas-de-negocio",[
   ["definicion","Métricas de negocio","Una métrica cuantifica un resultado de negocio con población, periodo y unidades definidos.",10,"excel-ironcalc"],

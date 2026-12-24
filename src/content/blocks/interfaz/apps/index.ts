@@ -28,6 +28,10 @@ import {excelCampoCalculado} from './excel-campo-calculado.ts';
 import {excelInsertarSegmentacion} from './excel-insertar-segmentacion.ts';
 import {excelSegmentacion} from './excel-segmentacion.ts';
 import {excelEscalaDeTiempo} from './excel-escala-de-tiempo.ts';
+import {excelInsertarGrafico} from './excel-insertar-grafico.ts';
+import {excelElementosDeGrafico} from './excel-elementos-de-grafico.ts';
+import {excelPanelDeFormato} from './excel-panel-de-formato.ts';
+import {excelCrearMinigraficos} from './excel-crear-minigraficos.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMenu.id, excelMenu],
@@ -40,4 +44,6 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelReglaParaResaltar.id, excelReglaParaResaltar], [excelNuevaReglaDeFormato.id, excelNuevaReglaDeFormato], [excelAdministradorDeReglas.id, excelAdministradorDeReglas],
   [excelCrearTablaDinamica.id, excelCrearTablaDinamica], [excelCamposDeTablaDinamica.id, excelCamposDeTablaDinamica], [excelMenuContextual.id, excelMenuContextual],
   [excelAgrupar.id, excelAgrupar], [excelCampoCalculado.id, excelCampoCalculado],
-  [excelInsertarSegmentacion.id, excelInsertarSegmentacion], [excelSegmentacion.id, excelSegmentacion], [excelEscalaDeTiempo.id, excelEscalaDeTiempo]]);
+  [excelInsertarSegmentacion.id, excelInsertarSegmentacion], [excelSegmentacion.id, excelSegmentacion], [excelEscalaDeTiempo.id, excelEscalaDeTiempo],
+  [excelInsertarGrafico.id, excelInsertarGrafico], [excelElementosDeGrafico.id, excelElementosDeGrafico], [excelPanelDeFormato.id, excelPanelDeFormato],
+  [excelCrearMinigraficos.id, excelCrearMinigraficos]]);

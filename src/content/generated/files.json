@@ -3966,43 +3966,51 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/barras-y-columnas.mdx",
-      "sha256": "471438b629c5a2bd1c8903273cd149d39b7c84d671a9aefe535ad89b7e7a3108"
+      "sha256": "edc1baa2e73ba4c48abdcb5f95f3383d9d05cdf583529fbc6604468e94bcb081"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/graficos/caja-y-bigotes.mdx",
+      "sha256": "5a3f25c5b9770357f0d0eb48535242b3775613892314e7a86a46d4547aa9a4a6"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/cascada.mdx",
-      "sha256": "3dbbe25fce4f30e9d1e16ae7d8bfee536fe4f4fbea552a56857f3b389ce511b2"
+      "sha256": "a2a0e582201dbe423e7f47b23e51cef7621f8ca0f1e40c8ffc0b95d6758d76e6"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/circular-y-anillos.mdx",
-      "sha256": "564b73e274bbba19c1955735ab23872c9e8b2b6da7b8eef0b5b13a2ef7e98e1e"
+      "sha256": "4dfc3a23b6d601261ef84940d68d706022059de32529fc368686a21adb137ac9"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/combinado-y-eje-secundario.mdx",
-      "sha256": "a409bf8b7c45270eae65aac099423a1565b62d3471584b711521c7470d5fdcb6"
+      "sha256": "e7a7a6b08a1afe4426ae6fc18828cc6539dc7898f89466dfe645053e109a7f82"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/definicion.mdx",
-      "sha256": "6a2f647e00718d18fd7d77d1e26cbaa26c3f834352966e715f3de1b6cb1efc11"
+      "sha256": "c96aeb3b943a598c649f403762c49268ce9c253c923bc9306081188a6a5ed8b5"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/graficos/diagrama-de-pareto.mdx",
+      "sha256": "0b4da244e70beb6d3713e820acc4084c4b6780f0adf1985abf1a720e7538b070"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/dispersion.mdx",
-      "sha256": "bbce1bc1899293b6bf422b990b3b920a9f674817f0434c5b5f1dd8861b66af18"
+      "sha256": "3ff1534500b8eb5de78ed3882fc19cf14a86e63476a3dfad73d29560894fd2a1"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/graficos-dinamicos.mdx",
-      "sha256": "39f5704746d01897109a0beba7f2a676989164fdcca6876bc0ae203c71101960"
+      "sha256": "8c9527c35b71b34ceec352544e392312634f005b23f8d454bb281efd22dc3189"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/histograma-pareto-y-caja.mdx",
-      "sha256": "ad92b16ec02d83276313a659e969e347f924be240a3f676b369417ba365ae5b9"
+      "sha256": "ba0a27f0847ec9e50e39f5020e473ed4e2f3d3d10269367191925f1fcff1bf5a"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/lineas.mdx",
-      "sha256": "1d3d4d713853c9c9b6c59b3a0fa87673f8e0bca298026ab90b27fd29bf7163a1"
+      "sha256": "26dbf80e4f6bb981e268b57c8ea3c0a92418e582abcafa9d0f950db33dab0077"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/minigraficos.mdx",
-      "sha256": "f9410276acb51c2d2f2241f648b99e93c88efeca43fe6d72a1953a75eac05d63"
+      "sha256": "acc1cb478cb9c0859b667a5cca05684b9a8507284c42b4ebc07deb1a1c9f4c89"
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/actualizar-y-administrar-conexiones.mdx",
@@ -19250,11 +19258,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "b8e67fdbe356ce0c280ab2679dffe9af2b72706c8f65a7b779f6f636b02af711"
+      "sha256": "9b4094536fa4fc3ef6f904bc16095b92a3cab52c6895c3a959841a67bf8c5ba2"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "141a37b19e678d9576ed2262787bbd7b50d8aa8b3d967ff522a1b6069cdd06d0"
+      "sha256": "3a4f435bc94d070b42779eb9ee6147667073225bfebd79ed264c3356a3a64e49"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19262,11 +19270,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "a237f75ad5d64d88858b018afe1f3f8f981d5c6b33096d5242e6286936642417"
+      "sha256": "921676aa7c1bdacf8a07844a0c54641994a1f1899ef3f9a2e52a9c92a7414ccb"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "bacc9cb3097afe25d3ef90877fb17e39f4b9b61209986dd1651eb0f2d4362f93"
+      "sha256": "915ad254a5df44f0b10829fe8e211e839cf9ebf1a310fc0bd979f4496390a60f"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19839,10 +19847,6 @@
     {
       "path": "src/content/notes/excel/funciones-financieras-y-presupuestos.ts",
       "sha256": "ab71f3079021fdfcfbe3317c4b9f3846867a90c5779bd616f59da92636c8c370"
-    },
-    {
-      "path": "src/content/notes/excel/graficos.ts",
-      "sha256": "0c816b8ace44aeb954f6b952ff21b99b7e35af940425ef1f39e9bee9d228e43d"
     },
     {
       "path": "src/content/notes/excel/importacion-y-conexiones.ts",
@@ -22381,6 +22385,10 @@
       "sha256": "ee7d01b7678589d9dc6c20dbd4baed147100fc47c3a38651c2f4ccb874f4f70c"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/graficos.ts",
+      "sha256": "f9ad51d1afc27303761c7b1a899136c7db8e4e475587588c9e6e46b871c783b6"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
       "sha256": "ed7591e64765a6f475146d0a6f8db603a3024b8bbbd1b5a7dddfafa0c9ec737b"
     },
@@ -22410,7 +22418,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/tablas-dinamicas.ts",
-      "sha256": "93c2b18cbc60298cba6649dbfe1ae9777b82527c58f576cad80a7a882df029eb"
+      "sha256": "47886b595ab8f8a686bf193357457f1c70d7b75b2c6d21fd9c32806ac4a3b6ae"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/validacion-de-datos.ts",
