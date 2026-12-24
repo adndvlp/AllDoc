@@ -6,6 +6,8 @@
 .note :is(ul,ol) { padding-inline-start: 1.4rem; }
 .note li > p { margin: 0; }
 .note details > summary { font-size: .9rem; }
+/* El código se parte en toda la ficha, no solo en los ejemplos: en un celular no hay que arrastrarlo para leerlo. */
+.note :global(.theme-code-block pre), .note :global(.theme-code-block code) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .objective { margin-bottom: 1rem; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; font-size: .875rem; margin-bottom: .75rem; }
 .links a { min-height: 44px; display: inline-flex; align-items: center; }
