@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {ExcelCourseCard} from '@site/src/components/ExcelNotes';
-import {notes} from '@site/src/content/notes/excel/office-scripts-y-automatizacion-de-flujos';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos';
+import {CourseSetup} from '@site/src/components/ExcelNotes';
 
-<ExcelCourseCard note={notes.find(note => note.id === "analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/power-automate")} />
+<ContentNote note={notes["analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/power-automate"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/celda"},{"titulo":"Libro, hojas y celdas","href":"/apuntes/analisis-de-datos/excel/libro-hojas-y-celdas/definicion"},{"titulo":"Archivos, colaboración y protección","href":"/apuntes/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion"},{"titulo":"Office Scripts y automatización de flujos","href":"/apuntes/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/definicion"},{"titulo":"El código de un script","href":"/apuntes/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/codigo-de-un-script"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

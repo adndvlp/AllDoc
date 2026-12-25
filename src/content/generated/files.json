@@ -4429,16 +4429,24 @@
       "sha256": "a79d70b38a7bdc0b35eb9c80917447cd4885d331f4475165cafc91e31677b167"
     },
     {
+      "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/codigo-de-un-script.mdx",
+      "sha256": "1d73461d3ad441556ef7ce82f35cffb46374f67cf04ead7d4fc0a4be72a0f31e"
+    },
+    {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/definicion.mdx",
-      "sha256": "60b139a96214e1bbb887510ae5ac33ef51ccfbca6d43eedf60fa197c2ec0d46c"
+      "sha256": "6853173bee6fa0eba3f12dc8d7e2a87b51563452685a53603b61fa1ec85c904e"
     },
     {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/leer-y-escribir-matrices.mdx",
-      "sha256": "7523a326e93c6d513e28f2dac1fc4bc8d44b98e69c328f507c2671400f598be1"
+      "sha256": "4ffa5733c191853f2b8eb5e37d544bf73db0aa571e2006b251c739e00d62ecde"
     },
     {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/power-automate.mdx",
-      "sha256": "c0efede485a364acb7d5cac287d9d79fd4debcc7c61501c560866a2ca51d5c7c"
+      "sha256": "092d8581a6ac954022bd994094f8f27260bd07d7a84668433107b3a1a79d3ab6"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/programar-un-flujo.mdx",
+      "sha256": "40e4ead15e111135eaedc2ff93f52f4fac5c751099f9e00174c316cfa5ad8cc6"
     },
     {
       "path": "docs/analisis-de-datos/excel/ordenar-y-filtrar/definicion.mdx",
@@ -19478,11 +19486,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "0c2ddda8c0dbbdf426dfc02a525a7fc9afb33342aa143fdf01d309b6e34b03bc"
+      "sha256": "52123bf4a0e7466e7dd7a6135ab1c3df35731b9e98cc465066b3ff22afe45050"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "6bfb2993e4b49b5999cfdc4df56fbc1905c95bae9595b12a6afe23b7507731a6"
+      "sha256": "c40e76fd62116c447af50ddf4436b3736ce455871250300e1087253a7cafe9d3"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19490,11 +19498,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "b126d5daa4df48020b99663c7b2c6e1c1cde7529dd36cc205c1e3ec7ced75e2e"
+      "sha256": "b12c4bb1f28bba5140d7e66208be524a740df2d49ad0415e76864cf12a3fc30b"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "3d9faf6756be8e54f203f31bca2918c5fdc7e7bd231c98f231e1fb214c39fd03"
+      "sha256": "d5e41fc49d33e29159255e0fc2b9ba8dd7e9171f10863d3dcc2f8887f0d5d7a9"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -20035,10 +20043,6 @@
     {
       "path": "src/content/notes/dbt/unit-tests-y-contratos.ts",
       "sha256": "2cdf1923ec9168134465b7c5b73f6061ae9e2858d22084d1d41ffdd940ea7e92"
-    },
-    {
-      "path": "src/content/notes/excel/office-scripts-y-automatizacion-de-flujos.ts",
-      "sha256": "4917f78aa94c68e49c463fb17a6de775cf945b766cb9dae0a2f9dbc791cb560d"
     },
     {
       "path": "src/content/notes/google-sheets/agregacion.ts",
@@ -22615,6 +22619,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/nulos-tipos-y-errores.ts",
       "sha256": "0b18a3fc2fc7dc4e2efb1c614f47d5feeee5e9882d03dcecc3eb4c9785eb360f"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos.ts",
+      "sha256": "4d147e4c856dac87984a863510906b4e7240c116f4ccfb6340cfdf6af0a7de17"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/ordenar-y-filtrar.ts",

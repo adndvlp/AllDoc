@@ -78,7 +78,7 @@ Estas correcciones se comprobaron de nuevo con la auditoría, el código, las cu
 - Pasaron 110 pruebas con `node --experimental-strip-types --test --test-concurrency=3 tests/excel-*.test.ts tests/content-{audit,chart,flow,maquetas,sheet}.test.mjs tests/practice-examples.test.ts`.
 - El grupo no tiene ejemplos ejecutables en la práctica del curso, que no admite macros. Se hicieron 92 comprobaciones: 78 con el código de las fichas, ejecutado en LibreOffice 24.2.7 con su compatibilidad VBA, y 14 fórmulas en el motor del curso, IronCalc 0.9.1. Cubren el código de los ejemplos, «Comprueba», «Error frecuente» y los ejercicios.
 - Se dibujaron las 11 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni hoja supera la anchura estimada que cabe en un celular de 390 px. Una línea de código de 139 caracteres, en «Objetos y propiedades», se parte dentro de su bloque, y la ficha lo dice. Es una estimación y no sustituye la prueba visual.
-- La revisión en Chromium a 390 × 844 y 1280 × 800 se hace en GitHub al publicar este commit. **Su resultado se anota aquí en la entrega siguiente.**
+- La revisión en Chromium a 390 × 844 y 1280 × 800 se hizo después, en GitHub, con la [ejecución 51724994217](https://github.com/adndvlp/AllDoc/actions/runs/51724994217). Pasó completa, con 922 pruebas. Incluye las 22 lecturas de este grupo, 11 fichas en dos pantallas.
 
 **Sin verificación en la herramienta**, porque aquí no hay Excel de escritorio. El código se ejecutó en LibreOffice 24.2.7, que admite VBA pero no es Excel, y los pasos se tomaron de la ayuda de Microsoft que enlaza cada ficha. No se ejecutaron:
 

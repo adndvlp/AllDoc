@@ -1499,9 +1499,11 @@ group("analisis-de-datos/excel/macros-y-vba",[
   ["userform","Un formulario propio con UserForm","En la recepción de un hospital no te dejan escribir en el libro de visitas. Te dan un papel con un renglón: «Nombre». Lo rellenas y lo entregas. La persona de recepción copia el dato en la línea correcta y tira el papel.",55,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos",[
-  ["definicion","Office Scripts y automatización de flujos","Office Scripts automatiza operaciones de Excel mediante TypeScript y puede integrarse en flujos de Power Automate.",10,"excel-ironcalc"],
-  ["leer-y-escribir-matrices","Leer y escribir matrices","getValues y setValues transfieren rangos completos de datos.",20,"excel-ironcalc"],
-  ["power-automate","Power Automate","Un flujo puede ejecutar scripts de Excel mediante desencadenantes y acciones en servicios compatibles.",30,"excel-ironcalc"],
+  ["definicion","Office Scripts y automatización de flujos","Si pegas la receta del pan en tu refrigerador, solo sirve en tu cocina. Si la guardas en tu celular, puedes hacer ese pan en cualquier cocina donde entres. La receta no está en la cocina: va contigo.",10,"excel-ironcalc"],
+  ["codigo-de-un-script","El código de un script","Le pides a alguien que deje un sobre. Si le dices «en la oficina donde yo esté», el sobre puede acabar en cualquier sitio. Si le das la dirección completa, en orden y sin saltarte nada, siempre llega al mismo cajón.",15,"excel-ironcalc"],
+  ["leer-y-escribir-matrices","Leer y escribir matrices","Quieres pasar la lista de la pizarra a una cartulina que está en otro salón. No vas y vienes por cada palabra. Copias la lista entera en un papel, caminas una vez y la pasas completa.",20,"excel-ironcalc"],
+  ["power-automate","Power Automate","Algo pone en marcha la alarma de una casa: se abre una ventana. Entonces la alarma hace varias cosas, siempre en el mismo orden: suena la sirena y te llega un mensaje. Nadie tiene que estar ahí.",30,"excel-ironcalc"],
+  ["programar-un-flujo","Programar un flujo","El riego automático abre el agua a las 6, haya alguien en casa o no. Solo mira su propio reloj. Si ese reloj tiene la hora de otra ciudad, riega a las 6 de allá.",35,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/celdas-y-rangos",[
   ["definicion","Celdas y rangos","Una celda guarda un valor o una fórmula; un rango identifica un conjunto de celdas.",10,"google-sheets-ironcalc"],

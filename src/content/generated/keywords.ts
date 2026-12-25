@@ -5849,20 +5849,49 @@ export const keywords: Record<string, readonly string[]> = {
     "VALOR.NUMERO",
     "texto a número"
   ],
+  "analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/codigo-de-un-script": [
+    "editar un script de Excel",
+    "Code Editor",
+    "function main",
+    "ExcelScript",
+    "getWorksheet",
+    "getRange",
+    "setValue",
+    "TypeScript en Excel",
+    "hoja activa"
+  ],
   "analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/definicion": [
     "office scripts",
     "typescript",
-    "automate"
+    "automate",
+    "grabar acciones",
+    "pestaña Automatizar",
+    "macros en Excel para la web"
   ],
   "analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/leer-y-escribir-matrices": [
     "ExcelScript",
     "getValues",
-    "setValues"
+    "setValues",
+    "copiar un rango con un script",
+    "varias celdas a la vez",
+    "two-dimensional array"
   ],
   "analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/power-automate": [
     "power automate",
     "scheduled flow",
-    "run script"
+    "run script",
+    "ejecutar un script sin abrir Excel",
+    "flujo de nube",
+    "Excel Online",
+    "disparador"
+  ],
+  "analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/programar-un-flujo": [
+    "flujo de nube programado",
+    "scheduled cloud flow",
+    "Recurrence",
+    "ejecutar un script cada semana",
+    "UTC",
+    "automatizar un informe semanal"
   ],
   "analisis-de-datos/excel/ordenar-y-filtrar/definicion": [
     "sort",

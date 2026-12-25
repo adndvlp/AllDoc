@@ -91,6 +91,13 @@ import {excelBarraDeMensajes} from './excel-barra-de-mensajes.ts';
 import {excelEditorDeVba} from './excel-editor-de-vba.ts';
 import {excelDisenadorDeFormularios} from './excel-disenador-de-formularios.ts';
 import {excelFormulario} from './excel-formulario.ts';
+import {excelGrabarAcciones} from './excel-grabar-acciones.ts';
+import {excelScript} from './excel-script.ts';
+import {excelEditorDeCodigo} from './excel-editor-de-codigo.ts';
+import {powerAutomateCrearFlujo} from './power-automate-crear-flujo.ts';
+import {powerAutomateFlujo} from './power-automate-flujo.ts';
+import {powerAutomateEjecutarScript} from './power-automate-ejecutar-script.ts';
+import {powerAutomatePeriodicidad} from './power-automate-periodicidad.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMoverGrafico.id, excelMoverGrafico], [excelMenu.id, excelMenu],
@@ -125,4 +132,6 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelInformacion.id, excelInformacion], [excelCompartir.id, excelCompartir], [excelComentario.id, excelComentario],
   [excelHistorialDeVersiones.id, excelHistorialDeVersiones], [excelVinculosDeLibro.id, excelVinculosDeLibro],
   [excelGrabarMacro.id, excelGrabarMacro], [excelMacro.id, excelMacro], [excelBarraDeMensajes.id, excelBarraDeMensajes],
-  [excelEditorDeVba.id, excelEditorDeVba], [excelDisenadorDeFormularios.id, excelDisenadorDeFormularios], [excelFormulario.id, excelFormulario]]);
+  [excelEditorDeVba.id, excelEditorDeVba], [excelDisenadorDeFormularios.id, excelDisenadorDeFormularios], [excelFormulario.id, excelFormulario],
+  [excelGrabarAcciones.id, excelGrabarAcciones], [excelScript.id, excelScript], [excelEditorDeCodigo.id, excelEditorDeCodigo],
+  [powerAutomateCrearFlujo.id, powerAutomateCrearFlujo], [powerAutomateFlujo.id, powerAutomateFlujo], [powerAutomateEjecutarScript.id, powerAutomateEjecutarScript], [powerAutomatePeriodicidad.id, powerAutomatePeriodicidad]]);

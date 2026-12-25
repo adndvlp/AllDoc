@@ -932,6 +932,26 @@ test('interfaz · macros: los cuadros, la barra de mensajes, el editor de VBA y 
   assert.match(dibuja('excel-formulario', {etiqueta: '¿Quién revisó?', 'cuadro-de-texto': 'Ana', boton: ['Guardar']}), /¿Quién revisó\?\.[^]*: Ana\.[^]*: Guardar\./);
 });
 
+test('interfaz · Office Scripts y Power Automate: los paneles, el editor de código y los flujos nombran sus partes', () => {
+  const dibuja = (app, valores, extra = {}) => render('interfaz', interfaz({app, valores, descripcion: 'Un cuadro.', ...extra}, context));
+  assert.match(dibuja('excel-grabar-acciones', {acciones: ['Escribir en A1', 'Negrita en A1']}), /Acciones grabadas \(Recorded actions\)[^<]*: Escribir en A1, Negrita en A1\.[^]*: Detener\./);
+  assert.match(dibuja('excel-script', {nombre: 'Preparar informe'}), /Nombre del script \(Script name\)[^<]*: Preparar informe\.[^]*Ejecutar, Editar\./);
+  const editor = dibuja('excel-editor-de-codigo', {nombre: 'Preparar informe', codigo: ['function main(workbook: ExcelScript.Workbook) {', '  let hoja = 1;', '}']});
+  assert.match(editor, /<span class="[^"]*item[^"]*">  let hoja = 1;<\/span>/);
+  assert.match(editor, /Ejecutar, Guardar script\./);
+  assert.doesNotMatch(editor, /Pestañas del editor|Mensaje \(Message\)/);
+  assert.match(dibuja('excel-editor-de-codigo', {codigo: ['}'], 'pestanas-del-editor': ['Problemas', 'Salida'], mensaje: 'Line 4'}, {elegir: {'pestanas-del-editor': 'Salida'}}), /Problemas, Salida \(elegida\)\.[^]*Mensaje \(Message\)[^<]*: Line 4\./);
+  const boton = dibuja('power-automate-crear-flujo', {'nombre-de-flujo': 'Informe', desencadenadores: ['Desencadenar manualmente un flujo']});
+  assert.match(boton, /instantáneo[^]*Nombre de flujo:[^]*Desencadenar manualmente un flujo\./);
+  assert.doesNotMatch(boton, /A partir de|Repetir cada|En estos días/);
+  assert.match(dibuja('power-automate-crear-flujo', {'repetir-cada': '1 semana', 'en-estos-dias': 'lunes'}), /Repetir cada \(Repeat every\)[^<]*: 1 semana\.[^]*En estos días \(On these days\)[^<]*: lunes\./);
+  const flujo = dibuja('power-automate-flujo', {'nombre-de-flujo': 'Informe', desencadenador: 'Periodicidad', acciones: ['Ejecutar script']});
+  assert.match(flujo, /Desencadenador \(Trigger\)[^<]*: Periodicidad\.[^]*Acciones \(Actions\)[^<]*: Ejecutar script\./);
+  assert.doesNotMatch(flujo, /Estado de la prueba/);
+  assert.match(dibuja('power-automate-ejecutar-script', {archivo: '/ventas-nube.xlsx', script: 'Preparar informe'}), /OneDrive para la Empresa\.[^]*: \/ventas-nube\.xlsx\.[^]*: Preparar informe\./);
+  assert.match(dibuja('power-automate-periodicidad', {'zona-horaria': '(UTC-05:00) Bogotá', 'hora-de-inicio': '2026-03-01T08:00:00', 'a-estas-horas': '8'}), /Zona horaria \(Time zone\)[^<]*: \(UTC-05:00\) Bogotá\.[^]*Hora de inicio \(Start time\)[^<]*: 2026-03-01T08:00:00\.[^]*A estas horas \(At these hours\)[^<]*: 8\./);
+});
+
 test('interfaz · la cuadrícula pone celdas en negrita y en cursiva', () => {
   const maqueta = letra => interfaz({app: 'excel', hoja: {datos: [['Ventas', ''], ['Total', 2100]], mostrar: 'A1:B2', seleccionar: 'A1', letra}, descripcion: 'Una hoja.'}, context);
   const html = render('interfaz', maqueta({negrita: ['A1', 'A2'], cursiva: ['A1']}));
