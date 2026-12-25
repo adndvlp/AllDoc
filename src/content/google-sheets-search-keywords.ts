@@ -1,25 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/referencias/definicion": [
-    "Referencias",
-    "calcular el doble del primer importe"
-  ],
-  "analisis-de-datos/google-sheets/referencias/relativas": [
-    "Relativas",
-    "copiar una fórmula hacia abajo"
-  ],
-  "analisis-de-datos/google-sheets/referencias/absolutas": [
-    "Absolutas",
-    "mantener un multiplicador fijo"
-  ],
-  "analisis-de-datos/google-sheets/referencias/mixtas": [
-    "Mixtas",
-    "copiar una tabla de multiplicación"
-  ],
-  "analisis-de-datos/google-sheets/referencias/rangos-con-nombre": [
-    "Rangos con nombre",
-    "nombrar los importes"
-  ],
   "analisis-de-datos/google-sheets/tipos-y-formatos/definicion": [
     "Tipos y formatos",
     "mostrar un ratio como porcentaje"

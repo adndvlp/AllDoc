@@ -1515,11 +1515,12 @@ group("analisis-de-datos/google-sheets/celdas-y-rangos",[
   ["autorrelleno","Autorrelleno","Escribes la primera fórmula y el autorrelleno escribe las de abajo. Cada una usa los datos de su propia fila.",50,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/referencias",[
-  ["definicion","Referencias","Las referencias permiten utilizar valores de otras celdas en fórmulas.",10,"google-sheets-ironcalc"],
-  ["relativas","Relativas","Una referencia sin $ cambia al copiar la fórmula a otra posición.",20,"google-sheets-ironcalc"],
-  ["absolutas","Absolutas","Una referencia con $ en fila y columna permanece fija al copiar.",30,"google-sheets-ironcalc"],
-  ["mixtas","Mixtas","Fijan solamente la fila o la columna; sirven en matrices de cálculo.",40,"google-sheets-ironcalc"],
-  ["rangos-con-nombre","Rangos con nombre","Asignan un identificador legible a un rango.",50,"google-sheets-ironcalc"],
+  ["definicion","Referencias","En =Ventas!J2*2 hay dos piezas. Una mira lo que diga J2 de Ventas, como quien mira el reloj para saber la hora. La otra es un número que tú escribiste, y ahí se queda.",10,"google-sheets-ironcalc"],
+  ["otra-hoja","Referencias a otra hoja","El espacio parte el nombre en dos: Google Sheets lee Precios por un lado y 2026 por otro. Las comillas simples son como los bordes de una etiqueta. Todo lo que queda entre ellas es un solo nombre.",15,"google-sheets-ironcalc"],
+  ["relativas","Relativas","Una fórmula copiada dice lo mismo desde su nuevo lugar. Es como decir «la casa de al lado»: si te mudas, la casa de al lado es otra.",20,"google-sheets-ironcalc"],
+  ["absolutas","Absolutas","El signo $ es un candado para lo que va justo después. En $B$1, el primero cierra la letra B y el segundo, el número 1. Con los dos cerrados, la copia no puede mover la referencia.",30,"google-sheets-ironcalc"],
+  ["mixtas","Mixtas","A veces basta un candado. Si el dato está siempre en la misma columna, cierras la letra. Si está siempre en la misma fila, cierras el número.",40,"google-sheets-ironcalc"],
+  ["rangos-con-nombre","Rangos con nombre","Es como guardar un contacto en el celular: buscas a tu hermana por su nombre y el teléfono sabe qué número marcar. Aquí escribes paquetes_pedidos y Google Sheets sabe a qué celda ir.",50,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/tipos-y-formatos",[
   ["definicion","Tipos y formatos","El tipo determina qué operaciones se pueden hacer; el formato controla cómo se ve un valor.",10,"google-sheets-ironcalc"],

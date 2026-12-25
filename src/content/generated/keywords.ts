@@ -7146,23 +7146,51 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/referencias/absolutas": [
     "Absolutas",
-    "mantener un multiplicador fijo"
+    "mantener un multiplicador fijo",
+    "signo de dólar",
+    "fijar una celda",
+    "F4",
+    "tipo de cambio"
   ],
   "analisis-de-datos/google-sheets/referencias/definicion": [
     "Referencias",
-    "calcular el doble del primer importe"
+    "calcular el doble del primer importe",
+    "constante",
+    "número escrito a mano",
+    "valor fijo"
   ],
   "analisis-de-datos/google-sheets/referencias/mixtas": [
     "Mixtas",
-    "copiar una tabla de multiplicación"
+    "copiar una tabla de multiplicación",
+    "fijar solo la fila",
+    "fijar solo la columna",
+    "tabla de doble entrada",
+    "un solo dólar",
+    "tabla de precios"
+  ],
+  "analisis-de-datos/google-sheets/referencias/otra-hoja": [
+    "Referencias a otra hoja",
+    "comillas simples",
+    "apóstrofo",
+    "nombre de hoja con espacios",
+    "signo de exclamación",
+    "leer otra pestaña"
   ],
   "analisis-de-datos/google-sheets/referencias/rangos-con-nombre": [
     "Rangos con nombre",
-    "nombrar los importes"
+    "nombrar los importes",
+    "named ranges",
+    "poner nombre a una celda",
+    "poner nombre a un rango",
+    "administrar rangos"
   ],
   "analisis-de-datos/google-sheets/referencias/relativas": [
     "Relativas",
-    "copiar una fórmula hacia abajo"
+    "copiar una fórmula hacia abajo",
+    "copiar una fórmula hacia la derecha",
+    "arrastrar",
+    "pegar",
+    "referencia sin dólar"
   ],
   "analisis-de-datos/google-sheets/rendimiento-y-calculo/calculo-iterativo-y-recalculo": [
     "Cálculo iterativo y recálculo",

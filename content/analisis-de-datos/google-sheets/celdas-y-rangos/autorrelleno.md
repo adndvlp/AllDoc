@@ -5,7 +5,7 @@ ensena: autorrelleno
 terminos: [autorrelleno, controlador de relleno]
 referencia: https://support.google.com/docs/answer/75509?hl=es-419&co=GENIE.Platform%3DDesktop
 busqueda: [Autorrelleno, calcular importes, controlador de relleno, arrastrar, numerar filas]
-requiere: [analisis-de-datos/google-sheets/celdas-y-rangos/seleccionar-y-editar]
+requiere: [analisis-de-datos/google-sheets/celdas-y-rangos/hojas-y-libros, analisis-de-datos/google-sheets/celdas-y-rangos/seleccionar-y-editar]
 ---
 
 ## Qué aprenderás
@@ -38,10 +38,13 @@ El **controlador de relleno** (fill handle) es la marca azul de la esquina infer
 
 ## Ejemplo [1] · Calcular importes
 
-Esta tabla está en la hoja Compra de otro archivo, Papelería. Para hacerlo tú, agrega una hoja con el signo más y escribe en ella los títulos de la fila 1 y las columnas A, B y C, empezando en A1.
+Vas a crear un archivo tuyo, Papelería. También lo usarás en fichas posteriores.
 
-1. En D2, escribe `=B2*C2` y pulsa Entrar. Si Google Sheets propone en gris el resto de la columna, no lo aceptes: sigue con el paso siguiente.
-2. Vuelve a hacer clic en D2. En su esquina aparece la marca azul:
+1. Crea una hoja de cálculo en sheets.google.com, como explica «Hojas y libros». Haz clic en su nombre, arriba a la izquierda, escribe Papelería y pulsa Entrar.
+2. Abajo, haz doble clic en su única pestaña, escribe Compra y pulsa Entrar.
+3. Escribe los títulos de la fila 1 y las columnas A, B y C del dibujo, empezando en A1.
+4. En D2, escribe `=B2*C2` y pulsa Entrar. Si Google Sheets propone en gris el resto de la columna, no lo aceptes: sigue con el paso siguiente.
+5. Vuelve a hacer clic en D2. En su esquina aparece la marca azul:
 
 ```interfaz
 app: google-sheets
@@ -63,8 +66,8 @@ hoja:
 descripcion: Google Sheets en la hoja Compra. Las columnas son nombre, cantidad, precio e importe, con las filas Regla, Lápiz y Goma. Después de pulsar Entrar y volver a D2, la celda muestra 60 y lleva en su esquina inferior derecha la marca azul. D3 y D4 están vacías.
 ```
 
-3. Lleva el mouse a la marca hasta que el puntero se vuelva una cruz.
-4. Arrastra la marca: pulsa el botón, no lo sueltes, baja hasta D4 y suelta.
+6. Lleva el mouse a la marca hasta que el puntero se vuelva una cruz.
+7. Arrastra la marca: pulsa el botón, no lo sueltes, baja hasta D4 y suelta.
 
 ### Resultado
 

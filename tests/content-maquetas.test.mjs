@@ -109,6 +109,14 @@ test('interfaz · Google Sheets muestra el resultado en la celda y la fórmula e
   assert.match(visibleText(html), /Barra de fórmulas \(Formula bar\)/);
 });
 
+test('interfaz · Google Sheets: el panel Rangos con nombre', () => {
+  const panel = {app: 'google-sheets-rangos-con-nombre', valores: {nombre: 'importes', rango: 'Compra!D2:D4'}, descripcion: 'El panel nombra un rango.'};
+  const html = render('interfaz', interfaz(panel, context));
+  assert.match(html, /Nombre \(Name\), debajo de la barra de título: importes\.[^.]*Rango \(Range\), debajo del nombre: Compra!D2:D4\.[^.]*abajo del panel: Cancelar, Listo\./);
+  // Al abrirlo, los dos cuadros están vacíos y se dibujan igual.
+  assert.match(render('interfaz', interfaz({app: panel.app, descripcion: 'El panel vacío.'}, context)), /data-zone="nombre"[\s\S]*data-zone="rango"/);
+});
+
 test('un libro registrado guarda aparte sus fórmulas y rechaza las que no sabe calcular', () => {
   const book = rows => workbook(JSON.stringify([{name: 'Hoja', rows}]));
   assert.deepEqual(book([['2', '3', '=A1*B1']]), [{name: 'Hoja', rows: [['2', '3', '6']], formulas: {C1: '=A1*B1'}}]);

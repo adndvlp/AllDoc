@@ -80,7 +80,8 @@ Estas correcciones se comprobaron de nuevo con la auditoría, el motor, las cuen
 - `npm test` ejecutó 1.027 pruebas y fallaron 41. Tres venían de mostrar «Archivo» en dos cursos: se corrigieron y pasaron al repetirlas. Las otras 38 son las que ya anotó el [cierre de Excel](G8-excel-cierre.md) y necesitan algo que esta máquina no puede descargar.
 - 3 ejemplos ejecutables cotejados con `_salidas.json` en IronCalc 0.9.1. Se probaron además 34 casos de control.
 - Se dibujaron las 8 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni hoja supera la anchura estimada que cabe en un celular de 390 px. Es una estimación y no sustituye la prueba visual.
-- La revisión en Chromium a 390 × 844 y 1280 × 800, con las 6 ejecuciones de práctica, se hace en GitHub al publicar este commit. **Su resultado se anota aquí en la entrega siguiente.**
+- La revisión en Chromium a 390 × 844 y 1280 × 800, con las 6 ejecuciones de práctica, se hizo en GitHub. La ejecución 51806244485, del commit `4f3426bc`, leyó bien las 333 fichas en celular y en laptop y falló las 3 prácticas de este grupo: la prueba esperaba la hoja Scratch, que solo existe en la práctica de Excel. Se corrigió la prueba en `edf6daab`, sin tocar las fichas, y la ejecución 51838185624 pasó completa: 954 comprobaciones, sin fallos ni reintentos, con las 3 prácticas en celular y en laptop.
+- Al leer en frío el grupo siguiente se corrigió «Autorrelleno»: ahora dice cómo crear el archivo Papelería y ponerle nombre, porque las fichas siguientes lo usan.
 
 **Sin verificación en la herramienta**, porque aquí no hay una cuenta de Google con la que abrir Google Sheets. Las fórmulas se ejecutaron en el motor de la práctica. Los pasos y los nombres se tomaron de la ayuda y de la documentación de Google que enlaza cada ficha. Queda por mirar en Google Sheets:
 

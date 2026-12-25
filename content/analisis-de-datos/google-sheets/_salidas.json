@@ -12,6 +12,10 @@
     "celdas-y-rangos/hojas-y-libros/1": {
       "codigo": "=Ventas!C2",
       "salida": "1"
+    },
+    "referencias/definicion/1": {
+      "codigo": "=Ventas!J2*2",
+      "salida": "400"
     }
   }
 }

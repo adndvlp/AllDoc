@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "referencias",
-    "label": "Referencias",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/referencias/definicion",
-        "label": "Definición",
-        "description": "Las referencias permiten utilizar valores de otras celdas en fórmulas."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/referencias/relativas",
-        "label": "Relativas",
-        "description": "Una referencia sin $ cambia al copiar la fórmula a otra posición."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/referencias/absolutas",
-        "label": "Absolutas",
-        "description": "Una referencia con $ en fila y columna permanece fija al copiar."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/referencias/mixtas",
-        "label": "Mixtas",
-        "description": "Fijan solamente la fila o la columna; sirven en matrices de cálculo."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/referencias/rangos-con-nombre",
-        "label": "Rangos con nombre",
-        "description": "Asignan un identificador legible a un rango."
-      }
-    ]
-  },
-  {
     "key": "tipos-y-formatos",
     "label": "Tipos y formatos",
     "children": [

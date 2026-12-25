@@ -4894,7 +4894,7 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/autorrelleno.mdx",
-      "sha256": "9b8271a80fadb726dd3522b37b3feaa6a55b71e9e4fd7f2f8a801b72e2ed8d7f"
+      "sha256": "0a92cfba24eb9fb693d6dc18866aaf411fe6f7c021a6b1bb7e9d26e906015faf"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/celda.mdx",
@@ -5550,23 +5550,27 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/referencias/absolutas.mdx",
-      "sha256": "1c1b3df41988994db7921cb2f8fe95f53e55844bf8f4db3857e672fd29f3eeae"
+      "sha256": "2da0f389d2c1b54f504e0452b08bfd6a2abeac039b066feefc62093c55d27ed4"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/referencias/definicion.mdx",
-      "sha256": "8b26c19e92c9679abcf3c7cc32366d1e7d9a40eec5ff1d33675737ee21d5c5b4"
+      "sha256": "3da8f2f2b8f44b029dfad4816691a77aad949edc3dc816298c7cac38d336fbb2"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/referencias/mixtas.mdx",
-      "sha256": "08e3af527845a49c4a44a10cb258669bc82f9ffea3db9b2e2f253404feb3fb4d"
+      "sha256": "52b4e1c9c61c411db576fd15cf8f098b0dde6576ad6561cb1d81f57ef99f253c"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/referencias/otra-hoja.mdx",
+      "sha256": "15fa543c02ddfe3147c2822fb0ff07a317daa83cdc0406d1f0d72cdab8c71445"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/referencias/rangos-con-nombre.mdx",
-      "sha256": "39f368e328ef025b2e21493a04ab9601142ac2749b48a21efc6b63d55adb1747"
+      "sha256": "7ee643d1d1871423cac286ac6e0090bc99e19ca2a045f5d430369cb2c18b3c2e"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/referencias/relativas.mdx",
-      "sha256": "d30d470175ca281c576d0797af323ee89b774dad711e914c226a612973d83437"
+      "sha256": "0ff76feddd22800bcc25a26f4352aeda1f629c95aab25c5aab550865a531f33a"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/rendimiento-y-calculo/calculo-iterativo-y-recalculo.mdx",
@@ -19510,11 +19514,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "fcba8bcf0da234eae39f6fd7cfab4b72603a71ae8a1ba9e97015dcf8d07ac484"
+      "sha256": "22657f88582a2fa2de5efdc348df248eb08c5de41fdb8cc09deeb6381c4e6c27"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "7e7fd5306e4a81b3c37c10feb6b1c9e6825a8bebe82ea4fdf0ae3a1554e76adc"
+      "sha256": "7c3ed9138c9a897392db29e3dd89344b5697bf031b05415ef38c8be002b61557"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19526,11 +19530,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "8afa51445e1fae109a9054126f617363dee52af437fe2cb7d96c342608cbc27c"
+      "sha256": "6d9d84885e074880c5b76dc59599176eac0543f9a37a635cc874e7519d9f70f8"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "937a27e79039bbeea8c71ca6217f451e2c0de1485981ce5d100a56e58f964308"
+      "sha256": "356ae37ad535a7ba86d1ed13568cea484bc350a544064179939531d7b16e6a8a"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20163,10 +20167,6 @@
     {
       "path": "src/content/notes/google-sheets/query.ts",
       "sha256": "e29ed0de1e92bf3c18d0bfbbc6c2d333ff9812a835cb645ef97c9d1f2278e586"
-    },
-    {
-      "path": "src/content/notes/google-sheets/referencias.ts",
-      "sha256": "ce3246f959b9ad2f647de314e85f742d0c39a0a7255797648820431758460bb2"
     },
     {
       "path": "src/content/notes/google-sheets/rendimiento-y-calculo.ts",
@@ -22666,7 +22666,11 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/celdas-y-rangos.ts",
-      "sha256": "5a617b6554629cc10d03a709607fd8e9e823647603ecc3b8e8a20913b28dc8be"
+      "sha256": "ec0062904f8824135640b68798aabeee5d90ab128ce3a5c9f036a16a49ac0034"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/referencias.ts",
+      "sha256": "5dcebb17e2ae0006c7082ee9c2866e5f154b687dcf089d690dcf9839865fed81"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

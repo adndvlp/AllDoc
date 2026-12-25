@@ -58,7 +58,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Esta tabla está en la hoja Compra de otro archivo, Papelería. Para hacerlo tú, agrega una hoja con el signo más y escribe en ella los títulos de la fila 1 y las columnas A, B y C, empezando en A1."
+                "value": "Vas a crear un archivo tuyo, Papelería. También lo usarás en fichas posteriores."
               }
             ],
             "tipo": "texto"
@@ -66,6 +66,39 @@ export const notes: Record<string, Note> = {
           {
             "datos": {
               "items": [
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Crea una hoja de cálculo en sheets.google.com, como explica «Hojas y libros». Haz clic en su nombre, arriba a la izquierda, escribe Papelería y pulsa Entrar."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Abajo, haz doble clic en su única pestaña, escribe Compra y pulsa Entrar."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
+                [
+                  {
+                    "datos": [
+                      {
+                        "type": "text",
+                        "value": "Escribe los títulos de la fila 1 y las columnas A, B y C del dibujo, empezando en A1."
+                      }
+                    ],
+                    "tipo": "texto"
+                  }
+                ],
                 [
                   {
                     "datos": [
@@ -458,7 +491,7 @@ export const notes: Record<string, Note> = {
                   }
                 ]
               ],
-              "start": 3
+              "start": 6
             },
             "tipo": "lista"
           }
@@ -1384,6 +1417,7 @@ export const notes: Record<string, Note> = {
     ],
     "referencia": "https://support.google.com/docs/answer/75509?hl=es-419&co=GENIE.Platform%3DDesktop",
     "requiere": [
+      "analisis-de-datos/google-sheets/celdas-y-rangos/hojas-y-libros",
       "analisis-de-datos/google-sheets/celdas-y-rangos/seleccionar-y-editar"
     ],
     "respuesta": [
