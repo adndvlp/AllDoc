@@ -106,9 +106,10 @@ for (const ficha of fichas) {
     const book = page.getByRole('dialog').locator('[data-excel-workbook]');
     await expect(book).toBeVisible({timeout: 20_000});
     const formulas = codigo.split('\n');
+    // La práctica abre su hoja de trabajo: Scratch en Excel, Practica en Google Sheets.
     // Cada fórmula ocupa la columna A cada diez filas y su resultado puede extenderse desde ahí.
-    const results = () => book.locator('[data-excel-cell^="Scratch!"]').evaluateAll((cells, count) => {
-      const values = new Map(cells.map(cell => [cell.getAttribute('data-excel-cell')!.slice('Scratch!'.length), cell.textContent ?? '']));
+    const results = () => book.locator('[data-excel-cell]').evaluateAll((cells, count) => {
+      const values = new Map(cells.map(cell => [cell.getAttribute('data-excel-cell')!.split('!').at(-1)!, cell.textContent ?? '']));
       const width = Math.max(...[...values.keys()].map(key => key.charCodeAt(0) - 64)), height = values.size / width;
       return Array.from({length: count}, (_, index) => {
         const first = 1 + index * 10, last = count === 1 ? height : first + 9;
@@ -120,7 +121,7 @@ for (const ficha of fichas) {
     }, formulas.length);
     await expect.poll(results, {message: 'Resultado en la hoja', timeout: 30_000}).toBe(salida);
     for (const [index, formula] of formulas.entries()) {
-      await book.locator(`[data-excel-cell="Scratch!A${1 + index * 10}"]`).click();
+      await book.locator(`[data-excel-cell$="!A${1 + index * 10}"]`).click();
       await expect(book.getByRole('textbox', {name: 'Valor o fórmula', exact: true})).toHaveValue(formula);
     }
     expect(engine.length, 'La práctica descarga el motor al abrirse').toBeGreaterThan(0);
