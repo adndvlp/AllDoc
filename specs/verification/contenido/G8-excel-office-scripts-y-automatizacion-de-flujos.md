@@ -60,7 +60,7 @@ Estas correcciones se comprobaron de nuevo con la auditoría, el código, las cu
 - Pasaron 111 pruebas con `node --experimental-strip-types --test --test-concurrency=3 tests/excel-*.test.ts tests/content-{audit,chart,flow,maquetas,sheet}.test.mjs tests/practice-examples.test.ts`.
 - El grupo no tiene ejemplos ejecutables en la práctica del curso, que no admite scripts. Se hicieron 37 comprobaciones en Node: el código de los ejemplos, «Comprueba», «Error frecuente» y los ejercicios, sobre un libro simulado; los avisos del editor, con TypeScript; y las fechas y las horas, con su base de zonas horarias.
 - Se dibujaron las 5 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni hoja supera la anchura estimada que cabe en un celular de 390 px. Es una estimación y no sustituye la prueba visual.
-- La revisión en Chromium a 390 × 844 y 1280 × 800 se hace en GitHub al publicar este commit. **Su resultado se anota aquí en la entrega siguiente.**
+- La revisión en Chromium a 390 × 844 y 1280 × 800 se hizo después, en GitHub, con la [ejecución 51730795715](https://github.com/adndvlp/AllDoc/actions/runs/51730795715). Pasó completa, con 932 pruebas. Incluye las 10 lecturas de este grupo, 5 fichas en dos pantallas.
 
 **Sin verificación en la herramienta**, porque aquí no hay Excel con Office Scripts ni Power Automate. El código de las fichas se ejecutó en Node, sobre un libro simulado con los datos del curso, y sus tipos se revisaron con TypeScript. Los pasos se tomaron de la documentación de Microsoft que enlaza cada ficha. No se ejecutaron:
 
@@ -74,4 +74,4 @@ Estas correcciones se comprobaron de nuevo con la auditoría, el código, las cu
 
 La lectura con principiantes reales sigue a criterio del responsable.
 
-Para revertir el grupo, aplicar `git revert` al commit de esta entrega. Sigue el cierre de la tecnología según G8.
+Para revertir el grupo, aplicar `git revert` al commit de esta entrega. Sigue el [cierre de Excel](G8-excel-cierre.md).
