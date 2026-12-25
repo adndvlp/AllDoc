@@ -1523,11 +1523,14 @@ group("analisis-de-datos/google-sheets/referencias",[
   ["rangos-con-nombre","Rangos con nombre","Es como guardar un contacto en el celular: buscas a tu hermana por su nombre y el teléfono sabe qué número marcar. Aquí escribes paquetes_pedidos y Google Sheets sabe a qué celda ir.",50,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/tipos-y-formatos",[
-  ["definicion","Tipos y formatos","El tipo determina qué operaciones se pueden hacer; el formato controla cómo se ve un valor.",10,"google-sheets-ironcalc"],
-  ["numeros-y-texto","Números y texto","Un número permite operaciones aritméticas; el texto conserva caracteres, como ceros iniciales.",20,"google-sheets-ironcalc"],
-  ["moneda-y-decimales","Moneda y decimales","El formato moneda añade símbolo y controla decimales sin alterar la cifra.",30,"google-sheets-ironcalc"],
-  ["fechas-y-horas","Fechas y horas","Sheets representa fechas y horas mediante números de serie; la hora es una fracción de día.",40,"google-sheets-ironcalc"],
-  ["configuracion-regional","Configuración regional","Determina convenciones de fecha, separadores y moneda del libro.",50,"google-sheets-ironcalc"],
+  ["formato-de-numero","Formato de número","Una celda guarda un valor, y el formato de número decide cómo se muestra. Es como escribir una cantidad con o sin el signo de pesos: la cantidad es la misma.",3,"google-sheets-ironcalc"],
+  ["porcentaje","Porcentaje","25% significa 25 de cada 100: 25 ÷ 100 = 0.25. La hoja guarda 0.25, y el formato Porcentaje lo muestra como 25%.",6,"google-sheets-ironcalc"],
+  ["definicion","Tipos y formatos","Piensa en un frasco de cocina. El formato es su etiqueta y el tipo es lo que hay dentro: sal o azúcar. Puedes cambiar la etiqueta las veces que quieras, y el contenido sigue siendo el mismo.",10,"google-sheets-ironcalc"],
+  ["numeros-y-texto","Números y texto","Google Sheets mira lo que escribes y adivina su tipo. Si solo ve cifras, supone que es una cantidad, y como cantidad 001 y 1 son lo mismo. El apóstrofo es como una nota de «frágil» en una caja: pide que la dejen tal como está.",20,"google-sheets-ironcalc"],
+  ["moneda-y-decimales","Moneda y decimales","El formato Moneda es un sello con un solo dibujo: la moneda del país que sigue tu archivo. Para las demás necesitas otro sello. Cambiar de sello no cambia el dinero: el número de la celda es el mismo.",30,"google-sheets-ironcalc"],
+  ["fecha-como-numero","Fecha como número","La hoja numera los días uno tras otro, como las páginas de un calendario muy largo. Ese número es el número de serie de la fecha, y el formato de fecha lo muestra como día, mes y año.",35,"google-sheets-ironcalc"],
+  ["fechas-y-horas","Fechas y horas","Si un día entero vale 1, medio día vale 0.5 y un cuarto de día, 0.25. Las horas son porciones de ese 1, como las de una pizza.",40,"google-sheets-ironcalc"],
+  ["configuracion-regional","Configuración regional","Los países escriben los números y las fechas con reglas distintas, igual que en unos se conduce por la derecha y en otros por la izquierda. Ninguna es mejor; lo peligroso es mezclarlas. La configuración regional le dice al archivo cuál seguir.",50,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/operadores-y-formulas",[
   ["definicion","Operadores y fórmulas","Una fórmula empieza con = y combina valores, referencias, operadores y funciones.",10,"google-sheets-ironcalc"],

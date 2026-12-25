@@ -1,25 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/tipos-y-formatos/definicion": [
-    "Tipos y formatos",
-    "mostrar un ratio como porcentaje"
-  ],
-  "analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto": [
-    "Números y texto",
-    "conservar un código"
-  ],
-  "analisis-de-datos/google-sheets/tipos-y-formatos/moneda-y-decimales": [
-    "Moneda y decimales",
-    "mostrar ingresos en mxn"
-  ],
-  "analisis-de-datos/google-sheets/tipos-y-formatos/fechas-y-horas": [
-    "Fechas y horas",
-    "medir un día"
-  ],
-  "analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional": [
-    "Configuración regional",
-    "configurar los ejemplos"
-  ],
   "analisis-de-datos/google-sheets/operadores-y-formulas/definicion": [
     "Operadores y fórmulas",
     "calcular importe"

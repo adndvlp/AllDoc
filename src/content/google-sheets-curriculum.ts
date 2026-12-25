@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "tipos-y-formatos",
-    "label": "Tipos y formatos",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/tipos-y-formatos/definicion",
-        "label": "Definición",
-        "description": "El tipo determina qué operaciones se pueden hacer; el formato controla cómo se ve un valor."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto",
-        "label": "Números y texto",
-        "description": "Un número permite operaciones aritméticas; el texto conserva caracteres, como ceros iniciales."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/tipos-y-formatos/moneda-y-decimales",
-        "label": "Moneda y decimales",
-        "description": "El formato moneda añade símbolo y controla decimales sin alterar la cifra."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/tipos-y-formatos/fechas-y-horas",
-        "label": "Fechas y horas",
-        "description": "Sheets representa fechas y horas mediante números de serie; la hora es una fracción de día."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional",
-        "label": "Configuración regional",
-        "description": "Determina convenciones de fecha, separadores y moneda del libro."
-      }
-    ]
-  },
-  {
     "key": "operadores-y-formulas",
     "label": "Operadores y fórmulas",
     "children": [

@@ -7302,23 +7302,62 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional": [
     "Configuración regional",
-    "configurar los ejemplos"
+    "configurar los ejemplos",
+    "coma decimal",
+    "punto decimal",
+    "punto y coma",
+    "zona horaria",
+    "formato de fecha"
   ],
   "analisis-de-datos/google-sheets/tipos-y-formatos/definicion": [
     "Tipos y formatos",
-    "mostrar un ratio como porcentaje"
+    "mostrar un ratio como porcentaje",
+    "tipo de dato",
+    "número o texto",
+    "ISNUMBER",
+    "#VALUE!"
+  ],
+  "analisis-de-datos/google-sheets/tipos-y-formatos/fecha-como-numero": [
+    "fecha",
+    "número de serie",
+    "días entre fechas",
+    "fecha como número"
   ],
   "analisis-de-datos/google-sheets/tipos-y-formatos/fechas-y-horas": [
     "Fechas y horas",
-    "medir un día"
+    "medir un día",
+    "hora",
+    "fracción de un día",
+    "horas trabajadas",
+    "turno"
+  ],
+  "analisis-de-datos/google-sheets/tipos-y-formatos/formato-de-numero": [
+    "formato de número",
+    "moneda",
+    "decimales",
+    "valor real",
+    "menú Formato"
   ],
   "analisis-de-datos/google-sheets/tipos-y-formatos/moneda-y-decimales": [
     "Moneda y decimales",
-    "mostrar ingresos en mxn"
+    "mostrar ingresos en mxn",
+    "moneda personalizada",
+    "pesos",
+    "dólares",
+    "sin decimales"
   ],
   "analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto": [
     "Números y texto",
-    "conservar un código"
+    "conservar un código",
+    "ceros a la izquierda",
+    "apóstrofo",
+    "texto sin formato"
+  ],
+  "analisis-de-datos/google-sheets/tipos-y-formatos/porcentaje": [
+    "porcentaje",
+    "por ciento",
+    "proporción",
+    "formato Porcentaje"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/definicion": [
     "Vacíos, errores y diagnóstico",

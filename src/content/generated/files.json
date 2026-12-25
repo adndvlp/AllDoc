@@ -5682,23 +5682,35 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional.mdx",
-      "sha256": "e60c8f22e8d3861603d122525b538226b366b0cf2dc44af2ca360afd521734e5"
+      "sha256": "ce356dae9cec6f5e249d9cdd1b2628dfa5c1c6b101f7b42ffdb6b3f161b74604"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/definicion.mdx",
-      "sha256": "aaefec4e1edaaca60e052bf3be54f57af2d9bb3aa0a7e115e2f21dbcf71c6b26"
+      "sha256": "493d654930ebc2a00cf7bf5e1f5d121803e9cca9408f044c8b7f8711937bf6f2"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/fecha-como-numero.mdx",
+      "sha256": "007db6878b5a878898f2a9337b8421d1255f063fa3d17a546e10b54b244425c8"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/fechas-y-horas.mdx",
-      "sha256": "b521c5d626d98aefed5b2e61382251ae62443fcdf7e5b987207d69024ded1746"
+      "sha256": "ebcbea1fb90539b62c1e270a9ace75500b4df5f5fa65d6792de77881e1c0e8a5"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/formato-de-numero.mdx",
+      "sha256": "797ec3a0ec4a602ceab0a570692c68b25827ad9e9e59cc973b1d0b583ab6ff39"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/moneda-y-decimales.mdx",
-      "sha256": "42b468616c81b88b3503d925483c4bf47b3c7185a2633c602c5474cb5ec43efb"
+      "sha256": "891f59ee403ae5db041575e3c22d10a50b3adaad50ebd096a7660d71174484e3"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto.mdx",
-      "sha256": "28db169a36e6b961a72e14583b554c22fc12f953263817b6b29986a9fe26ed0e"
+      "sha256": "0a65a6c2d12876f734041a451d64928a28082f109221906da27916b5ab6a8950"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/porcentaje.mdx",
+      "sha256": "78581e7d6ad733782969217a3dc28325f003d0262080b2b448febedcc99d5884"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/definicion.mdx",
@@ -19514,11 +19526,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "22657f88582a2fa2de5efdc348df248eb08c5de41fdb8cc09deeb6381c4e6c27"
+      "sha256": "ba3ecd42668503ab2b21f9b693f8bdff1c846f8f4be3bede5e838dff7ce0f730"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "7c3ed9138c9a897392db29e3dd89344b5697bf031b05415ef38c8be002b61557"
+      "sha256": "dc0177a0c3d9dc937502dd7cff49b17ed7c19cd415d6cf74dce83558689d2378"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19530,11 +19542,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "6d9d84885e074880c5b76dc59599176eac0543f9a37a635cc874e7519d9f70f8"
+      "sha256": "19548e5a0a753b7990e19eb80447215b11341e4165da89a5e927034bf8f8141f"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "356ae37ad535a7ba86d1ed13568cea484bc350a544064179939531d7b16e6a8a"
+      "sha256": "d5cd37832dc1baac9c36f9686c70e75cdd6a11776adc6b287b7739f0e21b892d"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20183,10 +20195,6 @@
     {
       "path": "src/content/notes/google-sheets/texto.ts",
       "sha256": "64bec6e0a5c6b59061d293794be7e314898ed87a731dfc19ddc80437cb09a354"
-    },
-    {
-      "path": "src/content/notes/google-sheets/tipos-y-formatos.ts",
-      "sha256": "5c793cc5b7835665e21927e28a66c7ba91c886c3198bd9a5f97040390b9c1702"
     },
     {
       "path": "src/content/notes/google-sheets/vacios-errores-y-diagnostico.ts",
@@ -22671,6 +22679,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/referencias.ts",
       "sha256": "5dcebb17e2ae0006c7082ee9c2866e5f154b687dcf089d690dcf9839865fed81"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/tipos-y-formatos.ts",
+      "sha256": "02cb170421821b800fa995568256a18120637dbcd0a3d5664344fb401c700f61"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

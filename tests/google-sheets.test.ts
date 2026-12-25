@@ -23,11 +23,15 @@ test('Google Sheets publica las 265 fichas y permite buscar QUERY', () => {
   assert.equal(topic.id, 'google-sheets');
   assert.ok(topic.concepts.length >= 265);
   assert.ok(topic.sections && topic.sections.length >= 37);
-  // Cada grupo tiene una definición. En el primero la preceden las fichas que preparan al lector: archivo, hoja y celda.
+  // Cada grupo tiene una definición, y va primero. Solo la preceden, en dos grupos, las fichas compartidas que preparan al lector:
+  // archivo, hoja y celda en «Celdas y rangos»; formato de número y porcentaje en «Tipos y formatos».
   assert.ok(topic.sections.every(group => group.collapsed && group.concepts.filter(concept => concept.label === 'Definición').length === 1));
-  assert.ok(topic.sections.slice(1).every(group => group.concepts[0].label === 'Definición'));
+  const previas: Record<string, number> = {'Celdas y rangos': 3, 'Tipos y formatos': 2};
+  for (const group of topic.sections) assert.equal(group.concepts.findIndex(concept => concept.label === 'Definición'), previas[group.label] ?? 0, group.label);
   assert.deepEqual(topic.sections[0].concepts.slice(0, 4).map(concept => concept.id), ['compartidas/base/archivo',
     ...['hoja', 'celda', 'definicion'].map(name => 'analisis-de-datos/google-sheets/celdas-y-rangos/' + name)]);
+  assert.deepEqual(topic.sections[2].concepts.slice(0, 3).map(concept => concept.id),
+    ['formato-de-numero', 'porcentaje', 'definicion'].map(name => 'analisis-de-datos/google-sheets/tipos-y-formatos/' + name));
   assert.ok(searchEntries(entries, 'QUERY').some(entry => entry.href === prefix + 'query/definicion'));
   assert.match(execFileSync(process.execPath, ['scripts/prepare-google-sheets-notes.mjs', '--check'], {encoding: 'utf8'}), new RegExp('\\b' + topic.concepts.filter(concept => !isSharedConcept(concept.id)).length + ' fichas'));
 });

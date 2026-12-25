@@ -117,6 +117,19 @@ test('interfaz · Google Sheets: el panel Rangos con nombre', () => {
   assert.match(render('interfaz', interfaz({app: panel.app, descripcion: 'El panel vacío.'}, context)), /data-zone="nombre"[\s\S]*data-zone="rango"/);
 });
 
+test('interfaz · Google Sheets: un menú abierto con su submenú y los cuadros Configuración y Monedas personalizadas', () => {
+  const menu = {app: 'google-sheets-menu', valores: {menu: ['Archivo', 'Formato', 'Datos'], opcion: ['Número ▸'], lista: ['Automático', 'Porcentaje', 'Moneda']}, elegir: {menu: 'Formato', lista: 'Moneda'}, descripcion: 'El menú Formato con Moneda elegida.'};
+  const html = render('interfaz', interfaz(menu, context));
+  assert.match(html, /Barra de menús \(Menu bar\), debajo del nombre del archivo: Archivo, Formato \(elegida\), Datos\./);
+  assert.match(html, /Submenú \(Submenu\), [^:]*: Automático, Porcentaje, Moneda \(elegida\)\./);
+  assert.match(html, /data-column="true"/);
+  const cuadro = render('interfaz', interfaz({app: 'google-sheets-configuracion', valores: {'configuracion-regional': 'España ▾'}, descripcion: 'El cuadro Configuración.'}, context));
+  assert.match(cuadro, /Configuración regional \(Locale\), [^:]*: España ▾\.[\s\S]*Zona horaria \(Time zone\), [^:]*: [^.]*Ciudad de México ▾\./);
+  assert.match(cuadro, /Cancelar, Guardar configuración\./);
+  const monedas = render('interfaz', interfaz({app: 'google-sheets-monedas', valores: {moneda: 'peso mexicano', lista: ['Peso mexicano']}, elegir: {lista: 'Peso mexicano'}, descripcion: 'El cuadro con el peso mexicano elegido.'}, context));
+  assert.match(monedas, /Moneda \(Currency\), el cuadro de texto: peso mexicano\.[^.]*Aplicar\.[^.]*Lista de monedas \(Currency list\), debajo del cuadro de texto: Peso mexicano \(elegida\)\./);
+});
+
 test('un libro registrado guarda aparte sus fórmulas y rechaza las que no sabe calcular', () => {
   const book = rows => workbook(JSON.stringify([{name: 'Hoja', rows}]));
   assert.deepEqual(book([['2', '3', '=A1*B1']]), [{name: 'Hoja', rows: [['2', '3', '6']], formulas: {C1: '=A1*B1'}}]);

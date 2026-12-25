@@ -2,6 +2,9 @@ import type {App} from '../validate.ts';
 import {excel} from './excel.ts';
 import {googleSheets} from './google-sheets.ts';
 import {googleSheetsRangosConNombre} from './google-sheets-rangos-con-nombre.ts';
+import {googleSheetsMenu} from './google-sheets-menu.ts';
+import {googleSheetsConfiguracion} from './google-sheets-configuracion.ts';
+import {googleSheetsMonedas} from './google-sheets-monedas.ts';
 import {excelMenu} from './excel-menu.ts';
 import {excelMoverGrafico} from './excel-mover-grafico.ts';
 import {excelMoverOCopiar} from './excel-mover-o-copiar.ts';
@@ -137,4 +140,5 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelEditorDeVba.id, excelEditorDeVba], [excelDisenadorDeFormularios.id, excelDisenadorDeFormularios], [excelFormulario.id, excelFormulario],
   [excelGrabarAcciones.id, excelGrabarAcciones], [excelScript.id, excelScript], [excelEditorDeCodigo.id, excelEditorDeCodigo],
   [googleSheets.id, googleSheets], [googleSheetsRangosConNombre.id, googleSheetsRangosConNombre],
+  [googleSheetsMenu.id, googleSheetsMenu], [googleSheetsConfiguracion.id, googleSheetsConfiguracion], [googleSheetsMonedas.id, googleSheetsMonedas],
   [powerAutomateCrearFlujo.id, powerAutomateCrearFlujo], [powerAutomateFlujo.id, powerAutomateFlujo], [powerAutomateEjecutarScript.id, powerAutomateEjecutarScript], [powerAutomatePeriodicidad.id, powerAutomatePeriodicidad]]);

@@ -16,6 +16,10 @@
     "referencias/definicion/1": {
       "codigo": "=Ventas!J2*2",
       "salida": "400"
+    },
+    "tipos-y-formatos/fechas-y-horas/1": {
+      "codigo": "=12/24",
+      "salida": "0.5"
     }
   }
 }
