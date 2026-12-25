@@ -48,6 +48,8 @@ for (const ficha of fichas) {
     if (ficha.practica) expect(await note.locator('button[data-practice-example]').evaluateAll(items =>
       items.map(item => item.getAttribute('data-practice-example'))), 'Ejemplos con práctica').toEqual(ficha.practica.map(({id}) => id));
 
+    await expect(note.locator('.theme-code-block.language-text').getByRole('button'), 'Un resultado se mira, no se copia').toHaveCount(0);
+
     // La respuesta y la solución se abren antes de medir: también forman parte de la lectura.
     // «Ejecutar en tu entorno», que añade la receta de un lenguaje, queda cerrado: lo revisan las pruebas de su curso.
     for (const label of ['Ver respuesta', 'Ver solución']) {

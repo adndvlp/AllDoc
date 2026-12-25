@@ -12,6 +12,7 @@ import {validate as diagrama} from '../src/content/blocks/diagrama/validate.ts';
 import {validate as memoria} from '../src/content/blocks/memoria/validate.ts';
 import {validate as datos} from '../src/content/blocks/datos/validate.ts';
 import {validate as terminal} from '../src/content/blocks/terminal/validate.ts';
+import {alineacion} from '../src/content/blocks/hoja/alineacion.ts';
 import {validate as hoja} from '../src/content/blocks/hoja/validate.ts';
 import {pieces} from '../src/content/blocks/texto/wrap.ts';
 
@@ -252,6 +253,35 @@ test('la ruta solo lee de una maqueta lo que el lector ve como contenido', () =>
   assert.doesNotMatch(text, /\bA1\b/);
   assert.match(text, /Celda B2/);
   assert.doesNotMatch(text, /caja-/);
+});
+
+test('la ruta no cuenta como uso las pestañas que la aplicación dibuja siempre', () => {
+  const cinta = ['Archivo', 'Inicio', 'Insertar', 'Fórmulas', 'Datos', 'Revisar'];
+  const leida = extra => lectura(interfaz({app: 'excel', valores: {cinta}, descripcion: 'Excel.', ...extra}, context), true);
+  // Para añadir Revisar hay que escribir la cinta entera: solo cuenta Revisar.
+  assert.deepEqual(leida({}).filter(item => cinta.includes(item)), ['Revisar']);
+  assert.deepEqual(leida({elegir: {cinta: 'Fórmulas'}}).filter(item => cinta.includes(item)), ['Fórmulas', 'Revisar']);
+  assert.deepEqual(leida({resaltar: 'cinta'}).filter(item => cinta.includes(item)), cinta);
+  // La auditoría de jerga sigue viendo todo lo que ve el lector.
+  assert.deepEqual(lectura(interfaz({app: 'excel', valores: {cinta}, descripcion: 'Excel.'}, context)).filter(item => cinta.includes(item)), cinta);
+});
+
+test('hoja e interfaz · como en Excel, cada celda se alinea según lo que guarda', () => {
+  for (const value of ['5', '-3.5', '1,250.00', '$1,200', '-$45.00', '(120)', '12%', '45 %', '1.2E+05', '3/1/2026', '2026-01-05', '9:30', '1/5/2026 14:30', '8:00 AM']) assert.equal(alineacion(value), undefined, value);
+  for (const value of ['TRUE', 'FALSO', '#N/A', '#DIV/0!', '#¡VALOR!', '#NAME?', '#SPILL!', '#CALC!']) assert.equal(alineacion(value), 'centro', value);
+  for (const value of ['Lápiz', 'C1', '=B2*2', '2026-01', '00123', 'order_id', '12 kg', '1/2/3/4', '#hashtag', 'TRUE o FALSE']) assert.equal(alineacion(value), 'texto', value);
+  assert.equal(alineacion(''), undefined);
+  assert.equal(alineacion('123', true), 'texto');
+  const datos = [['código', 'fin'], ['A-123', '123'], ['B-12', 12]];
+  const maqueta = texto => interfaz({app: 'excel', hoja: {datos, mostrar: 'A1:B3', seleccionar: 'B2', texto}, descripcion: 'Una hoja.'}, context);
+  const html = render('interfaz', maqueta('B2'));
+  const celdas = [...html.split('<tbody>')[1].matchAll(/<td([^>]*)>/g)].map(match => /data-align="(\w+)"/.exec(match[1])?.[1]);
+  assert.deepEqual(celdas, ['texto', 'texto', 'texto', 'texto', 'texto', undefined]);
+  assert.match(html, /B2 guarda su cifra como texto, así que va a la izquierda de la celda/);
+  assert.match(render('interfaz', maqueta(['B2', 'B3'])), /B2 y B3 guardan sus cifras como texto, así que van a la izquierda de la celda/);
+  for (const texto of ['D9', 'A2', ['B2', 'B2']]) assert.throws(() => maqueta(texto), /En hoja\.texto escribe las celdas visibles/);
+  assert.match(render('hoja', hoja({datos: [['Producto', 'Precio'], ['Lápiz', 5]], pestana: 'Ventas', mostrar: 'A1:B2', seleccionar: 'B2', descripcion: 'x'}, context)),
+    /data-align="texto"[^>]*>Lápiz/);
 });
 
 test('las cinco maquetas se escriben en Markdown dentro de una ficha', async () => {

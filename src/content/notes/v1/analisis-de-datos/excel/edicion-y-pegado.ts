@@ -1491,7 +1491,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En SalesCopy quieres cambiar Store por Tienda en la columna channel, la H. ¿Qué seleccionas, qué escribes y cuántas celdas cambian?"
+            "value": "En SalesCopy, la columna channel, la H, dice Store en varias celdas y quieres que diga tienda. ¿Qué seleccionas, qué escribes y cuántas celdas cambian?"
           }
         ],
         "tipo": "texto"
@@ -2087,7 +2087,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Selecciona H2:H9. Escribe Store en Buscar y Tienda en Reemplazar con, y pulsa Reemplazar todos. Cambian tres celdas: las de los pedidos 102, 105 y 107."
+            "value": "Selecciona H2:H9. Escribe Store en Buscar y tienda en Reemplazar con, y pulsa Reemplazar todos. Cambian tres celdas: las de los pedidos 102, 105 y 107."
           }
         ],
         "tipo": "texto"

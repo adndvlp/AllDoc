@@ -4176,7 +4176,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Este libro tiene tres hojas. Quieres empezar Abril como copia de Marzo, al final. ¿Qué haces?"
+            "value": "Este libro tiene tres hojas. Quieres empezar la de abril como copia de Marzo, al final. ¿Qué haces?"
           }
         ],
         "tipo": "texto"
@@ -4464,10 +4464,174 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Clic con el botón derecho en Marzo y Mover o copiar. Elige (mover al final), marca Crear una copia y pulsa Aceptar. Después haz doble clic en la pestaña nueva y escribe Abril."
+            "value": "Clic con el botón derecho en Marzo y Mover o copiar. Elige (mover al final), marca Crear una copia y pulsa Aceptar. Después haz doble clic en la pestaña nueva, escribe Abril y pulsa Entrar."
           }
         ],
         "tipo": "texto"
+      },
+      {
+        "datos": {
+          "app": {
+            "acento": "#107c41",
+            "columnas": "minmax(4.5rem, max-content) minmax(0, 1fr)",
+            "id": "excel",
+            "nombre": "Excel",
+            "plantilla": "\"titulo titulo\" \"cinta cinta\" \"nombre formula\" \"cuadricula cuadricula\" \"pestanas pestanas\" \"estado estado\""
+          },
+          "descripcion": "Excel con cuatro pestañas de hoja, Enero, Febrero, Marzo y Abril. Abril es la última y es una copia de Marzo con otro nombre.",
+          "hoja": null,
+          "zonas": [
+            {
+              "activa": null,
+              "area": "titulo",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "diagrama": false,
+              "donde": "arriba del todo",
+              "elegido": null,
+              "en": "Title Bar",
+              "es": "Barra de título",
+              "id": "barra-de-titulo",
+              "prefijo": null,
+              "previa": false,
+              "propio": true,
+              "resaltada": false,
+              "sinTipos": false,
+              "valor": "meses.xlsx - Excel"
+            },
+            {
+              "activa": null,
+              "area": "cinta",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "diagrama": false,
+              "donde": "debajo de la barra de título",
+              "elegido": null,
+              "en": "Ribbon",
+              "es": "Cinta de opciones",
+              "id": "cinta",
+              "prefijo": null,
+              "previa": false,
+              "propio": false,
+              "resaltada": false,
+              "sinTipos": false,
+              "valor": [
+                "Archivo",
+                "Inicio",
+                "Insertar",
+                "Fórmulas",
+                "Datos"
+              ]
+            },
+            {
+              "activa": null,
+              "area": "nombre",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "diagrama": false,
+              "donde": "a la izquierda de la barra de fórmulas",
+              "elegido": null,
+              "en": "Name Box",
+              "es": "Cuadro de nombres",
+              "id": "cuadro-de-nombres",
+              "prefijo": null,
+              "previa": false,
+              "propio": false,
+              "resaltada": false,
+              "sinTipos": false,
+              "valor": "A1"
+            },
+            {
+              "activa": null,
+              "area": "formula",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "diagrama": false,
+              "donde": "a la derecha del cuadro de nombres, encima de la cuadrícula",
+              "elegido": null,
+              "en": "Formula Bar",
+              "es": "Barra de fórmulas",
+              "id": "barra-de-formulas",
+              "prefijo": "fx",
+              "previa": false,
+              "propio": false,
+              "resaltada": false,
+              "sinTipos": false,
+              "valor": ""
+            },
+            {
+              "activa": null,
+              "area": "cuadricula",
+              "boton": null,
+              "columna": false,
+              "cuadricula": true,
+              "diagrama": false,
+              "donde": "en el centro",
+              "elegido": null,
+              "en": "Grid",
+              "es": "Cuadrícula",
+              "id": "cuadricula",
+              "prefijo": null,
+              "previa": false,
+              "propio": false,
+              "resaltada": false,
+              "sinTipos": false,
+              "valor": null
+            },
+            {
+              "activa": null,
+              "area": "pestanas",
+              "boton": {
+                "en": "New Sheet",
+                "es": "Nueva hoja",
+                "texto": "+"
+              },
+              "columna": false,
+              "cuadricula": false,
+              "diagrama": false,
+              "donde": "debajo de la cuadrícula, a la izquierda",
+              "elegido": null,
+              "en": "Sheet Tabs",
+              "es": "Pestañas de hoja",
+              "id": "pestanas",
+              "prefijo": null,
+              "previa": false,
+              "propio": true,
+              "resaltada": true,
+              "sinTipos": false,
+              "valor": [
+                "Enero",
+                "Febrero",
+                "Marzo",
+                "Abril"
+              ]
+            },
+            {
+              "activa": null,
+              "area": "estado",
+              "boton": null,
+              "columna": false,
+              "cuadricula": false,
+              "diagrama": false,
+              "donde": "abajo del todo",
+              "elegido": null,
+              "en": "Status Bar",
+              "es": "Barra de estado",
+              "id": "barra-de-estado",
+              "prefijo": null,
+              "previa": false,
+              "propio": false,
+              "resaltada": false,
+              "sinTipos": false,
+              "valor": "Listo"
+            }
+          ]
+        },
+        "tipo": "interfaz"
       }
     ],
     "terminos": [

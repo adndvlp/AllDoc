@@ -116,7 +116,7 @@ Arrastrar una pestaña la cambia de sitio.
 
 ## Ejercicio
 
-Este libro tiene tres hojas. Quieres empezar Abril como copia de Marzo, al final. ¿Qué haces?
+Este libro tiene tres hojas. Quieres empezar la de abril como copia de Marzo, al final. ¿Qué haces?
 
 ```interfaz
 app: excel
@@ -129,4 +129,13 @@ descripcion: Excel con tres pestañas de hoja, Enero, Febrero y Marzo, y el bot�
 
 ### Solución
 
-Clic con el botón derecho en Marzo y Mover o copiar. Elige (mover al final), marca Crear una copia y pulsa Aceptar. Después haz doble clic en la pestaña nueva y escribe Abril.
+Clic con el botón derecho en Marzo y Mover o copiar. Elige (mover al final), marca Crear una copia y pulsa Aceptar. Después haz doble clic en la pestaña nueva, escribe Abril y pulsa Entrar.
+
+```interfaz
+app: excel
+resaltar: pestanas
+valores:
+  barra-de-titulo: meses.xlsx - Excel
+  pestanas: [Enero, Febrero, Marzo, Abril]
+descripcion: Excel con cuatro pestañas de hoja, Enero, Febrero, Marzo y Abril. Abril es la última y es una copia de Marzo con otro nombre.
+```

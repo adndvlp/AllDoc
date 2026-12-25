@@ -1,4 +1,5 @@
 import type {validate} from './validate';
+import {alineacion} from './alineacion';
 import styles from './styles.module.css';
 
 export default function SheetView({datos}: {datos: ReturnType<typeof validate>}) {
@@ -17,7 +18,7 @@ export default function SheetView({datos}: {datos: ReturnType<typeof validate>})
           <tr key={number} data-frozen-edge={fija && !datos.rows[i+1]?.fija || undefined}>
             <th scope="row">{number}</th>
             {cells.map(({ref,value,selected},j) =>
-              <td key={ref} data-cell={ref} data-selected={selected || undefined}
+              <td key={ref} data-cell={ref} data-align={alineacion(value)} data-selected={selected || undefined}
                 data-top={selected && !datos.rows[i-1]?.cells[j].selected || undefined}
                 data-bottom={selected && !datos.rows[i+1]?.cells[j].selected || undefined}
                 data-left={selected && !cells[j-1]?.selected || undefined}

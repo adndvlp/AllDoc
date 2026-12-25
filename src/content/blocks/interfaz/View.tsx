@@ -2,6 +2,7 @@ import {Fragment} from 'react';
 import type {CSSProperties} from 'react';
 import ChartView from '../grafica/View';
 import type {Mini, validate} from './validate';
+import {alineacion} from '../hoja/alineacion';
 import {trazar} from './modelo';
 import type {Modelo} from './modelo';
 import {tiposDeColumna} from './vista';
@@ -60,6 +61,7 @@ function describe(zone: Zona, {hoja, vista, modelo, grafica}: Datos) {
       + (hoja.lista ? `; ${hoja.lista} lleva a su derecha el botón de su lista (▾)` : '')
       + (hoja.dinamica ? `; ${hoja.dinamica} es una tabla dinámica: sus encabezados y su total general van en negrita sobre un fondo azul` : '')
       + painted(hoja)
+      + (hoja.texto ? `; ${lista.format(hoja.texto)} ${hoja.texto.length === 1 ? 'guarda su cifra como texto, así que va' : 'guardan sus cifras como texto, así que van'} a la izquierda de la celda` : '')
       + (hoja.avisos ? `; ${lista.format(hoja.avisos)} ${hoja.avisos.length === 1 ? 'lleva' : 'llevan'} un triángulo verde en la esquina superior izquierda` : '')
       + (hoja.flechas ?? []).map(([from, to]) => `; una flecha azul va de ${from.includes(':') ? `${from}, dentro de un marco,` : from} a ${to}`).join('')
       + (hoja.comentarios ? `; ${lista.format(hoja.comentarios)} ${hoja.comentarios.length === 1 ? 'lleva' : 'llevan'} en la esquina superior derecha la marca de un comentario` : '')
@@ -77,7 +79,7 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
     <tbody>{hoja.rows.map((row, i) => <tr key={row.number} data-frozen-edge={row.fija && !hoja.rows[i + 1]?.fija || undefined}
       data-hidden-before={hoja.ocultas?.includes(row.number - 1) || undefined}>
       <th>{row.number}</th>
-      {row.cells.map(cell => <td key={cell.ref} colSpan={cell.ocupa} data-pivot={cell.dinamica} data-selected={cell.selected || undefined}
+      {row.cells.map(cell => <td key={cell.ref} colSpan={cell.ocupa} data-pivot={cell.dinamica} data-align={alineacion(cell.value, cell.texto)} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}
         data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-person={cell.persona ? true : undefined} data-table={cell.tabla ?? undefined}
         data-bold={cell.letra?.includes('negrita') || undefined} data-italic={cell.letra?.includes('cursiva') || undefined}

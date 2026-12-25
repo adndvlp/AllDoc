@@ -3498,7 +3498,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/data-tables.mdx",
-      "sha256": "307f94ba56300a49bbeb1cda46ec180ac81b6fc1ade018e7a6762500f62fc308"
+      "sha256": "03205ffe27d11900f2ef37c6860f2474ddf5ef7d1c82b5c1e8f8bef4a473d46c"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/definicion.mdx",
@@ -3506,11 +3506,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/goal-seek.mdx",
-      "sha256": "c03b94e86632da3c87451d50d6cec75dc8f43498b2076219e1b9afda6b2b7012"
+      "sha256": "c8fd1cfb6ff0b4639c0df9112eac0f41320077bf6a3fe0d726ce4f4035aed4f3"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/scenario-manager.mdx",
-      "sha256": "b2f298e9f4677c393555d4909aaa221b030bddffd13e2a9cb17ec511f11679c4"
+      "sha256": "0c7338fbd4fa921b452b14d87f24aabca55b8102bc48120c7a62794465da1d17"
     },
     {
       "path": "docs/analisis-de-datos/excel/analisis-de-escenarios/solver.mdx",
@@ -3546,11 +3546,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteccion-de-hoja-y-libro.mdx",
-      "sha256": "313dc98652e0952403023cb5f26e33cec559a260e70378da8fceb34cac6be423"
+      "sha256": "cade1f36c80a8134fc57568947f6f50876068dbecd0b20060016f1fa93d32d0c"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/proteger-la-estructura-del-libro.mdx",
-      "sha256": "e1cd61d02a133efc2e0dfc26d3db29f4c109ac3f8341df8fffeafa0ca9119650"
+      "sha256": "51c01005a8d1ebd1c76247a73a1434c2d65aaf89f54183818269e84ebf2ff4a0"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/vinculos-externos.mdx",
@@ -3562,7 +3562,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual.mdx",
-      "sha256": "5416bece27fe0a7e3ce7db559412d9ac8a6361827db88fff57e4587790cdb0b2"
+      "sha256": "09672bc0e63115f4b50e5ed59b0f9e2088410f92b30015623e7eb56d2afe532e"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/calculos-repetidos.mdx",
@@ -3582,7 +3582,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/funciones-volatiles.mdx",
-      "sha256": "1575bccc4058a50ffa4aa6f91d84c8dc0483b6f090853b67c42ce391955c361b"
+      "sha256": "7d9ac07db82d59d22448d5e87c07338007f0c63ce83a51201b2f9ea8e7ff88ce"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/mostrar-formulas.mdx",
@@ -3670,7 +3670,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/diseno-de-un-dashboard.mdx",
-      "sha256": "afe1566fb3a47183102e280f7367ecb4666ca9449f584a200b80d1d0e94c15ed"
+      "sha256": "954e2e98edbc858b39bd0a09ba8ae5cec76a6e71546b96feee19e2b7e918061a"
     },
     {
       "path": "docs/analisis-de-datos/excel/dashboards-y-reportes/diseno-y-actualizacion.mdx",
@@ -3694,11 +3694,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/columnas-calculadas.mdx",
-      "sha256": "6c47ae07f0d844a672efd7b680b8a681c9d1de9f1a0eff151debc40043c7f9eb"
+      "sha256": "f81ff47ccd43291303b3f3b19f550a9a61d7f6df2fc58ed391297a8ee0398755"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/contexto-de-fila.mdx",
-      "sha256": "e37c91004ead5bc72fc6bd11cf7c070407c6bbb2df7afe956cfeb51ec467010b"
+      "sha256": "21e0256954b6d1829feb0135a807b98a93983cb82cfeb670d7b3b8360b9af051"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/countrows.mdx",
@@ -3710,7 +3710,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/definicion.mdx",
-      "sha256": "c90778a5435b5d6c0d491d661c284b7b59af1ab3b5d6884b5aea912694981f96"
+      "sha256": "7e185b80d0fd2e2bb5b7e7dab33247bdc381bf0a3a31eaa2c27969d0786d3df5"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/distinctcount-y-countrows.mdx",
@@ -3726,11 +3726,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/inteligencia-de-tiempo.mdx",
-      "sha256": "8f07f5764c418bfa4cd08867aa5fc385a33e48db41960b62246abddeb79fb0ea"
+      "sha256": "2cbb128933c8cafa9d79fd27e0a5091d4378208f33bc7df30cf6b77527981c6f"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/medida.mdx",
-      "sha256": "132be5a58525d5241f8dc3da0c829bf56175c50af673c8060953d3062a4f605e"
+      "sha256": "2e057e64fdab404053231eda0a6628f36252078d21e9fbd12c2f600b65681bf9"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/medidas-y-contexto-de-filtro.mdx",
@@ -3742,7 +3742,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/related.mdx",
-      "sha256": "e7ca41c0361d4e60ea919613752d0cb0bc54dd96e146abfd853894380fa4ae8c"
+      "sha256": "dc7de32dc4c69d1e3602191c2f3f027e14df215881a0831db1f5c6e9e46c1a44"
     },
     {
       "path": "docs/analisis-de-datos/excel/dax-en-excel/sumx.mdx",
@@ -3754,7 +3754,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/buscar-y-reemplazar.mdx",
-      "sha256": "d8e1ac2439582b74d2f2aed1fdafdcef70618a80fb58d46c6f9dd8c9a95f16d4"
+      "sha256": "46f508f54e77f69dfdef8f800188489548b1a12de0ae35a714a78d799d1bddf7"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/definicion.mdx",
@@ -3762,15 +3762,15 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/flash-fill.mdx",
-      "sha256": "e0b50858782366ea8274d526ab24d4d59407095304c7146dd84efdf35005b0fe"
+      "sha256": "74bb3088f7fa373afc09bfeeaa9dc482a84fbd9a803795bc06f435be71b1fdb0"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/pegado-especial.mdx",
-      "sha256": "ec154feeec612c443ff06363a701d610f3a280f50792dfc63218748179ffea21"
+      "sha256": "c056796b66a39ba3487b9aaf5eb11ffd4cc4db7dd52c28d4b9b05507faf5486a"
     },
     {
       "path": "docs/analisis-de-datos/excel/edicion-y-pegado/transponer.mdx",
-      "sha256": "61e6409caa926559dbe7f0ec4c53eb989d0eaebddfa818cfad1dfd507dabd1be"
+      "sha256": "d6152e831297b98acc4371b6600b614581d93b1d411a09164e79f7ee927d3aa4"
     },
     {
       "path": "docs/analisis-de-datos/excel/estadistica-descriptiva/correl.mdx",
@@ -3858,23 +3858,23 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/formato-condicional/administrar-reglas.mdx",
-      "sha256": "15ec15faad9e4ed7aebb94be2a81abe858516764b2216d346b02d53690daf1a4"
+      "sha256": "b60534e198c4fe1f4a95ed25851efaec7d87fc1b10cf4e3d1e7a6d14f5dd2ebb"
     },
     {
       "path": "docs/analisis-de-datos/excel/formato-condicional/barras-escalas-e-iconos.mdx",
-      "sha256": "e13fa8bee79ed17868d1b2cc453bb06275d604dbf9fa23ac8134edc4d82f2312"
+      "sha256": "63d443de5f10dab61f6386609e9bbd92471bb7b01d2d45ee3b0ab8af66d902ff"
     },
     {
       "path": "docs/analisis-de-datos/excel/formato-condicional/definicion.mdx",
-      "sha256": "50fcc4da521dfc862cc5b7ef3029d2b42f972d758491ac28e8354b3ca424551a"
+      "sha256": "cf82dd0c4e19c2860e4d8a8719c42a5519b5260f551b3608caa2716a5c0fbed2"
     },
     {
       "path": "docs/analisis-de-datos/excel/formato-condicional/duplicados.mdx",
-      "sha256": "f6ae0d88f86a2b67c71a341be408242817ab330e41c3f4766d8a2375f45e73bc"
+      "sha256": "6c1da47bd51c5cb35f66fc2c61dd7f0ba51a3a051b14fb59250aef7fb32c6c86"
     },
     {
       "path": "docs/analisis-de-datos/excel/formato-condicional/reglas-con-formulas.mdx",
-      "sha256": "18447db1bbb6d5f5a740520ccc517d747f7dfe5f5e4c36aa78d022bdb1522817"
+      "sha256": "a4108f9f0e863d736308e27dfe9be6ab4f15dce5fbe79c629c0c4abde98626b9"
     },
     {
       "path": "docs/analisis-de-datos/excel/formulas-reutilizables-y-matrices/definicion.mdx",
@@ -4082,11 +4082,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/combinado-y-eje-secundario.mdx",
-      "sha256": "e7a7a6b08a1afe4426ae6fc18828cc6539dc7898f89466dfe645053e109a7f82"
+      "sha256": "dc498fbf93e7116da687f44cecd871e6e45efee877a11751b62e271d926a2bef"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/definicion.mdx",
-      "sha256": "c96aeb3b943a598c649f403762c49268ce9c253c923bc9306081188a6a5ed8b5"
+      "sha256": "20764ab51c16ee7761df3f5f902ba05b01d902d732c28d4574a1aa960f49a9ac"
     },
     {
       "path": "docs/analisis-de-datos/excel/graficos/diagrama-de-pareto.mdx",
@@ -4130,7 +4130,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores.mdx",
-      "sha256": "6e514ebb7771d832150a46970ece28fca3830f8253d0b51ab35a39e3cc8b6463"
+      "sha256": "9bdd8617cb7d05b91fbdd6fa381b5a6f472c5179bfaa208f12a3eb741ebd1412"
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/definicion.mdx",
@@ -4170,7 +4170,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/fechas-y-porcentajes.mdx",
-      "sha256": "a1a6ad002432b3725856bdd0b3a9c8238b4c33890dc715625ca896c4d12935fe"
+      "sha256": "8415d9b70e8f92e0c845672aa599efdaebe3afe07933ec5e9c4d8d567184b486"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/gestion-de-hojas.mdx",
@@ -4186,7 +4186,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/navegacion-y-paneles.mdx",
-      "sha256": "1d54a12ecf3339f80fd278e084fdbb18770162feac2ba6010e3ff3e8f3d8b3d8"
+      "sha256": "0a28c59b2b62eb74a2904143b86ad0ebe3a6f16ca7ab95e57283fca36bc54eeb"
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion.mdx",
@@ -4194,7 +4194,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/libro-hojas-y-celdas/tipos-de-datos-y-formatos.mdx",
-      "sha256": "f127e81242884ebcf0372fe51370b9557c443124db1cc2dc249e7b3b632c7715"
+      "sha256": "2358bcc31c11f2331db156f71d42022ad8c1a236f239c0d3126c1a09b3352d67"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/definicion.mdx",
@@ -4218,7 +4218,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/tipos-e-identificadores.mdx",
-      "sha256": "9c208a02e5e51dbdfcfe579413802648464806646391136cf7c9a74b768dad3d"
+      "sha256": "9e1b0a916b2e55464161f7db9b1d11edb0d55e460c41c1105128b138245c4048"
     },
     {
       "path": "docs/analisis-de-datos/excel/limpieza-y-transformacion-de-datos/valores-vacios-e-imputacion.mdx",
@@ -4226,7 +4226,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/codigo-de-una-macro.mdx",
-      "sha256": "2943956e0a0f7c4cec19542e9f5970947ae77323a079aef7987d92ff0388ec54"
+      "sha256": "ee99eda370f03d9e18379e3de15b8233fc18c26d1535094ecbbec0ed4b815b5a"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/condiciones-y-bucles.mdx",
@@ -4242,7 +4242,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/eventos-y-formularios.mdx",
-      "sha256": "98f0e361a981709637ce2008f4e9ec65f7d88511135a424a6792ec220437741d"
+      "sha256": "e8fdadbc5ee74b13acad7c52cb395555ab924432672ff0976d4eba2a7789c34e"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/for-next-y-cells.mdx",
@@ -4254,19 +4254,19 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/if-then-else.mdx",
-      "sha256": "df3029a683613145cb421f220a208aee602227caecb9dd10a1951a1615c649e8"
+      "sha256": "f1950e5483aa68bf1a2f65e07b57c3119a8d256a70ff48133d44e1804b56e79b"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/objetos-rangos-y-variables.mdx",
-      "sha256": "8d8a0c6df5a0e4d95b5e56f482b1f95f1b1874b341caa958bf9e3358fa7aaff2"
+      "sha256": "8a36de835971bd26a075d6d05e6802323869d50bf56232b3692d71bcb1c7059f"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/userform.mdx",
-      "sha256": "6d6472a6ab34bde5fc17e9a61c2fdfa967e65692d02f3a37809615188efa1235"
+      "sha256": "e3e842ee87f2b80a28b429096027c3b479f9ddaf54ef007f914b7b2303ad7d5b"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/variables.mdx",
-      "sha256": "cc73d47dc04850bae72c6797c01eda447505ae1adb61917055383f3a367fff2b"
+      "sha256": "4954ca9af488fdba00f843a2445a2f0f39f35d20a79e0ebd31b75707076a0a85"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/choosecols-y-chooserows.mdx",
@@ -4350,7 +4350,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/porcentaje-y-ratio.mdx",
-      "sha256": "b6771db95f1370224599483211bd61ee66eb7ae6caae03f9e5b0a85f1755a4ec"
+      "sha256": "2de5eb68b14eced587e25eb650639d64f92c3ac9d2ce89367c81db1392cabc0c"
     },
     {
       "path": "docs/analisis-de-datos/excel/metricas-de-negocio/tasa-de-conversion.mdx",
@@ -4374,19 +4374,19 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/esquema-estrella.mdx",
-      "sha256": "53658e01bf34f790cb4c8294951c7f442f224a7e6df8d10474e38fcd95d896da"
+      "sha256": "ea3613197076b6ed17dc88b7e714aa85d0fa505e09b0cdf2acdb6402943447c0"
     },
     {
       "path": "docs/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/pivot-desde-el-modelo.mdx",
-      "sha256": "18dc6685d0114c13f83b3aa1eb1b16c572f9a0ee1a1be94ecae50d60fc6199ae"
+      "sha256": "ac6e254b24a5537db22a7b3a512a49180a2dcdab518b675f66b26458a37af883"
     },
     {
       "path": "docs/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/recuento-distinto.mdx",
-      "sha256": "14ede8a1a939e7bc3d5f5234dd22445a11d9615a9c52e0ac7369edb33b0ddfe5"
+      "sha256": "714ed4824f4acb37ae3f2bb98185fd7225a4fcdde741bbfd47b272b22ab9072e"
     },
     {
       "path": "docs/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tabla-calendario.mdx",
-      "sha256": "5576c7440285296b3d6556e42d6cbe567d89e7cf4d41db24a72ebba5c1a0c174"
+      "sha256": "0166ead655d7960740dc4c5956b9a249e75b136c35f70276f9aefb4c85c4265d"
     },
     {
       "path": "docs/analisis-de-datos/excel/modelo-de-datos-y-power-pivot/tablas-de-hechos-y-de-dimensiones.mdx",
@@ -4430,7 +4430,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/codigo-de-un-script.mdx",
-      "sha256": "1d73461d3ad441556ef7ce82f35cffb46374f67cf04ead7d4fc0a4be72a0f31e"
+      "sha256": "c7b87ee9aea74e5227126f0257dadecc7934b30124db8d6d9c958957cfb45991"
     },
     {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/definicion.mdx",
@@ -4438,7 +4438,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/leer-y-escribir-matrices.mdx",
-      "sha256": "4ffa5733c191853f2b8eb5e37d544bf73db0aa571e2006b251c739e00d62ecde"
+      "sha256": "bdddf13a8227bc64914b32b22357bd28f443cdf251b0d915f62b05982aed9efa"
     },
     {
       "path": "docs/analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos/power-automate.mdx",
@@ -4466,23 +4466,23 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/ordenar-y-filtrar/top-n-y-filtro-avanzado.mdx",
-      "sha256": "8ffa4bfc44c7da83927e057797bdc503b0962954bf4b694533acbf68c713b744"
+      "sha256": "aea0b67f5229a1b35de505fd1095d72911ce32fb20fab8609b354f5aee1a392f"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/append.mdx",
-      "sha256": "a13e7ea07e5a53eed49d9056f53d15c864df8d44459a6826252c05cfa439e45c"
+      "sha256": "54f32905b034ac5bcb3ea1adc3576ef30260c1674ee9f0c8e35d566aeac27e98"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/carga-y-actualizacion.mdx",
-      "sha256": "b06cff409fe5da0c3943978d3849ad97c5939edfddf7b91bd221d2d777e998f9"
+      "sha256": "07cb7c5bf9e7e2d26f5f864cb69f61638639d3923a3fbfa2b12da11ca16f691a"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/columna-condicional.mdx",
-      "sha256": "2efd7013a817e8b7b1b2c8e10076e13caf6cb4496a3e93c13a94897dc39fab87"
+      "sha256": "c9982f83da97c2d90e0c8c78ab1e71a3a60b68e7c823406a8b00e3cc2271e918"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/columna-personalizada-y-condicional.mdx",
-      "sha256": "839e60e2b029905eaf984e27f5cd430da757f7c4da7648a61ea209356b3e206e"
+      "sha256": "f056f29cc42eb0a4d7d7a27821865ecfcc2ccaade42ff3231165d4e3d97eb277"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/configuracion-regional.mdx",
@@ -4494,7 +4494,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/elegir-columnas.mdx",
-      "sha256": "c9ba3e08c099017a33f95b628d3cddd2ac7da05fe122b5f16bc3876c4cf03de7"
+      "sha256": "bf3b4e03cc67cc3c67b8b8e35f9b695bdbfa6d245fa5c7d847310473c674d13d"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/encabezados.mdx",
@@ -4502,19 +4502,19 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/filtrar-y-seleccionar-columnas.mdx",
-      "sha256": "257abdfe42ae7e891da8215d08e61420a11dfb869b2e93a79334150c9d0e7ffe"
+      "sha256": "d0e33121c5e56ca436cef21ea23875cef1b27400fa01e745e0c2bbc2dd1a26d8"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/group-by.mdx",
-      "sha256": "4f6560c501e71104e1de417e1e3743ed889342631fdb2f6a87fc74cb1844de18"
+      "sha256": "03a01a6924c1315f01b74c863ebb86fa70b7a6055ada10415d3449872416a5f6"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/limpiar-texto-null-y-duplicados.mdx",
-      "sha256": "f64e78a97af8961ebece1043fa25089bc3ad6687cb852001a67c0e40af8ee1db"
+      "sha256": "109e8cf093fb941881fc10e0c51c392db004297e2cb6e725498fb6b41d18fb67"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/merge.mdx",
-      "sha256": "6585e83e02f3a8783b11eb6a734fc459736fd9370d8a1eccf9104fb8c7db3888"
+      "sha256": "e78c3e3281282f127dbb229b0c63b734fbc3e130930333aec0f24c3384e24b7a"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/parametros-y-lenguaje-m.mdx",
@@ -4522,39 +4522,39 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/parametros.mdx",
-      "sha256": "c531016b26b75622ebcbf4a194e8746a61b5d8737fbe92edff7cb787a79b5f4f"
+      "sha256": "2a76e1347a3fa0bd4e5d5d0bed43b9421444a14533896e8bf3777c561c00c72b"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/pasos-aplicados.mdx",
-      "sha256": "82eb8097ed5da35ddf5cb015c7ffc72c0a416c3ef1a26b4c519ce047d2689c08"
+      "sha256": "e2411d6995165511a3217a06d9265cfc667bdd684c3a8f8beb1724cd6efcea5b"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/pivot-y-unpivot.mdx",
-      "sha256": "f24bb735d99aa99624cbedaddc4f2cb540e0814dbf5fbed00eebe75bd889cb56"
+      "sha256": "1b93ff6160f23a4e20243f2b4b8aa5afe4543b4e42eb66ac832bbbff6908336c"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/pivot.mdx",
-      "sha256": "0c0799d9ac540015fe3d1ca649bf04f4fd7dbed2bc5757311f5ec5a5700aca86"
+      "sha256": "c0ea033b48fbe321dfed33c0d946d7a88176267e661e53f842d668b199b16e47"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/recortar-y-limpiar-texto.mdx",
-      "sha256": "46f573b62a5c909f5f0af8fcba364bf771227a825c9a40a3cefc48dc78a5544e"
+      "sha256": "cc09ebabe33c836e312150cc03267fb1558cd4bb83be0dc2b07c837752fce192"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/referencia-de-una-consulta.mdx",
-      "sha256": "f3fb124337a8bf63dde32471227ddf1539881dc6b7f68fe6f912bc03533c7be0"
+      "sha256": "989301f0fdab4e577305ca344862f4690c296107a8ffed15050838344792b418"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/tipos-de-combinacion.mdx",
-      "sha256": "d49fb353f81e05cb04d60b0de6863251957c9ed02495d5ad33d34a5783751ca8"
+      "sha256": "e4aa60a2d9803d545574f03be8d3848043f8ffe3481ad69fd6f4bd7b0d93a8a0"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/tipos-y-encabezados.mdx",
-      "sha256": "edde13e6a7b823bc2549320957bf81fa00a7a2607dcf88ed2e5eb2ec783f4d1e"
+      "sha256": "60f81197765e4bf7bac98a3c1e5c6f84bcf54c59d0dd770f382ce7fba96ee527"
     },
     {
       "path": "docs/analisis-de-datos/excel/power-query/valor-null.mdx",
-      "sha256": "07b17b321cec2117c6ef90e58c2ffe43e877d4e3025f1a3dd969fefdca740631"
+      "sha256": "98918dfc641bb68bad2867fc4f93b7bc2e4c708aeb95330abd4864f249b5ecab"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion.mdx",
@@ -4622,15 +4622,15 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/definicion.mdx",
-      "sha256": "e00396cfe6d5dca59dbc6986689a4f6c26224a32c3f9ce5940b401cf81124198"
+      "sha256": "a412adf1c27c0055bba8e9a99299ed7aced7ba0b40991ef9ac312d96020cd987"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/expansion-y-redimensionamiento.mdx",
-      "sha256": "832391b80fd4ab8ac36d1aa2582ed3896d094f905795c6af15945fa111890e1f"
+      "sha256": "73b5714fe224872d9dfcfcae55810803c46030ee76d483f16f6d0bd4f2d23900"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/fila-de-totales.mdx",
-      "sha256": "8c26e1dde3448afa1b9be1fd8ca3e6fd320b5ed432bdd81e823b44745a76f9fe"
+      "sha256": "5d87168ecd230a38a9ec5f338b741895050ed21fa115875101fb127e54e82e12"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-de-excel/referencias-estructuradas.mdx",
@@ -4638,7 +4638,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/actualizar-y-cambiar-origen.mdx",
-      "sha256": "d30b692a33e4c08869419718f4afe09e2e4c7c97736b0604d3389fc652562c87"
+      "sha256": "6d125dfca222f32700a518d05f9eb8e1c5555622ba344f3ebfbdab3536804cc0"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/agrupar-fechas.mdx",
@@ -4646,11 +4646,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/campos-y-elementos-calculados.mdx",
-      "sha256": "67730a7a5122c1fc5365c6418bd9db1f3e664206846b1407d860779f18719fe4"
+      "sha256": "0873db88c119a5a52d278446e94c7efa314893c4b37fb1fb5c66491337aca886"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/definicion.mdx",
-      "sha256": "523db9c7d00ce2c77e8568ddbc92d80d7a2d66407c1a940fbeb06cea1ecb67ec"
+      "sha256": "1c5582ae0e14598f4178e98b2ddf534b1163d7c8948432815a1d5f62b28eb704"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/filas-columnas-y-filtros.mdx",
@@ -4666,7 +4666,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/segmentadores-y-escala-de-tiempo.mdx",
-      "sha256": "87ff0aa48636dde82f1e9864404771be5c300ca29256da8a2689913a4615acaf"
+      "sha256": "0a8e30d54d3f7f3eef058f72c3690b8bd0e832bf88aa0450aa841e584dff3db7"
     },
     {
       "path": "docs/analisis-de-datos/excel/tablas-dinamicas/suma-recuento-y-promedio.mdx",
@@ -22546,7 +22546,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/edicion-y-pegado.ts",
-      "sha256": "c6f41452c177f0ecd67ed97332af9cb381c8712c46b2296ee578f9f33a31d13e"
+      "sha256": "16ed33b0255553259acb13b624921ac1b3852a75a0ea44375bb21b8b8b6ee786"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/estadistica-descriptiva.ts",
@@ -22570,7 +22570,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-de-texto.ts",
-      "sha256": "d9476a4f30fc4b7fcff8617da53546ff4aab8faa969b613b0ef11aaa94f6896e"
+      "sha256": "ffec963979fb3877bcc532a658e6b827c7302fed5c5aaf9528b5ab9d502d3b91"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/funciones-financieras-y-presupuestos.ts",
@@ -22594,7 +22594,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "8138d2ba318fa64ddb0afc3b34be78d8af1dca8acbd80412c8bf03cf4e44396b"
+      "sha256": "1c5aa9e8af11634c7602224db3e5db9cc5ab518930ab7fa767a60a35ded68ce7"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/limpieza-y-transformacion-de-datos.ts",

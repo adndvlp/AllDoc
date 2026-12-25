@@ -79,6 +79,7 @@ hoja:
   pestana: Scratch
   mostrar: A521:B523
   seleccionar: A523
+  texto: [A522, A523]
 descripcion: En Scratch, tras pulsar Entrar, A521 muestra P, A522 muestra 123 y A523 muestra 12. Con A523 seleccionada, la barra de fórmulas muestra =MID("P123",2,2).
 ```
 

@@ -134,7 +134,7 @@ Un texto corto también aparece dentro de otros.
 
 ## Ejercicio
 
-En SalesCopy quieres cambiar Store por Tienda en la columna channel, la H. ¿Qué seleccionas, qué escribes y cuántas celdas cambian?
+En SalesCopy, la columna channel, la H, dice Store en varias celdas y quieres que diga tienda. ¿Qué seleccionas, qué escribes y cuántas celdas cambian?
 
 ```interfaz
 app: excel
@@ -158,4 +158,4 @@ descripcion: Excel en la hoja SalesCopy. La columna channel empieza con Online, 
 
 ### Solución
 
-Selecciona H2:H9. Escribe Store en Buscar y Tienda en Reemplazar con, y pulsa Reemplazar todos. Cambian tres celdas: las de los pedidos 102, 105 y 107.
+Selecciona H2:H9. Escribe Store en Buscar y tienda en Reemplazar con, y pulsa Reemplazar todos. Cambian tres celdas: las de los pedidos 102, 105 y 107.

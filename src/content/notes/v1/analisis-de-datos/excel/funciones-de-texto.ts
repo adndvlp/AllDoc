@@ -2233,6 +2233,7 @@ export const notes: Record<string, Note> = {
                         "ref": "A522",
                         "selected": false,
                         "tabla": null,
+                        "texto": true,
                         "value": "123"
                       },
                       {
@@ -2257,6 +2258,7 @@ export const notes: Record<string, Note> = {
                         "ref": "A523",
                         "selected": true,
                         "tabla": null,
+                        "texto": true,
                         "value": "12"
                       },
                       {
@@ -2274,7 +2276,11 @@ export const notes: Record<string, Note> = {
                   }
                 ],
                 "selection": "A523",
-                "tabla": null
+                "tabla": null,
+                "texto": [
+                  "A522",
+                  "A523"
+                ]
               },
               "zonas": [
                 {

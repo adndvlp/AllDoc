@@ -54,7 +54,11 @@ for (const [name,url,chapter] of examples) test('lectura bajo demanda de '+name,
       .filter(row=>new URL(row.name).pathname.endsWith('.js'));
     return {scripts:scripts.length,bytes:scripts.reduce((total,item)=>total+item.decodedBodySize,0)};
   });
-  const groups=requests.filter(p=>p.includes('/assets/js/notes-')).map(p=>p.split('/').at(-1)!.split('.')[0]);
+  // Un grupo reescrito se publica como notes-v1.<área>.<tecnología>.<grupo>; los demás, como notes-<tecnología>-<grupo>.
+  const groups=requests.filter(p=>p.includes('/assets/js/notes-')).map(p=>{
+    const [name,...rest]=p.split('/').at(-1)!.split('.');
+    return name==='notes-v1'?'notes-'+rest.slice(1,-2).join('-'):name;
+  });
   const data=JSON.stringify({name,...resources,groups});
   await info.attach('lectura',{body:data,contentType:'application/json'});
   if(process.env.ALLDOC_CONTENT_METRICS==='1') console.log('lectura '+data);

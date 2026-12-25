@@ -1,5 +1,6 @@
 import type {BlockContext} from '../../authoring/contracts.ts';
 import {lectura as leerGrafica, validate as chart} from '../grafica/validate.ts';
+import {alineacion} from '../hoja/alineacion.ts';
 import {validate as sheet} from '../hoja/validate.ts';
 import {apps} from './apps/index.ts';
 import {readModelo} from './modelo.ts';
@@ -54,7 +55,9 @@ type Marcas = {propuesta: boolean; tabla: null | 'encabezado' | 'banda' | 'fila'
   /** Marca de un comentario y nombre de otra persona que tiene la celda seleccionada en el mismo libro. */
   comentario?: true; persona?: string;
   /** Letra negrita o cursiva, como la que ponen los botones de Inicio. */
-  letra?: Letra[]};
+  letra?: Letra[];
+  /** Cifra guardada como texto: Excel la deja a la izquierda de la celda. */
+  texto?: true};
 /** Encabezados que Excel escribe en una tabla dinámica, con su botón ▾. */
 const etiquetas = ['Etiquetas de fila', 'Etiquetas de columna'];
 const mix = (from: readonly number[], to: readonly number[], share: number) => '#' + from.map((n, i) => Math.round(n + (to[i] - n) * share).toString(16).padStart(2, '0')).join('');
@@ -139,8 +142,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos', 'avisos', 'flechas', 'comentarios', 'personas', 'letra'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos, flechas, comentarios, personas y letra.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos', 'avisos', 'flechas', 'comentarios', 'personas', 'letra', 'texto'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos, flechas, comentarios, personas, letra y texto.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -319,6 +322,13 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       }
       minigraficos = {celdas: group.celdas as string, datos: group.datos as string, tipo: group.tipo as Mini['tipo'], igual: group.igual === true};
     }
+    // Una cifra guardada como texto, como la que devuelve RIGHT, va a la izquierda. Los ceros iniciales ya la delatan.
+    const texto = input.texto === undefined ? [] : [input.texto].flat();
+    for (const ref of texto) {
+      const cell = rows.flatMap(row => row.cells).find(item => item.ref === ref);
+      if (!cell || cell.texto || !cell.value || alineacion(cell.value)) throw Error('En hoja.texto escribe las celdas visibles con cifras guardadas como texto, sin repetir, por ejemplo [A2]. Una palabra o una cifra con ceros delante no hace falta.');
+      cell.texto = true;
+    }
     // El triángulo verde con el que Excel marca una celda que no pasa su comprobación de errores.
     const avisos = input.avisos === undefined ? [] : [input.avisos].flat();
     for (const ref of avisos) {
@@ -375,7 +385,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
       relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {}),
       ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...(input.letra === undefined ? {} : {letra}), ...dibujos, ...(minigraficos ? {minigraficos} : {}),
-      ...(avisos.length ? {avisos: avisos as string[]} : {}), ...(flechas.length ? {flechas} : {}),
+      ...(texto.length ? {texto: texto as string[]} : {}), ...(avisos.length ? {avisos: avisos as string[]} : {}), ...(flechas.length ? {flechas} : {}),
       ...(comentarios.length ? {comentarios: comentarios as string[]} : {}), ...(input.personas === undefined ? {} : {personas})};
   }
   const zonas = app.zonas.map(item => {
@@ -399,9 +409,14 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
 }
 
 // La ruta solo lee lo que escribió el autor y el nombre de las zonas resaltadas, no la apariencia por defecto.
-export function lectura(datos: ReturnType<typeof validate>): string[] {
+// Al escribir la cinta entera para añadir una pestaña, las que ya dibujaba la aplicación siguen siendo apariencia, salvo la elegida o la zona resaltada.
+export function lectura(datos: ReturnType<typeof validate>, ruta = false): string[] {
+  const propios = (zone: (typeof datos.zonas)[number]) => {
+    const fijos = ruta && !zone.resaltada && apps.get(datos.app.id)?.zonas.find(item => item.id === zone.id)?.defecto;
+    return [zone.valor ?? ''].flat().filter(item => !Array.isArray(fijos) || item === zone.elegido || !fijos.includes(item));
+  };
   return [datos.descripcion, ...datos.zonas.flatMap(zone => [
-    ...(zone.resaltada ? [zone.es, zone.en, ...(zone.boton ? [zone.boton.es, zone.boton.en] : [])] : []), ...(zone.propio ? [zone.valor ?? ''].flat() : []),
+    ...(zone.resaltada ? [zone.es, zone.en, ...(zone.boton ? [zone.boton.es, zone.boton.en] : [])] : []), ...(zone.propio ? propios(zone) : []),
   ]), ...(datos.hoja ? [datos.hoja.pestana, datos.hoja.selection, ...datos.hoja.rows.flatMap(row => row.cells.map(cell => cell.value))] : []),
   ...(datos.vista ? [...datos.vista.columnas.map(column => column.nombre), ...datos.vista.filas.flatMap(row => row.map(cell => cell.valor))] : []),
   ...(datos.modelo ? datos.modelo.tablas.flatMap(table => [table.nombre, ...table.columnas]) : []), ...(datos.grafica ? leerGrafica(datos.grafica) : [])];

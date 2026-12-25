@@ -36,14 +36,15 @@ export function mount(shared, partial, id, meta, source) {
   return body;
 }
 
-// Un bloque puede exportar lectura(datos) para decir qué texto es contenido y cuál es solo disposición.
-export function strings(value, out, blocks) {
+// Un bloque puede exportar lectura(datos, ruta) para decir qué texto es contenido y cuál es solo disposición.
+// Con ruta, deja fuera lo que la aplicación dibujada enseña siempre: verlo en la maqueta no es usarlo.
+export function strings(value, out, blocks, ruta = false) {
   if (typeof value === 'string') out.push(value);
-  else if (Array.isArray(value)) for (const item of value) strings(item, out, blocks);
+  else if (Array.isArray(value)) for (const item of value) strings(item, out, blocks, ruta);
   else if (value && typeof value === 'object') {
     const reader = typeof value.tipo === 'string' && 'datos' in value ? blocks?.get(value.tipo)?.lectura : undefined;
-    if (reader) out.push(...reader(value.datos));
-    else for (const [key, item] of Object.entries(value)) if (!hidden.has(key)) strings(item, out, blocks);
+    if (reader) out.push(...reader(value.datos, ruta));
+    else for (const [key, item] of Object.entries(value)) if (!hidden.has(key)) strings(item, out, blocks, ruta);
   }
   return out;
 }
@@ -51,8 +52,8 @@ export function strings(value, out, blocks) {
 // Texto que lee quien sigue la ruta. La comparación con otras herramientas es opcional y no cuenta.
 export function noteText(note, blocks) {
   const out = [note.titulo];
-  for (const key of sections) strings(note[key], out, blocks);
-  for (const example of note.ejemplos) strings([example.titulo, example.contenido, example.resultado], out, blocks);
+  for (const key of sections) strings(note[key], out, blocks, true);
+  for (const example of note.ejemplos) strings([example.titulo, example.contenido, example.resultado], out, blocks, true);
   return out.join('\n');
 }
 

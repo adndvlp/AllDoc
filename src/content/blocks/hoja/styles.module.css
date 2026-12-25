@@ -64,6 +64,8 @@
 .sheet tr[data-frozen-edge] :is(th, td) { border-bottom: 4px solid currentColor; }
 .sheet table tbody tr { background: black; }
 .sheet tbody td { text-align: end; font-family: var(--ifm-font-family-monospace); }
+.sheet tbody td[data-align='texto'] { text-align: start; }
+.sheet tbody td[data-align='centro'] { text-align: center; }
 .sheet td[data-selected] { color: var(--text-primary); background: color-mix(in srgb,var(--accent) 18%,#000); }
 .sheet td[data-selected]::after {
   content: '';

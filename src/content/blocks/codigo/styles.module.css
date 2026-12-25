@@ -1,0 +1,2 @@
+/* Un resultado se mira, no se copia: sin botones encima ni una parada de más al recorrer la ficha con el teclado. */
+.salida [class*='buttonGroup'] { display: none; }
