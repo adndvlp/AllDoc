@@ -86,15 +86,13 @@ Debajo, B4: misma columna y una fila más. A la derecha, C3: misma fila y la col
 
 ## Error frecuente
 
-Contar las filas desde el primer dato. La cantidad del primer pedido no está en B1, porque la fila 1 tiene los títulos: está en B2. Lee el número del borde izquierdo en vez de contar.
+Contar las filas desde el primer dato. En la hoja Pedidos, la cantidad del primer pedido no está en B1, porque la fila 1 tiene los títulos: está en B2. Lee el número del borde izquierdo en vez de contar.
 
 ## Para recordar
 
 Columna primero, fila después: B3 y nunca 3B.
 
-Cada dirección señala una única casilla de su hoja.
-
-El número de fila se lee en el borde izquierdo; no se cuenta.
+La dirección dice dónde está la celda, no qué contiene.
 
 ## Ejercicio
 

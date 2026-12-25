@@ -1,4 +1,5 @@
 import {courseGroups} from './fixtures/content/course-examples.ts';
+import {checkOutputs, formulaOutput} from './fixtures/content/formula-output.ts';
 import {test, before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -64,19 +65,6 @@ test('las 132 variantes de fórmula marcadas para la web calculan en IronCalc', 
   assert.equal(count, 132);
 });
 
-// Cada fórmula se escribe en la columna A de Scratch. IronCalc indica qué rectángulo ocupa su resultado.
-function formulaOutput(model: ReturnType<typeof applyExcelEdits>, row: number) {
-  const sheet = excelWorkbook.sheets.findIndex(item => item.name === excelWorkbook.scratch);
-  const structure = model.getCellArrayStructure(sheet, row, 1);
-  const [width, height] = structure === 'SingleCell' ? [1, 1]
-    : 'DynamicAnchor' in structure ? structure.DynamicAnchor
-    : 'ArrayAnchor' in structure ? structure.ArrayAnchor
-    : assert.fail(`La celda A${row} pertenece al resultado de otra fórmula`);
-  return Array.from({length: height}, (_, y) =>
-    Array.from({length: width}, (_, x) => model.getFormattedCellValue(sheet, row + y, x + 1)).join('\t')
-  ).join('\n');
-}
-
 test('las salidas de una fórmula conservan todas las columnas y filas, incluso si la expansión está bloqueada', () => {
   const model = applyExcelEdits(baseline, JSON.stringify({
     'Scratch!A1': '=TEXTSPLIT("C1-MX-Online","-")',
@@ -92,17 +80,7 @@ test('las salidas de una fórmula conservan todas las columnas y filas, incluso 
 });
 
 test('las salidas registradas de Excel coinciden con los valores calculados en la práctica', () => {
-  const {salidas} = JSON.parse(readFileSync(new URL('../content/analisis-de-datos/excel/_salidas.json', import.meta.url), 'utf8')) as {
-    salidas: Record<string, {codigo: string; salida: string}>;
-  };
-  for (const [id, {codigo, salida}] of Object.entries(salidas)) {
-    const edits = excelExampleEdits(codigo);
-    const model = applyExcelEdits(baseline, JSON.stringify(edits));
-    try {
-      const actual = Object.keys(edits).map(address => formulaOutput(model, Number(address.slice('Scratch!A'.length))));
-      assert.equal(actual.join('\n'), salida, id);
-    } finally {model.free();}
-  }
+  checkOutputs('excel', baseline);
 });
 
 test('SUBTOTAL incluye u omite las filas ocultas de Sales según el código y vuelve a calcular al mostrarlas', () => {

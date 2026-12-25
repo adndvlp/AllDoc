@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {diagnostic, ordinal, readTree, segment} from './read.mjs';
 import {discoverBlocks, markdown, parseNote} from './parse.mjs';
 import {mount, routes} from './route.mjs';
+import {workbook} from './workbook.mjs';
 import {coursePage, courseComponents, sqlPage} from '../lib/legacy-pages.mjs';
 
 const fields = {
@@ -22,7 +23,7 @@ const fields = {
   // Paquete de content/_supuestos.
   assumption: ['terminos'],
   // Archivo de un grupo que monta una ficha compartida.
-  mount: ['monta','busqueda','anticipa','practica'],
+  mount: ['monta','busqueda','referencia','anticipa','practica'],
   // Capa didáctica de una ficha especializada (G7): el mismo ID, con título, orden y receta de su fuente.
   layer: ['requiere','ensena','terminos','referencia','anticipa'],
 };
@@ -51,14 +52,14 @@ export async function definitions(options = {}) {
     languages.add(language);
   }
   for (const course of courses.values()) {
-    if (course.resource) resources.set(course.resource,JSON.parse(course.assets.bootstrap));
+    if (course.resource) resources.set(course.resource,workbook(course.assets.bootstrap));
     if (course.review) visualReviews.set(course.key+'/'+course.review[0],course.review[1]);
   }
   if (!options.resources) {
     const missing=[...adapters.values()].filter(item=>item.resource && !resources.has(item.resource));
     const root=fileURLToPath(new URL('../../',import.meta.url));
     for (const course of (await readCourses(root,missing.map(item=>item.tool))).values()) {
-      resources.set(course.resource,JSON.parse(course.assets.bootstrap));
+      resources.set(course.resource,workbook(course.assets.bootstrap));
     }
   }
   return {blocks, presets, languages, resources, courses, visualReviews, partial:options.partial===true};
@@ -82,6 +83,10 @@ function validateAhead(meta, report) {
   }
 }
 
+function validateReference(meta, report) {
+  if (!https(meta.referencia)) report('referencia','Enlaza en referencia la documentación oficial con una URL HTTPS sin credenciales.');
+}
+
 const isTerms = terms => Array.isArray(terms) && terms.length > 0 && terms.every(isText) && new Set(terms.map(t=>t.trim())).size === terms.length;
 
 // Cabecera del contrato desde cero. Las fichas con plantilla: curso conservan el formato histórico.
@@ -95,7 +100,7 @@ function validateConcept(meta, report) {
     report('ensena','Indica en ensena el único concepto de la ficha, en minúsculas y con guiones, por ejemplo celda o rango-de-celdas.');
   }
   if (!isTerms(meta.terminos)) report('terminos','Escribe en terminos una lista de textos únicos con las formas en que aparece el concepto.');
-  if (!https(meta.referencia)) report('referencia','Enlaza en referencia la documentación oficial con una URL HTTPS sin credenciales.');
+  validateReference(meta,report);
   validateAhead(meta,report);
 }
 
@@ -143,8 +148,10 @@ function validateHeader(file, report, library) {
   }
   if (kind === 'note' || kind === 'shared') {
     if (role !== 'layer' && meta.practica !== undefined && meta.practica !== false) report('practica','Una ficha solo admite practica: false.');
-    if (role === 'mount') validateAhead(meta,report);
-    else validateConcept(meta,report);
+    if (role === 'mount') {
+      if (meta.referencia !== undefined) validateReference(meta,report);
+      validateAhead(meta,report);
+    } else validateConcept(meta,report);
     for (const key of ['busqueda','requiere']) {
       const list = meta[key];
       // Algunas listas históricas repiten un sinónimo. La transferencia compara cada término.
@@ -457,7 +464,7 @@ export function validate(tree, legacy, defs) {
         if (source) {
           const partial = parseNote(file,{...context,partial:true});
           // Sin redefiniciones, el montaje es otra ubicación de la misma ficha compartida.
-          if (!file.body.trim() && meta.titulo === undefined && meta.busqueda === undefined) {
+          if (!file.body.trim() && meta.titulo === undefined && meta.busqueda === undefined && meta.referencia === undefined) {
             const concept = source.body.id;
             if (id === parent+'/definicion') {
               report('monta','La primera ficha del grupo es propia. Monta la ficha compartida con otro nombre de archivo.');

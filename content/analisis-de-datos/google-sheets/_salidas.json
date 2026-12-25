@@ -1,0 +1,17 @@
+{
+  "motor": "IronCalc 0.9.1",
+  "salidas": {
+    "celdas-y-rangos/definicion/1": {
+      "codigo": "=Ventas!J2",
+      "salida": "200"
+    },
+    "celdas-y-rangos/rango-contiguo/1": {
+      "codigo": "=ARRAYFORMULA(Ventas!J2:J3)",
+      "salida": "200\n300"
+    },
+    "celdas-y-rangos/hojas-y-libros/1": {
+      "codigo": "=Ventas!C2",
+      "salida": "1"
+    }
+  }
+}

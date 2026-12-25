@@ -22,7 +22,7 @@ Para crear una ficha empieza por [las plantillas](../../../plantillas/README.md)
 | D · Apoyos visuales | [Hojas](D1.md), [barras](D2.md), [Excel](D3.md) y [Power BI y Tableau](D4.md) |
 | E · Práctica opcional | [Registro](E1.md), [inicio](E2a.md), [superficie](E2b.md), [ejecución](E2c.md), [reutilización](E3.md) y [siete motores](E4.md) |
 | F · Migración progresiva | [Grupo](F1.md), [curso](F2.md) y [25 registros de traspaso y pendientes](F4.md) |
-| G · Fichas desde cero | [Contrato](G1.md), [ruta](G2.md), [maquetas](G3.md), [auditoría](G4.md), [modelo](G5.md), [primer grupo](G6.md), [cursos especializados](G7.md), [grupos de Excel](G8-excel.md) y [cierre de Excel](G8-excel-cierre.md) |
+| G · Fichas desde cero | [Contrato](G1.md), [ruta](G2.md), [maquetas](G3.md), [auditoría](G4.md), [modelo](G5.md), [primer grupo](G6.md), [cursos especializados](G7.md), [grupos de Excel](G8-excel.md), [cierre de Excel](G8-excel-cierre.md) y [grupos de Google Sheets](G8-google-sheets.md) |
 
 Las capturas de [Excel](capturas/excel.png), [Power BI](capturas/powerbi.png) y [Tableau](capturas/tableau.png) corresponden a los ejemplos renderizados. En Excel se comprueba la selección de ocho celdas. En Power BI y Tableau el cálculo independiente usa los archivos del laboratorio y distingue las ventas completadas de la suma de todos los estados. Las [preguntas de comprensión](../../contenido/04-visuales.md#revisión-didáctica-separada) sirven para la próxima revisión.
 

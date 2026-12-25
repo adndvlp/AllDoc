@@ -84,13 +84,13 @@ Ocho: las filas 2, 3, 4, 5, 6, 7, 8 y 9.
 
 ## Error frecuente
 
-Restar los números de fila y olvidar un extremo: para A3:A7, 7 − 3 = 4. Faltaría una celda, porque A3 y A7 también cuentan. Suma 1 a la resta: 7 − 3 + 1 = 5.
+Restar los números de fila y olvidar un extremo: para A3:A7, 7 − 3 = 4. Faltaría una celda, porque A3 y A7 también cuentan. Suma 1 a la resta: 7 − 3 + 1 = 5. Si el rango tiene varias columnas, multiplica después por cuántas son.
 
 ## Para recordar
 
-Los dos puntos se leen «hasta», y los dos extremos cuentan.
+Dos esquinas bastan para nombrar un bloque de cualquier tamaño.
 
-Un rango se nombra por dos esquinas opuestas.
+¿Dudas del número de celdas? Cuéntalas en un caso pequeño.
 
 ## Ejercicio
 

@@ -4,6 +4,7 @@ import {readdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {discoverBlocks} from '../scripts/content/parse.mjs';
 import {noteText} from '../scripts/content/route.mjs';
+import {workbook} from '../scripts/content/workbook.mjs';
 import {render, visibleText} from './fixtures/content/view.ts';
 import {checkApp, lectura, validate as interfaz} from '../src/content/blocks/interfaz/validate.ts';
 import {trazar} from '../src/content/blocks/interfaz/modelo.ts';
@@ -78,6 +79,41 @@ test('interfaz · la pestaña de la hoja dibujada queda marcada como activa, tam
   assert.deepEqual(interfaz({...excel, hoja: {...excel.hoja, pestana: 'Ventas'}}, context).zonas.find(item => item.id === 'pestanas').valor, ['Ventas']);
   assert.throws(() => interfaz({...tabs, valores: {pestanas: ['Ventas']}}, context), /«Clientes».*Pestañas de hoja.*valores\.pestanas/);
   assert.equal(interfaz({...excel, hoja: undefined}, context).zonas.find(item => item.id === 'pestanas').activa, null);
+});
+
+// google-sheets: un libro registrado con fórmulas.
+const sheets = {app: 'google-sheets', resaltar: 'barra-de-formulas', valores: {'nombre-del-archivo': 'Tienda', pestanas: ['Ventas', 'Clientes']},
+  hoja: {datos: 'libro@1', pestana: 'Ventas', mostrar: 'A1:C3', seleccionar: 'C2'}, descripcion: 'La celda C2 muestra 200.'};
+const tienda = {...context, resources: new Map([['libro@1', workbook(JSON.stringify([{name: 'Ventas', rows: [['cantidad', 'precio', 'importe'], ['2', '100', '=A2*B2'], ['1', '300', '=A3*B3']]}]))]])};
+
+test('interfaz · Google Sheets muestra el resultado en la celda y la fórmula en la barra de fórmulas', () => {
+  const zona = (view, id) => view.zonas.find(item => item.id === id).valor;
+  const view = interfaz(sheets, tienda);
+  assert.equal(view.hoja.rows[1].cells[2].value, '200');
+  assert.equal(zona(view, 'barra-de-formulas'), '=A2*B2');
+  assert.equal(zona(view, 'cuadro-de-nombre'), 'C2');
+  // La fórmula sale del libro: no es un texto de la ficha y la ruta no la lee.
+  assert.ok(!lectura(view, true).includes('=A2*B2'));
+  // Con un rango, el cuadro de nombre muestra el rango entero y la barra, lo que guarda su primera celda.
+  const range = interfaz({...sheets, hoja: {...sheets.hoja, seleccionar: 'B2:C3'}}, tienda);
+  assert.deepEqual([zona(range, 'cuadro-de-nombre'), zona(range, 'barra-de-formulas')], ['B2:C3', '100']);
+  // Lo que escribe la ficha gana, también una barra de fórmulas en unos datos propios.
+  const own = {...sheets, hoja: {datos: [['Precio'], [5]], mostrar: 'A1:A2', seleccionar: 'A2'}, valores: {}};
+  assert.equal(zona(interfaz(own, context), 'barra-de-formulas'), '5');
+  assert.equal(zona(interfaz({...own, valores: {'barra-de-formulas': '=2+3'}}, context), 'barra-de-formulas'), '=2+3');
+  assert.deepEqual(zona(interfaz(own, context), 'pestanas'), ['Hoja 1']);
+  // El botón de agregar hoja está antes de las pestañas, y la alternativa textual lo dice.
+  const html = render('interfaz', view);
+  assert.match(html, /title="Agregar hoja \(Add sheet\)">\+<\/span><span[^>]*data-active="true"[^>]*>Ventas</);
+  assert.match(html, /Clientes\. Al principio, el botón Agregar hoja \(Add sheet\): \+\./);
+  assert.match(visibleText(html), /Barra de fórmulas \(Formula bar\)/);
+});
+
+test('un libro registrado guarda aparte sus fórmulas y rechaza las que no sabe calcular', () => {
+  const book = rows => workbook(JSON.stringify([{name: 'Hoja', rows}]));
+  assert.deepEqual(book([['2', '3', '=A1*B1']]), [{name: 'Hoja', rows: [['2', '3', '6']], formulas: {C1: '=A1*B1'}}]);
+  assert.deepEqual(book([['2', 'x']]), [{name: 'Hoja', rows: [['2', 'x']]}]);
+  for (const formula of ['=SUM(A1:B1)', '=A1*B2', '=A1+B1']) assert.throws(() => book([['2', '3', formula]]), /fórmula.*Hoja!C1/);
 });
 
 test('interfaz · una zona inexistente enumera las válidas', () => {

@@ -210,7 +210,7 @@ La ficha aparece en el menú, la paginación y la búsqueda de ese grupo, en la 
 - una sección escrita en el montaje sustituye la sección del mismo nombre;
 - en los ejemplos, la sustitución se hace por clave;
 - las secciones que no se escriben se heredan;
-- también se pueden redefinir `titulo` y `busqueda`.
+- también se pueden redefinir `titulo`, `busqueda` y `referencia`, la documentación oficial de esa tecnología.
 
 Por ejemplo, `base/columna` define una columna como una lista vertical de datos del mismo tipo. Al montarla:
 

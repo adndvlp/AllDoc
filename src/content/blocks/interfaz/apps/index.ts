@@ -1,5 +1,6 @@
 import type {App} from '../validate.ts';
 import {excel} from './excel.ts';
+import {googleSheets} from './google-sheets.ts';
 import {excelMenu} from './excel-menu.ts';
 import {excelMoverGrafico} from './excel-mover-grafico.ts';
 import {excelMoverOCopiar} from './excel-mover-o-copiar.ts';
@@ -134,4 +135,5 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelGrabarMacro.id, excelGrabarMacro], [excelMacro.id, excelMacro], [excelBarraDeMensajes.id, excelBarraDeMensajes],
   [excelEditorDeVba.id, excelEditorDeVba], [excelDisenadorDeFormularios.id, excelDisenadorDeFormularios], [excelFormulario.id, excelFormulario],
   [excelGrabarAcciones.id, excelGrabarAcciones], [excelScript.id, excelScript], [excelEditorDeCodigo.id, excelEditorDeCodigo],
+  [googleSheets.id, googleSheets],
   [powerAutomateCrearFlujo.id, powerAutomateCrearFlujo], [powerAutomateFlujo.id, powerAutomateFlujo], [powerAutomateEjecutarScript.id, powerAutomateEjecutarScript], [powerAutomatePeriodicidad.id, powerAutomatePeriodicidad]]);

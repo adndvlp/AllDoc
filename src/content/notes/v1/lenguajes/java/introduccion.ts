@@ -19,7 +19,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel."
+            "value": "Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel. Algunas computadoras ocultan la extensión y solo muestran la parte elegida."
           }
         ],
         "tipo": "texto"

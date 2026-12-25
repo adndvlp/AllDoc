@@ -1261,7 +1261,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Contar las filas desde el primer dato. La cantidad del primer pedido no está en B1, porque la fila 1 tiene los títulos: está en B2. Lee el número del borde izquierdo en vez de contar."
+            "value": "Contar las filas desde el primer dato. En la hoja Pedidos, la cantidad del primer pedido no está en B1, porque la fila 1 tiene los títulos: está en B2. Lee el número del borde izquierdo en vez de contar."
           }
         ],
         "tipo": "texto"
@@ -1425,16 +1425,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Cada dirección señala una única casilla de su hoja."
-          }
-        ],
-        "tipo": "texto"
-      },
-      {
-        "datos": [
-          {
-            "type": "text",
-            "value": "El número de fila se lee en el borde izquierdo; no se cuenta."
+            "value": "La dirección dice dónde está la celda, no qué contiene."
           }
         ],
         "tipo": "texto"
@@ -4649,7 +4640,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "En Pedidos, ¿qué hay en la columna C, fila 2?"
+            "value": "En la hoja Pedidos, la del primer dibujo, ¿qué hay en la columna C, fila 2?"
           }
         ],
         "tipo": "texto"
@@ -6076,7 +6067,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "El precio del pedido 103 está en la columna C, fila 4. Cada casilla se llama celda y, arriba, el cuadro de nombres la nombra C4; los verás en la ficha siguiente. Abajo, la pestaña dice el nombre de la hoja: Pedidos."
+            "value": "El precio del pedido 103 está en la columna C, fila 4. Cada casilla se llama celda, y de ellas trata la ficha siguiente. Arriba, un recuadro nombra la marcada: C4. Abajo, la pestaña dice el nombre de la hoja: Pedidos."
           }
         ],
         "tipo": "texto"
@@ -6109,7 +6100,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Las letras señalan columnas; los números, filas."
+            "value": "Arriba, letras; a la izquierda, números."
           }
         ],
         "tipo": "texto"
@@ -6118,7 +6109,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Cada pestaña abre una cuadrícula distinta que vuelve a empezar en A y en 1."
+            "value": "Cambiar de pestaña es cambiar de papel, no borrar el anterior."
           }
         ],
         "tipo": "texto"
@@ -8605,7 +8596,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Restar los números de fila y olvidar un extremo: para A3:A7, 7 − 3 = 4. Faltaría una celda, porque A3 y A7 también cuentan. Suma 1 a la resta: 7 − 3 + 1 = 5."
+            "value": "Restar los números de fila y olvidar un extremo: para A3:A7, 7 − 3 = 4. Faltaría una celda, porque A3 y A7 también cuentan. Suma 1 a la resta: 7 − 3 + 1 = 5. Si el rango tiene varias columnas, multiplica después por cuántas son."
           }
         ],
         "tipo": "texto"
@@ -8751,7 +8742,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Los dos puntos se leen «hasta», y los dos extremos cuentan."
+            "value": "Dos esquinas bastan para nombrar un bloque de cualquier tamaño."
           }
         ],
         "tipo": "texto"
@@ -8760,7 +8751,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un rango se nombra por dos esquinas opuestas."
+            "value": "¿Dudas del número de celdas? Cuéntalas en un caso pequeño."
           }
         ],
         "tipo": "texto"

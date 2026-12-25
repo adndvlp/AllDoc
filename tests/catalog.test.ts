@@ -170,6 +170,9 @@ test('Docusaurus recibe la metadata canónica conservando contenido, opciones y 
     const result = await parseConceptFrontMatter({filePath: path.resolve('docs', ('docId' in concept&&concept.docId||concept.id) + '.mdx'), fileContent: 'original', defaultParseFrontMatter: async () => parsed});
     const siblings = getConceptsForTopic(concept.areaId, concept.topicId);
     const position = siblings.findIndex(({id}) => id === concept.id);
+    // Una ficha compartida tiene una página por curso: Anterior y Siguiente llevan a la del curso que se está leyendo.
+    const page = (near?: ConceptMeta) => near ? [near, ...near.locations ?? []].find(at => at.areaId === concept.areaId
+      && at.topicId === concept.topicId)?.docId ?? near.id : null;
     assert.equal(result.content, parsed.content);
     assert.deepEqual(result.frontMatter, {
       ...parsed.frontMatter,
@@ -178,8 +181,8 @@ test('Docusaurus recibe la metadata canónica conservando contenido, opciones y 
       description: ('seoDescription' in concept ? concept.seoDescription : concept.description),
       slug: concept.slug.slice(docsBasePath.length),
       ...(concept.id.startsWith('analisis-de-datos/sql/')?{displayed_sidebar:'analisisDeDatos',alldoc_canonical:concept.slug}:{}),
-      pagination_prev: siblings[position - 1]?.docId??siblings[position - 1]?.id ?? null,
-      pagination_next: siblings[position + 1]?.docId??siblings[position + 1]?.id ?? null,
+      pagination_prev: page(siblings[position - 1]),
+      pagination_next: page(siblings[position + 1]),
     });
   }
   assert.deepEqual(parsed.frontMatter, {hide_table_of_contents: true, custom: 'conservar'});

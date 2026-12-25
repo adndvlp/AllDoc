@@ -1506,11 +1506,13 @@ group("analisis-de-datos/excel/office-scripts-y-automatizacion-de-flujos",[
   ["programar-un-flujo","Programar un flujo","El riego automático abre el agua a las 6, haya alguien en casa o no. Solo mira su propio reloj. Si ese reloj tiene la hora de otra ciudad, riega a las 6 de allá.",35,"excel-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/celdas-y-rangos",[
-  ["definicion","Celdas y rangos","Una celda guarda un valor o una fórmula; un rango identifica un conjunto de celdas.",10,"google-sheets-ironcalc"],
-  ["rango-contiguo","Rango contiguo","Los dos puntos indican desde la primera hasta la última celda, incluidas.",20,"google-sheets-ironcalc"],
-  ["hojas-y-libros","Hojas y libros","Un archivo contiene varias hojas; el signo ! separa hoja y referencia.",30,"google-sheets-ironcalc"],
-  ["seleccionar-y-editar","Seleccionar y editar","El cuadro de nombre permite ir a una celda o rango; la barra de fórmulas muestra su contenido.",40,"google-sheets-ironcalc"],
-  ["autorrelleno","Autorrelleno","Copiar o arrastrar una fórmula adapta sus referencias relativas.",50,"google-sheets-ironcalc"],
+  ["hoja","Hoja","Una hoja es un papel cuadriculado. Las columnas van de arriba abajo y se nombran con letras. Las filas van de izquierda a derecha y se nombran con números.",5,"google-sheets-ironcalc"],
+  ["celda","Celda","Cada casilla de una hoja es una celda. Su dirección es la letra de su columna y el número de su fila, en ese orden: B3 es el cruce de la columna B y la fila 3.",7,"google-sheets-ironcalc"],
+  ["definicion","Celdas y rangos","Una fórmula es una cuenta que la celda guarda y Google Sheets hace por ti. La celda muestra el resultado. Lo que guarda se lee en la barra de fórmulas (Formula bar), encima de la cuadrícula.",10,"google-sheets-ironcalc"],
+  ["rango-contiguo","Rango contiguo","Un rango es un bloque de celdas vecinas. Se nombra con la primera celda, dos puntos y la última: B2:B4 va de B2 a B4, las dos incluidas. Los dos puntos se leen «hasta».",20,"google-sheets-ironcalc"],
+  ["hojas-y-libros","Hojas y libros","Una hoja de cálculo es como un cuaderno y sus hojas son las páginas. Los nombres se parecen, pero la hoja de cálculo contiene las hojas.",30,"google-sheets-ironcalc"],
+  ["seleccionar-y-editar","Seleccionar y editar","Editar es corregir lo que ya está escrito, no empezar de nuevo. Un clic solo elige la celda; si entonces escribes, lo nuevo ocupa el lugar de todo lo anterior. Un doble clic entra en la celda y te deja tocar solo una parte.",40,"google-sheets-ironcalc"],
+  ["autorrelleno","Autorrelleno","Escribes la primera fórmula y el autorrelleno escribe las de abajo. Cada una usa los datos de su propia fila.",50,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/referencias",[
   ["definicion","Referencias","Las referencias permiten utilizar valores de otras celdas en fórmulas.",10,"google-sheets-ironcalc"],
@@ -11096,6 +11098,12 @@ export const markdownCatalog: MarkdownCatalog = {...{
     {
       "docId": "analisis-de-datos/excel/libro-hojas-y-celdas/archivo",
       "group": "analisis-de-datos/excel/libro-hojas-y-celdas",
+      "id": "compartidas/base/archivo",
+      "orden": 3
+    },
+    {
+      "docId": "analisis-de-datos/google-sheets/celdas-y-rangos/archivo",
+      "group": "analisis-de-datos/google-sheets/celdas-y-rangos",
       "id": "compartidas/base/archivo",
       "orden": 3
     }

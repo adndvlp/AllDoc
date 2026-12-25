@@ -36,7 +36,7 @@ En gastos.xlsx, el punto separa dos partes. La primera, gastos, la eliges tú. L
 
 ## Definición precisa
 
-Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel.
+Un archivo es información guardada con un nombre para abrirla más tarde. Tras el punto va la extensión, que indica qué aplicación lo creó o puede abrirlo. Así lo explica Microsoft, la empresa que hace Excel. Algunas computadoras ocultan la extensión y solo muestran la parte elegida.
 
 ## Ejemplo [1] · Separar la parte elegida y la extensión
 
@@ -72,7 +72,7 @@ No. La extensión también es parte del nombre, y es distinta: uno anuncia texto
 
 ## Error frecuente
 
-Renombrar foto.jpg como foto.xlsx para convertirla. Microsoft advierte que cambiar la extensión no convierte el archivo: solo cambia el nombre. Sigue siendo una foto y Excel no podrá leerla. Para cambiar de tipo, ábrelo en su aplicación y guárdalo como el otro tipo, si lo permite.
+Renombrar foto.jpg como foto.xlsx para convertirla. Microsoft advierte que cambiar la extensión no convierte el archivo: solo cambia el nombre. Sigue siendo una foto y Excel no podrá leerla. Devuélvele su nombre, foto.jpg. Para cambiar de tipo, ábrelo en su aplicación y guárdalo como el otro tipo, si lo permite.
 
 ## Para recordar
 
@@ -84,7 +84,7 @@ Renombrar cambia la etiqueta, nunca lo de dentro.
 
 ## Ejercicio
 
-¿Cuántos de estos archivos anuncian datos de Excel: ventas-marzo.xlsx, perro.jpg, notas.txt y clientes.xlsx? ¿Cuál es la parte elegida de cada uno?
+¿Cuántos de estos archivos anuncian datos de Excel: ventas-marzo.xlsx, perro.jpg, notas.txt y clientes.xlsx? ¿Cuál es la parte elegida de cada uno de los cuatro?
 
 ### Solución
 

@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "celdas-y-rangos",
-    "label": "Celdas y rangos",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/celdas-y-rangos/definicion",
-        "label": "Definición",
-        "description": "Una celda guarda un valor o una fórmula; un rango identifica un conjunto de celdas."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/celdas-y-rangos/rango-contiguo",
-        "label": "Rango contiguo",
-        "description": "Los dos puntos indican desde la primera hasta la última celda, incluidas."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/celdas-y-rangos/hojas-y-libros",
-        "label": "Hojas y libros",
-        "description": "Un archivo contiene varias hojas; el signo ! separa hoja y referencia."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/celdas-y-rangos/seleccionar-y-editar",
-        "label": "Seleccionar y editar",
-        "description": "El cuadro de nombre permite ir a una celda o rango; la barra de fórmulas muestra su contenido."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/celdas-y-rangos/autorrelleno",
-        "label": "Autorrelleno",
-        "description": "Copiar o arrastrar una fórmula adapta sus referencias relativas."
-      }
-    ]
-  },
-  {
     "key": "referencias",
     "label": "Referencias",
     "children": [

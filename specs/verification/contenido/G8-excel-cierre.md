@@ -16,7 +16,7 @@ Excel tiene 37 grupos y 323 páginas. De ellas, 322 son fichas con texto propio 
 | `npm run build` | El sitio se genera sin errores, con 7.182 páginas HTML, en 11 min 53 s. Las 323 páginas de Excel están y ninguna enlaza «Definición» en Anterior o Siguiente |
 | Carga de la portada y de una ficha | Calculada sobre el sitio construido. Ver [Carga](#carga) |
 
-La revisión en celular y laptop del último grupo pasó en GitHub, en la [ejecución 51730795715](https://github.com/adndvlp/AllDoc/actions/runs/51730795715), con 932 pruebas. Leyó las 323 páginas de Excel en las dos pantallas. Este cierre cambia el lector, así que GitHub vuelve a leer todas las fichas reescritas al publicarlo. **Su resultado se anota aquí en la entrega siguiente.**
+La revisión en celular y laptop del último grupo pasó en GitHub, en la [ejecución 51730795715](https://github.com/adndvlp/AllDoc/actions/runs/51730795715), con 932 pruebas. Leyó las 323 páginas de Excel en las dos pantallas. Este cierre cambió el lector, así que GitHub volvió a leer todas las fichas reescritas al publicarlo, en la [ejecución 51769225138](https://github.com/adndvlp/AllDoc/actions/runs/51769225138). También pasó completa: 932 pruebas y ningún fallo, con las 323 páginas de Excel en las dos pantallas.
 
 ## Pendientes antiguos que se resuelven
 
@@ -74,4 +74,4 @@ Cada grupo se revierte con su propio commit. Para deshacer solo este cierre bast
 
 ## Siguiente
 
-Google Sheets, en el orden de [07 · didáctica](../../contenido/07-didactica.md#g8--reescritura-por-grupo-repetible). Antes de su primer grupo hacen falta tres cosas: dibujar su ventana, permitir que una ficha montada tenga su propia referencia oficial y revisar los textos compartidos que hoy hablan solo de Excel.
+[Google Sheets](G8-google-sheets.md), en el orden de [07 · didáctica](../../contenido/07-didactica.md#g8--reescritura-por-grupo-repetible). Antes de su primer grupo hacían falta tres cosas, ya resueltas en [Celdas y rangos](G8-google-sheets-celdas-y-rangos.md): dibujar su ventana, permitir que una ficha montada tenga su propia referencia oficial y revisar los textos compartidos que hoy hablan solo de Excel.

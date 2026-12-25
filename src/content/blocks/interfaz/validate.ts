@@ -14,8 +14,10 @@ export type Zone = {
   seleccion?: boolean | 'activa';
   /** Enumera las pestañas de las hojas y marca la que muestra la cuadrícula. */
   pestanas?: boolean;
-  /** Botón fijo al final de la zona, como el signo más que añade una hoja. */
-  boton?: {texto: string; es: string; en: string};
+  /** Muestra lo que guarda la celda activa: su fórmula, si el libro registrado la tiene, o su valor. */
+  contenido?: boolean;
+  /** Botón fijo al final de la zona, o al inicio, como el signo más que añade una hoja. */
+  boton?: {texto: string; es: string; en: string; inicio?: true};
   /** Muestra la lista de la zona en columna, como la lista de un cuadro de diálogo. */
   columna?: boolean;
   /** Dibuja la vista previa de una consulta: columnas con su nombre y su tipo en lugar de letras. Con sin-tipos no lleva los iconos de tipo. */
@@ -146,7 +148,9 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
       throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos, flechas, comentarios, personas, letra y texto.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
-    const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
+    // La primera pestaña de un archivo nuevo: Hoja1 en Excel y Hoja 1 en Google Sheets.
+    const inicial = [app.zonas.find(item => item.pestanas)?.defecto ?? 'Hoja1'].flat().map(String)[0];
+    const result = sheet({datos: input.datos, pestana: input.pestana ?? inicial, mostrar: input.mostrar, seleccionar: input.seleccionar,
       descripcion: raw.descripcion, ...(input.inmovilizar === undefined ? {} : {inmovilizar: input.inmovilizar}),
       ...(input.desde === undefined ? {} : {desde: input.desde})} as Parameters<typeof sheet>[0], context, {columns:8, rows:12});
     // Las filas ocultas conservan su número en el libro. Los controles solo pueden apuntar a celdas visibles.
@@ -392,7 +396,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     const own = values.get(item.id);
     const tab = item.pestanas && hoja ? hoja.pestana : null;
     // Sin pestañas propias, la zona muestra la de la hoja dibujada.
-    const fallback = item.seleccion && hoja ? (item.seleccion === 'activa' ? hoja.selection.split(':')[0] : hoja.selection) : tab && own === undefined ? [tab]
+    const fallback = item.seleccion && hoja ? (item.seleccion === 'activa' ? hoja.selection.split(':')[0] : hoja.selection) : item.contenido && hoja ? guardado(hoja.pestana, hoja.selection.split(':')[0], hoja.rows, raw.hoja, context)
+      : tab && own === undefined ? [tab]
       : item.defecto === undefined ? null : value(item.defecto, item.id);
     if (tab && own !== undefined && ![own].flat().includes(tab)) {
       throw Error(`La hoja dibujada es «${tab}», pero no está en ${item.es}. Añádela a valores.${item.id}.`);
@@ -406,6 +411,13 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     app: {id: app.id, nombre: app.nombre, acento: app.acento, columnas: app.columnas, plantilla: app.plantilla.map(row => `"${row.trim()}"`).join(' ')},
     zonas, hoja, ...(vista ? {vista} : {}), ...(modelo ? {modelo} : {}), ...(grafica ? {grafica} : {}), descripcion: raw.descripcion.trim(),
   };
+}
+
+// La celda activa muestra el resultado y la barra de fórmulas, lo que guarda. Un libro registrado sabe cuáles de sus celdas son fórmulas.
+function guardado(pestana: string, active: string, rows: {cells: {ref: string; value: string}[]}[], input: unknown, {resources}: BlockContext) {
+  const name = (input as {datos?: unknown}).datos;
+  const book = typeof name === 'string' ? resources.get(name) as {name: string; formulas?: Record<string, string>}[] | undefined : undefined;
+  return book?.find(sheet => sheet.name === pestana)?.formulas?.[active] ?? rows.flatMap(row => row.cells).find(cell => cell.ref === active)?.value ?? '';
 }
 
 // La ruta solo lee lo que escribió el autor y el nombre de las zonas resaltadas, no la apariencia por defecto.

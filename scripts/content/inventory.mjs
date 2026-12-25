@@ -41,7 +41,9 @@ export function extractInventory({areas, records, search, sidebars, resolve, exi
             return;
           }
           const docId = typeof leaf === 'string' ? leaf : leaf?.id;
-          const path = [c.slug, ...c.aliases ?? []].find(p => p.startsWith('/apuntes/' + area.id + '/'));
+          // Una ficha compartida puede tener varias páginas en la misma área, una por cada curso que la monta.
+          const path = c.locations?.find(at => at.docId === docId)?.path
+            ?? [c.slug, ...c.aliases ?? []].find(p => p.startsWith('/apuntes/' + area.id + '/'));
           if (!docId || !path || paths.has(path) || docs.has(docId) || !exists('docs/' + docId + '.mdx')) {
             throw Error('Documento ausente o duplicado en ' + c.id + ' (' + docId + ')');
           }

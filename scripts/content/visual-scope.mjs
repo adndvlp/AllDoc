@@ -41,6 +41,7 @@ export function visualScope(notes, changed, previous = () => undefined) {
     if (!tool) continue;
     const before = JSON.parse(previous(file) ?? '{"salidas":{}}').salidas;
     for (const {id, practica} of notes) for (const example of practica ?? []) {
+      if (!example.id.startsWith(tool + '/')) continue;
       const item = before[example.id.slice(tool.length + 1)];
       if (item?.codigo !== example.codigo || item?.salida !== example.salida) outdated.add(id);
     }

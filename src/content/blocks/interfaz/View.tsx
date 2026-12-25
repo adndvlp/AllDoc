@@ -67,7 +67,7 @@ function describe(zone: Zona, {hoja, vista, modelo, grafica}: Datos) {
       + (hoja.comentarios ? `; ${lista.format(hoja.comentarios)} ${hoja.comentarios.length === 1 ? 'lleva' : 'llevan'} en la esquina superior derecha la marca de un comentario` : '')
       + Object.entries(hoja.personas ?? {}).map(([name, ref]) => `; ${name} tiene seleccionada ${ref} en su pantalla`).join('')
     : [zone.valor ?? ''].flat().map(item => item === zone.activa ? item + ' (activa)' : item === zone.elegido ? item + ' (elegida)' : zone.apagados?.includes(item) ? item + ' (en gris)' : item).join(', ');
-  const button = zone.boton ? ` Al final, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
+  const button = zone.boton ? ` Al ${zone.boton.inicio ? 'principio' : 'final'}, el botón ${zone.boton.es} (${zone.boton.en}): ${zone.boton.texto}.` : '';
   const hidden = zone.cuadricula && hoja?.ocultas ? ` Filas ocultas: ${hoja.ocultas.join(', ')}.` : '';
   return `${zone.es} (${zone.en}), ${zone.donde}${shown ? ': ' + shown : ''}.${hidden}${button}${zone.resaltada ? ' Resaltada.' : ''}`;
 }
@@ -141,6 +141,8 @@ function Model({modelo}: {modelo: Modelo}) {
   </svg>;
 }
 
+const button = ({texto, es, en}: NonNullable<Zona['boton']>) => <span className={styles.button} title={`${es} (${en})`}>{texto}</span>;
+
 /** Maqueta común a todas las aplicaciones. La apariencia llega en los datos validados. */
 export default function InterfaceView({datos}: {datos: Datos}) {
   // Una zona sin nada que mostrar, como la lista de un botón que no la abre, no se dibuja ni se describe.
@@ -153,11 +155,12 @@ export default function InterfaceView({datos}: {datos: Datos}) {
         {zone.resaltada && <span className={styles.callout}>{`${zone.es} (${zone.en})`}</span>}
         {zone.grafico && datos.grafica ? <ChartView datos={datos.grafica} /> : zone.diagrama && datos.modelo ? <Model modelo={datos.modelo} /> : zone.previa && datos.vista ? <Preview vista={datos.vista} sinTipos={zone.sinTipos} /> : zone.cuadricula && datos.hoja ? <Grid hoja={datos.hoja} /> : <span className={styles.content} data-column={zone.columna || zone.tarjeta || undefined} data-card={zone.tarjeta}>
           {zone.prefijo && <span className={styles.prefix}>{zone.prefijo}</span>}
+          {zone.boton?.inicio && button(zone.boton)}
           {Array.isArray(zone.valor)
             ? zone.valor.map((item, i) => <span key={i} className={styles.item} data-active={item === zone.activa || item === zone.elegido || undefined}
               data-off={zone.apagados?.includes(item) || undefined}>{item}</span>)
             : <span className={styles.value}>{zone.valor}</span>}
-          {zone.boton && <span className={styles.button} title={`${zone.boton.es} (${zone.boton.en})`}>{zone.boton.texto}</span>}
+          {zone.boton && !zone.boton.inicio && button(zone.boton)}
         </span>}
       </div>)}
     </div>

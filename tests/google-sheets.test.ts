@@ -1,4 +1,5 @@
 import {courseGroups} from './fixtures/content/course-examples.ts';
+import {checkOutputs} from './fixtures/content/formula-output.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -8,6 +9,7 @@ import {getTopics} from '../src/content/catalog.ts';
 import {entries} from '../src/content/search-index.ts';
 import {resolvePracticeContext} from '../src/practice/context.ts';
 import {editorBootstrap} from '../src/practice/editor-bootstrap.ts';
+import {isSharedConcept} from '../src/content/model.ts';
 import {searchEntries} from '../src/lib/search.ts';
 import {applyExcelEdits, createExcelModel} from '../src/practice/adapters/excel/engine.ts';
 import {excelExampleEdits, sheetsWorkbook} from '../src/practice/adapters/excel/workbook.ts';
@@ -21,9 +23,13 @@ test('Google Sheets publica las 265 fichas y permite buscar QUERY', () => {
   assert.equal(topic.id, 'google-sheets');
   assert.ok(topic.concepts.length >= 265);
   assert.ok(topic.sections && topic.sections.length >= 37);
-  assert.ok(topic.sections.every(group => group.collapsed && group.concepts[0].label==='Definición'));
+  // Cada grupo tiene una definición. En el primero la preceden las fichas que preparan al lector: archivo, hoja y celda.
+  assert.ok(topic.sections.every(group => group.collapsed && group.concepts.filter(concept => concept.label === 'Definición').length === 1));
+  assert.ok(topic.sections.slice(1).every(group => group.concepts[0].label === 'Definición'));
+  assert.deepEqual(topic.sections[0].concepts.slice(0, 4).map(concept => concept.id), ['compartidas/base/archivo',
+    ...['hoja', 'celda', 'definicion'].map(name => 'analisis-de-datos/google-sheets/celdas-y-rangos/' + name)]);
   assert.ok(searchEntries(entries, 'QUERY').some(entry => entry.href === prefix + 'query/definicion'));
-  assert.match(execFileSync(process.execPath, ['scripts/prepare-google-sheets-notes.mjs', '--check'], {encoding: 'utf8'}), new RegExp('\\b'+topic.concepts.length+' fichas'));
+  assert.match(execFileSync(process.execPath, ['scripts/prepare-google-sheets-notes.mjs', '--check'], {encoding: 'utf8'}), new RegExp('\\b' + topic.concepts.filter(concept => !isSharedConcept(concept.id)).length + ' fichas'));
 });
 
 test('fórmulas de Sheets expanden matrices, calculan referencias y conservan el texto original', () => {
@@ -71,6 +77,14 @@ test('IronCalc evalúa las 159 variantes locales del temario', async () => {
     }
   }
   assert.equal(count, 159);
+});
+
+test('las salidas registradas de Google Sheets coinciden con los valores calculados en la práctica', () => {
+  initSync({module: readFileSync(new URL('../node_modules/@ironcalc/wasm/wasm_bg.wasm', import.meta.url))});
+  const seed = createExcelModel('UTC', sheetsWorkbook);
+  const baseline = seed.toBytes();
+  seed.free();
+  checkOutputs('google-sheets', baseline, sheetsWorkbook);
 });
 
 test('Google Sheets prepara las cuatro hojas y mantiene sus ediciones separadas de Excel', async () => {

@@ -4889,24 +4889,36 @@
       "sha256": "0e03d9ce67a444550aa5824b1a26df2be7307368c42c9bfc0e147ad85614925c"
     },
     {
+      "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/archivo.mdx",
+      "sha256": "48af7d78ebe6aa108ad10d48dcbb0bb413caf90b8d48f9ec7e9a29cb2f892604"
+    },
+    {
       "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/autorrelleno.mdx",
-      "sha256": "ac0d1cb6c521ab7a636282331da8517b8c38e98ab4b05a34672dbe62cc4ba31e"
+      "sha256": "9b8271a80fadb726dd3522b37b3feaa6a55b71e9e4fd7f2f8a801b72e2ed8d7f"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/celda.mdx",
+      "sha256": "a25340ffe4a7b789efecdf9a4b2862a167f67c4a5eae32b7819567c8081cff08"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/definicion.mdx",
-      "sha256": "1a1675d2dc18abecd278560ceebdcabf31b9611c1e7063fc57a06b126a62d7f9"
+      "sha256": "50dc75f0752f8c2ff4ef5b8c076dcc67b2cb93cec5d8e1ba6f936cd226e18c5c"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/hoja.mdx",
+      "sha256": "dc3de1a50a9fd92f2ab96fde15ebb96b7b9b8e272008d4d06e15eb695eebb855"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/hojas-y-libros.mdx",
-      "sha256": "951e1dfb8049a0ed9cca6990d56bb16acd1e98cbb3557b72272adc160c7b89f6"
+      "sha256": "261eb9c2dfa5570231d90ecbd977b586f3f6b0661bc21b46ea0cca72f5a6c9fd"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/rango-contiguo.mdx",
-      "sha256": "fb77e1fb489e6801ec7a4c1da3b21af8d8657116f98d5284870dea633d2153ff"
+      "sha256": "1eff2d7307c651ac734483409760945a242cd018b682c463e6237af5cbd87540"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/celdas-y-rangos/seleccionar-y-editar.mdx",
-      "sha256": "68bd764aa309a7902a1d1e99eb5e8ca6ba962d305c657099ae751a26bcb92dbf"
+      "sha256": "4244c8927a966404ec15e7605caee675b8db73a6d1788be088243e507c48a0e7"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/colaboracion-y-auditoria/auditoria-de-formulas.mdx",
@@ -19498,11 +19510,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "b12c4bb1f28bba5140d7e66208be524a740df2d49ad0415e76864cf12a3fc30b"
+      "sha256": "fcba8bcf0da234eae39f6fd7cfab4b72603a71ae8a1ba9e97015dcf8d07ac484"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "d5e41fc49d33e29159255e0fc2b9ba8dd7e9171f10863d3dcc2f8887f0d5d7a9"
+      "sha256": "7e7fd5306e4a81b3c37c10feb6b1c9e6825a8bebe82ea4fdf0ae3a1554e76adc"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19514,11 +19526,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "7e7e9c89524f7b91e0f421e4d7ba5223aba65dd04e43702728c2f77c677b52bd"
+      "sha256": "8afa51445e1fae109a9054126f617363dee52af437fe2cb7d96c342608cbc27c"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "24bcdce82b9f147314ced6a75676ca57d3e2d23c59362cd819ea59a8a7e05886"
+      "sha256": "937a27e79039bbeea8c71ca6217f451e2c0de1485981ce5d100a56e58f964308"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20063,10 +20075,6 @@
     {
       "path": "src/content/notes/google-sheets/calidad-y-limpieza-de-datos.ts",
       "sha256": "a7f15c6442b0ed714e7e0f0abb85fd05986fc778f0f741fb12652497b706a25f"
-    },
-    {
-      "path": "src/content/notes/google-sheets/celdas-y-rangos.ts",
-      "sha256": "f34f98ba61472e8a9892a5894cd2b4aca49c3190892c3538f301ec7114788a3d"
     },
     {
       "path": "src/content/notes/google-sheets/colaboracion-y-auditoria.ts",
@@ -22594,7 +22602,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
-      "sha256": "1c5aa9e8af11634c7602224db3e5db9cc5ab518930ab7fa767a60a35ded68ce7"
+      "sha256": "c9c29484715f88f1bf858d3361dd87d89d7113a28bf8a5760db1b2fed830cfb9"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/limpieza-y-transformacion-de-datos.ts",
@@ -22657,12 +22665,16 @@
       "sha256": "48191a28fc86e8e1e2a3dff1d2130ad566cd78b2a96dbb46ac9c40fa3e394e54"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/celdas-y-rangos.ts",
+      "sha256": "5a617b6554629cc10d03a709607fd8e9e823647603ecc3b8e8a20913b28dc8be"
+    },
+    {
       "path": "src/content/notes/v1/compartidas/base.ts",
-      "sha256": "d3e0968fb2593e9d0e8fab700361e8ab662ea356b597fb433c39cda6d12922de"
+      "sha256": "15204a161c1c9160e96336c900e635e9c3b71970363a01d92d21d10e8fe1327c"
     },
     {
       "path": "src/content/notes/v1/lenguajes/java/introduccion.ts",
-      "sha256": "685fb927acf4e1ac636a2a78fd60dcc8c2d9e0f6df681651cdeb265ef652321b"
+      "sha256": "f3f1b715595566dd38d4223efb682563658051b1998315b56145080f34975836"
     },
     {
       "path": "src/content/numpy-curriculum.ts",

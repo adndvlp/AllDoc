@@ -26,6 +26,9 @@ test('la ubicación, el documento y el perfil pueden diferir de la ruta canónic
   assert.equal(catalog['analisis-de-datos/excel/libro-hojas-y-celdas/rangos-y-seleccion'].profile, 'excel-ironcalc');
   assert.ok(Object.entries(catalog).filter(([key]) => key.startsWith('analisis-de-datos/r/')).every(([,v]) =>
     v.pages.length === 1 && v.links.includes('lenguajes')));
+  // Una ficha compartida tiene una página en cada curso que la muestra, aunque los dos estén en la misma área.
+  assert.deepEqual(catalog['compartidas/base/archivo'].pages.map(page => page.path), ['excel/libro-hojas-y-celdas',
+    'google-sheets/celdas-y-rangos'].map(group => '/apuntes/analisis-de-datos/' + group + '/archivo'));
 });
 
 import {getTopics, buildCatalog} from '../src/content/catalog.ts';

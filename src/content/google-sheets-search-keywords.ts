@@ -1,25 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/celdas-y-rangos/definicion": [
-    "Celdas y rangos",
-    "leer el primer importe"
-  ],
-  "analisis-de-datos/google-sheets/celdas-y-rangos/rango-contiguo": [
-    "Rango contiguo",
-    "leer los dos primeros importes"
-  ],
-  "analisis-de-datos/google-sheets/celdas-y-rangos/hojas-y-libros": [
-    "Hojas y libros",
-    "leer el cliente del primer pedido"
-  ],
-  "analisis-de-datos/google-sheets/celdas-y-rangos/seleccionar-y-editar": [
-    "Seleccionar y editar",
-    "examinar un cálculo"
-  ],
-  "analisis-de-datos/google-sheets/celdas-y-rangos/autorrelleno": [
-    "Autorrelleno",
-    "calcular importes"
-  ],
   "analisis-de-datos/google-sheets/referencias/definicion": [
     "Referencias",
     "calcular el doble del primer importe"

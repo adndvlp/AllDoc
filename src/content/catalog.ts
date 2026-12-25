@@ -6,8 +6,10 @@ export {buildCatalog} from './compose.ts';
 export type {AreaDefinition, CatalogArea, CatalogGroup, CatalogNode, CatalogSection, CatalogTopic} from './model.ts';
 export const catalog = contentIndex.catalog;
 
+// Una ficha montada en dos tecnologías es un solo concepto: se cuenta una vez, también en su grupo y en su área.
 export function countConcepts(nodes: readonly CatalogNode[]): number {
-  return nodes.reduce((count, node) => count + (node.kind === 'group' ? countConcepts(node.items) : node.concepts.length), 0);
+  const topics = nodes.flatMap(node => node.kind === 'group' ? node.items : [node]);
+  return new Set(topics.flatMap(topic => topic.concepts.map(concept => concept.id))).size;
 }
 
 export function getTopics(areaId: AreaId): CatalogTopic[] {

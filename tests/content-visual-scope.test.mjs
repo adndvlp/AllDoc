@@ -38,7 +38,7 @@ test('revisión visual: una ficha cambiada no arrastra a las demás', () => {
   assert.deepEqual(ids(visualScope(notes, [file, 'src/content/generated/files.json',
     'src/content/notes/v1/analisis-de-datos/excel/matrices-dinamicas.ts'])), [excel + 'matrices-dinamicas/filter']);
   assert.deepEqual(ids(visualScope(notes, ['content/_compartidas/base/archivo.md'])),
-    [excel + 'libro-hojas-y-celdas/archivo', 'lenguajes/java/introduccion/archivo']);
+    [excel + 'libro-hojas-y-celdas/archivo', 'analisis-de-datos/google-sheets/celdas-y-rangos/archivo', 'lenguajes/java/introduccion/archivo']);
   assert.deepEqual(ids(visualScope(notes, ['content/' + excel + 'graficos/ficha-sin-reescribir.md', 'specs/excel.md', 'README.md'])), []);
 });
 

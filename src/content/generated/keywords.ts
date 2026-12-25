@@ -6469,23 +6469,52 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/celdas-y-rangos/autorrelleno": [
     "Autorrelleno",
-    "calcular importes"
+    "calcular importes",
+    "controlador de relleno",
+    "arrastrar",
+    "numerar filas"
+  ],
+  "analisis-de-datos/google-sheets/celdas-y-rangos/celda": [
+    "celda",
+    "dirección de celda",
+    "A1",
+    "B3"
   ],
   "analisis-de-datos/google-sheets/celdas-y-rangos/definicion": [
     "Celdas y rangos",
-    "leer el primer importe"
+    "leer el primer importe",
+    "fórmula",
+    "signo igual",
+    "barra de fórmulas"
+  ],
+  "analisis-de-datos/google-sheets/celdas-y-rangos/hoja": [
+    "hoja",
+    "hoja de cálculo",
+    "filas",
+    "columnas",
+    "pestaña"
   ],
   "analisis-de-datos/google-sheets/celdas-y-rangos/hojas-y-libros": [
     "Hojas y libros",
-    "leer el cliente del primer pedido"
+    "leer el cliente del primer pedido",
+    "hoja de cálculo",
+    "libro",
+    "sheets.google.com",
+    "archivo nuevo"
   ],
   "analisis-de-datos/google-sheets/celdas-y-rangos/rango-contiguo": [
     "Rango contiguo",
-    "leer los dos primeros importes"
+    "leer los dos primeros importes",
+    "rango",
+    "dos puntos",
+    "varias celdas"
   ],
   "analisis-de-datos/google-sheets/celdas-y-rangos/seleccionar-y-editar": [
     "Seleccionar y editar",
-    "examinar un cálculo"
+    "examinar un cálculo",
+    "doble clic",
+    "Esc",
+    "deshacer"
   ],
   "analisis-de-datos/google-sheets/colaboracion-y-auditoria/auditoria-de-formulas": [
     "Auditoría de fórmulas",

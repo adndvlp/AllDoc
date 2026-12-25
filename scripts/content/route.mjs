@@ -19,6 +19,8 @@ export function mount(shared, partial, id, meta, source) {
   const body = structuredClone(shared);
   body.id = id;
   if (meta.titulo !== undefined) body.titulo = meta.titulo.trim();
+  // Cada tecnología puede enlazar su propia documentación oficial.
+  if (meta.referencia !== undefined) body.referencia = meta.referencia;
   for (const key of sections) if (partial[key]) body[key] = partial[key];
   if (partial.comparacion) body.comparacion = partial.comparacion;
   const own = new Map(partial.ejemplos.map(example => [keyOf(example), example]));

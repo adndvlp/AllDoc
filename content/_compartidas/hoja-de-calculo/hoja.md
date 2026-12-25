@@ -31,7 +31,7 @@ seleccionar: C4
 descripcion: Una hoja llamada Pedidos. Las columnas se llaman A, B y C, y las filas van de la 1 a la 4. La casilla marcada está en la columna C y en la fila 4, y contiene el precio del pedido 103, que es 300.
 ```
 
-El precio del pedido 103 está en la columna C, fila 4. Cada casilla se llama celda y, arriba, el cuadro de nombres la nombra C4; los verás en la ficha siguiente. Abajo, la pestaña dice el nombre de la hoja: Pedidos.
+El precio del pedido 103 está en la columna C, fila 4. Cada casilla se llama celda, y de ellas trata la ficha siguiente. Arriba, un recuadro nombra la marcada: C4. Abajo, la pestaña dice el nombre de la hoja: Pedidos.
 
 ## Definición precisa
 
@@ -83,7 +83,7 @@ Clientes es otra cuadrícula, que también empieza en la columna A y la fila 1. 
 
 ## Comprueba
 
-En Pedidos, ¿qué hay en la columna C, fila 2?
+En la hoja Pedidos, la del primer dibujo, ¿qué hay en la columna C, fila 2?
 
 ### Respuesta
 
@@ -95,9 +95,9 @@ Decir «la fila C» o «la columna 3». Las letras siempre nombran columnas y lo
 
 ## Para recordar
 
-Las letras señalan columnas; los números, filas.
+Arriba, letras; a la izquierda, números.
 
-Cada pestaña abre una cuadrícula distinta que vuelve a empezar en A y en 1.
+Cambiar de pestaña es cambiar de papel, no borrar el anterior.
 
 ## Ejercicio
 

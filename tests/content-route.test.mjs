@@ -108,6 +108,18 @@ test('un montaje que redefine un ejemplo tiene identidad propia y hereda las dem
   assert.match(errors(missing), /columna\.md:\d+:\d+.*base\/fila/);
 });
 
+test('un montaje puede enlazar la documentación oficial de su tecnología', async () => {
+  const path = hojas + 'columna.md', fields = {monta: 'base/columna', orden: 20};
+  const content = await build({[path]: header({...fields, referencia: 'https://example.com/columna'})});
+  assert.deepEqual(content.errors, []);
+  assert.equal(content.bodies.get(hojas + 'columna').referencia, 'https://example.com/columna');
+  assert.deepEqual(content.bodies.get(hojas + 'columna').idea, content.bodies.get(id).idea);
+  assert.notEqual(content.bodies.get(id).referencia, 'https://example.com/columna');
+  // Con su propia fuente ya no es la misma ficha que en las demás tecnologías.
+  assert.deepEqual(content.catalog.mounts.map(item => item.docId), [cuentas + 'columna']);
+  assert.match(errors(await build({[path]: header({...fields, referencia: 'http://example.com'})})), /columna\.md:\d+:\d+.*referencia/);
+});
+
 test('requiere admite el ID local solo si el montaje tiene identidad propia', async () => {
   const path = hojas + 'total.md';
   const local = hojas + 'columna';
