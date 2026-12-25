@@ -2,7 +2,9 @@
 import type {Note} from '../../../../authoring/contracts.ts';
 export const notes: Record<string, Note> = {
   "analisis-de-datos/excel/importacion-y-conexiones/actualizar-y-administrar-conexiones": {
-    "anticipa": [],
+    "anticipa": [
+      "habilitar-contenido"
+    ],
     "comprueba": [
       {
         "datos": [

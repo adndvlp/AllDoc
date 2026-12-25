@@ -69,7 +69,7 @@ Estas correcciones se comprobaron de nuevo con la auditoría, las cuentas y las 
 - Pasaron 108 pruebas con `node --experimental-strip-types --test --test-concurrency=3 tests/excel-*.test.ts tests/content-{audit,chart,flow,maquetas,sheet}.test.mjs tests/practice-examples.test.ts`.
 - El grupo no tiene ejemplos ejecutables: son pasos en la ventana de Excel y en la nube. Se hicieron 81 comprobaciones: 31 fórmulas en el motor del curso, IronCalc 0.9.1, leídas de las fichas publicadas, y 50 cuentas aparte, en Python. Cubren cada cifra de los ejemplos, las figuras, «Comprueba», «Error frecuente» y los ejercicios.
 - Se dibujaron las 10 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni hoja supera la anchura estimada que cabe en un celular de 390 px, ajustada con las fichas que ya pasaron o fallaron esa prueba. Es una estimación y no sustituye la prueba visual.
-- La revisión en Chromium a 390 × 844 y 1280 × 800 se hace en GitHub al publicar este commit. **Su resultado se anota aquí en la entrega siguiente.**
+- La revisión en Chromium a 390 × 844 y 1280 × 800 se hizo después, en GitHub, con la [ejecución 51684266710](https://github.com/adndvlp/AllDoc/actions/runs/51684266710). Pasó completa, con 900 pruebas. Incluye las 20 lecturas de este grupo, 10 fichas en dos pantallas.
 
 **Sin verificación en la herramienta**, porque aquí no hay Excel de escritorio ni una cuenta de OneDrive. Los pasos se tomaron de la ayuda de Microsoft que enlaza cada ficha. No se ejecutaron:
 

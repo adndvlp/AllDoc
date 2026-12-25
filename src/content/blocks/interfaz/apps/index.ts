@@ -85,6 +85,12 @@ import {excelHistorialDeVersiones} from './excel-historial-de-versiones.ts';
 import {excelVinculosDeLibro} from './excel-vinculos-de-libro.ts';
 import {excelComprobacionDeErrores} from './excel-comprobacion-de-errores.ts';
 import {excelAviso} from './excel-aviso.ts';
+import {excelGrabarMacro} from './excel-grabar-macro.ts';
+import {excelMacro} from './excel-macro.ts';
+import {excelBarraDeMensajes} from './excel-barra-de-mensajes.ts';
+import {excelEditorDeVba} from './excel-editor-de-vba.ts';
+import {excelDisenadorDeFormularios} from './excel-disenador-de-formularios.ts';
+import {excelFormulario} from './excel-formulario.ts';
 
 // Cada aplicación se registra cuando su tecnología entra en la reescritura (specs/contenido/07-didactica.md §6).
 export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excelMoverOCopiar.id, excelMoverOCopiar], [excelMoverGrafico.id, excelMoverGrafico], [excelMenu.id, excelMenu],
@@ -117,4 +123,6 @@ export const apps: ReadonlyMap<string, App> = new Map([[excel.id, excel], [excel
   [excelEvaluarFormula.id, excelEvaluarFormula], [excelComprobacionDeErrores.id, excelComprobacionDeErrores], [excelAviso.id, excelAviso],
   [excelFormatoDeCeldas.id, excelFormatoDeCeldas], [excelProtegerHoja.id, excelProtegerHoja], [excelProtegerEstructura.id, excelProtegerEstructura], [excelContrasena.id, excelContrasena],
   [excelInformacion.id, excelInformacion], [excelCompartir.id, excelCompartir], [excelComentario.id, excelComentario],
-  [excelHistorialDeVersiones.id, excelHistorialDeVersiones], [excelVinculosDeLibro.id, excelVinculosDeLibro]]);
+  [excelHistorialDeVersiones.id, excelHistorialDeVersiones], [excelVinculosDeLibro.id, excelVinculosDeLibro],
+  [excelGrabarMacro.id, excelGrabarMacro], [excelMacro.id, excelMacro], [excelBarraDeMensajes.id, excelBarraDeMensajes],
+  [excelEditorDeVba.id, excelEditorDeVba], [excelDisenadorDeFormularios.id, excelDisenadorDeFormularios], [excelFormulario.id, excelFormulario]]);

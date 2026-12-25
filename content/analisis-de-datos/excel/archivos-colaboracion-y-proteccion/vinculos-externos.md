@@ -4,6 +4,7 @@ orden: 50
 busqueda: [workbook links, external links, vínculos rotos, romper vínculos, no se actualiza el otro libro, editar vínculos]
 ensena: mantener-vinculos-externos
 terminos: [vínculo externo, vínculos externos, libro de origen, libros de origen, Romper vínculos]
+anticipa: [habilitar-contenido]
 requiere: [analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion, analisis-de-datos/excel/referencias/entre-hojas-y-libros, analisis-de-datos/excel/importacion-y-conexiones/cambiar-origen]
 referencia: https://support.microsoft.com/es-es/excel/manage-workbook-links
 ---

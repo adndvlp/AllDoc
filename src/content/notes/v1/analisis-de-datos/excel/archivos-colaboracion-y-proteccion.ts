@@ -8777,7 +8777,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Proteger la estructura del libro"
   },
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/vinculos-externos": {
-    "anticipa": [],
+    "anticipa": [
+      "habilitar-contenido"
+    ],
     "comprueba": [
       {
         "datos": [
@@ -9759,7 +9761,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Vínculos externos"
   },
   "analisis-de-datos/excel/archivos-colaboracion-y-proteccion/xlsx-xlsm-y-csv": {
-    "anticipa": [],
+    "anticipa": [
+      "macro"
+    ],
     "comprueba": [
       {
         "datos": [

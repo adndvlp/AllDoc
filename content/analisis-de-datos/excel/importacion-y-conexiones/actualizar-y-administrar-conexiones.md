@@ -4,6 +4,7 @@ orden: 50
 busqueda: [refresh all, consultas y conexiones, actualizar todo, actualizar datos, Ctrl+Alt+F5]
 ensena: actualizar-conexion
 terminos: [Actualizar todo, actualizar una conexión]
+anticipa: [habilitar-contenido]
 requiere: [analisis-de-datos/excel/importacion-y-conexiones/definicion]
 referencia: https://support.microsoft.com/es-es/office/actualizar-una-conexi%C3%B3n-de-datos-externa-en-excel-1524175f-777a-48fc-8fc7-c8514b984440
 ---

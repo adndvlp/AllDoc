@@ -39,7 +39,7 @@
 /* Una tarjeta: el nombre, la cifra en grande y, debajo, lo que la acompaña. */
 .content[data-card] .item:nth-child(2), .zone[data-zone='cifra'] .value { font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .zone > figure { margin: 0; }
-/* El código del Editor avanzado conserva sus espacios y se parte en lugar de salirse. */
+/* El código del Editor avanzado y del Editor de Visual Basic conserva sus espacios y se parte en lugar de salirse. */
 .zone[data-zone='codigo'] .item { font-family: var(--ifm-font-family-monospace); font-size: .75rem; color: var(--text-primary); white-space: pre-wrap; }
 .scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
 .grid { display: table; width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -65,6 +65,8 @@
 .grid td[data-selected] { background: color-mix(in srgb, var(--app-accent) 35%, #000); color: var(--text-primary); font-weight: 600; }
 .grid td[data-active-cell] { outline: 2px solid var(--app-accent); outline-offset: -2px; }
 /* Formato condicional: los rellenos claros con texto oscuro de Excel. El borde, distinto en cada color, los separa también sin color. */
+.grid td[data-bold] { font-weight: 700; }
+.grid td[data-italic] { font-style: italic; }
 .grid td[data-format] { font-weight: 700; outline: 2px solid currentColor; outline-offset: -3px; }
 .grid td[data-format='rojo'] { background: #ffc7ce; color: #9c0006; }
 .grid td[data-format='amarillo'] { background: #ffeb9c; color: #7a4100; outline-style: dashed; }

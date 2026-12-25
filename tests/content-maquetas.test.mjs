@@ -913,3 +913,31 @@ test('interfaz · proteger, compartir y vincular: cada cuadro nombra sus partes'
   assert.match(dibuja('excel-historial-de-versiones', {versiones: ['18:40 · Eva', '18:05 · Leo'], acciones: ['Abrir versión']}), /Lista de versiones \(Versions list\)[^<]*: 18:40 · Eva, 18:05 · Leo\./);
   assert.match(dibuja('excel-vinculos-de-libro', {libros: ['viaje.xlsx'], menu: ['Cambiar origen', 'Romper vínculos']}), /Libros de origen \(Source workbooks\), en la lista del panel: viaje\.xlsx\.[^]*Cambiar origen, Romper vínculos\./);
 });
+
+test('interfaz · macros: los cuadros, la barra de mensajes, el editor de VBA y los formularios nombran sus partes', () => {
+  const dibuja = (app, valores, extra = {}) => render('interfaz', interfaz({app, valores, descripcion: 'Un cuadro.', ...extra}, context));
+  const grabar = dibuja('excel-grabar-macro', {nombre: 'FormatearTitulo'});
+  assert.match(grabar, /Nombre de la macro \(Macro name\), en la primera casilla: FormatearTitulo\./);
+  assert.match(grabar, /CTRL\+\.[^]*Este libro\.[^]*Aceptar, Cancelar\./);
+  assert.match(dibuja('excel-macro', {nombre: 'FormatearTitulo', lista: ['EscribirIndicador', 'FormatearTitulo']}, {elegir: {lista: 'FormatearTitulo'}}),
+    /EscribirIndicador, FormatearTitulo \(elegida\)\.[^]*Ejecutar, Paso a paso, Modificar/);
+  assert.match(dibuja('excel-barra-de-mensajes', {mensaje: 'Las macros se han deshabilitado.', boton: 'Habilitar contenido'}),
+    /Barra de mensajes \(Message Bar\)[^<]*: Las macros se han deshabilitado\.[^]*: Habilitar contenido\./);
+  const editor = dibuja('excel-editor-de-vba', {proyecto: ['Microsoft Excel Objetos', '  Hoja1 (Panel)'], codigo: ['Sub Hola()', '    Range("A1").Select', 'End Sub']});
+  assert.match(editor, /<span class="[^"]*item[^"]*">    Range\(&quot;A1&quot;\)\.Select<\/span>/);
+  assert.doesNotMatch(editor, /Lista del menú|Cuadro Objeto|Cuadro Procedimiento/);
+  assert.match(dibuja('excel-editor-de-vba', {objeto: 'Workbook', procedimiento: 'Open', codigo: ['End Sub']}), /Cuadro Objeto \(Object box\)[^<]*: Workbook\.[^]*Cuadro Procedimiento \(Procedure box\)[^<]*: Open\./);
+  assert.match(dibuja('excel-disenador-de-formularios', {formulario: ['Etiqueta', 'Botón'], elegido: 'CommandButton1', propiedades: ['(Name): CommandButton1', 'Caption: Guardar']}),
+    /Cuadro de herramientas \(Toolbox\)[^<]*: Etiqueta, Cuadro de texto, Botón de comando\.[^]*Caption: Guardar\./);
+  assert.match(dibuja('excel-formulario', {etiqueta: '¿Quién revisó?', 'cuadro-de-texto': 'Ana', boton: ['Guardar']}), /¿Quién revisó\?\.[^]*: Ana\.[^]*: Guardar\./);
+});
+
+test('interfaz · la cuadrícula pone celdas en negrita y en cursiva', () => {
+  const maqueta = letra => interfaz({app: 'excel', hoja: {datos: [['Ventas', ''], ['Total', 2100]], mostrar: 'A1:B2', seleccionar: 'A1', letra}, descripcion: 'Una hoja.'}, context);
+  const html = render('interfaz', maqueta({negrita: ['A1', 'A2'], cursiva: ['A1']}));
+  assert.equal(html.match(/data-bold="true"/g).length, 2);
+  assert.equal(html.match(/data-italic="true"/g).length, 1);
+  assert.match(html, /; en negrita: A1 y A2; en cursiva: A1\./);
+  for (const letra of [{}, [], {tachado: ['A1']}, 'A1']) assert.throws(() => maqueta(letra), /En hoja\.letra escribe las celdas de cada tipo de letra/);
+  for (const refs of [['B1'], ['A9'], ['A1', 'A1']]) assert.throws(() => maqueta({negrita: refs}), /En hoja\.letra\.negrita escribe celdas visibles con texto/);
+});

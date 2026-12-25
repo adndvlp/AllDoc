@@ -4,6 +4,7 @@ orden: 20
 busqueda: [formatos Excel, exportar CSV, formato de archivo, guardar como CSV, se borraron mis fórmulas al guardar]
 ensena: formato-de-archivo
 terminos: [formato de archivo, formatos de archivo, XLSX, XLSM]
+anticipa: [macro]
 requiere: [analisis-de-datos/excel/archivos-colaboracion-y-proteccion/definicion, analisis-de-datos/excel/importacion-y-conexiones/csv-txt-y-delimitadores]
 referencia: https://support.microsoft.com/es-es/excel/excel-formatting-and-features-that-are-not-transferred-to-other-file-formats
 ---

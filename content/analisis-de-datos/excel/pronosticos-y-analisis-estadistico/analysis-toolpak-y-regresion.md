@@ -4,7 +4,7 @@ orden: 50
 busqueda: [Analysis ToolPak, herramientas análisis, regression, toolpak, complemento, Análisis de datos]
 ensena: herramientas-para-analisis
 terminos: [Herramientas para análisis, Analysis ToolPak]
-anticipa: [solver]
+anticipa: [solver, vba]
 requiere: [analisis-de-datos/excel/pronosticos-y-analisis-estadistico/regresion]
 referencia: https://support.microsoft.com/es-es/office/cargar-las-herramientas-para-an%C3%A1lisis-en-excel-6a63e598-cd6d-42e3-9317-6b40ba1a66b4
 ---

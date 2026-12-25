@@ -3554,11 +3554,11 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/vinculos-externos.mdx",
-      "sha256": "032936a2e4cc185796895793abb44b0b8a3ec75e05f92b225ea8032dbbe42c1f"
+      "sha256": "e204b352a61597f7f99b689994ec9e08883aa2c8decdafbceadf7d5b4459aecf"
     },
     {
       "path": "docs/analisis-de-datos/excel/archivos-colaboracion-y-proteccion/xlsx-xlsm-y-csv.mdx",
-      "sha256": "a31065a0cc8b54cb6ccefddadc49327807523b0c132410cc7d44fea527aac1a5"
+      "sha256": "d0d558a5a54074c2491d72587e0c05738384f7b9eced5c52f0d221087813a44d"
     },
     {
       "path": "docs/analisis-de-datos/excel/auditoria-y-rendimiento/calculo-automatico-y-manual.mdx",
@@ -4114,7 +4114,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/actualizar-y-administrar-conexiones.mdx",
-      "sha256": "371e5802a5db1430b6a558b4595b1bf82878d949b545a4671abb7fa83a50bfee"
+      "sha256": "777f0c63548273dfc44b1b2824dc9601cc51089df59b2cdca9573e9b44a6f60d"
     },
     {
       "path": "docs/analisis-de-datos/excel/importacion-y-conexiones/bases-de-datos-y-odbc.mdx",
@@ -4225,24 +4225,48 @@
       "sha256": "df554492a697bd1c1400ec9bf721661c82a2374652aa6e24d5995df58cff0570"
     },
     {
+      "path": "docs/analisis-de-datos/excel/macros-y-vba/codigo-de-una-macro.mdx",
+      "sha256": "2943956e0a0f7c4cec19542e9f5970947ae77323a079aef7987d92ff0388ec54"
+    },
+    {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/condiciones-y-bucles.mdx",
-      "sha256": "1f6d466337e73d486910f2b41aa67d46daf46b2bc490b5d2568f4068ed8910f0"
+      "sha256": "4f209f5f220d6e8cd73f71a5ead2b2f35c353ebd6473bfb52edb213657717e50"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/definicion.mdx",
-      "sha256": "27d80c6bd84d18dcbeec49d3c9d61070c3d79fe44940f21d8b6396322b7ea020"
+      "sha256": "41d6b0a8a23e06041868d63ab68a68c3817d03591bceb60a67fe7e3994113fee"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/editor-vba-y-procedimientos.mdx",
-      "sha256": "344abb5a76c1d37990ed0886bbeb4021f4be96e3f1bfc660da86c7a49706da3f"
+      "sha256": "18d814c72a0caf06755a41f7ccf5999ff62449629e058f5a0934537204301a55"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/eventos-y-formularios.mdx",
-      "sha256": "0edfc52a5bf32367d19e01d420c4aa60d3beaab6f2529f3207cf79942bf66f18"
+      "sha256": "98f0e361a981709637ce2008f4e9ec65f7d88511135a424a6792ec220437741d"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/macros-y-vba/for-next-y-cells.mdx",
+      "sha256": "ba78e8c01a2ed7ec6de5ff10620ea54cba8df28d59ab3dbffd0f99cd7bb6749b"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/macros-y-vba/habilitar-contenido.mdx",
+      "sha256": "c208ef689247b253d80541319d45622f5d6dd45e947145bf83b7fdf71fc2fb07"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/macros-y-vba/if-then-else.mdx",
+      "sha256": "df3029a683613145cb421f220a208aee602227caecb9dd10a1951a1615c649e8"
     },
     {
       "path": "docs/analisis-de-datos/excel/macros-y-vba/objetos-rangos-y-variables.mdx",
-      "sha256": "5da9fedae48a1dee66c84b64bd97bbe8c6660c1bbf37b1fb3576635548f03432"
+      "sha256": "8d8a0c6df5a0e4d95b5e56f482b1f95f1b1874b341caa958bf9e3358fa7aaff2"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/macros-y-vba/userform.mdx",
+      "sha256": "6d6472a6ab34bde5fc17e9a61c2fdfa967e65692d02f3a37809615188efa1235"
+    },
+    {
+      "path": "docs/analisis-de-datos/excel/macros-y-vba/variables.mdx",
+      "sha256": "cc73d47dc04850bae72c6797c01eda447505ae1adb61917055383f3a367fff2b"
     },
     {
       "path": "docs/analisis-de-datos/excel/matrices-dinamicas/choosecols-y-chooserows.mdx",
@@ -4526,7 +4550,7 @@
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/analysis-toolpak-y-regresion.mdx",
-      "sha256": "4734e3339e3200a35c8ce9b98f0a6aa636994f6316e991bf48e19f8408c4d512"
+      "sha256": "7b7211e64403c4a3689424f28ec1f5f637a3156ab3b78c0da186ea88a220e8d9"
     },
     {
       "path": "docs/analisis-de-datos/excel/pronosticos-y-analisis-estadistico/definicion.mdx",
@@ -19454,11 +19478,11 @@
     },
     {
       "path": "src/content/excel-curriculum.ts",
-      "sha256": "3c5704336df9f7eece3b01063dd974f40f0b8d79332d2485231b47b667079a05"
+      "sha256": "0c2ddda8c0dbbdf426dfc02a525a7fc9afb33342aa143fdf01d309b6e34b03bc"
     },
     {
       "path": "src/content/excel-search-keywords.ts",
-      "sha256": "f42f703063189b7291e78012d7fb5edd677de2ae6319b4225325090684e625de"
+      "sha256": "6bfb2993e4b49b5999cfdc4df56fbc1905c95bae9595b12a6afe23b7507731a6"
     },
     {
       "path": "src/content/generated/block-views.ts",
@@ -19466,11 +19490,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "9520276cc3753ed14522c07196d0a7fa6c0e2afa04bbdc99aeccc1b1f936c602"
+      "sha256": "b126d5daa4df48020b99663c7b2c6e1c1cde7529dd36cc205c1e3ec7ced75e2e"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "42bad23b267e84d9df4694f5e69e5526ebad5a5d156141e09e7cd59c5fb880e9"
+      "sha256": "3d9faf6756be8e54f203f31bca2918c5fdc7e7bd231c98f231e1fb214c39fd03"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -20011,10 +20035,6 @@
     {
       "path": "src/content/notes/dbt/unit-tests-y-contratos.ts",
       "sha256": "2cdf1923ec9168134465b7c5b73f6061ae9e2858d22084d1d41ffdd940ea7e92"
-    },
-    {
-      "path": "src/content/notes/excel/macros-y-vba.ts",
-      "sha256": "b6d598c5fb70d4bb4b19480f13d25c44eec1dc1ee3c3c2dcae286b636b40d1fe"
     },
     {
       "path": "src/content/notes/excel/office-scripts-y-automatizacion-de-flujos.ts",
@@ -22498,7 +22518,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/archivos-colaboracion-y-proteccion.ts",
-      "sha256": "116b6d11685d1c4e04ce3e7fe48d0bae648eb4e0c28b7a2efee5cf48ff50e686"
+      "sha256": "f9eb6091d01109c0452258baf6e9a5315335cd370b7b73d5f6f2359b78b3c733"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/auditoria-y-rendimiento.ts",
@@ -22566,7 +22586,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/importacion-y-conexiones.ts",
-      "sha256": "9af9095613021b9ca5abc93bc30437519a4a47adf0814c21706e3d2ff8162cfb"
+      "sha256": "a08dd69aa61d181a908461c765d6848b1f836bddfaaf270dc75e89fe3b827b73"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/libro-hojas-y-celdas.ts",
@@ -22575,6 +22595,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/limpieza-y-transformacion-de-datos.ts",
       "sha256": "8c1789dc81c9818fbee4e8ae2adab4c9a903038b7cfac857c64a41d1e5e4f977"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/excel/macros-y-vba.ts",
+      "sha256": "72c6b6a98b7f78ed592103bfca5b834e922b848accbe0a61172f3dc393c445fb"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/matrices-dinamicas.ts",
@@ -22602,7 +22626,7 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/pronosticos-y-analisis-estadistico.ts",
-      "sha256": "23ef12fd7b370f37fe6d3876a08cffcdbe781ea29c15a046e670cd21f23c8eb6"
+      "sha256": "60672061d265f8af3cb3dfcbb8b4abadbe01c862b8f4471017513d5fec26c1d6"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/excel/referencias.ts",

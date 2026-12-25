@@ -15,10 +15,11 @@ const flechas = {'↑': 'hacia arriba', '→': 'de lado', '↓': 'hacia abajo'};
 const lista = new Intl.ListFormat('es');
 const tipos = {linea: 'líneas', columna: 'columnas', ganancias: 'ganancias o pérdidas'};
 
-// Lo que pinta el formato condicional, en palabras: el color de cada celda, sus barras, su escala y sus iconos.
+// Lo que pinta el formato, en palabras: el color de cada celda, su letra negrita o cursiva, sus barras, su escala y sus iconos.
 function painted(hoja: NonNullable<Datos['hoja']>) {
   const icons = hoja.rows.flatMap(row => row.cells.flatMap(cell => cell.dibujo?.icono ? [`${cell.ref} ${flechas[cell.dibujo.icono]}`] : []));
   return Object.entries(hoja.formato ?? {}).map(([name, refs]) => `; con formato ${name}: ${lista.format(refs)}`).join('')
+    + Object.entries(hoja.letra ?? {}).map(([name, refs]) => `; en ${name}: ${lista.format(refs)}`).join('')
     + (hoja.barras ? `; ${hoja.barras} lleva barras de datos, más largas cuanto mayor es el número` : '')
     + (hoja.escala ? `; ${hoja.escala} lleva una escala de color, del rojo del menor al verde del mayor` : '')
     + (icons.length ? `; flechas: ${icons.join(', ')}` : '')
@@ -79,6 +80,7 @@ function Grid({hoja}: {hoja: NonNullable<Datos['hoja']>}) {
       {row.cells.map(cell => <td key={cell.ref} colSpan={cell.ocupa} data-pivot={cell.dinamica} data-selected={cell.selected || undefined}
         data-active-cell={cell.ref === hoja.selection.split(':')[0] || undefined}
         data-fill-handle={cell.ref === hoja.relleno || undefined} data-suggested={cell.propuesta || undefined} data-person={cell.persona ? true : undefined} data-table={cell.tabla ?? undefined}
+        data-bold={cell.letra?.includes('negrita') || undefined} data-italic={cell.letra?.includes('cursiva') || undefined}
         data-format={cell.formato} data-scale={cell.dibujo?.escala ? true : undefined}
         style={cell.dibujo?.escala ? {backgroundColor: cell.dibujo.escala} : undefined}>
         {cell.dibujo?.barra !== undefined && <span className={styles.bar} style={{width: `${cell.dibujo.barra}%`}} />}

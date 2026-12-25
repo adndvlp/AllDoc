@@ -36,6 +36,8 @@ const cells = (row: string) => row.trim().split(/\s+/);
 // Formatos de las reglas para resaltar celdas de Excel: relleno claro con texto oscuro del mismo tono.
 const formatos = ['rojo', 'amarillo', 'verde'] as const;
 type Formato = (typeof formatos)[number];
+const letras = ['negrita', 'cursiva'] as const;
+export type Letra = (typeof letras)[number];
 /** Un minigráfico y los límites que usa: los suyos o los de todo su grupo. */
 export type Mini = {tipo: 'linea' | 'columna' | 'ganancias'; valores: number[]; min: number; max: number; marcadores: boolean};
 /** Dibujo de barras de datos, escala de color, conjunto de iconos o minigráfico dentro de una celda. */
@@ -50,7 +52,9 @@ type Marcas = {propuesta: boolean; tabla: null | 'encabezado' | 'banda' | 'fila'
   /** Triángulo verde de la comprobación de errores, flechas de rastreo que cruzan la celda y lados del marco azul de un rango rastreado. */
   aviso?: true; trazos?: Trazo[]; marco?: ('arriba' | 'abajo' | 'izquierda' | 'derecha')[];
   /** Marca de un comentario y nombre de otra persona que tiene la celda seleccionada en el mismo libro. */
-  comentario?: true; persona?: string};
+  comentario?: true; persona?: string;
+  /** Letra negrita o cursiva, como la que ponen los botones de Inicio. */
+  letra?: Letra[]};
 /** Encabezados que Excel escribe en una tabla dinámica, con su botón ▾. */
 const etiquetas = ['Etiquetas de fila', 'Etiquetas de columna'];
 const mix = (from: readonly number[], to: readonly number[], share: number) => '#' + from.map((n, i) => Math.round(n + (to[i] - n) * share).toString(16).padStart(2, '0')).join('');
@@ -135,8 +139,8 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
   if (raw.hoja !== undefined) {
     const input = raw.hoja as Record<string, unknown>;
     if (!grid) throw Error(`${app.nombre} no tiene cuadrícula. Quita hoja.`);
-    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos', 'avisos', 'flechas', 'comentarios', 'personas'].includes(key))) {
-      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos, flechas, comentarios y personas.');
+    if (!input || typeof input !== 'object' || Object.keys(input).some(key => !['datos', 'mostrar', 'seleccionar', 'pestana', 'inmovilizar', 'relleno', 'propuesta', 'tabla', 'lista', 'desde', 'ocultas', 'filtro', 'dinamica', 'formato', 'barras', 'escala', 'iconos', 'minigraficos', 'avisos', 'flechas', 'comentarios', 'personas', 'letra'].includes(key))) {
+      throw Error('En hoja usa datos, mostrar, seleccionar y, si quieres, pestana, desde, inmovilizar, ocultas, relleno, propuesta, tabla, filtro, lista, dinamica, formato, barras, escala, iconos, minigraficos, avisos, flechas, comentarios, personas y letra.');
     }
     if (input.relleno !== undefined && typeof input.relleno !== 'boolean') throw Error('En hoja.relleno escribe true para dibujar el controlador de relleno.');
     const result = sheet({datos: input.datos, pestana: input.pestana ?? 'Hoja1', mostrar: input.mostrar, seleccionar: input.seleccionar,
@@ -254,6 +258,23 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
         formato[name as Formato] = list as string[];
       }
     }
+    // Las celdas con letra negrita o cursiva: {negrita: [A1], cursiva: [A1]}.
+    const letra: Partial<Record<Letra, string[]>> = {};
+    if (input.letra !== undefined) {
+      const entries = input.letra && typeof input.letra === 'object' && !Array.isArray(input.letra) ? Object.entries(input.letra) : [];
+      if (!entries.length || entries.some(([name]) => !letras.includes(name as Letra))) {
+        throw Error(`En hoja.letra escribe las celdas de cada tipo de letra, por ejemplo {negrita: [A1]}. Los tipos son ${letras.join(' y ')}.`);
+      }
+      for (const [name, refs] of entries) {
+        const list = [refs].flat();
+        for (const ref of list) {
+          const cell = rows.flatMap(row => row.cells).find(item => item.ref === ref);
+          if (!cell || !cell.value || cell.letra?.includes(name as Letra)) throw Error(`En hoja.letra.${name} escribe celdas visibles con texto, sin repetir, por ejemplo [A1].`);
+          cell.letra = [...cell.letra ?? [], name as Letra];
+        }
+        letra[name as Letra] = list as string[];
+      }
+    }
     // Barras, escala e iconos comparan cada número con los demás de su rango, con los límites que Excel usa si no se cambian.
     const dibujos: Partial<Record<'barras' | 'escala' | 'iconos', string>> = {};
     for (const kind of ['barras', 'escala', 'iconos'] as const) {
@@ -353,7 +374,7 @@ export function validate(raw: Raw, context: BlockContext, registry: ReadonlyMap<
     }
     hoja = {columns: result.columns, rows, selection: result.selection, pestana: result.sheet, inmovilizadas: result.frozen,
       relleno, propuesta, tabla, lista, ...(ocultas.length ? {ocultas} : {}), ...(filtro.length ? {filtro: filtro as string[]} : {}),
-      ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...dibujos, ...(minigraficos ? {minigraficos} : {}),
+      ...(dinamica ? {dinamica} : {}), ...(input.formato === undefined ? {} : {formato}), ...(input.letra === undefined ? {} : {letra}), ...dibujos, ...(minigraficos ? {minigraficos} : {}),
       ...(avisos.length ? {avisos: avisos as string[]} : {}), ...(flechas.length ? {flechas} : {}),
       ...(comentarios.length ? {comentarios: comentarios as string[]} : {}), ...(input.personas === undefined ? {} : {personas})};
   }

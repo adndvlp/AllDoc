@@ -5529,31 +5529,96 @@ export const keywords: Record<string, readonly string[]> = {
     "NA",
     "rellenar"
   ],
+  "analisis-de-datos/excel/macros-y-vba/codigo-de-una-macro": [
+    "ver el código de una macro",
+    "modificar una macro",
+    "editar macro",
+    "Visual Basic para Aplicaciones",
+    "Alt+F11",
+    "línea en rojo"
+  ],
   "analisis-de-datos/excel/macros-y-vba/condiciones-y-bucles": [
     "VBA If",
     "For Each",
-    "loop"
+    "loop",
+    "bucle",
+    "recorrer celdas",
+    "contar con una macro"
   ],
   "analisis-de-datos/excel/macros-y-vba/definicion": [
     "macro",
     "VBA",
-    "automatización"
+    "automatización",
+    "grabar una macro",
+    "repetir los mismos pasos"
   ],
   "analisis-de-datos/excel/macros-y-vba/editor-vba-y-procedimientos": [
     "VBE",
     "Sub",
-    "módulo"
+    "módulo",
+    "editor VBA",
+    "escribir una macro a mano",
+    "insertar módulo",
+    "F5"
   ],
   "analisis-de-datos/excel/macros-y-vba/eventos-y-formularios": [
     "Workbook_Open",
     "Worksheet_Change",
-    "UserForm"
+    "UserForm",
+    "macro al abrir el libro",
+    "macro automática",
+    "ejecutar una macro sola"
+  ],
+  "analisis-de-datos/excel/macros-y-vba/for-next-y-cells": [
+    "For Next",
+    "Cells",
+    "recorrer filas",
+    "número de fila",
+    "colorear celdas con una macro",
+    "Interior.Color"
+  ],
+  "analisis-de-datos/excel/macros-y-vba/habilitar-contenido": [
+    "habilitar macros",
+    "las macros están deshabilitadas",
+    "advertencia de seguridad",
+    "riesgo de seguridad",
+    "xlsm de internet",
+    "barra amarilla"
+  ],
+  "analisis-de-datos/excel/macros-y-vba/if-then-else": [
+    "VBA If",
+    "If Then Else",
+    "End If",
+    "condición en una macro",
+    "bloque If sin End If"
   ],
   "analisis-de-datos/excel/macros-y-vba/objetos-rangos-y-variables": [
     "Range",
     "Cells",
     "Dim",
-    "object model"
+    "object model",
+    "ThisWorkbook",
+    "Worksheets",
+    "subíndice fuera del intervalo",
+    "error 9"
+  ],
+  "analisis-de-datos/excel/macros-y-vba/userform": [
+    "UserForm",
+    "formulario VBA",
+    "cuadro de texto",
+    "botón de comando",
+    "TextBox",
+    "CommandButton",
+    "Caption"
+  ],
+  "analisis-de-datos/excel/macros-y-vba/variables": [
+    "Dim",
+    "variables VBA",
+    "declarar variables",
+    "As Double",
+    "As Long",
+    "Option Explicit",
+    "no se ha definido la variable"
   ],
   "analisis-de-datos/excel/matrices-dinamicas/choosecols-y-chooserows": [
     "elegir columnas",
