@@ -7066,23 +7066,62 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/operadores-y-formulas/aritmetica": [
     "Aritmética",
-    "calcular utilidad"
+    "calcular utilidad",
+    "sumar",
+    "restar",
+    "multiplicar",
+    "dividir",
+    "potencia",
+    "elevar al cuadrado",
+    "#DIV/0!"
   ],
   "analisis-de-datos/google-sheets/operadores-y-formulas/comparaciones": [
     "Comparaciones",
-    "comprobar un umbral"
+    "comprobar un umbral",
+    "mayor que",
+    "menor que",
+    "mayor o igual",
+    "distinto",
+    "verdadero o falso"
   ],
   "analisis-de-datos/google-sheets/operadores-y-formulas/concatenacion-con": [
     "Concatenación con &",
-    "construir etiqueta"
+    "construir etiqueta",
+    "unir texto",
+    "juntar celdas",
+    "ampersand",
+    "comillas"
   ],
   "analisis-de-datos/google-sheets/operadores-y-formulas/definicion": [
     "Operadores y fórmulas",
-    "calcular importe"
+    "calcular importe",
+    "operador",
+    "partes de una fórmula",
+    "cantidad por precio"
+  ],
+  "analisis-de-datos/google-sheets/operadores-y-formulas/funciones-y-argumentos": [
+    "función",
+    "argumentos",
+    "sintaxis",
+    "QUOTIENT",
+    "COCIENTE",
+    "cuántas veces cabe",
+    "#NAME?"
   ],
   "analisis-de-datos/google-sheets/operadores-y-formulas/porcentajes": [
     "Porcentajes",
-    "descontar 20%"
+    "descontar 20%",
+    "descuento",
+    "aumento",
+    "calcular el porcentaje de una cantidad",
+    "signo %"
+  ],
+  "analisis-de-datos/google-sheets/operadores-y-formulas/prioridad-y-parentesis": [
+    "prioridad",
+    "paréntesis",
+    "orden de las operaciones",
+    "promedio de dos números",
+    "qué se calcula primero"
   ],
   "analisis-de-datos/google-sheets/ordenar-y-filtrar/congelar-y-agrupar": [
     "Congelar y agrupar",

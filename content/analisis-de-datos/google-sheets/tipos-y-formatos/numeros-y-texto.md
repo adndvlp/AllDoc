@@ -6,6 +6,7 @@ terminos: [apóstrofo, Texto sin formato]
 referencia: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/other?hl=es-419
 busqueda: [Números y texto, conservar un código, ceros a la izquierda, apóstrofo, texto sin formato]
 requiere: [analisis-de-datos/google-sheets/referencias/otra-hoja, analisis-de-datos/google-sheets/tipos-y-formatos/definicion]
+anticipa: [comparacion]
 ---
 
 ## Qué aprenderás

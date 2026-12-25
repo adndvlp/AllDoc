@@ -2,7 +2,9 @@
 import type {Note} from '../../../../authoring/contracts.ts';
 export const notes: Record<string, Note> = {
   "analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional": {
-    "anticipa": [],
+    "anticipa": [
+      "funcion"
+    ],
     "comprueba": [
       {
         "datos": [
@@ -789,7 +791,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Configuración regional"
   },
   "analisis-de-datos/google-sheets/tipos-y-formatos/definicion": {
-    "anticipa": [],
+    "anticipa": [
+      "comparacion"
+    ],
     "comprueba": [
       {
         "datos": [
@@ -5944,7 +5948,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Moneda y decimales"
   },
   "analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto": {
-    "anticipa": [],
+    "anticipa": [
+      "comparacion"
+    ],
     "comprueba": [
       {
         "datos": [

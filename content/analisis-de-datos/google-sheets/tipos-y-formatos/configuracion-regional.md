@@ -6,6 +6,7 @@ terminos: [configuración regional]
 referencia: https://support.google.com/docs/answer/58515?hl=es-419&co=GENIE.Platform%3DDesktop
 busqueda: [Configuración regional, configurar los ejemplos, coma decimal, punto decimal, punto y coma, zona horaria, formato de fecha]
 requiere: [analisis-de-datos/google-sheets/tipos-y-formatos/fecha-como-numero]
+anticipa: [funcion]
 ---
 
 ## Qué aprenderás

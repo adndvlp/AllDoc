@@ -20,6 +20,34 @@
     "tipos-y-formatos/fechas-y-horas/1": {
       "codigo": "=12/24",
       "salida": "0.5"
+    },
+    "operadores-y-formulas/definicion/1": {
+      "codigo": "=Ventas!E2*Ventas!F2",
+      "salida": "200"
+    },
+    "operadores-y-formulas/aritmetica/1": {
+      "codigo": "=Ventas!J2-Ventas!K2",
+      "salida": "80"
+    },
+    "operadores-y-formulas/prioridad-y-parentesis/1": {
+      "codigo": "=Ventas!J2+Ventas!J3/2\n=(Ventas!J2+Ventas!J3)/2",
+      "salida": "350\n250"
+    },
+    "operadores-y-formulas/comparaciones/1": {
+      "codigo": "=Ventas!J4>=500",
+      "salida": "TRUE"
+    },
+    "operadores-y-formulas/concatenacion-con/1": {
+      "codigo": "=Clientes!B2&\" - \"&Clientes!C2",
+      "salida": "Ana - Mexico"
+    },
+    "operadores-y-formulas/porcentajes/1": {
+      "codigo": "=Ventas!J2*(1-20%)",
+      "salida": "160"
+    },
+    "operadores-y-formulas/funciones-y-argumentos/1": {
+      "codigo": "=QUOTIENT(Ventas!J4,250)",
+      "salida": "2"
     }
   }
 }

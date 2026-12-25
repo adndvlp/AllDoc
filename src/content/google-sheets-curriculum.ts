@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "operadores-y-formulas",
-    "label": "Operadores y fórmulas",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/operadores-y-formulas/definicion",
-        "label": "Definición",
-        "description": "Una fórmula empieza con = y combina valores, referencias, operadores y funciones."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/operadores-y-formulas/aritmetica",
-        "label": "Aritmética",
-        "description": "+ suma, - resta, * multiplica, / divide y ^ eleva a potencia."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/operadores-y-formulas/comparaciones",
-        "label": "Comparaciones",
-        "description": "=, <>, >, <, >= y <= devuelven TRUE o FALSE."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/operadores-y-formulas/concatenacion-con",
-        "label": "Concatenación con &",
-        "description": "Une texto y valores en una cadena."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/operadores-y-formulas/porcentajes",
-        "label": "Porcentajes",
-        "description": "Un porcentaje es una proporción; 20% equivale a 0.2."
-      }
-    ]
-  },
-  {
     "key": "agregacion",
     "label": "Agregación",
     "children": [

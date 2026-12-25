@@ -5470,23 +5470,31 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/operadores-y-formulas/aritmetica.mdx",
-      "sha256": "266c4f541757846dc4e6a0690474c6ac81597af0c1c15e95cea7e3a0bb708cf7"
+      "sha256": "2e3cd6e446c4dda157886bf84e337e55c64a8f7ff1be24d09cb12ecd6a11c27e"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/operadores-y-formulas/comparaciones.mdx",
-      "sha256": "d507236996c77f8a68620d1c8f37cfb981a24767fe5ef05968a1423c0d51b55d"
+      "sha256": "4577b48d384a667e762732eed373b42ccdc9cc6a442c417733fc822236294116"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/operadores-y-formulas/concatenacion-con.mdx",
-      "sha256": "0480e36f090f5ba2d67950777a9a626c35f2487e1c3045b1e5bf1d3fffe99985"
+      "sha256": "895bda9d1efbd83e2e307761a8425264a44d402ca5f51126e94311e549a57ea4"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/operadores-y-formulas/definicion.mdx",
-      "sha256": "387992fad8f39b4683402080284d3ee96d43d1febc351d30b79d8cf80a7f9a3d"
+      "sha256": "a3ea469ef5cb9677c1fe461ff6af86b1bdcf4533a3040fc361d42acfcbb75318"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/operadores-y-formulas/funciones-y-argumentos.mdx",
+      "sha256": "d74826f2b3277e92dd8e1be0aa82a059ba11ff679c38ec76a641fe75abf135bb"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/operadores-y-formulas/porcentajes.mdx",
-      "sha256": "b36d5573216a6a5ba7880aa54bc830f60bf1f65dbda637efa77f06a6d574fa8c"
+      "sha256": "c903693463696e92be67b2daa404f8b3851db7b096057301cfefcbff6e64d468"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/operadores-y-formulas/prioridad-y-parentesis.mdx",
+      "sha256": "08ddd1eaa4ddd3d19479a42c325a2612b5f31415fb83ac25406a096148a0665c"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/ordenar-y-filtrar/congelar-y-agrupar.mdx",
@@ -5682,11 +5690,11 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional.mdx",
-      "sha256": "ce356dae9cec6f5e249d9cdd1b2628dfa5c1c6b101f7b42ffdb6b3f161b74604"
+      "sha256": "2af56954dbcdb329ec7b14e48b617c9c1f992cfac858f4a5940994f0e42f100c"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/definicion.mdx",
-      "sha256": "493d654930ebc2a00cf7bf5e1f5d121803e9cca9408f044c8b7f8711937bf6f2"
+      "sha256": "8673b22eba31e3554f462772017f59417f452c6e7c8d7a4f91c04e338a963491"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/fecha-como-numero.mdx",
@@ -5706,7 +5714,7 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto.mdx",
-      "sha256": "0a65a6c2d12876f734041a451d64928a28082f109221906da27916b5ab6a8950"
+      "sha256": "2a1a48b3d975e4e2fae836aaec57f7696bc0d90be559134c33f9f804059c76a3"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/porcentaje.mdx",
@@ -19526,11 +19534,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "ba3ecd42668503ab2b21f9b693f8bdff1c846f8f4be3bede5e838dff7ce0f730"
+      "sha256": "5fcdd8f3a851b0131242ccaf0494fc9fcbebb8928c901a01d019e57cb96035ce"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "dc0177a0c3d9dc937502dd7cff49b17ed7c19cd415d6cf74dce83558689d2378"
+      "sha256": "0239286fbd3ce02c5f8f8924a337f037c0a888b6bdd25ea6fb4e1fc4cbee54b8"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19542,11 +19550,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "19548e5a0a753b7990e19eb80447215b11341e4165da89a5e927034bf8f8141f"
+      "sha256": "6ad6e0e040ca016385fa5e95f30ebcdda8a3d1b24e7cd27cfcaf02b970b7ec11"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "d5cd37832dc1baac9c36f9686c70e75cdd6a11776adc6b287b7739f0e21b892d"
+      "sha256": "db78fa99b604587eb538dca9e5dc036765e92cf939993fca6129c41a086c2849"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20167,10 +20175,6 @@
     {
       "path": "src/content/notes/google-sheets/metricas-de-negocio.ts",
       "sha256": "79e68d1835303139305170d8de324ca815a06e3861671e1846f76605b491cb3b"
-    },
-    {
-      "path": "src/content/notes/google-sheets/operadores-y-formulas.ts",
-      "sha256": "dc9eed178f41c77329ddae17d784dd6d79400d8085c8f798483d9cb92d160e6c"
     },
     {
       "path": "src/content/notes/google-sheets/ordenar-y-filtrar.ts",
@@ -22677,12 +22681,16 @@
       "sha256": "ec0062904f8824135640b68798aabeee5d90ab128ce3a5c9f036a16a49ac0034"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/operadores-y-formulas.ts",
+      "sha256": "175938221b4684b0a3cf74808add2a8e17dd310535d1d4f7ff10841a8e9f8322"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/referencias.ts",
       "sha256": "5dcebb17e2ae0006c7082ee9c2866e5f154b687dcf089d690dcf9839865fed81"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/tipos-y-formatos.ts",
-      "sha256": "02cb170421821b800fa995568256a18120637dbcd0a3d5664344fb401c700f61"
+      "sha256": "849b42ff1085384b10eb6e04ad09f0fc2160e6e5515e644f8ad38ac0e1cf7be9"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

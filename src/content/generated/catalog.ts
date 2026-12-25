@@ -1533,11 +1533,13 @@ group("analisis-de-datos/google-sheets/tipos-y-formatos",[
   ["configuracion-regional","Configuración regional","Los países escriben los números y las fechas con reglas distintas, igual que en unos se conduce por la derecha y en otros por la izquierda. Ninguna es mejor; lo peligroso es mezclarlas. La configuración regional le dice al archivo cuál seguir.",50,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/operadores-y-formulas",[
-  ["definicion","Operadores y fórmulas","Una fórmula empieza con = y combina valores, referencias, operadores y funciones.",10,"google-sheets-ironcalc"],
-  ["aritmetica","Aritmética","+ suma, - resta, * multiplica, / divide y ^ eleva a potencia.",20,"google-sheets-ironcalc"],
-  ["comparaciones","Comparaciones","=, <>, >, <, >= y <= devuelven TRUE o FALSE.",30,"google-sheets-ironcalc"],
-  ["concatenacion-con","Concatenación con &","Une texto y valores en una cadena.",40,"google-sheets-ironcalc"],
-  ["porcentajes","Porcentajes","Un porcentaje es una proporción; 20% equivale a 0.2.",50,"google-sheets-ironcalc"],
+  ["definicion","Operadores y fórmulas","Una fórmula es una frase corta: «cantidad por precio». Tiene dos cosas, la cantidad y el precio, y una palabra que dice qué hacer con ellas, «por». En la fórmula, esa palabra es un signo.",10,"google-sheets-ironcalc"],
+  ["aritmetica","Aritmética","Es una calculadora escrita. Como el teclado no tiene × ni ÷, se usan * y /. El quinto signo, ^, multiplica un número por sí mismo.",20,"google-sheets-ironcalc"],
+  ["prioridad-y-parentesis","Prioridad y paréntesis","Es como la fila de un aeropuerto. Multiplicar y dividir tienen paso preferente; sumar y restar esperan. Lo que va entre paréntesis pasa antes que nadie.",25,"google-sheets-ironcalc"],
+  ["comparaciones","Comparaciones","Una comparación es una pregunta que solo admite dos respuestas, sí o no. Google Sheets contesta TRUE (verdadero) si es que sí y FALSE (falso) si es que no.",30,"google-sheets-ironcalc"],
+  ["concatenacion-con","Concatenación con &","El signo & es el enganche entre dos vagones de tren: une el de la izquierda con el de la derecha y no pone nada en medio. Si quieres un guion o un espacio, es otro vagón y también se engancha.",40,"google-sheets-ironcalc"],
+  ["porcentajes","Porcentajes","El importe completo es el 100%, como una pizza entera. Si quitas el 20%, queda el 80%. No hace falta calcular lo que quitas: basta con tomar la parte que queda.",50,"google-sheets-ironcalc"],
+  ["funciones-y-argumentos","Funciones y argumentos","Una función es como una máquina con nombre. Le metes los datos en el orden que pide y sale un resultado. No necesitas saber qué ocurre dentro.",60,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/agregacion",[
   ["definicion","Agregación","Resume varios valores en uno, como una suma o una media.",10,"google-sheets-ironcalc"],

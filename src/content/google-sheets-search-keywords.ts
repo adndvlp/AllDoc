@@ -1,25 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/operadores-y-formulas/definicion": [
-    "Operadores y fórmulas",
-    "calcular importe"
-  ],
-  "analisis-de-datos/google-sheets/operadores-y-formulas/aritmetica": [
-    "Aritmética",
-    "calcular utilidad"
-  ],
-  "analisis-de-datos/google-sheets/operadores-y-formulas/comparaciones": [
-    "Comparaciones",
-    "comprobar un umbral"
-  ],
-  "analisis-de-datos/google-sheets/operadores-y-formulas/concatenacion-con": [
-    "Concatenación con &",
-    "construir etiqueta"
-  ],
-  "analisis-de-datos/google-sheets/operadores-y-formulas/porcentajes": [
-    "Porcentajes",
-    "descontar 20%"
-  ],
   "analisis-de-datos/google-sheets/agregacion/definicion": [
     "Agregación",
     "sumar pedidos de cualquier estado"
