@@ -25,6 +25,15 @@ test('YAML limitado y claves duplicadas señalan el origen exacto', () => {
   }
 });
 
+test('YAML con « #» sin comillas se rechaza: el comentario cortaría el valor', () => {
+  const read = value => readSource('---\n' + value + '\n---', 'a.md');
+  assert.throws(() => read('orden: 1\ndescripcion: C4 muestra #NAME? y no sigue'), /a\.md:3:\d+ · YAML descarta/);
+  for (const value of ['a: [1, 2] # nota', '# antes\na: 1', 'a: 1\n# medio\nb: 2', 'a: 1\n# fin', 'a:\n  # dentro\n  - 1']) {
+    assert.throws(() => read(value), /YAML descarta/, value);
+  }
+  assert.deepEqual(read("a: 'C4 muestra #NAME?'\nb: C#1").meta, {a: 'C4 muestra #NAME?', b: 'C#1'});
+});
+
 test('rechaza rutas mal formadas, padres ausentes y enlaces fuera del árbol', async t => {
   const base = await mkdtemp(join(tmpdir(),'alldoc-lectura-'));
   t.after(() => rm(base, {recursive: true, force: true}));

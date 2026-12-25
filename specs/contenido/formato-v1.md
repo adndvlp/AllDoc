@@ -128,7 +128,7 @@ orden: 10
 
 ## Reglas que puede comprobar el generador
 
-- Los cuatro tipos usan cabecera YAML. `titulo` es texto no vacío y `orden` es un entero positivo único entre hermanos. Los saltos de diez permiten insertar material. La versión se hereda del área. El área incluye un párrafo de descripción. Tecnología y grupo tienen solo cabecera.
+- Los cuatro tipos usan cabecera YAML. Ningún YAML, de cabecera o de bloque, admite comentarios: un ` #` sin comillas cortaría el valor sin avisar, así que un texto con `#NAME?` va entre comillas. `titulo` es texto no vacío y `orden` es un entero positivo único entre hermanos. Los saltos de diez permiten insertar material. La versión se hereda del área. El área incluye un párrafo de descripción. Tecnología y grupo tienen solo cabecera.
 - El área admite `icono` del catálogo de iconos y usa `book` por defecto. La tecnología admite `icono` y `practica`. Si se omiten, usa un icono genérico y lectura sin editor. Para añadir a un área histórica se reutiliza su definición existente.
 - Cada grupo empieza por `definicion.md`. En el menú aparece «Definición» y como encabezado se usa el título del grupo. El título de esa ficha debe coincidir con el del grupo. Las demás usan su título en ambos sitios.
 - Las secciones van en este orden: `## Qué aprenderás`, `## Para qué sirve`, `## Idea intuitiva`, `## Definición precisa`, al menos un `## Ejemplo` con su `### Resultado`, `## Comprueba` con `### Respuesta`, `## Error frecuente`, `## Nota` opcional, `## Para recordar` y `## Ejercicio` con `### Solución`. Al final puedes añadir una comparación opcional, como `## Si vienes de Python`. Todas las demás son obligatorias.

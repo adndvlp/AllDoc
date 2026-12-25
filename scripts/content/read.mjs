@@ -16,8 +16,15 @@ export function readYaml(text, file, offset = 0) {
   const issue = doc.errors[0] ?? doc.warnings[0];
   if (issue) throw Error(diagnostic(position(issue.pos[0]), issue.code === 'DUPLICATE_KEY'
     ? 'Clave YAML duplicada. Conserva una sola definición.' : 'Revisa el YAML. ' + issue.message.split('\n')[0]));
+  // En YAML, « #» empieza un comentario: «C4 muestra #N/A» se quedaría en «C4 muestra» sin avisar.
+  const uncommented = node => {
+    if (node.comment == null && node.commentBefore == null) return;
+    throw Error(diagnostic(position(node.range[node.comment == null ? 0 : 1]), 'YAML descarta lo que sigue a « #». Escribe el valor entre comillas o quita el comentario.'));
+  };
+  uncommented(doc);
   visit(doc, (_, node, path) => {
     if (!node) return;
+    if (!isPair(node)) uncommented(node);
     const key = isPair(node) && node.key?.value;
     if (node.tag || node.anchor || isAlias(node) || ['<<', '__proto__', 'prototype', 'constructor'].includes(key)
         || path.length > 32 || (typeof node.value === 'number' && !Number.isFinite(node.value))) {
