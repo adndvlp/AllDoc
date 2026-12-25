@@ -174,6 +174,7 @@ test('Docusaurus recibe la metadata canónica conservando contenido, opciones y 
     assert.deepEqual(result.frontMatter, {
       ...parsed.frontMatter,
       title: concept.title, sidebar_label: concept.label, sidebar_position: concept.order,
+      ...(concept.title === concept.label ? {} : {pagination_label: concept.title}),
       description: ('seoDescription' in concept ? concept.seoDescription : concept.description),
       slug: concept.slug.slice(docsBasePath.length),
       ...(concept.id.startsWith('analisis-de-datos/sql/')?{displayed_sidebar:'analisisDeDatos',alldoc_canonical:concept.slug}:{}),

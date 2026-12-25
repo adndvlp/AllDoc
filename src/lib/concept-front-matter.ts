@@ -28,6 +28,8 @@ export const parseConceptFrontMatter: ParseFrontMatter = async ({filePath, fileC
     ...front,
     title: concept.title,
     sidebar_label: concept.label,
+    // Bajo el título de su grupo basta «Definición». «Anterior» y «Siguiente» salen de ese contexto y necesitan el título.
+    ...(concept.title !== concept.label && {pagination_label: concept.title}),
     sidebar_position: concept.order,
     description: concept.seoDescription ?? concept.description,
     slug: page.path.slice(docsBasePath.length),
