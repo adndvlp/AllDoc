@@ -1,25 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/conversiones/definicion": [
-    "Conversiones",
-    "convertir monto textual"
-  ],
-  "analisis-de-datos/google-sheets/conversiones/value": [
-    "VALUE",
-    "convertir precio importado"
-  ],
-  "analisis-de-datos/google-sheets/conversiones/text-y-to-text": [
-    "TEXT y TO_TEXT",
-    "crear etiqueta mensual"
-  ],
-  "analisis-de-datos/google-sheets/conversiones/to-pure-number-y-n": [
-    "TO_PURE_NUMBER y N",
-    "convertir booleanos a indicadores"
-  ],
-  "analisis-de-datos/google-sheets/conversiones/conversion-de-separadores-regionales": [
-    "Conversión de separadores regionales",
-    "convertir un monto europeo en región de estados unidos"
-  ],
   "analisis-de-datos/google-sheets/expresiones-regulares/definicion": [
     "Expresiones regulares",
     "detectar código válido"

@@ -1634,11 +1634,13 @@ group("analisis-de-datos/google-sheets/texto",[
   ["char-code-rept-t","CHAR CODE REPT T","Tienes un sello de goma con una estrella. Lo estampas una vez y otra, siempre junto al anterior. El número dice cuántas veces bajas la mano:",120,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/conversiones",[
-  ["definicion","Conversiones","Transforman un valor entre representaciones numéricas y textuales.",10,"google-sheets-ironcalc"],
-  ["value","VALUE","Interpreta texto según los formatos reconocidos por la región.",20,"google-sheets-ironcalc"],
-  ["text-y-to-text","TEXT y TO_TEXT","TEXT aplica un patrón y devuelve texto; TO_TEXT convierte a texto sin elegir patrón explícito.",30,"google-sheets-ironcalc"],
-  ["to-pure-number-y-n","TO_PURE_NUMBER y N","TO_PURE_NUMBER elimina formato de valores numéricos; N convierte números y booleanos, entre otros tipos, a números.",40,"google-sheets-ironcalc"],
-  ["conversion-de-separadores-regionales","Conversión de separadores regionales","Si el texto importado usa separadores distintos a los del archivo, normalízalos antes de VALUE.",50,"google-sheets-ironcalc"],
+  ["definicion","Conversiones","El cargador de tu celular no entra en los enchufes de otro país. Con un adaptador entra, y el cargador sigue siendo el mismo. Una conversión hace de adaptador entre un dato y el lugar donde lo quieres usar:",10,"google-sheets-ironcalc"],
+  ["value","VALUE","Un traductor oye una frase en un idioma y la repite en otro, sin cambiar lo que dice. VALUE lee un número escrito para personas y lo repite como lo guardan las celdas:",20,"google-sheets-ironcalc"],
+  ["to-text","TO_TEXT","La captura de pantalla de una calculadora guarda lo que se veía en ese momento, pero en la imagen ya no puedes pulsar teclas. TO_TEXT hace una captura de un número: conserva lo que muestra su celda, y ya no sirve para calcular.",25,"google-sheets-ironcalc"],
+  ["text-y-to-text","TEXT y TO_TEXT","Con la misma masa haces galletas en forma de estrella o de luna: depende del molde. En TEXT la masa es el número o la fecha, y el molde lo escribes tú entre comillas. Con la fecha 1 de agosto de 2026:",30,"google-sheets-ironcalc"],
+  ["to-pure-number","TO_PURE_NUMBER","En una fiesta de disfraces hay un león y un pirata, y debajo de cada disfraz hay una persona. Un número también puede ir disfrazado de porcentaje, de moneda o de fecha. TO_PURE_NUMBER lo muestra sin el disfraz:",35,"google-sheets-ironcalc"],
+  ["to-pure-number-y-n","TO_PURE_NUMBER y N","En una clase preguntan quién va a la excursión. Cada mano levantada cuenta 1 y las demás, 0. N hace eso con cada respuesta:",40,"google-sheets-ironcalc"],
+  ["conversion-de-separadores-regionales","Conversión de separadores regionales","En unos países el punto separa los miles y la coma, los decimales. En otros es al revés. Para pasar de uno a otro, primero quitas el signo de los miles, que solo ayuda a leer. Después cambias el de los decimales:",50,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/expresiones-regulares",[
   ["definicion","Expresiones regulares","Las expresiones regulares describen patrones de texto; Sheets usa RE2.",10,"google-sheets-ironcalc"],

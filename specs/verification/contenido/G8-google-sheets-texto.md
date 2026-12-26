@@ -58,7 +58,7 @@ Este grupo no salió en el sorteo de Google Sheets. La revisión con los doce cr
 - Pasaron 129 pruebas con `node --experimental-strip-types --test --test-concurrency=3 tests/google-sheets*.test.ts tests/content-{audit,chart,flow,maquetas,sheet}.test.mjs tests/practice-examples.test.ts tests/catalog.test.ts tests/content-{inventory,visual-scope}.test.mjs`.
 - 17 ejemplos ejecutables cotejados con `_salidas.json` en IronCalc 0.9.1. Se probaron además 213 casos de control.
 - Se dibujaron las 17 páginas en el servidor, sin navegador. Se comprobaron las dos respuestas plegadas, los ejemplos y resultados, las alternativas textuales de las figuras y los enlaces previos. Ninguna tabla ni hoja supera la anchura estimada que cabe en un celular de 390 px. Es una estimación y no sustituye la prueba visual.
-- La revisión en Chromium a 390 × 844 y 1280 × 800, con las 34 ejecuciones de práctica, se hace en GitHub al publicar este commit. **Su resultado se anota aquí en la entrega siguiente.**
+- La revisión en Chromium a 390 × 844 y 1280 × 800, con las 34 ejecuciones de práctica, se hizo en GitHub. La ejecución 51908101813, del commit `a207b4db`, pasó completa: 1316 comprobaciones, sin fallos ni reintentos, con 434 fichas en celular y en laptop y las 17 prácticas de este grupo en los dos tamaños.
 
 **Sin verificación en la herramienta**, porque aquí no hay una cuenta de Google con la que abrir Google Sheets. Los resultados se ejecutaron en el motor de la práctica, menos los de `SPLIT` y `JOIN`, que ese motor no tiene. Los de `SPLIT` se calcularon con un programa aparte, que sigue la regla de la ayuda de Google; por eso su ejemplo no lleva botón para probar y se hace en un archivo propio. Queda por mirar en Google Sheets:
 

@@ -1,37 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "conversiones",
-    "label": "Conversiones",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/conversiones/definicion",
-        "label": "Definición",
-        "description": "Transforman un valor entre representaciones numéricas y textuales."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/conversiones/value",
-        "label": "VALUE",
-        "description": "Interpreta texto según los formatos reconocidos por la región."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/conversiones/text-y-to-text",
-        "label": "TEXT y TO_TEXT",
-        "description": "TEXT aplica un patrón y devuelve texto; TO_TEXT convierte a texto sin elegir patrón explícito."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/conversiones/to-pure-number-y-n",
-        "label": "TO_PURE_NUMBER y N",
-        "description": "TO_PURE_NUMBER elimina formato de valores numéricos; N convierte números y booleanos, entre otros tipos, a números."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/conversiones/conversion-de-separadores-regionales",
-        "label": "Conversión de separadores regionales",
-        "description": "Si el texto importado usa separadores distintos a los del archivo, normalízalos antes de VALUE."
-      }
-    ]
-  },
-  {
     "key": "expresiones-regulares",
     "label": "Expresiones regulares",
     "children": [

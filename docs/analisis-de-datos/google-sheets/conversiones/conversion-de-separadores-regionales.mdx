@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {GoogleSheetsCourseCard} from '@site/src/components/GoogleSheetsNotes';
-import {notes} from '@site/src/content/notes/google-sheets/conversiones';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/google-sheets/conversiones';
+import {CourseSetup} from '@site/src/components/GoogleSheetsNotes';
 
-<GoogleSheetsCourseCard note={notes.find(note => note.id === "analisis-de-datos/google-sheets/conversiones/conversion-de-separadores-regionales")} />
+<ContentNote note={notes["analisis-de-datos/google-sheets/conversiones/conversion-de-separadores-regionales"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/celda"},{"titulo":"Celdas y rangos","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/definicion"},{"titulo":"Números y texto","href":"/apuntes/analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto"},{"titulo":"Configuración regional","href":"/apuntes/analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional"},{"titulo":"Funciones y argumentos","href":"/apuntes/analisis-de-datos/google-sheets/operadores-y-formulas/funciones-y-argumentos"},{"titulo":"SUBSTITUTE","href":"/apuntes/analisis-de-datos/google-sheets/texto/substitute"},{"titulo":"Conversiones","href":"/apuntes/analisis-de-datos/google-sheets/conversiones/definicion"},{"titulo":"VALUE","href":"/apuntes/analisis-de-datos/google-sheets/conversiones/value"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>

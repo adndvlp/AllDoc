@@ -6692,23 +6692,56 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/conversiones/conversion-de-separadores-regionales": [
     "Conversión de separadores regionales",
-    "convertir un monto europeo en región de estados unidos"
+    "convertir un monto europeo en región de estados unidos",
+    "coma decimal",
+    "punto de miles",
+    "cambiar coma por punto"
   ],
   "analisis-de-datos/google-sheets/conversiones/definicion": [
     "Conversiones",
-    "convertir monto textual"
+    "convertir monto textual",
+    "pasar de texto a número",
+    "pasar de número a texto",
+    "cambiar el tipo de un dato"
   ],
   "analisis-de-datos/google-sheets/conversiones/text-y-to-text": [
     "TEXT y TO_TEXT",
-    "crear etiqueta mensual"
+    "crear etiqueta mensual",
+    "TEXT",
+    "TEXTO",
+    "mostrar solo el mes y el año",
+    "poner ceros delante",
+    "dar forma a una fecha"
+  ],
+  "analisis-de-datos/google-sheets/conversiones/to-pure-number": [
+    "TO_PURE_NUMBER",
+    "ver el número guardado",
+    "quitar el formato",
+    "número de una fecha",
+    "número sin formato"
   ],
   "analisis-de-datos/google-sheets/conversiones/to-pure-number-y-n": [
     "TO_PURE_NUMBER y N",
-    "convertir booleanos a indicadores"
+    "convertir booleanos a indicadores",
+    "función N",
+    "convertir TRUE en 1",
+    "sumar respuestas verdaderas",
+    "cambiar verdadero por uno"
+  ],
+  "analisis-de-datos/google-sheets/conversiones/to-text": [
+    "TO_TEXT",
+    "convertir número en texto",
+    "conservar el formato en una frase",
+    "unir texto y moneda",
+    "unir texto y porcentaje"
   ],
   "analisis-de-datos/google-sheets/conversiones/value": [
     "VALUE",
-    "convertir precio importado"
+    "convertir precio importado",
+    "VALOR",
+    "convertir texto en número",
+    "la suma da cero",
+    "quitar el signo de pesos"
   ],
   "analisis-de-datos/google-sheets/estadistica-descriptiva/definicion": [
     "Estadística descriptiva",

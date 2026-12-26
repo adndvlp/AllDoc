@@ -332,6 +332,26 @@
     "texto/char-code-rept-t/1": {
       "codigo": "=REPT(\"#\",5)",
       "salida": "#####"
+    },
+    "conversiones/definicion/1": {
+      "codigo": "=VALUE(\"300\")",
+      "salida": "300"
+    },
+    "conversiones/value/1": {
+      "codigo": "=VALUE(\"1,200.50\")",
+      "salida": "1200.5"
+    },
+    "conversiones/text-y-to-text/1": {
+      "codigo": "=TEXT(Ventas!B2,\"yyyy-mm\")",
+      "salida": "2026-08"
+    },
+    "conversiones/to-pure-number-y-n/1": {
+      "codigo": "=N(TRUE)\n=N(FALSE)",
+      "salida": "1\n0"
+    },
+    "conversiones/conversion-de-separadores-regionales/1": {
+      "codigo": "=VALUE(SUBSTITUTE(SUBSTITUTE(\"1.234,50\",\".\",\"\"),\",\",\".\"))",
+      "salida": "1234.5"
     }
   }
 }

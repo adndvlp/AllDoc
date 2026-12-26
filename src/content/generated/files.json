@@ -4974,23 +4974,31 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/conversiones/conversion-de-separadores-regionales.mdx",
-      "sha256": "a333856aaa478ecb26ee92743795fc478f52d2d9fea9ff8ab80e3dddb956c836"
+      "sha256": "96ccd947d27a38ea5b1470bd34263780bb044b2e3bd872788088ff9fb98ce1c9"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/conversiones/definicion.mdx",
-      "sha256": "85ac77bc3b026831640b751796e5c913156ee5e0dcf448586be5e9647f10dafa"
+      "sha256": "d057911ad6aac7b34b4be3a0575f6de0df3ede7971dd5b54f062fb1745d35a4c"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/conversiones/text-y-to-text.mdx",
-      "sha256": "42fdb450d13c9cbb54dd44180392c969cb5c104f719edae3b9290eec94a8d470"
+      "sha256": "f772e05c0029050b5d7a2018afd37ac6b90613821707a227c305b678bda05ad8"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/conversiones/to-pure-number-y-n.mdx",
-      "sha256": "64d1c04b6b8b9898c0eb5a4f43e4fbbfdae6b15442d3b2ddcac7359e2a943527"
+      "sha256": "db15892e036f836c537f8401a5cc597a561c09624730162ee35052eef6315884"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/conversiones/to-pure-number.mdx",
+      "sha256": "ebfaf6c65c0495c6daa74f6d0d4ddb17cab1165bdfabb0964939b99e9069f5e3"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/conversiones/to-text.mdx",
+      "sha256": "e58c4ca5f39ea8f0e5443c32eecad963006d2b46b73351d0cb7daac1bbe06d51"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/conversiones/value.mdx",
-      "sha256": "734fc75a9d7d6bf89c2997cc8c437e87e59ad60ca606096528b7246d5830b405"
+      "sha256": "77bc8baeb72216a4d7ddbe23eb41311956ea3032d4401fbebce94a12f0715275"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/estadistica-descriptiva/definicion.mdx",
@@ -19622,11 +19630,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "85df63e0c956b094ab687d60db0938fa0d43d952191ac06a29188a6dbe152b1a"
+      "sha256": "c9179e5e4c8b6e6bccd9348260f2edc054ed3114ff85e2a51ef1a867a0c4962f"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "9d3f105f67c124c475a82e884a395900392b9e0fdb0f4e58b02f30a967927d99"
+      "sha256": "c89d3ab5e45f71ac7a5cd11d2f7c6ad11e0120b82162deb478e6fca097289ec5"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19638,11 +19646,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "e413d7dc443bd118b234c24de5916411cdee7c4a771c4b9a1ac3a5234cf594cf"
+      "sha256": "0bfa14eeab68278450eb6f70e0691fc7b53ee1ab2752b899972782d86840012f"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "a14c2ddb40ba830daf3fcb71eecf03c503a0307577ec6e2a6eb94fede8bcd61f"
+      "sha256": "39842fd323b68c6f3e794f92455bb96cdc61e1e95ae3f9663cb20f0e4750179c"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20179,10 +20187,6 @@
     {
       "path": "src/content/notes/google-sheets/colaboracion-y-auditoria.ts",
       "sha256": "ad11bd12f262828df7c9998ebd47ddb4c6cb627fd06b8429b63374cc4e225521"
-    },
-    {
-      "path": "src/content/notes/google-sheets/conversiones.ts",
-      "sha256": "833747cb0d957bbfdf2eabce7ca2fb73d1a8bea16e163ee9bec8557f984a01ff"
     },
     {
       "path": "src/content/notes/google-sheets/estadistica-descriptiva.ts",
@@ -22755,6 +22759,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/celdas-y-rangos.ts",
       "sha256": "ec0062904f8824135640b68798aabeee5d90ab128ce3a5c9f036a16a49ac0034"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/conversiones.ts",
+      "sha256": "3e25335c7587c40739c6d9c67bdc5a7f15a8ed518287ffc5d553aeac3bfc2acb"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/funciones-logicas.ts",
