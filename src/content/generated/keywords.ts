@@ -6385,31 +6385,75 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/averageif-y-averageifs": [
     "AVERAGEIF y AVERAGEIFS",
-    "promediar pedidos web completados"
+    "promediar pedidos web completados",
+    "PROMEDIO.SI",
+    "PROMEDIO.SI.CONJUNTO",
+    "promedio con condiciones"
+  ],
+  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/comodines": [
+    "Comodines",
+    "asterisco",
+    "signo de interrogación",
+    "buscar una parte del texto",
+    "empieza por",
+    "contiene",
+    "virgulilla"
+  ],
+  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/countif": [
+    "COUNTIF",
+    "CONTAR.SI",
+    "contar si",
+    "contar pedidos cancelados",
+    "cuántas veces aparece"
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/countif-y-countifs": [
     "COUNTIF y COUNTIFS",
-    "contar pedidos web completados"
+    "contar pedidos web completados",
+    "CONTAR.SI.CONJUNTO",
+    "contar con varias condiciones",
+    "contar con dos criterios"
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/countuniqueifs": [
     "COUNTUNIQUEIFS",
-    "contar clientes que completaron compras"
+    "contar clientes que completaron compras",
+    "contar distintos con condición",
+    "contar sin repetir con criterio"
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/criterios-con-operadores-y-comodines": [
     "Criterios con operadores y comodines",
-    "contar importes de al menos 300"
+    "contar importes de al menos 300",
+    "mayor que",
+    "menor que",
+    "distinto de",
+    "límite en una celda"
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/definicion": [
     "Agregaciones con condiciones",
-    "sumar pedidos completados"
+    "sumar pedidos completados",
+    "criterio",
+    "sumar solo algunas filas",
+    "resumir con una condición"
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/minifs-y-maxifs": [
     "MINIFS y MAXIFS",
-    "obtener extremos de pedidos completados"
+    "obtener extremos de pedidos completados",
+    "MIN.SI.CONJUNTO",
+    "MAX.SI.CONJUNTO",
+    "el más barato que cumple"
+  ],
+  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/sumif": [
+    "SUMIF",
+    "SUMAR.SI",
+    "sumar si",
+    "sumar por persona",
+    "total por categoría"
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/sumif-y-sumifs": [
     "SUMIF y SUMIFS",
-    "sumar ventas web completadas"
+    "sumar ventas web completadas",
+    "SUMAR.SI.CONJUNTO",
+    "sumar con varias condiciones",
+    "sumar con dos criterios"
   ],
   "analisis-de-datos/google-sheets/arrays-y-expansion/arrayformula": [
     "ARRAYFORMULA",

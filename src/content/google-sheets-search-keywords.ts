@@ -1,33 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/definicion": [
-    "Agregaciones con condiciones",
-    "sumar pedidos completados"
-  ],
-  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/sumif-y-sumifs": [
-    "SUMIF y SUMIFS",
-    "sumar ventas web completadas"
-  ],
-  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/countif-y-countifs": [
-    "COUNTIF y COUNTIFS",
-    "contar pedidos web completados"
-  ],
-  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/averageif-y-averageifs": [
-    "AVERAGEIF y AVERAGEIFS",
-    "promediar pedidos web completados"
-  ],
-  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/minifs-y-maxifs": [
-    "MINIFS y MAXIFS",
-    "obtener extremos de pedidos completados"
-  ],
-  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/countuniqueifs": [
-    "COUNTUNIQUEIFS",
-    "contar clientes que completaron compras"
-  ],
-  "analisis-de-datos/google-sheets/agregaciones-con-condiciones/criterios-con-operadores-y-comodines": [
-    "Criterios con operadores y comodines",
-    "contar importes de al menos 300"
-  ],
   "analisis-de-datos/google-sheets/funciones-logicas/definicion": [
     "Funciones lógicas",
     "clasificar un importe"

@@ -1557,13 +1557,16 @@ group("analisis-de-datos/google-sheets/agregacion",[
   ["subtotal","SUBTOTAL","SUBTOTAL es una cámara: solo entra en la foto lo que está a la vista. SUM, en cambio, trabaja con la lista completa. Con cuatro pedidos de 700, 500, 400 y 800, y el de 400 oculto:",120,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/agregaciones-con-condiciones",[
-  ["definicion","Agregaciones con condiciones","Calculan un resumen solo de filas que cumplen criterios.",10,"google-sheets-ironcalc"],
-  ["sumif-y-sumifs","SUMIF y SUMIFS","SUMIF usa un criterio; SUMIFS combina varios con AND.",20,"google-sheets-ironcalc"],
-  ["countif-y-countifs","COUNTIF y COUNTIFS","Cuentan las filas que cumplen uno o varios criterios.",30,"google-sheets-ironcalc"],
-  ["averageif-y-averageifs","AVERAGEIF y AVERAGEIFS","Promedian valores de filas que cumplen condiciones.",40,"google-sheets-ironcalc"],
-  ["minifs-y-maxifs","MINIFS y MAXIFS","Obtienen extremos entre las filas elegibles.",50,"google-sheets-ironcalc"],
-  ["countuniqueifs","COUNTUNIQUEIFS","Cuenta valores distintos restringidos por criterios.",60,"google-sheets-ironcalc"],
-  ["criterios-con-operadores-y-comodines","Criterios con operadores y comodines","Los criterios pueden combinar operadores, referencias, * para varios caracteres y ? para uno.",70,"google-sheets-ironcalc"],
+  ["definicion","Agregaciones con condiciones","Repasas la lista con un marcador en la mano. Pintas solo las filas que valen y sumas esas. Las otras siguen ahí, sin pintar.",10,"google-sheets-ironcalc"],
+  ["sumif","SUMIF","Cada venta deja un recibo con un nombre. Haces un montón por persona y sumas cada montón:",15,"google-sheets-ironcalc"],
+  ["sumif-y-sumifs","SUMIF y SUMIFS","En la puerta de un concierto te piden la entrada y un documento. Con una sola cosa no pasas.",20,"google-sheets-ironcalc"],
+  ["countif","COUNTIF","Así se cuentan los votos: sacas los papeles uno por uno y sumas uno cada vez que lees el nombre que buscas.",25,"google-sheets-ironcalc"],
+  ["countif-y-countifs","COUNTIF y COUNTIFS","En un cajón buscas camisetas azules de talla M. Las miras una por una, y solo cuentas la que es azul y además M.",30,"google-sheets-ironcalc"],
+  ["averageif-y-averageifs","AVERAGEIF y AVERAGEIFS","Dos grupos hicieron el mismo examen. Para saber cómo le fue al grupo A, juntas solo sus notas, 8 y 6, y las repartes entre dos, no entre cuatro. Da 7.",40,"google-sheets-ironcalc"],
+  ["minifs-y-maxifs","MINIFS y MAXIFS","Buscas el vuelo más barato sin escalas. Primero tachas los que hacen escala, aunque cuesten poco. Después comparas los que quedan.",50,"google-sheets-ironcalc"],
+  ["countuniqueifs","COUNTUNIQUEIFS","Pasas lista y te saltas a dos clases de personas: las que no cumplen y las que ya contaste.",60,"google-sheets-ironcalc"],
+  ["comodines","Comodines","En algunos juegos de cartas, el comodín vale por la carta que te falta. Aquí vale por las letras que no conoces:",65,"google-sheets-ironcalc"],
+  ["criterios-con-operadores-y-comodines","Criterios con operadores y comodines","En un parque de diversiones, un cartel dice: «Para subir hay que medir 120 cm o más». No pide una altura exacta, sino llegar a la raya o pasarla.",70,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/funciones-logicas",[
   ["definicion","Funciones lógicas","Evalúan condiciones para decidir qué valor mostrar.",10,"google-sheets-ironcalc"],

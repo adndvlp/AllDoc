@@ -88,6 +88,38 @@
     "agregacion/sumproduct/1": {
       "codigo": "=SUMPRODUCT(Ventas!E2:E9,Ventas!F2:F9)",
       "salida": "2400"
+    },
+    "agregaciones-con-condiciones/definicion/1": {
+      "codigo": "=SUMIF(Ventas!H2:H9,\"completed\",Ventas!J2:J9)",
+      "salida": "2000"
+    },
+    "agregaciones-con-condiciones/sumif-y-sumifs/1": {
+      "codigo": "=SUMIFS(Ventas!J2:J9,Ventas!H2:H9,\"completed\",Ventas!I2:I9,\"web\")",
+      "salida": "1400"
+    },
+    "agregaciones-con-condiciones/countif/cancelados": {
+      "codigo": "=COUNTIF(Ventas!H2:H9,\"cancelled\")",
+      "salida": "2"
+    },
+    "agregaciones-con-condiciones/countif-y-countifs/1": {
+      "codigo": "=COUNTIFS(Ventas!H2:H9,\"completed\",Ventas!I2:I9,\"web\")",
+      "salida": "4"
+    },
+    "agregaciones-con-condiciones/averageif-y-averageifs/1": {
+      "codigo": "=AVERAGEIFS(Ventas!J2:J9,Ventas!H2:H9,\"completed\",Ventas!I2:I9,\"web\")",
+      "salida": "350"
+    },
+    "agregaciones-con-condiciones/minifs-y-maxifs/1": {
+      "codigo": "=MINIFS(Ventas!J2:J9,Ventas!H2:H9,\"completed\")\n=MAXIFS(Ventas!J2:J9,Ventas!H2:H9,\"completed\")",
+      "salida": "200\n600"
+    },
+    "agregaciones-con-condiciones/comodines/empieza-por": {
+      "codigo": "=COUNTIF(Productos!B2:B5,\"Mo*\")",
+      "salida": "2"
+    },
+    "agregaciones-con-condiciones/criterios-con-operadores-y-comodines/1": {
+      "codigo": "=COUNTIF(Ventas!J2:J9,\">=\"&300)",
+      "salida": "5"
     }
   }
 }

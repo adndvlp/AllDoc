@@ -1,47 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "agregaciones-con-condiciones",
-    "label": "Agregaciones con condiciones",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/agregaciones-con-condiciones/definicion",
-        "label": "Definición",
-        "description": "Calculan un resumen solo de filas que cumplen criterios."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/agregaciones-con-condiciones/sumif-y-sumifs",
-        "label": "SUMIF y SUMIFS",
-        "description": "SUMIF usa un criterio; SUMIFS combina varios con AND."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/agregaciones-con-condiciones/countif-y-countifs",
-        "label": "COUNTIF y COUNTIFS",
-        "description": "Cuentan las filas que cumplen uno o varios criterios."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/agregaciones-con-condiciones/averageif-y-averageifs",
-        "label": "AVERAGEIF y AVERAGEIFS",
-        "description": "Promedian valores de filas que cumplen condiciones."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/agregaciones-con-condiciones/minifs-y-maxifs",
-        "label": "MINIFS y MAXIFS",
-        "description": "Obtienen extremos entre las filas elegibles."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/agregaciones-con-condiciones/countuniqueifs",
-        "label": "COUNTUNIQUEIFS",
-        "description": "Cuenta valores distintos restringidos por criterios."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/agregaciones-con-condiciones/criterios-con-operadores-y-comodines",
-        "label": "Criterios con operadores y comodines",
-        "description": "Los criterios pueden combinar operadores, referencias, * para varios caracteres y ? para uno."
-      }
-    ]
-  },
-  {
     "key": "funciones-logicas",
     "label": "Funciones lógicas",
     "children": [
