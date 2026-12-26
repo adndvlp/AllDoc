@@ -5999,7 +5999,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un número sirve para hacer cuentas. Un texto conserva cada carácter, también los ceros del principio."
+            "value": "Un número sirve para hacer cuentas. Un texto conserva todo lo que escribes, también los ceros del principio."
           }
         ],
         "tipo": "texto"

@@ -49,7 +49,8 @@
 .grid tbody tr { background: #000; }
 .grid tr[data-frozen-edge] :is(th, td) { border-bottom: 4px solid currentColor; }
 .grid tr[data-hidden-before] > th { border-top: 4px double currentColor; }
-.grid td { text-align: end; font-family: var(--ifm-font-family-monospace); }
+/* Una celda muestra tal cual sus espacios repetidos y sus saltos de línea. */
+.grid td { text-align: end; font-family: var(--ifm-font-family-monospace); white-space: pre; }
 .grid td[data-align='texto'] { text-align: start; }
 .grid td[data-align='centro'] { text-align: center; }
 /* Tabla de Excel: encabezados oscuros con su botón de filtro y filas en dos tonos, antes de la selección para que esta se vea encima. */

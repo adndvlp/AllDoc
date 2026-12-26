@@ -5686,51 +5686,71 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/char-code-rept-t.mdx",
-      "sha256": "ac17d0d98fef87180d19e4f4c58dc0428820068285e0e7d1dd2a1cbe2bd8cfce"
+      "sha256": "f1a7e2ce97d8ba761b229cb8b118f06a25c6b54ecf9c40b9b8dc751afa732e76"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/texto/char-y-code.mdx",
+      "sha256": "179d8200d9234c0c88da4c9dbb75aef682bd7ac1038586f146e9514b0305ab53"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/concat-y-concatenate.mdx",
-      "sha256": "6a72f32cd3b126e2a281026ce98bed5196172ff4125418f84eff4c726e111735"
+      "sha256": "51751b96a7403f438aa55bb781d7e7c923016cfa4c7854d293490d37b9caa0fb"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/definicion.mdx",
-      "sha256": "58c1aa0f1546cba73dfea065240e8651b85080ecd1120dad20d960986318c666"
+      "sha256": "8abd28330b085b1f0597f8baf2c0299010671ea4a4677f8cdd88ef1bc4861123"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/exact.mdx",
-      "sha256": "99081817d9155f03bfa414650d5c5c641dbbbce2e14368a18095e53e43ef49b1"
+      "sha256": "04854e9c2f7cd0922d293f4c8c63d15550f7d8222bca8287c018c69d785aa020"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/find-y-search.mdx",
-      "sha256": "2d7d10931b9a074df2afd181c90ed268fcfc0fad16added1285342a253425e16"
+      "sha256": "8b61e885a7788a1d29bf2ba01b74ac5dd03dd3a73f9f87e72fab6d6b8af263fa"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/left-right-mid.mdx",
-      "sha256": "01671fec7955c8cc5262d1968099d6eaaad2b3ce2caa867b77cd1bb72c8a0a9e"
+      "sha256": "78f928d9fb3fe200625180ca945eddeabf1cb995df161cb374b6f6d970fe37a1"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/texto/left-y-right.mdx",
+      "sha256": "3e5c730529c9192de9e7e35e98247abcc771fdf6c4b53680c58b8cbd68d38f30"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/len.mdx",
-      "sha256": "705fde3f473d2a74e0e608d5b69873fe630efff6638de9248784e4862cba4ee7"
+      "sha256": "029143753b2858b142274e3f212c17f79cb533acb622b2ac11d4a2f915e4eacc"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/replace-y-substitute.mdx",
-      "sha256": "cf0757ce50400c7258ace789d841d914c46d10bbd7c64d08915d650fc76f7322"
+      "sha256": "becb76519b24f313c9f8e9fff3a78f7b04e570f74771b25ae7ccaa829cbddc4a"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/split.mdx",
-      "sha256": "c343696c87354cb261a66c945f261b0bc9c7142ac93d129d766ec18beaaff0eb"
+      "sha256": "9ba6c182b8bf57b3734980be2d674b6f04b10c75d2275c6e5642a09d62aa5164"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/texto/substitute.mdx",
+      "sha256": "a614caf1f17a4f112fb9a23216266807a8d61a7d0b7ff1a511f72207c00210e9"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/texto/t.mdx",
+      "sha256": "2006aab5f207d30d83254c56a5d0eaddc36a282dbeb0cba28132dea0a029dcb0"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/textjoin-y-join.mdx",
-      "sha256": "7663a1b258f3c5e2265f25c153fe433af92e921725732f9cfed916f7aaea1af9"
+      "sha256": "20d63f2ef65d00deebf8a1655667580999b591637d881af58bff5f0e072a651e"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/trim-y-clean.mdx",
-      "sha256": "243f8de036444f503bef47f78f83dc3247c3ae0704ac1bbb4889cae8ced554dc"
+      "sha256": "0e2bc5ff623ef6c754ef8de7c32a0ca799b71592b05ce77d55a817a5b4a2e6b7"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/texto/trim.mdx",
+      "sha256": "cbc86049e84b869f16eb58d7edeceb6fb64852b734a1c0f7c84a2bac6be191ee"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/texto/upper-lower-proper.mdx",
-      "sha256": "cfacf7b45155468d236fafa4d43ac3c05e9c497bc4a63d505164a045aec43623"
+      "sha256": "270eb402f222c6e5e396bde01f8bfde59f6f1541e5029be9beccbffd749564ad"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional.mdx",
@@ -19602,11 +19622,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "d61ebbbe9ec73ce607175ea000949b8c469d34fd1e85d10f80e55a93061918ae"
+      "sha256": "85df63e0c956b094ab687d60db0938fa0d43d952191ac06a29188a6dbe152b1a"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "6b0cad8d80817eeb2e010214d8cae05dbf54dfcda5215e03a541b85f1ffac5f5"
+      "sha256": "9d3f105f67c124c475a82e884a395900392b9e0fdb0f4e58b02f30a967927d99"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19618,11 +19638,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "f73d766786994e7acbdad01d2fabf9bc12817acf10cbb6e6f76ae6e8cd19b0aa"
+      "sha256": "e413d7dc443bd118b234c24de5916411cdee7c4a771c4b9a1ac3a5234cf594cf"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "ee1acdde04deeba7c17fbebec6181784fdf03597401af5e065e96bbc6d41fc89"
+      "sha256": "a14c2ddb40ba830daf3fcb71eecf03c503a0307577ec6e2a6eb94fede8bcd61f"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20247,10 +20267,6 @@
     {
       "path": "src/content/notes/google-sheets/tablas-estructuradas.ts",
       "sha256": "320c35a1e00a87e9ce21ad1c7a32144cfde45645aa6aec7eb74fd4ef574edafe"
-    },
-    {
-      "path": "src/content/notes/google-sheets/texto.ts",
-      "sha256": "64bec6e0a5c6b59061d293794be7e314898ed87a731dfc19ddc80437cb09a354"
     },
     {
       "path": "src/content/notes/google-sheets/validacion-y-control.ts",
@@ -22753,12 +22769,16 @@
       "sha256": "1551f8bed27ac8cc3b419377a0bc1b4ee165e68d4bdb6b4b9bd4c0916544c1b1"
     },
     {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/texto.ts",
+      "sha256": "8089a8d207c65da312382b9a5e7b8ef45ecc8b252f77f6a0c830b298a398cc27"
+    },
+    {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/tipos-y-formatos.ts",
-      "sha256": "627cbb9a56c7ef84ac8877e597d869cf20a8bb78708188c9f49fef18e67d0873"
+      "sha256": "cff4baeccff60217b9fbbbff4ed6a7a693936b078247b49c20e6437e302fcb23"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/vacios-errores-y-diagnostico.ts",
-      "sha256": "89b3a6efea2f3f22b65cbf49f127565d951650533a67c8b2c3d8ad69a81a72b1"
+      "sha256": "8fd569e48da8e122c262ec918ee723ad17aaaf384a9baf5e885f25d5f32552e7"
     },
     {
       "path": "src/content/notes/v1/compartidas/base.ts",

@@ -1,53 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/texto/definicion": [
-    "Texto",
-    "normalizar nombre"
-  ],
-  "analisis-de-datos/google-sheets/texto/left-right-mid": [
-    "LEFT RIGHT MID",
-    "extraer partes de un código"
-  ],
-  "analisis-de-datos/google-sheets/texto/len": [
-    "LEN",
-    "medir código"
-  ],
-  "analisis-de-datos/google-sheets/texto/trim-y-clean": [
-    "TRIM y CLEAN",
-    "quitar espacios y saltos de línea"
-  ],
-  "analisis-de-datos/google-sheets/texto/upper-lower-proper": [
-    "UPPER LOWER PROPER",
-    "normalizar nombre y correo"
-  ],
-  "analisis-de-datos/google-sheets/texto/find-y-search": [
-    "FIND y SEARCH",
-    "localizar arroba"
-  ],
-  "analisis-de-datos/google-sheets/texto/replace-y-substitute": [
-    "REPLACE y SUBSTITUTE",
-    "normalizar un separador"
-  ],
-  "analisis-de-datos/google-sheets/texto/concat-y-concatenate": [
-    "CONCAT y CONCATENATE",
-    "construir clave"
-  ],
-  "analisis-de-datos/google-sheets/texto/textjoin-y-join": [
-    "TEXTJOIN y JOIN",
-    "unir tres nombres"
-  ],
-  "analisis-de-datos/google-sheets/texto/split": [
-    "SPLIT",
-    "separar ciudad y país"
-  ],
-  "analisis-de-datos/google-sheets/texto/exact": [
-    "EXACT",
-    "comparar códigos"
-  ],
-  "analisis-de-datos/google-sheets/texto/char-code-rept-t": [
-    "CHAR CODE REPT T",
-    "crear una barra textual"
-  ],
   "analisis-de-datos/google-sheets/conversiones/definicion": [
     "Conversiones",
     "convertir monto textual"

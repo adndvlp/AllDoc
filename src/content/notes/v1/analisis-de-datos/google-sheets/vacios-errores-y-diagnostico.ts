@@ -15449,7 +15449,7 @@ export const notes: Record<string, Note> = {
             "datos": [
               {
                 "type": "text",
-                "value": "Las dos se leen igual en voz alta. Sin comillas, Ventas!J2 señala la celda. Con comillas es un texto de nueve caracteres, y la hoja no va a buscar nada."
+                "value": "Las dos se leen igual en voz alta. Sin comillas, Ventas!J2 señala la celda. Con comillas es un texto, y la hoja no va a buscar nada."
               }
             ],
             "tipo": "texto"
@@ -17379,7 +17379,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "Un espacio es un carácter, igual que una letra, aunque no se vea. Junta las dos comillas y E3 dirá TRUE."
+            "value": "Un espacio cuenta como texto, igual que una letra, aunque no se vea. Junta las dos comillas y E3 dirá TRUE."
           }
         ],
         "tipo": "texto"

@@ -124,7 +124,7 @@ hoja:
 descripcion: La hoja Hoy con un espacio entre las comillas de la fórmula del total. D3 parece vacía, pero E3, que pregunta si falta, muestra FALSE.
 ```
 
-Un espacio es un carácter, igual que una letra, aunque no se vea. Junta las dos comillas y E3 dirá TRUE.
+Un espacio cuenta como texto, igual que una letra, aunque no se vea. Junta las dos comillas y E3 dirá TRUE.
 
 ## Nota
 

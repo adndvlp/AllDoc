@@ -35,7 +35,7 @@ descripcion: Si escribes 001, la celda guarda el número 1. Si escribes un após
 
 Un **apóstrofo** (') al principio de una celda le dice a Google Sheets que guarde como texto todo lo que sigue. Se escribe con la misma tecla que la comilla simple de «Referencias a otra hoja». No forma parte del texto guardado y no se ve en la cuadrícula.
 
-Un número sirve para hacer cuentas. Un texto conserva cada carácter, también los ceros del principio.
+Un número sirve para hacer cuentas. Un texto conserva todo lo que escribes, también los ceros del principio.
 
 ## Ejemplo [1] · Conservar un código
 

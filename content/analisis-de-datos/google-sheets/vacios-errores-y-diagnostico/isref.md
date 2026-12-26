@@ -67,7 +67,7 @@ hoja:
 descripcion: La hoja Practica después de pulsar Entrar en las dos celdas y volver a A2. A1 muestra TRUE y A2, FALSE. La barra de fórmulas muestra la segunda fórmula, con la dirección entre comillas.
 ```
 
-Las dos se leen igual en voz alta. Sin comillas, Ventas!J2 señala la celda. Con comillas es un texto de nueve caracteres, y la hoja no va a buscar nada.
+Las dos se leen igual en voz alta. Sin comillas, Ventas!J2 señala la celda. Con comillas es un texto, y la hoja no va a buscar nada.
 
 ## Comprueba
 

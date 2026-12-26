@@ -7490,51 +7490,132 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/texto/char-code-rept-t": [
     "CHAR CODE REPT T",
-    "crear una barra textual"
+    "crear una barra textual",
+    "REPT",
+    "REPETIR",
+    "repetir un carácter",
+    "calificación con estrellas"
+  ],
+  "analisis-de-datos/google-sheets/texto/char-y-code": [
+    "CHAR",
+    "CODE",
+    "CARACTER",
+    "CODIGO",
+    "salto de línea dentro de una celda",
+    "escribir en dos líneas",
+    "número de un carácter"
   ],
   "analisis-de-datos/google-sheets/texto/concat-y-concatenate": [
     "CONCAT y CONCATENATE",
-    "construir clave"
+    "construir clave",
+    "CONCATENAR",
+    "unir textos con una función",
+    "unir varias celdas en una"
   ],
   "analisis-de-datos/google-sheets/texto/definicion": [
     "Texto",
-    "normalizar nombre"
+    "normalizar nombre",
+    "funciones de texto",
+    "qué es un carácter",
+    "corregir nombres con una fórmula"
   ],
   "analisis-de-datos/google-sheets/texto/exact": [
     "EXACT",
-    "comparar códigos"
+    "comparar códigos",
+    "IGUAL",
+    "distinguir mayúsculas de minúsculas",
+    "comparar dos textos letra por letra"
   ],
   "analisis-de-datos/google-sheets/texto/find-y-search": [
     "FIND y SEARCH",
-    "localizar arroba"
+    "localizar arroba",
+    "ENCONTRAR",
+    "HALLAR",
+    "en qué carácter está",
+    "dónde empieza una palabra dentro de un texto"
   ],
   "analisis-de-datos/google-sheets/texto/left-right-mid": [
     "LEFT RIGHT MID",
-    "extraer partes de un código"
+    "extraer partes de un código",
+    "MID",
+    "EXTRAE",
+    "sacar el centro de un texto",
+    "separar las partes de un código"
+  ],
+  "analisis-de-datos/google-sheets/texto/left-y-right": [
+    "LEFT",
+    "RIGHT",
+    "IZQUIERDA",
+    "DERECHA",
+    "primeras letras",
+    "últimas cifras",
+    "sacar el principio o el final de un texto"
   ],
   "analisis-de-datos/google-sheets/texto/len": [
     "LEN",
-    "medir código"
+    "medir código",
+    "LARGO",
+    "contar letras",
+    "cuántos caracteres tiene",
+    "revisar números de teléfono"
   ],
   "analisis-de-datos/google-sheets/texto/replace-y-substitute": [
     "REPLACE y SUBSTITUTE",
-    "normalizar un separador"
+    "normalizar un separador",
+    "REEMPLAZAR",
+    "cambiar caracteres por su posición",
+    "ocultar parte de un teléfono"
   ],
   "analisis-de-datos/google-sheets/texto/split": [
     "SPLIT",
-    "separar ciudad y país"
+    "separar ciudad y país",
+    "dividir el texto en columnas",
+    "separar nombre y apellido",
+    "partir un texto por la coma"
+  ],
+  "analisis-de-datos/google-sheets/texto/substitute": [
+    "SUBSTITUTE",
+    "SUSTITUIR",
+    "cambiar una palabra por otra",
+    "quitar los espacios de un teléfono",
+    "quitar guiones"
+  ],
+  "analisis-de-datos/google-sheets/texto/t": [
+    "función T",
+    "quedarse solo con el texto",
+    "separar comentarios de números",
+    "dejar vacío lo que no es texto"
   ],
   "analisis-de-datos/google-sheets/texto/textjoin-y-join": [
     "TEXTJOIN y JOIN",
-    "unir tres nombres"
+    "unir tres nombres",
+    "UNIRCADENAS",
+    "unir una columna en una sola celda",
+    "lista separada por comas"
+  ],
+  "analisis-de-datos/google-sheets/texto/trim": [
+    "TRIM",
+    "ESPACIOS",
+    "quitar espacios de más",
+    "espacios al principio o al final",
+    "no encuentra un nombre que sí está"
   ],
   "analisis-de-datos/google-sheets/texto/trim-y-clean": [
     "TRIM y CLEAN",
-    "quitar espacios y saltos de línea"
+    "quitar espacios y saltos de línea",
+    "CLEAN",
+    "LIMPIAR",
+    "quitar caracteres que no se ven",
+    "limpiar texto copiado"
   ],
   "analisis-de-datos/google-sheets/texto/upper-lower-proper": [
     "UPPER LOWER PROPER",
-    "normalizar nombre y correo"
+    "normalizar nombre y correo",
+    "MAYUSC",
+    "MINUSC",
+    "NOMPROPIO",
+    "pasar a minúsculas",
+    "poner la primera letra en mayúscula"
   ],
   "analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional": [
     "Configuración regional",
