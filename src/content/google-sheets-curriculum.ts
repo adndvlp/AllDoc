@@ -1,57 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "vacios-errores-y-diagnostico",
-    "label": "Vacíos, errores y diagnóstico",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/definicion",
-        "label": "Definición",
-        "description": "Distingue datos ausentes, tipos incorrectos y fallas de cálculo."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isblank",
-        "label": "ISBLANK",
-        "description": "Comprueba si una celda está realmente vacía."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isnumber-e-istext",
-        "label": "ISNUMBER e ISTEXT",
-        "description": "Comprueban tipos de valores."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/iferror",
-        "label": "IFERROR",
-        "description": "Reemplaza cualquier error de una expresión."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/ifna-e-isna",
-        "label": "IFNA e ISNA",
-        "description": "IFNA reemplaza exclusivamente #N/A; ISNA lo detecta."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/iserror-y-error-type",
-        "label": "ISERROR y ERROR.TYPE",
-        "description": "ISERROR detecta errores; ERROR.TYPE identifica su categoría."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/errores-frecuentes",
-        "label": "Errores frecuentes",
-        "description": "#N/A indica ausencia; #REF! referencia inválida o salida bloqueada; #VALUE! tipo incorrecto; #DIV/0! división inválida; #NAME? nombre desconocido."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/type-e-isformula",
-        "label": "TYPE e ISFORMULA",
-        "description": "TYPE devuelve un código del tipo de dato; ISFORMULA comprueba si una celda contiene una fórmula."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/formulatext-isref-y-cell",
-        "label": "FORMULATEXT, ISREF y CELL",
-        "description": "Permiten inspeccionar expresiones, referencias válidas y metadatos de una celda."
-      }
-    ]
-  },
-  {
     "key": "busqueda-y-referencia",
     "label": "Búsqueda y referencia",
     "children": [

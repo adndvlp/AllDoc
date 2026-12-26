@@ -792,7 +792,8 @@ export const notes: Record<string, Note> = {
   },
   "analisis-de-datos/google-sheets/tipos-y-formatos/definicion": {
     "anticipa": [
-      "comparacion"
+      "comparacion",
+      "prueba-de-tipo"
     ],
     "comprueba": [
       {
@@ -5949,7 +5950,8 @@ export const notes: Record<string, Note> = {
   },
   "analisis-de-datos/google-sheets/tipos-y-formatos/numeros-y-texto": {
     "anticipa": [
-      "comparacion"
+      "comparacion",
+      "prueba-de-tipo"
     ],
     "comprueba": [
       {

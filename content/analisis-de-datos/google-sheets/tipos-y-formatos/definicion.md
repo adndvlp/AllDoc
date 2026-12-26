@@ -5,7 +5,7 @@ ensena: tipo-de-dato
 terminos: [tipo de dato, tipos de datos]
 referencia: https://support.google.com/docs/answer/3267375?hl=es-419
 busqueda: [Tipos y formatos, mostrar un ratio como porcentaje, tipo de dato, número o texto, ISNUMBER, '#VALUE!']
-anticipa: [comparacion]
+anticipa: [comparacion, prueba-de-tipo]
 ---
 
 ## Qué aprenderás

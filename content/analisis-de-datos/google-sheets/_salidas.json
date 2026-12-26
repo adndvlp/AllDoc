@@ -160,6 +160,50 @@
     "funciones-logicas/true-y-false/1": {
       "codigo": "=NOT(TRUE())",
       "salida": "FALSE"
+    },
+    "vacios-errores-y-diagnostico/definicion/1": {
+      "codigo": "=ISBLANK(Clientes!E6)",
+      "salida": "TRUE"
+    },
+    "vacios-errores-y-diagnostico/isnumber-e-istext/1": {
+      "codigo": "=ISNUMBER(Ventas!A2)\n=ISTEXT(Clientes!B2)",
+      "salida": "TRUE\nTRUE"
+    },
+    "vacios-errores-y-diagnostico/iferror/1": {
+      "codigo": "=IFERROR(100/0,\"Sin denominador\")",
+      "salida": "Sin denominador"
+    },
+    "vacios-errores-y-diagnostico/ifna-e-isna/1": {
+      "codigo": "=IFNA(NA(),\"No encontrado\")",
+      "salida": "No encontrado"
+    },
+    "vacios-errores-y-diagnostico/iserror-y-error-type/1": {
+      "codigo": "=ISERROR(1/0)\n=ERROR.TYPE(1/0)",
+      "salida": "TRUE\n2"
+    },
+    "vacios-errores-y-diagnostico/errores-frecuentes/1": {
+      "codigo": "=1/0",
+      "salida": "#DIV/0!"
+    },
+    "vacios-errores-y-diagnostico/isformula/un-importe": {
+      "codigo": "=ISFORMULA(Ventas!J2)",
+      "salida": "TRUE"
+    },
+    "vacios-errores-y-diagnostico/type-e-isformula/1": {
+      "codigo": "=TYPE(Ventas!J2)\n=ISFORMULA(Ventas!J2)",
+      "salida": "1\nTRUE"
+    },
+    "vacios-errores-y-diagnostico/formulatext/un-importe": {
+      "codigo": "=FORMULATEXT(Ventas!J2)",
+      "salida": "=E2*F2"
+    },
+    "vacios-errores-y-diagnostico/isref/con-y-sin-comillas": {
+      "codigo": "=ISREF(Ventas!J2)\n=ISREF(\"Ventas!J2\")",
+      "salida": "TRUE\nFALSE"
+    },
+    "vacios-errores-y-diagnostico/formulatext-isref-y-cell/1": {
+      "codigo": "=FORMULATEXT(Ventas!J2)\n=CELL(\"contents\",Ventas!J2)",
+      "salida": "=E2*F2\n200"
     }
   }
 }

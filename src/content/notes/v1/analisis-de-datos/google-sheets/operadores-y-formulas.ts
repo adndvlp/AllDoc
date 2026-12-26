@@ -5683,7 +5683,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Operadores y fórmulas"
   },
   "analisis-de-datos/google-sheets/operadores-y-formulas/funciones-y-argumentos": {
-    "anticipa": [],
+    "anticipa": [
+      "prueba-de-tipo"
+    ],
     "comprueba": [
       {
         "datos": [

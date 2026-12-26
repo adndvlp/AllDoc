@@ -3,6 +3,7 @@ titulo: Funciones y argumentos
 orden: 60
 ensena: funcion
 terminos: [función, funciones, argumento, argumentos]
+anticipa: [prueba-de-tipo]
 referencia: https://support.google.com/docs/answer/3093436?hl=es-419
 busqueda: [función, argumentos, sintaxis, QUOTIENT, COCIENTE, cuántas veces cabe, '#NAME?']
 requiere: [analisis-de-datos/google-sheets/tipos-y-formatos/definicion, analisis-de-datos/google-sheets/tipos-y-formatos/configuracion-regional, analisis-de-datos/google-sheets/operadores-y-formulas/prioridad-y-parentesis]

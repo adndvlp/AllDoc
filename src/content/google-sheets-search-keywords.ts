@@ -1,41 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/definicion": [
-    "Vacíos, errores y diagnóstico",
-    "detectar email faltante"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isblank": [
-    "ISBLANK",
-    "diferenciar vacío y cadena vacía"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isnumber-e-istext": [
-    "ISNUMBER e ISTEXT",
-    "diagnosticar un valor"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/iferror": [
-    "IFERROR",
-    "evitar dividir por cero"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/ifna-e-isna": [
-    "IFNA e ISNA",
-    "gestionar ausencia"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/iserror-y-error-type": [
-    "ISERROR y ERROR.TYPE",
-    "identificar una división inválida"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/errores-frecuentes": [
-    "Errores frecuentes",
-    "provocar un error identificable"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/type-e-isformula": [
-    "TYPE e ISFORMULA",
-    "inspeccionar el importe"
-  ],
-  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/formulatext-isref-y-cell": [
-    "FORMULATEXT, ISREF y CELL",
-    "leer una fórmula de origen"
-  ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/definicion": [
     "Búsqueda y referencia",
     "buscar nombre por id"

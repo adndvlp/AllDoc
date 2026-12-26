@@ -7531,39 +7531,113 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/definicion": [
     "Vacíos, errores y diagnóstico",
-    "detectar email faltante"
+    "detectar email faltante",
+    "dato faltante",
+    "celda sin dato",
+    "qué está mal en mi hoja"
+  ],
+  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/errores-de-formula": [
+    "error de fórmula",
+    "dónde empezó el error",
+    "el total muestra un error",
+    "seguir un error",
+    "origen del error"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/errores-frecuentes": [
     "Errores frecuentes",
-    "provocar un error identificable"
+    "provocar un error identificable",
+    "#DIV/0!",
+    "#VALUE!",
+    "#REF!",
+    "#NAME?",
+    "#ERROR!",
+    "qué significa el error"
+  ],
+  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/formulatext": [
+    "FORMULATEXT",
+    "FORMULATEXTO",
+    "mostrar la fórmula",
+    "ver la fórmula de otra celda",
+    "documentar una hoja"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/formulatext-isref-y-cell": [
     "FORMULATEXT, ISREF y CELL",
-    "leer una fórmula de origen"
+    "leer una fórmula de origen",
+    "CELDA",
+    "número de fila",
+    "número de columna",
+    "datos de una celda"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/iferror": [
     "IFERROR",
-    "evitar dividir por cero"
+    "evitar dividir por cero",
+    "SI.ERROR",
+    "cambiar un error por un mensaje",
+    "quitar errores"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/ifna-e-isna": [
     "IFNA e ISNA",
-    "gestionar ausencia"
+    "gestionar ausencia",
+    "SI.ND",
+    "ESNOD",
+    "no encontrado",
+    "#N/A"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isblank": [
     "ISBLANK",
-    "diferenciar vacío y cadena vacía"
+    "diferenciar vacío y cadena vacía",
+    "ESBLANCO",
+    "celda realmente vacía",
+    "espacio que no se ve"
+  ],
+  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/iserror": [
+    "ISERROR",
+    "ESERROR",
+    "señalar filas con error",
+    "contar errores",
+    "saber si hay un error"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/iserror-y-error-type": [
     "ISERROR y ERROR.TYPE",
-    "identificar una división inválida"
+    "identificar una división inválida",
+    "TIPO.DE.ERROR",
+    "número de error",
+    "distinguir errores"
+  ],
+  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isformula": [
+    "ISFORMULA",
+    "saber si una celda tiene fórmula",
+    "número escrito a mano",
+    "fórmula borrada"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isnumber-e-istext": [
     "ISNUMBER e ISTEXT",
-    "diagnosticar un valor"
+    "diagnosticar un valor",
+    "ESNUMERO",
+    "ESTEXTO",
+    "número guardado como texto",
+    "por qué no suma"
+  ],
+  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/isref": [
+    "ISREF",
+    "ESREF",
+    "referencia válida",
+    "dirección entre comillas",
+    "la celda muestra la dirección"
+  ],
+  "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/texto-vacio": [
+    "texto vacío",
+    "cadena vacía",
+    "dos comillas seguidas",
+    "dejar la celda en blanco",
+    "quitar los ceros"
   ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/type-e-isformula": [
     "TYPE e ISFORMULA",
-    "inspeccionar el importe"
+    "inspeccionar el importe",
+    "TIPO",
+    "código del tipo de dato",
+    "qué tipo de dato es"
   ],
   "analisis-de-datos/google-sheets/validacion-y-control/checkboxes": [
     "Checkboxes",
