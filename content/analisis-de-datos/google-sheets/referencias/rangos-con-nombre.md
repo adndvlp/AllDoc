@@ -3,6 +3,7 @@ titulo: Rangos con nombre
 orden: 50
 ensena: rango-con-nombre
 terminos: [rango con nombre, rangos con nombre]
+anticipa: [agregacion]
 referencia: https://support.google.com/docs/answer/63175?hl=es-419&co=GENIE.Platform%3DDesktop
 busqueda: [Rangos con nombre, nombrar los importes, named ranges, poner nombre a una celda, poner nombre a un rango, administrar rangos]
 requiere: [analisis-de-datos/google-sheets/celdas-y-rangos/autorrelleno, analisis-de-datos/google-sheets/referencias/absolutas]

@@ -48,6 +48,46 @@
     "operadores-y-formulas/funciones-y-argumentos/1": {
       "codigo": "=QUOTIENT(Ventas!J4,250)",
       "salida": "2"
+    },
+    "agregacion/definicion/1": {
+      "codigo": "=SUM(Ventas!J2:J9)",
+      "salida": "2400"
+    },
+    "agregacion/sum/1": {
+      "codigo": "=SUM(Ventas!E2:E9)",
+      "salida": "13"
+    },
+    "agregacion/average/1": {
+      "codigo": "=AVERAGE(Ventas!J2:J9)",
+      "salida": "300"
+    },
+    "agregacion/count/1": {
+      "codigo": "=COUNT(Ventas!A2:A9)",
+      "salida": "8"
+    },
+    "agregacion/counta/1": {
+      "codigo": "=COUNTA(Clientes!B2:B6)",
+      "salida": "5"
+    },
+    "agregacion/countblank/1": {
+      "codigo": "=COUNTBLANK(Clientes!E2:E6)",
+      "salida": "1"
+    },
+    "agregacion/min-y-max/1": {
+      "codigo": "=MIN(Ventas!J2:J9)\n=MAX(Ventas!J2:J9)",
+      "salida": "100\n600"
+    },
+    "agregacion/product/1": {
+      "codigo": "=PRODUCT(Ventas!E2:F2)",
+      "salida": "200"
+    },
+    "agregacion/product-y-sumsq/1": {
+      "codigo": "=PRODUCT(2,3,4)\n=SUMSQ(2,3,4)",
+      "salida": "24\n29"
+    },
+    "agregacion/sumproduct/1": {
+      "codigo": "=SUMPRODUCT(Ventas!E2:E9,Ventas!F2:F9)",
+      "salida": "2400"
     }
   }
 }

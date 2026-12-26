@@ -128,6 +128,12 @@ test('interfaz · Google Sheets: un menú abierto con su submenú y los cuadros 
   assert.match(cuadro, /Cancelar, Guardar configuración\./);
   const monedas = render('interfaz', interfaz({app: 'google-sheets-monedas', valores: {moneda: 'peso mexicano', lista: ['Peso mexicano']}, elegir: {lista: 'Peso mexicano'}, descripcion: 'El cuadro con el peso mexicano elegido.'}, context));
   assert.match(monedas, /Moneda \(Currency\), el cuadro de texto: peso mexicano\.[^.]*Aplicar\.[^.]*Lista de monedas \(Currency list\), debajo del cuadro de texto: Peso mexicano \(elegida\)\./);
+  const resumen = {app: 'google-sheets-resumen', resaltar: 'suma', valores: {suma: 'Suma: 5 ▾'}, hoja: {datos: [['2'], ['3']], mostrar: 'A1:A2', seleccionar: 'A1:A2'}, descripcion: 'Dos celdas seleccionadas.'};
+  const cerrado = render('interfaz', interfaz(resumen, context));
+  assert.match(cerrado, /Botón Suma \(Sum\)[^:]*: Suma: 5 ▾\./);
+  assert.doesNotMatch(cerrado, /Lista de cálculos/);
+  const abierto = render('interfaz', interfaz({...resumen, valores: {...resumen.valores, lista: ['Suma: 5', 'Promedio: 2.5']}, elegir: {lista: 'Promedio: 2.5'}}, context));
+  assert.match(abierto, /Lista de cálculos \(Calculations\)[^:]*: Suma: 5, Promedio: 2\.5 \(elegida\)\./);
 });
 
 test('un libro registrado guarda aparte sus fórmulas y rechaza las que no sabe calcular', () => {

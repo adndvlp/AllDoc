@@ -5783,7 +5783,9 @@ export const notes: Record<string, Note> = {
     "titulo": "Referencias a otra hoja"
   },
   "analisis-de-datos/google-sheets/referencias/rangos-con-nombre": {
-    "anticipa": [],
+    "anticipa": [
+      "agregacion"
+    ],
     "comprueba": [
       {
         "datos": [

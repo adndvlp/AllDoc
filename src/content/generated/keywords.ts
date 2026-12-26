@@ -6293,51 +6293,95 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/agregacion/average": [
     "AVERAGE",
-    "calcular importe medio"
+    "calcular importe medio",
+    "PROMEDIO",
+    "media",
+    "sacar el promedio"
   ],
   "analisis-de-datos/google-sheets/agregacion/average-weighted": [
     "AVERAGE.WEIGHTED",
-    "calcular precio medio por unidad"
+    "calcular precio medio por unidad",
+    "promedio ponderado",
+    "media ponderada",
+    "nota final"
   ],
   "analisis-de-datos/google-sheets/agregacion/count": [
     "COUNT",
-    "contar pedidos por id"
+    "contar pedidos por id",
+    "CONTAR",
+    "contar números",
+    "cuántos hay"
   ],
   "analisis-de-datos/google-sheets/agregacion/counta": [
     "COUNTA",
-    "contar nombres registrados"
+    "contar nombres registrados",
+    "CONTARA",
+    "contar textos",
+    "celdas con datos"
   ],
   "analisis-de-datos/google-sheets/agregacion/countblank": [
     "COUNTBLANK",
-    "contar correos ausentes"
+    "contar correos ausentes",
+    "CONTAR.BLANCO",
+    "celdas vacías",
+    "datos que faltan"
   ],
   "analisis-de-datos/google-sheets/agregacion/countunique": [
     "COUNTUNIQUE",
-    "contar compradores con pedidos"
+    "contar compradores con pedidos",
+    "contar valores distintos",
+    "contar sin repetir"
   ],
   "analisis-de-datos/google-sheets/agregacion/definicion": [
     "Agregación",
-    "sumar pedidos de cualquier estado"
+    "sumar pedidos de cualquier estado",
+    "resumir números",
+    "suma rápida",
+    "total",
+    "promedio",
+    "recuento"
   ],
   "analisis-de-datos/google-sheets/agregacion/min-y-max": [
     "MIN y MAX",
-    "encontrar extremos de importe"
+    "encontrar extremos de importe",
+    "mínimo",
+    "máximo",
+    "el más barato",
+    "el más caro"
+  ],
+  "analisis-de-datos/google-sheets/agregacion/product": [
+    "PRODUCT",
+    "PRODUCTO",
+    "multiplicar un rango",
+    "multiplicar varias celdas"
   ],
   "analisis-de-datos/google-sheets/agregacion/product-y-sumsq": [
     "PRODUCT y SUMSQ",
-    "combinar tres cantidades"
+    "combinar tres cantidades",
+    "SUMA.CUADRADOS",
+    "suma de cuadrados",
+    "elevar al cuadrado y sumar"
   ],
   "analisis-de-datos/google-sheets/agregacion/subtotal": [
     "SUBTOTAL",
-    "sumar solo filas visibles"
+    "sumar solo filas visibles",
+    "SUBTOTALES",
+    "ocultar filas",
+    "sumar sin las ocultas"
   ],
   "analisis-de-datos/google-sheets/agregacion/sum": [
     "SUM",
-    "sumar cantidades"
+    "sumar cantidades",
+    "SUMA",
+    "sumar un rango",
+    "sumar una columna"
   ],
   "analisis-de-datos/google-sheets/agregacion/sumproduct": [
     "SUMPRODUCT",
-    "calcular ventas brutas sin columna auxiliar"
+    "calcular ventas brutas sin columna auxiliar",
+    "SUMAPRODUCTO",
+    "cantidad por precio",
+    "multiplicar dos columnas y sumar"
   ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/averageif-y-averageifs": [
     "AVERAGEIF y AVERAGEIFS",

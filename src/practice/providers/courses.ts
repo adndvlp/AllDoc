@@ -141,7 +141,7 @@ export const courseRegistrations: readonly PracticeRegistration[] = [
     defaultDataset: {id: 'seaborn-sucursales', version: 1}}, loaders: pythonLoaders},
   {profile: spreadsheetProfile, loaders: spreadsheetLoaders(spreadsheetProfile.label)},
   {profile: {...spreadsheetProfile, id: 'google-sheets-ironcalc', label: 'Google Sheets', toolKey: 'analisis-de-datos/google-sheets',
-    defaultExampleId: 'google-sheets/agregacion/sum/1', defaultDataset: {id: 'google-sheets-ventas', version: 1}},
+    defaultExampleId: 'analisis-de-datos/google-sheets/agregacion/sum/1', defaultDataset: {id: 'google-sheets-ventas', version: 1}},
   loaders: spreadsheetLoaders('Google Sheets')},
   {profile: {
     id: 'r-webr', label: 'R', toolKey: 'analisis-de-datos/r', languageId: 'r', runtimeId: 'webr', completionId: 'r-schema',

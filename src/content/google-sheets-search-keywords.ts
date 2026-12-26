@@ -1,53 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/agregacion/definicion": [
-    "Agregación",
-    "sumar pedidos de cualquier estado"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/sum": [
-    "SUM",
-    "sumar cantidades"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/average": [
-    "AVERAGE",
-    "calcular importe medio"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/count": [
-    "COUNT",
-    "contar pedidos por id"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/counta": [
-    "COUNTA",
-    "contar nombres registrados"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/countblank": [
-    "COUNTBLANK",
-    "contar correos ausentes"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/countunique": [
-    "COUNTUNIQUE",
-    "contar compradores con pedidos"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/min-y-max": [
-    "MIN y MAX",
-    "encontrar extremos de importe"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/product-y-sumsq": [
-    "PRODUCT y SUMSQ",
-    "combinar tres cantidades"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/sumproduct": [
-    "SUMPRODUCT",
-    "calcular ventas brutas sin columna auxiliar"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/average-weighted": [
-    "AVERAGE.WEIGHTED",
-    "calcular precio medio por unidad"
-  ],
-  "analisis-de-datos/google-sheets/agregacion/subtotal": [
-    "SUBTOTAL",
-    "sumar solo filas visibles"
-  ],
   "analisis-de-datos/google-sheets/agregaciones-con-condiciones/definicion": [
     "Agregaciones con condiciones",
     "sumar pedidos completados"
