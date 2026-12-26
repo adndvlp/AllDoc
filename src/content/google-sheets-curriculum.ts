@@ -1,42 +1,6 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsCurriculum = [
   {
-    "key": "funciones-logicas",
-    "label": "Funciones lógicas",
-    "children": [
-      {
-        "id": "analisis-de-datos/google-sheets/funciones-logicas/definicion",
-        "label": "Definición",
-        "description": "Evalúan condiciones para decidir qué valor mostrar."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/funciones-logicas/if",
-        "label": "IF",
-        "description": "Devuelve un valor si la condición es verdadera y otro si es falsa."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/funciones-logicas/ifs",
-        "label": "IFS",
-        "description": "Evalúa condiciones en orden y devuelve el valor de la primera verdadera."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/funciones-logicas/switch",
-        "label": "SWITCH",
-        "description": "Compara una expresión con varios valores exactos."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/funciones-logicas/and-or-not-xor",
-        "label": "AND OR NOT XOR",
-        "description": "AND requiere todas, OR alguna, NOT invierte, XOR indica paridad impar de condiciones verdaderas."
-      },
-      {
-        "id": "analisis-de-datos/google-sheets/funciones-logicas/true-y-false",
-        "label": "TRUE y FALSE",
-        "description": "Son valores booleanos, no cadenas de texto."
-      }
-    ]
-  },
-  {
     "key": "vacios-errores-y-diagnostico",
     "label": "Vacíos, errores y diagnóstico",
     "children": [

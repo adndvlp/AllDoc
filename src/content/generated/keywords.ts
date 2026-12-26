@@ -6860,29 +6860,72 @@ export const keywords: Record<string, readonly string[]> = {
     "DSUM y DAVERAGE",
     "promediar completados"
   ],
+  "analisis-de-datos/google-sheets/funciones-logicas/and": [
+    "AND",
+    "Y",
+    "comprobar dos requisitos",
+    "todas las condiciones",
+    "entre dos números"
+  ],
   "analisis-de-datos/google-sheets/funciones-logicas/and-or-not-xor": [
     "AND OR NOT XOR",
-    "comprobar dos requisitos"
+    "comprobar dos requisitos",
+    "XO",
+    "XOR",
+    "solo una de las dos",
+    "diferencia entre OR y XOR"
   ],
   "analisis-de-datos/google-sheets/funciones-logicas/definicion": [
     "Funciones lógicas",
-    "clasificar un importe"
+    "clasificar un importe",
+    "condición",
+    "decidir con una fórmula",
+    "sí o no"
   ],
   "analisis-de-datos/google-sheets/funciones-logicas/if": [
     "IF",
-    "marcar pedido válido"
+    "marcar pedido válido",
+    "SI",
+    "si entonces si no",
+    "condicional",
+    "elegir entre dos resultados"
   ],
   "analisis-de-datos/google-sheets/funciones-logicas/ifs": [
     "IFS",
-    "clasificar importes en tres niveles"
+    "clasificar importes en tres niveles",
+    "SI.CONJUNTO",
+    "varios niveles",
+    "varias condiciones en orden"
+  ],
+  "analisis-de-datos/google-sheets/funciones-logicas/not": [
+    "NOT",
+    "NO",
+    "lo contrario",
+    "negar una condición",
+    "dar la vuelta a una respuesta"
+  ],
+  "analisis-de-datos/google-sheets/funciones-logicas/or": [
+    "OR",
+    "O",
+    "una de varias condiciones",
+    "alguna condición",
+    "basta con una"
   ],
   "analisis-de-datos/google-sheets/funciones-logicas/switch": [
     "SWITCH",
-    "traducir estado"
+    "traducir estado",
+    "CAMBIAR",
+    "cambiar un código por un nombre",
+    "equivalencias"
   ],
   "analisis-de-datos/google-sheets/funciones-logicas/true-y-false": [
     "TRUE y FALSE",
-    "invertir un booleano"
+    "invertir un booleano",
+    "booleano",
+    "valor lógico",
+    "VERDADERO",
+    "FALSO",
+    "guardar un sí o un no"
   ],
   "analisis-de-datos/google-sheets/funciones-numericas/abs-y-mod": [
     "ABS y MOD",

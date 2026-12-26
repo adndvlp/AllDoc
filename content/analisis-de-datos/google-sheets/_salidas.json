@@ -120,6 +120,46 @@
     "agregaciones-con-condiciones/criterios-con-operadores-y-comodines/1": {
       "codigo": "=COUNTIF(Ventas!J2:J9,\">=\"&300)",
       "salida": "5"
+    },
+    "funciones-logicas/definicion/1": {
+      "codigo": "=IF(Ventas!J4>=500,\"Alto\",\"Normal\")",
+      "salida": "Alto"
+    },
+    "funciones-logicas/if/1": {
+      "codigo": "=IF(Ventas!H5=\"completed\",\"Venta\",\"No venta\")",
+      "salida": "No venta"
+    },
+    "funciones-logicas/ifs/1": {
+      "codigo": "=IFS(Ventas!J2>=500,\"Alto\",Ventas!J2>=200,\"Medio\",TRUE,\"Bajo\")",
+      "salida": "Medio"
+    },
+    "funciones-logicas/switch/1": {
+      "codigo": "=SWITCH(Ventas!H2,\"completed\",\"Realizado\",\"cancelled\",\"Cancelado\",\"Otro\")",
+      "salida": "Realizado"
+    },
+    "funciones-logicas/and/dos-requisitos": {
+      "codigo": "=AND(Ventas!H2=\"completed\",Ventas!J2>=200)",
+      "salida": "TRUE"
+    },
+    "funciones-logicas/and/con-if": {
+      "codigo": "=IF(AND(Ventas!H5=\"completed\",Ventas!J5>=200),\"Cupón\",\"Sin cupón\")",
+      "salida": "Sin cupón"
+    },
+    "funciones-logicas/or/una-de-dos": {
+      "codigo": "=OR(Ventas!I3=\"web\",Ventas!J3>=300)",
+      "salida": "TRUE"
+    },
+    "funciones-logicas/not/sin-cupon": {
+      "codigo": "=NOT(AND(Ventas!H5=\"completed\",Ventas!J5>=200))",
+      "salida": "TRUE"
+    },
+    "funciones-logicas/and-or-not-xor/1": {
+      "codigo": "=XOR(Ventas!I2=\"web\",Ventas!J2>=300)",
+      "salida": "TRUE"
+    },
+    "funciones-logicas/true-y-false/1": {
+      "codigo": "=NOT(TRUE())",
+      "salida": "FALSE"
     }
   }
 }

@@ -5194,27 +5194,39 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/and-or-not-xor.mdx",
-      "sha256": "ad78d2393d6f65daf4aa0c48c994ad40dd794cef998eedb01361759738a3b47f"
+      "sha256": "9178dec566ab03b64bbefe23dac914d92a40c07d5d5e958bf9c008dce4a15b3d"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/and.mdx",
+      "sha256": "ac2742ba6bee5638784e594b6cb2d912aae02e83b433c3d311cc7299208d17d8"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/definicion.mdx",
-      "sha256": "4bae20fd826cf078f3e0135dec12f8ff4565051cc0ee81ce7e2c350a8585bd4e"
+      "sha256": "759661ca1c64ca80db15fb436ba5d5a5f9815a75959369975805c4dc4ab169c6"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/if.mdx",
-      "sha256": "5234dd35c622d5ce396e50a9531aa08c170cadc73a36cf77aba4984c38d80324"
+      "sha256": "f9026a3ef60f6a4f1cda100a755d31c5fa2bf829998d4ce6b34dce9135a5c34c"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/ifs.mdx",
-      "sha256": "188cdc5fee6d04f3f7b2766e7d79ad6fc223ae033e25240007a9d77d1e312b4e"
+      "sha256": "721bbec8bd07b28fa8d41dcbe64ed815f9d0bb9c397344c4d74d9c8c756966f8"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/not.mdx",
+      "sha256": "beb55064e8846e03d9cb3b8c08ff6b1d52f933f55d42170f3375a82d7519d98c"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/or.mdx",
+      "sha256": "c5583ad42b45a0f081f639be9882df7a9c06eb207fb74a02545cdb7c3483ec81"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/switch.mdx",
-      "sha256": "e647a8679f979f672913cb00551afca988ec85cac015abe93a9cfe221f22934a"
+      "sha256": "0c2e90a30dc2e33ee4b3bf66f4247a397f90fdab436438faa4f5e984105fc811"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/funciones-logicas/true-y-false.mdx",
-      "sha256": "c05c45db9a259f3523f6ab41e4c9e65cb0ed23c987f140cc6a46ec42dbf164b3"
+      "sha256": "4102a665ff0d64463cc1687052b78bf6eb0168125c25e9472a81abd662fbe5a8"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/funciones-numericas/abs-y-mod.mdx",
@@ -19550,11 +19562,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "788d2bec7663fe24900785bee9646a1590d8971d65a60ef2c6d2adc526bc2c4d"
+      "sha256": "3149126a95542926c75d562fa7407d92d21e763219d116d5466e9bd4b648e245"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "af5dd1bc45960ed6c84dd32944450fba1b21f423228f6fe96c35d7c8bf88fa12"
+      "sha256": "5ec588378c616c628d660407bc0d5ee8fce9008ffc5a76c62429bad07d48fc18"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19566,11 +19578,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "c3b5927557600a0568e6e72a5d2bab9223f078ad80d28445f1432e5040d2b656"
+      "sha256": "4a9e6d752a1bc4058bd300d1295240a9121b841007fcbacdfa3ed62a81f49fda"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "d081d81ce4896b66f6cac83c99ba72175ad41e66c2e433b3580a8a158c8aaf74"
+      "sha256": "ac9d39056305c3b30ba4a1e7ac89540f9080f7c36898d07486ac9c52f9d5811b"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20143,10 +20155,6 @@
     {
       "path": "src/content/notes/google-sheets/funciones-de-base-de-datos.ts",
       "sha256": "0f40828d0d792962390288cd83158852fd0dab8398051c91b084cfb1f1df3477"
-    },
-    {
-      "path": "src/content/notes/google-sheets/funciones-logicas.ts",
-      "sha256": "89fabecb035c14ac2305b65579ed3dfc0b71149062b93107d1536ad08f168c2b"
     },
     {
       "path": "src/content/notes/google-sheets/funciones-numericas.ts",
@@ -22695,6 +22703,10 @@
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/celdas-y-rangos.ts",
       "sha256": "ec0062904f8824135640b68798aabeee5d90ab128ce3a5c9f036a16a49ac0034"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/funciones-logicas.ts",
+      "sha256": "52e8fa31fdd71dba962f0bd8d2f340fcbc76d8150ce16a3a1ad4c89d682f0f74"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/operadores-y-formulas.ts",

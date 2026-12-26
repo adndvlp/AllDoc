@@ -1,29 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/funciones-logicas/definicion": [
-    "Funciones lógicas",
-    "clasificar un importe"
-  ],
-  "analisis-de-datos/google-sheets/funciones-logicas/if": [
-    "IF",
-    "marcar pedido válido"
-  ],
-  "analisis-de-datos/google-sheets/funciones-logicas/ifs": [
-    "IFS",
-    "clasificar importes en tres niveles"
-  ],
-  "analisis-de-datos/google-sheets/funciones-logicas/switch": [
-    "SWITCH",
-    "traducir estado"
-  ],
-  "analisis-de-datos/google-sheets/funciones-logicas/and-or-not-xor": [
-    "AND OR NOT XOR",
-    "comprobar dos requisitos"
-  ],
-  "analisis-de-datos/google-sheets/funciones-logicas/true-y-false": [
-    "TRUE y FALSE",
-    "invertir un booleano"
-  ],
   "analisis-de-datos/google-sheets/vacios-errores-y-diagnostico/definicion": [
     "Vacíos, errores y diagnóstico",
     "detectar email faltante"

@@ -1569,12 +1569,15 @@ group("analisis-de-datos/google-sheets/agregaciones-con-condiciones",[
   ["criterios-con-operadores-y-comodines","Criterios con operadores y comodines","En un parque de diversiones, un cartel dice: «Para subir hay que medir 120 cm o más». No pide una altura exacta, sino llegar a la raya o pasarla.",70,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/funciones-logicas",[
-  ["definicion","Funciones lógicas","Evalúan condiciones para decidir qué valor mostrar.",10,"google-sheets-ironcalc"],
-  ["if","IF","Devuelve un valor si la condición es verdadera y otro si es falsa.",20,"google-sheets-ironcalc"],
-  ["ifs","IFS","Evalúa condiciones en orden y devuelve el valor de la primera verdadera.",30,"google-sheets-ironcalc"],
-  ["switch","SWITCH","Compara una expresión con varios valores exactos.",40,"google-sheets-ironcalc"],
-  ["and-or-not-xor","AND OR NOT XOR","AND requiere todas, OR alguna, NOT invierte, XOR indica paridad impar de condiciones verdaderas.",50,"google-sheets-ironcalc"],
-  ["true-y-false","TRUE y FALSE","Son valores booleanos, no cadenas de texto.",60,"google-sheets-ironcalc"],
+  ["definicion","Funciones lógicas","En la mesa de empaque hay una regla: si el pedido llega a 500, papel de regalo; si no, una bolsa. Primero contestas la pregunta y después haces lo que toca.",10,"google-sheets-ironcalc"],
+  ["if","IF","Antes de salir miras por la ventana. Si llueve, llevas paraguas; si no llueve, lentes de sol. Siempre llevas una de las dos cosas, y nunca las dos.",20,"google-sheets-ironcalc"],
+  ["ifs","IFS","En una feria, el premio depende de tus puntos. Quien atiende lee la lista desde arriba y te da el primero al que llegas:",30,"google-sheets-ironcalc"],
+  ["switch","SWITCH","Es un diccionario muy pequeño. Buscas la palabra en la primera columna y lees lo que tiene al lado:",40,"google-sheets-ironcalc"],
+  ["and","AND","En el banco, una caja fuerte se abre con dos llaves: la tuya y la del empleado. Si falta una, no se abre.",43,"google-sheets-ironcalc"],
+  ["or","OR","Una casa tiene dos puertas, la de delante y la de atrás. Para entrar te sirve cualquiera que esté abierta. Solo te quedas fuera si las dos están cerradas.",45,"google-sheets-ironcalc"],
+  ["not","NOT","El cartel de una tienda tiene dos caras: abierto y cerrado. Si lo giras, dice lo contrario.",47,"google-sheets-ironcalc"],
+  ["and-or-not-xor","AND OR NOT XOR","Una luz de escalera tiene un interruptor abajo y otro arriba. Con la luz apagada, tocas uno y se enciende. Si tocas también el otro, se vuelve a apagar.",50,"google-sheets-ironcalc"],
+  ["true-y-false","TRUE y FALSE","En un examen de verdadero o falso no escribes una frase ni haces una cuenta: marcas una de dos opciones. TRUE y FALSE son esas dos marcas. Para la hoja no son ni un texto ni un número.",60,"google-sheets-ironcalc"],
 ]);
 group("analisis-de-datos/google-sheets/vacios-errores-y-diagnostico",[
   ["definicion","Vacíos, errores y diagnóstico","Distingue datos ausentes, tipos incorrectos y fallas de cálculo.",10,"google-sheets-ironcalc"],

@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {GoogleSheetsCourseCard} from '@site/src/components/GoogleSheetsNotes';
-import {notes} from '@site/src/content/notes/google-sheets/funciones-logicas';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/google-sheets/funciones-logicas';
+import {CourseSetup} from '@site/src/components/GoogleSheetsNotes';
 
-<GoogleSheetsCourseCard note={notes.find(note => note.id === "analisis-de-datos/google-sheets/funciones-logicas/definicion")} />
+<ContentNote note={notes["analisis-de-datos/google-sheets/funciones-logicas/definicion"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/celda"},{"titulo":"Celdas y rangos","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/definicion"},{"titulo":"Comparaciones","href":"/apuntes/analisis-de-datos/google-sheets/operadores-y-formulas/comparaciones"}],"supone":[],"anticipa":[{"titulo":"IF","href":"/apuntes/analisis-de-datos/google-sheets/funciones-logicas/if"}]}}>
+  <CourseSetup />
+</ContentNote>
