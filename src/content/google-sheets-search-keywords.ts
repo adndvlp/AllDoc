@@ -1,53 +1,5 @@
 // Generado por npm run content:generate. Edita las fuentes Markdown.
 export const googleSheetsKeywords: Readonly<Record<string, readonly string[]>> = {
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/definicion": [
-    "Búsqueda y referencia",
-    "buscar nombre por id"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/vlookup": [
-    "VLOOKUP",
-    "buscar precio por producto"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/hlookup": [
-    "HLOOKUP",
-    "recuperar objetivo de febrero"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/xlookup": [
-    "XLOOKUP",
-    "buscar un cliente inexistente"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/index": [
-    "INDEX",
-    "leer el segundo producto"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/match-y-xmatch": [
-    "MATCH y XMATCH",
-    "encontrar la posición de p3"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/index-y-match": [
-    "INDEX y MATCH",
-    "buscar país por id"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/lookup-y-coincidencia-aproximada": [
-    "LOOKUP y coincidencia aproximada",
-    "clasificar monto por umbral"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/choose": [
-    "CHOOSE",
-    "traducir prioridad"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/offset-e-indirect": [
-    "OFFSET e INDIRECT",
-    "leer un importe dinámicamente"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/row-column-rows-columns": [
-    "ROW COLUMN ROWS COLUMNS",
-    "medir rango"
-  ],
-  "analisis-de-datos/google-sheets/busqueda-y-referencia/address": [
-    "ADDRESS",
-    "construir dirección"
-  ],
   "analisis-de-datos/google-sheets/texto/definicion": [
     "Texto",
     "normalizar nombre"

@@ -4907,7 +4907,7 @@ export const notes: Record<string, Note> = {
         "datos": [
           {
             "type": "text",
-            "value": "B3 contiene un espacio, quizá de un toque a la barra espaciadora, y un espacio es un texto. Haz clic en B3, pulsa la tecla que borra hacia la izquierda (Retroceso, Backspace) y B5 mostrará 2."
+            "value": "B3 contiene un espacio, y un espacio es un texto. Puede llegar así con una lista copiada de otro programa. Haz clic en B3, pulsa la tecla que borra hacia la izquierda (Retroceso, Backspace) y B5 mostrará 2."
           }
         ],
         "tipo": "texto"

@@ -109,7 +109,7 @@ hoja:
 descripcion: La hoja Lista del archivo Reunión. Eva y Nora confirman con un sí. La celda de Raúl, B3, no muestra nada, pero contiene un espacio. B5 contiene =COUNTA(B2:B4) y muestra 3.
 ```
 
-B3 contiene un espacio, quizá de un toque a la barra espaciadora, y un espacio es un texto. Haz clic en B3, pulsa la tecla que borra hacia la izquierda (Retroceso, Backspace) y B5 mostrará 2.
+B3 contiene un espacio, y un espacio es un texto. Puede llegar así con una lista copiada de otro programa. Haz clic en B3, pulsa la tecla que borra hacia la izquierda (Retroceso, Backspace) y B5 mostrará 2.
 
 ## Para recordar
 

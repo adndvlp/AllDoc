@@ -204,6 +204,66 @@
     "vacios-errores-y-diagnostico/formulatext-isref-y-cell/1": {
       "codigo": "=FORMULATEXT(Ventas!J2)\n=CELL(\"contents\",Ventas!J2)",
       "salida": "=E2*F2\n200"
+    },
+    "busqueda-y-referencia/definicion/1": {
+      "codigo": "=XLOOKUP(2,Clientes!A2:A6,Clientes!B2:B6,\"No existe\")",
+      "salida": "Luis"
+    },
+    "busqueda-y-referencia/vlookup/1": {
+      "codigo": "=VLOOKUP(\"P2\",Productos!A2:D5,4,FALSE)",
+      "salida": "300"
+    },
+    "busqueda-y-referencia/hlookup/1": {
+      "codigo": "=HLOOKUP(\"precio\",Productos!A1:D5,3,FALSE)",
+      "salida": "300"
+    },
+    "busqueda-y-referencia/xlookup/1": {
+      "codigo": "=XLOOKUP(99,Clientes!A2:A6,Clientes!B2:B6,\"No existe\")",
+      "salida": "No existe"
+    },
+    "busqueda-y-referencia/index/1": {
+      "codigo": "=INDEX(Productos!B2:D5,2,1)",
+      "salida": "Monitor"
+    },
+    "busqueda-y-referencia/match/lugar-de-john": {
+      "codigo": "=MATCH(\"John\",Clientes!B2:B6,0)",
+      "salida": "4"
+    },
+    "busqueda-y-referencia/match-y-xmatch/1": {
+      "codigo": "=MATCH(\"P3\",Productos!A2:A5,0)\n=XMATCH(\"P3\",Productos!A2:A5)",
+      "salida": "3\n3"
+    },
+    "busqueda-y-referencia/index-y-match/1": {
+      "codigo": "=INDEX(Clientes!C2:C6,MATCH(3,Clientes!A2:A6,0))",
+      "salida": "Spain"
+    },
+    "busqueda-y-referencia/lookup-y-coincidencia-aproximada/1": {
+      "codigo": "=LOOKUP(Ventas!B6-1,Ventas!B2:B9,Ventas!A2:A9)",
+      "salida": "104"
+    },
+    "busqueda-y-referencia/choose/1": {
+      "codigo": "=CHOOSE(2,\"Baja\",\"Media\",\"Alta\")",
+      "salida": "Media"
+    },
+    "busqueda-y-referencia/offset/dos-filas-abajo": {
+      "codigo": "=OFFSET(Ventas!J2,2,0)",
+      "salida": "600"
+    },
+    "busqueda-y-referencia/offset-e-indirect/1": {
+      "codigo": "=OFFSET(Ventas!J2,1,0)\n=INDIRECT(\"Ventas!J3\")",
+      "salida": "300\n300"
+    },
+    "busqueda-y-referencia/row-y-column/fila-y-columna": {
+      "codigo": "=ROW(Ventas!J5)\n=COLUMN(Ventas!J5)",
+      "salida": "5\n10"
+    },
+    "busqueda-y-referencia/row-column-rows-columns/1": {
+      "codigo": "=ROWS(Ventas!A2:J9)\n=COLUMNS(Ventas!A2:J9)",
+      "salida": "8\n10"
+    },
+    "busqueda-y-referencia/address/1": {
+      "codigo": "=ADDRESS(2,10,4)",
+      "salida": "J2"
     }
   }
 }

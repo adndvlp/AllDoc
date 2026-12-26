@@ -4830,51 +4830,67 @@
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/address.mdx",
-      "sha256": "5ff8247febdbc24ca31953a5009f0d76cfbb260c49ad536b641ccd30c2438ce3"
+      "sha256": "d3dad2006f33e7635c3003e2fe2aa086d27e22aca079fd4f995f1df85e873e3e"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/choose.mdx",
-      "sha256": "3078c26c0a99456fb098c62e3d2fa913e9fd5b816ca5474d236c239cf7ceff3f"
+      "sha256": "24b56c3094169efa9bad4cd9cf366de6b5d826d0039539abbf41d9736289df96"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/coincidencia-aproximada.mdx",
+      "sha256": "8a027359842f4ee36d87389aca15e55684251a5d2cc75d9f67acc8dbe8dc106f"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/definicion.mdx",
-      "sha256": "0173a223108d086038d10c41b67134c9028a505a307ef233c2f6e03887fceb1c"
+      "sha256": "0bab3263a8d7c6975c8cccc239b935184c23d280f6654e98c1c03a763d3c6c84"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/hlookup.mdx",
-      "sha256": "0d0364559ee32dea9222091919178f93f6826a35ea3aa62b588b18eef3155776"
+      "sha256": "14d59aadcbc869d9db6b0e94e3a135cb5b46223652fe905fd2dcd2679eee9df2"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/index-y-match.mdx",
-      "sha256": "61df5f33e035a7843872b85a01afab5b67298a5247c89a8efce79c5f8e2fe521"
+      "sha256": "2d815f969956492f4797906be51223a863052fe0fcca1442c5f3eb02cd2b06c4"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/index.mdx",
-      "sha256": "763355df6a1f217eeea78b849a109a90720a037092c94dd7cb2a2a483912edb7"
+      "sha256": "24aac5a842375524382ee97403d050fd9f1ad1d7b5a843ab55a24269e0892aff"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/lookup-y-coincidencia-aproximada.mdx",
-      "sha256": "d569412247bfe855a506ad6f92a4b01e6cdf5c2f919bb294e1ff978b13bf2a4f"
+      "sha256": "0f2108b361a0a26df277d0d49aef8c84e96323feaa57d0275eda69231120aadd"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/match-y-xmatch.mdx",
-      "sha256": "668bafd1398342d56ea2f8b9aa84580a82eaa9a384b86a3148e8700cc7efa908"
+      "sha256": "c661b1174e362df5d536377da04fb4201c1b45d2f64e7baaa9b7ce352b2d78f4"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/match.mdx",
+      "sha256": "afa098b4d945b308c70fe2826b80e7d8948fdcbf1e9d227ba5c183efc7a4b976"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/offset-e-indirect.mdx",
-      "sha256": "49d3ca0be1c3322c1bfe9cd8e1e76d7242211c5e9e95e695dec1f5055389e49e"
+      "sha256": "33a64b7b20fd5759a253ec907e1931c2ea33d89d91eede2284173fdf92c36730"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/offset.mdx",
+      "sha256": "dede1942e8fb719b7d836d90a72f5415692992f49ebc8e7a7e3e5858599a29d1"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/row-column-rows-columns.mdx",
-      "sha256": "31355802850cc8b9c7ad92107f766e3b77ad381aa7188a84623fcaf1759fd172"
+      "sha256": "277cd968cf3b009e32d45e27afb570bc63acbe0da3cfc9de3917b74c47f10037"
+    },
+    {
+      "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/row-y-column.mdx",
+      "sha256": "2ee71b4e3993da280ca31a415d8c3a3cd99c62677ab12dd576c033f629409f5f"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/vlookup.mdx",
-      "sha256": "b831738f5b2c10430adaf65fd5a51cd84391da77741047fa5829ec8610cc05ff"
+      "sha256": "5409858ee031e8f8038c8c3ec4e5da05047675c5cda7dc9a50fee67243ef0e49"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/busqueda-y-referencia/xlookup.mdx",
-      "sha256": "8d6b8765ceb19e9269ac65445a17d912816d035d63e2c0dbca422b7a5fe473d2"
+      "sha256": "d431b7695defd7ec79a535e6cc7b9f1525d8774a5d982f7eab705447b9d541e3"
     },
     {
       "path": "docs/analisis-de-datos/google-sheets/calidad-y-limpieza-de-datos/definicion.mdx",
@@ -19586,11 +19602,11 @@
     },
     {
       "path": "src/content/generated/catalog.ts",
-      "sha256": "196bd98e47e29c61112f5fa24a86a01a142663ddeb104c847a8a8dc7ea411cd9"
+      "sha256": "d61ebbbe9ec73ce607175ea000949b8c469d34fd1e85d10f80e55a93061918ae"
     },
     {
       "path": "src/content/generated/keywords.ts",
-      "sha256": "025e05f8662163299813c024e9b1c1026e5cc07ba5fe39135aa6709a0a3011cd"
+      "sha256": "6b0cad8d80817eeb2e010214d8cae05dbf54dfcda5215e03a541b85f1ffac5f5"
     },
     {
       "path": "src/content/generated/practice.ts",
@@ -19602,11 +19618,11 @@
     },
     {
       "path": "src/content/google-sheets-curriculum.ts",
-      "sha256": "c1003aac234c123e8b7d84c1f4cc52999882268ed641474892f9c9f58a3908d4"
+      "sha256": "f73d766786994e7acbdad01d2fabf9bc12817acf10cbb6e6f76ae6e8cd19b0aa"
     },
     {
       "path": "src/content/google-sheets-search-keywords.ts",
-      "sha256": "eff40fd8af1bdf0529ff6d3c8cd7bf31ac9e90da9f6365f2629785360537d909"
+      "sha256": "ee1acdde04deeba7c17fbebec6181784fdf03597401af5e065e96bbc6d41fc89"
     },
     {
       "path": "src/content/httpx-curriculum.ts",
@@ -20135,10 +20151,6 @@
     {
       "path": "src/content/notes/google-sheets/arrays-y-expansion.ts",
       "sha256": "32e02cb1cc48397a90b1cb433a27def6e81f3642b4589907997786a92a964a63"
-    },
-    {
-      "path": "src/content/notes/google-sheets/busqueda-y-referencia.ts",
-      "sha256": "6681921b90025d5e568c9ab8b2fec13dfe2bc9733127e5824dc1d199fba1623c"
     },
     {
       "path": "src/content/notes/google-sheets/calidad-y-limpieza-de-datos.ts",
@@ -22714,11 +22726,15 @@
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/agregacion.ts",
-      "sha256": "16a5fcce14e6a6316f8931b008578f7fde1bcfa1f1d20ab3c1aa2ca42375b01f"
+      "sha256": "0ff39585ff05235876e932070b95c86855fba2face3196b3db4263e33f45d488"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/agregaciones-con-condiciones.ts",
       "sha256": "c252b8e50d1c48d77978bc44bb0863f05af1ae753e146f551dc38f0ac9a84e2c"
+    },
+    {
+      "path": "src/content/notes/v1/analisis-de-datos/google-sheets/busqueda-y-referencia.ts",
+      "sha256": "fce5cec58a9b10a779ca0539a94424e2600779fb9cc81df40d70605f3dd62fbc"
     },
     {
       "path": "src/content/notes/v1/analisis-de-datos/google-sheets/celdas-y-rangos.ts",

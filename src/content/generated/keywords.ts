@@ -6481,51 +6481,117 @@ export const keywords: Record<string, readonly string[]> = {
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/address": [
     "ADDRESS",
-    "construir dirección"
+    "construir dirección",
+    "DIRECCION",
+    "escribir la dirección de una celda",
+    "convertir fila y columna en A1"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/choose": [
     "CHOOSE",
-    "traducir prioridad"
+    "traducir prioridad",
+    "ELEGIR",
+    "elegir de una lista por su número",
+    "cambiar 1 2 3 por palabras"
+  ],
+  "analisis-de-datos/google-sheets/busqueda-y-referencia/coincidencia-aproximada": [
+    "coincidencia aproximada",
+    "buscar en una lista de tramos",
+    "tarifa según el monto",
+    "VLOOKUP con TRUE",
+    "el valor más cercano por debajo"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/definicion": [
     "Búsqueda y referencia",
-    "buscar nombre por id"
+    "buscar nombre por id",
+    "traer un dato de otra tabla",
+    "cruzar dos tablas",
+    "clave de búsqueda"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/hlookup": [
     "HLOOKUP",
-    "recuperar objetivo de febrero"
+    "recuperar objetivo de febrero",
+    "BUSCARH",
+    "búsqueda horizontal",
+    "buscar en la primera fila"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/index": [
     "INDEX",
-    "leer el segundo producto"
+    "leer el segundo producto",
+    "INDICE",
+    "leer por número de fila",
+    "el dato que está en tal posición"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/index-y-match": [
     "INDEX y MATCH",
-    "buscar país por id"
+    "buscar país por id",
+    "INDICE y COINCIDIR",
+    "búsqueda con dos funciones",
+    "buscar a la izquierda"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/lookup-y-coincidencia-aproximada": [
     "LOOKUP y coincidencia aproximada",
-    "clasificar monto por umbral"
+    "clasificar monto por umbral",
+    "BUSCAR",
+    "el último dato hasta una fecha",
+    "buscar la fecha anterior más cercana"
+  ],
+  "analisis-de-datos/google-sheets/busqueda-y-referencia/match": [
+    "MATCH",
+    "COINCIDIR",
+    "en qué lugar de la lista está",
+    "posición de un dato",
+    "número de posición"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/match-y-xmatch": [
     "MATCH y XMATCH",
-    "encontrar la posición de p3"
+    "encontrar la posición de p3",
+    "XMATCH",
+    "buscar desde el final",
+    "última vez que aparece un dato"
+  ],
+  "analisis-de-datos/google-sheets/busqueda-y-referencia/offset": [
+    "OFFSET",
+    "DESREF",
+    "contar pasos desde una celda",
+    "moverse filas y columnas",
+    "rango que cambia de tamaño"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/offset-e-indirect": [
     "OFFSET e INDIRECT",
-    "leer un importe dinámicamente"
+    "leer un importe dinámicamente",
+    "INDIRECTO",
+    "convertir texto en referencia",
+    "elegir la hoja escribiendo su nombre"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/row-column-rows-columns": [
     "ROW COLUMN ROWS COLUMNS",
-    "medir rango"
+    "medir rango",
+    "FILAS",
+    "COLUMNAS",
+    "cuántas filas tiene un rango",
+    "tamaño de una tabla"
+  ],
+  "analisis-de-datos/google-sheets/busqueda-y-referencia/row-y-column": [
+    "ROW y COLUMN",
+    "FILA",
+    "COLUMNA",
+    "número de fila",
+    "número de columna",
+    "numerar una lista"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/vlookup": [
     "VLOOKUP",
-    "buscar precio por producto"
+    "buscar precio por producto",
+    "BUSCARV",
+    "búsqueda vertical",
+    "buscar en la primera columna"
   ],
   "analisis-de-datos/google-sheets/busqueda-y-referencia/xlookup": [
     "XLOOKUP",
-    "buscar un cliente inexistente"
+    "buscar un cliente inexistente",
+    "buscar hacia la izquierda",
+    "mensaje si no se encuentra",
+    "búsqueda sin contar columnas"
   ],
   "analisis-de-datos/google-sheets/calidad-y-limpieza-de-datos/definicion": [
     "Calidad y limpieza de datos",

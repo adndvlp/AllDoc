@@ -2,7 +2,10 @@
 hide_table_of_contents: true
 ---
 
-import {GoogleSheetsCourseCard} from '@site/src/components/GoogleSheetsNotes';
-import {notes} from '@site/src/content/notes/google-sheets/busqueda-y-referencia';
+import ContentNote from '@site/src/components/ContentNote';
+import {notes} from '@site/src/content/notes/v1/analisis-de-datos/google-sheets/busqueda-y-referencia';
+import {CourseSetup} from '@site/src/components/GoogleSheetsNotes';
 
-<GoogleSheetsCourseCard note={notes.find(note => note.id === "analisis-de-datos/google-sheets/busqueda-y-referencia/lookup-y-coincidencia-aproximada")} />
+<ContentNote note={notes["analisis-de-datos/google-sheets/busqueda-y-referencia/lookup-y-coincidencia-aproximada"]} ruta={{"antes":[{"titulo":"Archivo","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/archivo"},{"titulo":"Hoja","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/hoja"},{"titulo":"Celda","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/celda"},{"titulo":"Celdas y rangos","href":"/apuntes/analisis-de-datos/google-sheets/celdas-y-rangos/definicion"},{"titulo":"Funciones y argumentos","href":"/apuntes/analisis-de-datos/google-sheets/operadores-y-formulas/funciones-y-argumentos"},{"titulo":"XLOOKUP","href":"/apuntes/analisis-de-datos/google-sheets/busqueda-y-referencia/xlookup"},{"titulo":"Coincidencia aproximada","href":"/apuntes/analisis-de-datos/google-sheets/busqueda-y-referencia/coincidencia-aproximada"}],"supone":[],"anticipa":[]}}>
+  <CourseSetup />
+</ContentNote>
